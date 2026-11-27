@@ -190,7 +190,7 @@ Shader "OneLastDrive/ComicToon"
         float upper = smoothstep(t2 - aa, t2 + aa, lightAmt);
         float cover = 1.0 - saturate((lightAmt - t1) / (t2 - t1));
         float dots = OLD_Halftone(pixel, cover * 0.85);
-        float3 col = lerp(shadowCol, lerp(midCol, shadowCol, dots), lower);
+        float3 col = lerp(shadowCol, lerp(midCol, shadowCol * 0.85, dots), lower);
         col = lerp(col, litCol, upper);
 
         // Hatching on surfaces turned well away from the light (High tier only).

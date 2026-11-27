@@ -146,7 +146,7 @@ namespace OneLastDrive.Game
                     .Replace("{STEER}", Map("A / D", "the left stick", "the arrows"))
                     .Replace("{BOOST}", Map("SHIFT", "A", "BOOST"))
                     .Replace("{HANDBRAKE}", Map("SPACE", "B", "the handbrake"))
-                    .Replace("{GEAR}", Map("E", "X", "GEAR"))
+                    .Replace("{GEAR}", Map("E", "X", "tapping the gear panel"))
                     .Replace("{PHOTO}", Map("C", "BACK", "the camera button"))
                     .Replace("{RADIO}", Map("T", "Y", "RADIO"));
         }
@@ -183,15 +183,23 @@ namespace OneLastDrive.Game
         //   top-left       inventory, the damage sketch under it; the pause button beside it on phones
         //   top-centre     route strip, then the boss bar, narration, June's balloon, prompts, stacked
         //   top-right      June's portrait; her FIX and FLARE buttons under it on phones
-        //   bottom-left    the steering buttons (phones)
-        //   bottom-right   the pedal cluster, the digital dash right above it (in the corner on desktop)
+        //   bottom-left    two big round steering buttons (phones)
+        //   bottom-right   BOOST over DRIFT, then BRAKE and GAS as two big pedals, and the digital
+        //                  dash right above them (in the corner on desktop)
         //   bottom-centre  the free strip between them: choices, Cal, radio voices, captions, stacked up
-        private const float Pad = 24f, Btn = 170f, Gap = 20f, DashHeight = 172f;
+        // There is no GEAR button: on phones the inventory panel drops the gear, and the "pop the
+        // hood" caption is itself the button when a car can be salvaged.
+        private const float Pad = 24f, Gap = 24f, DashHeight = 172f;
+        private const float Steer = 250f;                    // steering button diameter
+        private const float PedalW = 230f, PedalH = 330f;   // GAS and BRAKE
+        private const float StackW = 200f;                   // BOOST over DRIFT (PHOTO over RADIO)
+        private const float Btn = 170f;                      // FIX and FLARE
 
         private float _W, _L, _T, _R, _B;
         private bool _touch, _steerButtons;
         private Rect _inv, _pause, _sketch, _junePortrait, _fix, _flare, _dash;
-        private Rect _steerL, _steerR, _gas, _brake, _boost, _drift, _gear;
+        private Rect _steerL, _steerR, _gas, _brake, _boost, _drift;
+        private Rect _hood;      // the tappable "pop the hood" caption this frame (zero when none)
         private float _topL, _topR, _topY;     // top-centre column and its cursor (stacks down)
         private float _bandL, _bandR, _bandY;  // bottom-centre strip and its cursor (stacks up)
 
@@ -203,20 +211,19 @@ namespace OneLastDrive.Game
             _touch = Input != null && Input.TouchUi;
             _steerButtons = _touch && !Input.TiltSteering;
 
-            // Pedal cluster: GAS on the edge, BRAKE under BOOST, DRIFT under GEAR
-            // (PHOTO and RADIO take BOOST's and DRIFT's places on leisure drives).
-            float c0 = _R - Btn, c1 = c0 - Gap - Btn, c2 = c1 - Gap - Btn;
-            float low = _B - 160f, high = low - Gap - 160f;
-            _gas = new Rect(c0, _B - 260f, Btn, 260f);
-            _brake = new Rect(c1, low, Btn, 160f);
-            _boost = new Rect(c1, high, Btn, 160f);
-            _drift = new Rect(c2, low, Btn, 160f);
-            _gear = new Rect(c2, high, Btn, 160f);
-            _steerL = new Rect(_L, _B - 190f, Btn, 190f);
-            _steerR = new Rect(_L + Btn + Gap, _B - 190f, Btn, 190f);
+            // Pedal cluster: GAS on the edge, BRAKE the same size beside it, BOOST stacked over DRIFT
+            // (PHOTO over RADIO on leisure drives).
+            float gasX = _R - PedalW, brakeX = gasX - Gap - PedalW, stackX = brakeX - Gap - StackW;
+            float top = _B - PedalH, half = (PedalH - Gap) * 0.5f;
+            _gas = new Rect(gasX, top, PedalW, PedalH);
+            _brake = new Rect(brakeX, top, PedalW, PedalH);
+            _boost = new Rect(stackX, top, StackW, half);
+            _drift = new Rect(stackX, top + half + Gap, StackW, half);
+            _steerL = new Rect(_L, _B - Steer, Steer, Steer);
+            _steerR = new Rect(_L + Steer + 30f, _B - Steer, Steer, Steer);
 
             // The digital dash, as wide as the cluster: right above it on phones, in the corner otherwise.
-            _dash = new Rect(c2, (_touch ? high - Gap - 8f : _B) - DashHeight, _R - c2, DashHeight);
+            _dash = new Rect(stackX, (_touch ? top - Gap - 4f : _B) - DashHeight, _R - stackX, DashHeight);
 
             _inv = new Rect(_L, _T, 380f, 128f);
             _pause = Minimal ? new Rect(_L, _T, 96f, 64f) : new Rect(_inv.xMax + 18f, _T, 96f, 64f);
@@ -231,8 +238,17 @@ namespace OneLastDrive.Game
             _topY = _T + 78f;
 
             _bandL = (_steerButtons ? _steerR.xMax : _L - Pad) + 30f;
-            _bandR = (_touch ? c2 : _dash.x) - 30f;
+            _bandR = (_touch ? stackX : _dash.x) - 30f;
             _bandY = _B;
+            if (BandWidth < 440f)
+            {
+                // Too narrow between the buttons (4:3 tablets): use the space above the steering
+                // buttons instead, right of the damage sketch and left of the dash.
+                _bandL = (Minimal ? _L - Pad : _sketch.xMax + 14f) + 30f;
+                _bandR = _dash.x - 30f;
+                _bandY = (_steerButtons ? _steerL.y : _B) - 24f;
+            }
+            _hood = default;
         }
 
         private float TopWidth => _topR - _topL;
@@ -282,7 +298,19 @@ namespace OneLastDrive.Game
             DrawDialogue(sim);
             DrawPrompt();
             if (sim.NearbyFind != null && sim.Outcome == LevelOutcome.Running)
-                ComicGui.CaptionBox(BandSlot(660f, 64f), Glyphs("{GEAR}: pop the hood on the " + sim.NearbyFind.Spec.DisplayName), 26);
+            {
+                // On phones the caption is the button.
+                var r = BandSlot(660f, 64f);
+                string name = sim.NearbyFind.Spec.DisplayName;
+                if (_touch)
+                {
+                    _hood = r;
+                    bool held = Input.Held.Contains(TouchButton.Gear);
+                    ComicGui.Panel(r, held ? Color.white : ComicGui.Caption, 5f);
+                    GUI.Label(new Rect(r.x + 18, r.y + 6, r.width - 36, r.height - 12), "TAP HERE: pop the hood on the " + name, ComicGui.Style(true, 30, ComicGui.Ink, TextAnchor.MiddleCenter));
+                }
+                else ComicGui.CaptionBox(r, Glyphs("{GEAR}: pop the hood on the " + name), 26);
+            }
             if (Minimal) DrawLeisure(sim, W, H);
             DrawToasts(W, H);
             if (_touch) DrawTouch(sim);
@@ -422,7 +450,10 @@ namespace OneLastDrive.Game
         {
             var r = _inv;
             float x = r.x, y = r.y;
-            ComicGui.PaperPanel(r, 4f);
+            // On phones the panel is the gear button: tap it to drop or fire the selected gear.
+            bool tapGear = InventoryIsGearButton(sim);
+            if (tapGear && Input.Held.Contains(TouchButton.Gear)) ComicGui.Panel(r, ComicGui.Caption, 4f);
+            else ComicGui.PaperPanel(r, 4f);
             var big = ComicGui.Style(true, 38, ComicGui.Ink);
             var small = ComicGui.Style(false, 22, ComicGui.Ink);
             GUI.Label(new Rect(x + 18, y + 8, 200, 44), "SCRAP " + sim.Run.Scrap, big);
@@ -432,7 +463,8 @@ namespace OneLastDrive.Game
             if (sim.Run.FuelLines > 0) parts += "Fuel line x" + sim.Run.FuelLines;
             GUI.Label(new Rect(x + 200, y + 14, 170, 40), parts, ComicGui.Style(false, 18, ComicGui.Ink, TextAnchor.MiddleLeft, true));
             string gear = sim.SelectedGear == GearKind.None ? "No gear" : GearName(sim.SelectedGear) + (sim.SelectedGear == GearKind.Harpoon ? (sim.HarpoonCooldown > 0 ? "  (reloading)" : "  ready") : "  x" + (sim.GearCharges.TryGetValue(sim.SelectedGear, out int n) ? n : 0));
-            GUI.Label(new Rect(x + 18, y + 58, 360, 30), "GEAR: " + gear, small);
+            string gearLine = tapGear ? (sim.SelectedGear == GearKind.Harpoon ? "TAP TO FIRE: " : "TAP TO DROP: ") + gear : "GEAR: " + gear;
+            GUI.Label(new Rect(x + 18, y + 58, 360, 30), gearLine, tapGear ? ComicGui.Style(false, 22, ComicGui.Red) : small);
             GUI.Label(new Rect(x + 18, y + 88, 360, 30), sim.SectionName != "" ? "Section: " + sim.SectionName : sim.Def.Location, small);
         }
 
@@ -647,34 +679,48 @@ namespace OneLastDrive.Game
                 ComicGui.CaptionBox(BandSlot(440f, 60f), "RADIO: " + _radioName, 26);
         }
 
+        private bool InventoryIsGearButton(LevelSim sim) =>
+            _touch && !Minimal && sim.SelectedGear != GearKind.None && sim.NearbyFind == null && sim.Outcome == LevelOutcome.Running;
+
         private void DrawTouch(LevelSim sim)
         {
             var b = Input.Buttons;
             b.Clear();
             float s = ComicGui.Scale;
-            void Btn(TouchButton id, Rect r, string label, bool show = true)
+            Rect ToScreen(Rect r) => new Rect(r.x * s, r.y * s, r.width * s, r.height * s);
+            Color Face(TouchButton id) => Input.Held.Contains(id) ? ComicGui.Caption : new Color(1f, 1f, 1f, 0.55f);
+            void Btn(TouchButton id, Rect r, string label, int size = 34, bool show = true)
             {
                 if (!show) return;
-                bool held = Input.Held.Contains(id);
-                ComicGui.Panel(r, held ? ComicGui.Caption : new Color(1f, 1f, 1f, 0.55f), 4f);
-                GUI.Label(r, label, ComicGui.Style(true, 30, ComicGui.Ink, TextAnchor.MiddleCenter));
-                b[id] = new Rect(r.x * s, r.y * s, r.width * s, r.height * s);
+                ComicGui.Panel(r, Face(id), 5f);
+                GUI.Label(r, label, ComicGui.Style(true, size, ComicGui.Ink, TextAnchor.MiddleCenter));
+                b[id] = ToScreen(r);
+            }
+            void Round(TouchButton id, Rect r, bool left)
+            {
+                ComicGui.Circle(new Rect(r.x - 6f, r.y - 6f, r.width + 12f, r.height + 12f), ComicGui.Ink);
+                ComicGui.Circle(r, Face(id));
+                float a = r.width * 0.36f;
+                ComicGui.Arrow(new Rect(r.center.x - a * 0.5f + (left ? -6f : 6f), r.center.y - a * 0.5f, a, a), left, Color.white);
+                b[id] = ToScreen(r);
             }
             if (_steerButtons)
             {
-                Btn(TouchButton.Left, _steerL, "<");
-                Btn(TouchButton.Right, _steerR, ">");
+                Round(TouchButton.Left, _steerL, true);
+                Round(TouchButton.Right, _steerR, false);
             }
-            Btn(TouchButton.Gas, _gas, "GAS");
-            Btn(TouchButton.Brake, _brake, "BRAKE");
-            Btn(TouchButton.Pause, _pause, "II");
+            Btn(TouchButton.Gas, _gas, "GAS", 46);
+            Btn(TouchButton.Brake, _brake, "BRAKE", 46);
+            Btn(TouchButton.Pause, _pause, "II", 30);
             if (!Minimal)
             {
                 Btn(TouchButton.Boost, _boost, "BOOST");
                 Btn(TouchButton.Handbrake, _drift, "DRIFT");
-                Btn(TouchButton.Gear, _gear, sim.NearbyFind != null ? "HOOD" : "GEAR", sim.SelectedGear != GearKind.None || sim.NearbyFind != null);
-                Btn(TouchButton.QuickFix, _fix, "FIX", June.CanQuickFix(sim.Run.Bond));
-                Btn(TouchButton.Flare, _flare, "FLARE", June.CanFlare(sim.Run.Bond));
+                Btn(TouchButton.QuickFix, _fix, "FIX", 30, June.CanQuickFix(sim.Run.Bond));
+                Btn(TouchButton.Flare, _flare, "FLARE", 30, June.CanFlare(sim.Run.Bond));
+                // No GEAR button: the hood caption or the inventory panel stands in for it.
+                if (_hood.width > 0f) b[TouchButton.Gear] = ToScreen(_hood);
+                else if (InventoryIsGearButton(sim)) b[TouchButton.Gear] = ToScreen(_inv);
             }
             else
             {

@@ -1,7 +1,9 @@
 // One Last Drive: full-screen print pass (Built-in RP, OnRenderImage).
 //   Pass 0  composite: colour plates out of register, ink lines from depth+normals (OLD_EDGES),
-//           glow from emissive alpha mask (OLD_GLOW), a light halftone in deep shadows, state grade,
-//           paper tint and grain, speed lines, hurt vignette, impact flash, desaturate.
+//           glow from emissive alpha mask (OLD_GLOW), flat punchy print colour, Ben-Day dots through
+//           the shadows and darker mid-tones, state grade, paper tint and grain, speed lines, hurt
+//           vignette, impact flash, desaturate. Print details scale with _OLD_PrintScale (about 2 on
+//           phones) so they keep a readable physical size on dense screens.
 //   Pass 1  glow prefilter: quarter-res downsample of colour x alpha (the emissive mask).
 //   Pass 2  glow blur: 5-tap box at _BlurOffset texels.
 
@@ -38,6 +40,7 @@ Shader "Hidden/OneLastDrive/ComicPostFX"
     float _EdgeNormal;
     float _EdgeDepth;
     float _OLD_HalftoneDensity;
+    float _OLD_PrintScale;
 
     float Hash12(float2 p)
     {
@@ -88,7 +91,7 @@ Shader "Hidden/OneLastDrive/ComicPostFX"
     // Roberts cross on depth and view normals. Returns ink coverage 0..1.
     float InkEdge(float2 uv)
     {
-        float2 o = abs(_MainTex_TexelSize.xy) * max(1.0, _ScreenParams.y / 1080.0);
+        float2 o = abs(_MainTex_TexelSize.xy) * max(1.0, _ScreenParams.y / 1080.0) * max(1.0, _OLD_PrintScale * 0.8);
         float d0, d1, d2, d3;
         float3 n0, n1, n2, n3;
         DecodeAt(uv + float2(-o.x, o.y), d0, n0);
@@ -108,7 +111,8 @@ Shader "Hidden/OneLastDrive/ComicPostFX"
     {
         float2 uv = i.uv;
         float2 pixel = uv * _ScreenParams.xy;
-        float k = max(1.0, _ScreenParams.y / 1080.0);
+        float print = max(_OLD_PrintScale, 1.0);
+        float k = max(1.0, _ScreenParams.y / 1080.0) * print;
 
         float3 col;
         #if defined(OLD_MISREG)
@@ -126,10 +130,15 @@ Shader "Hidden/OneLastDrive/ComicPostFX"
             col += tex2D(_GlowTex, uv).rgb * _GlowAmt;
         #endif
 
-        // A touch of halftone in the deepest shadows so the whole frame reads as print.
+        // Flat, punchy print colour: a little more saturation and contrast than the render.
         float lum = Luma(col);
-        float deep = saturate((0.12 - lum) / 0.12) * 0.35 * _Halftone;
-        col = lerp(col, col * 0.35 + _InkColor.rgb * 0.4, Halftone(pixel, deep));
+        col = lerp(float3(lum, lum, lum), col, 1.0 + 0.22 * _Halftone);
+        col = saturate((col - 0.5) * (1.0 + 0.12 * _Halftone) + 0.5);
+        // Ben-Day shading: ink dots grow through the shadows and the darker mid-tones, so the
+        // whole frame reads as print (the grid matches the objects' own dots, so no moire).
+        lum = Luma(col);
+        float shade = saturate((0.46 - lum) / 0.40) * 0.55 * _Halftone;
+        col = lerp(col, col * 0.45 + _InkColor.rgb * 0.25, Halftone(pixel, shade));
 
         #if defined(OLD_EDGES)
             float2 uvDepth = uv;
@@ -149,10 +158,11 @@ Shader "Hidden/OneLastDrive/ComicPostFX"
 
         // Paper: warm the whites a little, then grain and fibres.
         float maxPaper = max(max(_PaperColor.r, _PaperColor.g), max(_PaperColor.b, 0.01));
-        col *= lerp(float3(1, 1, 1), _PaperColor.rgb / maxPaper, 0.22 * _Grain);
-        float grain = Hash12(floor(pixel));
-        float fibre = ValueNoise(pixel * 0.045) * 0.6 + ValueNoise(pixel * 0.011) * 0.4;
-        col *= lerp(1.0, (0.955 + 0.045 * grain) * (0.97 + 0.03 * fibre), _Grain);
+        col *= lerp(float3(1, 1, 1), _PaperColor.rgb / maxPaper, 0.3 * _Grain);
+        float2 paperPx = pixel / print;
+        float grain = Hash12(floor(paperPx));
+        float fibre = ValueNoise(paperPx * 0.045) * 0.6 + ValueNoise(paperPx * 0.011) * 0.4;
+        col *= lerp(1.0, (0.93 + 0.07 * grain) * (0.95 + 0.05 * fibre), _Grain);
 
         // Speed lines streaking in from the frame edges while boosting.
         if (_Speed > 0.001)

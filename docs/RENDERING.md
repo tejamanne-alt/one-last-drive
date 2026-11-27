@@ -24,9 +24,11 @@ needed. Everything lives in four shaders and four C# files:
 2. **Cel bands.** Light (sun or moon, with shadows) is cut into three steps: lit, a middle band and
    shadow. Shadows are tinted by the state's `ShadowTint` (blue and violet, like a postcard print).
 3. **Ben-Day dots.** The middle band is a 45-degree halftone dot screen in screen space that grows
-   denser toward the shadow. Dot size is a fixed fraction of screen height (about 5 px at 1080p), so it
-   reads the same on a phone and a monitor.
-4. **Hatching.** On High, faces turned well away from the light get diagonal hatching.
+   denser toward the shadow. Dot size is a fraction of screen height (about 7 px at 1080p) times the
+   **print scale**, which grows with the screen's density (1 on monitors, about 2 on a 460 ppi phone),
+   so the dots stay visible at arm's length. The print scale also widens the ink hull and the ink
+   lines, spreads the colour plates further out of register and coarsens the paper grain.
+4. **Hatching.** On Medium and High, faces turned well away from the light get diagonal hatching.
 5. **Highlights.** Paint and glass get one hard comic highlight. Glass is dark, reflects the sky when it
    faces up, and has a bright rim. A thin rim light separates silhouettes at night.
 6. **Ink outline.** An inverted-hull pass pushes back faces out along the normal in screen space, so
@@ -63,7 +65,7 @@ fog stripping can't remove it.
 | Sun shadows | off | hard, 50 m | soft, 80 m, cascades |
 | MSAA | off | 2x | 2x phone / 4x desktop |
 | Ink hull outline | off (ComicToon drops to its LOD 150 sub-shader) | on | on |
-| Hatching | off | off | on |
+| Hatching | off | on | on |
 | Depth-normals ink lines | off | on | on |
 | Misregistration | off | on | on |
 | Glow | off | 1 blur pass | 2 blur passes |
@@ -91,7 +93,10 @@ fog stripping can't remove it.
 ## Tweaking
 
 - **Ink colour, shadow tint, fog, neon strength:** per state and time of day in `Palette.cs`.
-- **Dot size:** `ComicMaterials.HalftoneDensity` (fraction of screen height).
+- **Dot size:** `ComicMaterials.BaseHalftoneDensity` (fraction of screen height), times
+  `ComicMaterials.PrintScale` (`GraphicsTier.PrintScaleFor(Screen.dpi)`).
+- **Print strength:** the composite pass adds saturation and contrast and Ben-Day dots through the
+  shadows and darker mid-tones; `ComicPostFX.Halftone` scales all three, `Grain` the paper.
 - **Outline width:** globally `ComicMaterials.OutlineScale`; per object with the `outlineWidth`
   argument of `ComicMaterials.Apply` (cars 1.2, props 1, distant scenery 0.8 look good).
 - **Ink lines:** `ComicPostFX.EdgeNormal` and `EdgeDepth` thresholds, `Ink` strength.

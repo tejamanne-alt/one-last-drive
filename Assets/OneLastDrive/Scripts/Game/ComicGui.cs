@@ -258,8 +258,37 @@ namespace OneLastDrive.Game
             if (len < 0.01f) return;
             float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
             var m = GUI.matrix;
-            GUIUtility.RotateAroundPivot(ang, a);
+            Rotate(ang, a);
             Rect(new Rect(a.x, a.y - width * 0.5f, len, width), c);
+            GUI.matrix = m;
+        }
+
+        /// <summary>
+        /// Rotates what's drawn next by angle degrees (clockwise) about pivot, both in this GUI space.
+        /// GUIUtility.RotateAroundPivot takes its pivot in unscaled screen pixels, so under the scaled
+        /// GUI matrix it swings things away from where they belong (by hundreds of pixels for a
+        /// 90-degree turn on a phone); this composes the rotation inside the scale instead.
+        /// </summary>
+        public static void Rotate(float angle, Vector2 pivot)
+        {
+            GUI.matrix = GUI.matrix
+                * Matrix4x4.TRS(new Vector3(pivot.x, pivot.y, 0f), Quaternion.Euler(0f, 0f, angle), Vector3.one)
+                * Matrix4x4.Translate(new Vector3(-pivot.x, -pivot.y, 0f));
+        }
+
+        /// <summary>A chunky inked arrowhead filling r, pointing left or right.</summary>
+        public static void Arrow(Rect r, bool left, Color fill)
+        {
+            if (_tri == null) _tri = Triangle(32);
+            var m = GUI.matrix;
+            // The triangle texture points down; a quarter turn points it left or right.
+            Rotate(left ? 90f : -90f, r.center);
+            var old = GUI.color;
+            GUI.color = Ink;
+            GUI.DrawTexture(new Rect(r.x - 9f, r.y - 4f, r.width + 18f, r.height + 14f), _tri);
+            GUI.color = fill;
+            GUI.DrawTexture(r, _tri);
+            GUI.color = old;
             GUI.matrix = m;
         }
 
@@ -269,7 +298,7 @@ namespace OneLastDrive.Game
         public static void Lettering(Vector2 center, string text, int size, Color fill, float angle = 0f, float outline = 4f, Color? ink = null)
         {
             var m = GUI.matrix;
-            if (angle != 0f) GUIUtility.RotateAroundPivot(angle, center);
+            if (angle != 0f) Rotate(angle, center);
             var r = new Rect(center.x - 800f, center.y - size, 1600f, size * 2f);
             var o = Style(true, size, ink ?? Ink, TextAnchor.MiddleCenter);
             for (int i = 0; i < 8; i++)
@@ -311,7 +340,7 @@ namespace OneLastDrive.Game
             if (len < 2f) return;
             float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f;
             var m = GUI.matrix;
-            GUIUtility.RotateAroundPivot(ang, from);
+            Rotate(ang, from);
             var old = GUI.color;
             GUI.color = c;
             GUI.DrawTexture(new Rect(from.x - width * 0.5f, from.y, width, len), _tri);
