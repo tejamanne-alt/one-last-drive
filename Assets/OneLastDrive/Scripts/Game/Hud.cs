@@ -598,7 +598,7 @@ namespace OneLastDrive.Game
                 ComicGui.Panel(br, ComicGui.Paper, 4f);
                 GUI.Label(new Rect(br.x + 10, br.y + 4, 40, br.height - 8), (i + 1).ToString(), ComicGui.Style(true, 36, ComicGui.Red));
                 GUI.Label(new Rect(br.x + 46, br.y + 4, br.width - 56, br.height - 8), choices[i].Text, ComicGui.Style(false, 24, ComicGui.Ink, TextAnchor.MiddleLeft, true));
-                if (GUI.Button(br, GUIContent.none, GUIStyle.none)) Input?.Choose(i);
+                if (ComicGui.Hit(br)) Input?.Choose(i);
             }
         }
 

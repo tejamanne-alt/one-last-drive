@@ -14,6 +14,9 @@ namespace OneLastDrive.Game
     /// south, east, west, north, left shoulder, right shoulder, select and start buttons.
     /// Axis names: OLD_Steer (left stick X), OLD_Gas (right trigger), OLD_Brake (left trigger),
     /// OLD_Triggers (old Windows drivers' shared trigger axis, legacy only).
+    /// Pointer: PointerPressed is a mouse click or a new touch this frame, in screen pixels with a
+    /// bottom-left origin. The on-screen buttons use it instead of IMGUI's own events, which get no
+    /// input at runtime when Unity runs the Input System package alone.
     /// </summary>
     public static class RawInput
     {
@@ -122,6 +125,28 @@ namespace OneLastDrive.Game
                 return a.acceleration.ReadValue();
             }
         }
+
+        public static bool PointerPressed(out Vector2 position)
+        {
+            var ts = Touchscreen.current;
+            if (ts != null)
+            {
+                var touches = ts.touches;
+                for (int i = 0; i < touches.Count; i++)
+                    if (touches[i].press.wasPressedThisFrame) { position = touches[i].position.ReadValue(); return true; }
+            }
+            var m = Mouse.current;
+            if (m != null && m.leftButton.wasPressedThisFrame) { position = m.position.ReadValue(); return true; }
+            position = default;
+            return false;
+        }
+
+        public static bool MousePosition(out Vector2 position)
+        {
+            var m = Mouse.current;
+            position = m != null ? m.position.ReadValue() : default;
+            return m != null;
+        }
 #elif ENABLE_LEGACY_INPUT_MANAGER
         public const string Backend = "Input Manager";
 
@@ -150,6 +175,24 @@ namespace OneLastDrive.Game
         }
 
         public static Vector3 Acceleration => Input.acceleration;
+
+        public static bool PointerPressed(out Vector2 position)
+        {
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                var t = Input.GetTouch(i);
+                if (t.phase == TouchPhase.Began) { position = t.position; return true; }
+            }
+            if (Input.GetMouseButtonDown(0)) { position = Input.mousePosition; return true; }
+            position = default;
+            return false;
+        }
+
+        public static bool MousePosition(out Vector2 position)
+        {
+            position = Input.mousePosition;
+            return Input.mousePresent;
+        }
 #else
         // No input backend: the project has the new Input System enabled without its package.
         // Install com.unity.inputsystem (it's in Packages/manifest.json) or switch Active Input Handling.
@@ -161,6 +204,8 @@ namespace OneLastDrive.Game
         public static int TouchCount => 0;
         public static bool Touch(int i, out Vector2 position, out bool began) { position = default; began = false; return false; }
         public static Vector3 Acceleration => Vector3.zero;
+        public static bool PointerPressed(out Vector2 position) { position = default; return false; }
+        public static bool MousePosition(out Vector2 position) { position = default; return false; }
 #endif
     }
 }

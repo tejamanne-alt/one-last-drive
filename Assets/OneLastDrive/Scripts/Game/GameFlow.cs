@@ -251,7 +251,7 @@ namespace OneLastDrive.Game
                 case State.Intro:
                 case State.Outro:
                     _cutscene.Update(Time.unscaledDeltaTime);
-                    if (_input.AdvancePressed) _cutscene.Advance();
+                    if (_input.AdvancePressed || _input.TapPressed) _cutscene.Advance();
                     if (_input.BackPressed) _cutscene.Skip();
                     if (_cutscene.Done) { if (_state == State.Intro) BeginDriving(); else AfterOutro(); }
                     break;
@@ -278,7 +278,7 @@ namespace OneLastDrive.Game
                     if (_safe.Done) { _safe.Dispose(); _safe = null; NextLevel(); }
                     break;
                 case State.SliceEnd:
-                    if (_input.AdvancePressed && _stateTime > 1.5f) EnterTitle();
+                    if ((_input.AdvancePressed || _input.TapPressed) && _stateTime > 1.5f) EnterTitle();
                     break;
                 case State.Salvage:
                     MenuInput();

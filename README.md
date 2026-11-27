@@ -62,8 +62,10 @@ Builds: **One Last Drive > Build > Windows / macOS / Android / iOS**, or in batc
 | Answer June | 1 / 2 / 3 | | tap a choice |
 | Pause | Esc | Start | II |
 
-Input goes through the Input System package (keyboard, any gamepad, touch, tilt). If the package
-is missing, the game falls back to the old Input Manager and the axes in
+Input goes through the Input System package (keyboard, any gamepad, touch, tilt, and the clicks and
+taps on the game's own buttons). The editor setup sets **Active Input Handling** to "Input System
+Package (New)" whenever the package is installed and offers to restart Unity once to apply it. If
+the package is missing, the game falls back to the old Input Manager and the axes in
 `ProjectSettings/InputManager.asset`.
 
 ## How it's built

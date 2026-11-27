@@ -9,10 +9,10 @@ namespace OneLastDrive.EditorTools
 {
     /// <summary>
     /// Project setup. On every editor load it makes sure the boot scene is first in the build scene
-    /// list (so Unity's Build button never asks to save an Untitled scene) and opens it when the
-    /// editor starts on an empty Untitled scene. The first time, it also applies player settings for
-    /// iOS, Android, Mac and Windows and checks Active Input Handling. The game builds its whole world
-    /// at runtime, so the boot scene itself is empty.
+    /// list (so Unity's Build button never asks to save an Untitled scene), that Active Input
+    /// Handling matches the installed input package, and opens the boot scene when the editor starts
+    /// on an empty Untitled scene. The first time, it also applies player settings for iOS, Android,
+    /// Mac and Windows. The game builds its whole world at runtime, so the boot scene itself is empty.
     /// </summary>
     [InitializeOnLoad]
     public static class ProjectSetup
@@ -43,8 +43,9 @@ namespace OneLastDrive.EditorTools
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode) return;
                 EnsureBuildScenes();
-                OpenBootSceneIfUntitled();
                 if (!SetUpCurrent) Run(false);
+                CheckInputHandling(true);
+                OpenBootSceneIfUntitled();
             };
         }
 
@@ -93,7 +94,7 @@ namespace OneLastDrive.EditorTools
             PlayerSettings.iOS.appleEnableAutomaticSigning = true;
             PlayerSettings.macOS.buildNumber = "1";
 
-            CheckInputHandling();
+            CheckInputHandling(false);
             EnsureBuildScenes();
             AssetDatabase.SaveAssets();
             Directory.CreateDirectory("Library");
@@ -101,23 +102,38 @@ namespace OneLastDrive.EditorTools
             if (!quiet) Debug.Log("[OneLastDrive] Project set up (" + BundleId + ", team " + AppleTeamId + "). Press Play in the Boot scene: the game boots itself.");
         }
 
+        // Player Settings > Active Input Handling, as stored in ProjectSettings.asset.
+        private const int InputManagerOnly = 0, InputSystemOnly = 1;
+
         /// <summary>
-        /// The game reads devices through RawInput, which uses the Input System package (listed in
-        /// Packages/manifest.json) and falls back to the old Input Manager. Only if the package is
-        /// missing while Unity is set to the new system alone is there nothing to read, so switch then.
+        /// The game reads every device, and every click and tap on its buttons, through RawInput.
+        /// With the Input System package installed (it's in Packages/manifest.json) Active Input
+        /// Handling should be "Input System Package (New)": the old Input Manager is deprecated in
+        /// Unity 6.3, and with it switched off the package stops asking to enable its backends.
+        /// Without the package, fall back to the Input Manager. Unity applies the change on restart.
         /// </summary>
-        private static void CheckInputHandling()
+        private static void CheckInputHandling(bool offerRestart)
         {
-#if !OLD_INPUTSYSTEM_PACKAGE
+#if OLD_INPUTSYSTEM_PACKAGE
+            const int want = InputSystemOnly;
+            const string label = "Input System Package (New)";
+#else
+            const int want = InputManagerOnly;
+            const string label = "Input Manager (Old)";
+#endif
             var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
             if (assets == null || assets.Length == 0) return;
             var so = new SerializedObject(assets[0]);
             var prop = so.FindProperty("activeInputHandler");
-            if (prop == null || prop.intValue != 1) return;
-            prop.intValue = 0;
+            if (prop == null || prop.intValue == want) return;
+            prop.intValue = want;
             so.ApplyModifiedProperties();
-            Debug.LogWarning("[OneLastDrive] The Input System package isn't installed, so Active Input Handling was set to the Input Manager. Restart the editor for it to take effect.");
-#endif
+            AssetDatabase.SaveAssets();
+            const string msg = "Active Input Handling is now \"" + label + "\". Unity applies it after a restart.";
+            if (offerRestart && !Application.isBatchMode && EditorUtility.DisplayDialog("One Last Drive", msg, "Restart now", "Later"))
+                EditorApplication.OpenProject(Directory.GetCurrentDirectory());
+            else
+                Debug.LogWarning("[OneLastDrive] " + msg);
         }
 
         /// <summary>Puts the boot scene first and enabled in the build scene list; keeps any others.</summary>

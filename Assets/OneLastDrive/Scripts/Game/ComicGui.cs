@@ -32,6 +32,26 @@ namespace OneLastDrive.Game
             GUI.matrix = Matrix4x4.Scale(new Vector3(Scale, Scale, 1f));
         }
 
+        /// <summary>Where a click or tap landed this frame (GUI space), until a button takes it.</summary>
+        public static Vector2? Tap;
+
+        /// <summary>The mouse in GUI space, for hover highlights; null on touch screens.</summary>
+        public static Vector2? Pointer;
+
+        public static Vector2 ScreenToGui(Vector2 screen) => new Vector2(screen.x, Screen.height - screen.y) / Scale;
+
+        /// <summary>
+        /// True once if this frame's click or tap landed in r (GUI space), which then uses it up.
+        /// The game's buttons go through this rather than GUI.Button: IMGUI gets no input events at
+        /// runtime when Unity runs the Input System package alone, and one source means one press.
+        /// </summary>
+        public static bool Hit(Rect r)
+        {
+            if (Tap == null || !r.Contains(Tap.Value)) return false;
+            Tap = null;
+            return true;
+        }
+
         /// <summary>
         /// The part of the screen clear of notches, the Dynamic Island and the home indicator, in
         /// this GUI space. The whole screen on desktops.
@@ -398,10 +418,10 @@ namespace OneLastDrive.Game
 
         public static bool Button(Rect r, string text, bool selected, int size = 34)
         {
-            bool hover = r.Contains(Event.current.mousePosition);
+            bool hover = Pointer.HasValue && r.Contains(Pointer.Value);
             Panel(r, selected || hover ? Caption : Paper, selected ? 6f : 4f);
             GUI.Label(r, text, Style(true, size, Ink, TextAnchor.MiddleCenter));
-            return GUI.Button(r, GUIContent.none, GUIStyle.none);
+            return Hit(r);
         }
 
         /// <summary>Converts a world point to this virtual GUI space; false if behind the camera.</summary>
