@@ -177,7 +177,7 @@ CHARACTERS = [
     dict(name="cal", group="people", title='Cal "Wheels" Navarro', pron="he", start=True,
          role="the game's hero, a former stunt driver",
          short="man in the same open leather jacket",
-         looks="a lean, wiry man of 41, calm and watchful. Tan skin, short dark hair swept back with grey at the "
+         looks="a lean, wiry man of 41, calm and watchful, with an original face of his own that does not resemble any real actor or famous person. Tan skin, short dark hair swept back with grey at the "
                "temples, and a five o'clock shadow along his jaw. He wears a worn brown leather jacket hanging open "
                "over a plain white T-shirt, a dark leather belt with a small square chrome buckle, dark indigo jeans, "
                "scuffed dark brown leather work boots and dark brown leather driving gloves.",
@@ -198,7 +198,7 @@ CHARACTERS = [
     dict(name="june", group="people", title="June Okafor", pron="she", start=True,
          role="the girl who rides with the hero",
          short="girl in the same yellow raincoat",
-         looks="a brave, curious ten-year-old girl with brown skin, rosy cheeks, bright eyes and a big round puff of "
+         looks="a brave, curious ten-year-old girl, tall for her age with an older child's face (not a little child), with brown skin, rosy cheeks, bright eyes and a big round puff of "
                "dark curly hair on top of her head, held with a yellow hair tie. She wears a bright sunflower-yellow "
                "raincoat cut in an A-line that flares out to just above her knees, with three wooden toggle buttons "
                "down the front, two patch pockets at the hips and the hood bunched behind her neck; plum-purple "
@@ -420,7 +420,8 @@ CHARACTERS = [
 # (name, kind, title, what it is, anything particular)
 VEHICLES = [
     ("hoshi_kite", "car", "Hoshi Kite (Cal's car)",
-     "an original compact four-door sedan in the style of a 1990s Japanese economy car: a rounded wedge body, a short "
+     "an original compact four-door sedan in the style of a 1990s Japanese economy car, a fictional make with a plain grille "
+     "and no badge, emblem or logo anywhere: a rounded wedge body, a short "
      "sloping hood, small rectangular headlights and a short trunk. Sun-faded burgundy paint, bleached almost pink on "
      "the roof and hood and deeper burgundy down the sides. Survivor modifications, armoured by hand: a welded steel "
      "tube push bar across the nose, a riveted steel plate bolted on the hood, wire-mesh cages over the headlights, the "
