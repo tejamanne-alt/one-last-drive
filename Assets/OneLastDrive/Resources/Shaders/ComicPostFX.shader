@@ -40,6 +40,7 @@ Shader "Hidden/OneLastDrive/ComicPostFX"
     float _TimeX;
     float _EdgeNormal;
     float _EdgeDepth;
+    float _CamFar;          // the camera's far plane in metres (set by ComicPostFX; Blit resets _ProjectionParams)
     float _OLD_HalftoneDensity;
     float _OLD_PrintScale;
 
@@ -93,19 +94,23 @@ Shader "Hidden/OneLastDrive/ComicPostFX"
     float InkEdge(float2 uv)
     {
         float2 o = abs(_MainTex_TexelSize.xy) * max(1.0, _ScreenParams.y / 1080.0) * max(1.0, _OLD_PrintScale * 0.8);
-        float d0, d1, d2, d3;
-        float3 n0, n1, n2, n3;
+        float dc, d0, d1, d2, d3;
+        float3 nc, n0, n1, n2, n3;
+        DecodeAt(uv, dc, nc);
         DecodeAt(uv + float2(-o.x, o.y), d0, n0);
         DecodeAt(uv + float2(o.x, -o.y), d1, n1);
         DecodeAt(uv + float2(o.x, o.y), d2, n2);
         DecodeAt(uv + float2(-o.x, -o.y), d3, n3);
         float dn = length(n0 - n1) + length(n2 - n3);
-        float dmin = max(min(min(d0, d1), min(d2, d3)), 0.0001);
-        float dd = (abs(d0 - d1) + abs(d2 - d3)) / dmin;
+        dc = max(dc, 1e-5); d0 = max(d0, 1e-5); d1 = max(d1, 1e-5); d2 = max(d2, 1e-5); d3 = max(d3, 1e-5);
+        // Depth: the second difference of inverse depth along each diagonal. It is zero on any
+        // flat surface however steeply it is seen (a road or a field running to the horizon never
+        // inks), and large across a silhouette, whichever side of it the centre falls on.
+        float dd = max(abs(dc / d0 + dc / d1 - 2.0), abs(dc / d2 + dc / d3 - 2.0));
         float e = max(smoothstep(_EdgeNormal, _EdgeNormal * 1.6, dn), smoothstep(_EdgeDepth, _EdgeDepth * 1.8, dd));
-        // Fade the ink out with distance (in metres) so far fences, crops and hills stay light
-        // and hazy instead of turning into a band of scribble.
-        float metres = dmin * _ProjectionParams.z;
+        // Fade the ink out with distance, in metres from the nearest sample (so a near object
+        // keeps its silhouette against the far background); far fields stay light and hazy.
+        float metres = min(dc, min(min(d0, d1), min(d2, d3))) * _CamFar;
         return e * (1.0 - smoothstep(35.0, 140.0, metres));
     }
     #endif
@@ -169,7 +174,7 @@ Shader "Hidden/OneLastDrive/ComicPostFX"
 
         // Paper: warm the whites a little, then grain and fibres.
         float maxPaper = max(max(_PaperColor.r, _PaperColor.g), max(_PaperColor.b, 0.01));
-        col *= lerp(float3(1, 1, 1), _PaperColor.rgb / maxPaper, 0.2 * _Grain);
+        col *= lerp(float3(1, 1, 1), _PaperColor.rgb / maxPaper, 0.07 * _Grain);
         float2 paperPx = pixel / print;
         float grain = Hash12(floor(paperPx));
         float fibre = ValueNoise(paperPx * 0.045) * 0.6 + ValueNoise(paperPx * 0.011) * 0.4;

@@ -49,7 +49,7 @@ namespace OneLastDrive.Game
             {
                 case "illinois":
                     // Brick red and steel blue.
-                    p.GradeTint = Hex("#FBEFE4");
+                    p.GradeTint = Hex("#FFFAF6");
                     p.SkyTop = Color.Lerp(p.SkyTop, Hex("#4F78A6"), 0.35f);
                     p.Grass = Hex("#7DA244");
                     p.Dirt = Hex("#9A7450");
@@ -114,8 +114,8 @@ namespace OneLastDrive.Game
                 case TimeOfDay.Afternoon:
                     // Warm late-afternoon light: a peach horizon haze, lilac ambient, violet-blue shade.
                     p.SkyTop = Hex("#3A79C9"); p.SkyHorizon = Hex("#F7D6A6"); p.SkyGround = Hex("#B09574");
-                    p.SunColor = Hex("#FFE0B0"); p.SunIntensity = 1.25f; p.AmbientColor = Hex("#AEA9C8"); p.ShadowTint = Hex("#5E5496");
-                    p.SunDirection = new Vector3(0.5f, -0.62f, 0.6f); p.FogColor = Hex("#EFD9B6"); p.GradeTint = Color.white;
+                    p.SunColor = Hex("#FFE8C8"); p.SunIntensity = 1.25f; p.AmbientColor = Hex("#AEAACB"); p.ShadowTint = Hex("#5E5496");
+                    p.SunDirection = new Vector3(0.5f, -0.62f, 0.6f); p.FogColor = Hex("#E6DAD4"); p.GradeTint = Color.white;
                     break;
                 case TimeOfDay.GoldenHour:
                 case TimeOfDay.Dusk:
