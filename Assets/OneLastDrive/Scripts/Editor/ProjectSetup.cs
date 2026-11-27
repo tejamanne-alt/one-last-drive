@@ -20,8 +20,10 @@ namespace OneLastDrive.EditorTools
         public const string MainScene = "Assets/OneLastDrive/Scenes/Boot.unity";
         private const string Marker = "Library/OneLastDrive.setup";
 
-        // Project identity and signing defaults. Bump SetupVersion when these change so every
-        // checkout re-applies them once (after that, edits made in Player Settings are kept).
+        // Project identity and signing. These are enforced: re-applied on every editor load and
+        // before every build, and written into the generated Xcode project, so a Build Profile
+        // override or an appended Xcode project can't lose them. Change them here.
+        // SetupVersion only re-runs the one-time defaults in Run (orientation, backends, ...).
         public const string SetupVersion = "2";
         public const string CompanyName = "Astradite";
         public const string ProductName = "One Last Drive";
@@ -44,6 +46,7 @@ namespace OneLastDrive.EditorTools
                 if (EditorApplication.isPlayingOrWillChangePlaymode) return;
                 EnsureBuildScenes();
                 if (!SetUpCurrent) Run(false);
+                EnsureIdentity();
                 CheckInputHandling(true);
                 OpenBootSceneIfUntitled();
             };
@@ -60,8 +63,7 @@ namespace OneLastDrive.EditorTools
 
         public static void Run(bool quiet)
         {
-            PlayerSettings.companyName = CompanyName;
-            PlayerSettings.productName = ProductName;
+            ApplyIdentity();
             PlayerSettings.bundleVersion = Version;
             PlayerSettings.iOS.buildNumber = "1";
             PlayerSettings.Android.bundleVersionCode = 1;
@@ -73,25 +75,15 @@ namespace OneLastDrive.EditorTools
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.runInBackground = false;
 
-            const string id = BundleId;
 #if UNITY_2021_2_OR_NEWER
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, id);
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, id);
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, id);
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
 #else
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, id);
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.iOS, id);
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, id);
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.iOS, ScriptingImplementation.IL2CPP);
 #endif
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.iOS.targetOSVersionString = "15.0";
-            // Sign with this team automatically, so Xcode opens with the right team every build.
-            PlayerSettings.iOS.appleDeveloperTeamID = AppleTeamId;
-            PlayerSettings.iOS.appleEnableAutomaticSigning = true;
             PlayerSettings.macOS.buildNumber = "1";
 
             CheckInputHandling(false);
@@ -100,6 +92,72 @@ namespace OneLastDrive.EditorTools
             Directory.CreateDirectory("Library");
             File.WriteAllText(Marker, "v" + SetupVersion);
             if (!quiet) Debug.Log("[OneLastDrive] Project set up (" + BundleId + ", team " + AppleTeamId + "). Press Play in the Boot scene: the game boots itself.");
+        }
+
+#if UNITY_2021_2_OR_NEWER
+        private static string GetId(NamedBuildTarget t) => PlayerSettings.GetApplicationIdentifier(t);
+        private static void SetId(NamedBuildTarget t) => PlayerSettings.SetApplicationIdentifier(t, BundleId);
+        private static readonly NamedBuildTarget[] IdTargets = { NamedBuildTarget.Android, NamedBuildTarget.iOS, NamedBuildTarget.Standalone };
+#else
+        private static string GetId(BuildTargetGroup t) => PlayerSettings.GetApplicationIdentifier(t);
+        private static void SetId(BuildTargetGroup t) => PlayerSettings.SetApplicationIdentifier(t, BundleId);
+        private static readonly BuildTargetGroup[] IdTargets = { BuildTargetGroup.Android, BuildTargetGroup.iOS, BuildTargetGroup.Standalone };
+#endif
+
+        /// <summary>True when the names, the package name / bundle identifier and iOS signing match the constants.</summary>
+        public static bool IdentityCurrent()
+        {
+            if (PlayerSettings.companyName != CompanyName || PlayerSettings.productName != ProductName) return false;
+            foreach (var t in IdTargets) if (GetId(t) != BundleId) return false;
+            return PlayerSettings.iOS.appleDeveloperTeamID == AppleTeamId && PlayerSettings.iOS.appleEnableAutomaticSigning;
+        }
+
+        /// <summary>
+        /// Sets the company and product names, the package name / bundle identifier on Android,
+        /// iOS and Mac/Windows, and iOS automatic signing with the Apple team.
+        /// </summary>
+        public static void ApplyIdentity()
+        {
+            PlayerSettings.companyName = CompanyName;
+            PlayerSettings.productName = ProductName;
+            foreach (var t in IdTargets) SetId(t);
+            PlayerSettings.iOS.appleDeveloperTeamID = AppleTeamId;
+            PlayerSettings.iOS.appleEnableAutomaticSigning = true;
+            TickOverrideIdentifierBoxes();
+        }
+
+        /// <summary>Applies the identity if anything differs; true if it changed something.</summary>
+        public static bool EnsureIdentity()
+        {
+            if (IdentityCurrent()) return false;
+            ApplyIdentity();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[OneLastDrive] Package name / bundle identifier set to " + BundleId + ", iOS automatic signing with team " + AppleTeamId + ".");
+            return true;
+        }
+
+        /// <summary>
+        /// Newer Unity versions have "Override Default Package Name / Bundle Identifier" boxes that,
+        /// left unticked, build with a name made from the company and product names instead. Tick
+        /// any such box so the identifier above is the one used. Matched by name, since the
+        /// serialized names aren't documented; does nothing on versions without them.
+        /// </summary>
+        private static void TickOverrideIdentifierBoxes()
+        {
+            var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if (assets == null || assets.Length == 0) return;
+            var so = new SerializedObject(assets[0]);
+            var it = so.GetIterator();
+            bool changed = false;
+            while (it.Next(true))
+            {
+                if (it.propertyType != SerializedPropertyType.Boolean) continue;
+                string n = it.name;
+                if (n.IndexOf("override", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (n.IndexOf("Identifier", System.StringComparison.OrdinalIgnoreCase) < 0 && n.IndexOf("PackageName", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (!it.boolValue) { it.boolValue = true; changed = true; }
+            }
+            if (changed) so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // Player Settings > Active Input Handling, as stored in ProjectSettings.asset.
@@ -217,7 +275,8 @@ namespace OneLastDrive.EditorTools
 
         private static void Build(BuildTarget target, string path)
         {
-            // Apply the defaults once if needed, but don't overwrite later Player Settings edits.
+            // The one-time defaults if this checkout hasn't had them; identity and signing are
+            // applied again by IdentityBuildStep.
             ProjectSetup.EnsureSetUp();
             ProjectSetup.EnsureBuildScenes();
             var options = new BuildPlayerOptions
@@ -231,6 +290,25 @@ namespace OneLastDrive.EditorTools
             var s = report.summary;
             Debug.Log("[OneLastDrive] " + target + ": " + s.result + " (" + s.totalSize / (1024 * 1024) + " MB, " + s.totalErrors + " errors)");
             if (Application.isBatchMode && s.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+        }
+    }
+
+    /// <summary>
+    /// Every build, from any menu or Build Profile: re-applies the package name / bundle identifier
+    /// and signing before it starts, and for iOS writes the bundle identifier, team and automatic
+    /// signing into the generated Xcode project, including one Unity appended to rather than replaced.
+    /// </summary>
+    public sealed class IdentityBuildStep : IPreprocessBuildWithReport, IPostprocessBuildWithReport
+    {
+        public int callbackOrder => 0;
+
+        public void OnPreprocessBuild(BuildReport report) => ProjectSetup.EnsureIdentity();
+
+        public void OnPostprocessBuild(BuildReport report)
+        {
+#if UNITY_IOS
+            if (report.summary.platform == BuildTarget.iOS) XcodeSigning.Apply(report.summary.outputPath);
+#endif
         }
     }
 }
