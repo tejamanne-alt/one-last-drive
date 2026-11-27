@@ -100,6 +100,7 @@ Every station is run through a car-speaker chain: band-pass, presence peak, satu
 
 | Engine voice | Character |
 | --- | --- |
+| Compact | Buzzy, high-revving four-cylinder through a tired aftermarket muffler, 850 to 7600 RPM, 5 gears (the Hoshi Kite) |
 | Muscle | Lumpy cross-plane V8, 780 to 6400 RPM, 5 gears, crackles on lift-off |
 | Race | V10 scream to 9800 RPM, 6 gears |
 | Truck | Diesel I6, 8 gears, knock and turbo whine |

@@ -223,6 +223,7 @@ namespace OneLastDrive.Game
                 case VehicleClass.Electric: return EngineVoice.Electric;
                 case VehicleClass.GangBike: return EngineVoice.Bike;
                 case VehicleClass.BossTowRig: return EngineVoice.Truck;
+                case VehicleClass.Compact: return EngineVoice.Compact;
                 default: return EngineVoice.Muscle;
             }
         }

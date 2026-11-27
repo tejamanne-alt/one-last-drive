@@ -13,7 +13,7 @@ namespace OneLastDrive.Game.Audio
     public enum MusicMode { None, Title, Battle, Boss, Leisure, SafeStop, Cutscene, Ending }
 
     /// <summary>One engine voice per vehicle class.</summary>
-    public enum EngineVoice { Muscle, Race, Truck, Pickup, Armored, Cruiser, Coach, Electric, Bike }
+    public enum EngineVoice { Muscle, Race, Truck, Pickup, Armored, Cruiser, Coach, Electric, Bike, Compact }
 
     public static class AudioNames
     {
@@ -27,6 +27,7 @@ namespace OneLastDrive.Game.Audio
             switch (c)
             {
                 case OneLastDrive.Core.VehicleClass.Muscle: return EngineVoice.Muscle;
+                case OneLastDrive.Core.VehicleClass.Compact: return EngineVoice.Compact;
                 case OneLastDrive.Core.VehicleClass.Race: return EngineVoice.Race;
                 case OneLastDrive.Core.VehicleClass.Semi: return EngineVoice.Truck;
                 case OneLastDrive.Core.VehicleClass.Pickup: return EngineVoice.Pickup;

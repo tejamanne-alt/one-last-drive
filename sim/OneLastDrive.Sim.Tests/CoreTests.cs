@@ -304,7 +304,7 @@ public class CoreTests
         Assert.Equal(VehicleCatalog.Coronet, run.VehicleId);
         Assert.Equal(0, run.Batteries);
         Assert.True(run.Fuel >= fuelBefore, "fuel is siphoned across");
-        // Stallion and Coronet share the Medium chassis: body upgrades carry over. Gear always does.
+        // The Kite and the Coronet share the Medium chassis: body upgrades carry over. Gear always does.
         Assert.Contains("turbo", run.Upgrades);
         Assert.Contains("oil_dropper", run.OwnedGear);
 
@@ -446,7 +446,7 @@ public class CoreTests
         var run = Level03Springfield.FreshRun();
         var sim = new LevelSim(Level08UnderTheStars.Build(), run);
         Assert.Equal(VehicleCatalog.Coronet, run.VehicleId);
-        Assert.Contains(run.Stored, v => v.VehicleId == VehicleCatalog.Stallion);
+        Assert.Contains(run.Stored, v => v.VehicleId == VehicleCatalog.Kite);
     }
 
     [Fact]
@@ -478,11 +478,50 @@ public class CoreTests
         Assert.Equal(VehicleCatalog.Ridgeback, sim.Player.Spec.Id);
         Assert.Equal(VehicleCatalog.Ridgeback, sim.Run.VehicleId);
         Assert.True(sim.Run.Fuel >= fuel, "the old tank is siphoned across");
-        Assert.Contains(sim.Obstacles, o => o.Tag == "parked" && o.Model == VehicleCatalog.Stallion);
+        Assert.Contains(sim.Obstacles, o => o.Tag == "parked" && o.Model == VehicleCatalog.Kite);
         // And it drives (turning back toward the road, away from the pumps).
         var start = sim.Player.Pos2;
         Run(sim, 3f, s => Floor(-0.6f));
         _out.WriteLine($"moved {Vector2.Distance(start, sim.Player.Pos2):0.0} m, speed {sim.Player.Speed:0.0}");
         Assert.True(Vector2.Distance(start, sim.Player.Pos2) > 8f);
+    }
+
+    [Fact]
+    public void EveryRunStartsInTheHoshiKite()
+    {
+        var run = Level03Springfield.FreshRun();
+        Assert.Equal(VehicleCatalog.Kite, run.VehicleId);
+        var kite = VehicleCatalog.Get(VehicleCatalog.Kite);
+        var stallion = VehicleCatalog.Get(VehicleCatalog.Stallion);
+        var bulwark = VehicleCatalog.Get(VehicleCatalog.Bulwark);
+        Assert.Equal("#93545D", kite.PaintHex);
+        Assert.Equal(VehicleClass.Compact, kite.Class);
+        // Moderately armored: tougher than the muscle car, nowhere near the armored truck.
+        Assert.InRange(kite.ArmorRating, stallion.ArmorRating + 0.05f, bulwark.ArmorRating - 0.2f);
+        // An economy compact: thriftier, nimbler, slower and lighter than the Stallion.
+        Assert.True(kite.FuelPerKm < stallion.FuelPerKm);
+        Assert.True(kite.SteerMaxDeg > stallion.SteerMaxDeg);
+        Assert.True(kite.TopSpeed < stallion.TopSpeed);
+        Assert.True(kite.Mass < stallion.Mass);
+
+        var t = StraightTrack();
+        var car = Car(t, VehicleCatalog.Kite);
+        float time = 0f, t100 = -1f;
+        while (time < 20f)
+        {
+            car.Step(LevelSim.FixedDt, new DriveInput { Throttle = 1f }, t);
+            time += LevelSim.FixedDt;
+            if (t100 < 0f && car.SpeedKmh >= 100f) t100 = time;
+        }
+        _out.WriteLine($"Kite 0-100 km/h {t100:0.00}s, after 20s {car.SpeedKmh:0} km/h");
+        Assert.InRange(t100, 3.5f, 8f);
+        Assert.InRange(car.SpeedKmh, 165f, 190f);
+
+        // Its own armor soaks more of a side-swipe than the Stallion's does.
+        var dk = new CarDamage();
+        var ds = new CarDamage();
+        DamageModel.Apply(dk, 0.2f, HitZone.Left, kite.ArmorRating, VehicleMods.Default);
+        DamageModel.Apply(ds, 0.2f, HitZone.Left, stallion.ArmorRating, VehicleMods.Default);
+        Assert.True(dk.Tires > ds.Tires && dk.FuelTank > ds.FuelTank);
     }
 }

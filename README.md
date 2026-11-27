@@ -12,6 +12,7 @@ living-comic-book look.
 
 | | |
 | --- | --- |
+| **The car** | Cal's Hoshi Kite: a Civic-style compact four-door (fictional brand) in washed-out burgundy, moderately armored by hand. Thrifty and nimble, light for ramming. |
 | **Level 3, Springfield** (battle, afternoon) | Cornfield outskirts full of shamblers, a dead truck stop detour (fuel, scrap, a battery, a pickup truck to salvage), the Rust Saints' first bike-and-raider attacks, their barricade (boost through it or swing through the motel lot), a brute, a bloater you can pop by shoving a wreck into it, and the boss: Saint Christopher's tow-truck war-rig. Ends at the Mother Road Garage. |
 | **The safe stop** | Repair the five parts with scrap, buy upgrades from the four trees (Ram, Armor, Engine, Gear), buy fuel and parts, and walk the salvage lot: pop the hood on a Coronet Skyliner, a Stratos R9 and a Ridgeback. |
 | **Level 8, Under the Stars** (leisure, night) | Roof down in the Coronet across western Oklahoma. No fail state, minimal HUD. Photograph five landmarks, find hidden fuel caches, let June pick the radio station, answer her questions, and pull over at the scenic overlook where she names the constellations. Ends with the "Constellations" comic page. |
@@ -29,7 +30,7 @@ upgrade carry-over; save and continue.
 1. Install **Unity 6** (6000.0 LTS or newer) with the iOS, Android, Mac and/or Windows build
    support you want.
 2. Unity Hub, **Add project from disk**, choose this folder. The first import takes a few minutes
-   (68 models, fonts, shaders).
+   (69 models, fonts, shaders).
 3. The project sets itself up on first open (menu **One Last Drive > Set Up Project** runs it again):
    player settings, linear colour, the boot scene, and Active Input Handling. If it says it switched
    input handling, restart the editor.
@@ -66,7 +67,7 @@ vary by platform and driver, so check yours. Moving to the Input System package 
 - **Unity view layer** (`Scripts/Game`): streamed world, cars, puppets animated on twos, chase
   camera, comic HUD, cutscenes, safe stop, procedural audio, comic rendering.
 - **Blender pipeline** (`tools/blender`): every model is a script; `build_all.py` rebuilds all
-  68 models, manifests and the shared atlas. See [docs/ASSET_CONTRACT.md](docs/ASSET_CONTRACT.md)
+  69 models, manifests and the shared atlas. See [docs/ASSET_CONTRACT.md](docs/ASSET_CONTRACT.md)
   and the preview sheets in `docs/previews/`.
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/RENDERING.md](docs/RENDERING.md),

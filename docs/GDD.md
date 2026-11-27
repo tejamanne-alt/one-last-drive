@@ -89,7 +89,8 @@ All brands are fictional, which avoids licensing costs and lets the art team exa
 
 | Brand | Class | Signature vehicle | Strengths | Weaknesses |
 | --- | --- | --- | --- | --- |
-| **Vance Motor Co.** | Muscle car | Vance Stallion GT (the starting car, Cal's own) | Balanced speed and ramming, many upgrade slots | Thirsty on fuel |
+| **Hoshi Motors** | Compact | Hoshi Kite (the starting car, Cal's own): a Civic-style compact four-door in washed-out burgundy, moderately armored by hand | Thrifty, nimble, better armored than it looks | Light for ramming; brutes and big rigs shove it around |
+| **Vance Motor Co.** | Muscle car | Vance Stallion GT | Balanced speed and ramming, many upgrade slots | Thirsty on fuel |
 | **Stratos Racing** | Race car | Stratos R9 | Top speed, best handling | Low armor, bottoms out on rough roads, crowds stop it cold |
 | **Halvorsen Freight** | Semi truck | Halvorsen Titan 18 | Plows anything, huge fuel tank | Slow, wide turns, can't take narrow detours |
 | **Ridgeback** | Pickup / off-road | Ridgeback Outlaw 4x4 | Off-road detours, bed storage for extra fuel | Average at everything on asphalt |
@@ -197,7 +198,7 @@ One Last Drive is built in **Unity 6** with every model made in **Blender**, fol
 | --- | --- | --- |
 | Blender setup | Blender 5.2.3 LTS run headless as the `bpy` Python module; every model is built by a script, not by hand ([tools/blender/README.md](https://github.com/tejamanne-alt/kick-off/blob/main/tools/blender/README.md)) | Same setup. One script per vehicle brand, kit and character, so any model can be rebuilt or restyled in one run |
 | Export contract | `kit_lib.export_model`: FBX, front faces -Y, origin on the ground, one material of vertex colours times a shared atlas, recolourable parts in UV2.x, `Attach.*` empties for attachment points, a JSON manifest per kit | Same contract for every One Last Drive asset |
-| Cars | `car.py`: one Body mesh, four wheels (`Wheel.FL/FR/RL/RR`, origin at the hub), a `Front` marker, paint as UV2 part 1 so the game can repaint it, a JSON with paint and wheel radius | Starting point for all eight fictional brands. Add new `Attach.*` points for upgrades (ram, roof light, armor plates, harpoon) and swap-in damaged panels for dents, a smoking hood and a cracked windshield |
+| Cars | `car.py`: one Body mesh, four wheels (`Wheel.FL/FR/RL/RR`, origin at the hub), a `Front` marker, paint as UV2 part 1 so the game can repaint it, a JSON with paint and wheel radius | Starting point for all nine fictional brands. Add new `Attach.*` points for upgrades (ram, roof light, armor plates, harpoon) and swap-in damaged panels for dents, a smoking hood and a cracked windshield |
 | Characters | Kids built by script or from a supplied rigged model (`meshy_rigged.py`), drawn with `ToonCharacter.shader` and an ink-hull outline | June uses the primary-school kid pipeline; Cal uses the adult build (`kid.py --adult`) or a supplied rigged model. Zombies and gang members reuse the adult body with new outfits |
 | Environment kits | Kits for buildings, street, terrain, plants (California fan palm and date palm included) and barriers, each with its own atlas | New Route 66 kits in the same shape: motels, diners, gas stations, neon signs, desert terrain and rock, grain elevators, wrecked cars |
 | Comic look | `PostFX.shader` already has a comic halftone filter: cel bands, a 45-degree dot screen, hatching, an ink line from depth and normals, colour plates out of register, paper grain. `ComicLettering.shader` draws sound-effect lettering | The base of the "living comic book" style. New work: characters animated on twos, per-state colour grades, comic-panel freeze frames |

@@ -9,6 +9,13 @@
       "brand": "Vance Motor Co."
     },
     {
+      "name": "hoshi_kite",
+      "display_name": "Hoshi Kite",
+      "size": [1.85, 1.785, 4.728],
+      "kind": "car",
+      "brand": "Hoshi Motors"
+    },
+    {
       "name": "stratos_r9",
       "display_name": "Stratos R9",
       "size": [2.032, 1.11, 4.507],

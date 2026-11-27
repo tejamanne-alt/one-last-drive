@@ -1,4 +1,4 @@
-"""Vehicles: the eight fictional brands, the Rust Saints gang, the boss tow
+"""Vehicles: the nine fictional brands, the Rust Saints gang, the boss tow
 rig, a semi trailer and a burnt-out wreck.
 
 Most cars come out of :func:`build_car`, which takes a side profile of the
@@ -642,6 +642,169 @@ def build_vance_stallion_gt():
         taillights=[dict(x=s * 0.6, y=2.4, z=0.68, w=0.48, h=0.1) for s in (1, -1)],
         wheels=dict(r=0.36, w=0.25, w_rear=0.3, track=1.56, front_y=-1.4, rear_y=1.4, style="muscle"),
         exhaust=(0.48, 2.48, 0.25), seat_y=0.25, seat_z=0.42,
+        body_extra=body_extra,
+    ))
+
+
+# ---------------------------------------------------------------------------
+# Hoshi Kite: Cal's compact four-door, sun-faded burgundy, armoured by hand
+
+
+def _centroid(b, f):
+    vs = [b.verts[i] for i in f.verts]
+    return sum(vs, Vector()) / len(vs)
+
+
+@model(KIT)
+def build_hoshi_kite():
+    """A plain economy compact: short sloped nose, tall cab-forward glasshouse,
+    stubby trunk. Paint is sun-faded (lighter on top than down the sides), one
+    front fender is a grey-primer replacement, rust eats the arches, and the
+    armour is the kind a getaway driver welds on himself: push bar, a riveted
+    plate over the engine, sill plates, mesh over the rear glass, lamp cages,
+    and a roof rack with a jerry can."""
+    axle = 0.31
+    hw = 0.88
+    lower = outline(0.2, -2.16, 2.18, [(-1.31, 0.39, axle), (1.31, 0.39, axle)], [
+        (2.2, 0.3), (2.24, 0.56), (2.22, 0.86), (2.1, 0.95), (1.55, 0.97), (1.38, 0.94),
+        (-0.84, 0.9), (-1.05, 0.86), (-1.85, 0.77), (-2.12, 0.71), (-2.21, 0.62), (-2.22, 0.32)])
+    gh = [(-0.84, 0.9), (1.4, 0.92), (0.9, 1.4), (-0.1, 1.42)]
+    gh_hw, gh_taper = 0.7, 0.16
+    b_pillar = 0.36
+    steel = dict(color=PAL["gunmetal"], part=BASE, cell="rivets")
+    weld = dict(color="#3A3C40", part=BASE)
+
+    # Paint fades: bleached on the sun-facing tops, deeper burgundy down the sides.
+    TOP = K.hex_rgb("#F7F3F3")
+    SIDE = K.hex_rgb("#DCD3D4")
+    LOW = K.hex_rgb("#CBC1C2")
+    PRIMER = K.hex_rgb("#8E918C")
+
+    def fade(b):
+        def f(face):
+            if face.part != PAINT:
+                return
+            c = _centroid(b, face)
+            face.color = TOP if c.z > 0.93 else (SIDE if c.z > 0.5 else LOW)
+            # rust round the arches and along the bottom
+            near_arch = abs(c.y + 1.31) < 0.52 or abs(c.y - 1.31) < 0.52
+            if (c.z < 0.62 and near_arch) or c.z < 0.3:
+                face.cell = "rust"
+        b.recolor(f)
+
+    def window_x(z):
+        zmin, zmax = 0.9, 1.42
+        return gh_hw * (1 - gh_taper * (z - zmin) / (zmax - zmin))
+
+    def body_extra(b, ctx):
+        fade(b)
+        # the grey-primer replacement fender, front left: a skin over the wing,
+        # cut round the wheel arch, with the bare-metal edge showing
+        x = hw + 0.006
+        arch_pts = arch(-1.31, 0.41, 0.2, axle, 8)
+        top = lambda y: top_z(lower, y) - 0.05
+        primer = dict(color=PRIMER, part=BASE, cell="grime")
+        b.box_minmax((x - 0.012, -2.08, 0.32), (x + 0.012, arch_pts[0][0], top(-1.9)), **primer)
+        b.box_minmax((x - 0.012, arch_pts[-1][0], 0.32), (x + 0.012, -0.83, top(-0.86)), **primer)
+        for i in range(len(arch_pts) - 1):
+            (y0, z0), (y1, z1) = arch_pts[i], arch_pts[i + 1]
+            yl, yr = min(y0, y1), max(y0, y1)
+            b.box_minmax((x - 0.012, yl, max(z0, z1)), (x + 0.012, yr, top((yl + yr) / 2)), **primer)
+        b.beam((x + 0.014, -2.08, top(-2.0)), (x + 0.014, -0.83, top(-0.86)), 0.012, color=PAL["steel"])
+        # rocker armour: riveted steel strips along both sills, under the doors
+        for s in (1, -1):
+            b.box_minmax((s * (hw + 0.005) - (0.035 if s > 0 else 0), -1.0, 0.24),
+                         (s * (hw + 0.005) + (0.035 if s < 0 else 0), 1.0, 0.41), **steel)
+            # bolted guards over the rear wheel arch lips
+            pts = arch(1.31, 0.42, 0.2, axle, 8)
+            for i in range(len(pts) - 1):
+                b.beam((s * (hw + 0.012), pts[i][0], pts[i][1]), (s * (hw + 0.012), pts[i + 1][0], pts[i + 1][1]), 0.045, 0.02,
+                       up=(s, 0, 0), color=PAL["gunmetal"], extend=0.01)
+        # welded mesh over the rear side windows (front ones stay clear to drive by)
+        for s in (1, -1):
+            zs = [0.97, 1.13, 1.29]
+            for z in zs:
+                y1 = 0.9 + (1.4 - 0.9) * (1.4 - z) / (1.4 - 0.92) - 0.06
+                b.beam((s * (window_x(z) + 0.025), b_pillar + 0.06, z), (s * (window_x(z) + 0.025), y1, z), 0.018, **weld)
+            for y in (0.52, 0.72, 0.92, 1.12):
+                ztop = 1.38 if y < 0.9 else 1.4 - (y - 0.9) * (1.4 - 0.92) / (1.4 - 0.9) - 0.04
+                if ztop < 1.0:
+                    continue
+                b.beam((s * (window_x(0.95) + 0.025), y, 0.95), (s * (window_x(ztop) + 0.025), y, ztop), 0.018, **weld)
+        # mesh over the rear window
+        for k in range(4):
+            t = (k + 0.5) / 4
+            z = 0.95 + (1.38 - 0.95) * t
+            y = 1.37 - (1.37 - 0.93) * t
+            w = window_x(z) - 0.06
+            b.beam((w, y + 0.03, z), (-w, y + 0.03, z), 0.018, **weld)
+        for x in (-0.4, 0.0, 0.4):
+            b.beam((x, 1.38, 0.95), (x, 0.93, 1.38), 0.018, **weld)
+        # roof rack: rails, cross bars, a jerry can and a strapped tarp roll
+        for s in (1, -1):
+            b.beam((s * 0.52, -0.05, 1.47), (s * 0.52, 0.86, 1.47), 0.035, color=PAL["black"])
+            for y in (-0.02, 0.83):
+                b.beam((s * 0.52, y, 1.42), (s * 0.52, y, 1.47), 0.03, color=PAL["black"])
+        for y in (0.1, 0.45, 0.78):
+            b.beam((0.54, y, 1.48), (-0.54, y, 1.48), 0.03, color=PAL["black"])
+        b.box((0.24, 0.42, 1.62), (0.2, 0.36, 0.26), bevel=0.02, color=PAL["tail_lamp"])
+        b.box((0.24, 0.42, 1.765), (0.06, 0.06, 0.04), color=PAL["black"])
+        b.cylinder((-0.2, 0.42, 1.58), 0.11, 0.72, "y", 10, color="#6E7356", cell="fabric")
+        for y in (0.2, 0.64):
+            b.beam((-0.33, y, 1.48), (-0.33, y, 1.7), 0.02, color=PAL["black"])
+        # cages over the headlights
+        for s in (1, -1):
+            for dz in (-0.04, 0.04):
+                b.beam((s * 0.42, -2.27, 0.63 + dz), (s * 0.78, -2.27, 0.63 + dz), 0.014, **weld)
+            for x in (0.5, 0.7):
+                b.beam((s * x, -2.27, 0.56), (s * x, -2.27, 0.7), 0.014, **weld)
+        # a blank, sun-bleached licence plate on the trunk lid
+        b.box((0, 2.245, 0.66), (0.42, 0.014, 0.14), color=PAL["black"])
+        b.box((0, 2.254, 0.66), (0.38, 0.012, 0.11), color=PAL["cream"], cell="grime")
+        # mirrors, a little lip spoiler, the dented exhaust, a wrench-shaped antenna
+        mirrors(b, 0.8, -0.62, 0.98, color=dict(color=PAL["black"]))
+        b.box((0, 2.0, 0.985), (1.3, 0.14, 0.03), color=PAL["black"])
+        b.cylinder((0.48, 2.25, 0.24), 0.035, 0.16, "y", 8, color=PAL["steel"])
+        b.beam((-0.6, 1.8, 0.97), (-0.62, 1.95, 1.62), 0.008, color=PAL["black"])
+
+    def hood_plate(hb):
+        # riveted steel plate bolted over the engine
+        y = -1.45
+        z = top_z(lower, y) + 0.05
+        hb.box((0, y, z + 0.02), (1.0, 0.82, 0.025), color=PAL["gunmetal"], cell="rivets")
+        for s in (1, -1):
+            hb.cylinder((s * 0.46, y - 0.36, z + 0.04), 0.022, 0.02, "z", 6, color=PAL["steel"])
+            hb.cylinder((s * 0.46, y + 0.36, z + 0.04), 0.022, 0.02, "z", 6, color=PAL["steel"])
+
+    def door_extra(local, side):
+        # the seam between front and rear doors, and the rear door's handle
+        local.box((b_pillar, 0.66, 0.02), (0.02, 0.48, 0.01), color=PAL["black"])
+        local.box((b_pillar + 0.5, 0.78, 0.015), (0.14, 0.035, 0.025), color=PAL["chrome"])
+
+    def push_bar(bb):
+        # welded tube push bar across the nose
+        for s in (1, -1):
+            bb.beam((s * 0.4, -2.36, 0.26), (s * 0.4, -2.36, 0.8), 0.06, color=PAL["black"])
+            bb.beam((s * 0.4, -2.36, 0.3), (s * 0.4, -2.2, 0.3), 0.05, color=PAL["black"])
+        bb.beam((0.46, -2.36, 0.8), (-0.46, -2.36, 0.8), 0.06, color=PAL["black"])
+        bb.beam((0.46, -2.36, 0.56), (-0.46, -2.36, 0.56), 0.05, color=PAL["black"])
+        bb.box((0, -2.37, 0.4), (0.74, 0.04, 0.16), color=PAL["gunmetal"], cell="rivets")
+
+    return build_car(dict(
+        name="hoshi_kite", display="Hoshi Kite", brand="Hoshi Motors", paint="#93545D",
+        lower=lower, hw=hw, chamfer=0.07,
+        greenhouse=gh, gh_hw=gh_hw, gh_taper=gh_taper, gh_chamfer=0.06, b_pillar=b_pillar,
+        hood=dict(y0=-2.12, y1=-0.9, extra=hood_plate),
+        doors=dict(y0=-0.8, y1=1.24, z0=0.42, z1=0.88, extra=door_extra),
+        windshield=dict(a=(-0.82, 0.92), b=(-0.12, 1.41), hw_a=0.66, hw_b=0.6),
+        bumper=dict(y0=-2.3, y1=-2.18, z0=0.26, z1=0.46, hw=0.86, attrs=dict(color=PAL["gunmetal"], cell="rivets"),
+                    grille=dict(y0=-2.25, y1=-2.17, z0=0.5, z1=0.62, hw=0.36, color=PAL["black"], cell="corrugated", tile=0.08),
+                    extra=push_bar),
+        rear_bumper=dict(y0=2.17, y1=2.29, z0=0.26, z1=0.44, hw=0.86, attrs=dict(color=PAL["black"], cell="grime")),
+        headlights=[dict(x=s * 0.6, y=-2.2, z=0.63, w=0.34, h=0.12, shape="rect") for s in (1, -1)],
+        taillights=[dict(x=s * 0.62, y=2.24, z=0.78, w=0.34, h=0.14) for s in (1, -1)],
+        wheels=dict(r=0.31, w=0.21, track=1.5, front_y=-1.31, rear_y=1.31, style="steel", rim=PAL["gunmetal"]),
+        exhaust=(0.48, 2.34, 0.24), seat_y=0.05, seat_z=0.42, seat_x=0.36,
         body_extra=body_extra,
     ))
 

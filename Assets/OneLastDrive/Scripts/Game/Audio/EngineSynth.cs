@@ -30,7 +30,7 @@ namespace OneLastDrive.Game.Audio
 
         private static EngineProfile[] Build()
         {
-            var p = new EngineProfile[9];
+            var p = new EngineProfile[10];
             p[(int)EngineVoice.Muscle] = new EngineProfile
             {
                 Name = "Muscle V8", Cylinders = 8, IdleRpm = 780, RedlineRpm = 6400, Gears = 5,
@@ -98,6 +98,15 @@ namespace OneLastDrive.Game.Audio
                 FireTiming = new[] { 0.42f, 1.58f },
                 Res1 = 72, Q1 = 3.5f, G1 = 1.2f, Res2 = 180, Q2 = 2.5f, G2 = 0.6f, BodyGain = 0.6f,
                 LpMin = 500, LpMax = 2200, Drive = 2f, Intake = 0.3f, Crackle = 0.8f, Gain = 0.6f,
+            };
+            p[(int)EngineVoice.Compact] = new EngineProfile
+            {
+                // The Hoshi Kite: a buzzy, high-revving four with a tired aftermarket muffler.
+                Name = "Compact I4", Cylinders = 4, IdleRpm = 850, RedlineRpm = 7600, Gears = 5,
+                FireAmp = new[] { 1f, 0.93f, 0.97f, 0.9f },
+                FireTiming = new[] { 1f },
+                Res1 = 230, Q1 = 3f, G1 = 0.85f, Res2 = 760, Q2 = 3.5f, G2 = 0.65f, BodyGain = 0.5f,
+                LpMin = 1100, LpMax = 5600, Drive = 2.5f, Intake = 0.4f, Whine = 0.05f, WhineBase = 2100, WhineSpan = 2800, Crackle = 0.3f, Gain = 0.46f,
             };
             return p;
         }

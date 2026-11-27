@@ -181,11 +181,12 @@ namespace OneLastDrive.Core.Levels
              .Act("constellation:Cygnus", Speaker.June, "That big cross is Cygnus, the swan. It flies right down the Milky Way.")
              .Act("constellation:Lyra", Speaker.June, "And the bright one by it is Vega. In Lyra. It's a harp.")
              .Ask(Speaker.June, "Your turn. Name one.",
-                Conversation.Choice("That one. The Stallion.", 3f, "co_s"),
+                Conversation.Choice("That one. The Kite.", 3f, "co_s"),
                 Conversation.Choice("I don't know any.", 2f, "co_n"),
                 Conversation.Choice("The one that matters says Santa Monica.", 1f, "co_m"))
-             .Line(new DialogueLine { Id = "co_s", Who = Speaker.June, Text = "That's not a real one!", Next = "co_s2" })
-             .Line(new DialogueLine { Id = "co_s2", Who = Speaker.Cal, Text = "It is now.", Next = "co_end", SetFlag = "named_stallion", Action = "constellation:Stallion" })
+             .Line(new DialogueLine { Id = "co_s", Who = Speaker.June, Text = "You named a constellation after your car?", Next = "co_s2" })
+             .Line(new DialogueLine { Id = "co_s2", Who = Speaker.Cal, Text = "Somebody had to. See the tail?", Next = "co_s3", SetFlag = "named_kite", Action = "constellation:Kite" })
+             .Line(new DialogueLine { Id = "co_s3", Who = Speaker.June, Text = "...Okay. That's actually a good one.", Next = "co_end" })
              .Line(new DialogueLine { Id = "co_n", Who = Speaker.June, Text = "Then I'll teach you all of them. We've got fifteen hundred miles.", Next = "co_end" })
              .Line(new DialogueLine { Id = "co_m", Who = Speaker.June, Text = "That's a sign, not a star.", Next = "co_end" })
              .Line(new DialogueLine { Id = "co_end", Who = Speaker.June, Text = "Cal? ...Thanks for stopping.", MinBond = 30f })

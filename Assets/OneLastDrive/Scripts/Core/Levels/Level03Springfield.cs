@@ -300,7 +300,7 @@ namespace OneLastDrive.Core.Levels
             k.On(TriggerKind.Salvage, "l3_salvage_hint", "ts_ridgeback");
 
             k.Talk("l3_saints")
-                .Say(Speaker.Saint, "Afternoon, pilgrim! That's a mighty fine Stallion.")
+                .Say(Speaker.Saint, "Afternoon, pilgrim! Tidy little car you've armored there.")
                 .Say(Speaker.Saint, "The Saints'll take it off your hands. Blessings on you.")
                 .Say(Speaker.Cal, "Hold on to something.")
                 .Say(Speaker.June, "To WHAT?");
@@ -336,17 +336,19 @@ namespace OneLastDrive.Core.Levels
             k.On(TriggerKind.LevelEnd, "l3_end");
         }
 
-        /// <summary>The run a new player starts the slice with: Cal's own Stallion, a little scrap, the oil dropper.</summary>
+        /// <summary>
+        /// The run a new player starts the slice with: Cal's own Hoshi Kite (a compact four-door he armored
+        /// himself), a little scrap and the oil dropper.
+        /// </summary>
         public static RunState FreshRun()
         {
             var r = new RunState
             {
-                VehicleId = VehicleCatalog.Stallion,
+                VehicleId = VehicleCatalog.Kite,
                 Fuel = 60f,
                 Scrap = 40,
                 Bond = 12f,
             };
-            r.Upgrades.Add("reinforced_grille");
             r.OwnedGear.Add("oil_dropper");
             return r;
         }

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace OneLastDrive.Core
 {
-    public enum VehicleClass { Muscle, Race, Semi, Pickup, Armored, Cruiser, Coach, Electric, GangBike, GangRaider, BossTowRig }
+    public enum VehicleClass { Muscle, Race, Semi, Pickup, Armored, Cruiser, Coach, Electric, GangBike, GangRaider, BossTowRig, Compact }
 
     /// <summary>
     /// Body upgrades bolt onto a chassis family, so they carry over to another car of the same
@@ -69,6 +69,7 @@ namespace OneLastDrive.Core
         private static readonly Dictionary<string, VehicleSpec> _byId = new Dictionary<string, VehicleSpec>();
         public static readonly List<VehicleSpec> PlayerVehicles = new List<VehicleSpec>();
 
+        public const string Kite = "hoshi_kite";
         public const string Stallion = "vance_stallion_gt";
         public const string Stratos = "stratos_r9";
         public const string Titan = "halvorsen_titan18";
@@ -83,6 +84,19 @@ namespace OneLastDrive.Core
 
         static VehicleCatalog()
         {
+            // Cal's own car and the one every run starts in: a plain compact four-door, sun-faded
+            // burgundy, with armour he welded on himself. Nobody looks twice at a getaway car like this.
+            AddPlayer(new VehicleSpec
+            {
+                Id = Kite, DisplayName = "Hoshi Kite", Brand = "Hoshi Motors", Class = VehicleClass.Compact,
+                Family = ChassisFamily.Medium, Model = Kite, PaintHex = "#93545D",
+                Mass = 1380, Width = 1.76f, Length = 4.45f, Height = 1.42f, Wheelbase = 2.62f,
+                TopSpeed = 52f, Accel = 8.8f, Brake = 18f, Grip = 7.6f, DriftGrip = 1.7f, SteerMaxDeg = 36f, SteerRate = 3.5f,
+                OffroadDrag = 0.3f, OffroadTopSpeed = 0.72f,
+                FuelCapacity = 80, FuelPerKm = 10.5f, ArmorRating = 0.42f, RamPower = 1.0f, CrowdResistance = 0.5f,
+                UpgradeSlots = 5, Strengths = "Thrifty, nimble, and better armored than it looks",
+                Weaknesses = "Light for ramming: brutes and big rigs shove it around",
+            });
             AddPlayer(new VehicleSpec
             {
                 Id = Stallion, DisplayName = "Vance Stallion GT", Brand = "Vance Motor Co.", Class = VehicleClass.Muscle,
@@ -190,7 +204,7 @@ namespace OneLastDrive.Core
         public static VehicleSpec Get(string id)
         {
             if (id != null && _byId.TryGetValue(id, out var s)) return s;
-            return _byId[Stallion];
+            return _byId[Kite];
         }
 
         public static bool Exists(string id) => id != null && _byId.ContainsKey(id);
