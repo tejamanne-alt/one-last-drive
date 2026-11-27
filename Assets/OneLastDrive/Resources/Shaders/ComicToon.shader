@@ -92,7 +92,9 @@ Shader "OneLastDrive/ComicToon"
         float dist = distance(worldPos, _WorldSpaceCameraPos.xyz);
         float range = max(_OLD_FogParams.y - _OLD_FogParams.x, 0.001);
         float f = saturate((dist - _OLD_FogParams.x) / range);
-        return f * f * (3.0 - 2.0 * f) * _OLD_FogParams.z;
+        // Aerial perspective: rises quickly past the start, then eases toward the haze; never
+        // quite total, so far silhouettes stay faintly there.
+        return (1.0 - (1.0 - f) * (1.0 - f)) * 0.92 * _OLD_FogParams.z;
     }
 
     // 45-degree Ben-Day dot screen in screen pixels. coverage 0..1 -> fraction of the cell inked.
@@ -194,8 +196,8 @@ Shader "OneLastDrive/ComicToon"
         col = lerp(col, litCol, upper);
 
         // Hatching on surfaces turned well away from the light (High tier only).
-        float hatch = OLD_Hatch(pixel, _OLD_Hatch * smoothstep(-0.15, -0.45, ndl));
-        col = lerp(col, col * 0.55, hatch);
+        float hatch = OLD_Hatch(pixel, _OLD_Hatch * smoothstep(-0.15, -0.45, ndl) * (1.0 - fog));
+        col = lerp(col, col * 0.72, hatch);
 
         // Glossy paint and glass: a hard comic highlight.
         float3 H = normalize(L + V);
@@ -275,7 +277,7 @@ Shader "OneLastDrive/ComicToon"
         float len = length(dir);
         dir = len > 0.00001 ? dir / len : float2(0.0, 0.0);
         float px = width * 2.2 * (_ScreenParams.y / 1080.0);
-        float farK = lerp(1.0, 0.45, saturate(clip.w / 140.0));
+        float farK = lerp(1.0, 0.3, saturate(clip.w / 120.0));
         clip.xy += dir * (px * farK * 2.0 / _ScreenParams.xy) * clip.w;
         o.pos = clip;
         o.fog = OLD_FogAmount(mul(unity_ObjectToWorld, v.vertex).xyz);

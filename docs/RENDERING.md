@@ -24,7 +24,7 @@ needed. Everything lives in four shaders and four C# files:
 2. **Cel bands.** Light (sun or moon, with shadows) is cut into three steps: lit, a middle band and
    shadow. Shadows are tinted by the state's `ShadowTint` (blue and violet, like a postcard print).
 3. **Ben-Day dots.** The middle band is a 45-degree halftone dot screen in screen space that grows
-   denser toward the shadow. Dot size is a fraction of screen height (about 7 px at 1080p) times the
+   denser toward the shadow. Dot size is a fraction of screen height (about 4.5 px at 1080p) times the
    **print scale**, which grows with the screen's density (1 on monitors, about 2 on a 460 ppi phone),
    so the dots stay visible at arm's length. The print scale also widens the ink hull and the ink
    lines, spreads the colour plates further out of register and coarsens the paper grain.
@@ -95,8 +95,12 @@ fog stripping can't remove it.
 - **Ink colour, shadow tint, fog, neon strength:** per state and time of day in `Palette.cs`.
 - **Dot size:** `ComicMaterials.BaseHalftoneDensity` (fraction of screen height), times
   `ComicMaterials.PrintScale` (`GraphicsTier.PrintScaleFor(Screen.dpi)`).
-- **Print strength:** the composite pass adds saturation and contrast and Ben-Day dots through the
-  shadows and darker mid-tones; `ComicPostFX.Halftone` scales all three, `Grain` the paper.
+- **Print strength:** the composite pass adds vibrance and a gentle mid-tone curve, a fine stipple
+  through the shade and pen hatching in the deeper shade, like a printed comic illustration;
+  `ComicPostFX.Halftone` scales them, `Grain` the paper.
+- **Distance:** ink lines from depth and normals fade out between 35 and 140 m, the ink hull thins
+  to 30% by 120 m, and surfaces fade into the state's haze colour (`FogStart`/`FogEnd`, 60 to 800 m
+  by day, rising quickly past the start), so far fields read light and hazy, never as a dark band.
 - **Outline width:** globally `ComicMaterials.OutlineScale`; per object with the `outlineWidth`
   argument of `ComicMaterials.Apply` (cars 1.2, props 1, distant scenery 0.8 look good).
 - **Ink lines:** `ComicPostFX.EdgeNormal` and `EdgeDepth` thresholds, `Ink` strength.

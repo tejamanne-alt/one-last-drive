@@ -1,9 +1,10 @@
 // One Last Drive: full-screen print pass (Built-in RP, OnRenderImage).
 //   Pass 0  composite: colour plates out of register, ink lines from depth+normals (OLD_EDGES),
-//           glow from emissive alpha mask (OLD_GLOW), flat punchy print colour, Ben-Day dots through
-//           the shadows and darker mid-tones, state grade, paper tint and grain, speed lines, hurt
-//           vignette, impact flash, desaturate. Print details scale with _OLD_PrintScale (about 2 on
-//           phones) so they keep a readable physical size on dense screens.
+//           glow from emissive alpha mask (OLD_GLOW), vibrant illustration colour, a fine stipple
+//           and pen hatching through the shade (like a printed comic illustration), state grade,
+//           paper tint and grain, speed lines, hurt vignette, impact flash, desaturate. Ink lines
+//           fade out with distance so far fields don't fill with ink. Print details scale with
+//           _OLD_PrintScale (about 2 on phones) so they keep a readable physical size.
 //   Pass 1  glow prefilter: quarter-res downsample of colour x alpha (the emissive mask).
 //   Pass 2  glow blur: 5-tap box at _BlurOffset texels.
 
@@ -102,8 +103,10 @@ Shader "Hidden/OneLastDrive/ComicPostFX"
         float dmin = max(min(min(d0, d1), min(d2, d3)), 0.0001);
         float dd = (abs(d0 - d1) + abs(d2 - d3)) / dmin;
         float e = max(smoothstep(_EdgeNormal, _EdgeNormal * 1.6, dn), smoothstep(_EdgeDepth, _EdgeDepth * 1.8, dd));
-        // Thin out the ink with distance so far fields don't turn into scribble.
-        return e * (1.0 - smoothstep(0.35, 0.9, dmin));
+        // Fade the ink out with distance (in metres) so far fences, crops and hills stay light
+        // and hazy instead of turning into a band of scribble.
+        float metres = dmin * _ProjectionParams.z;
+        return e * (1.0 - smoothstep(35.0, 140.0, metres));
     }
     #endif
 
@@ -117,7 +120,7 @@ Shader "Hidden/OneLastDrive/ComicPostFX"
         float3 col;
         #if defined(OLD_MISREG)
             // The colour plates printed slightly out of register.
-            float2 mo = float2(1.2, 0.8) * _Misreg * abs(_MainTex_TexelSize.xy) * k;
+            float2 mo = float2(0.8, 0.5) * _Misreg * abs(_MainTex_TexelSize.xy) * k;
             float4 center = tex2D(_MainTex, uv);
             col.r = tex2D(_MainTex, uv + mo).r;
             col.g = center.g;
@@ -130,15 +133,23 @@ Shader "Hidden/OneLastDrive/ComicPostFX"
             col += tex2D(_GlowTex, uv).rgb * _GlowAmt;
         #endif
 
-        // Flat, punchy print colour: a little more saturation and contrast than the render.
+        // Vibrant illustration colour: saturation lifted most where it is low (vibrance), and a
+        // gentle S-curve on the mid-tones that leaves the shadows open.
         float lum = Luma(col);
-        col = lerp(float3(lum, lum, lum), col, 1.0 + 0.22 * _Halftone);
-        col = saturate((col - 0.5) * (1.0 + 0.12 * _Halftone) + 0.5);
-        // Ben-Day shading: ink dots grow through the shadows and the darker mid-tones, so the
-        // whole frame reads as print (the grid matches the objects' own dots, so no moire).
+        float chroma = max(max(col.r, col.g), col.b) - min(min(col.r, col.g), col.b);
+        col = lerp(float3(lum, lum, lum), col, 1.0 + _Halftone * (0.15 + 0.4 * (1.0 - saturate(chroma * 2.0))));
+        col = saturate(col);
+        col = lerp(col, col * col * (3.0 - 2.0 * col), 0.22 * _Halftone);
+        // Printed-illustration texture: a fine stipple through the mid-tones and shade, and pen
+        // hatching in the deeper shade, both on a grid that matches the objects' own dots.
         lum = Luma(col);
-        float shade = saturate((0.46 - lum) / 0.40) * 0.55 * _Halftone;
-        col = lerp(col, col * 0.45 + _InkColor.rgb * 0.25, Halftone(pixel, shade));
+        float shade = saturate((0.62 - lum) / 0.5);
+        col *= 1.0 - Halftone(pixel, shade * 0.45) * 0.2 * _Halftone;
+        float hatchSpacing = max(3.0, _ScreenParams.y * max(_OLD_HalftoneDensity, 0.002) * 0.8);
+        float hv = frac((pixel.x - pixel.y) / hatchSpacing);
+        float stroke = 1.0 - smoothstep(0.5, 1.3, abs(hv - 0.5) * hatchSpacing);
+        float deep = saturate((0.34 - lum) / 0.26);
+        col = lerp(col, col * 0.62 + _InkColor.rgb * 0.1, stroke * deep * 0.55 * _Halftone);
 
         #if defined(OLD_EDGES)
             float2 uvDepth = uv;
@@ -158,11 +169,11 @@ Shader "Hidden/OneLastDrive/ComicPostFX"
 
         // Paper: warm the whites a little, then grain and fibres.
         float maxPaper = max(max(_PaperColor.r, _PaperColor.g), max(_PaperColor.b, 0.01));
-        col *= lerp(float3(1, 1, 1), _PaperColor.rgb / maxPaper, 0.3 * _Grain);
+        col *= lerp(float3(1, 1, 1), _PaperColor.rgb / maxPaper, 0.2 * _Grain);
         float2 paperPx = pixel / print;
         float grain = Hash12(floor(paperPx));
         float fibre = ValueNoise(paperPx * 0.045) * 0.6 + ValueNoise(paperPx * 0.011) * 0.4;
-        col *= lerp(1.0, (0.93 + 0.07 * grain) * (0.95 + 0.05 * fibre), _Grain);
+        col *= lerp(1.0, (0.96 + 0.04 * grain) * (0.97 + 0.03 * fibre), _Grain);
 
         // Speed lines streaking in from the frame edges while boosting.
         if (_Speed > 0.001)

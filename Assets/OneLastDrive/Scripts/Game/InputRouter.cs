@@ -141,6 +141,9 @@ namespace OneLastDrive.Game
 
             bool handbrake = Key(KeyCode.Space) || Key(KeyCode.JoystickButton1) || Held.Contains(TouchButton.Handbrake);
             bool boost = Key(KeyCode.LeftShift) || Key(KeyCode.RightShift) || Key(KeyCode.JoystickButton0) || Held.Contains(TouchButton.Boost);
+            // Boost means flat out: it brings its own throttle, so a phone player can hold BOOST
+            // alone (one right thumb can't hold GAS and BOOST at once).
+            if (boost) throttle = 1f;
 
             if (TouchUi)
             {

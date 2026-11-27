@@ -190,7 +190,7 @@ namespace OneLastDrive.Game
         // There is no GEAR button: on phones the inventory panel drops the gear, and the "pop the
         // hood" caption is itself the button when a car can be salvaged.
         private const float Pad = 24f, Gap = 24f, DashHeight = 172f;
-        private const float Steer = 250f;                    // steering button diameter
+        private const float Steer = 330f;                    // steering button diameter
         private const float PedalW = 230f, PedalH = 330f;   // GAS and BRAKE
         private const float StackW = 200f;                   // BOOST over DRIFT (PHOTO over RADIO)
         private const float Btn = 170f;                      // FIX and FLARE

@@ -35,8 +35,11 @@ namespace OneLastDrive.Game.Rendering
         private static readonly int PaperId = Shader.PropertyToID("_OLD_PaperColor");
         private static readonly int PrintScaleId = Shader.PropertyToID("_OLD_PrintScale");
 
-        /// <summary>Dot cell size as a fraction of screen height at print scale 1 (about 7 px at 1080p).</summary>
-        public const float BaseHalftoneDensity = 1f / 150f;
+        /// <summary>
+        /// Dot cell size as a fraction of screen height at print scale 1 (about 4.5 px at 1080p,
+        /// about 9 px on a phone): a fine printed texture, like an illustration's stipple.
+        /// </summary>
+        public const float BaseHalftoneDensity = 1f / 240f;
 
         /// <summary>The dot cell in use: the base grown by the print scale.</summary>
         public static float HalftoneDensity => BaseHalftoneDensity * _printScale;
