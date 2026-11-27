@@ -27,7 +27,7 @@ upgrade carry-over; save and continue.
 
 ## Open it
 
-1. Install **Unity 6** (6000.0 LTS or newer) with the iOS, Android, Mac and/or Windows build
+1. Install **Unity 6.3 LTS** (6000.3.28f1, the version in `ProjectSettings/ProjectVersion.txt`) with the iOS, Android, Mac and/or Windows build
    support you want.
 2. Unity Hub, **Add project from disk**, choose this folder. The first import takes a few minutes
    (69 models, fonts, shaders).
@@ -82,6 +82,7 @@ dotnet build sim/UnityCompileCheck/Game         # runtime scripts compile agains
 dotnet build sim/UnityCompileCheck/Editor       # editor scripts compile against UnityEditor
 python tools/blender/build_all.py               # rebuild models (needs pip install bpy==5.2.3)
 python tools/blender/verify_exports.py          # re-import every FBX and check the contract
+python3 tools/shadercheck/check.py Assets/OneLastDrive/Resources/Shaders/*.shader   # needs glslang
 ```
 
 The same checks run in GitHub Actions (`.github/workflows/sim.yml`).

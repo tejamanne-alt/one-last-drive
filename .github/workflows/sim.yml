@@ -22,3 +22,7 @@ jobs:
         run: dotnet build sim/UnityCompileCheck/Game
       - name: Compile Unity editor scripts
         run: dotnet build sim/UnityCompileCheck/Editor
+      - name: Check shaders (glslang, Unity macro rules)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq glslang-tools
+          python3 tools/shadercheck/check.py Assets/OneLastDrive/Resources/Shaders/*.shader

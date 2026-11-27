@@ -28,6 +28,20 @@ Shader "OneLastDrive/ComicToon"
     #include "Lighting.cginc"
     #include "AutoLight.cginc"
 
+    // CGINCLUDE is compiled into every pass, but AutoLight only defines the legacy shadow macros and
+    // UNITY_LIGHT_ATTENUATION in the lit passes' variants. The shadow caster (SHADOWS_DEPTH without
+    // SPOT) and the outline pass get neutral versions so the shared lit code still compiles there;
+    // the ForwardBase/ForwardAdd variants keep Unity's real definitions.
+    #ifndef SHADOW_COORDS
+        #define SHADOW_COORDS(idx1)
+    #endif
+    #ifndef TRANSFER_SHADOW
+        #define TRANSFER_SHADOW(a)
+    #endif
+    #ifndef UNITY_LIGHT_ATTENUATION
+        #define UNITY_LIGHT_ATTENUATION(destName, input, worldPos) float destName = 1.0;
+    #endif
+
     sampler2D _MainTex;
     float4 _MainTex_ST;
 
