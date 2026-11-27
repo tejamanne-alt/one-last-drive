@@ -22,7 +22,6 @@ namespace OneLastDrive.Game
         private float _wheelRadius = 0.36f;
         private float _spin;
         private Vector3 _prevPos;
-        private float _prevYaw;
         private Vector3 _accelSmooth;
         private float _pitch, _roll, _pitchVel, _rollVel;
 
@@ -98,8 +97,10 @@ namespace OneLastDrive.Game
                 Seat(Passenger.transform);
                 if (!juneFront)
                 {
-                    // The back seat: behind the passenger seat, nearer the middle.
-                    Passenger.transform.localPosition = new Vector3(-passSeat.localPosition.x * 0.35f, 0f, -0.95f);
+                    // The back seat: behind the passenger seat, nearer the middle, at the same hip
+                    // height Seat() set (dropping it put her feet on the seat and her head through the roof).
+                    float hipY = Passenger.transform.localPosition.y;
+                    Passenger.transform.localPosition = new Vector3(-passSeat.localPosition.x * 0.35f, hipY, -0.95f);
                 }
                 Passenger.Pose = PuppetPose.Passenger;
                 Passenger.ShowProp(false);

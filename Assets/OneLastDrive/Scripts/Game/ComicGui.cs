@@ -32,6 +32,21 @@ namespace OneLastDrive.Game
             GUI.matrix = Matrix4x4.Scale(new Vector3(Scale, Scale, 1f));
         }
 
+        /// <summary>
+        /// The part of the screen clear of notches, the Dynamic Island and the home indicator, in
+        /// this GUI space. The whole screen on desktops.
+        /// </summary>
+        public static Rect SafeRect
+        {
+            get
+            {
+                Rect sa = Screen.safeArea;
+                float s = Scale;
+                if (sa.width < 1f || sa.height < 1f || s <= 0f) return new Rect(0f, 0f, Width, Height);
+                return new Rect(sa.x / s, (Screen.height - sa.yMax) / s, sa.width / s, sa.height / s);
+            }
+        }
+
         // ------------------------------------------------------------ textures
 
         private static Texture2D Solid(Color c)
@@ -324,6 +339,61 @@ namespace OneLastDrive.Game
             Line(c, tip, 7f, Ink);
             Line(c, tip, 3.5f, needle);
             Circle(new Rect(c.x - 12, c.y - 12, 24, 24), Ink);
+        }
+
+        // Segments a-g as bits 0-6, for 0-9.
+        private static readonly int[] SegmentMasks = { 0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F };
+
+        /// <summary>
+        /// A seven-segment number, right-aligned in <paramref name="digits"/> cells across r and leaning
+        /// forward like a car's LCD. Unlit segments stay faintly visible; leading zeros are left dark.
+        /// </summary>
+        public static void SevenSegment(Rect r, int value, int digits, Color lit, Color unlit, float thickness = 12f, float lean = 0.14f)
+        {
+            float gap = thickness * 1.1f;
+            float w = (r.width - gap * (digits - 1)) / digits;
+            float h = r.height;
+            float t = thickness;
+            value = Mathf.Max(0, value);
+            for (int i = 0; i < digits; i++)
+            {
+                int place = digits - 1 - i;
+                int pow = 1;
+                for (int k = 0; k < place; k++) pow *= 10;
+                bool shown = place == 0 || value >= pow;
+                int mask = shown ? SegmentMasks[(value / pow) % 10] : 0;
+                float x0 = r.x + i * (w + gap);
+                Vector2 P(float x, float y) => new Vector2(x0 + x + (h - y) * lean, r.y + y);
+                float e = t * 0.75f, m = t * 0.35f;
+                Segment(P(e, t * 0.5f), P(w - e, t * 0.5f), t, (mask & 0x01) != 0, lit, unlit);              // a
+                Segment(P(w - t * 0.5f, e), P(w - t * 0.5f, h * 0.5f - m), t, (mask & 0x02) != 0, lit, unlit); // b
+                Segment(P(w - t * 0.5f, h * 0.5f + m), P(w - t * 0.5f, h - e), t, (mask & 0x04) != 0, lit, unlit); // c
+                Segment(P(e, h - t * 0.5f), P(w - e, h - t * 0.5f), t, (mask & 0x08) != 0, lit, unlit);       // d
+                Segment(P(t * 0.5f, h * 0.5f + m), P(t * 0.5f, h - e), t, (mask & 0x10) != 0, lit, unlit);     // e
+                Segment(P(t * 0.5f, e), P(t * 0.5f, h * 0.5f - m), t, (mask & 0x20) != 0, lit, unlit);         // f
+                Segment(P(e, h * 0.5f), P(w - e, h * 0.5f), t, (mask & 0x40) != 0, lit, unlit);               // g
+            }
+        }
+
+        private static void Segment(Vector2 a, Vector2 b, float t, bool on, Color lit, Color unlit)
+        {
+            if (!on) { Line(a, b, t, unlit); return; }
+            Line(a, b, t + 4f, Ink);
+            Line(a, b, t, lit);
+        }
+
+        /// <summary>A row of LCD blocks, lit up to value01; the last block lights partly.</summary>
+        public static void SegmentBar(Rect r, float value01, int count, Color lit, Color unlit, float gap = 4f)
+        {
+            float w = (r.width - gap * (count - 1)) / count;
+            float v = Mathf.Clamp01(value01) * count;
+            for (int i = 0; i < count; i++)
+            {
+                var cell = new Rect(r.x + i * (w + gap), r.y, w, r.height);
+                float f = Mathf.Clamp01(v - i);
+                Rect(cell, unlit);
+                if (f > 0.02f) Rect(cell, new Color(lit.r, lit.g, lit.b, lit.a * (f >= 1f ? 1f : 0.35f + 0.5f * f)));
+            }
         }
 
         public static bool Button(Rect r, string text, bool selected, int size = 34)
