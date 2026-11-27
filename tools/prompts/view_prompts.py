@@ -51,6 +51,35 @@ G_STYLE = ("Render it as a reference image for building a 3D model, for a game t
            "on top. The background is plain flat light grey, with no floor. The image is clean artwork only: every "
            "surface is free of text, letters, numbers, logos, badges and licence-plate lettering, and the image is "
            "unsigned and borderless. It is an original design, not based on any existing film, game or real product.")
+# Vehicles and their bolt-on upgrades are realistic, film-quality models: the game lays its comic-book shading
+# over them, so the images carry real proportions and materials but no lighting of their own.
+REAL_STYLE = ("Art style: a realistic, film-quality 3D vehicle model, as a reference for building a 3D model for a "
+              "cinematic game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on "
+              "top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real "
+              "panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this "
+              "prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon "
+              "exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast "
+              "shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show "
+              "only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no "
+              "floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or "
+              "watermarks. An original design, not based on any existing film, game or real vehicle.")
+G_REAL_STYLE = ("Render it as a realistic, film-quality 3D vehicle model, the reference for building a 3D model for a "
+                "cinematic game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. "
+                "Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: "
+                "real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only "
+                "where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded "
+                "or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly "
+                "from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows "
+                "its own colour. The background is plain flat light grey, with no floor. The image is clean artwork "
+                "only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate "
+                "lettering, and unsigned and borderless. It is an original design, not based on any existing film, "
+                "game or real vehicle.")
+# One vehicle per quarter: image models sometimes join two copies in a side view.
+ONE_EACH = ("Each quarter holds exactly one complete vehicle, drawn once: never two vehicles, cabs or halves joined, "
+            "overlapped or mirrored together in one view.")
+G_ONE_EACH = ("Every quarter holds exactly one complete vehicle, drawn once, never two vehicles, cabs or halves joined, "
+              "overlapped or mirrored together.")
+
 ZOMBIE = ("Zombies in this game are punchy cartoon monsters, never gory: no blood, no open wounds, no exposed bones, no "
           "gore of any kind. All of them share sickly, desaturated grey-green skin and glowing yellow-green eyes, so they "
           "pop against any background.")
@@ -393,16 +422,19 @@ VEHICLES = [
      "wheel, and in the right side view the front fender is burgundy like the rest."),
     ("vance_stallion_gt", "car", "Vance Stallion GT (muscle coupe)",
      "an original late-1960s American-style muscle coupe: a long flat hood with a raised scoop, a fastback roofline, a "
-     "short rear deck with a small spoiler, chrome front and rear bumpers, and round headlights in a wide grille. Deep "
-     "cherry-red paint with two white racing stripes running over the hood, roof and trunk. Wide rear tyres and "
-     "five-spoke steel wheels. Lightly road-worn",
+     "short rear deck with a small spoiler, chrome front and rear bumpers, a split grille with four round headlights "
+     "set deep in it, a sculpted crease running along each flank from the front wheel to the tail, and wide "
+     "horizontal tail lights in a recessed black panel. Deep cherry-red paint with two white racing stripes running "
+     "over the hood, roof and trunk. Wide rear tyres and five-spoke steel wheels. Lightly road-worn",
      "The two white stripes run up the middle of the hood in the front view and down the middle of the trunk in the "
      "back view, and show along the top of the roofline in the side views."),
     ("stratos_r9", "car", "Stratos R9 (race car)",
-     "an original low, wedge-shaped 1970s rally race car: very low and wide, a sharp wedge nose, a wraparound "
-     "windscreen, a short tail with a tall rear wing, flared wheel arches and closed pop-up-style headlights. Rich "
-     "royal-blue paint with a white stripe, black lower panels and gold multi-spoke wheels. No race numbers",
-     "In the side views the tall rear wing stands above the tail on its two struts."),
+     "an original low, mid-engined 1970s rally coupe: a long, flat front with four square driving lamps in a black "
+     "bar, a flat, steeply raked windscreen, a short cabin set well back, a flat louvred engine deck behind it, boxy "
+     "flared wheel arches and a full-width ducktail spoiler at the tail. Royal-blue paint with two thin white "
+     "pinstripes along the flanks, black lower panels and silver multi-spoke wheels. No race numbers",
+     "It has no tall wing: the ducktail spoiler is part of the tail, so the side views show a clean, low line from "
+     "the nose to the tail."),
     ("ridgeback_outlaw", "car", "Ridgeback Outlaw 4x4 (pickup)",
      "an original lifted off-road pickup truck: a boxy two-door cab, high suspension, big knobby off-road tyres, a "
      "black steel front bumper with a winch in the middle, a roll bar behind the cab with two round lights facing "
@@ -421,10 +453,13 @@ VEHICLES = [
      "The top is folded away out of sight behind the rear seat, so from the sides you look into the open cabin: the "
      "cream bench seats and the steering wheel, with nobody in them."),
     ("volta_arc", "car", "Volta Arc (electric car)",
-     "an original small electric hatchback from the near future, but believable: a smooth, rounded body, a closed "
-     "grille-less nose, a thin full-width light bar across the front, flush door handles and smooth aero wheel covers. "
-     "Pearl-white paint with a pale grey lower trim and a dusty road film along the bottom",
-     ""),
+     "an original small electric hatchback from the near future, but believable: a smooth body, a short sloping "
+     "grille-less nose with a thin white full-width light bar above a closed lower panel, a raked windscreen, flush "
+     "door handles, smooth aero wheel covers, and at the back a near-upright hatch with its own glass above a red "
+     "full-width tail-light bar and a black lower diffuser. Pearl-white paint with a pale grey lower trim and a dusty "
+     "road film along the bottom",
+     "The front and back views look clearly different: the front shows the raked windscreen and the white light bar "
+     "over the closed nose; the back shows the hatch glass and the red tail-light bar."),
     ("pioneer_wanderer", "car", "Pioneer Wanderer RV (motorhome)",
      "an original 1970s American motorhome: a boxy cream body with a rounded over-cab bunk, retro brown, orange and "
      "gold stripes along the sides, a side entry door, a rolled-up awning, a ladder up the back wall to a roof rack, "
@@ -458,7 +493,7 @@ VEHICLES = [
      "large cylindrical yellow fuel tank exposed on each side of the chassis, and a big winch drum on the rear. Crossed "
      "wrenches painted in white on the armour of both doors, with no lettering. Four big wheels at the corners",
      "The crane boom points back over the wrecker body, with the hook hanging at the rear; the yellow fuel tanks show "
-     "in both side views."),
+     "in both side views. It is a real working truck: no face, eyes or mouth on the windscreen or grille."),
     ("rust_saints_bike", "bike", "Rust Saints chopper",
      "an original custom chopper motorcycle for a road gang: a long raked front fork, tall ape-hanger handlebars, a "
      "V-twin engine with chrome exhaust pipes, a teardrop fuel tank in rust orange, a low seat with a sissy bar flying "
@@ -664,12 +699,14 @@ GUIDE = {
 }
 # Who is in a vehicle, its wheels and its lettering: (ChatGPT, Gemini).
 RULES = {
-    "car": ("No driver or passengers: the windows are empty and dark-tinted. The wheels are round and clearly separate "
-            "from the body. No lettering, badges, logos or emblems anywhere, and the licence plates are blank. An "
-            "original design, not any real make or model.",
-            "Nobody is inside: the windows are dark-tinted, with empty seats behind them. The wheels are round and read "
-            "clearly as separate parts in their arches. Every panel is free of lettering, badges, logos and emblems, "
-            "and the licence plates are plain and blank. It is an original design, not any real make or model."),
+    "car": ("Nobody is inside: no driver, passengers, heads or figures of any kind; the windows are dark-tinted and any "
+            "seats behind them are empty. The wheels are round and clearly separate from the body. No lettering, "
+            "badges, logos or emblems anywhere, and the licence plates are blank. An original design with its own "
+            "grille, lights and body lines, not a copy of any real make or model.",
+            "Nobody is inside, no driver, passengers, heads or figures of any kind: the windows are dark-tinted, with "
+            "empty seats behind them. The wheels are round and read clearly as separate parts in their arches. Every "
+            "panel is free of lettering, badges, logos and emblems, and the licence plates are plain and blank. It is "
+            "an original design with its own grille, lights and body lines, not a copy of any real make or model."),
     "open": ("No people: the open cabin and its seats are empty. The wheels are round and clearly separate from the "
              "body. No lettering, badges, logos or emblems anywhere, and the licence plates are blank. An original "
              "design, not any real make or model.",
@@ -697,15 +734,16 @@ GROUPS = [
                          "an A-pose and the others matched to it. Rigged in Meshy and exported as FBX."),
     ("zombies", "Zombies", "The four zombie types, never gory, made the same way as the people."),
     ("vehicles", "Vehicles", "The cars, the Rust Saints' raider, tow rig and chopper, the semi and its trailer, and the "
-                             "roadside wreck: one landscape 2 by 2 sheet each. Every brand is fictional, so the prompts "
-                             "describe shapes, never real makes or models. The wheels spin in the game; I swap them "
-                             "for the game's own after import."),
+                             "roadside wreck: one landscape 2 by 2 sheet each, realistic and film-quality (the game "
+                             "adds its comic-book shading on top). Every brand is fictional, so the prompts describe "
+                             "shapes, never real makes or models, and give each its own grille, lights and lines. The "
+                             "wheels spin in the game; I swap them for the game's own after import."),
     ("route66", "Props and buildings", "The Route 66 kit: buildings, signs, landmarks, roadside props, pickups, trees "
                                        "and rocks. One 2 by 2 sheet each. The simple, thin or exact-size pieces stay "
                                        "scripted and have no sheet: " + ", ".join(f"`{n}`" for n in KEEP_SCRIPTED)
                                        + "."),
-    ("upgrades", "Upgrades", "The four car upgrades worth trying in Meshy, each shown on its own, not on a car. The "
-                             "rest stay scripted."),
+    ("upgrades", "Upgrades", "The four car upgrades worth trying in Meshy, each shown on its own, not on a car, in "
+                             "the same realistic style as the vehicles. The rest stay scripted."),
     ("optional", "Optional: story characters", "Named in the story but not modelled yet. Make them only if you want "
                                                "them on screen; the heights are my suggestion."),
 ]
@@ -766,7 +804,7 @@ def polycount(group, name):
     if group in ("people", "zombies", "optional"):
         return 6000
     if group == "vehicles":
-        return 12000 if name in ("rust_saints_towrig", "halvorsen_titan18") else 8000
+        return 15000   # realistic shapes need the detail; I reduce them to the game's budget after import
     if group == "route66":
         cat = manifest("route66", name).get("category")
         return {"building": 3000, "landmark": 3000, "pickup": 500}.get(cat, 1500)
@@ -874,10 +912,13 @@ def sheet(group, name, kind, title, what, extra):
     size = size_sentence(kit, name)
     guide = GUIDE[kind] + (" " + extra if extra else "")
     rule_c, rule_g = RULES.get(kind, ("", ""))
-    chatgpt = (f"{shape} image.\n\nModel sheet for 3D modelling of {what}. {size} {GRID} {guide} {LOOK}"
-               + (f"\n\n{rule_c}" if rule_c else "") + f"\n\n{STYLE}")
-    gemini = (f"Create a {gshape} image.\n\nA model sheet for building a 3D model of {what}. {size} {G_GRID} "
-              f"{gem(guide)} {G_LOOK}" + (f"\n\n{rule_g}" if rule_g else "") + f"\n\n{G_STYLE}")
+    real = group in ("vehicles", "upgrades")
+    style, g_style = (REAL_STYLE, G_REAL_STYLE) if real else (STYLE, G_STYLE)
+    one, g_one = (" " + ONE_EACH, " " + G_ONE_EACH) if group == "vehicles" else ("", "")
+    chatgpt = (f"{shape} image.\n\nModel sheet for 3D modelling of {what}. {size} {GRID}{one} {guide} {LOOK}"
+               + (f"\n\n{rule_c}" if rule_c else "") + f"\n\n{style}")
+    gemini = (f"Create a {gshape} image.\n\nA model sheet for building a 3D model of {what}. {size} {G_GRID}{g_one} "
+              f"{gem(guide)} {G_LOOK}" + (f"\n\n{rule_g}" if rule_g else "") + f"\n\n{g_style}")
     texres = 2048 if group == "vehicles" else 1024
     return dict(name=name, kind="sheet", group=group, title=title, start=name in START, optional=False,
                 file=f"{name}_views.png", shape=shape, gshape=gshape, chatgpt=chatgpt, gemini=gemini,
@@ -981,7 +1022,7 @@ MESHY_ROWS = [
     ("Mode", "Multi-image to 3D: the four views", "Multi-image to 3D: the four views",
      "Multi-image to 3D: the four views"),
     ("AI model", "**Smart Topology** if offered, else the newest", "Same", "Same"),
-    ("Target polycount", "6,000", "8,000 (tow rig and semi 12,000)", "1,500 (buildings and landmarks 3,000, pickups 500)"),
+    ("Target polycount", "6,000", "15,000 (I reduce it to the game's budget)", "1,500 (buildings and landmarks 3,000, pickups 500)"),
     ("Topology", "Triangle", "Triangle", "Triangle"),
     ("Pose", "**A-pose**", "Off", "Off"),
     ("Symmetry", "On (off where an outfit is one-sided: noted per character)", "Auto", "Auto"),

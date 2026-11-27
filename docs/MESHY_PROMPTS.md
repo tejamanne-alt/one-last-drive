@@ -216,6 +216,8 @@ light grey background.
 
 ## 5. Vehicles
 
+**Vehicles are now realistic.** Make vehicles and upgrades as realistic, film-quality models with true-to-life proportions and materials (the game adds its comic-book shading on top), using the four-view sheets in [art/prompt-sheet-3d.md](art/prompt-sheet-3d.md) or the web page; they supersede the stylised vehicle prompts below, which are kept for reference. People, zombies and props stay stylised.
+
 Every brand is fictional, so describe shapes, never real makes or models. Main view for all:
 
 `3/4 front view from the front-left, camera slightly above, whole vehicle in frame.`
