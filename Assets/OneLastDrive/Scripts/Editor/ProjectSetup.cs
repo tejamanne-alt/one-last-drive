@@ -20,6 +20,23 @@ namespace OneLastDrive.EditorTools
         public const string MainScene = "Assets/OneLastDrive/Scenes/Boot.unity";
         private const string Marker = "Library/OneLastDrive.setup";
 
+        // Project identity and signing defaults. Bump SetupVersion when these change so every
+        // checkout re-applies them once (after that, edits made in Player Settings are kept).
+        public const string SetupVersion = "2";
+        public const string CompanyName = "Astradite";
+        public const string ProductName = "One Last Drive";
+        public const string BundleId = "com.astradite.onelastdrive";
+        public const string AppleTeamId = "JYC5MKYDS7";
+        public const string Version = "0.1.0";
+
+        private static bool SetUpCurrent => File.Exists(Marker) && File.ReadAllText(Marker).Trim() == "v" + SetupVersion;
+
+        /// <summary>Applies the project defaults if this checkout hasn't had the current version yet.</summary>
+        public static void EnsureSetUp()
+        {
+            if (!SetUpCurrent) Run(true);
+        }
+
         static ProjectSetup()
         {
             EditorApplication.delayCall += () =>
@@ -27,7 +44,7 @@ namespace OneLastDrive.EditorTools
                 if (EditorApplication.isPlayingOrWillChangePlaymode) return;
                 EnsureBuildScenes();
                 OpenBootSceneIfUntitled();
-                if (!File.Exists(Marker)) Run(false);
+                if (!SetUpCurrent) Run(false);
             };
         }
 
@@ -42,8 +59,11 @@ namespace OneLastDrive.EditorTools
 
         public static void Run(bool quiet)
         {
-            PlayerSettings.companyName = "One Last Drive";
-            PlayerSettings.productName = "One Last Drive";
+            PlayerSettings.companyName = CompanyName;
+            PlayerSettings.productName = ProductName;
+            PlayerSettings.bundleVersion = Version;
+            PlayerSettings.iOS.buildNumber = "1";
+            PlayerSettings.Android.bundleVersionCode = 1;
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
@@ -52,7 +72,7 @@ namespace OneLastDrive.EditorTools
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.runInBackground = false;
 
-            const string id = "com.onelastdrive.game";
+            const string id = BundleId;
 #if UNITY_2021_2_OR_NEWER
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, id);
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, id);
@@ -68,14 +88,17 @@ namespace OneLastDrive.EditorTools
 #endif
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.iOS.targetOSVersionString = "15.0";
+            // Sign with this team automatically, so Xcode opens with the right team every build.
+            PlayerSettings.iOS.appleDeveloperTeamID = AppleTeamId;
+            PlayerSettings.iOS.appleEnableAutomaticSigning = true;
             PlayerSettings.macOS.buildNumber = "1";
 
             CheckInputHandling();
             EnsureBuildScenes();
             AssetDatabase.SaveAssets();
             Directory.CreateDirectory("Library");
-            File.WriteAllText(Marker, "done");
-            if (!quiet) Debug.Log("[OneLastDrive] Project set up. Press Play in the Boot scene (or any scene): the game boots itself.");
+            File.WriteAllText(Marker, "v" + SetupVersion);
+            if (!quiet) Debug.Log("[OneLastDrive] Project set up (" + BundleId + ", team " + AppleTeamId + "). Press Play in the Boot scene: the game boots itself.");
         }
 
         /// <summary>
@@ -178,7 +201,9 @@ namespace OneLastDrive.EditorTools
 
         private static void Build(BuildTarget target, string path)
         {
-            ProjectSetup.Run(true);
+            // Apply the defaults once if needed, but don't overwrite later Player Settings edits.
+            ProjectSetup.EnsureSetUp();
+            ProjectSetup.EnsureBuildScenes();
             var options = new BuildPlayerOptions
             {
                 scenes = new[] { ProjectSetup.MainScene },

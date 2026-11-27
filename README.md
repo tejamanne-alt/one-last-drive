@@ -39,6 +39,11 @@ upgrade carry-over; save and continue.
    so the scene is empty on purpose and the Game view says "No cameras rendering" until you press Play.
 5. Commit the `.meta` files Unity generates on first import.
 
+Identity and signing defaults (set once per checkout by the editor setup; change them in
+`Assets/OneLastDrive/Scripts/Editor/ProjectSetup.cs` and bump `SetupVersion` to re-apply):
+bundle identifier / package name `com.astradite.onelastdrive` on every platform, company Astradite,
+version 0.1.0, and iOS automatic signing with Apple team `JYC5MKYDS7`.
+
 Builds: **One Last Drive > Build > Windows / macOS / Android / iOS**, or in batch mode
 `-executeMethod OneLastDrive.EditorTools.Builds.All`.
 
