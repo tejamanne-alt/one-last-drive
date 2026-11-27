@@ -12,6 +12,13 @@ ChatGPT / Gemini image  ->  Meshy (image to 3D, + rig for people)  ->  share the
 
 You only do the first three steps. The fitting step is mine (see "What happens after you share").
 
+**Four-view prompt sheets.** Every design below is also written out as full prompts for its front, left,
+right and back views, ready for Meshy's multi-image to 3D: [art/prompt-sheet-3d.md](art/prompt-sheet-3d.md)
+for ChatGPT and [art/prompt-sheet-3d-gemini.md](art/prompt-sheet-3d-gemini.md) for Gemini (written by
+`tools/prompts/view_prompts.py`; `python tools/prompts/build_page.py` builds a web version with copy
+buttons, a checklist and a tool that cuts a 2 by 2 sheet into the four views). They use straight front,
+side and back views instead of the 3/4 views below, and keep the images in `art/references/`.
+
 ## 1. Image settings
 
 | | ChatGPT | Gemini |
@@ -471,8 +478,9 @@ Name each file after its model, the names in backticks above (for example `hoshi
 `june.fbx`). Send the Meshy export **and** the images you made it from, either:
 
 - attached in this chat, or
-- committed to the repo under `art/meshy/<kit>/` (`characters`, `cars`, `route66`, `upgrades`), on
-  any branch. Not under `Assets/`, so Unity doesn't import the raw files.
+- committed to the repo: the model under `art/meshy/<kit>/` (`characters`, `cars`, `route66`,
+  `upgrades`) and the images under `art/references/`, on any branch. Not under `Assets/`, so Unity
+  doesn't import the raw files.
 
 Start with one of each (Cal or June, one zombie, the Hoshi Kite) so we can check the whole path in
 the game before you make the rest.

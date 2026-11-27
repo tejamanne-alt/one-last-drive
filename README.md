@@ -81,7 +81,9 @@ the package is missing, the game falls back to the old Input Manager and the axe
 - **Blender pipeline** (`tools/blender`): every model is a script; `build_all.py` rebuilds all
   69 models, manifests and the shared atlas. See [docs/ASSET_CONTRACT.md](docs/ASSET_CONTRACT.md)
   and the preview sheets in `docs/previews/`. To replace a model with one made in Meshy from an
-  AI-generated image, see [docs/MESHY_PROMPTS.md](docs/MESHY_PROMPTS.md).
+  AI-generated image, see [docs/MESHY_PROMPTS.md](docs/MESHY_PROMPTS.md); the front, side and back
+  view prompts for every asset are in [docs/art/prompt-sheet-3d.md](docs/art/prompt-sheet-3d.md)
+  (ChatGPT) and [docs/art/prompt-sheet-3d-gemini.md](docs/art/prompt-sheet-3d-gemini.md) (Gemini).
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/RENDERING.md](docs/RENDERING.md),
 [docs/AUDIO.md](docs/AUDIO.md) and [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md).
