@@ -1,0 +1,12 @@
+{
+  "name": "smoke_canister",
+  "kit": "upgrades",
+  "display_name": "Smoke Screen",
+  "size": [0.55, 0.2, 0.305],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 264,
+  "attach": "Attach.Rear",
+  "tree": "Gear"
+}

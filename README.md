@@ -1,0 +1,95 @@
+# One Last Drive
+
+A story-driven vehicular action game: one driver, one stubborn kid, 2,400 miles of zombie-overrun
+Route 66, and the only cure for humanity riding in the passenger seat. Every threat is met behind
+the wheel. Built in **Unity 6** with every model made by script in **Blender**.
+
+The design is in [docs/GDD.md](docs/GDD.md). This repo holds the **vertical slice** the GDD asks
+for: two contrasting levels, one vehicle switch with a Salvage Check, and the first pass at the
+living-comic-book look.
+
+## What's in the slice
+
+| | |
+| --- | --- |
+| **Level 3, Springfield** (battle, afternoon) | Cornfield outskirts full of shamblers, a dead truck stop detour (fuel, scrap, a battery, a pickup truck to salvage), the Rust Saints' first bike-and-raider attacks, their barricade (boost through it or swing through the motel lot), a brute, a bloater you can pop by shoving a wreck into it, and the boss: Saint Christopher's tow-truck war-rig. Ends at the Mother Road Garage. |
+| **The safe stop** | Repair the five parts with scrap, buy upgrades from the four trees (Ram, Armor, Engine, Gear), buy fuel and parts, and walk the salvage lot: pop the hood on a Coronet Skyliner, a Stratos R9 and a Ridgeback. |
+| **Level 8, Under the Stars** (leisure, night) | Roof down in the Coronet across western Oklahoma. No fail state, minimal HUD. Photograph five landmarks, find hidden fuel caches, let June pick the radio station, answer her questions, and pull over at the scenic overlook where she names the constellations. Ends with the "Constellations" comic page. |
+
+Systems: arcade driving with drift, boost and jumps; Rush meter; the five-part damage model that
+shows on the car and changes handling; fuel as the clock; detours; zombie types (shambler, runner,
+bloater, brute, faster at night and slowed by headlights); gang AI with side-swipes, rams and PIT
+maneuvers; oil, caltrops, smoke and the harpoon; a boss with weak points; the hidden Bond meter and
+June's unlocks (ambush calls, fuel spotting, quick-fix, flares); dialogue with timed choices that
+never stop the car; checkpoints that keep your damage; vehicle switching with chassis-family
+upgrade carry-over; save and continue.
+
+## Open it
+
+1. Install **Unity 6** (6000.0 LTS or newer) with the iOS, Android, Mac and/or Windows build
+   support you want.
+2. Unity Hub, **Add project from disk**, choose this folder. The first import takes a few minutes
+   (68 models, fonts, shaders).
+3. The project sets itself up on first open (menu **One Last Drive > Set Up Project** runs it again):
+   player settings, linear colour, the boot scene, and Active Input Handling. If it says it switched
+   input handling, restart the editor.
+4. Press **Play** in any scene. The game builds its whole world at runtime, so there is nothing to
+   place by hand.
+5. Commit the `.meta` files Unity generates on first import.
+
+Builds: **One Last Drive > Build > Windows / macOS / Android / iOS**, or in batch mode
+`-executeMethod OneLastDrive.EditorTools.Builds.All`.
+
+## Controls
+
+| Action | Keyboard | Gamepad | Phone |
+| --- | --- | --- | --- |
+| Drive / brake, reverse | W / S | RT / LT | GAS / BRAKE |
+| Steer | A / D | left stick | arrows or tilt (Settings) |
+| Boost (uses Rush) | Shift | A | BOOST |
+| Handbrake drift | Space | B | DRIFT |
+| Drop gear / next gear | E / Q | X / Y | GEAR |
+| June: quick-fix / flare | F / R | LB / RB | FIX / FLARE |
+| Photo (leisure) | C | Back | PHOTO |
+| Radio, hold to let June pick | T | | RADIO |
+| Answer June | 1 / 2 / 3 | | tap a choice |
+| Pause | Esc | Start | II |
+
+Gamepad axes use the legacy Input Manager (`ProjectSettings/InputManager.asset`); trigger axes
+vary by platform and driver, so check yours. Moving to the Input System package is on the list.
+
+## How it's built
+
+- **Simulation in pure C#** (`Assets/OneLastDrive/Scripts/Core`, no UnityEngine): track, car
+  physics, collisions, zombies, gangs, the boss, damage, economy, dialogue, levels. Deterministic
+  at a fixed 60 Hz.
+- **Unity view layer** (`Scripts/Game`): streamed world, cars, puppets animated on twos, chase
+  camera, comic HUD, cutscenes, safe stop, procedural audio, comic rendering.
+- **Blender pipeline** (`tools/blender`): every model is a script; `build_all.py` rebuilds all
+  68 models, manifests and the shared atlas. See [docs/ASSET_CONTRACT.md](docs/ASSET_CONTRACT.md)
+  and the preview sheets in `docs/previews/`.
+
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/RENDERING.md](docs/RENDERING.md),
+[docs/AUDIO.md](docs/AUDIO.md) and [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md).
+
+## Checks that run without Unity
+
+```bash
+dotnet test sim/OneLastDrive.Sim.Tests          # unit tests + robot playthroughs of both levels
+sim/fetch_unity_refs.sh                         # Unity reference assemblies from NuGet
+dotnet build sim/UnityCompileCheck/Game         # runtime scripts compile against UnityEngine
+dotnet build sim/UnityCompileCheck/Editor       # editor scripts compile against UnityEditor
+python tools/blender/build_all.py               # rebuild models (needs pip install bpy==5.2.3)
+python tools/blender/verify_exports.py          # re-import every FBX and check the contract
+```
+
+The same checks run in GitHub Actions (`.github/workflows/sim.yml`).
+
+## Status
+
+Everything above was written and checked headlessly: the simulation tests and playthroughs pass,
+the C# compiles against Unity's reference assemblies, the shaders pass a glslang check of every
+pass and keyword combination, and the models re-import against the asset contract. **The project
+has not yet been opened in the Unity editor**, so expect a first round of fixes there: shader
+compile quirks on specific platforms, import settings, tuning the feel of the camera and handling,
+and HUD layout on real phone screens.

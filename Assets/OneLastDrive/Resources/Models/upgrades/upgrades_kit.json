@@ -1,0 +1,83 @@
+{
+  "kit": "upgrades",
+  "models": [
+    {
+      "name": "plow_blade",
+      "display_name": "Plow Blade",
+      "size": [2.23, 0.756, 0.864],
+      "attach": "Attach.Ram"
+    },
+    {
+      "name": "spiked_bumper",
+      "display_name": "Spiked Bumper",
+      "size": [2.0, 0.28, 0.5],
+      "attach": "Attach.Ram"
+    },
+    {
+      "name": "reinforced_grille",
+      "display_name": "Reinforced Grille",
+      "size": [1.42, 0.5, 0.195],
+      "attach": "Attach.Grille"
+    },
+    {
+      "name": "cage_windows",
+      "display_name": "Cage Windows",
+      "size": [1.605, 0.513, 1.888],
+      "attach": "Attach.Cabin"
+    },
+    {
+      "name": "armor_plate_l",
+      "display_name": "Armor Plate (left)",
+      "size": [0.095, 0.6, 2.8],
+      "attach": "Attach.ArmorL"
+    },
+    {
+      "name": "armor_plate_r",
+      "display_name": "Armor Plate (right)",
+      "size": [0.095, 0.6, 2.8],
+      "attach": "Attach.ArmorR"
+    },
+    {
+      "name": "roof_spotlight",
+      "display_name": "Roof Spotlight",
+      "size": [0.5, 0.416, 0.4],
+      "attach": "Attach.Roof"
+    },
+    {
+      "name": "harpoon_launcher",
+      "display_name": "Harpoon Launcher",
+      "size": [0.36, 0.286, 1.07],
+      "attach": "Attach.Roof"
+    },
+    {
+      "name": "oil_dropper",
+      "display_name": "Oil Slick Dropper",
+      "size": [0.55, 0.345, 0.33],
+      "attach": "Attach.Rear"
+    },
+    {
+      "name": "caltrop_dropper",
+      "display_name": "Caltrop Dropper",
+      "size": [0.55, 0.31, 0.3],
+      "attach": "Attach.Rear"
+    },
+    {
+      "name": "smoke_canister",
+      "display_name": "Smoke Screen",
+      "size": [0.55, 0.2, 0.305],
+      "attach": "Attach.Rear"
+    },
+    {
+      "name": "nitrous_tanks",
+      "display_name": "Nitrous Tanks",
+      "size": [0.98, 0.22, 0.278],
+      "attach": "Attach.Rear"
+    },
+    {
+      "name": "turbo_scoop",
+      "display_name": "Turbo Scoop",
+      "size": [0.6, 0.3, 0.8],
+      "attach": "Attach.Hood"
+    }
+  ]
+}

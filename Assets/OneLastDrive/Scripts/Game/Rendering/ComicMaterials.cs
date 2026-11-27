@@ -1,0 +1,263 @@
+using System.Collections.Generic;
+using OneLastDrive.Core;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace OneLastDrive.Game.Rendering
+{
+    /// <summary>
+    /// The shared comic materials. Every model uses one ComicToon material with GPU instancing; per-object
+    /// colour (paint, skin, cloth, emission) goes through a MaterialPropertyBlock whose properties are all
+    /// instanced, so identical meshes still batch. Global look (ink, shadow tint, ambient, fog, neon) is
+    /// set once per level with <see cref="SetGlobalLook"/>.
+    /// </summary>
+    public static class ComicMaterials
+    {
+        public static readonly int MainTexId = Shader.PropertyToID("_MainTex");
+        public static readonly int ColorId = Shader.PropertyToID("_Color");
+        public static readonly int PaintId = Shader.PropertyToID("_PaintColor");
+        public static readonly int SkinId = Shader.PropertyToID("_SkinColor");
+        public static readonly int ClothId = Shader.PropertyToID("_ClothColor");
+        public static readonly int EmissionId = Shader.PropertyToID("_EmissionBoost");
+        public static readonly int OutlineWidthId = Shader.PropertyToID("_OutlineWidth");
+
+        private static readonly int InkId = Shader.PropertyToID("_OLD_InkColor");
+        private static readonly int ShadowTintId = Shader.PropertyToID("_OLD_ShadowTint");
+        private static readonly int AmbientSkyId = Shader.PropertyToID("_OLD_AmbientSky");
+        private static readonly int AmbientGroundId = Shader.PropertyToID("_OLD_AmbientGround");
+        private static readonly int FogColorId = Shader.PropertyToID("_OLD_FogColor");
+        private static readonly int FogParamsId = Shader.PropertyToID("_OLD_FogParams");
+        private static readonly int NeonId = Shader.PropertyToID("_OLD_NeonBoost");
+        private static readonly int RimId = Shader.PropertyToID("_OLD_RimStrength");
+        private static readonly int OutlineScaleId = Shader.PropertyToID("_OLD_OutlineScale");
+        private static readonly int HalftoneDensityId = Shader.PropertyToID("_OLD_HalftoneDensity");
+        private static readonly int HatchId = Shader.PropertyToID("_OLD_Hatch");
+        private static readonly int PaperId = Shader.PropertyToID("_OLD_PaperColor");
+
+        /// <summary>Dot cell size as a fraction of screen height (about 5 px at 1080p).</summary>
+        public const float HalftoneDensity = 1f / 210f;
+
+        /// <summary>The ComicToon LOD with the ink hull pass; below this (Low tier) the hull is skipped.</summary>
+        public const int OutlineLod = 300;
+
+        private static Material _toon, _fx, _fxAdditive, _fxAdditiveFlat;
+        private static readonly Dictionary<Color32, Material> _unlit = new Dictionary<Color32, Material>();
+        private static MaterialPropertyBlock _mpb;
+        private static float _outlineScale = 1f;
+        private static bool _globalsReady;
+
+        public static LookPreset CurrentLook { get; private set; }
+
+        /// <summary>Shared ComicToon, instancing on, atlas bound.</summary>
+        public static Material Toon
+        {
+            get
+            {
+                EnsureGlobals();
+                if (_toon == null) _toon = CreateToon();
+                return _toon;
+            }
+        }
+
+        /// <summary>Alpha-blended, radial falloff, halftone-dithered edge: smoke, dust, debris puffs.</summary>
+        public static Material FX
+        {
+            get
+            {
+                EnsureGlobals();
+                if (_fx == null)
+                    _fx = CreateUnlit("ComicFX", BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, false, CullMode.Off, ColorWriteMask.Red | ColorWriteMask.Green | ColorWriteMask.Blue, true, true, false, false, 3000);
+                return _fx;
+            }
+        }
+
+        /// <summary>Additive glow with radial falloff: boost flame, sparks, muzzle-free flashes. Feeds the post glow.</summary>
+        public static Material FXAdditive
+        {
+            get
+            {
+                EnsureGlobals();
+                if (_fxAdditive == null)
+                    _fxAdditive = CreateUnlit("ComicFXAdditive", BlendMode.One, BlendMode.One, false, CullMode.Off, ColorWriteMask.All, true, false, true, true, 3001);
+                return _fxAdditive;
+            }
+        }
+
+        /// <summary>Additive glow without radial falloff (alpha from vertex colour): headlight cones, light shafts.</summary>
+        public static Material FXAdditiveFlat
+        {
+            get
+            {
+                EnsureGlobals();
+                if (_fxAdditiveFlat == null)
+                    _fxAdditiveFlat = CreateUnlit("ComicFXAdditiveFlat", BlendMode.One, BlendMode.One, false, CullMode.Off, ColorWriteMask.All, false, false, true, true, 3001);
+                return _fxAdditiveFlat;
+            }
+        }
+
+        /// <summary>Opaque unlit colour, cached per colour, with a small polygon offset for ground decals.</summary>
+        public static Material Unlit(Color c)
+        {
+            EnsureGlobals();
+            Color32 key = c;
+            if (_unlit.TryGetValue(key, out var m) && m != null) return m;
+            m = CreateUnlit("ComicUnlit " + ColorUtility.ToHtmlStringRGBA(c), BlendMode.One, BlendMode.Zero, true, CullMode.Back,
+                ColorWriteMask.Red | ColorWriteMask.Green | ColorWriteMask.Blue, false, false, false, false, 2010);
+            m.SetColor(ColorId, c);
+            m.SetFloat("_OffsetFactor", -1f);
+            m.SetFloat("_OffsetUnits", -1f);
+            _unlit[key] = m;
+            return m;
+        }
+
+        /// <summary>
+        /// Puts ComicToon on every material slot of the renderer and sets its per-object colours.
+        /// Paint tints UV2 part 1, skin part 4, cloth part 5; emission scales part 2.
+        /// </summary>
+        public static void Apply(Renderer r, Color paint, Color skin, Color cloth, float emission = 1f)
+        {
+            Apply(r, paint, skin, cloth, emission, 1f);
+        }
+
+        /// <summary>As <see cref="Apply(Renderer, Color, Color, Color, float)"/>, with a per-object outline width (1 = default).</summary>
+        public static void Apply(Renderer r, Color paint, Color skin, Color cloth, float emission, float outlineWidth)
+        {
+            if (r == null) return;
+            var toon = Toon;
+            var mats = r.sharedMaterials;
+            if (mats == null || mats.Length <= 1)
+            {
+                if (r.sharedMaterial != toon) r.sharedMaterial = toon;
+            }
+            else
+            {
+                bool dirty = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] != toon) { mats[i] = toon; dirty = true; }
+                }
+                if (dirty) r.sharedMaterials = mats;
+            }
+            if (_mpb == null) _mpb = new MaterialPropertyBlock();
+            _mpb.Clear();
+            _mpb.SetColor(PaintId, paint);
+            _mpb.SetColor(SkinId, skin);
+            _mpb.SetColor(ClothId, cloth);
+            _mpb.SetFloat(EmissionId, emission);
+            _mpb.SetFloat(OutlineWidthId, outlineWidth);
+            r.SetPropertyBlock(_mpb);
+        }
+
+        /// <summary>Neutral paint, skin and cloth (white: the vertex colours show as authored).</summary>
+        public static void ApplyDefault(Renderer r)
+        {
+            Apply(r, Color.white, Color.white, Color.white, 1f, 1f);
+        }
+
+        /// <summary>Applies ComicToon to every mesh renderer under a model root (FBX prefabs, puppets).</summary>
+        public static void ApplyAll(GameObject root, Color paint, Color skin, Color cloth, float emission = 1f, float outlineWidth = 1f)
+        {
+            if (root == null) return;
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true)) Apply(r, paint, skin, cloth, emission, outlineWidth);
+            foreach (var r in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)) Apply(r, paint, skin, cloth, emission, outlineWidth);
+        }
+
+        /// <summary>
+        /// Ink-outline width multiplier for every ComicToon object. 0 disables the hull pass entirely
+        /// (drops ComicToon to its no-outline LOD), which is what the Low tier does.
+        /// </summary>
+        public static float OutlineScale
+        {
+            get => _outlineScale;
+            set
+            {
+                _outlineScale = Mathf.Max(0f, value);
+                Shader.SetGlobalFloat(OutlineScaleId, _outlineScale);
+                Shader.globalMaximumLOD = _outlineScale <= 0.001f ? 200 : int.MaxValue;
+            }
+        }
+
+        /// <summary>Global shader values for the current state and time of day.</summary>
+        public static void SetGlobalLook(LookPreset p)
+        {
+            CurrentLook = p;
+            _globalsReady = true;
+            Shader.SetGlobalColor(InkId, p.Ink);
+            Shader.SetGlobalColor(ShadowTintId, p.ShadowTint);
+            Color sky = Color.Lerp(p.AmbientColor, p.SkyTop, 0.25f) * 1.1f;
+            Color ground = Color.Lerp(p.AmbientColor, p.SkyGround, 0.35f) * 0.75f;
+            sky.a = ground.a = 1f;
+            Shader.SetGlobalColor(AmbientSkyId, sky);
+            Shader.SetGlobalColor(AmbientGroundId, ground);
+            Shader.SetGlobalColor(FogColorId, p.FogColor);
+            bool fog = p.FogEnd > p.FogStart + 0.01f;
+            Shader.SetGlobalVector(FogParamsId, new Vector4(p.FogStart, p.FogEnd, fog ? 1f : 0f, 0f));
+            Shader.SetGlobalFloat(NeonId, Mathf.Max(1f, p.NeonBoost.maxColorComponent));
+            Shader.SetGlobalFloat(RimId, p.Stars > 0.5f ? 0.45f : 0.18f);
+            Shader.SetGlobalColor(PaperId, p.Paper);
+            Shader.SetGlobalFloat(HalftoneDensityId, HalftoneDensity);
+            Shader.SetGlobalFloat(OutlineScaleId, _outlineScale);
+        }
+
+        /// <summary>High tier draws hatching in the darkest band.</summary>
+        public static void SetHatching(bool on) => Shader.SetGlobalFloat(HatchId, on ? 1f : 0f);
+
+        private static void EnsureGlobals()
+        {
+            if (_globalsReady) return;
+            SetGlobalLook(Palette.For("illinois", TimeOfDay.Afternoon));
+            OutlineScale = _outlineScale;
+        }
+
+        internal static Shader LoadShader(string resourceName, string shaderName)
+        {
+            var s = Resources.Load<Shader>("Shaders/" + resourceName);
+            if (s == null) s = Shader.Find(shaderName);
+            if (s == null || !s.isSupported)
+            {
+                Debug.LogWarning("[OneLastDrive] Shader " + shaderName + " is missing or unsupported here; falling back.");
+                var fallback = Shader.Find("Unlit/Color");
+                if (fallback == null) fallback = Shader.Find("Hidden/InternalErrorShader");
+                return fallback;
+            }
+            return s;
+        }
+
+        private static Material CreateToon()
+        {
+            // The material asset keeps the instancing variants from being stripped in builds; a copy is
+            // used at runtime so the asset on disk is never modified from Play mode.
+            var asset = Resources.Load<Material>("Materials/ComicToon");
+            Material m = asset != null && asset.shader != null && asset.shader.isSupported
+                ? new Material(asset)
+                : new Material(LoadShader("ComicToon", "OneLastDrive/ComicToon"));
+            m.name = "ComicToon (runtime)";
+            var atlas = Resources.Load<Texture2D>("Atlases/shared_atlas");
+            if (atlas != null)
+            {
+                atlas.wrapMode = TextureWrapMode.Clamp;
+                m.SetTexture(MainTexId, atlas);
+            }
+            m.enableInstancing = true;
+            return m;
+        }
+
+        private static Material CreateUnlit(string name, BlendMode src, BlendMode dst, bool zwrite, CullMode cull, ColorWriteMask mask,
+            bool radial, bool dither, bool additive, bool glowMask, int queue)
+        {
+            var m = new Material(LoadShader("ComicUnlit", "OneLastDrive/ComicUnlit")) { name = name };
+            m.SetFloat("_SrcBlend", (float)src);
+            m.SetFloat("_DstBlend", (float)dst);
+            m.SetFloat("_ZWrite", zwrite ? 1f : 0f);
+            m.SetFloat("_Cull", (float)cull);
+            m.SetFloat("_ColorMask", (float)mask);
+            m.SetFloat("_Radial", radial ? 1f : 0f);
+            m.SetFloat("_Dither", dither ? 1f : 0f);
+            m.SetFloat("_Additive", additive ? 1f : 0f);
+            m.SetFloat("_GlowMask", glowMask ? 1f : 0f);
+            if (!zwrite) m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = queue;
+            return m;
+        }
+    }
+}

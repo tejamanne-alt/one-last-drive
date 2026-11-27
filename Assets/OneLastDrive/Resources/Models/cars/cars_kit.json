@@ -1,0 +1,95 @@
+{
+  "kit": "cars",
+  "models": [
+    {
+      "name": "vance_stallion_gt",
+      "display_name": "Vance Stallion GT",
+      "size": [2.12, 1.306, 4.95],
+      "kind": "car",
+      "brand": "Vance Motor Co."
+    },
+    {
+      "name": "stratos_r9",
+      "display_name": "Stratos R9",
+      "size": [2.032, 1.11, 4.507],
+      "kind": "car",
+      "brand": "Stratos Racing"
+    },
+    {
+      "name": "ridgeback_outlaw",
+      "display_name": "Ridgeback Outlaw 4x4",
+      "size": [2.12, 2.012, 5.701],
+      "kind": "car",
+      "brand": "Ridgeback"
+    },
+    {
+      "name": "bulwark_m7",
+      "display_name": "Bulwark M7",
+      "size": [2.72, 2.851, 6.654],
+      "kind": "car",
+      "brand": "Bulwark Defense"
+    },
+    {
+      "name": "coronet_skyliner",
+      "display_name": "Coronet Skyliner",
+      "size": [2.14, 1.4, 5.759],
+      "kind": "car",
+      "brand": "Coronet"
+    },
+    {
+      "name": "volta_arc",
+      "display_name": "Volta Arc",
+      "size": [1.926, 1.44, 4.337],
+      "kind": "car",
+      "brand": "Volta"
+    },
+    {
+      "name": "pioneer_wanderer",
+      "display_name": "Pioneer Wanderer RV",
+      "size": [2.675, 3.5, 8.917],
+      "kind": "car",
+      "brand": "Pioneer Coach"
+    },
+    {
+      "name": "halvorsen_titan18",
+      "display_name": "Halvorsen Titan 18",
+      "size": [2.82, 4.135, 7.217],
+      "kind": "car",
+      "brand": "Halvorsen Freight"
+    },
+    {
+      "name": "halvorsen_trailer",
+      "display_name": "Halvorsen Freight Trailer",
+      "size": [2.72, 4.12, 14.13],
+      "kind": "trailer",
+      "brand": "Halvorsen Freight"
+    },
+    {
+      "name": "rust_saints_raider",
+      "display_name": "Rust Saints Raider",
+      "size": [1.989, 1.6, 5.403],
+      "kind": "gang",
+      "brand": "Rust Saints"
+    },
+    {
+      "name": "rust_saints_towrig",
+      "display_name": "Rust Saints Tow Rig",
+      "size": [2.91, 3.6, 9.415],
+      "kind": "boss",
+      "brand": "Rust Saints"
+    },
+    {
+      "name": "rust_saints_bike",
+      "display_name": "Rust Saints Chopper",
+      "size": [0.84, 1.37, 2.4],
+      "kind": "gang",
+      "brand": "Rust Saints"
+    },
+    {
+      "name": "wreck_sedan",
+      "display_name": "Burnt-out Sedan",
+      "size": [1.896, 1.575, 4.647],
+      "kind": "wreck"
+    }
+  ]
+}

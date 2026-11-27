@@ -1,0 +1,13 @@
+{
+  "name": "telephone_pole",
+  "kit": "route66",
+  "display_name": "Telephone Pole",
+  "size": [1.6, 9.0, 0.55],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 252,
+  "footprint": [0.3, 0.3],
+  "category": "pole",
+  "solid": true
+}

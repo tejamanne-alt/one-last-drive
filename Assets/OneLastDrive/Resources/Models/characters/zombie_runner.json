@@ -1,0 +1,19 @@
+{
+  "name": "zombie_runner",
+  "kit": "characters",
+  "display_name": "Runner",
+  "size": [0.712, 1.76, 0.51],
+  "nodes": {
+    "Arm.L": [-0.2, 1.38, 0.17],
+    "Arm.R": [0.2, 1.38, 0.17],
+    "Head": [0.0, 1.4, 0.2],
+    "Leg.L": [-0.09, 0.9, 0.0],
+    "Leg.R": [0.09, 0.9, 0.0],
+    "Torso": [0.0, 0.9, 0.0]
+  },
+  "triangles": 1792,
+  "kind": "zombie",
+  "height": 1.75,
+  "skin": "#8FA876",
+  "cloth": "#FFFFFF"
+}

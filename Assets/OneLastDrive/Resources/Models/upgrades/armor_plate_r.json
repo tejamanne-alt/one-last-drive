@@ -1,0 +1,12 @@
+{
+  "name": "armor_plate_r",
+  "kit": "upgrades",
+  "display_name": "Armor Plate (right)",
+  "size": [0.095, 0.6, 2.8],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 92,
+  "attach": "Attach.ArmorR",
+  "tree": "Armor"
+}

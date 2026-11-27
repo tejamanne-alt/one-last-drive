@@ -1,0 +1,14 @@
+{
+  "name": "pickup_part_battery",
+  "kit": "route66",
+  "display_name": "Car Battery",
+  "size": [0.35, 0.265, 0.203],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 136,
+  "footprint": [0.35, 0.203],
+  "category": "pickup",
+  "solid": false,
+  "pickup": "part_battery"
+}

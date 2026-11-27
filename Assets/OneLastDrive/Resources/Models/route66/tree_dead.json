@@ -1,0 +1,13 @@
+{
+  "name": "tree_dead",
+  "kit": "route66",
+  "display_name": "Dead Tree",
+  "size": [3.0, 6.0, 2.81],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 380,
+  "footprint": [0.5, 0.5],
+  "category": "vegetation",
+  "solid": true
+}

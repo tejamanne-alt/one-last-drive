@@ -1,0 +1,12 @@
+{
+  "name": "harpoon_launcher",
+  "kit": "upgrades",
+  "display_name": "Harpoon Launcher",
+  "size": [0.36, 0.286, 1.07],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 264,
+  "attach": "Attach.Roof",
+  "tree": "Gear"
+}

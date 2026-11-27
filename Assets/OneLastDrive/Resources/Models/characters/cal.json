@@ -1,0 +1,19 @@
+{
+  "name": "cal",
+  "kit": "characters",
+  "display_name": "Cal \"Wheels\" Navarro",
+  "size": [0.692, 1.857, 0.5],
+  "nodes": {
+    "Arm.L": [-0.24, 1.42, 0.0],
+    "Arm.R": [0.24, 1.42, 0.0],
+    "Head": [0.0, 1.45, 0.0],
+    "Leg.L": [-0.1, 0.86, 0.0],
+    "Leg.R": [0.1, 0.86, 0.0],
+    "Torso": [0.0, 0.86, 0.0]
+  },
+  "triangles": 2404,
+  "kind": "human",
+  "height": 1.8,
+  "skin": "#FFFFFF",
+  "cloth": "#FFFFFF"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "caltrops",
+  "kit": "route66",
+  "display_name": "Caltrops",
+  "size": [1.901, 0.093, 1.794],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 832,
+  "footprint": [2.0, 2.0],
+  "category": "hazard",
+  "solid": false
+}

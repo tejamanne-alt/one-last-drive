@@ -1,0 +1,176 @@
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace OneLastDrive.Core
+{
+    public enum LevelType { Battle, Leisure }
+    public enum TimeOfDay { Dawn, Morning, Afternoon, GoldenHour, Dusk, Night }
+    public enum ZombieType { Shambler, Runner, Bloater, Brute }
+    public enum PickupKind { Fuel, Scrap, Battery, SpareTire, FuelLine, FuelCache }
+    public enum ObstacleKind { Wreck, Barrier, Roadblock, Pole, Building, Barrel, Rock, Tree, Sign, Pump }
+
+    /// <summary>A model placed beside (or on) the road, in main-road (s, d) coordinates.</summary>
+    public sealed class PropPlacement
+    {
+        public string Model;
+        public int Path;            // 0 = main road, otherwise a detour index
+        public float S, D;
+        public float YawDeg;        // relative to the road direction; 0 = facing along travel
+        public float Scale = 1f;
+        public bool Collides;
+        public ObstacleKind Kind = ObstacleKind.Building;
+        public bool Pushable;
+        public bool Breakable;
+        public float BreakMomentum;  // kg*m/s needed to smash through (roadblocks)
+        public string Tag;           // for scripted lookups ("roadblock", "safe_stop")
+    }
+
+    public sealed class ZombieGroup
+    {
+        public ZombieType Type;
+        public int Path;
+        public float S, D, Radius = 6f;
+        public int Count = 6;
+        public bool OnRoad = true;   // stand in the road rather than the fields
+    }
+
+    public enum GangRole { Bike, Raider }
+
+    public sealed class GangWave
+    {
+        public float TriggerMainS;
+        public List<GangRole> Units = new List<GangRole>();
+        public bool FromAhead;       // parked at a roadblock ahead rather than chasing from behind
+        public float SpawnGap = 70f; // metres behind (or ahead of) the player
+        public string Announce;      // June's ambush call when it spawns
+    }
+
+    public sealed class BossDef
+    {
+        public string VehicleId = VehicleCatalog.SaintsTowRig;
+        public float TriggerMainS;
+        public float TankHp = 100f, WinchHp = 80f;
+        public string Name = "The Tow-Rig";
+        public string Intro = "Rust Saints war-rig";
+    }
+
+    public sealed class PickupDef
+    {
+        public PickupKind Kind;
+        public int Path;
+        public float S, D;
+        public float Amount;
+        public bool Hidden;          // fuel caches off the road: June can spot them
+    }
+
+    public sealed class CheckpointDef
+    {
+        public float MainS;
+        public string Name;
+    }
+
+    public sealed class Landmark
+    {
+        public string Id;
+        public string Name;
+        public int Path;
+        public float S, D;
+        public float Height = 8f;
+        public string JuneLine;      // what she says when the photo is taken
+        public string Model;         // usually also placed as a prop
+    }
+
+    public sealed class Overlook
+    {
+        public string Id;
+        public float S, D;
+        public float Radius = 16f;
+        public string Conversation;
+        public string Name;
+    }
+
+    public sealed class SalvageSpotDef
+    {
+        public string Id;
+        public string VehicleId;
+        public int Path;
+        public float S, D;
+        public float YawDeg = 20f;
+        public SalvageCondition? Forced; // story finds can fix the roll
+        public PartKind NeededPart = PartKind.Battery;
+    }
+
+    public enum TriggerKind
+    {
+        Distance, LevelStart, FirstZombieKill, FirstGang, BossEntrance, BossDefeated, Checkpoint, LevelEnd,
+        LowFuel, HeavyDamage, Photo, RadioPick, Overlook, DetourEntered, Salvage, Timer,
+    }
+
+    /// <summary>Starts a conversation (or a single bark) when something happens on the road.</summary>
+    public sealed class ScriptTrigger
+    {
+        public TriggerKind Kind;
+        public float MainS;          // for Distance
+        public float Seconds;        // for Timer
+        public string Key;           // landmark id, detour id...
+        public string Conversation;
+        public float MinBond = -1f;
+        public float MaxBond = 999f;
+    }
+
+    public sealed class PromptDef
+    {
+        public float MainS;
+        public string Text;          // uses {ACCEL} {BOOST} {HANDBRAKE} {GEAR} tokens the view maps to glyphs
+        public float Duration = 5f;
+        public string Id;
+    }
+
+    /// <summary>One level: the road, what is on it, and the story beats.</summary>
+    public sealed class LevelDef
+    {
+        public int Number;
+        public string Title;
+        public string Location;
+        public string StateName;
+        public string Chapter;
+        public string PaletteKey;    // view colour key per state
+        public LevelType Type;
+        public TimeOfDay Time;
+        public int Seed = 1;
+        public string Music = "battle";
+
+        public TrackNetwork Track;
+        public List<PropPlacement> Props = new List<PropPlacement>();
+        public List<ZombieGroup> Zombies = new List<ZombieGroup>();
+        public List<GangWave> Gangs = new List<GangWave>();
+        public BossDef Boss;
+        public List<PickupDef> Pickups = new List<PickupDef>();
+        public List<CheckpointDef> Checkpoints = new List<CheckpointDef>();
+        public List<Landmark> Landmarks = new List<Landmark>();
+        public List<Overlook> Overlooks = new List<Overlook>();
+        public List<SalvageSpotDef> Salvage = new List<SalvageSpotDef>();
+        public List<ScriptTrigger> Triggers = new List<ScriptTrigger>();
+        public List<PromptDef> Prompts = new List<PromptDef>();
+        public Dictionary<string, Conversation> Conversations = new Dictionary<string, Conversation>();
+        public BarkBank Barks = new BarkBank();
+
+        public string ForcedVehicle;         // the level is driven in this car (Coronet under the stars)
+        public bool JuneFrontSeat;
+        public bool RoofDown;
+        public float MinStartFuel = 50f;
+        public float EndMainS;               // reaching this distance completes the level
+        public string SafeStopName;
+        public string IntroCaption;
+        public string OutroCutscene;
+        public List<string> RadioStations = new List<string>();
+
+        public bool IsLeisure => Type == LevelType.Leisure;
+
+        public float ZombieSpeedMul => Time == TimeOfDay.Night ? 1.35f : (Time == TimeOfDay.Dusk || Time == TimeOfDay.GoldenHour ? 1.1f : 1f);
+        public float ZombieCountMul => Time == TimeOfDay.Dawn ? 0.7f : (Time == TimeOfDay.Night ? 1.2f : 1f);
+        public bool HeadlightsOn => Time == TimeOfDay.Night || Time == TimeOfDay.Dusk;
+
+        public Vector3 WorldAt(int path, float s, float d, float lift = 0f) => Track.Paths[path].WorldAt(s, d, lift);
+    }
+}

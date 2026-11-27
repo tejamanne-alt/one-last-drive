@@ -1,0 +1,172 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using OneLastDrive.Core;
+using OneLastDrive.Core.Levels;
+using Xunit;
+using Xunit.Abstractions;
+
+/// <summary>
+/// Headless playthroughs: the robot driver plays each level start to finish. If a level can't be
+/// finished, or the fail states trigger for a competent driver, these fail. Set OLD_TRACE_DIR to
+/// dump a CSV trace (player, gangs, boss, zombies) for the top-down plot in tools/sim/plot_trace.py.
+/// </summary>
+public class PlaythroughTests
+{
+    private readonly ITestOutputHelper _out;
+    public PlaythroughTests(ITestOutputHelper o) { _out = o; }
+
+    private sealed class Result
+    {
+        public LevelSim Sim;
+        public float Seconds;
+        public List<SimEvent> Events = new List<SimEvent>();
+        public int Count(SimEventType t) { int n = 0; foreach (var e in Events) if (e.Type == t) n++; return n; }
+    }
+
+    private Result Play(LevelDef def, RunState run, AutoDriver bot, float maxSeconds, string trace = null)
+    {
+        var sim = new LevelSim(def, run);
+        var res = new Result { Sim = sim };
+        StringBuilder csv = null;
+        string dir = Environment.GetEnvironmentVariable("OLD_TRACE_DIR");
+        if (trace != null && !string.IsNullOrEmpty(dir)) { csv = new StringBuilder(); csv.AppendLine("t,kind,id,x,z,extra"); }
+        int steps = (int)(maxSeconds / LevelSim.FixedDt);
+        int restarts = 0;
+        for (int i = 0; i < steps; i++)
+        {
+            sim.Tick(LevelSim.FixedDt, bot.Drive(sim, LevelSim.FixedDt));
+            sim.DrainEvents(res.Events);
+            res.Seconds += LevelSim.FixedDt;
+            if (csv != null && i % 15 == 0)
+            {
+                var p = sim.Player;
+                csv.AppendLine($"{sim.Time:0.00},player,0,{p.Position.X:0.0},{p.Position.Z:0.0},{p.SpeedKmh:0}");
+                foreach (var u in sim.Gangs.Units) if (!u.Removed) csv.AppendLine($"{sim.Time:0.00},{(u.Role == GangRole.Bike ? "bike" : "raider")},{u.Id},{u.Body.Position.X:0.0},{u.Body.Position.Z:0.0},{(u.Destroyed ? 1 : 0)}");
+                if (sim.Boss != null && !sim.Boss.Removed) csv.AppendLine($"{sim.Time:0.00},boss,0,{sim.Boss.Body.Position.X:0.0},{sim.Boss.Body.Position.Z:0.0},{(sim.Boss.Defeated ? 1 : 0)}");
+                if (i % 60 == 0) foreach (var z in sim.Zombies.All) if (!z.Removed) csv.AppendLine($"{sim.Time:0.00},zombie,{z.Id},{z.Position.X:0.0},{z.Position.Z:0.0},{(int)z.Type}");
+            }
+            if (sim.Outcome == LevelOutcome.Failed)
+            {
+                var parts = new List<string>();
+                foreach (var kv in sim.DamageBySource) parts.Add($"{kv.Key} {kv.Value:0.00}");
+                _out.WriteLine($"  FAILED at {sim.Player.Loc.MainS:0} m: {sim.FailReason} [{string.Join(", ", parts)}]");
+                if (++restarts > 5) break;
+                sim = sim.RestartFromCheckpoint();
+                res.Sim = sim;
+            }
+            if (sim.Outcome == LevelOutcome.Complete) break;
+        }
+        if (csv != null)
+        {
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, trace + ".csv"), csv.ToString());
+            var props = new StringBuilder("kind,x,z,model\n");
+            foreach (var o in sim.Obstacles) props.AppendLine($"obstacle,{o.Center.X:0.0},{o.Center.Y:0.0},{o.Model}");
+            foreach (var path in sim.Track.Paths)
+                for (int k = 0; k < path.Points.Count; k += 3) props.AppendLine($"road_{path.Id},{path.Points[k].X:0.0},{path.Points[k].Z:0.0},{path.HalfWidth}");
+            File.WriteAllText(Path.Combine(dir, trace + "_world.csv"), props.ToString());
+        }
+        return res;
+    }
+
+    private void Report(string name, Result r)
+    {
+        var s = r.Sim;
+        _out.WriteLine($"{name}: {s.Outcome} in {r.Seconds / 60f:0.0} min, reached {s.Player.Loc.MainS:0}/{s.Def.EndMainS:0} m");
+        _out.WriteLine($"  car {s.Run.VehicleId} integrity {s.Damage.Integrity:0.00} (eng {s.Damage.Engine:0.00} tires {s.Damage.Tires:0.00} armor {s.Damage.Armor:0.00} tank {s.Damage.FuelTank:0.00} lights {s.Damage.Lights:0.00})");
+        _out.WriteLine($"  fuel {s.Run.Fuel:0.0} scrap {s.Run.Scrap} bond {s.Run.Bond:0.0} zombies {s.Run.ZombiesHit} gangs wrecked {s.Run.GangsWrecked} photos {s.Run.Photos.Count}");
+        var dmg = new List<string>();
+        foreach (var kv in s.DamageBySource) dmg.Add($"{kv.Key} {kv.Value:0.00}");
+        dmg.Sort();
+        _out.WriteLine("  damage: " + string.Join(", ", dmg));
+        _out.WriteLine($"  events: kills {r.Count(SimEventType.ZombieKilled)}, rams {r.Count(SimEventType.CarImpact)}, PITs {r.Count(SimEventType.Pit)}, latched {r.Count(SimEventType.ZombieLatched)}, bloaters {r.Count(SimEventType.BloaterExploded)}, boss hits {r.Count(SimEventType.BossWeakPointHit)}, pickups {r.Count(SimEventType.PickupCollected)}, lines {r.Count(SimEventType.Line)}, fails {r.Count(SimEventType.LevelFailed)}");
+    }
+
+    [Fact]
+    public void Level3IsCompletableOnTheMainRoad()
+    {
+        var bot = new AutoDriver();
+        var r = Play(Level03Springfield.Build(), Level03Springfield.FreshRun(), bot, 900f, "l3_main");
+        Report("L3 main road", r);
+        Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
+        Assert.True(r.Sim.Progress.BossDefeated);
+        Assert.True(r.Count(SimEventType.ZombieKilled) > 40);
+        Assert.True(r.Sim.Run.GangsWrecked >= 2);
+    }
+
+    [Fact]
+    public void Level3TruckStopDetourPaysOff()
+    {
+        var bot = new AutoDriver();
+        bot.Detours.Add("truck_stop");
+        var r = Play(Level03Springfield.Build(), Level03Springfield.FreshRun(), bot, 900f, "l3_detour");
+        Report("L3 with detour", r);
+        Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
+        Assert.True(r.Sim.Run.Detours >= 1);
+        Assert.True(r.Sim.Run.Batteries >= 1, "the battery is in the truck stop");
+    }
+
+    [Fact]
+    public void Level8LeisureDriveCompletesWithStoryBeats()
+    {
+        var bot = new AutoDriver();
+        var run = Level08UnderTheStars.StandaloneRun();
+        float bond0 = run.Bond;
+        var r = Play(Level08UnderTheStars.Build(), run, bot, 900f, "l8");
+        Report("L8 under the stars", r);
+        Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
+        Assert.True(r.Sim.Run.Photos.Count >= 3, "photos " + r.Sim.Run.Photos.Count);
+        Assert.Contains(r.Events, e => e.Type == SimEventType.OverlookStop);
+        Assert.Contains(r.Events, e => e.Type == SimEventType.Line && e.Text != null && e.Text.Contains("Cassiopeia"));
+        Assert.True(r.Sim.Run.Bond > bond0 + 15f, "bond " + r.Sim.Run.Bond);
+    }
+
+    [Fact]
+    public void WholeSliceCarriesTheRunThroughTheSafeStop()
+    {
+        var run = Level03Springfield.FreshRun();
+        var bot = new AutoDriver();
+        bot.Detours.Add("truck_stop");
+        var r3 = Play(Level03Springfield.Build(), run, bot, 900f);
+        Report("slice L3", r3);
+        run = r3.Sim.Run;
+        Assert.Equal(LevelOutcome.Complete, r3.Sim.Outcome);
+
+        var stop = LevelRegistry.SafeStopAfter(3, run);
+        Assert.NotNull(stop);
+        Garage.Repair(run, CarPart.Engine);
+        var coronet = stop.Lot.Find(f => f.VehicleId == VehicleCatalog.Coronet);
+        stop.PopHood(coronet);
+        Assert.Equal(SalvageCondition.NeedsPart, coronet.Condition);
+        if (run.Batteries == 0) Assert.True(stop.BuyPart(run, PartKind.Battery) || run.Scrap < stop.BatteryPrice);
+        Assert.True(coronet.Take(run, true, stop.Name), coronet.CanTake(run) ?? "");
+        _out.WriteLine($"  safe stop: took the Coronet, scrap left {run.Scrap}, stored {run.Stored.Count}");
+
+        var r8 = Play(Level08UnderTheStars.Build(), run, new AutoDriver(), 900f);
+        Report("slice L8", r8);
+        Assert.Equal(LevelOutcome.Complete, r8.Sim.Outcome);
+        Assert.True(run.Bond >= June.FuelSpotBond);
+    }
+
+    [Fact]
+    public void ACarelessDriverCanStillLose()
+    {
+        // Floors it straight down the road, never steers round anything, never boosts.
+        var sim = new LevelSim(Level03Springfield.Build(), Level03Springfield.FreshRun());
+        var events = new List<SimEvent>();
+        bool failed = false;
+        for (int i = 0; i < 60 * 600 && sim.Outcome == LevelOutcome.Running; i++)
+        {
+            var road = sim.Track.Main;
+            var f = road.Sample(sim.Player.Loc.MainS + 15f);
+            float err = MathX.WrapAngle(f.Yaw - sim.Player.Yaw);
+            sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = 1f, Steer = MathX.Clamp(err * 2f, -1, 1) } });
+            sim.DrainEvents(events);
+            if (sim.Outcome == LevelOutcome.Failed) failed = true;
+        }
+        _out.WriteLine($"careless: {sim.Outcome} at {sim.Player.Loc.MainS:0} m ({sim.FailReason}), integrity {sim.Damage.Integrity:0.00}");
+        Assert.True(failed || sim.Damage.Integrity < 0.8f, "ignoring everything should hurt");
+    }
+}

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles the editor scripts against the Unity SDK reference assemblies (see Game.csproj). -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0618;CS1701;CS1702</NoWarn>
+    <DefineConstants>UNITY_EDITOR</DefineConstants>
+    <UnityRefs Condition="'$(UnityRefs)' == ''">$(MSBuildThisFileDirectory)../../../.unityrefs</UnityRefs>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/OneLastDrive/Scripts/Editor/**/*.cs" />
+    <Reference Include="$(UnityRefs)/sdk/lib/UnityEngine.dll" Private="false" />
+    <Reference Include="$(UnityRefs)/sdk/lib/UnityEditor.dll" Private="false" />
+  </ItemGroup>
+</Project>

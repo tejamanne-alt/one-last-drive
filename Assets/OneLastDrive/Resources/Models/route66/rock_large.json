@@ -1,0 +1,13 @@
+{
+  "name": "rock_large",
+  "kit": "route66",
+  "display_name": "Large Rock",
+  "size": [4.224, 2.93, 4.059],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 160,
+  "footprint": [4.224, 4.059],
+  "category": "rock",
+  "solid": true
+}

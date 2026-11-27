@@ -1,0 +1,13 @@
+{
+  "name": "gas_pump",
+  "kit": "route66",
+  "display_name": "Gas Pump",
+  "size": [0.85, 1.79, 0.55],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 332,
+  "footprint": [0.8, 0.6],
+  "category": "prop",
+  "solid": true
+}

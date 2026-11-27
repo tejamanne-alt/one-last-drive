@@ -1,0 +1,13 @@
+{
+  "name": "radio_tower",
+  "kit": "route66",
+  "display_name": "Radio Tower",
+  "size": [2.245, 41.426, 2.025],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 2104,
+  "footprint": [2.0, 2.0],
+  "category": "landmark",
+  "solid": true
+}

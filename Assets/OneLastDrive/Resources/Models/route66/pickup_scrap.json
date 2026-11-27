@@ -1,0 +1,14 @@
+{
+  "name": "pickup_scrap",
+  "kit": "route66",
+  "display_name": "Scrap",
+  "size": [0.877, 0.409, 0.721],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 376,
+  "footprint": [0.877, 0.721],
+  "category": "pickup",
+  "solid": false,
+  "pickup": "scrap"
+}

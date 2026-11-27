@@ -1,0 +1,12 @@
+{
+  "name": "caltrop_dropper",
+  "kit": "upgrades",
+  "display_name": "Caltrop Dropper",
+  "size": [0.55, 0.31, 0.3],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 112,
+  "attach": "Attach.Rear",
+  "tree": "Gear"
+}

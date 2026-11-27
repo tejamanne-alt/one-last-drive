@@ -1,0 +1,19 @@
+{
+  "name": "zombie_brute",
+  "kit": "characters",
+  "display_name": "Brute",
+  "size": [1.672, 2.592, 1.006],
+  "nodes": {
+    "Arm.L": [-0.52, 2.15, 0.2125],
+    "Arm.R": [0.52, 2.15, 0.2125],
+    "Head": [0.0, 2.2, 0.25],
+    "Leg.L": [-0.17, 1.12, 0.0],
+    "Leg.R": [0.17, 1.12, 0.0],
+    "Torso": [0.0, 1.12, 0.0]
+  },
+  "triangles": 1860,
+  "kind": "zombie",
+  "height": 2.6,
+  "skin": "#8FA876",
+  "cloth": "#FFFFFF"
+}

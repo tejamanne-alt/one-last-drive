@@ -1,0 +1,13 @@
+{
+  "name": "grain_elevator",
+  "kit": "route66",
+  "display_name": "Grain Elevator",
+  "size": [8.483, 30.0, 8.05],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 1228,
+  "footprint": [8.483, 8.05],
+  "category": "landmark",
+  "solid": true
+}

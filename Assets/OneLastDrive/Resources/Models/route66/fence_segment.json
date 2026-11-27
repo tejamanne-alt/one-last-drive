@@ -1,0 +1,13 @@
+{
+  "name": "fence_segment",
+  "kit": "route66",
+  "display_name": "Ranch Fence",
+  "size": [4.0, 1.2, 0.13],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 72,
+  "footprint": [4.0, 0.15],
+  "category": "barrier",
+  "solid": false
+}

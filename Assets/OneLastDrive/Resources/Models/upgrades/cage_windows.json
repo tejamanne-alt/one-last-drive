@@ -1,0 +1,12 @@
+{
+  "name": "cage_windows",
+  "kit": "upgrades",
+  "display_name": "Cage Windows",
+  "size": [1.605, 0.513, 1.888],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 396,
+  "attach": "Attach.Cabin",
+  "tree": "Armor"
+}

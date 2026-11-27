@@ -1,0 +1,13 @@
+{
+  "name": "route66_shield",
+  "kit": "route66",
+  "display_name": "Route 66 Shield",
+  "size": [0.9, 2.5, 0.15],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 748,
+  "footprint": [0.15, 0.15],
+  "category": "sign",
+  "solid": true
+}

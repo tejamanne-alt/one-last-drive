@@ -1,0 +1,12 @@
+{
+  "name": "roof_spotlight",
+  "kit": "upgrades",
+  "display_name": "Roof Spotlight",
+  "size": [0.5, 0.416, 0.4],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 204,
+  "attach": "Attach.Roof",
+  "tree": "Gear"
+}

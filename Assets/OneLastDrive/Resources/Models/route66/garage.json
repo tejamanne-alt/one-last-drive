@@ -1,0 +1,13 @@
+{
+  "name": "garage",
+  "kit": "route66",
+  "display_name": "Garage",
+  "size": [10.3, 6.0, 12.15],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 1560,
+  "footprint": [10.3, 12.15],
+  "category": "building",
+  "solid": true
+}

@@ -1,0 +1,14 @@
+{
+    "name": "OneLastDrive.Game",
+    "rootNamespace": "OneLastDrive.Game",
+    "references": ["OneLastDrive.Core"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

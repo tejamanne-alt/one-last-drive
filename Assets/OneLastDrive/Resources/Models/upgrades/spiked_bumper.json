@@ -1,0 +1,12 @@
+{
+  "name": "spiked_bumper",
+  "kit": "upgrades",
+  "display_name": "Spiked Bumper",
+  "size": [2.0, 0.28, 0.5],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 188,
+  "attach": "Attach.Ram",
+  "tree": "Ram"
+}

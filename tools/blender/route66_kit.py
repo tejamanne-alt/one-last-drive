@@ -1,0 +1,1032 @@
+"""Route 66 environment kit: motels, diners, gas stations, signs, farms,
+trees, rocks, roadside junk and pickups.
+
+Every prop faces -Y (toward the road when placed facing it), sits on the
+ground and is centred on its footprint. Manifests add ``footprint`` (the
+collision size in metres, width x length), ``category`` and ``solid`` (False
+for things a car drives through: corn, bushes, pickups, slicks, caltrops).
+
+    python tools/blender/build_all.py --kit route66
+"""
+
+from __future__ import annotations
+
+import math
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mathutils import Matrix, Vector  # noqa: E402
+
+import kit_lib as K  # noqa: E402
+from kit_lib import PAL, MeshBuilder, model  # noqa: E402
+
+KIT = "route66"
+P = K.PART_BASE
+EMIT = K.PART_EMISSIVE
+GLASS = K.PART_GLASS
+
+
+def finish(name, display, category, solid=True, footprint=None, extra=None):
+    e = {"category": category, "solid": solid}
+    if extra:
+        e.update(extra)
+    return K.export_model(name, KIT, display_name=display, footprint=footprint, extra=e)
+
+
+def recenter(objs_builders):
+    """Shift builders so their combined XY bounds are centred on the origin."""
+    lo = Vector((1e9, 1e9, 0))
+    hi = Vector((-1e9, -1e9, 0))
+    for b in objs_builders:
+        l, h = b.bounds()
+        lo.x, lo.y = min(lo.x, l.x), min(lo.y, l.y)
+        hi.x, hi.y = max(hi.x, h.x), max(hi.y, h.y)
+    off = Vector((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, 0))
+    for b in objs_builders:
+        b.translate(off)
+    return off
+
+
+def text_centered(b, s, cx, z, y, height, color, part=P, depth=0.05, stroke=None, facing=-1):
+    """Text on a face at depth y facing -Y (facing=-1) or +Y (facing=+1)."""
+    w = K.text_width(s, height)
+    if facing < 0:
+        b.text(s, (cx - w / 2, y, z), height, right=(1, 0, 0), up=(0, 0, 1), depth=depth, stroke=stroke, color=color, part=part)
+    else:
+        b.text(s, (cx + w / 2, y, z), height, right=(-1, 0, 0), up=(0, 0, 1), depth=depth, stroke=stroke, color=color, part=part)
+
+
+def window(b, x0, x1, z0, z1, y, frame_color=PAL["white"], facing=-1, frame=0.08):
+    """A framed window on a wall at plane y."""
+    d = 0.06 * facing
+    b.box_minmax((x0, min(y, y + d), z0), (x1, max(y, y + d), z1), color=PAL["glass"], part=GLASS, cell="window")
+    f = frame
+    yy0, yy1 = min(y, y + d * 1.6), max(y, y + d * 1.6)
+    b.box_minmax((x0 - f, yy0, z0 - f), (x1 + f, yy1, z0), color=frame_color)
+    b.box_minmax((x0 - f, yy0, z1), (x1 + f, yy1, z1 + f), color=frame_color)
+    b.box_minmax((x0 - f, yy0, z0), (x0, yy1, z1), color=frame_color)
+    b.box_minmax((x1, yy0, z0), (x1 + f, yy1, z1), color=frame_color)
+
+
+def door(b, x0, x1, z1, y, color, facing=-1):
+    d = 0.08 * facing
+    b.box_minmax((x0, min(y, y + d), 0.02), (x1, max(y, y + d), z1), color=color, cell="grime")
+    kx = x1 - 0.12 if facing < 0 else x0 + 0.12
+    b.box((kx, y + d * 1.6, z1 * 0.48), (0.06, 0.06, 0.06), color=PAL["chrome"])
+
+
+# ---------------------------------------------------------------------------
+# Buildings
+
+
+@model(KIT)
+def build_motel_block():
+    b = MeshBuilder()
+    # concrete walkway and base
+    b.box_minmax((-12, -4.5, 0), (12, 5.0, 0.2), color=PAL["concrete"], cell="asphalt")
+    # room block
+    b.box_minmax((-12, -1.0, 0.2), (12, 5.0, 3.6), color=PAL["cream"], cell="siding", tile=2.0,
+                 faces_attrs={"bottom": False})
+    b.box_minmax((-12.1, -1.1, 0.2), (12.1, 5.1, 0.7), color=PAL["brick_red"], cell="brick", tile=1.0, faces_attrs={"bottom": False})
+    # roof slab and parapet band
+    b.box_minmax((-12.3, -1.3, 3.6), (12.3, 5.3, 4.0), color=PAL["teal"], cell="grime")
+    # walkway canopy
+    b.box_minmax((-12.3, -4.4, 3.0), (12.3, -1.0, 3.25), color=PAL["white"])
+    b.box_minmax((-12.3, -4.45, 2.85), (12.3, -4.3, 3.25), color=PAL["teal"])
+    for x in range(-12, 13, 4):
+        xx = max(-12.0, min(12.0, float(x)))
+        xx = xx + (0.1 if xx <= -12 else (-0.1 if xx >= 12 else 0))
+        b.box((xx, -4.1, 1.6), (0.18, 0.18, 2.8), color=PAL["white"])
+    # rooms: door + window each, alternating door colours
+    door_cols = [PAL["teal"], PAL["mustard"], PAL["pink"], PAL["sky"]]
+    for i in range(8):
+        x0 = -12 + i * 3.0
+        door(b, x0 + 0.4, x0 + 1.3, 2.3, -1.0, door_cols[i % 4])
+        window(b, x0 + 1.7, x0 + 2.7, 1.1, 2.2, -1.0)
+        # room number plate
+        b.box((x0 + 0.85, -1.06, 2.55), (0.3, 0.04, 0.2), color=PAL["white"])
+    # office at the west end, a step taller, with rooftop AC
+    b.box_minmax((-12.6, -1.6, 4.0), (-7.0, 5.3, 4.7), color=PAL["cream"], cell="siding")
+    text_centered(b, "OFFICE", -9.8, 4.12, -1.6, 0.42, PAL["teal"], depth=0.04)
+    b.box_minmax((4.0, 1.5, 4.0), (5.4, 2.9, 4.9), color=PAL["steel"], cell="corrugated")
+    b.box_minmax((-3.0, 2.0, 4.0), (-2.2, 2.8, 4.5), color=PAL["steel"])
+    recenter([b])
+    b.to_object("Body")
+    return finish("motel_block", "Motel Block", "building")
+
+
+@model(KIT)
+def build_motel_sign():
+    b = MeshBuilder()
+    # poles
+    for x in (-0.55, 0.55):
+        b.cylinder((x, 0.0, 2.0), 0.09, 4.0, "z", 8, color=PAL["steel"])
+    # main board with border
+    b.box_minmax((-0.95, -0.25, 3.9), (0.95, 0.25, 7.6), color=PAL["teal"], cell="grime", bevel=0.04)
+    b.box_minmax((-0.85, -0.28, 4.0), (0.85, -0.25, 7.5), color=PAL["cream"])
+    # neon MOTEL stacked vertically
+    letters = "MOTEL"
+    for i, ch in enumerate(letters):
+        z = 7.0 - i * 0.62
+        text_centered(b, ch, 0.0, z, -0.28, 0.5, PAL["neon_pink"], part=EMIT, depth=0.05, stroke=0.07)
+    # star on top
+    star = []
+    for k in range(10):
+        r = 0.45 if k % 2 == 0 else 0.2
+        a = math.pi / 2 + k * math.pi / 5
+        star.append((r * math.cos(a), r * math.sin(a)))
+    b.prism(star, -0.08, 0.08, origin=(0, 0, 7.98), color=PAL["neon_yellow"], part=EMIT)
+    b.cylinder((0, 0, 7.6), 0.05, 0.1, "z", 6, color=PAL["steel"])
+    # arrow with bulbs
+    arrow = [(-1.5, 0.0), (-1.05, 0.35), (-1.05, 0.15), (1.5, 0.15), (1.5, -0.15), (-1.05, -0.15), (-1.05, -0.35)]
+    b.prism(arrow, -0.1, 0.1, origin=(0, 0, 3.55), color=PAL["mustard"], cell="grime")
+    for k in range(9):
+        x = -1.2 + k * 0.32
+        b.sphere((x, -0.13, 3.55), 0.05, 6, 4, color=PAL["neon_yellow"], part=EMIT)
+    # VACANCY panel
+    b.box_minmax((-0.8, -0.12, 2.6), (0.8, 0.12, 3.2), color=PAL["black"])
+    text_centered(b, "VACANCY", 0.0, 2.75, -0.12, 0.28, PAL["neon_green"], part=EMIT, depth=0.04, stroke=0.045)
+    recenter([b])
+    b.to_object("Body")
+    return finish("motel_sign", "Motel Sign", "sign", footprint=(1.4, 0.3))
+
+
+@model(KIT)
+def build_diner():
+    b = MeshBuilder()
+    bands = [
+        (0.0, 0.45, dict(color=PAL["black"])),
+        (0.45, 1.0, dict(color=PAL["cream"], cell="grime")),
+        (1.0, 1.12, dict(color=PAL["chrome"])),
+        (1.12, 1.28, dict(color=PAL["brick_red"])),
+        (1.28, 1.4, dict(color=PAL["chrome"])),
+        (1.4, 2.6, dict(color=PAL["glass"], part=GLASS, cell="window")),
+        (2.6, 2.72, dict(color=PAL["chrome"])),
+        (2.72, 3.9, dict(color=PAL["cream"], cell="siding")),
+    ]
+    outline = K.stadium(5.5, 2.5, 8)
+    flat = dict(u=(1, 0, 0), w=(0, 1, 0))  # outline in XY, extruded along -Z
+    for z0, z1, a in bands:
+        b.prism(outline, -z0, -z1, caps=(False, False), **flat, **a)
+    # roof: a slightly larger cap with a raised clerestory and vents
+    b.prism(K.stadium(5.6, 2.7, 8), -3.9, -4.3, **flat, color=PAL["brick_red"])
+    b.box_minmax((-4.0, -1.2, 4.3), (4.0, 1.2, 4.6), color=PAL["cream"], faces_attrs={"top": dict(color=PAL["brick_red"])})
+    for x in (-2.5, 0.0, 2.5):
+        b.cylinder((x, 0.6, 4.8), 0.22, 0.4, "z", 8, color=PAL["steel"])
+    # window mullions
+    for i in range(-5, 6):
+        b.box((i * 1.0, -2.52, 2.0), (0.06, 0.06, 1.2), color=PAL["chrome"])
+    # entry vestibule
+    b.box_minmax((-1.4, -3.5, 0.0), (1.4, -2.4, 3.0), color=PAL["cream"], cell="grime")
+    b.box_minmax((-0.7, -3.56, 0.05), (0.7, -3.5, 2.3), color=PAL["glass"], part=GLASS, cell="window")
+    b.box_minmax((-1.7, -3.9, 3.0), (1.7, -2.4, 3.2), color=PAL["chrome"])
+    # back kitchen
+    b.box_minmax((-4.5, 2.2, 0.0), (2.5, 4.5, 3.2), color=PAL["white"], cell="siding", tile=1.5)
+    b.cylinder((-3.0, 3.4, 3.6), 0.25, 0.8, "z", 8, color=PAL["steel"])
+    b.box((1.0, 3.3, 3.5), (1.2, 1.0, 0.6), color=PAL["steel"], cell="corrugated")
+    # steps
+    b.box_minmax((-1.0, -4.3, 0.0), (1.0, -3.5, 0.2), color=PAL["concrete"])
+    recenter([b])
+    b.to_object("Body")
+    return finish("diner", "Diner", "building")
+
+
+@model(KIT)
+def build_diner_sign():
+    b = MeshBuilder()
+    b.cylinder((0, 0, 2.0), 0.16, 4.0, "z", 10, color=PAL["steel"])
+    # round board with ring
+    b.cylinder((0, 0, 5.15), 1.85, 0.42, "y", 24, smooth=False, color=PAL["brick_red"])
+    b.cylinder((0, -0.22, 5.15), 1.65, 0.04, "y", 24, smooth=False, color=PAL["cream"])
+    # neon ring of bulbs
+    for k in range(20):
+        a = 2 * math.pi * k / 20
+        b.sphere((1.75 * math.cos(a), -0.24, 5.15 + 1.75 * math.sin(a)), 0.05, 6, 4, color=PAL["neon_yellow"], part=EMIT)
+    text_centered(b, "DINER", 0.0, 4.85, -0.24, 0.6, PAL["neon_red"], part=EMIT, depth=0.06, stroke=0.09)
+    # EAT panel
+    b.box_minmax((-1.2, -0.15, 3.25), (1.2, 0.15, 4.0), color=PAL["teal"], bevel=0.03)
+    text_centered(b, "EAT", 0.0, 3.42, -0.15, 0.4, PAL["neon_blue"], part=EMIT, depth=0.05, stroke=0.07)
+    recenter([b])
+    b.to_object("Body")
+    return finish("diner_sign", "Diner Sign", "sign", footprint=(0.4, 0.4))
+
+
+@model(KIT)
+def build_gas_station():
+    b = MeshBuilder()
+    # forecourt slab
+    b.box_minmax((-6, -4, 0), (6, 4, 0.08), color=PAL["concrete"], cell="asphalt")
+    # canopy
+    b.box_minmax((-6.0, -4.0, 4.1), (2.0, 2.0, 4.4), color=PAL["white"])
+    b.box_minmax((-6.1, -4.1, 4.4), (2.1, 2.1, 4.85), color=PAL["brick_red"], faces_attrs={"top": dict(color=PAL["steel"])})
+    b.box_minmax((-6.12, -4.12, 4.55), (2.12, 2.12, 4.68), color=PAL["white"], faces_attrs={"top": False, "bottom": False})
+    for x in (-5.4, 1.4):
+        for y in (-3.4, 1.4):
+            b.box((x, y, 2.05), (0.3, 0.3, 4.1), color=PAL["white"])
+    text_centered(b, "GAS", -2.0, 4.48, -4.12, 0.3, PAL["white"], depth=0.03)
+    # pump island + two pumps
+    b.box_minmax((-3.6, -1.6, 0.08), (-0.4, -0.4, 0.28), color=PAL["concrete"], bevel=0.04)
+    for x in (-2.8, -1.2):
+        _pump(b, (x, -1.0, 0.28), 0.9)
+    # shop
+    b.box_minmax((2.4, -1.5, 0.0), (6.0, 4.0, 3.6), color=PAL["cream"], cell="siding", tile=1.5, faces_attrs={"bottom": False})
+    b.box_minmax((2.3, -1.6, 3.6), (6.1, 4.1, 3.85), color=PAL["brick_red"])
+    window(b, 2.8, 4.6, 0.9, 2.4, -1.5)
+    door(b, 4.9, 5.7, 2.3, -1.5, PAL["teal"])
+    # sign on the shop roof
+    b.box_minmax((2.8, -0.5, 3.85), (5.6, -0.3, 4.95), color=PAL["white"], bevel=0.03)
+    text_centered(b, "FUEL", 4.2, 4.1, -0.5, 0.6, PAL["brick_red"], depth=0.04)
+    # oil can rack
+    b.box_minmax((2.6, -2.0, 0.0), (3.4, -1.6, 0.9), color=PAL["steel"])
+    recenter([b])
+    b.to_object("Body")
+    return finish("gas_station", "Gas Station", "building")
+
+
+def _pump(b, base, scale=1.0, body_color=None):
+    x, y, z = base
+    s = scale
+    body_color = body_color or PAL["brick_red"]
+    b.box((x, y, z + 0.05 * s), (0.75 * s, 0.55 * s, 0.1 * s), color=PAL["concrete"])
+    b.box((x, y, z + 0.72 * s), (0.62 * s, 0.45 * s, 1.24 * s), color=body_color, cell="grime", bevel=0.05 * s)
+    # dial window and price strip
+    b.box((x, y - 0.23 * s, z + 1.05 * s), (0.42 * s, 0.03 * s, 0.32 * s), color=PAL["glass"], part=GLASS)
+    b.box((x, y - 0.235 * s, z + 0.7 * s), (0.42 * s, 0.03 * s, 0.1 * s), color=PAL["white"])
+    # cap and globe
+    b.cylinder((x, y, z + 1.4 * s), 0.12 * s, 0.12 * s, "z", 10, color=PAL["chrome"])
+    b.sphere((x, y, z + 1.6 * s), 0.19 * s, 12, 8, color=PAL["cream"], part=EMIT)
+    # nozzle and hose
+    b.box((x + 0.34 * s, y, z + 0.9 * s), (0.08 * s, 0.12 * s, 0.25 * s), color=PAL["black"])
+    pts = [(x + 0.36 * s, y, z + 0.78 * s), (x + 0.45 * s, y, z + 0.45 * s), (x + 0.42 * s, y - 0.05 * s, z + 0.15 * s), (x + 0.32 * s, y - 0.1 * s, z + 0.9 * s)]
+    for i in range(len(pts) - 1):
+        b.beam(pts[i], pts[i + 1], 0.04 * s, color=PAL["black"], extend=0.02 * s)
+
+
+@model(KIT)
+def build_gas_pump():
+    b = MeshBuilder()
+    _pump(b, (0, 0, 0), 1.0)
+    recenter([b])
+    b.to_object("Body")
+    return finish("gas_pump", "Gas Pump", "prop", footprint=(0.8, 0.6))
+
+
+@model(KIT)
+def build_garage():
+    b = MeshBuilder()
+    # apron
+    b.box_minmax((-5, -6, 0), (5, -4.6, 0.08), color=PAL["concrete"], cell="asphalt")
+    # walls
+    b.box_minmax((-5, -4.8, 0), (5, 6, 5.0), color=PAL["brick_red"], cell="brick", tile=1.2, faces_attrs={"bottom": False})
+    b.box_minmax((-5.15, -4.95, 5.0), (5.15, 6.15, 5.25), color=PAL["concrete"])
+    # stepped false front
+    b.box_minmax((-5.0, -4.95, 5.25), (5.0, -4.65, 5.75), color=PAL["cream"])
+    b.box_minmax((-3.0, -4.95, 5.75), (3.0, -4.65, 6.0), color=PAL["cream"])
+    b.box_minmax((-5.1, -5.0, 4.0), (5.1, -4.9, 5.2), color=PAL["cream"])
+    text_centered(b, "GARAGE", 0.0, 4.25, -5.0, 0.75, PAL["barn_red"], depth=0.05)
+    # roll-up door
+    b.box_minmax((-4.2, -4.92, 0.05), (0.8, -4.8, 3.8), color=PAL["chrome"], cell="corrugated", tile=0.9)
+    b.box_minmax((-4.4, -5.0, 3.8), (1.0, -4.8, 4.0), color=PAL["gunmetal"])
+    for x in (-4.4, 0.8):
+        b.box_minmax((x, -5.0, 0.0), (x + 0.2, -4.8, 3.8), color=PAL["gunmetal"])
+    # side door and window
+    door(b, 1.8, 2.7, 2.3, -4.8, PAL["teal"])
+    window(b, 3.2, 4.4, 1.2, 2.4, -4.8)
+    # tyre stack and oil drum by the door
+    for k in range(3):
+        b.lathe([(0.2, 0.0), (0.36, 0.02), (0.38, 0.12), (0.36, 0.22), (0.2, 0.24)], center=(4.3, -5.4, 0.08 + k * 0.24),
+                axis="z", segments=12, color=PAL["tyre"], cell="tread", caps=False)
+    b.cylinder((3.3, -5.4, 0.53), 0.3, 0.9, "z", 10, color=PAL["steel_blue"], cell="rust")
+    # roof vent
+    b.cylinder((2.0, 2.0, 5.6), 0.35, 0.7, "z", 10, color=PAL["steel"])
+    recenter([b])
+    b.to_object("Body")
+    return finish("garage", "Garage", "building")
+
+
+@model(KIT)
+def build_grain_elevator():
+    b = MeshBuilder()
+    col = PAL["concrete"]
+    for x in (-1.9, 1.9):
+        for y in (-1.9, 1.9):
+            b.cylinder((x, y, 12.0), 1.95, 24.0, "z", 16, smooth=True, color=col, cell="grime")
+            b.frustum((x, y, 24.0), (x, y, 25.0), 1.95, 0.4, 16, color=PAL["steel"])
+    # headhouse
+    b.box_minmax((-1.6, -3.0, 24.0), (1.6, 3.0, 28.6), color=PAL["white"], cell="corrugated", tile=1.0)
+    b.extrude_profile([(-3.2, 28.6), (3.2, 28.6), (0.0, 30.0)], 1.8, color=PAL["barn_red"])
+    text_centered(b, "CO-OP", 0.0, 25.5, -3.0, 1.0, PAL["barn_red"], depth=0.08)
+    # spout and leg
+    b.beam((2.0, -3.2, 26.0), (4.3, -3.0, 18.0), 0.35, color=PAL["steel"])
+    b.box_minmax((-0.6, -4.2, 0.0), (0.6, -3.6, 24.0), color=PAL["steel"], cell="corrugated")
+    # loading shed
+    b.box_minmax((-4.0, -4.2, 0.0), (-0.8, -2.0, 4.0), color=PAL["wood_grey"], cell="corrugated", tile=1.0)
+    recenter([b])
+    b.to_object("Body")
+    return finish("grain_elevator", "Grain Elevator", "landmark")
+
+
+@model(KIT)
+def build_water_tower():
+    b = MeshBuilder()
+    legs = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p0 = Vector((sx * 2.55, sy * 2.55, 0.0))
+            p1 = Vector((sx * 1.8, sy * 1.8, 12.2))
+            legs.append((p0, p1))
+            b.beam(p0, p1, 0.28, color=PAL["steel"])
+            b.box((p0.x, p0.y, 0.2), (0.45, 0.45, 0.4), color=PAL["concrete"])
+    # cross braces between adjacent legs
+    pairs = [(0, 1), (1, 3), (3, 2), (2, 0)]
+    for a, c in pairs:
+        for t0, t1 in ((0.05, 0.5), (0.5, 0.95)):
+            pa0 = legs[a][0].lerp(legs[a][1], t0)
+            pc1 = legs[c][0].lerp(legs[c][1], t1)
+            pc0 = legs[c][0].lerp(legs[c][1], t0)
+            pa1 = legs[a][0].lerp(legs[a][1], t1)
+            b.beam(pa0, pc1, 0.08, color=PAL["steel"])
+            b.beam(pc0, pa1, 0.08, color=PAL["steel"])
+        pm_a = legs[a][0].lerp(legs[a][1], 0.5)
+        pm_c = legs[c][0].lerp(legs[c][1], 0.5)
+        b.beam(pm_a, pm_c, 0.12, color=PAL["steel"])
+    # tank
+    b.lathe([(0.0, 12.0), (2.4, 12.0), (3.0, 12.6), (3.0, 16.0), (2.9, 16.1), (0.35, 17.6), (0.0, 17.7)],
+            center=(0, 0, 0), axis="z", segments=20, smooth=False, color=PAL["sky"], cell="grime", caps=False)
+    b.lathe([(3.0, 14.3), (3.06, 14.3), (3.06, 14.9), (3.0, 14.9)], center=(0, 0, 0), axis="z", segments=20, smooth=False,
+            color=PAL["white"], caps=False)
+    b.cylinder((0, 0, 17.85), 0.08, 0.4, "z", 6, color=PAL["steel"])
+    # catwalk ring
+    b.lathe([(3.0, 12.55), (3.28, 12.55), (3.28, 12.65), (3.0, 12.65)], axis="z", segments=20, smooth=False, color=PAL["steel"], caps=False)
+    recenter([b])
+    b.to_object("Body")
+    return finish("water_tower", "Water Tower", "landmark", footprint=(6.0, 6.0))
+
+
+@model(KIT)
+def build_billboard():
+    b = MeshBuilder()
+    for x in (-3.5, 0.0, 3.5):
+        b.box((x, 0.0, 1.6), (0.22, 0.22, 3.2), color=PAL["wood_dark"], cell="wood")
+    # catwalk
+    b.box_minmax((-5.0, -0.38, 2.85), (5.0, -0.15, 2.95), color=PAL["steel"])
+    # panel frame and face
+    b.box_minmax((-5.0, -0.15, 2.95), (5.0, 0.12, 7.0), color=PAL["wood_dark"], cell="wood")
+    face_y = -0.17
+    b.box_minmax((-4.85, face_y, 3.1), (4.85, -0.15, 6.85), color=PAL["sky"], cell="grime")
+    # sea band and sun
+    b.box_minmax((-4.85, face_y - 0.01, 3.1), (4.85, face_y + 0.01, 4.1), color=PAL["steel_blue"])
+    for k in range(6):
+        x0 = -4.8 + k * 1.6
+        b.box_minmax((x0, face_y - 0.02, 4.05), (x0 + 0.9, face_y, 4.18), color=PAL["white"])
+    b.cylinder((3.0, face_y - 0.01, 5.6), 0.8, 0.03, "y", 16, smooth=False, color=PAL["mustard"])
+    text_centered(b, "SEE THE", -1.3, 5.75, face_y - 0.02, 0.6, PAL["white"], depth=0.03)
+    text_centered(b, "PACIFIC", -1.3, 4.55, face_y - 0.02, 0.9, PAL["brick_red"], depth=0.03)
+    # survivor graffiti
+    b.text("KEEP DRIVING", (-4.4, face_y - 0.05, 3.25), 0.4, right=(1, 0, 0.06), up=(0, 0, 1), depth=0.02, stroke=0.06, color=PAL["neon_red"])
+    # torn corner
+    b.prism([(3.6, 6.85), (4.85, 6.85), (4.85, 5.9)], -0.2, -0.16, u=(1, 0, 0), w=(0, 0, 1), color=PAL["wood_dark"])
+    recenter([b])
+    b.to_object("Body")
+    return finish("billboard", "Billboard", "sign", footprint=(7.5, 0.5))
+
+
+def shield_outline(w=0.9, h=0.9):
+    """A generic highway shield: flat top with two dips, curved sides,
+    pointed bottom. Returns (x, z) points with the bottom tip at z=0."""
+    pts = []
+    hw = w / 2
+    # bottom tip up the right side
+    for k in range(9):
+        t = k / 8
+        a = math.pi * 0.5 * t
+        x = hw * math.sin(a)
+        z = h * 0.55 * (1 - math.cos(a)) ** 1.0
+        pts.append((x, z))
+    pts.append((hw, h * 0.86))
+    pts.append((hw * 0.72, h))
+    pts.append((hw * 0.36, h * 0.93))
+    pts.append((0.0, h))
+    pts.append((-hw * 0.36, h * 0.93))
+    pts.append((-hw * 0.72, h))
+    pts.append((-hw, h * 0.86))
+    for k in range(8, 0, -1):
+        t = k / 8
+        a = math.pi * 0.5 * t
+        pts.append((-hw * math.sin(a), h * 0.55 * (1 - math.cos(a))))
+    return pts
+
+
+@model(KIT)
+def build_route66_shield():
+    b = MeshBuilder()
+    b.box((0, 0.04, 0.85), (0.1, 0.08, 1.7), color=PAL["steel"])
+    outer = shield_outline(0.9, 0.92)
+    inner = [(x * 0.86, z * 0.86 + 0.06) for x, z in outer]
+    b.prism(outer, -0.03, 0.0, origin=(0, 0, 1.58), color=PAL["black"])
+    b.prism(inner, -0.05, -0.03, origin=(0, 0, 1.58), color=PAL["white"])
+    text_centered(b, "ROUTE", 0.0, 1.58 + 0.64, -0.05, 0.1, PAL["black"], depth=0.02, stroke=0.018)
+    text_centered(b, "66", 0.0, 1.58 + 0.22, -0.05, 0.36, PAL["black"], depth=0.02, stroke=0.06)
+    recenter([b])
+    b.to_object("Body")
+    return finish("route66_shield", "Route 66 Shield", "sign", footprint=(0.15, 0.15))
+
+
+@model(KIT)
+def build_telephone_pole():
+    b = MeshBuilder()
+    b.frustum((0, 0, 0), (0, 0, 9.0), 0.15, 0.11, 8, color=PAL["wood_dark"], cell="wood")
+    for z, w in ((8.3, 1.6), (7.5, 1.2)):
+        b.box((0, 0, z), (w, 0.12, 0.12), color=PAL["wood_dark"], cell="wood")
+        for x in (-w / 2 + 0.1, -w / 4, w / 4, w / 2 - 0.1):
+            if abs(x) < 0.12:
+                continue
+            b.frustum((x, 0, z + 0.06), (x, 0, z + 0.24), 0.04, 0.03, 6, color="#5E8F7A")
+    b.beam((0.0, 0.0, 8.2), (0.5, 0.0, 7.7), 0.05, color=PAL["steel"])
+    b.cylinder((0.0, 0.18, 6.6), 0.22, 0.55, "z", 8, color=PAL["steel"])  # transformer can
+    recenter([b])
+    b.to_object("Body")
+    return finish("telephone_pole", "Telephone Pole", "pole", footprint=(0.3, 0.3))
+
+
+@model(KIT)
+def build_fence_segment():
+    b = MeshBuilder()
+    for x in (-1.92, 0.0, 1.92):
+        b.box((x, 0, 0.6), (0.12, 0.1, 1.2), color=PAL["wood_grey"], cell="wood")
+    for z in (0.35, 0.7, 1.05):
+        b.box((0, -0.06, z), (4.0, 0.04, 0.14), color=PAL["wood_grey"], cell="wood")
+    recenter([b])
+    b.to_object("Body")
+    return finish("fence_segment", "Ranch Fence", "barrier", solid=False, footprint=(4.0, 0.15))
+
+
+def _jersey(b, center=(0, 0, 0), length=3.0, color=None, rot=0.0):
+    sub = MeshBuilder()
+    prof = [(-0.3, 0.0), (0.3, 0.0), (0.3, 0.08), (0.15, 0.33), (0.08, 0.8), (-0.08, 0.8), (-0.15, 0.33), (-0.3, 0.08)]
+    sub.extrude_profile(prof, length / 2, chamfer=0.02, color=color or PAL["concrete"], cell="grime")
+    # red/white hazard band
+    for k in range(5):
+        x0 = -length / 2 + 0.2 + k * (length - 0.4) / 5
+        c = PAL["brick_red"] if k % 2 == 0 else PAL["white"]
+        sub.box_minmax((x0, -0.13, 0.55), (x0 + (length - 0.4) / 5, -0.105, 0.7), color=c)
+    b.merge(sub, Matrix.Translation(Vector(center)) @ Matrix.Rotation(rot, 4, "Z"))
+
+
+@model(KIT)
+def build_jersey_barrier():
+    b = MeshBuilder()
+    _jersey(b)
+    b.text("NO", (0.6, -0.16, 0.18), 0.25, right=(1, 0, 0), up=(0, 0.2, 1), depth=0.01, stroke=0.04, color=PAL["neon_red"])
+    recenter([b])
+    b.to_object("Body")
+    return finish("jersey_barrier", "Jersey Barrier", "barrier")
+
+
+def _tyre(b, center, r_out=0.36, r_in=0.2, h=0.24, axis="z"):
+    hh = h / 2
+    b.lathe([(r_in, -hh), (r_out * 0.94, -hh), (r_out, -hh * 0.5), (r_out, hh * 0.5), (r_out * 0.94, hh), (r_in, hh), (r_in, -hh)],
+            center=center, axis=axis, segments=12, smooth=False, color=PAL["tyre"], cell="tread", caps=False)
+
+
+def _barrel(b, center, color, r=0.3, h=0.9, axis="z", tilt=None):
+    sub = MeshBuilder()
+    sub.lathe([(0.0, 0.0), (r, 0.0), (r, h * 0.3), (r * 1.04, h * 0.32), (r, h * 0.34), (r, h * 0.66), (r * 1.04, h * 0.68),
+               (r, h * 0.7), (r, h), (0.0, h)], axis="z", segments=12, smooth=False, color=color, cell="rust", caps=False)
+    m = Matrix.Translation(Vector(center))
+    if tilt is not None:
+        m = m @ tilt
+    b.merge(sub, m)
+
+
+@model(KIT)
+def build_roadblock_junk():
+    b = MeshBuilder()
+    rng = random.Random(7)
+    # two barriers at the base, tilted a little
+    _jersey(b, (-2.3, 0.2, 0.0), 3.0, rot=0.06)
+    _jersey(b, (2.4, -0.1, 0.0), 3.0, rot=-0.08)
+    # barrels and tyres
+    _barrel(b, (-0.4, 0.4, 0.0), PAL["steel_blue"])
+    _barrel(b, (0.35, -0.3, 0.0), PAL["rust_orange"])
+    _barrel(b, (-3.3, -0.5, 0.3), PAL["olive"], tilt=Matrix.Rotation(math.radians(-90), 4, "Y"))
+    for k, (x, y, z) in enumerate(((3.6, 0.5, 0.0), (3.6, 0.5, 0.24), (3.4, 0.4, 0.48), (-1.0, -0.6, 0.0))):
+        _tyre(b, (x, y, z + 0.12))
+    # crossed planks
+    for (a, c) in (((-3.8, -0.3, 0.3), (-0.5, 0.1, 1.8)), ((-2.5, 0.2, 1.85), (1.2, -0.2, 0.6)), ((0.6, 0.0, 1.75), (3.9, 0.3, 0.4)),
+                   ((1.5, -0.4, 0.5), (3.3, -0.2, 1.85))):
+        b.beam(a, c, 0.25, 0.06, up=(0, 1, 0), color=PAL["wood"], cell="wood", extend=0.1)
+    # a car door leaning in the middle
+    door_m = Matrix.Translation(Vector((-1.3, -0.75, 0.05))) @ Matrix.Rotation(math.radians(-18), 4, "X") @ Matrix.Rotation(0.1, 4, "Z")
+    d = MeshBuilder()
+    d.box_minmax((0.0, 0.0, 0.0), (1.2, 0.08, 1.05), color="#5E7FA8", cell="rust", bevel=0.02)
+    d.box_minmax((0.12, -0.02, 0.6), (1.08, 0.02, 1.0), color=PAL["glass"], part=GLASS)
+    b.merge(d, door_m)
+    # corrugated sheet with a warning sprayed on it
+    s = MeshBuilder()
+    s.box_minmax((0.0, 0.0, 0.0), (2.3, 0.05, 1.5), color=PAL["chrome"], cell="corrugated")
+    s.text("TURN BACK", (0.12, -0.03, 0.5), 0.36, right=(1, 0, 0), up=(0, 0, 1), depth=0.02, stroke=0.06, color=PAL["neon_red"])
+    b.merge(s, Matrix.Translation(Vector((0.9, -0.95, 0.15))) @ Matrix.Rotation(math.radians(-12), 4, "X"))
+    # loose junk on top
+    for k in range(6):
+        x = rng.uniform(-3.4, 3.4)
+        b.box((x, rng.uniform(-0.4, 0.4), rng.uniform(0.8, 1.6)), (rng.uniform(0.3, 0.7), rng.uniform(0.2, 0.5), rng.uniform(0.1, 0.3)),
+              color=rng.choice([PAL["steel"], PAL["rust"], PAL["wood_grey"]]), cell="rust")
+    recenter([b])
+    b.to_object("Body")
+    return finish("roadblock_junk", "Roadblock", "barrier")
+
+
+@model(KIT)
+def build_tire_pile():
+    b = MeshBuilder()
+    for (x, y, z) in ((-0.38, -0.2, 0.12), (0.38, -0.22, 0.12), (0.0, 0.42, 0.12), (0.0, 0.05, 0.36), (0.05, 0.02, 0.6), (-0.02, 0.06, 0.84)):
+        _tyre(b, (x, y, z))
+    # one leaning tyre
+    t = MeshBuilder()
+    _tyre(t, (0, 0, 0), axis="x")
+    b.merge(t, Matrix.Translation(Vector((0.55, 0.45, 0.34))) @ Matrix.Rotation(0.3, 4, "Y"))
+    recenter([b])
+    b.to_object("Body")
+    return finish("tire_pile", "Tyre Pile", "prop")
+
+
+@model(KIT)
+def build_oil_drum():
+    b = MeshBuilder()
+    _barrel(b, (0, 0, 0), PAL["steel_blue"])
+    b.cylinder((0.12, 0.08, 0.905), 0.04, 0.02, "z", 6, color=PAL["steel"])
+    recenter([b])
+    b.to_object("Body")
+    return finish("oil_drum", "Oil Drum", "prop")
+
+
+@model(KIT)
+def build_pickup_fuel_can():
+    b = MeshBuilder()
+    red = "#D0352B"
+    b.box((0, 0, 0.19), (0.38, 0.2, 0.36), color=red, bevel=0.03)
+    # embossed X on both faces
+    for y, f in ((-0.1, -1), (0.1, 1)):
+        b.beam((-0.13, y + 0.005 * f, 0.07), (0.13, y + 0.005 * f, 0.31), 0.03, 0.012, up=(0, 1, 0), color=shade(red, 0.82))
+        b.beam((-0.13, y + 0.005 * f, 0.31), (0.13, y + 0.005 * f, 0.07), 0.03, 0.012, up=(0, 1, 0), color=shade(red, 0.82))
+    # three handles
+    for x in (-0.1, 0.0, 0.1):
+        b.box((x, 0, 0.42), (0.03, 0.12, 0.03), color=red)
+        b.box((x, -0.05, 0.395), (0.03, 0.02, 0.04), color=red)
+        b.box((x, 0.05, 0.395), (0.03, 0.02, 0.04), color=red)
+    # spout cap
+    b.frustum((0.15, 0, 0.37), (0.17, 0, 0.45), 0.035, 0.03, 8, color=PAL["black"])
+    recenter([b])
+    b.to_object("Body")
+    return finish("pickup_fuel_can", "Fuel Can", "pickup", solid=False, extra={"pickup": "fuel"})
+
+
+def shade(c, f):
+    return K.shade(c, f)
+
+
+@model(KIT)
+def build_pickup_scrap():
+    b = MeshBuilder()
+    rng = random.Random(3)
+    for k in range(7):
+        m = Matrix.Translation(Vector((rng.uniform(-0.22, 0.22), rng.uniform(-0.22, 0.22), 0.05 + k * 0.035))) @ \
+            Matrix.Rotation(rng.uniform(0, math.pi), 4, "Z") @ Matrix.Rotation(rng.uniform(-0.25, 0.25), 4, "X")
+        s = MeshBuilder()
+        s.box((0, 0, 0), (rng.uniform(0.4, 0.62), rng.uniform(0.25, 0.42), 0.03), color=rng.choice([PAL["steel"], PAL["rust"], PAL["chrome"]]),
+              cell="rust")
+        b.merge(s, m)
+    # pipe and a gear
+    b.cylinder((0.0, 0.0, 0.3), 0.05, 0.75, (1, 0.35, 0.15), 8, color=PAL["steel"], cell="rust")
+    g = MeshBuilder()
+    g.cylinder((0, 0, 0), 0.14, 0.05, "z", 12, smooth=False, color=PAL["gunmetal"])
+    for k in range(10):
+        a = 2 * math.pi * k / 10
+        g.box((0.16 * math.cos(a), 0.16 * math.sin(a), 0), (0.05, 0.05, 0.05), color=PAL["gunmetal"])
+    b.merge(g, Matrix.Translation(Vector((-0.12, 0.12, 0.33))) @ Matrix.Rotation(0.5, 4, "X"))
+    # bright bolt heads so the pile reads at speed
+    for k in range(5):
+        b.cylinder((rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25), 0.33), 0.03, 0.03, "z", 6, color=PAL["mustard"])
+    recenter([b])
+    b.to_object("Body")
+    return finish("pickup_scrap", "Scrap", "pickup", solid=False, extra={"pickup": "scrap"})
+
+
+@model(KIT)
+def build_pickup_part_battery():
+    b = MeshBuilder()
+    b.box((0, 0, 0.1), (0.35, 0.2, 0.2), color=PAL["black"], bevel=0.015)
+    b.box((0, 0, 0.215), (0.35, 0.2, 0.03), color="#C9C2B0")
+    b.box((0, -0.101, 0.1), (0.3, 0.004, 0.07), color=PAL["mustard"])
+    b.cylinder((0.11, 0, 0.245), 0.025, 0.04, "z", 8, color="#D0352B")
+    b.cylinder((-0.11, 0, 0.245), 0.025, 0.04, "z", 8, color=PAL["black"])
+    b.box((0, 0, 0.25), (0.06, 0.16, 0.02), color=PAL["black"])
+    recenter([b])
+    b.to_object("Body")
+    return finish("pickup_part_battery", "Car Battery", "pickup", solid=False, extra={"pickup": "part_battery"})
+
+
+# ---------------------------------------------------------------------------
+# Nature
+
+
+def _canopy(b, center, radius, seed, colors, blobs=6, spread=1.0):
+    rng = random.Random(seed)
+    cx, cy, cz = center
+    for k in range(blobs):
+        r = radius * rng.uniform(0.55, 0.85)
+        off = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.6, 0.8))) * radius * 0.55 * spread
+        b.ico((cx + off.x, cy + off.y, cz + off.z), r, subdiv=2, jitter=0.1, seed=seed * 10 + k,
+              color=colors[k % len(colors)], cell="flat", squash=(1, 1, 0.85), smooth=True)
+
+
+@model(KIT)
+def build_tree_cottonwood():
+    b = MeshBuilder()
+    b.frustum((0, 0, 0), (0, 0, 4.8), 0.38, 0.24, 8, color=PAL["wood_grey"], cell="wood")
+    for (a, c) in (((0, 0, 3.6), (1.4, 0.3, 6.0)), ((0, 0, 4.0), (-1.3, -0.5, 6.4)), ((0, 0, 4.6), (0.2, 0.9, 7.2))):
+        b.frustum(a, c, 0.18, 0.1, 6, color=PAL["wood_grey"], cell="wood")
+    _canopy(b, (0, 0, 7.0), 2.6, 11, ["#6FA04A", "#5A8C3C", "#82B456", "#4F7F36"], blobs=8)
+    recenter([b])
+    b.to_object("Body")
+    return finish("tree_cottonwood", "Cottonwood", "vegetation", footprint=(0.8, 0.8))
+
+
+@model(KIT)
+def build_tree_dead():
+    b = MeshBuilder()
+    rng = random.Random(5)
+    col = "#8C7B6A"
+
+    def branch(p, d, length, r, depth):
+        q = p + d * length
+        b.frustum(p, q, r, r * 0.65, 6, color=col, cell="wood")
+        if depth == 0:
+            return
+        for k in range(2 if depth > 1 else 3):
+            nd = (d + Vector((rng.uniform(-0.9, 0.9), rng.uniform(-0.9, 0.9), rng.uniform(0.0, 0.5)))).normalized()
+            branch(q, nd, length * rng.uniform(0.5, 0.7), r * 0.6, depth - 1)
+
+    branch(Vector((0, 0, 0)), Vector((0.05, 0.0, 1.0)), 3.0, 0.22, 3)
+    lo, hi = b.bounds()
+    # keep within 3 x 3 x 6
+    sx = 3.0 / max(hi.x - lo.x, 1e-3)
+    sy = 3.0 / max(hi.y - lo.y, 1e-3)
+    sz = 6.0 / max(hi.z - lo.z, 1e-3)
+    s = min(sx, sy)
+    b.transform(Matrix.Diagonal((s, s, sz, 1.0)))
+    recenter([b])
+    b.to_object("Body")
+    return finish("tree_dead", "Dead Tree", "vegetation", footprint=(0.5, 0.5))
+
+
+@model(KIT)
+def build_bush():
+    b = MeshBuilder()
+    for k, (x, y, r) in enumerate(((-0.3, 0.1, 0.55), (0.3, -0.1, 0.5), (0.0, 0.2, 0.45), (0.05, -0.25, 0.4))):
+        b.ico((x, y, 0.42), r, subdiv=2, jitter=0.1, seed=40 + k, color=["#9BAE78", "#7E9A5E", "#A8B888", "#8CA06A"][k], cell="flat",
+              squash=(1, 1, 0.85), smooth=True)
+    lo, hi = b.bounds()
+    b.translate((0, 0, -lo.z))
+    recenter([b])
+    b.to_object("Body")
+    return finish("bush", "Sagebrush", "vegetation", solid=False)
+
+
+@model(KIT)
+def build_corn_patch():
+    b = MeshBuilder()
+    rng = random.Random(9)
+    b.box_minmax((-3, -3, 0), (3, 3, 0.06), color=PAL["wood"], cell="dirt")
+    for i in range(6):
+        x = -2.5 + i * 1.0
+        for j in range(7):
+            y = -2.6 + j * 0.86 + rng.uniform(-0.1, 0.1)
+            h = rng.uniform(1.7, 1.95)
+            xx = x + rng.uniform(-0.08, 0.08)
+            b.frustum((xx, y, 0.05), (xx, y, h), 0.04, 0.022, 5, smooth=False, color="#7FA243")
+            for k in range(4):
+                a = rng.uniform(0, 2 * math.pi)
+                z = 0.4 + k * 0.32
+                tip = Vector((xx + math.cos(a) * 0.48, y + math.sin(a) * 0.48, z + 0.18))
+                col = "#C9B65A" if k == 3 else ("#8DB04A" if k % 2 else "#6E9A3A")
+                b.beam((xx, y, z), tip, 0.15, 0.012, color=col)
+            b.frustum((xx, y, h), (xx, y, h + 0.12), 0.05, 0.0, 4, caps=False, color=PAL["corn"])
+            if j % 2 == 0:
+                b.sphere((xx + 0.06, y, 1.0), (0.04, 0.04, 0.11), 6, 4, color=PAL["mustard"])
+    recenter([b])
+    b.to_object("Body")
+    return finish("corn_patch", "Corn Patch", "vegetation", solid=False)
+
+
+def _strata_rock(b, center, radius, seed, squash):
+    sub = MeshBuilder()
+    sub.ico(center, radius, subdiv=2, jitter=0.16, seed=seed, squash=squash, color=PAL["rock"], cell="dirt")
+    bands = [PAL["rock"], PAL["rock_dark"], PAL["sand"], PAL["rock"], "#C08A5E"]
+
+    def band(f):
+        z = sum((sub.verts[i].z for i in f.verts), 0.0) / len(f.verts)
+        f.color = K.hex_rgb(bands[int(max(0, z) / 0.38) % len(bands)])
+
+    sub.recolor(band)
+    b.merge(sub)
+
+
+@model(KIT)
+def build_rock_large():
+    b = MeshBuilder()
+    _strata_rock(b, (0, 0, 1.25), 1.9, 21, (1.05, 1.0, 0.8))
+    _strata_rock(b, (1.1, -0.7, 0.5), 0.9, 22, (1.0, 1.0, 0.7))
+    lo, hi = b.bounds()
+    b.translate((0, 0, -lo.z - 0.04))  # sunk a little into the ground
+    recenter([b])
+    b.to_object("Body")
+    return finish("rock_large", "Large Rock", "rock")
+
+
+@model(KIT)
+def build_rock_small():
+    b = MeshBuilder()
+    _strata_rock(b, (0, 0, 0.45), 0.72, 31, (1.0, 1.0, 0.72))
+    lo, hi = b.bounds()
+    b.translate((0, 0, -lo.z - 0.05))
+    recenter([b])
+    b.to_object("Body")
+    return finish("rock_small", "Small Rock", "rock")
+
+
+# ---------------------------------------------------------------------------
+# Farm and landmarks
+
+
+@model(KIT)
+def build_windmill():
+    b = MeshBuilder()
+    top = 10.6
+    legs = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p0 = Vector((sx * 1.4, sy * 1.4, 0.0))
+            p1 = Vector((sx * 0.3, sy * 0.3, top))
+            legs.append((p0, p1))
+            b.beam(p0, p1, 0.1, color=PAL["steel"])
+    for t in (0.2, 0.45, 0.7, 0.9):
+        ring = [l[0].lerp(l[1], t) for l in legs]
+        for a, c in ((0, 1), (1, 3), (3, 2), (2, 0)):
+            b.beam(ring[a], ring[c], 0.05, color=PAL["steel"])
+    for a, c in ((0, 1), (1, 3), (3, 2), (2, 0)):
+        for t0, t1 in ((0.0, 0.2), (0.2, 0.45), (0.45, 0.7)):
+            b.beam(legs[a][0].lerp(legs[a][1], t0), legs[c][0].lerp(legs[c][1], t1), 0.035, color=PAL["steel"])
+    # platform, head and tail vane
+    b.box((0, 0, top + 0.05), (1.0, 1.0, 0.1), color=PAL["wood"], cell="wood")
+    b.box((0, 0.0, top + 0.4), (0.3, 0.7, 0.4), color=PAL["gunmetal"])
+    b.beam((0, 0.2, top + 0.45), (0, 1.3, top + 0.55), 0.06, color=PAL["steel"])
+    b.box((0.0, 1.25, top + 0.7), (0.04, 0.6, 0.6), color=PAL["white"])
+    b.to_object("Body")
+    # rotor, spinning about the forward axis (Blender -Y)
+    r = MeshBuilder()
+    r.cylinder((0, 0, 0), 0.14, 0.25, "y", 10, color=PAL["gunmetal"])
+    blades = 16
+    for k in range(blades):
+        a = 2 * math.pi * k / blades
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        side = Vector((-math.sin(a), 0, math.cos(a)))
+        p0 = d * 0.4
+        p1 = d * 1.48
+        r.quad(p0 - side * 0.06, p1 - side * 0.14 + Vector((0, -0.04, 0)), p1 + side * 0.14 + Vector((0, 0.04, 0)), p0 + side * 0.06 + Vector((0, 0.02, 0)),
+               expect=(0, -1, 0), color=PAL["white"] if k % 2 else PAL["brick_red"])
+        r.quad(p0 - side * 0.06, p0 + side * 0.06 + Vector((0, 0.02, 0)), p1 + side * 0.14 + Vector((0, 0.04, 0)), p1 - side * 0.14 + Vector((0, -0.04, 0)),
+               expect=(0, 1, 0), color=PAL["white"] if k % 2 else PAL["brick_red"])
+        r.beam(Vector((0, 0, 0)), d * 0.45, 0.03, color=PAL["steel"])
+    for rad in (0.75, 1.2):
+        ring_pts = [Vector((math.cos(2 * math.pi * k / 24) * rad, 0.02, math.sin(2 * math.pi * k / 24) * rad)) for k in range(25)]
+        for k in range(24):
+            r.beam(ring_pts[k], ring_pts[k + 1], 0.03, color=PAL["steel"])
+    hub = Vector((0, -0.45, top + 0.45))
+    r.translate(hub)
+    r.to_object("Rotor", origin=hub)
+    return finish("windmill", "Farm Windmill", "landmark", footprint=(3.0, 3.0))
+
+
+@model(KIT)
+def build_farmhouse():
+    b = MeshBuilder()
+    b.box_minmax((-4.5, -3.0, 0.0), (4.5, 3.0, 0.5), color=PAL["concrete"], cell="brick")
+    b.box_minmax((-4.4, -2.9, 0.5), (4.4, 2.9, 5.0), color=PAL["white"], cell="siding", tile=1.2, faces_attrs={"bottom": False})
+    # gable roof, ridge along X
+    b.extrude_profile([(-3.5, 4.9), (3.5, 4.9), (0.0, 7.0)], 4.9, chamfer=0.03, color=PAL["navy"], cell="grime",
+                      cap_attrs=dict(color=PAL["white"], cell="siding"))
+    # windows
+    for x in (-3.0, -1.0, 1.4, 3.2):
+        window(b, x - 0.45, x + 0.45, 3.0, 4.2, -2.9)
+    for x in (-3.0, 3.2):
+        window(b, x - 0.45, x + 0.45, 1.2, 2.4, -2.9)
+    door(b, 0.6, 1.5, 2.6, -2.9, PAL["barn_red"])
+    # porch
+    b.box_minmax((-2.0, -4.0, 0.0), (3.6, -2.9, 0.45), color=PAL["wood"], cell="wood")
+    for x in (-1.9, 0.0, 1.8, 3.5):
+        b.box((x, -3.9, 1.7), (0.15, 0.15, 2.5), color=PAL["white"])
+    b.box_minmax((-2.2, -4.2, 2.95), (3.8, -2.9, 3.2), color=PAL["navy"])
+    # chimney
+    b.box((-2.8, 1.0, 6.4), (0.6, 0.6, 2.2), color=PAL["brick_red"], cell="brick")
+    recenter([b])
+    b.to_object("Body")
+    return finish("farmhouse", "Farmhouse", "building")
+
+
+@model(KIT)
+def build_barn():
+    b = MeshBuilder()
+    # built with the ridge along X, then turned so a gable end faces -Y
+    prof = [(-6.0, 0.0), (6.0, 0.0), (6.0, 5.0), (4.5, 7.6), (0.0, 9.0), (-4.5, 7.6), (-6.0, 5.0)]
+    red = PAL["barn_red"]
+    roof = PAL["gunmetal"]
+    edges = [dict(color=PAL["concrete"]), dict(color=red, cell="siding"), dict(color=roof, cell="corrugated"),
+             dict(color=roof, cell="corrugated"), dict(color=roof, cell="corrugated"), dict(color=roof, cell="corrugated"),
+             dict(color=red, cell="siding")]
+    b.extrude_profile(prof, 8.0, chamfer=0.05, edge_attrs=edges, color=red, cap_attrs=dict(color=red, cell="siding"))
+    # roof shell with overhang
+    outer = [(6.35, 4.85), (4.65, 7.85), (0.0, 9.3), (-4.65, 7.85), (-6.35, 4.85)]
+    inner = [(-6.05, 4.95), (-4.5, 7.55), (0.0, 8.95), (4.5, 7.55), (6.05, 4.95)]
+    b.extrude_profile(outer + inner, 8.3, color=roof, cell="corrugated")
+    # doors and trim on the +X gable end (becomes the front)
+    x = 8.02
+    sub = MeshBuilder()
+    sub.box_minmax((x, -2.4, 0.0), (x + 0.1, 2.4, 4.0), color=red, cell="siding")
+    for (a, c) in (((x + 0.1, -2.4, 0.0), (x + 0.1, 0.0, 4.0)), ((x + 0.1, 0.0, 0.0), (x + 0.1, -2.4, 4.0)),
+                   ((x + 0.1, 0.0, 0.0), (x + 0.1, 2.4, 4.0)), ((x + 0.1, 2.4, 0.0), (x + 0.1, 0.0, 4.0))):
+        sub.beam(a, c, 0.2, 0.06, up=(1, 0, 0), color=PAL["white"])
+    for (a, c) in (((x + 0.12, -2.6, 4.0), (x + 0.12, 2.6, 4.0)), ((x + 0.12, -2.5, 0.0), (x + 0.12, -2.5, 4.1)),
+                   ((x + 0.12, 2.5, 0.0), (x + 0.12, 2.5, 4.1)), ((x + 0.12, 0.0, 0.0), (x + 0.12, 0.0, 4.1))):
+        sub.beam(a, c, 0.22, 0.06, up=(1, 0, 0), color=PAL["white"])
+    sub.box_minmax((x, -1.0, 5.6), (x + 0.12, 1.0, 7.2), color=PAL["white"])
+    sub.box_minmax((x + 0.05, -0.85, 5.75), (x + 0.15, 0.85, 7.05), color=PAL["wood_dark"])
+    b.merge(sub)
+    b.transform(Matrix.Rotation(math.radians(-90), 4, "Z"))
+    recenter([b])
+    b.to_object("Body")
+    return finish("barn", "Barn", "building")
+
+
+@model(KIT)
+def build_overlook_sign():
+    b = MeshBuilder()
+    for x in (-0.6, 0.6):
+        b.box((x, 0.03, 0.7), (0.1, 0.1, 1.4), color=PAL["wood_dark"], cell="wood")
+    b.box_minmax((-0.75, -0.05, 1.0), (0.75, 0.03, 2.0), color="#6B4B32", cell="wood", bevel=0.02)
+    text_centered(b, "SCENIC", 0.0, 1.58, -0.05, 0.24, PAL["cream"], depth=0.02, stroke=0.04)
+    text_centered(b, "VIEW", 0.0, 1.2, -0.05, 0.24, PAL["cream"], depth=0.02, stroke=0.04)
+    recenter([b])
+    b.to_object("Body")
+    return finish("overlook_sign", "Scenic View Sign", "sign", footprint=(1.4, 0.15))
+
+
+@model(KIT)
+def build_roadside_giant():
+    """An original fiberglass mechanic: cap, big grin, coveralls, holding a
+    giant wrench across his waist in both hands."""
+    b = MeshBuilder()
+    blue = "#3D6FB0"
+    skin = PAL["skin_tan"]
+    # plinth
+    b.box_minmax((-1.0, -0.9, 0.0), (1.0, 0.9, 0.8), color=PAL["concrete"], cell="grime", bevel=0.05)
+    # boots and legs
+    for x in (-0.45, 0.45):
+        b.box((x, -0.15, 1.0), (0.55, 0.95, 0.4), color=PAL["leather_dark"], bevel=0.08)
+        b.frustum((x, 0.0, 1.15), (x, 0.0, 3.9), 0.3, 0.36, 10, color=blue, cell="fabric")
+    # torso
+    b.frustum((0, 0, 3.8), (0, 0, 6.3), 0.78, 0.92, 12, ry=0.62, color=blue, cell="fabric")
+    b.box((0, -0.6, 5.5), (0.5, 0.08, 0.35), color=PAL["white"])  # name patch
+    b.frustum((0, 0, 6.2), (0, 0, 6.45), 0.95, 0.5, 12, ry=0.6, color=blue)
+    # head, cap and grin
+    b.sphere((0, 0, 7.15), (0.58, 0.55, 0.66), 14, 10, color=skin)
+    b.sphere((0, -0.55, 7.05), (0.12, 0.12, 0.12), 8, 6, color=K.shade(skin, 0.92))
+    for x in (-0.2, 0.2):
+        b.sphere((x, -0.5, 7.3), 0.07, 8, 6, color=PAL["black"])
+        b.beam((x - 0.12, -0.53, 7.45), (x + 0.12, -0.53, 7.48), 0.04, color=PAL["hair_brown"])
+    mouth = [(-0.28, -0.5, 6.85), (-0.14, -0.55, 6.74), (0.0, -0.56, 6.71), (0.14, -0.55, 6.74), (0.28, -0.5, 6.85)]
+    for i in range(len(mouth) - 1):
+        b.beam(mouth[i], mouth[i + 1], 0.05, color="#7A2A22", extend=0.02)
+    b.frustum((0, 0, 7.55), (0, 0, 7.95), 0.6, 0.56, 14, color=PAL["brick_red"])
+    b.box((0, -0.75, 7.58), (0.9, 0.5, 0.06), color=PAL["brick_red"])
+    for x in (-0.6, 0.6):
+        b.sphere((x, 0.0, 7.1), (0.08, 0.12, 0.16), 6, 5, color=skin)
+    # arms reaching forward to the wrench
+    for s in (-1, 1):
+        sh = Vector((s * 0.95, 0.0, 6.05))
+        el = Vector((s * 1.05, -0.25, 4.85))
+        hand = Vector((s * 0.6, -0.85, 4.5))
+        b.frustum(sh, el, 0.26, 0.22, 10, color=blue)
+        b.frustum(el, hand, 0.22, 0.18, 10, color=skin)
+        b.sphere(hand, 0.26, 10, 7, color=skin)
+    # the wrench, held level across the waist
+    w = MeshBuilder()
+    w.box((0, 0, 0), (2.2, 0.12, 0.26), color=PAL["chrome"], bevel=0.04)
+    jaw = [(-0.1, -0.35), (0.35, -0.35), (0.35, -0.12), (0.12, -0.12), (0.12, 0.12), (0.35, 0.12), (0.35, 0.35), (-0.1, 0.35)]
+    w.prism(jaw, -0.08, 0.08, u=(1, 0, 0), w=(0, 0, 1), origin=(1.1, 0, 0), color=PAL["chrome"])
+    w.cylinder((-1.2, 0, 0), 0.3, 0.14, "y", 14, smooth=False, color=PAL["chrome"])
+    w.cylinder((-1.2, -0.01, 0), 0.16, 0.16, "y", 10, smooth=False, color=PAL["gunmetal"])
+    b.merge(w, Matrix.Translation(Vector((0.0, -1.0, 4.5))))
+    b.transform(Matrix.Diagonal((1.05, 1.05, 1.13, 1.0)))
+    recenter([b])
+    b.to_object("Body")
+    return finish("roadside_giant", "Roadside Giant", "landmark", footprint=(2.0, 1.8))
+
+
+@model(KIT)
+def build_radio_tower():
+    b = MeshBuilder()
+    height = 40.0
+    legs = []
+    for k in range(3):
+        a = math.pi / 2 + 2 * math.pi * k / 3
+        legs.append((Vector((math.cos(a) * 0.95, math.sin(a) * 0.95, 0.0)), Vector((math.cos(a) * 0.45, math.sin(a) * 0.45, height))))
+    bands = 8
+    for li, (p0, p1) in enumerate(legs):
+        for s in range(bands):
+            c = PAL["neon_red"] if s % 2 == 0 else PAL["white"]
+            c = K.shade("#C8382E", 1.0) if s % 2 == 0 else PAL["white"]
+            b.beam(p0.lerp(p1, s / bands), p0.lerp(p1, (s + 1) / bands), 0.12, color=c)
+    steps = 20
+    for s in range(steps):
+        t0 = s / steps
+        t1 = (s + 1) / steps
+        for a in range(3):
+            c = (a + 1) % 3
+            pa = legs[a][0].lerp(legs[a][1], t0)
+            pc = legs[c][0].lerp(legs[c][1], t1)
+            b.beam(pa, pc, 0.05, color=PAL["steel"])
+            b.beam(legs[a][0].lerp(legs[a][1], t1), legs[c][0].lerp(legs[c][1], t1), 0.04, color=PAL["steel"])
+    b.cylinder((0, 0, height + 0.6), 0.05, 1.2, "z", 6, color=PAL["steel"])
+    b.sphere((0, 0, height + 1.25), 0.16, 8, 6, color=PAL["neon_red"], part=EMIT)
+    for p0, p1 in legs:
+        q = p0.lerp(p1, 0.5)
+        b.sphere((q.x * 1.2, q.y * 1.2, q.z), 0.12, 8, 6, color=PAL["neon_red"], part=EMIT)
+    for p0, p1 in legs:
+        b.box((p0.x, p0.y, 0.25), (0.6, 0.6, 0.5), color=PAL["concrete"])
+    recenter([b])
+    b.to_object("Body")
+    return finish("radio_tower", "Radio Tower", "landmark", footprint=(2.0, 2.0))
+
+
+@model(KIT)
+def build_street_light():
+    b = MeshBuilder()
+    px = -0.35
+    b.frustum((px, 0, 0), (px, 0, 6.4), 0.1, 0.07, 8, color=PAL["steel"])
+    b.box((px, 0, 0.3), (0.3, 0.3, 0.6), color=PAL["concrete"])
+    arm = [Vector((px, 0, 6.2)), Vector((px + 0.05, 0, 6.6)), Vector((px + 0.3, 0, 6.85)), Vector((0.5, 0, 6.9))]
+    for i in range(len(arm) - 1):
+        b.beam(arm[i], arm[i + 1], 0.08, color=PAL["steel"], extend=0.03)
+    b.box((0.45, 0, 6.85), (0.5, 0.26, 0.16), color=PAL["gunmetal"], bevel=0.03)
+    b.box((0.45, 0, 6.76), (0.38, 0.18, 0.04), color=PAL["head_lamp"], part=EMIT)
+    recenter([b])
+    b.to_object("Body")
+    return finish("street_light", "Street Light", "pole", footprint=(0.3, 0.3))
+
+
+@model(KIT)
+def build_oil_slick_decal():
+    b = MeshBuilder()
+    rng = random.Random(13)
+
+    def blob(radius, n, seed_off):
+        r2 = random.Random(13 + seed_off)
+        pts = []
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            r = radius * (0.78 + 0.22 * math.sin(a * 3 + seed_off) + r2.uniform(-0.08, 0.08))
+            pts.append((math.cos(a) * r, math.sin(a) * r))
+        return pts
+
+    b.prism(blob(1.45, 18, 0), 0.0, 0.012, u=(1, 0, 0), w=(0, 1, 0), color="#121216")
+    b.prism(blob(0.9, 14, 2), 0.012, 0.016, u=(1, 0, 0), w=(0, 1, 0), origin=(0.2, -0.1, 0), color="#2C2A44")
+    b.prism(blob(0.45, 10, 4), 0.016, 0.02, u=(1, 0, 0), w=(0, 1, 0), origin=(0.35, -0.05, 0), color="#3E3060")
+    # prism extrudes along w x u = Y x X = -Z, so flip to sit on the ground
+    b.transform(Matrix.Diagonal((1, 1, -1, 1)))
+    lo, hi = b.bounds()
+    b.translate((0, 0, -lo.z))
+    recenter([b])
+    b.to_object("Body")
+    return finish("oil_slick_decal", "Oil Slick", "hazard", solid=False, footprint=(3.0, 3.0))
+
+
+@model(KIT)
+def build_caltrops():
+    b = MeshBuilder()
+    rng = random.Random(17)
+    dirs = [Vector((0, 0, 1)), Vector((0.94, 0, -0.33)), Vector((-0.47, 0.82, -0.33)), Vector((-0.47, -0.82, -0.33))]
+    for k in range(26):
+        c = Vector((rng.uniform(-0.92, 0.92), rng.uniform(-0.92, 0.92), 0.035))
+        rot = Matrix.Rotation(rng.uniform(0, math.pi * 2), 3, "Z")
+        for d in dirs:
+            dd = rot @ d
+            b.frustum(c, c + dd * 0.07, 0.012, 0.0, 4, caps=False, smooth=False, color=PAL["gunmetal"])
+    lo, hi = b.bounds()
+    b.translate((0, 0, -lo.z))
+    recenter([b])
+    b.to_object("Body")
+    return finish("caltrops", "Caltrops", "hazard", solid=False, footprint=(2.0, 2.0))

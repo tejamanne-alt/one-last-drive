@@ -1,0 +1,135 @@
+using System.Collections.Generic;
+using OneLastDrive.Game.Rendering;
+using UnityEngine;
+using N = System.Numerics;
+
+namespace OneLastDrive.Game
+{
+    /// <summary>Conversions between the simulation's System.Numerics types and Unity's.</summary>
+    public static class Conv
+    {
+        public static Vector3 V(N.Vector3 v) => new Vector3(v.X, v.Y, v.Z);
+        public static Vector3 V(N.Vector2 xz, float y = 0f) => new Vector3(xz.X, y, xz.Y);
+        public static Quaternion Yaw(float yawRadians) => Quaternion.Euler(0f, yawRadians * Mathf.Rad2Deg, 0f);
+    }
+
+    /// <summary>
+    /// Loads the Blender-built models from Resources (see docs/ASSET_CONTRACT.md), applies the comic
+    /// material, hides swap-in damage meshes and finds named nodes. Missing models fall back to a
+    /// coloured box of the right size so the game always runs.
+    /// </summary>
+    public static class ModelLibrary
+    {
+        private static readonly Dictionary<string, GameObject> _prefabs = new Dictionary<string, GameObject>();
+        private static readonly HashSet<string> _missing = new HashSet<string>();
+
+        public static GameObject Prefab(string kit, string name)
+        {
+            string key = kit + "/" + name;
+            if (_prefabs.TryGetValue(key, out var p)) return p;
+            p = Resources.Load<GameObject>("Models/" + key);
+            if (p == null && _missing.Add(key)) Debug.LogWarning("[OneLastDrive] Missing model " + key + "; using a placeholder box.");
+            _prefabs[key] = p;
+            return p;
+        }
+
+        public static string KitOf(string model)
+        {
+            if (model == null) return "route66";
+            if (OneLastDrive.Core.VehicleCatalog.Exists(model) || model == "wreck_sedan" || model == "halvorsen_trailer") return "cars";
+            switch (model)
+            {
+                case "cal": case "june": case "gang_rider":
+                case "zombie_shambler": case "zombie_runner": case "zombie_bloater": case "zombie_brute":
+                    return "characters";
+            }
+            if (OneLastDrive.Core.UpgradeCatalog.Get(model) != null) return "upgrades";
+            return "route66";
+        }
+
+        /// <summary>
+        /// Instantiates a model under a fresh root. The root is what callers move; the model inside
+        /// is corrected for facing and scale if an import setting ever went astray.
+        /// </summary>
+        public static GameObject Spawn(string kit, string name, Transform parent, Vector3 fallbackSize)
+        {
+            var root = new GameObject(name);
+            if (parent != null) root.transform.SetParent(parent, false);
+            var prefab = Prefab(kit, name);
+            if (prefab == null)
+            {
+                var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Object.Destroy(box.GetComponent<Collider>());
+                box.name = "Body";
+                box.transform.SetParent(root.transform, false);
+                box.transform.localScale = fallbackSize;
+                box.transform.localPosition = new Vector3(0f, fallbackSize.y * 0.5f, 0f);
+                ComicMaterials.Apply(box.GetComponent<Renderer>(), new Color(0.8f, 0.4f, 0.8f), Color.white, Color.white);
+                return root;
+            }
+            var model = Object.Instantiate(prefab, root.transform, false);
+            model.name = "Model";
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.identity;
+            Sanitize(model, fallbackSize);
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true)) ComicMaterials.ApplyDefault(r);
+            HideSwaps(model.transform);
+            return root;
+        }
+
+        /// <summary>Facing and scale sanity: models face +Z and are metres. Fix them if not.</summary>
+        private static void Sanitize(GameObject model, Vector3 expected)
+        {
+            var front = Find(model.transform, "Front");
+            if (front != null && front.localPosition.z < -0.05f && Mathf.Abs(front.localPosition.z) > Mathf.Abs(front.localPosition.x))
+                model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            if (expected.sqrMagnitude < 0.01f) return;
+            var b = LocalBounds(model);
+            float size = b.size.magnitude, want = expected.magnitude;
+            if (size > want * 30f) model.transform.localScale = Vector3.one * 0.01f;
+            else if (size > 0f && size < want / 30f) model.transform.localScale = Vector3.one * 100f;
+        }
+
+        public static Bounds LocalBounds(GameObject go)
+        {
+            var rs = go.GetComponentsInChildren<Renderer>(true);
+            if (rs.Length == 0) return new Bounds(Vector3.zero, Vector3.zero);
+            var b = rs[0].bounds;
+            for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+            b.center -= go.transform.position;
+            return b;
+        }
+
+        public static void HideSwaps(Transform t)
+        {
+            foreach (var tr in t.GetComponentsInChildren<Transform>(true))
+            {
+                string n = tr.name;
+                if (n.EndsWith(".Damaged") || n.EndsWith(".Cracked")) tr.gameObject.SetActive(false);
+            }
+        }
+
+        public static Transform Find(Transform root, string name)
+        {
+            if (root == null) return null;
+            if (root.name == name) return root;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                var f = Find(root.GetChild(i), name);
+                if (f != null) return f;
+            }
+            return null;
+        }
+
+        public static void Paint(GameObject go, Color paint, Color skin, Color cloth, float emission = 1f)
+        {
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) ComicMaterials.Apply(r, paint, skin, cloth, emission);
+        }
+
+        public static Vector3 FootprintSize(string model)
+        {
+            if (OneLastDrive.Core.PropCatalog.TryGet(model, out var fp)) return new Vector3(fp.Width, fp.Height, fp.Length);
+            return Vector3.one;
+        }
+    }
+}

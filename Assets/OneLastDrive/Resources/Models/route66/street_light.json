@@ -1,0 +1,13 @@
+{
+  "name": "street_light",
+  "kit": "route66",
+  "display_name": "Street Light",
+  "size": [1.2, 6.943, 0.3],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 132,
+  "footprint": [0.3, 0.3],
+  "category": "pole",
+  "solid": true
+}

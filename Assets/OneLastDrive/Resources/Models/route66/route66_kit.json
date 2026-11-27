@@ -1,0 +1,250 @@
+{
+  "kit": "route66",
+  "models": [
+    {
+      "name": "motel_block",
+      "display_name": "Motel Block",
+      "size": [24.9, 4.9, 9.8],
+      "footprint": [24.9, 9.8],
+      "category": "building"
+    },
+    {
+      "name": "motel_sign",
+      "display_name": "Motel Sign",
+      "size": [3.0, 8.43, 0.58],
+      "footprint": [1.4, 0.3],
+      "category": "sign"
+    },
+    {
+      "name": "diner",
+      "display_name": "Diner",
+      "size": [16.6, 5.0, 8.8],
+      "footprint": [16.6, 8.8],
+      "category": "building"
+    },
+    {
+      "name": "diner_sign",
+      "display_name": "Diner Sign",
+      "size": [3.7, 7.0, 0.51],
+      "footprint": [0.4, 0.4],
+      "category": "sign"
+    },
+    {
+      "name": "gas_station",
+      "display_name": "Gas Station",
+      "size": [12.22, 4.95, 8.25],
+      "footprint": [12.22, 8.25],
+      "category": "building"
+    },
+    {
+      "name": "gas_pump",
+      "display_name": "Gas Pump",
+      "size": [0.85, 1.79, 0.55],
+      "footprint": [0.8, 0.6],
+      "category": "prop"
+    },
+    {
+      "name": "garage",
+      "display_name": "Garage",
+      "size": [10.3, 6.0, 12.15],
+      "footprint": [10.3, 12.15],
+      "category": "building"
+    },
+    {
+      "name": "grain_elevator",
+      "display_name": "Grain Elevator",
+      "size": [8.483, 30.0, 8.05],
+      "footprint": [8.483, 8.05],
+      "category": "landmark"
+    },
+    {
+      "name": "water_tower",
+      "display_name": "Water Tower",
+      "size": [6.56, 18.067, 6.56],
+      "footprint": [6.0, 6.0],
+      "category": "landmark"
+    },
+    {
+      "name": "billboard",
+      "display_name": "Billboard",
+      "size": [10.0, 7.0, 0.5],
+      "footprint": [7.5, 0.5],
+      "category": "sign"
+    },
+    {
+      "name": "route66_shield",
+      "display_name": "Route 66 Shield",
+      "size": [0.9, 2.5, 0.15],
+      "footprint": [0.15, 0.15],
+      "category": "sign"
+    },
+    {
+      "name": "telephone_pole",
+      "display_name": "Telephone Pole",
+      "size": [1.6, 9.0, 0.55],
+      "footprint": [0.3, 0.3],
+      "category": "pole"
+    },
+    {
+      "name": "fence_segment",
+      "display_name": "Ranch Fence",
+      "size": [4.0, 1.2, 0.13],
+      "footprint": [4.0, 0.15],
+      "category": "barrier"
+    },
+    {
+      "name": "jersey_barrier",
+      "display_name": "Jersey Barrier",
+      "size": [3.0, 0.8, 0.6],
+      "footprint": [3.0, 0.6],
+      "category": "barrier"
+    },
+    {
+      "name": "roadblock_junk",
+      "display_name": "Roadblock",
+      "size": [8.242, 2.023, 1.82],
+      "footprint": [8.242, 1.82],
+      "category": "barrier"
+    },
+    {
+      "name": "tire_pile",
+      "display_name": "Tyre Pile",
+      "size": [1.505, 0.982, 1.39],
+      "footprint": [1.505, 1.39],
+      "category": "prop"
+    },
+    {
+      "name": "oil_drum",
+      "display_name": "Oil Drum",
+      "size": [0.624, 0.915, 0.624],
+      "footprint": [0.624, 0.624],
+      "category": "prop"
+    },
+    {
+      "name": "pickup_fuel_can",
+      "display_name": "Fuel Can",
+      "size": [0.389, 0.447, 0.222],
+      "footprint": [0.389, 0.222],
+      "category": "pickup"
+    },
+    {
+      "name": "pickup_scrap",
+      "display_name": "Scrap",
+      "size": [0.877, 0.409, 0.721],
+      "footprint": [0.877, 0.721],
+      "category": "pickup"
+    },
+    {
+      "name": "pickup_part_battery",
+      "display_name": "Car Battery",
+      "size": [0.35, 0.265, 0.203],
+      "footprint": [0.35, 0.203],
+      "category": "pickup"
+    },
+    {
+      "name": "tree_cottonwood",
+      "display_name": "Cottonwood",
+      "size": [6.524, 9.39, 5.907],
+      "footprint": [0.8, 0.8],
+      "category": "vegetation"
+    },
+    {
+      "name": "tree_dead",
+      "display_name": "Dead Tree",
+      "size": [3.0, 6.0, 2.81],
+      "footprint": [0.5, 0.5],
+      "category": "vegetation"
+    },
+    {
+      "name": "bush",
+      "display_name": "Sagebrush",
+      "size": [1.673, 0.968, 1.321],
+      "footprint": [1.673, 1.321],
+      "category": "vegetation"
+    },
+    {
+      "name": "corn_patch",
+      "display_name": "Corn Patch",
+      "size": [6.104, 2.064, 6.291],
+      "footprint": [6.104, 6.291],
+      "category": "vegetation"
+    },
+    {
+      "name": "rock_large",
+      "display_name": "Large Rock",
+      "size": [4.224, 2.93, 4.059],
+      "footprint": [4.224, 4.059],
+      "category": "rock"
+    },
+    {
+      "name": "rock_small",
+      "display_name": "Small Rock",
+      "size": [1.543, 0.929, 1.341],
+      "footprint": [1.543, 1.341],
+      "category": "rock"
+    },
+    {
+      "name": "windmill",
+      "display_name": "Farm Windmill",
+      "size": [2.96, 12.544, 3.0],
+      "footprint": [3.0, 3.0],
+      "category": "landmark"
+    },
+    {
+      "name": "farmhouse",
+      "display_name": "Farmhouse",
+      "size": [9.8, 7.5, 7.7],
+      "footprint": [9.8, 7.7],
+      "category": "building"
+    },
+    {
+      "name": "barn",
+      "display_name": "Barn",
+      "size": [12.7, 9.351, 16.6],
+      "footprint": [12.7, 16.6],
+      "category": "building"
+    },
+    {
+      "name": "overlook_sign",
+      "display_name": "Scenic View Sign",
+      "size": [1.5, 2.0, 0.15],
+      "footprint": [1.4, 0.15],
+      "category": "sign"
+    },
+    {
+      "name": "roadside_giant",
+      "display_name": "Roadside Giant",
+      "size": [3.097, 8.983, 2.143],
+      "footprint": [2.0, 1.8],
+      "category": "landmark"
+    },
+    {
+      "name": "radio_tower",
+      "display_name": "Radio Tower",
+      "size": [2.245, 41.426, 2.025],
+      "footprint": [2.0, 2.0],
+      "category": "landmark"
+    },
+    {
+      "name": "street_light",
+      "display_name": "Street Light",
+      "size": [1.2, 6.943, 0.3],
+      "footprint": [0.3, 0.3],
+      "category": "pole"
+    },
+    {
+      "name": "oil_slick_decal",
+      "display_name": "Oil Slick",
+      "size": [2.736, 0.02, 2.513],
+      "footprint": [3.0, 3.0],
+      "category": "hazard"
+    },
+    {
+      "name": "caltrops",
+      "display_name": "Caltrops",
+      "size": [1.901, 0.093, 1.794],
+      "footprint": [2.0, 2.0],
+      "category": "hazard"
+    }
+  ]
+}

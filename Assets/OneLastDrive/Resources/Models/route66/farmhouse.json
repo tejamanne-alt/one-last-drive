@@ -1,0 +1,13 @@
+{
+  "name": "farmhouse",
+  "kit": "route66",
+  "display_name": "Farmhouse",
+  "size": [9.8, 7.5, 7.7],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 762,
+  "footprint": [9.8, 7.7],
+  "category": "building",
+  "solid": true
+}

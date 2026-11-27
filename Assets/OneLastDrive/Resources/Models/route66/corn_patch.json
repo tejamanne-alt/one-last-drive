@@ -1,0 +1,13 @@
+{
+  "name": "corn_patch",
+  "kit": "route66",
+  "display_name": "Corn Patch",
+  "size": [6.104, 2.064, 6.291],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 3900,
+  "footprint": [6.104, 6.291],
+  "category": "vegetation",
+  "solid": false
+}

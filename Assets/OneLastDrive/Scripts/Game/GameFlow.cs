@@ -1,0 +1,474 @@
+using System;
+using System.IO;
+using OneLastDrive.Core;
+using OneLastDrive.Game.Audio;
+using OneLastDrive.Game.Rendering;
+using UnityEngine;
+
+namespace OneLastDrive.Game
+{
+    [Serializable]
+    public sealed class GameSettings
+    {
+        public int GraphicsTier = -1;     // -1 auto
+        public bool TiltSteering;
+        public float Master = 0.9f, Music = 0.7f, Sfx = 0.9f;
+    }
+
+    [Serializable]
+    public sealed class SaveGame
+    {
+        public RunState Run;
+        public int NextLevel = 3;
+        public bool InSlice = true;
+        public GameSettings Settings = new GameSettings();
+    }
+
+    /// <summary>
+    /// The whole game on one GameObject: title, level select, cutscenes, driving, pause and
+    /// checkpoint restarts, the safe stop, and the end of the vertical slice. Created by
+    /// <see cref="GameBoot"/> in any scene, so the project needs no hand-built scene objects.
+    /// </summary>
+    public sealed class GameFlow : MonoBehaviour
+    {
+        private enum State { Title, LevelSelect, Settings, Intro, Driving, Paused, Failed, Outro, SafeStop, SliceEnd }
+
+        public static GameFlow Instance { get; private set; }
+
+        private State _state = State.Title;
+        private State _settingsReturn;
+        private ChaseCamera _cam;
+        private ComicPostFX _post;
+        private SkyRig _sky;
+        private InputRouter _input;
+        private DriveSession _session;
+        private CutscenePlayer _cutscene;
+        private SafeStopScreen _safe;
+        private SaveGame _save = new SaveGame();
+        private RunState _run;
+        private int _level;
+        private bool _inSlice;
+        private float _stateTime;
+        private int _menuIndex;
+        private string _failReason;
+
+        private static string SavePath => Path.Combine(Application.persistentDataPath, "one_last_drive_save.json");
+
+        public static void Ensure()
+        {
+            if (Instance != null) return;
+            var go = new GameObject("One Last Drive");
+            DontDestroyOnLoad(go);
+            go.AddComponent<GameFlow>();
+        }
+
+        private void Awake()
+        {
+            Instance = this;
+            LoadSave();
+            int tier = _save.Settings.GraphicsTier >= 0 ? _save.Settings.GraphicsTier : GraphicsTier.AutoDetect();
+            GraphicsTier.Apply(tier);
+            if (Application.isMobilePlatform) Application.targetFrameRate = 60;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+
+            _cam = ChaseCamera.Create(transform);
+            _post = _cam.gameObject.AddComponent<ComicPostFX>();
+            _post.Tier = GraphicsTier.Current;
+            _sky = SkyRig.Create(transform);
+            if (_sky != null && _sky.Sun != null) RenderSettings.sun = _sky.Sun;
+            _input = gameObject.AddComponent<InputRouter>();
+            _input.TiltSteering = _save.Settings.TiltSteering;
+            FramePacer.Ensure(gameObject); // phones only: steps quality down if frames run long
+            AudioDirector.Create(transform);
+            ApplyAudioSettings();
+            EnterTitle();
+        }
+
+        private void ApplyAudioSettings()
+        {
+            var a = AudioDirector.Instance;
+            if (a == null) return;
+            a.MasterVolume = _save.Settings.Master;
+            a.MusicVolume = _save.Settings.Music;
+            a.SfxVolume = _save.Settings.Sfx;
+        }
+
+        // ------------------------------------------------------------ save
+
+        private void LoadSave()
+        {
+            try
+            {
+                if (File.Exists(SavePath)) _save = JsonUtility.FromJson<SaveGame>(File.ReadAllText(SavePath)) ?? new SaveGame();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[OneLastDrive] Could not read the save: " + e.Message);
+                _save = new SaveGame();
+            }
+            if (_save.Settings == null) _save.Settings = new GameSettings();
+        }
+
+        private void WriteSave()
+        {
+            try { File.WriteAllText(SavePath, JsonUtility.ToJson(_save, true)); }
+            catch (Exception e) { Debug.LogWarning("[OneLastDrive] Could not write the save: " + e.Message); }
+        }
+
+        // ------------------------------------------------------------ states
+
+        private void Go(State s)
+        {
+            _state = s;
+            _stateTime = 0f;
+            _menuIndex = 0;
+        }
+
+        private void EnterTitle()
+        {
+            Cleanup();
+            Time.timeScale = 1f;
+            // Attract mode: the robot driver cruises the Oklahoma plains under the stars.
+            _session = new DriveSession(LevelRegistry.Build(8), LevelRegistry.StartRun(8), 300f, _cam, _post, _sky, _input, true);
+            AudioDirector.Instance?.SetMusic(MusicMode.Title, 0.5f);
+            AudioDirector.Instance?.SetRadio(-1);
+            Go(State.Title);
+        }
+
+        private void StartLevel(int number, RunState run, bool inSlice)
+        {
+            Cleanup();
+            _level = number;
+            _run = run;
+            _inSlice = inSlice;
+            var def = LevelRegistry.Build(number);
+            _session = new DriveSession(def, run, 0f, _cam, _post, _sky, _input, false);
+            AudioDirector.Instance?.SetMusic(def.IsLeisure ? MusicMode.Leisure : MusicMode.Cutscene, 0.4f);
+            AudioDirector.Instance?.SetRadio(-1);
+            var pages = Cutscenes.Get("l" + number + "_intro");
+            if (pages != null) { _cutscene = new CutscenePlayer(pages, _session, transform); Go(State.Intro); }
+            else BeginDriving();
+        }
+
+        private void BeginDriving()
+        {
+            _cutscene?.Dispose();
+            _cutscene = null;
+            var def = _session.Def;
+            var a = AudioDirector.Instance;
+            if (a != null)
+            {
+                a.Sfx(SfxKind.EngineStart);
+                if (def.IsLeisure) { a.SetMusic(MusicMode.Leisure, 0.3f); a.SetRadio(-1); }
+                else a.SetMusic(MusicMode.Battle, 0.3f);
+            }
+            Go(State.Driving);
+        }
+
+        private void Cleanup()
+        {
+            _cutscene?.Dispose();
+            _cutscene = null;
+            _safe?.Dispose();
+            _safe = null;
+            _session?.Dispose();
+            _session = null;
+            if (_sky != null) _sky.HideConstellations();
+            _cam.ClearShot();
+        }
+
+        private void LevelComplete()
+        {
+            var def = _session.Def;
+            AudioDirector.Instance?.StopEngine();
+            var pages = Cutscenes.Get(def.OutroCutscene);
+            if (pages != null) { _cutscene = new CutscenePlayer(pages, _session, transform); Go(State.Outro); AudioDirector.Instance?.SetMusic(MusicMode.Cutscene, 0.5f); }
+            else AfterOutro();
+        }
+
+        private void AfterOutro()
+        {
+            _cutscene?.Dispose();
+            _cutscene = null;
+            var stop = LevelRegistry.SafeStopAfter(_level, _run);
+            if (stop != null)
+            {
+                _run.Damage = _session.Sim.Run.Damage;
+                _safe = new SafeStopScreen(stop, _run, _session);
+                AudioDirector.Instance?.SetMusic(MusicMode.SafeStop, 0.4f);
+                SaveProgress(_level);
+                Go(State.SafeStop);
+                return;
+            }
+            NextLevel();
+        }
+
+        private void SaveProgress(int finished)
+        {
+            int idx = Array.IndexOf(LevelRegistry.Slice, finished);
+            _save.Run = _run.Clone();
+            _save.NextLevel = idx >= 0 && idx + 1 < LevelRegistry.Slice.Length ? LevelRegistry.Slice[idx + 1] : -1;
+            _save.InSlice = _inSlice;
+            WriteSave();
+        }
+
+        private void NextLevel()
+        {
+            if (_inSlice)
+            {
+                int idx = Array.IndexOf(LevelRegistry.Slice, _level);
+                if (idx >= 0 && idx + 1 < LevelRegistry.Slice.Length)
+                {
+                    SaveProgress(_level);
+                    StartLevel(LevelRegistry.Slice[idx + 1], _run, true);
+                    return;
+                }
+            }
+            SaveProgress(_level);
+            Cleanup();
+            AudioDirector.Instance?.SetMusic(MusicMode.Ending, 0.6f);
+            Go(State.SliceEnd);
+        }
+
+        // ------------------------------------------------------------ update
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            _stateTime += Time.unscaledDeltaTime;
+            switch (_state)
+            {
+                case State.Title:
+                case State.LevelSelect:
+                case State.Settings:
+                    _session?.Update(dt, false);
+                    MenuInput();
+                    break;
+                case State.Intro:
+                case State.Outro:
+                    _cutscene.Update(Time.unscaledDeltaTime);
+                    if (_input.AdvancePressed) _cutscene.Advance();
+                    if (_input.BackPressed) _cutscene.Skip();
+                    if (_cutscene.Done) { if (_state == State.Intro) BeginDriving(); else AfterOutro(); }
+                    break;
+                case State.Driving:
+                    if (_input.PausePressed) { Pause(true); break; }
+                    _session.Update(dt, false);
+                    var sim = _session.Sim;
+                    if (sim.Outcome == LevelOutcome.Failed && _stateTime > 0.1f) { _failReason = sim.FailReason; Time.timeScale = 1f; Go(State.Failed); AudioDirector.Instance?.StopEngine(); }
+                    else if (sim.Outcome == LevelOutcome.Complete && !sim.Dialogue.Busy) { _run = sim.Run; LevelComplete(); }
+                    if (_post != null) _post.Desaturate = Mathf.MoveTowards(_post.Desaturate, 0f, Time.unscaledDeltaTime * 2f);
+                    break;
+                case State.Paused:
+                    if (_input.PausePressed || _input.BackPressed) Pause(false);
+                    MenuInput();
+                    break;
+                case State.Failed:
+                    if (_post != null) _post.Desaturate = Mathf.MoveTowards(_post.Desaturate, 0.85f, Time.unscaledDeltaTime);
+                    MenuInput();
+                    break;
+                case State.SafeStop:
+                    _safe.Update(Time.unscaledDeltaTime);
+                    _session?.Update(0f, true);
+                    if (_safe.Done) { _safe.Dispose(); _safe = null; NextLevel(); }
+                    break;
+                case State.SliceEnd:
+                    if (_input.AdvancePressed && _stateTime > 1.5f) EnterTitle();
+                    break;
+            }
+        }
+
+        private void Pause(bool on)
+        {
+            Time.timeScale = on ? 0f : 1f;
+            AudioDirector.Instance?.Pause(on);
+            if (_post != null) _post.Desaturate = on ? 0.6f : 0f;
+            Go(on ? State.Paused : State.Driving);
+        }
+
+        private void MenuInput()
+        {
+            int m = _input.MenuMove;
+            if (m != 0) { _menuIndex = Mathf.Max(0, _menuIndex + m); AudioDirector.Instance?.Sfx(SfxKind.UiMove); }
+        }
+
+        // ------------------------------------------------------------ GUI
+
+        private void OnGUI()
+        {
+            GUI.depth = 0;
+            switch (_state)
+            {
+                case State.Title: DrawTitle(); break;
+                case State.LevelSelect: DrawLevelSelect(); break;
+                case State.Settings: DrawSettings(); break;
+                case State.Intro:
+                case State.Outro: _cutscene?.Draw(); break;
+                case State.Driving: _session?.DrawHud(); break;
+                case State.Paused: _session?.DrawHud(); DrawPause(); break;
+                case State.Failed: DrawFailed(); break;
+                case State.SafeStop: _safe?.Draw(); break;
+                case State.SliceEnd: DrawSliceEnd(); break;
+            }
+        }
+
+        private bool Menu(string[] items, out int chosen, float x, float y, float w = 520f)
+        {
+            chosen = -1;
+            _menuIndex = Mathf.Clamp(_menuIndex, 0, items.Length - 1);
+            for (int i = 0; i < items.Length; i++)
+            {
+                if (ComicGui.Button(new Rect(x, y + i * 92f, w, 72f), items[i], i == _menuIndex, 38)) chosen = i;
+            }
+            if (chosen < 0 && _input.AdvancePressed) chosen = _menuIndex;
+            if (chosen >= 0) AudioDirector.Instance?.Sfx(SfxKind.UiConfirm);
+            return chosen >= 0;
+        }
+
+        private void DrawTitle()
+        {
+            ComicGui.Begin();
+            float W = ComicGui.Width, H = ComicGui.Height;
+            // A vintage "Greetings from" postcard over the attract-mode drive.
+            var card = new Rect(60f, 60f, Mathf.Min(980f, W * 0.55f), 560f);
+            ComicGui.Panel(card, new Color(0.96f, 0.9f, 0.76f), 8f);
+            ComicGui.Halftone(card, new Color(0.85f, 0.35f, 0.2f, 0.1f), 18f);
+            GUI.Label(new Rect(card.x + 40f, card.y + 30f, card.width, 60f), "Greetings from", ComicGui.Style(false, 44, ComicGui.Ink));
+            ComicGui.Lettering(new Vector2(card.center.x, card.y + 190f), "ONE LAST", 130, new Color(0.9f, 0.32f, 0.2f), -4f, 7f);
+            ComicGui.Lettering(new Vector2(card.center.x + 30f, card.y + 330f), "DRIVE", 150, new Color(1f, 0.78f, 0.25f), -4f, 7f);
+            GUI.Label(new Rect(card.x + 40f, card.yMax - 120f, card.width - 80f, 90f), "Chicago to Santa Monica. 2,400 miles of dead highway. One driver, one stubborn kid, and the cure riding shotgun.", ComicGui.Style(false, 24, ComicGui.Ink, TextAnchor.UpperLeft, true));
+
+            var items = _save.Run != null && _save.NextLevel > 0
+                ? new[] { "CONTINUE", "NEW RUN", "CHOOSE A ROAD", "SETTINGS", "QUIT" }
+                : new[] { "PLAY", "CHOOSE A ROAD", "SETTINGS", "QUIT" };
+            if (Menu(items, out int c, 80f, H - items.Length * 92f - 40f))
+            {
+                string pick = items[c];
+                if (pick == "CONTINUE") StartLevel(_save.NextLevel, _save.Run.Clone(), _save.InSlice);
+                else if (pick == "PLAY" || pick == "NEW RUN") StartLevel(LevelRegistry.Slice[0], LevelRegistry.StartRun(LevelRegistry.Slice[0]), true);
+                else if (pick == "CHOOSE A ROAD") Go(State.LevelSelect);
+                else if (pick == "SETTINGS") { _settingsReturn = State.Title; Go(State.Settings); }
+                else Application.Quit();
+            }
+            GUI.Label(new Rect(W - 620f, H - 50f, 600f, 40f), "Vertical slice: Level 3 (Springfield) and Level 8 (Under the Stars)", ComicGui.Style(false, 20, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleRight));
+        }
+
+        private void DrawLevelSelect()
+        {
+            ComicGui.Begin();
+            float H = ComicGui.Height;
+            ComicGui.Lettering(new Vector2(420f, 110f), "CHOOSE A ROAD", 80, ComicGui.Caption, -3f, 5f);
+            string[] items = { "3. SPRINGFIELD  (battle, afternoon)", "8. UNDER THE STARS  (leisure, night)", "BACK" };
+            if (Menu(items, out int c, 80f, 220f, 760f))
+            {
+                if (c == 0) StartLevel(3, LevelRegistry.StartRun(3), false);
+                else if (c == 1) StartLevel(8, LevelRegistry.StartRun(8), false);
+                else Go(State.Title);
+            }
+            if (_input.BackPressed) Go(State.Title);
+            GUI.Label(new Rect(80f, H - 120f, 900f, 80f), "Springfield: the Rust Saints' barricade and their war-rig. Under the Stars: roof down in the Coronet, June names the constellations.", ComicGui.Style(false, 22, Color.white, TextAnchor.UpperLeft, true));
+        }
+
+        private void DrawSettings()
+        {
+            ComicGui.Begin();
+            ComicGui.Lettering(new Vector2(320f, 110f), "SETTINGS", 80, ComicGui.Caption, -3f, 5f);
+            var s = _save.Settings;
+            string tier = s.GraphicsTier < 0 ? "AUTO" : (s.GraphicsTier == 0 ? "LOW" : s.GraphicsTier == 1 ? "MEDIUM" : "HIGH");
+            string[] items =
+            {
+                "GRAPHICS: " + tier,
+                "STEERING: " + (s.TiltSteering ? "TILT" : "BUTTONS"),
+                "MUSIC: " + Mathf.RoundToInt(s.Music * 10f),
+                "EFFECTS: " + Mathf.RoundToInt(s.Sfx * 10f),
+                "BACK",
+            };
+            if (Menu(items, out int c, 80f, 220f, 620f))
+            {
+                switch (c)
+                {
+                    case 0:
+                        s.GraphicsTier = s.GraphicsTier >= 2 ? -1 : s.GraphicsTier + 1;
+                        GraphicsTier.Apply(s.GraphicsTier >= 0 ? s.GraphicsTier : GraphicsTier.AutoDetect());
+                        if (_post != null) _post.Tier = GraphicsTier.Current;
+                        break;
+                    case 1: s.TiltSteering = !s.TiltSteering; _input.TiltSteering = s.TiltSteering; break;
+                    case 2: s.Music = s.Music >= 1f ? 0f : Mathf.Min(1f, s.Music + 0.1f); break;
+                    case 3: s.Sfx = s.Sfx >= 1f ? 0f : Mathf.Min(1f, s.Sfx + 0.1f); break;
+                    default: WriteSave(); Go(_settingsReturn); return;
+                }
+                ApplyAudioSettings();
+                WriteSave();
+            }
+            if (_input.BackPressed) { WriteSave(); Go(_settingsReturn); }
+        }
+
+        private void DrawPause()
+        {
+            ComicGui.Begin();
+            float W = ComicGui.Width, H = ComicGui.Height;
+            ComicGui.Rect(new Rect(0, 0, W, H), new Color(0f, 0f, 0f, 0.35f));
+            ComicGui.Lettering(new Vector2(W * 0.5f, 200f), "PAUSED", 110, ComicGui.Caption, -3f, 6f);
+            string[] items = { "KEEP DRIVING", "RESTART CHECKPOINT", "SETTINGS", "QUIT TO TITLE" };
+            if (Menu(items, out int c, W * 0.5f - 260f, 340f))
+            {
+                if (c == 0) Pause(false);
+                else if (c == 1) { Pause(false); _session.RestartFromCheckpoint(); }
+                else if (c == 2) { _settingsReturn = State.Paused; Go(State.Settings); }
+                else { Pause(false); EnterTitle(); }
+            }
+        }
+
+        private void DrawFailed()
+        {
+            ComicGui.Begin();
+            float W = ComicGui.Width, H = ComicGui.Height;
+            ComicGui.Rect(new Rect(0, 0, W, H), new Color(0.1f, 0.05f, 0.05f, Mathf.Clamp01(_stateTime) * 0.45f));
+            ComicGui.Lettering(new Vector2(W * 0.5f, 220f), _failReason != null && _failReason.Contains("fuel") ? "BONE DRY" : "WRECKED", 150, ComicGui.Red, -5f, 8f);
+            ComicGui.CaptionBox(new Rect(W * 0.5f - 420f, 330f, 840f, 80f), _failReason ?? "", 28);
+            if (_stateTime < 0.8f) return;
+            string[] items = { "BACK ON THE ROAD  (" + (_session.Sim.CheckpointName) + ")", "QUIT TO TITLE" };
+            if (Menu(items, out int c, W * 0.5f - 360f, 470f, 720f))
+            {
+                if (c == 0) { _session.RestartFromCheckpoint(); AudioDirector.Instance?.Sfx(SfxKind.EngineStart); Go(State.Driving); }
+                else EnterTitle();
+            }
+        }
+
+        private void DrawSliceEnd()
+        {
+            ComicGui.Begin();
+            float W = ComicGui.Width, H = ComicGui.Height;
+            ComicGui.Rect(new Rect(0, 0, W, H), new Color(0.08f, 0.08f, 0.16f));
+            var card = new Rect(W * 0.5f - 640f, 80f, 1280f, H - 160f);
+            ComicGui.PaperPanel(card, 8f);
+            ComicGui.Lettering(new Vector2(card.center.x, card.y + 90f), "TO BE CONTINUED...", 96, ComicGui.Red, -3f, 6f);
+            var r = _run ?? _save.Run ?? new RunState();
+            string stats =
+                "Zombies hit: " + r.ZombiesHit + "\n" +
+                "Rust Saints wrecked: " + r.GangsWrecked + "\n" +
+                "Detours taken: " + r.Detours + "\n" +
+                "Photos in June's sketchbook: " + r.Photos.Count + "\n" +
+                "Car: " + r.Spec.DisplayName + "\n\n" +
+                "June: " + June.Mood(r.Bond);
+            GUI.Label(new Rect(card.x + 80f, card.y + 180f, card.width - 160f, 400f), stats, ComicGui.Style(false, 34, ComicGui.Ink, TextAnchor.UpperLeft, true));
+            GUI.Label(new Rect(card.x + 80f, card.yMax - 150f, card.width - 160f, 100f), "Thanks for driving the One Last Drive vertical slice. The road goes on to Texas, the desert and the sea.", ComicGui.Style(false, 26, ComicGui.Ink, TextAnchor.UpperLeft, true));
+            if (_stateTime > 1.5f && ComicGui.Button(new Rect(card.center.x - 200f, card.yMax - 40f, 400f, 70f), "BACK TO THE TITLE", false, 34)) EnterTitle();
+        }
+    }
+
+    /// <summary>Starts the game in whatever scene is loaded first.</summary>
+    public static class GameBoot
+    {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Boot()
+        {
+            // Remove a default scene camera if one exists; the game brings its own.
+            foreach (var cam in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
+                if (cam.GetComponentInParent<GameFlow>() == null && cam.gameObject.name == "Main Camera") UnityEngine.Object.Destroy(cam.gameObject);
+            foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                if (l.type == LightType.Directional && l.GetComponentInParent<GameFlow>() == null) UnityEngine.Object.Destroy(l.gameObject);
+            GameFlow.Ensure();
+        }
+    }
+}

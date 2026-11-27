@@ -1,0 +1,13 @@
+{
+  "name": "gas_station",
+  "kit": "route66",
+  "display_name": "Gas Station",
+  "size": [12.22, 4.95, 8.25],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 1484,
+  "footprint": [12.22, 8.25],
+  "category": "building",
+  "solid": true
+}

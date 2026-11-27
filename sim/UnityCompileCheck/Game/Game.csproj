@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Compiles Core + Game (runtime scripts) against UnityEngine module reference assemblies, without
+    the Unity editor. Proves the C# compiles against the UnityEngine API surface; runs nothing.
+    Fetch the DLLs first: sim/fetch_unity_refs.sh
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0618;CS0649;CS0414;CS1701;CS1702</NoWarn>
+    <DefineConstants>UNITY_STANDALONE;ENABLE_LEGACY_INPUT_MANAGER</DefineConstants>
+    <UnityRefs Condition="'$(UnityRefs)' == ''">$(MSBuildThisFileDirectory)../../../.unityrefs</UnityRefs>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/OneLastDrive/Scripts/Core/**/*.cs" />
+    <Compile Include="../../../Assets/OneLastDrive/Scripts/Game/**/*.cs" />
+    <Reference Include="$(UnityRefs)/modules/lib/net45/UnityEngine.*.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+{
+  "name": "reinforced_grille",
+  "kit": "upgrades",
+  "display_name": "Reinforced Grille",
+  "size": [1.42, 0.5, 0.195],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 164,
+  "attach": "Attach.Grille",
+  "tree": "Ram"
+}

@@ -1,0 +1,54 @@
+{
+  "kit": "characters",
+  "models": [
+    {
+      "name": "cal",
+      "display_name": "Cal \"Wheels\" Navarro",
+      "size": [0.692, 1.857, 0.5],
+      "kind": "human",
+      "height": 1.8
+    },
+    {
+      "name": "june",
+      "display_name": "June Okafor",
+      "size": [0.548, 1.459, 0.463],
+      "kind": "human",
+      "height": 1.4
+    },
+    {
+      "name": "zombie_shambler",
+      "display_name": "Shambler",
+      "size": [0.744, 1.809, 0.489],
+      "kind": "zombie",
+      "height": 1.75
+    },
+    {
+      "name": "zombie_runner",
+      "display_name": "Runner",
+      "size": [0.712, 1.76, 0.51],
+      "kind": "zombie",
+      "height": 1.75
+    },
+    {
+      "name": "zombie_bloater",
+      "display_name": "Bloater",
+      "size": [1.344, 1.688, 0.92],
+      "kind": "zombie",
+      "height": 1.75
+    },
+    {
+      "name": "zombie_brute",
+      "display_name": "Brute",
+      "size": [1.672, 2.592, 1.006],
+      "kind": "zombie",
+      "height": 2.6
+    },
+    {
+      "name": "gang_rider",
+      "display_name": "Rust Saints Rider",
+      "size": [0.738, 1.89, 0.48],
+      "kind": "gang",
+      "height": 1.8
+    }
+  ]
+}

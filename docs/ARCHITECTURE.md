@@ -1,0 +1,76 @@
+# Architecture
+
+One Last Drive is split into a **simulation** that knows nothing about Unity and a **view** that
+draws it. The simulation runs the same in the editor, on phones, on desktops and in headless tests,
+which is how the levels are proven completable without opening Unity.
+
+```
+Assets/OneLastDrive/
+  Scripts/Core/      OneLastDrive.Core   (noEngineReferences: pure C#, System.Numerics)
+  Scripts/Game/      OneLastDrive.Game   (MonoBehaviours, rendering, audio, UI)
+    Rendering/       comic materials, post effect, sky, graphics tiers
+    Audio/           procedural synth: engines, music, radio, SFX, voices
+  Scripts/Editor/    OneLastDrive.Editor (project setup, FBX import rules, build menu)
+  Resources/
+    Models/          Blender-built FBX + JSON manifests (tools/blender, docs/ASSET_CONTRACT.md)
+    Atlases/         shared_atlas.png
+    Shaders/         ComicToon, ComicPostFX, ComicSky, ComicUnlit
+    Fonts/           Bangers + Comic Neue (SIL OFL)
+sim/
+  OneLastDrive.Sim.Tests/   xUnit: unit tests + robot playthroughs of the levels
+  UnityCompileCheck/        compile Game and Editor scripts against Unity reference DLLs
+tools/
+  blender/          model build scripts (Blender 5.2.3 as the bpy module)
+  sim/plot_trace.py top-down plot of a playthrough trace
+```
+
+## The simulation (Core)
+
+| File | What it owns |
+| --- | --- |
+| `Track.cs` | Roads as dense centreline polylines. `RoadBuilder` lays the main road with turtle steps (straight, curve, meander, elevation keys). Detours are authored in the main road's (s, d) frame. `TrackNetwork` answers "where am I" (`Locate`), ground height (including jump ramps), terrain height for scenery, and the drivable corridor. |
+| `VehicleBody.cs` | Arcade car physics: a bicycle model with weight, grip that breaks into a handbrake drift, boost, airtime and landings. Integrated by the simulation, not Unity physics. |
+| `Collision2D.cs` | Oriented boxes and circles on the ground plane, SAT contacts and impulse resolution with spin. |
+| `Vehicles.cs` | The eight fictional brands plus the Rust Saints' bike, raider and war-rig, with handling and survival numbers. |
+| `Damage.cs` | The five parts (engine, tires, armor, fuel tank, windshield/lights), hit zones, armor soak, and what damage does to handling. |
+| `Upgrades.cs` | The four upgrade trees and the chassis-family carry-over rule. |
+| `Zombies.cs` | Shamblers, runners (latch on, shake them off), bloaters (burst; push a wreck into them), brutes (stop small cars dead), night speed, headlight slowdown. |
+| `Gangs.cs` | Rust Saints AI (approach, flank, side-swipe, ram, brake-check, retreat) and the boss war-rig with its hook, barrels, side rams and weak points. |
+| `LevelSim.cs` | One level being played: fixed 60 Hz `Tick`, collisions between everything, fuel, Rush, gear, June's abilities, photos, overlooks, radio, salvage, checkpoints, fail and finish. Emits `SimEvent`s. |
+| `Dialogue.cs` | Conversations with timed choices that never stop the car, and Bond-tiered barks. |
+| `Salvage.cs` | The Salvage Check: Ready, Needs a part, Needs fuel, Dead. |
+| `RunState.cs` | Everything that carries between levels (car, damage, fuel, scrap, parts, upgrades, Bond, flags). JsonUtility-friendly. |
+| `Story.cs` | Cutscene pages, safe stops, the level registry. |
+| `Levels/` | Level 3 Springfield and Level 8 Under the Stars, authored in code, plus shared barks. |
+| `AutoDriver.cs` | A robot driver for the tests and the title screen's attract mode. |
+
+The simulation is deterministic for a given seed and input stream (there is a test for it), so a
+bug report can be a recorded input stream.
+
+## The view (Game)
+
+`GameBoot` runs after the first scene loads (any scene, even an empty one) and creates `GameFlow`,
+which owns the camera, post effect, sky, input, audio and the current `DriveSession`.
+
+A `DriveSession` steps the simulation at a fixed 60 Hz from `Update`, interpolates the player's car
+between the last two steps, and turns `SimEvent`s into sound, camera shake, print flashes, debris
+and HUD lettering. Views:
+
+- `WorldView` streams 100 m chunks of road, terrain, props, ramps and detour signs around the
+  player (one chunk per frame), and moves or hides props the simulation pushed or broke.
+- `VehicleView` shows a car: wheels, visual suspension, swap-in damaged panels, smoke and fire,
+  headlights, bolted-on upgrades, and the people inside (`CharacterPuppet`).
+- `CharacterPuppet` poses the segmented Blender characters procedurally, stepping "on twos"
+  (12 fps) while cars and camera run at full rate.
+- `EntityViews` pools zombie puppets and shows gangs, the boss, pickups and hazards.
+- `ChaseCamera`, `Hud` (IMGUI with generated textures, see `ComicGui`), `InputRouter`,
+  `CutscenePlayer` (comic pages built from live 3D shots), `SafeStopScreen`.
+
+## Adding a level
+
+1. Add `Levels/LevelNNName.cs` with a `Build()` returning a `LevelDef`: lay the road with
+   `RoadBuilder`, add detours with `TrackNetwork.AddDetour`, dress it with `LevelKit`
+   (props, hordes, pickups, gang waves, prompts, checkpoints), write conversations and triggers.
+2. Register it in `LevelRegistry` and add a cutscene in `Cutscenes` if it has one.
+3. Add a playthrough test in `PlaythroughTests.cs`. If the robot can't finish it, a player
+   will struggle too.

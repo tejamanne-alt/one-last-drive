@@ -1,0 +1,13 @@
+{
+  "name": "oil_slick_decal",
+  "kit": "route66",
+  "display_name": "Oil Slick",
+  "size": [2.736, 0.02, 2.513],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 156,
+  "footprint": [3.0, 3.0],
+  "category": "hazard",
+  "solid": false
+}

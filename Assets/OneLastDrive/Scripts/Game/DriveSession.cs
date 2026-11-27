@@ -1,0 +1,361 @@
+using System.Collections.Generic;
+using OneLastDrive.Core;
+using OneLastDrive.Game.Audio;
+using OneLastDrive.Game.Rendering;
+using UnityEngine;
+
+namespace OneLastDrive.Game
+{
+    /// <summary>
+    /// One level being played (or auto-driven on the title screen): owns the simulation, steps it
+    /// at a fixed 60 Hz, interpolates the views between steps, and turns simulation events into
+    /// sound, camera shake, print flashes, debris and lettering.
+    /// </summary>
+    public sealed class DriveSession
+    {
+        public LevelDef Def { get; private set; }
+        public LevelSim Sim { get; private set; }
+        public LookPreset Look { get; private set; }
+        public VehicleView PlayerView { get; private set; }
+        public Hud Hud { get; private set; }
+        public bool Attract { get; private set; }
+        public WorldView World => _world;
+        public System.Action<SimEvent> OnEvent;
+
+        private readonly GameObject _root;
+        private readonly WorldView _world;
+        private readonly EntityViews _entities;
+        private readonly ChaseCamera _cam;
+        private readonly ComicPostFX _post;
+        private readonly SkyRig _sky;
+        private readonly InputRouter _input;
+        private readonly AutoDriver _bot;
+        private VehicleBody _prev;
+        private VehicleBody _lastPlayerBody;
+        private float _acc;
+        private readonly List<SimEvent> _events = new List<SimEvent>(64);
+        private DialogueLine _lastLine;
+        private float _slowMoUntil;
+        private float _juneCallUntil;
+        private bool _overlookShot;
+
+        public DriveSession(LevelDef def, RunState run, float startS, ChaseCamera cam, ComicPostFX post, SkyRig sky, InputRouter input, bool attract)
+        {
+            Def = def;
+            Attract = attract;
+            _cam = cam;
+            _post = post;
+            _sky = sky;
+            _input = input;
+            _root = new GameObject("Level " + def.Number + " " + def.Title);
+            Look = Palette.For(def);
+            ComicMaterials.SetGlobalLook(Look);
+            if (_sky != null) _sky.Configure(Look);
+            if (_post != null) _post.ApplyLook(Look);
+
+            _world = _root.AddComponent<WorldView>();
+            _world.Init(def, Look);
+            _entities = _root.AddComponent<EntityViews>();
+            _entities.Init(_root.transform, def.HeadlightsOn);
+            _world.OnDebris = (p, w) => _entities.Burst(p, new Color(0.5f, 0.4f, 0.3f), 24);
+
+            Sim = new LevelSim(def, run, startS);
+            if (attract)
+            {
+                _bot = new AutoDriver { ChoiceStyle = 0, TakePhotos = false, StopAtOverlooks = false };
+                _bot.Detours.Add("truck_stop");
+            }
+            Hud = new Hud { Input = input, Cam = cam.Cam, Minimal = def.IsLeisure };
+            Bind();
+            _world.BuildAround(Sim.Player.Loc.MainS);
+            Render(1f, 0f);
+            _cam.Snap();
+        }
+
+        private void Bind()
+        {
+            _world.Bind(Sim);
+            _entities.Bind(Sim);
+            BuildPlayerView();
+            _prev = Copy(Sim.Player);
+        }
+
+        private void BuildPlayerView()
+        {
+            if (PlayerView != null) Object.Destroy(PlayerView.gameObject);
+            var spec = Sim.Player.Spec;
+            PlayerView = VehicleView.Create(spec, _root.transform, Palette.Hex(spec.PaintHex));
+            PlayerView.SeatHeroes(Def.JuneFrontSeat);
+            PlayerView.SetUpgrades(Sim.Run.ActiveUpgrades());
+            PlayerView.SetRoofDown(Def.RoofDown || spec.RoofRemovable && Def.IsLeisure);
+            PlayerView.SetHeadlights(Def.HeadlightsOn);
+            PlayerView.EnableBoostFlame();
+            _cam.Target = PlayerView.transform;
+            _lastPlayerBody = Sim.Player;
+        }
+
+        private static VehicleBody Copy(VehicleBody b) => new VehicleBody(b.Spec) { Position = b.Position, Yaw = b.Yaw, Steer = b.Steer, Velocity = b.Velocity };
+
+        // ------------------------------------------------------------ frame
+
+        public void Update(float dt, bool paused)
+        {
+            if (Time.unscaledTime > _slowMoUntil && Time.timeScale < 1f && !paused) Time.timeScale = 1f;
+            if (paused) return;
+
+            _acc += dt;
+            int steps = 0;
+            while (_acc >= LevelSim.FixedDt && steps < 5)
+            {
+                _prev = Copy(Sim.Player);
+                _entities.BeforeStep();
+                _entities.BeforeStepBoss();
+                var cmd = Attract ? _bot.Drive(Sim, LevelSim.FixedDt) : _input.Consume();
+                Sim.Tick(LevelSim.FixedDt, cmd);
+                _acc -= LevelSim.FixedDt;
+                steps++;
+                Sim.DrainEvents(_events);
+                foreach (var e in _events) Handle(e);
+                _events.Clear();
+                if (Sim.Player != _lastPlayerBody) { BuildPlayerView(); _prev = Copy(Sim.Player); }
+            }
+            if (steps == 5) _acc = 0f;
+            Render(Mathf.Clamp01(_acc / LevelSim.FixedDt), dt);
+            Hud.Tick(dt);
+        }
+
+        private void Render(float alpha, float dt)
+        {
+            var body = Sim.Player;
+            PlayerView.Pose(_prev, body, alpha, dt);
+            PlayerView.ShowDamage(Sim.Damage);
+            _entities.Render(alpha, dt);
+            _world.Tick(body.Loc.MainS, _cam.transform.position, dt);
+
+            // People in the car react.
+            var june = PlayerView.Passenger;
+            if (june != null)
+            {
+                if (Sim.HoldingAtOverlook) june.Pose = PuppetPose.LookUp;
+                else if (Time.time < _juneCallUntil) june.Pose = PuppetPose.PassengerPoint;
+                else if (Def.IsLeisure && Sim.Dialogue.Current == null && Sim.Run.Bond > 45f && Sim.Player.Loc.MainS > Def.EndMainS * 0.8f) june.Pose = PuppetPose.PassengerSleep;
+                else june.Pose = Def.IsLeisure ? PuppetPose.PassengerSketch : PuppetPose.Passenger;
+                june.ShowProp(june.Pose == PuppetPose.PassengerSketch);
+            }
+            if (PlayerView.Driver != null) PlayerView.Driver.Pose = Sim.HoldingAtOverlook ? PuppetPose.LookUp : PuppetPose.Drive;
+
+            DialogueActions();
+
+            float ground = Conv.V(body.Position).y;
+            _cam.Follow(body.Speed, body.Boosting, ground, dt > 0f ? dt : 0.016f);
+            if (_sky != null) _sky.Follow(_cam.transform.position);
+            if (_post != null)
+            {
+                _post.Speed = Mathf.MoveTowards(_post.Speed, body.Boosting ? 1f : 0f, (dt > 0 ? dt : 0.016f) * 3f);
+                _post.Hurt = Def.IsLeisure ? 0f : Mathf.Clamp01((0.5f - Sim.Damage.Integrity) * 2f);
+            }
+
+            var audio = AudioDirector.Instance;
+            if (audio != null && !Attract)
+            {
+                audio.SetEngine(VoiceOf(body.Spec), Mathf.Clamp01(body.Speed / body.Spec.TopSpeed), body.Throttle, body.Boosting, body.Grounded, 1f - Sim.Damage.Engine);
+                audio.SetWind(Mathf.Clamp01(body.Speed / 60f), Def.RoofDown);
+                if (!Def.IsLeisure)
+                {
+                    float threat = Mathf.Clamp01(Sim.Gangs.ActiveCount * 0.25f + (Sim.Boss != null && !Sim.Boss.Defeated ? 1f : 0f) + Sim.Zombies.LatchedCount * 0.2f);
+                    audio.SetMusic(Sim.Boss != null && !Sim.Boss.Defeated && !Sim.Boss.Removed ? MusicMode.Boss : MusicMode.Battle, Mathf.Max(0.25f, threat));
+                }
+            }
+        }
+
+        private void DialogueActions()
+        {
+            var line = Sim.Dialogue.CurrentLine;
+            if (line != _lastLine)
+            {
+                _lastLine = line;
+                string act = line?.Action;
+                if (act != null && _sky != null)
+                {
+                    if (act.StartsWith("constellation:"))
+                    {
+                        string name = act.Substring("constellation:".Length);
+                        _sky.ShowConstellation(name);
+                        _sky.StarsBoost = 1.5f;
+                        // Swing the overlook camera toward the stars she is naming.
+                        if (_overlookShot)
+                        {
+                            var t = PlayerView.transform;
+                            Vector3 eye = t.position - t.forward * 4.5f + t.right * 1.2f + Vector3.up * 2.4f;
+                            _cam.SetShot(eye, eye + _sky.ConstellationDirection(name) * 60f, 64f);
+                        }
+                    }
+                    else if (act == "look_up") _sky.StarsBoost = 1.5f;
+                    else if (act == "stars_fade") { _sky.HideConstellations(); _sky.StarsBoost = 0f; }
+                }
+            }
+            // The overlook: the camera drifts up to the sky while they talk.
+            bool want = Sim.HoldingAtOverlook;
+            if (want && !_overlookShot)
+            {
+                var t = PlayerView.transform;
+                _cam.SetShot(t.position - t.forward * 4.5f + t.right * 1.2f + Vector3.up * 2.4f, t.position + t.forward * 20f + Vector3.up * 26f, 62f);
+            }
+            else if (!want && _overlookShot)
+            {
+                _cam.ClearShot();
+                _sky?.HideConstellations();
+                if (_sky != null) _sky.StarsBoost = 0f;
+            }
+            _overlookShot = want;
+        }
+
+        public static EngineVoice VoiceOf(VehicleSpec s)
+        {
+            switch (s.Class)
+            {
+                case VehicleClass.Race: return EngineVoice.Race;
+                case VehicleClass.Semi: return EngineVoice.Truck;
+                case VehicleClass.Pickup: return EngineVoice.Pickup;
+                case VehicleClass.Armored: return EngineVoice.Armored;
+                case VehicleClass.Cruiser: return EngineVoice.Cruiser;
+                case VehicleClass.Coach: return EngineVoice.Coach;
+                case VehicleClass.Electric: return EngineVoice.Electric;
+                case VehicleClass.GangBike: return EngineVoice.Bike;
+                case VehicleClass.BossTowRig: return EngineVoice.Truck;
+                default: return EngineVoice.Muscle;
+            }
+        }
+
+        // ------------------------------------------------------------ events
+
+        private void Handle(SimEvent e)
+        {
+            OnEvent?.Invoke(e);
+            if (Attract) return;
+            Hud.OnEvent(e, Sim);
+            var a = AudioDirector.Instance;
+            Vector3 pos = Conv.V(e.Position);
+            switch (e.Type)
+            {
+                case SimEventType.ZombieKilled:
+                    a?.SfxAt(e.Value > 25f ? SfxKind.ZombieSplat : SfxKind.ZombieHit, pos, Mathf.Clamp01(0.5f + e.Value / 40f));
+                    _entities.Burst(pos + Vector3.up, new Color(0.45f, 0.6f, 0.35f), 6);
+                    _cam.Shake(0.05f);
+                    break;
+                case SimEventType.ZombieLatched: a?.Sfx(SfxKind.MetalClank, 0.8f); _cam.Shake(0.15f); _juneCallUntil = Time.time + 1.5f; break;
+                case SimEventType.ZombieShaken: a?.Sfx(SfxKind.ZombieHit); break;
+                case SimEventType.BloaterExploded:
+                    a?.SfxAt(SfxKind.BloaterPop, pos); _cam.Shake(0.6f); Flash(0.35f);
+                    _entities.Burst(pos + Vector3.up, new Color(0.55f, 0.8f, 0.3f), 40);
+                    break;
+                case SimEventType.BruteStopped: a?.Sfx(SfxKind.BigCrash); _cam.Shake(0.9f); Flash(0.3f); break;
+                case SimEventType.BruteSmashed: a?.Sfx(SfxKind.BigCrash); _cam.Shake(0.6f); Flash(0.25f); break;
+                case SimEventType.CarImpact:
+                    a?.Impact(Mathf.Clamp01(e.Value / 30f), pos);
+                    _cam.Shake(Mathf.Clamp(e.Value / 30f, 0.05f, 0.8f));
+                    if (e.Value > 12f) { Flash(0.2f); _entities.Burst(pos, new Color(0.9f, 0.75f, 0.4f), 12); }
+                    break;
+                case SimEventType.WallScrape: a?.Sfx(SfxKind.Scrape, 0.4f); break;
+                case SimEventType.Landed:
+                    if (e.Value > 3f) { a?.Sfx(SfxKind.Landing, Mathf.Clamp01(e.Value / 12f)); _cam.Shake(Mathf.Clamp01(e.Value / 15f)); }
+                    break;
+                case SimEventType.GangWrecked:
+                    a?.SfxAt(SfxKind.Explosion, pos); _cam.Shake(0.4f);
+                    _entities.Burst(pos + Vector3.up, new Color(1f, 0.6f, 0.2f), 30);
+                    break;
+                case SimEventType.Pit: a?.Sfx(SfxKind.Crash); SlowMo(0.4f); break;
+                case SimEventType.Harpooned: a?.Sfx(SfxKind.Harpoon); break;
+                case SimEventType.GangSpawned: _juneCallUntil = Time.time + 1.2f; break;
+                case SimEventType.BossEntrance: a?.Sfx(SfxKind.Horn); a?.SetMusic(MusicMode.Boss, 1f); SlowMo(0.5f); break;
+                case SimEventType.BossTelegraph: a?.Sfx(SfxKind.Horn, 0.6f, 0.8f); _juneCallUntil = Time.time + 1.4f; break;
+                case SimEventType.BossHooked: a?.Sfx(SfxKind.Hook); _cam.Shake(0.8f); Flash(0.3f); break;
+                case SimEventType.BossWeakPointHit: a?.Sfx(SfxKind.MetalClank); _cam.Shake(0.4f); break;
+                case SimEventType.BossWeakPointDestroyed:
+                    a?.SfxAt(SfxKind.Explosion, pos); _cam.Shake(0.8f); Flash(0.4f);
+                    _entities.Burst(pos + Vector3.up * 1.5f, new Color(1f, 0.55f, 0.15f), 50);
+                    break;
+                case SimEventType.BossDefeated:
+                    a?.SfxAt(SfxKind.Explosion, pos, 1f); _cam.Shake(1.1f); Flash(0.6f); SlowMo(0.7f);
+                    _entities.Burst(pos + Vector3.up * 2f, new Color(1f, 0.5f, 0.1f), 120);
+                    break;
+                case SimEventType.BarrelDropped: a?.Sfx(SfxKind.Barrel, 0.7f); break;
+                case SimEventType.ObstacleBroken:
+                    a?.SfxAt(e.Text == "KRAK" ? SfxKind.Fence : SfxKind.BigCrash, pos);
+                    if (e.Text != "KRAK") { _cam.Shake(0.7f); Flash(0.3f); }
+                    break;
+                case SimEventType.PickupCollected:
+                    a?.Sfx(e.Index == (int)PickupKind.Scrap ? SfxKind.Scrap : (e.Index == (int)PickupKind.Fuel || e.Index == (int)PickupKind.FuelCache ? SfxKind.Fuel : SfxKind.Part));
+                    break;
+                case SimEventType.GearUsed:
+                    if (e.Text == "select") a?.Sfx(SfxKind.UiMove);
+                    else a?.Sfx(e.Index == (int)GearKind.OilSlick ? SfxKind.OilSlick : e.Index == (int)GearKind.Caltrops ? SfxKind.Caltrops : e.Index == (int)GearKind.SmokeScreen ? SfxKind.Smoke : SfxKind.Harpoon);
+                    break;
+                case SimEventType.BoostStart: a?.Sfx(SfxKind.BoostStart); _cam.Kick(6f); break;
+                case SimEventType.Checkpoint: a?.Sfx(SfxKind.Checkpoint); break;
+                case SimEventType.LevelFailed: a?.Sfx(SfxKind.Fail); break;
+                case SimEventType.BondUp: a?.Sfx(SfxKind.BondUp); break;
+                case SimEventType.PhotoTaken: if (e.Text != null) a?.Sfx(SfxKind.CameraShutter); break;
+                case SimEventType.RadioChanged: a?.Sfx(SfxKind.RadioStatic, 0.6f); a?.SetRadio(e.Index); break;
+                case SimEventType.QuickFix: a?.Sfx(SfxKind.Part); _juneCallUntil = Time.time + 1.5f; break;
+                case SimEventType.Flare: a?.Sfx(SfxKind.Smoke); Flash(0.25f); break;
+                case SimEventType.PartCritical: a?.Sfx(SfxKind.GlassCrack, 0.7f); break;
+                case SimEventType.Line:
+                    a?.Voice((Speaker)e.Index, e.Text);
+                    a?.Duck(0.35f, e.Value);
+                    if ((Speaker)e.Index == Speaker.June) _juneCallUntil = Time.time + Mathf.Min(2f, e.Value);
+                    break;
+                case SimEventType.ComicMoment: SlowMo(0.45f); break;
+            }
+        }
+
+        private void Flash(float k) { if (_post != null) _post.Flash = Mathf.Max(_post.Flash, k); }
+
+        private void SlowMo(float seconds)
+        {
+            if (Attract) return;
+            Time.timeScale = 0.18f;
+            _slowMoUntil = Time.unscaledTime + seconds;
+        }
+
+        // ------------------------------------------------------------ control
+
+        public void RestartFromCheckpoint()
+        {
+            Time.timeScale = 1f;
+            Sim = Sim.RestartFromCheckpoint();
+            Bind();
+            _world.BuildAround(Sim.Player.Loc.MainS);
+            Render(1f, 0f);
+            _cam.ClearShot();
+            _cam.Snap();
+        }
+
+        public void DrawHud()
+        {
+            if (Attract) return;
+            Hud.Draw(Sim);
+        }
+
+        public Transform FindProp(string model)
+        {
+            Transform best = null;
+            float bestD = float.MaxValue;
+            foreach (Transform chunk in _root.transform.Find("World") ?? _root.transform)
+                foreach (Transform t in chunk)
+                    if (t.name == model)
+                    {
+                        float d = (t.position - PlayerView.transform.position).sqrMagnitude;
+                        if (d < bestD) { bestD = d; best = t; }
+                    }
+            return best;
+        }
+
+        public void Dispose()
+        {
+            Time.timeScale = 1f;
+            AudioDirector.Instance?.StopEngine();
+            if (_root != null) Object.Destroy(_root);
+        }
+    }
+}

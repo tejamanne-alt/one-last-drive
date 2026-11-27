@@ -1,0 +1,13 @@
+{
+  "name": "billboard",
+  "kit": "route66",
+  "display_name": "Billboard",
+  "size": [10.0, 7.0, 0.5],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 1568,
+  "footprint": [7.5, 0.5],
+  "category": "sign",
+  "solid": true
+}

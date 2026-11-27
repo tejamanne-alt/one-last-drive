@@ -1,0 +1,12 @@
+{
+  "name": "plow_blade",
+  "kit": "upgrades",
+  "display_name": "Plow Blade",
+  "size": [2.23, 0.756, 0.864],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 348,
+  "attach": "Attach.Ram",
+  "tree": "Ram"
+}

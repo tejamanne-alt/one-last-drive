@@ -1,0 +1,12 @@
+{
+  "name": "turbo_scoop",
+  "kit": "upgrades",
+  "display_name": "Turbo Scoop",
+  "size": [0.6, 0.3, 0.8],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 272,
+  "attach": "Attach.Hood",
+  "tree": "Engine"
+}

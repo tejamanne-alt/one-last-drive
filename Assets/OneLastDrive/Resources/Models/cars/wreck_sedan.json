@@ -1,0 +1,13 @@
+{
+  "name": "wreck_sedan",
+  "kit": "cars",
+  "display_name": "Burnt-out Sedan",
+  "size": [1.896, 1.575, 4.647],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.5, 2.35]
+  },
+  "triangles": 556,
+  "kind": "wreck",
+  "paint": "#3A2E28"
+}

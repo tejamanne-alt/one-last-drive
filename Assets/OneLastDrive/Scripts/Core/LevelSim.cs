@@ -1,0 +1,1280 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace OneLastDrive.Core
+{
+    public enum LevelOutcome { Running, Complete, Failed }
+
+    /// <summary>Everything the player can press this tick.</summary>
+    public struct PlayerCommands
+    {
+        public DriveInput Drive;
+        public bool UseGear, CycleGear, QuickFix, Flare, Photo, RadioNext, AskJuneRadio, SkipLine;
+        public int Choice; // -1 = none
+
+        public static PlayerCommands None => new PlayerCommands { Choice = -1 };
+    }
+
+    /// <summary>What has already happened in this level, so a checkpoint restart does not replay it.</summary>
+    public sealed class LevelProgress
+    {
+        public HashSet<int> CollectedPickups = new HashSet<int>();
+        public HashSet<int> FiredTriggers = new HashSet<int>();
+        public HashSet<int> FiredWaves = new HashSet<int>();
+        public HashSet<int> FiredPrompts = new HashSet<int>();
+        public HashSet<int> BrokenProps = new HashSet<int>();
+        public HashSet<string> UsedOverlooks = new HashSet<string>();
+        public HashSet<string> Called = new HashSet<string>();
+        public List<SalvageFind> Finds;
+        public bool BossDefeated;
+        public int CheckpointIndex = -1;
+
+        public LevelProgress Clone()
+        {
+            var p = new LevelProgress
+            {
+                CollectedPickups = new HashSet<int>(CollectedPickups),
+                FiredTriggers = new HashSet<int>(FiredTriggers),
+                FiredWaves = new HashSet<int>(FiredWaves),
+                FiredPrompts = new HashSet<int>(FiredPrompts),
+                BrokenProps = new HashSet<int>(BrokenProps),
+                UsedOverlooks = new HashSet<string>(UsedOverlooks),
+                Called = new HashSet<string>(Called),
+                BossDefeated = BossDefeated,
+                CheckpointIndex = CheckpointIndex,
+            };
+            if (Finds != null)
+            {
+                p.Finds = new List<SalvageFind>();
+                foreach (var f in Finds) p.Finds.Add(f.Clone());
+            }
+            return p;
+        }
+    }
+
+    /// <summary>
+    /// One stretch of road being driven: the car, the dead, the gangs, fuel, scrap, June and the
+    /// story beats. Pure C#, fixed timestep, deterministic for a given seed and input stream. The
+    /// Unity side only renders it and feeds it input.
+    /// </summary>
+    public sealed class LevelSim
+    {
+        public const float FixedDt = 1f / 60f;
+
+        public readonly LevelDef Def;
+        public readonly TrackNetwork Track;
+        public RunState Run;
+        public VehicleBody Player;
+        public VehicleMods Mods;
+        public readonly ZombieSystem Zombies;
+        public readonly GangSystem Gangs;
+        public readonly BossSystem BossSys;
+        public readonly List<Obstacle> Obstacles = new List<Obstacle>();
+        public readonly List<Pickup> Pickups = new List<Pickup>();
+        public readonly List<Hazard> Hazards = new List<Hazard>();
+        public readonly DialogueRunner Dialogue = new DialogueRunner();
+        public readonly List<SimEvent> Events = new List<SimEvent>(64);
+        public LevelProgress Progress;
+
+        public float Time;
+        public float Rush;
+        public float Gum;
+        public LevelOutcome Outcome = LevelOutcome.Running;
+        public string FailReason;
+        public float PlayerDecel;
+        public bool ShakeAllLatched;
+        public float HeadlightRange = 38f;
+        public float HeadlightHalfAngle = 22f * MathX.Deg2Rad;
+        public bool OutOfFuel;
+        private float _stalledTime;
+
+        public GearKind SelectedGear;
+        public readonly Dictionary<GearKind, int> GearCharges = new Dictionary<GearKind, int>();
+        public readonly Dictionary<GearKind, int> GearMax = new Dictionary<GearKind, int>();
+        public float HarpoonCooldown;
+        public bool QuickFixAvailable = true;
+        public int FlaresLeft = 2;
+
+        public float SectionDamage;
+        public int Section;
+        public string SectionName = "";
+        public RunState CheckpointRun;
+        public LevelProgress CheckpointProgress;
+        public float CheckpointS;
+        public string CheckpointName = "Start";
+
+        public Landmark LandmarkInView;
+        public Overlook NearOverlook;
+        public bool HoldingAtOverlook;
+        private float _leaveOverlookTimer;
+        public int RadioIndex = -1;
+        public SalvageFind NearbyFind;
+        public string GateMessage;
+
+        private readonly List<Obstacle> _static = new List<Obstacle>();
+        private readonly List<Obstacle> _dynamic = new List<Obstacle>();
+        private readonly List<Obstacle> _nearBuf = new List<Obstacle>(32);
+        private readonly Dictionary<ComicMoment, float> _momentCooldown = new Dictionary<ComicMoment, float>();
+        private readonly HashSet<int> _calledZombies = new HashSet<int>();
+        private bool _started;
+        private bool _fuelWarned;
+        private bool _firstKill;
+        private bool _firstGang;
+        private int _obstacleIds;
+        private readonly Rng _rng;
+        private bool _gatePrompted;
+
+        public BossUnit Boss => BossSys.Boss;
+        public VehicleSpec Spec => Player.Spec;
+        public CarDamage Damage => Run.Damage;
+        public float Progress01 => MathX.Clamp01(Player.Loc.MainS / MathX.Max(1f, Def.EndMainS));
+
+        public LevelSim(LevelDef def, RunState run, float startMainS = 0f, LevelProgress progress = null)
+        {
+            Def = def;
+            Track = def.Track;
+            Run = run;
+            Progress = progress ?? new LevelProgress();
+            _rng = new Rng(def.Seed);
+
+            if (def.ForcedVehicle != null && run.VehicleId != def.ForcedVehicle)
+                Garage.SwitchVehicle(run, def.ForcedVehicle, new CarDamage(), run.Fuel, true, def.Location);
+            run.Fuel = MathX.Clamp(MathX.Max(run.Fuel, def.MinStartFuel), 0f, run.Spec.FuelCapacity);
+
+            Player = new VehicleBody(run.Spec);
+            float lane = Track.Main.HalfWidth * 0.5f;
+            Player.PlaceOnTrack(Track, 0, MathX.Max(6f, startMainS), lane);
+            RecomputeMods();
+
+            // Solid props.
+            for (int i = 0; i < def.Props.Count; i++)
+            {
+                if (Progress.BrokenProps.Contains(i)) continue;
+                var o = PropCatalog.Build(def.Props[i], Track, _obstacleIds++);
+                if (o == null) continue;
+                o.Placement = i;
+                Obstacles.Add(o);
+                if (o.Body != null) _dynamic.Add(o); else _static.Add(o);
+            }
+            _static.Sort((a, b) => a.MainS.CompareTo(b.MainS));
+
+            for (int i = 0; i < def.Pickups.Count; i++)
+            {
+                var pd = def.Pickups[i];
+                var path = Track.Paths[pd.Path];
+                var w = path.WorldAt(pd.S, pd.D);
+                Pickups.Add(new Pickup
+                {
+                    Id = i, Kind = pd.Kind, Amount = pd.Amount, Hidden = pd.Hidden,
+                    Position = new Vector3(w.X, w.Y + 0.4f, w.Z), MainS = path.MainSAt(pd.S),
+                    Collected = Progress.CollectedPickups.Contains(i),
+                });
+            }
+
+            if (Progress.Finds == null)
+            {
+                Progress.Finds = new List<SalvageFind>();
+                for (int i = 0; i < def.Salvage.Count; i++)
+                {
+                    var sd = def.Salvage[i];
+                    Progress.Finds.Add(SalvageFind.Roll(sd.Id, sd.VehicleId, new Rng(def.Seed * 101 + i), sd.Forced, sd.NeededPart));
+                }
+            }
+            // Abandoned cars are solid until taken.
+            for (int i = 0; i < def.Salvage.Count; i++)
+            {
+                if (Progress.Finds[i].Taken) continue;
+                var sd = def.Salvage[i];
+                var o = PropCatalog.Build(new PropPlacement { Model = sd.VehicleId, Path = sd.Path, S = sd.S, D = sd.D, YawDeg = sd.YawDeg, Collides = true, Kind = ObstacleKind.Wreck, Tag = "salvage:" + sd.Id }, Track, _obstacleIds++);
+                if (o != null) { Obstacles.Add(o); _static.Add(o); }
+            }
+            _static.Sort((a, b) => a.MainS.CompareTo(b.MainS));
+
+            Zombies = new ZombieSystem(this, startMainS);
+            Gangs = new GangSystem(this);
+            BossSys = new BossSystem(this);
+
+            foreach (var id in run.ActiveUpgrades())
+            {
+                var u = UpgradeCatalog.Get(id);
+                if (u != null && u.Gear != GearKind.None)
+                {
+                    GearMax[u.Gear] = u.GearCharges;
+                    GearCharges[u.Gear] = u.GearCharges;
+                    if (SelectedGear == GearKind.None) SelectedGear = u.Gear;
+                }
+            }
+
+            Dialogue.GetBond = () => Run.Bond;
+            Dialogue.AddBond = AddBond;
+            Dialogue.SetFlag = f => Run.SetFlag(f);
+            Dialogue.HasFlag = f => Run.HasFlag(f);
+            Dialogue.Emit = Emit;
+
+            Section = Math.Max(0, Progress.CheckpointIndex + 1);
+            CheckpointS = startMainS;
+            if (Progress.CheckpointIndex >= 0 && Progress.CheckpointIndex < def.Checkpoints.Count)
+                CheckpointName = def.Checkpoints[Progress.CheckpointIndex].Name;
+            CheckpointRun = run.Clone();
+            CheckpointProgress = Progress.Clone();
+            SectionDamage = 0f;
+            if (Def.Radio()) RadioIndex = Math.Max(0, def.RadioStations.IndexOf(run.RadioStation));
+        }
+
+        /// <summary>Restart at the last checkpoint with the car's damage as it was there.</summary>
+        public LevelSim RestartFromCheckpoint()
+        {
+            var run = CheckpointRun.Clone();
+            // A small mercy so a restart is never a death spiral.
+            run.Damage.Engine = MathX.Max(run.Damage.Engine, 0.3f);
+            run.Fuel = MathX.Max(run.Fuel, 25f);
+            var sim = new LevelSim(Def, run, CheckpointS, CheckpointProgress.Clone());
+            sim._started = true;
+            sim.Emit(new SimEvent(SimEventType.Checkpoint, sim.Player.Position, 0, Progress.CheckpointIndex, "Back on the road: " + CheckpointName));
+            return sim;
+        }
+
+        // ------------------------------------------------------------------ tick
+
+        public void Tick(float dt, PlayerCommands cmd)
+        {
+            if (Outcome != LevelOutcome.Running)
+            {
+                // The car rolls to a stop under the closing lines (or the fail screen).
+                Player.Step(dt, new DriveInput { Brake = Outcome == LevelOutcome.Complete ? 0.5f : 0.25f }, Track);
+                Dialogue.Tick(dt);
+                return;
+            }
+            Time += dt;
+            ShakeAllLatched = false;
+            if (!_started)
+            {
+                _started = true;
+                FireEvent(TriggerKind.LevelStart, null);
+                Emit(new SimEvent(SimEventType.SectionStart, Player.Position, 0, 0, Def.Title));
+            }
+
+            if (cmd.Choice >= 0) Dialogue.Choose(cmd.Choice);
+            if (cmd.SkipLine) Dialogue.Skip();
+
+            RunScript();
+            UpdatePlayerModifiers();
+
+            DriveInput drive = cmd.Drive;
+            if (HoldingAtOverlook)
+            {
+                if (drive.Throttle > 0.6f) _leaveOverlookTimer += dt; else _leaveOverlookTimer = 0f;
+                if (_leaveOverlookTimer > 1.2f || Dialogue.Current == null) { HoldingAtOverlook = false; if (Dialogue.Current != null && Dialogue.Current.HoldCar) Dialogue.Stop(); }
+                else { drive.Throttle = 0f; drive.Brake = 1f; drive.Boost = false; }
+            }
+            if (OutOfFuel) { drive.Throttle = 0f; drive.Boost = false; }
+            bool canBoost = Rush > 0.02f;
+            drive.Boost = drive.Boost && canBoost;
+            bool wasBoosting = Player.Boosting;
+
+            float prevFwd = Player.ForwardSpeed;
+            bool wasGrounded = Player.Grounded;
+            Player.Step(dt, drive, Track);
+            PlayerDecel = (prevFwd - Player.ForwardSpeed) / dt;
+            if (Player.Boosting)
+            {
+                Rush = MathX.Max(0f, Rush - 0.28f * dt);
+                if (!wasBoosting) Emit(new SimEvent(SimEventType.BoostStart, Player.Position, 0, 0, "VRRRM"));
+            }
+            if (wasGrounded && !Player.Grounded) Emit(new SimEvent(SimEventType.Airborne, Player.Position, Player.VerticalVelocity));
+            if (!wasGrounded && Player.Grounded) OnLanded();
+            if (Player.WallScrapeSpeed > 5f)
+            {
+                DamagePlayer(0.012f * Player.WallScrapeSpeed * dt * 4f, Player.Loc.D > 0 ? HitZone.Right : HitZone.Left, false, "scrape");
+                Emit(new SimEvent(SimEventType.WallScrape, Player.Position, Player.WallScrapeSpeed));
+            }
+
+            Gangs.Update(dt);
+            BossSys.Update(dt);
+            StepDynamics(dt);
+            ResolveCollisions();
+            Zombies.Update(dt);
+            UpdateHazards(dt);
+            UpdatePickups();
+            UpdateFuel(dt);
+            UpdateGear(cmd, dt);
+            UpdateJune(cmd, dt);
+            UpdateLeisure(cmd, dt);
+            UpdateSalvage();
+
+            float clear = 0.035f + (Player.Drifting ? 0.25f : 0f) + (MathX.Abs(Player.YawRate) > 0.8f ? 0.08f : 0f);
+            Gum = MathX.Max(0f, Gum - clear * dt);
+            if (Player.Spec.MobileRepair && !Def.IsLeisure) Run.Damage.Repair(Run.Damage.MostDamaged(), 0.004f * dt);
+
+            Dialogue.Tick(dt);
+            CheckEnd();
+        }
+
+        public void DrainEvents(List<SimEvent> into)
+        {
+            into.AddRange(Events);
+            Events.Clear();
+        }
+
+        // ------------------------------------------------------------------ helpers used by systems
+
+        public void Emit(SimEvent e) { Events.Add(e); }
+
+        public void AddRush(float x)
+        {
+            bool wasFull = Rush >= 0.999f;
+            Rush = MathX.Min(1f, Rush + x * Mods.RushGainMul);
+            if (!wasFull && Rush >= 0.999f) Emit(new SimEvent(SimEventType.RushFull, Player.Position, 1f, 0, "RUSH!"));
+        }
+
+        public void AddGum(float x) { Gum = MathX.Min(0.6f, Gum + x); }
+
+        public void AddBond(float amount, string reason)
+        {
+            if (amount <= 0f) return;
+            float before = Run.Bond;
+            float mul = Def.IsLeisure ? Spec.LeisureBondBonus : 1f;
+            Run.Bond = MathX.Min(June.MaxBond, Run.Bond + amount * mul);
+            for (int i = 0; i < June.Thresholds.Length; i++)
+            {
+                if (before < June.Thresholds[i] && Run.Bond >= June.Thresholds[i])
+                    Emit(new SimEvent(SimEventType.BondUp, Player.Position, Run.Bond, i, June.AbilityName(i)));
+            }
+        }
+
+        /// <summary>Damage taken this level by cause, for the debrief and for balancing.</summary>
+        public readonly Dictionary<string, float> DamageBySource = new Dictionary<string, float>();
+
+        public void DamagePlayer(float amount, HitZone zone, bool impact, string source = "other")
+        {
+            if (Def.IsLeisure || Outcome != LevelOutcome.Running || amount <= 0f) return;
+            float before = Run.Damage.Integrity;
+            CarPart part = DamageModel.Apply(Run.Damage, amount, zone, Spec.ArmorRating, Mods);
+            SectionDamage += before - Run.Damage.Integrity;
+            DamageBySource.TryGetValue(source, out float acc);
+            DamageBySource[source] = acc + (before - Run.Damage.Integrity);
+            if (impact && amount > 0.015f) Emit(new SimEvent(SimEventType.PartDamaged, Player.Position, amount, (int)part, DamageModel.PartName(part)));
+            if (Run.Damage.Get(part) < 0.25f && !Progress.Called.Contains("crit_" + part))
+            {
+                Progress.Called.Add("crit_" + part);
+                Emit(new SimEvent(SimEventType.PartCritical, Player.Position, Run.Damage.Get(part), (int)part, DamageModel.PartName(part)));
+                Bark("heavy_damage", 10f);
+            }
+            if (Run.Damage.Wrecked) Fail("The engine gives out. The car is wrecked.");
+        }
+
+        public void Bark(string key, float cooldown)
+        {
+            var line = Def.Barks.Pick(key, Run.Bond, Time, cooldown <= 0f ? 4f : cooldown);
+            if (line != null) Dialogue.PlayBark(line);
+        }
+
+        public void Moment(ComicMoment m, string word)
+        {
+            float cd = m == ComicMoment.BossEntrance || m == ComicMoment.BossDefeated || m == ComicMoment.VehicleReveal ? 0f : 14f;
+            if (_momentCooldown.TryGetValue(m, out float until) && Time < until) return;
+            _momentCooldown[m] = Time + cd;
+            Emit(new SimEvent(SimEventType.ComicMoment, Player.Position, 0, (int)m, word));
+        }
+
+        public void OnBossDefeated()
+        {
+            if (Progress.BossDefeated) return;
+            Progress.BossDefeated = true;
+            FireEvent(TriggerKind.BossDefeated, null);
+        }
+
+        public void OnZombieKilled(Zombie z)
+        {
+            if (!_firstKill) { _firstKill = true; FireEvent(TriggerKind.FirstZombieKill, null); }
+        }
+
+        public void SpawnBarrel(Vector2 pos, Vector2 vel)
+        {
+            var spec = new VehicleSpec { Id = "barrel", Mass = 140f, Width = 0.6f, Length = 0.6f, Height = 0.9f };
+            var loc = Track.Locate(pos, Player.Loc);
+            var o = new Obstacle(pos, 0f)
+            {
+                Id = _obstacleIds++, Kind = ObstacleKind.Barrel, Model = "oil_drum", Circle = true, Radius = 0.35f,
+                HalfX = 0.3f, HalfZ = 0.3f, Height = 0.9f, Pushable = true, Life = 20f, Damage = 0.045f,
+                MainS = loc.MainS, GroundY = Track.GroundHeight(pos, loc),
+                Body = new VehicleBody(spec) { Position = new Vector3(pos.X, Track.GroundHeight(pos, loc), pos.Y), Velocity = vel, Loc = loc },
+            };
+            Obstacles.Add(o);
+            _dynamic.Add(o);
+            Emit(new SimEvent(SimEventType.BarrelDropped, o.Body.Position, 0, o.Id));
+        }
+
+        /// <summary>
+        /// Shifts a wanted lateral offset on the main road so a vehicle at main distance <paramref name="myS"/>
+        /// passes clear of solid things ahead. Used by gang and boss AI.
+        /// </summary>
+        public float AvoidLine(float myS, float targetD, float speed, float halfWidth, bool ignoreSmashable)
+        {
+            float ahead = 10f + speed * 0.8f;
+            var main = Track.Main;
+            foreach (var o in NearbyObstacles(myS + ahead * 0.5f, ahead * 0.6f))
+            {
+                if (o.Broken || o.MainS < myS - 2f || o.MainS > myS + ahead) continue;
+                if (o.Breakable && o.BreakMomentum < 10000f) continue;
+                if (ignoreSmashable && BossCanSmash(o)) continue;
+                int hint = -1;
+                main.Project(o.Center, ref hint, out _, out float od);
+                float half = (o.Circle ? o.Radius : MathX.Max(o.HalfX, o.HalfZ * 0.6f)) + halfWidth + 1.2f;
+                if (MathX.Abs(targetD - od) < half)
+                    targetD = od + (targetD >= od ? half : -half);
+            }
+            return targetD;
+        }
+
+        public static bool BossCanSmash(Obstacle o) =>
+            o.Tag == null && (o.Kind == ObstacleKind.Wreck || o.Kind == ObstacleKind.Barrel || o.Kind == ObstacleKind.Barrier
+                              || o.Kind == ObstacleKind.Pole || o.Kind == ObstacleKind.Sign || o.Kind == ObstacleKind.Pump);
+
+        /// <summary>Obstacles within range of a main-road distance. Reuses one buffer: don't nest calls.</summary>
+        public List<Obstacle> NearbyObstacles(float mainS, float range)
+        {
+            _nearBuf.Clear();
+            float lo = mainS - range - 16f, hi = mainS + range + 16f;
+            int a = 0, b = _static.Count;
+            while (a < b) { int m = (a + b) >> 1; if (_static[m].MainS < lo) a = m + 1; else b = m; }
+            for (int i = a; i < _static.Count && _static[i].MainS <= hi; i++)
+                if (!_static[i].Broken) _nearBuf.Add(_static[i]);
+            for (int i = 0; i < _dynamic.Count; i++)
+            {
+                var o = _dynamic[i];
+                if (!o.Broken && o.MainS >= lo && o.MainS <= hi) _nearBuf.Add(o);
+            }
+            return _nearBuf;
+        }
+
+        // ------------------------------------------------------------------ script
+
+        private void RunScript()
+        {
+            float s = Player.Loc.MainS;
+            for (int i = 0; i < Def.Triggers.Count; i++)
+            {
+                var t = Def.Triggers[i];
+                if (Progress.FiredTriggers.Contains(i)) continue;
+                bool fire = (t.Kind == TriggerKind.Distance && s >= t.MainS) || (t.Kind == TriggerKind.Timer && Time >= t.Seconds);
+                if (fire) FireTrigger(i);
+            }
+            for (int i = 0; i < Def.Prompts.Count; i++)
+            {
+                if (Progress.FiredPrompts.Contains(i)) continue;
+                var p = Def.Prompts[i];
+                if (s >= p.MainS)
+                {
+                    Progress.FiredPrompts.Add(i);
+                    Emit(new SimEvent(SimEventType.Prompt, Player.Position, p.Duration, i, p.Text));
+                }
+            }
+            for (int i = 0; i < Def.Gangs.Count; i++)
+            {
+                if (Progress.FiredWaves.Contains(i)) continue;
+                var w = Def.Gangs[i];
+                if (s >= w.TriggerMainS)
+                {
+                    Progress.FiredWaves.Add(i);
+                    Gangs.SpawnWave(w);
+                    if (!_firstGang) { _firstGang = true; FireEvent(TriggerKind.FirstGang, null); }
+                    AmbushCall(w);
+                }
+            }
+            if (Def.Boss != null && Boss == null && !Progress.BossDefeated && s >= Def.Boss.TriggerMainS)
+            {
+                BossSys.Spawn(Def.Boss);
+                FireEvent(TriggerKind.BossEntrance, null);
+            }
+
+            for (int i = Progress.CheckpointIndex + 1; i < Def.Checkpoints.Count; i++)
+            {
+                if (s >= Def.Checkpoints[i].MainS) TakeCheckpoint(i); else break;
+            }
+        }
+
+        private void FireTrigger(int i)
+        {
+            var t = Def.Triggers[i];
+            Progress.FiredTriggers.Add(i);
+            if (Run.Bond < t.MinBond || Run.Bond > t.MaxBond) return;
+            if (t.Conversation != null && Def.Conversations.TryGetValue(t.Conversation, out var conv))
+                Dialogue.Play(conv);
+            else if (t.Conversation != null && Def.Barks.Has(t.Conversation))
+                Bark(t.Conversation, 0f);
+        }
+
+        public void FireEvent(TriggerKind kind, string key)
+        {
+            for (int i = 0; i < Def.Triggers.Count; i++)
+            {
+                var t = Def.Triggers[i];
+                if (t.Kind != kind || Progress.FiredTriggers.Contains(i)) continue;
+                if (t.Key != null && t.Key != key) continue;
+                FireTrigger(i);
+            }
+        }
+
+        private void TakeCheckpoint(int i)
+        {
+            var cp = Def.Checkpoints[i];
+            if (!Def.IsLeisure && SectionDamage < 0.12f) AddBond(2f, "kept her safe");
+            Progress.CheckpointIndex = i;
+            Section = i + 1;
+            SectionName = cp.Name;
+            CheckpointName = cp.Name;
+            CheckpointS = cp.MainS;
+            QuickFixAvailable = true;
+            FlaresLeft = 2;
+            foreach (var k in new List<GearKind>(GearMax.Keys))
+                GearCharges[k] = Math.Min(GearMax[k], GearCharges[k] + 1);
+            SectionDamage = 0f;
+            CheckpointRun = Run.Clone();
+            CheckpointProgress = Progress.Clone();
+            Emit(new SimEvent(SimEventType.Checkpoint, Player.Position, 0, i, cp.Name));
+            FireEvent(TriggerKind.Checkpoint, cp.Name);
+        }
+
+        private void AmbushCall(GangWave w)
+        {
+            if (!June.CanSpot(Run.Bond)) { Bark("ambush_low_bond", 8f); return; }
+            if (w.Announce != null && Def.Barks.Has(w.Announce)) { Bark(w.Announce, 0f); return; }
+            bool bikes = w.Units.Contains(GangRole.Bike);
+            string key = w.FromAhead ? "ambush_ahead" : (bikes ? "bikes_behind" : "raiders_behind");
+            Bark(key, 0f);
+        }
+
+        // ------------------------------------------------------------------ player
+
+        public void RecomputeMods()
+        {
+            Mods = UpgradeCatalog.Compute(Run.ActiveUpgrades());
+        }
+
+        private void UpdatePlayerModifiers()
+        {
+            var d = Run.Damage;
+            int latched = Zombies?.LatchedCount ?? 0;
+            Player.AccelMul = d.AccelMultiplier * Mods.AccelMul * (1f - Gum * 0.5f);
+            Player.TopSpeedMul = d.TopSpeedMultiplier * Mods.TopSpeedMul * (1f - Gum * 0.45f) * (1f - 0.04f * latched);
+            Player.GripMul = d.GripMultiplier(Mods.MinTireHealth);
+            Player.SteerWobble = d.SteerWobble;
+            Player.BoostMul = Mods.BoostMul;
+            Player.ExtraDrag = 0.015f * latched;
+            HeadlightRange = 38f * d.LightReach * Mods.HeadlightRangeMul;
+            HeadlightHalfAngle = 22f * MathX.Deg2Rad * Mods.HeadlightConeMul;
+        }
+
+        private void OnLanded()
+        {
+            float v = Player.LastLandingSpeed;
+            Emit(new SimEvent(SimEventType.Landed, Player.Position, v, 0, v > 7f ? "WHAM" : null));
+            if (v > 7.5f) DamagePlayer((v - 7.5f) * 0.012f, HitZone.Under, true, "landing");
+            if (v > 4f) ShakeAllLatched = true;
+            if (Spec.RoughPenalty > 0f && v > 4f) DamagePlayer(0.02f * Spec.RoughPenalty, HitZone.Under, false, "rough");
+        }
+
+        private void UpdateFuel(float dt)
+        {
+            float km = Player.Speed * dt / 1000f;
+            float use = Spec.FuelPerKm * km * (0.55f + 0.45f * Player.Throttle) * Mods.FuelUseMul * (Player.Boosting ? 1.8f : 1f) + 0.02f * dt;
+            float leak = Run.Damage.FuelLeakPerSecond * dt;
+            Run.Fuel -= use + leak;
+            if (Def.IsLeisure) Run.Fuel = MathX.Max(Run.Fuel, 12f);
+            if (Run.Fuel < 22f && !_fuelWarned)
+            {
+                _fuelWarned = true;
+                Emit(new SimEvent(SimEventType.FuelLow, Player.Position, Run.Fuel));
+                Bark("low_fuel", 0f);
+                FireEvent(TriggerKind.LowFuel, null);
+            }
+            if (Run.Fuel > 30f) _fuelWarned = false;
+            if (Run.Fuel <= 0f)
+            {
+                Run.Fuel = 0f;
+                if (!OutOfFuel) { OutOfFuel = true; Emit(new SimEvent(SimEventType.FuelEmpty, Player.Position)); Bark("out_of_fuel", 0f); }
+                if (Player.Speed < 0.6f) _stalledTime += dt; else _stalledTime = 0f;
+                if (_stalledTime > 2.5f) Fail("Out of fuel. The dead close in around the car.");
+            }
+            else OutOfFuel = false;
+        }
+
+        // ------------------------------------------------------------------ physics between things
+
+        private void StepDynamics(float dt)
+        {
+            for (int i = _dynamic.Count - 1; i >= 0; i--)
+            {
+                var o = _dynamic[i];
+                if (o.Broken) continue;
+                var b = o.Body;
+                b.Velocity = MathX.Damp(b.Velocity, Vector2.Zero, o.Kind == ObstacleKind.Barrel ? 0.9f : 2.2f, dt);
+                b.YawRate = MathX.Damp(b.YawRate, 0f, 2.5f, dt);
+                b.Yaw = MathX.WrapAngle(b.Yaw + b.YawRate * dt);
+                Vector2 p = b.Pos2 + b.Velocity * dt;
+                b.Loc = Track.Locate(p, b.Loc);
+                float g = Track.GroundHeight(p, b.Loc);
+                b.Position = new Vector3(p.X, g, p.Y);
+                o.MainS = b.Loc.MainS;
+                o.GroundY = g;
+                if (o.Life > 0f)
+                {
+                    o.Life -= dt;
+                    if (o.Life <= 0f) o.Broken = true;
+                }
+            }
+        }
+
+        private void ResolveCollisions()
+        {
+            // Player against solid props and pushables.
+            foreach (var o in NearbyObstacles(Player.Loc.MainS, 12f))
+            {
+                if (o.Broken) continue;
+                if (!Player.Grounded && Player.Position.Y > o.GroundY + o.Height) continue;
+                Contact c;
+                bool hit = o.Circle ? Collision2D.ObbCircle(Player.Box, o.Center, o.Radius, out c) : Collision2D.ObbObb(Player.Box, o.Box, out c);
+                if (!hit) continue;
+                Vector2 ov = o.Body != null ? o.Body.PointVelocity(c.Point) : Vector2.Zero;
+                float closing = Vector2.Dot(Player.PointVelocity(c.Point) - ov, c.Normal);
+                HitZone zone = Player.ZoneOf(c.Point);
+
+                if (o.Breakable && closing > 2f)
+                {
+                    float momentum = Player.Mass * closing * (Player.Boosting ? 1.4f : 1f) / Mods.BruteBreakMul;
+                    if (momentum >= o.BreakMomentum && o.BreakMomentum < 10000f)
+                    {
+                        // Fences and signs: they just go.
+                        BreakObstacle(o);
+                        Player.Velocity *= 0.97f;
+                        Emit(new SimEvent(SimEventType.ObstacleBroken, MathX.X0Z(o.Center, o.GroundY), closing, o.Id, "KRAK"));
+                        continue;
+                    }
+                    if (momentum >= o.BreakMomentum)
+                    {
+                        BreakObstacle(o);
+                        Player.Velocity *= 0.72f;
+                        DamagePlayer(0.07f, zone, true, "barricade");
+                        AddRush(0.25f);
+                        Emit(new SimEvent(SimEventType.ObstacleBroken, MathX.X0Z(o.Center, o.GroundY), closing, o.Id, "KRA-SSH"));
+                        Moment(ComicMoment.Barricade, "KRA-SSH!");
+                        continue;
+                    }
+                }
+                if (o.Kind == ObstacleKind.Barrel && o.Damage > 0f && closing > 3f)
+                {
+                    DamagePlayer(o.Damage, zone, true, "barrel");
+                    o.Broken = true;
+                    Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(o.Center, o.GroundY), closing, o.Id, "BOOM"));
+                    continue;
+                }
+                Collision2D.ResolveBodies(Player, o.Body, c, o.Body != null ? 0.3f : 0.15f, 0.4f);
+                if (closing > 4.5f)
+                {
+                    float massK = o.Body != null ? MathX.Clamp(o.Body.Mass / Player.Mass, 0.1f, 1f) : (o.Kind == ObstacleKind.Pole || o.Kind == ObstacleKind.Sign ? 0.6f : 1f);
+                    float dmg = (closing - 4.5f) * 0.006f * massK;
+                    DamagePlayer(dmg, zone, true, "crash:" + o.Kind);
+                    if (closing > 8f) ShakeAllLatched = true;
+                    Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(c.Point, Player.Position.Y + 0.6f), closing, o.Id, closing > 16f ? "KRUNCH" : (closing > 9f ? "WHAM" : "THUNK")));
+                }
+            }
+
+            // Player against gang cars.
+            foreach (var u in Gangs.Units)
+            {
+                if (u.Removed) continue;
+                if (!Collision2D.ObbObb(Player.Box, u.Body.Box, out Contact c)) continue;
+                float closing = Vector2.Dot(Player.PointVelocity(c.Point) - u.Body.PointVelocity(c.Point), c.Normal);
+                // Measure the hit before the impulse changes the velocities.
+                Vector2 rel = Player.PointVelocity(c.Point) - u.Body.PointVelocity(c.Point);
+                Collision2D.ResolveBodies(Player, u.Body, c, 0.25f, 0.3f);
+                if (closing > 2.5f && u.Active) HandleRam(u, c, closing, rel);
+            }
+
+            // Player against the boss.
+            var boss = Boss;
+            if (boss != null && !boss.Removed && Collision2D.ObbObb(Player.Box, boss.Body.Box, out Contact bc))
+            {
+                float closing = Vector2.Dot(Player.PointVelocity(bc.Point) - boss.Body.PointVelocity(bc.Point), bc.Normal);
+                Collision2D.ResolveBodies(Player, boss.Body, bc, 0.2f, 0.3f);
+                if (closing > 2.5f && !boss.Defeated)
+                {
+                    float ram = Spec.RamPower * Mods.RamDealtMul * (Player.Boosting ? 1.3f : 1f);
+                    BossSys.OnPlayerHit(bc, closing, ram);
+                    HitZone zone = Player.ZoneOf(bc.Point);
+                    float ratio = MathX.Clamp(boss.Body.Mass / Player.Mass, 0.5f, 3f);
+                    // A clean nose-first ram into its flank is cheap; getting shouldered by the rig is not.
+                    Vector2 bl = boss.Body.ToLocal(bc.Point);
+                    bool flank = MathX.Abs(bl.X) > boss.Body.Spec.HalfWidth * 0.6f;
+                    float k = zone == HitZone.Front ? (flank ? 0.35f : 0.6f) : (boss.Pattern == BossPattern.SideRam ? 1.3f : 1f);
+                    float dmg = closing * ratio * 0.0045f * Mods.RamTakenMul * k;
+                    DamagePlayer(dmg, zone, true, "boss_ram");
+                    if (closing > 6f) ShakeAllLatched = true;
+                    if (closing > 14f) Moment(ComicMoment.BigRam, "WHAM!");
+                }
+            }
+
+            // Gangs and the boss against each other and the scenery.
+            for (int i = 0; i < Gangs.Units.Count; i++)
+            {
+                var a = Gangs.Units[i];
+                if (a.Removed) continue;
+                for (int j = i + 1; j < Gangs.Units.Count; j++)
+                {
+                    var b = Gangs.Units[j];
+                    if (b.Removed) continue;
+                    if (Collision2D.ObbObb(a.Body.Box, b.Body.Box, out Contact c))
+                    {
+                        float closing = Vector2.Dot(a.Body.PointVelocity(c.Point) - b.Body.PointVelocity(c.Point), c.Normal);
+                        Collision2D.ResolveBodies(a.Body, b.Body, c, 0.25f, 0.3f);
+                        if (closing > 8f) { Gangs.DamageUnit(a, closing * 1.5f, "pileup"); Gangs.DamageUnit(b, closing * 1.5f, "pileup"); }
+                    }
+                }
+                if (boss != null && !boss.Removed && Collision2D.ObbObb(a.Body.Box, boss.Body.Box, out Contact gc))
+                    Collision2D.ResolveBodies(a.Body, boss.Body, gc, 0.2f, 0.3f);
+                foreach (var o in NearbyObstacles(a.Body.Loc.MainS, 10f))
+                {
+                    Contact c;
+                    bool hit = o.Circle ? Collision2D.ObbCircle(a.Body.Box, o.Center, o.Radius, out c) : Collision2D.ObbObb(a.Body.Box, o.Box, out c);
+                    if (!hit) continue;
+                    float closing = Vector2.Dot(a.Body.PointVelocity(c.Point) - (o.Body != null ? o.Body.PointVelocity(c.Point) : Vector2.Zero), c.Normal);
+                    if (o.Kind == ObstacleKind.Barrel && o.Damage > 0f && closing > 3f) { o.Broken = true; Gangs.DamageUnit(a, 25f, "barrel"); continue; }
+                    Collision2D.ResolveBodies(a.Body, o.Body, c, 0.2f, 0.4f);
+                    if (closing > 9f && a.Active)
+                    {
+                        Gangs.DamageUnit(a, closing * 3.5f, "crash");
+                        Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(c.Point, a.Body.Position.Y + 0.6f), closing, a.Id, "KRUNCH"));
+                    }
+                }
+            }
+            if (boss != null && !boss.Removed)
+            {
+                foreach (var o in NearbyObstacles(boss.Body.Loc.MainS, 12f))
+                {
+                    if (o.Kind == ObstacleKind.Barrel && o.Damage > 0f) continue; // its own barrels
+                    Contact c;
+                    bool hit = o.Circle ? Collision2D.ObbCircle(boss.Body.Box, o.Center, o.Radius, out c) : Collision2D.ObbObb(boss.Body.Box, o.Box, out c);
+                    if (!hit) continue;
+                    if (!boss.Defeated && BossCanSmash(o))
+                    {
+                        // The war-rig bulldozes junk out of its way.
+                        BreakObstacle(o);
+                        Emit(new SimEvent(SimEventType.ObstacleBroken, MathX.X0Z(o.Center, o.GroundY), boss.Body.Speed, o.Id, "KRANG"));
+                        continue;
+                    }
+                    Collision2D.ResolveBodies(boss.Body, o.Body, c, 0.2f, 0.4f);
+                }
+            }
+        }
+
+        private void HandleRam(GangUnit u, Contact c, float closing, Vector2 rel)
+        {
+            HitZone playerZone = Player.ZoneOf(c.Point);
+            HitZone gangZone = u.Body.ZoneOf(c.Point);
+            float massRatio = MathX.Clamp(Player.Mass / u.Body.Mass, 0.3f, 3f);
+            float dmg = closing * massRatio * 6f * Spec.RamPower * Mods.RamDealtMul * (Player.Boosting ? 1.3f : 1f);
+
+            // PIT: the nose clips their rear quarter and shoves it sideways.
+            Vector2 local = u.Body.ToLocal(c.Point);
+            float lateralPush = Vector2.Dot(rel, u.Body.Right);
+            bool pit = playerZone == HitZone.Front && local.Y < -u.Body.Spec.HalfLength * 0.2f && MathX.Abs(local.X) > u.Body.Spec.HalfWidth * 0.3f
+                       && MathX.Abs(lateralPush) > 1.0f && u.Body.Speed > 9f && u.Role == GangRole.Raider;
+            if (pit)
+            {
+                u.Body.SpinTimer = 2.4f;
+                u.Body.YawRate += -MathX.Sign(lateralPush) * 3.8f;
+                dmg *= 1.5f;
+                Emit(new SimEvent(SimEventType.Pit, u.Body.Position, closing, u.Id, "SKREEE"));
+                Moment(ComicMoment.PerfectPit, "PIT!");
+                Bark("pit", 6f);
+            }
+            Gangs.DamageUnit(u, dmg, pit ? "pit" : "ram");
+
+            float toPlayer = closing / massRatio * 0.0085f * u.Body.Spec.RamPower * Mods.RamTakenMul;
+            if (playerZone == HitZone.Front && gangZone != HitZone.Front) toPlayer *= 0.5f;
+            DamagePlayer(toPlayer, playerZone, true, "gang_ram");
+            if (closing > 6f) ShakeAllLatched = true;
+            Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(c.Point, Player.Position.Y + 0.6f), closing, u.Id, closing > 14f ? "KRUNCH" : "SLAM"));
+            if (closing > 16f) Moment(ComicMoment.BigRam, "KRUNCH!");
+        }
+
+        private void BreakObstacle(Obstacle o)
+        {
+            o.Broken = true;
+            if (o.Placement >= 0) Progress.BrokenProps.Add(o.Placement);
+        }
+
+        // ------------------------------------------------------------------ gear and hazards
+
+        private void UpdateGear(PlayerCommands cmd, float dt)
+        {
+            HarpoonCooldown -= dt;
+            if (cmd.CycleGear && GearCharges.Count > 0)
+            {
+                var kinds = new List<GearKind>(GearCharges.Keys);
+                kinds.Sort();
+                int idx = kinds.IndexOf(SelectedGear);
+                SelectedGear = kinds[(idx + 1) % kinds.Count];
+                Emit(new SimEvent(SimEventType.GearUsed, Player.Position, GearCharges[SelectedGear], (int)SelectedGear, "select"));
+            }
+            if (!cmd.UseGear || SelectedGear == GearKind.None || Def.IsLeisure) return;
+            if (!GearCharges.TryGetValue(SelectedGear, out int left) || left <= 0)
+            {
+                Emit(new SimEvent(SimEventType.GearEmpty, Player.Position, 0, (int)SelectedGear));
+                return;
+            }
+            Vector2 rear = Player.Pos2 - Player.Forward * (Spec.HalfLength + 1.6f);
+            Vector3 rear3 = MathX.X0Z(rear, Player.Position.Y);
+            switch (SelectedGear)
+            {
+                case GearKind.OilSlick:
+                    Hazards.Add(new Hazard { Kind = HazardKind.OilSlick, Position = rear3, Radius = 3.3f, Life = 14f });
+                    break;
+                case GearKind.Caltrops:
+                    Hazards.Add(new Hazard { Kind = HazardKind.Caltrops, Position = rear3, Radius = 2.8f, Life = 16f });
+                    break;
+                case GearKind.SmokeScreen:
+                    Hazards.Add(new Hazard { Kind = HazardKind.Smoke, Position = rear3, Radius = 9f, Life = 4.5f, Drift = Player.Velocity * 0.35f });
+                    break;
+                case GearKind.Harpoon:
+                    if (HarpoonCooldown > 0f) return;
+                    if (!FireHarpoon()) { Emit(new SimEvent(SimEventType.GearEmpty, Player.Position, 0, (int)GearKind.Harpoon, "no target")); return; }
+                    HarpoonCooldown = 6f;
+                    break;
+            }
+            if (SelectedGear != GearKind.Harpoon) GearCharges[SelectedGear] = left - 1;
+            Emit(new SimEvent(SimEventType.GearUsed, rear3, GearCharges[SelectedGear], (int)SelectedGear, GearWord(SelectedGear)));
+        }
+
+        private static string GearWord(GearKind k)
+        {
+            switch (k)
+            {
+                case GearKind.OilSlick: return "SPLOOSH";
+                case GearKind.Caltrops: return "TINK TINK";
+                case GearKind.SmokeScreen: return "FSSSH";
+                default: return "THWIP";
+            }
+        }
+
+        private bool FireHarpoon()
+        {
+            GangUnit best = null;
+            float bestScore = float.MaxValue;
+            foreach (var u in Gangs.Units)
+            {
+                if (!u.Active) continue;
+                Vector2 l = Player.ToLocal(u.Body.Pos2);
+                if (MathX.Abs(l.X) < 1.2f || MathX.Abs(l.X) > 15f || MathX.Abs(l.Y) > 10f) continue;
+                float score = l.Length() - (u.Role == GangRole.Bike ? 6f : 0f);
+                if (score < bestScore) { bestScore = score; best = u; }
+            }
+            if (best != null)
+            {
+                Vector2 away = MathX.SafeNormalize(best.Body.Pos2 - Player.Pos2, Player.Right);
+                Emit(new SimEvent(SimEventType.Harpooned, best.Body.Position, 0, best.Id, "THWIP!"));
+                if (best.Role == GangRole.Bike)
+                {
+                    best.HarpoonTimer = 0.5f;
+                    best.Body.ApplyImpulse(away * best.Body.Mass * 9f, best.Body.Pos2 + best.Body.Forward);
+                }
+                else
+                {
+                    Gangs.DamageUnit(best, 55f, "harpoon");
+                    best.Body.ApplyImpulse(away * best.Body.Mass * 3f, best.Body.Pos2 - best.Body.Forward * 2f);
+                }
+                return true;
+            }
+            var boss = Boss;
+            if (boss != null && boss.Active && !boss.Defeated)
+            {
+                Vector2 l = Player.ToLocal(boss.Body.Pos2);
+                if (MathX.Abs(l.X) < 16f && MathX.Abs(l.Y) < 12f && MathX.Abs(l.X) > 1.5f)
+                {
+                    // The tank on the side facing us.
+                    Vector2 lb = boss.Body.ToLocal(Player.Pos2);
+                    BossSys.HitWeakPoint(boss, lb.X < 0f ? 0 : 1, 25f);
+                    Emit(new SimEvent(SimEventType.Harpooned, boss.Body.Position, 0, -1, "THWIP!"));
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void UpdateHazards(float dt)
+        {
+            for (int i = Hazards.Count - 1; i >= 0; i--)
+            {
+                var h = Hazards[i];
+                h.Age += dt;
+                h.Position += MathX.X0Z(h.Drift * dt);
+                if (h.Dead) { Hazards.RemoveAt(i); continue; }
+                Vector2 c = MathX.XZ(h.Position);
+                foreach (var u in Gangs.Units)
+                {
+                    if (!u.Active) continue;
+                    if (Vector2.DistanceSquared(u.Body.Pos2, c) > h.Radius * h.Radius) continue;
+                    switch (h.Kind)
+                    {
+                        case HazardKind.OilSlick:
+                            if (u.Body.SpinTimer <= 0f && u.Body.Speed > 8f)
+                            {
+                                u.Body.SpinTimer = 1.6f;
+                                u.Body.YawRate = (_rng.Chance(0.5f) ? 1f : -1f) * 4f;
+                                Emit(new SimEvent(SimEventType.GangHit, u.Body.Position, 0, u.Id, "oil"));
+                            }
+                            break;
+                        case HazardKind.Caltrops:
+                            if (u.TireBlownTimer <= 0f)
+                            {
+                                u.TireBlownTimer = 7f;
+                                Gangs.DamageUnit(u, 10f, "caltrops");
+                            }
+                            break;
+                        case HazardKind.Smoke:
+                            u.BlindTimer = MathX.Max(u.BlindTimer, 0.8f);
+                            break;
+                    }
+                }
+                var boss = Boss;
+                if (boss != null && boss.Active && !boss.Defeated && h.Kind == HazardKind.OilSlick && boss.Body.SpinTimer <= 0f
+                    && Vector2.DistanceSquared(boss.Body.Pos2, c) < h.Radius * h.Radius)
+                {
+                    boss.Body.SpinTimer = 0.6f;
+                    boss.Body.YawRate = 1.2f;
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ pickups and June
+
+        private void UpdatePickups()
+        {
+            Vector2 p = Player.Pos2;
+            foreach (var k in Pickups)
+            {
+                if (k.Collected) continue;
+                if (MathX.Abs(k.MainS - Player.Loc.MainS) > 30f) continue;
+                if (Vector2.DistanceSquared(p, MathX.XZ(k.Position)) > k.Radius * k.Radius) continue;
+                k.Collected = true;
+                Progress.CollectedPickups.Add(k.Id);
+                switch (k.Kind)
+                {
+                    case PickupKind.Fuel:
+                    case PickupKind.FuelCache:
+                        Run.Fuel = MathX.Min(Spec.FuelCapacity, Run.Fuel + k.Amount);
+                        break;
+                    case PickupKind.Scrap: Run.Scrap += (int)k.Amount; break;
+                    case PickupKind.Battery: Run.AddPart(PartKind.Battery, 1); break;
+                    case PickupKind.SpareTire: Run.AddPart(PartKind.Tire, 1); break;
+                    case PickupKind.FuelLine: Run.AddPart(PartKind.FuelLine, 1); break;
+                }
+                Emit(new SimEvent(SimEventType.PickupCollected, k.Position, k.Amount, (int)k.Kind, PickupLabel(k)));
+                if (k.Kind == PickupKind.Battery) Bark("found_battery", 0f);
+                if (k.Kind == PickupKind.FuelCache) Bark("found_cache", 0f);
+            }
+        }
+
+        public static string PickupLabel(Pickup k)
+        {
+            switch (k.Kind)
+            {
+                case PickupKind.Fuel: return "+" + (int)k.Amount + " FUEL";
+                case PickupKind.FuelCache: return "FUEL CACHE +" + (int)k.Amount;
+                case PickupKind.Scrap: return "+" + (int)k.Amount + " SCRAP";
+                case PickupKind.Battery: return "BATTERY";
+                case PickupKind.SpareTire: return "SPARE TIRE";
+                default: return "FUEL LINE";
+            }
+        }
+
+        private void UpdateJune(PlayerCommands cmd, float dt)
+        {
+            float bond = Run.Bond;
+            float s = Player.Loc.MainS;
+
+            // Calls on the big ones ahead.
+            if (June.CanSpot(bond) && !Def.IsLeisure)
+            {
+                foreach (var z in Zombies.All)
+                {
+                    if (!z.Alive || (z.Type != ZombieType.Brute && z.Type != ZombieType.Bloater) || _calledZombies.Contains(z.Id)) continue;
+                    float ahead = z.Loc.MainS - s;
+                    if (ahead > 15f && ahead < 75f)
+                    {
+                        _calledZombies.Add(z.Id);
+                        Bark(z.Type == ZombieType.Brute ? "brute_ahead" : "bloater_ahead", 5f);
+                    }
+                }
+            }
+
+            // Fuel and detour spotting.
+            if (June.CanSpotFuel(bond))
+            {
+                foreach (var k in Pickups)
+                {
+                    if (k.Collected || k.Spotted) continue;
+                    if (k.Kind != PickupKind.Fuel && k.Kind != PickupKind.FuelCache) continue;
+                    float ahead = k.MainS - s;
+                    if (ahead < 10f || ahead > 140f) continue;
+                    k.Spotted = true;
+                    Emit(new SimEvent(SimEventType.PickupSpotted, k.Position, k.Amount, k.Id));
+                    float side = Vector2.Dot(MathX.XZ(k.Position) - Player.Pos2, Player.Right);
+                    Bark(side < 0 ? "fuel_left" : "fuel_right", 10f);
+                }
+                for (int i = 1; i < Track.Paths.Count; i++)
+                {
+                    var det = Track.Paths[i];
+                    string key = "detour_" + det.Id;
+                    if (Progress.Called.Contains(key)) continue;
+                    float ahead = det.JoinMainS - s;
+                    if (ahead > 40f && ahead < 170f)
+                    {
+                        Progress.Called.Add(key);
+                        Bark("detour", 0f);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var k in Pickups) if (!k.Hidden) k.Spotted = false;
+            }
+
+            // Detour entered (for scripting and the run tally).
+            if (Player.Loc.Path != 0)
+            {
+                string key = "entered_" + Track.Paths[Player.Loc.Path].Id;
+                if (!Progress.Called.Contains(key))
+                {
+                    Progress.Called.Add(key);
+                    Run.Detours++;
+                    FireEvent(TriggerKind.DetourEntered, Track.Paths[Player.Loc.Path].Id);
+                }
+            }
+
+            if (cmd.QuickFix && !Def.IsLeisure)
+            {
+                if (June.CanQuickFix(bond) && QuickFixAvailable)
+                {
+                    QuickFixAvailable = false;
+                    var part = Run.Damage.MostDamaged();
+                    Run.Damage.Repair(part, 0.25f);
+                    Emit(new SimEvent(SimEventType.QuickFix, Player.Position, 0.25f, (int)part, DamageModel.PartName(part)));
+                    Bark("quickfix", 0f);
+                }
+                else Emit(new SimEvent(SimEventType.Prompt, Player.Position, 2f, -1, June.CanQuickFix(bond) ? "June already patched this stretch" : "June isn't ready to help with that yet"));
+            }
+
+            if (cmd.Flare && !Def.IsLeisure)
+            {
+                if (June.CanFlare(bond) && FlaresLeft > 0)
+                {
+                    FlaresLeft--;
+                    int hit = 0;
+                    foreach (var u in Gangs.Units)
+                    {
+                        if (!u.Active) continue;
+                        float rel = u.Body.Loc.MainS - s;
+                        if (rel < 5f && rel > -55f) { u.BlindTimer = 3.5f; hit++; }
+                    }
+                    Emit(new SimEvent(SimEventType.Flare, Player.Position, hit, 0, "FZZZT"));
+                    Bark("flare", 0f);
+                }
+            }
+        }
+
+        private void UpdateLeisure(PlayerCommands cmd, float dt)
+        {
+            // Photographs of landmarks (any level, but leisure drives are where they matter).
+            LandmarkInView = null;
+            float best = float.MaxValue;
+            foreach (var lm in Def.Landmarks)
+            {
+                if (Run.Photos.Contains(lm.Id)) continue;
+                Vector3 w = Track.Paths[lm.Path].WorldAt(lm.S, lm.D);
+                Vector2 to = MathX.XZ(w) - Player.Pos2;
+                float dist = to.Length();
+                if (dist < 10f || dist > 170f) continue;
+                float cos = Vector2.Dot(to / dist, Player.Forward);
+                if (cos < 0.5f) continue;
+                if (dist < best) { best = dist; LandmarkInView = lm; }
+            }
+            if (cmd.Photo)
+            {
+                if (LandmarkInView != null)
+                {
+                    var lm = LandmarkInView;
+                    Run.Photos.Add(lm.Id);
+                    AddBond(2f, "photo");
+                    Emit(new SimEvent(SimEventType.PhotoTaken, Track.Paths[lm.Path].WorldAt(lm.S, lm.D), 0, Def.Landmarks.IndexOf(lm), lm.Name));
+                    Moment(ComicMoment.Photo, "KLIK!");
+                    if (lm.JuneLine != null) Dialogue.PlayBark(new DialogueLine { Who = Speaker.June, Text = lm.JuneLine });
+                    FireEvent(TriggerKind.Photo, lm.Id);
+                    LandmarkInView = null;
+                }
+                else Emit(new SimEvent(SimEventType.PhotoTaken, Player.Position, 0, -1, null));
+            }
+
+            // Overlooks: pull over and talk.
+            NearOverlook = null;
+            foreach (var ov in Def.Overlooks)
+            {
+                if (Progress.UsedOverlooks.Contains(ov.Id)) continue;
+                Vector3 w = Track.Main.WorldAt(ov.S, ov.D);
+                if (Vector2.DistanceSquared(MathX.XZ(w), Player.Pos2) > ov.Radius * ov.Radius) continue;
+                NearOverlook = ov;
+                if (!Progress.Called.Contains("ov_" + ov.Id))
+                {
+                    Progress.Called.Add("ov_" + ov.Id);
+                    Emit(new SimEvent(SimEventType.OverlookAvailable, w, 0, 0, ov.Name));
+                }
+                if (Player.Speed < 1.6f && !HoldingAtOverlook)
+                {
+                    Progress.UsedOverlooks.Add(ov.Id);
+                    HoldingAtOverlook = true;
+                    _leaveOverlookTimer = 0f;
+                    AddBond(4f, "overlook");
+                    Emit(new SimEvent(SimEventType.OverlookStop, w, 0, 0, ov.Name));
+                    if (ov.Conversation != null && Def.Conversations.TryGetValue(ov.Conversation, out var conv)) Dialogue.Play(conv, true);
+                    FireEvent(TriggerKind.Overlook, ov.Id);
+                }
+            }
+
+            // The car radio.
+            if (Def.RadioStations.Count > 0)
+            {
+                if (cmd.RadioNext)
+                {
+                    RadioIndex = (RadioIndex + 1) % Def.RadioStations.Count;
+                    Run.RadioStation = Def.RadioStations[RadioIndex];
+                    Emit(new SimEvent(SimEventType.RadioChanged, Player.Position, 0, RadioIndex, Run.RadioStation));
+                }
+                if (cmd.AskJuneRadio)
+                {
+                    // She always goes for the surf station, then teases you about it.
+                    int pick = Math.Max(0, Def.RadioStations.FindIndex(st => st.Contains("Surf")));
+                    RadioIndex = pick;
+                    Run.RadioStation = Def.RadioStations[pick];
+                    Emit(new SimEvent(SimEventType.RadioChanged, Player.Position, 1, RadioIndex, Run.RadioStation));
+                    if (!Progress.Called.Contains("radio_pick"))
+                    {
+                        Progress.Called.Add("radio_pick");
+                        AddBond(3f, "radio");
+                        FireEvent(TriggerKind.RadioPick, null);
+                    }
+                    Bark("radio_pick", 0f);
+                }
+            }
+        }
+
+        private void UpdateSalvage()
+        {
+            NearbyFind = null;
+            for (int i = 0; i < Def.Salvage.Count; i++)
+            {
+                var f = Progress.Finds[i];
+                if (f.Taken || f.Stripped) continue;
+                var sd = Def.Salvage[i];
+                Vector3 w = Track.Paths[sd.Path].WorldAt(sd.S, sd.D);
+                if (Vector2.DistanceSquared(MathX.XZ(w), Player.Pos2) > 10f * 10f) continue;
+                if (Player.Speed > 3f) continue;
+                NearbyFind = f;
+                if (!Progress.Called.Contains("salv_" + f.Id))
+                {
+                    Progress.Called.Add("salv_" + f.Id);
+                    Emit(new SimEvent(SimEventType.SalvageAvailable, w, 0, i, f.Spec.DisplayName));
+                    FireEvent(TriggerKind.Salvage, f.Id);
+                }
+            }
+        }
+
+        /// <summary>Pops the hood of the nearby find (the Salvage Check). The view shows the reveal.</summary>
+        public SalvageFind PopHood(SalvageFind f)
+        {
+            if (f == null) return null;
+            f.Checked = true;
+            if (f.Condition == SalvageCondition.Ready && f.Spec.Rarity >= 2) Moment(ComicMoment.VehicleReveal, "VRRRM!");
+            return f;
+        }
+
+        /// <summary>Takes the find: swaps the car the sim drives, leaving the old one parked.</summary>
+        public bool TakeFind(SalvageFind f)
+        {
+            if (f == null || f.CanTake(Run) != null) return false;
+            int idx = Progress.Finds.IndexOf(f);
+            string oldId = Run.VehicleId;
+            Vector3 pos = Player.Position;
+            float yaw = Player.Yaw;
+            if (!f.Take(Run, true, Def.Location)) return false;
+
+            // The found car's obstacle goes away; our old car is parked where the new one was.
+            foreach (var o in Obstacles) if (o.Tag == "salvage:" + f.Id) o.Broken = true;
+            var sd = Def.Salvage[idx];
+            Vector3 w = Track.Paths[sd.Path].WorldAt(sd.S, sd.D);
+            var newBody = new VehicleBody(Run.Spec);
+            newBody.Position = w;
+            newBody.Yaw = Track.Paths[sd.Path].Sample(sd.S).Yaw + sd.YawDeg * MathX.Deg2Rad;
+            newBody.Loc = Track.Locate(MathX.XZ(w), Player.Loc);
+            var old = new Obstacle(MathX.XZ(pos), yaw)
+            {
+                Id = _obstacleIds++, Kind = ObstacleKind.Wreck, Model = oldId, Tag = "parked",
+                HalfX = VehicleCatalog.Get(oldId).HalfWidth, HalfZ = VehicleCatalog.Get(oldId).HalfLength, Height = VehicleCatalog.Get(oldId).Height,
+                GroundY = pos.Y, MainS = Player.Loc.MainS,
+            };
+            Obstacles.Add(old);
+            _static.Add(old);
+            _static.Sort((a, b) => a.MainS.CompareTo(b.MainS));
+            Player = newBody;
+            RecomputeMods();
+            Emit(new SimEvent(SimEventType.ComicMoment, w, 0, (int)ComicMoment.VehicleReveal, Run.Spec.DisplayName));
+            return true;
+        }
+
+        public int StripFind(SalvageFind f)
+        {
+            if (f == null) return 0;
+            int scrap = f.Strip(Run);
+            foreach (var o in Obstacles) if (o.Tag == "salvage:" + f.Id) { o.Tag = "stripped"; }
+            Emit(new SimEvent(SimEventType.PickupCollected, Player.Position, scrap, (int)PickupKind.Scrap, "+" + scrap + " SCRAP"));
+            return scrap;
+        }
+
+        // ------------------------------------------------------------------ end
+
+        private void CheckEnd()
+        {
+            if (Outcome != LevelOutcome.Running) return;
+            if (Player.Loc.Path != 0 || Player.Loc.MainS < Def.EndMainS) return;
+            bool bossAlive = Def.Boss != null && !Progress.BossDefeated;
+            if (bossAlive)
+            {
+                if (!_gatePrompted)
+                {
+                    _gatePrompted = true;
+                    GateMessage = "The garage won't open with the war-rig on your tail!";
+                    Emit(new SimEvent(SimEventType.Prompt, Player.Position, 4f, -2, GateMessage));
+                }
+                return;
+            }
+            Outcome = LevelOutcome.Complete;
+            Run.LastLevel = Def.Number;
+            FireEvent(TriggerKind.LevelEnd, null);
+            Emit(new SimEvent(SimEventType.LevelComplete, Player.Position, 0, Def.Number, Def.SafeStopName ?? Def.Title));
+        }
+
+        public void Fail(string reason)
+        {
+            if (Outcome != LevelOutcome.Running || Def.IsLeisure) return;
+            Outcome = LevelOutcome.Failed;
+            FailReason = reason;
+            Emit(new SimEvent(SimEventType.LevelFailed, Player.Position, 0, 0, reason));
+        }
+    }
+
+    public static class LevelDefExtensions
+    {
+        public static bool Radio(this LevelDef d) => d.RadioStations != null && d.RadioStations.Count > 0;
+    }
+}

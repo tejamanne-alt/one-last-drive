@@ -1,0 +1,175 @@
+# Asset contract: Blender to Unity
+
+Every model in One Last Drive is built by a Python script in `tools/blender/` and
+exported with `kit_lib.export_model`. Nothing is modelled by hand, so any asset can
+be rebuilt or restyled in one run. This file is the contract between those scripts
+and the Unity code that loads the models. If you change one side, change the other.
+
+## Toolchain
+
+- Blender **5.2.3 LTS**, run headless as the `bpy` Python module
+  (`pip install bpy==5.2.3`, Python 3.13).
+- `python tools/blender/build_all.py` rebuilds every model, manifest and the atlas.
+- `python tools/blender/render_previews.py` renders the preview sheets in
+  `docs/previews/`.
+
+## Where files go
+
+| Output | Path |
+| --- | --- |
+| Models | `Assets/OneLastDrive/Resources/Models/<kit>/<name>.fbx` |
+| Per-model manifest | `Assets/OneLastDrive/Resources/Models/<kit>/<name>.json` |
+| Per-kit manifest | `Assets/OneLastDrive/Resources/Models/<kit>/<kit>_kit.json` |
+| Shared atlas | `Assets/OneLastDrive/Resources/Atlases/shared_atlas.png` |
+
+Kits: `cars`, `characters`, `route66`, `upgrades`.
+
+Unity loads a model with `Resources.Load<GameObject>("Models/<kit>/<name>")` and its
+manifest with `Resources.Load<TextAsset>("Models/<kit>/<name>")`.
+
+## Geometry rules
+
+- Units are metres. Export with `apply_scale_options='FBX_SCALE_ALL'`,
+  `bake_space_transform=True`, `axis_forward='-Z'`, `axis_up='Y'`, so a model
+  arrives in Unity at 1:1 scale with no root rotation.
+- In Blender every model **faces -Y** with Z up. That arrives in Unity facing +Z.
+- The **origin is on the ground**, centred under the model (for cars: centred
+  between the axles, at road level).
+- Low poly and chunky: a hero car is 2k to 8k triangles, a prop 100 to 3k.
+  Flat shading on hard surfaces; bevels only where they catch an ink line.
+
+## Material rule
+
+One material per model, named `OLD_Shared`. Colour comes from **vertex colours**
+(colour attribute `Col`, exported as sRGB) multiplied by the shared atlas sampled
+with **UV0**. Unity ignores the imported material and applies
+`OneLastDrive/ComicToon`.
+
+**UV2.x is the part index**, read by the shader to recolour or light a part.
+UV2.y is free (set to 0).
+
+| UV2.x | Part | Shader behaviour |
+| --- | --- | --- |
+| 0 | Base | Vertex colour times atlas, as is |
+| 1 | Paint | Multiplied by `_PaintColor` (vertex colour should be near white) |
+| 2 | Emissive | Neon, lamps, tail lights: `_EmissionColor` times vertex colour, unlit, brighter at night |
+| 3 | Glass | Dark tinted, glossy rim, slightly see-through look (still opaque) |
+| 4 | Skin | Multiplied by `_SkinColor` (zombies get sick green) |
+| 5 | Cloth | Multiplied by `_ClothColor` (outfit variety) |
+
+### Shared atlas
+
+`shared_atlas.png` is 256 x 256, a grid of 8 x 8 cells of 32 px. Cells hold
+greyscale detail (multiplied by vertex colour). UVs for a face sit inside one cell,
+inset by 2 px to avoid bleeding. Cell (column, row) from the top-left:
+
+| Cell | Detail |
+| --- | --- |
+| (0,0) | Flat white (default) |
+| (1,0) | Soft grime gradient (darker at the bottom) |
+| (2,0) | Rust and scratch noise |
+| (3,0) | Wood grain |
+| (4,0) | Brick |
+| (5,0) | Corrugated metal ridges |
+| (6,0) | Window grid (four panes) |
+| (7,0) | Tyre tread |
+| (0,1) | Asphalt speckle |
+| (1,1) | Dirt / sand speckle |
+| (2,1) | Grass streaks |
+| (3,1) | Fabric weave |
+| (4,1) | Racing stripes (two white bands) |
+| (5,1) | Checker (signs, flags) |
+| (6,1) | Horizontal siding |
+| (7,1) | Rivets / plating |
+
+Other cells are reserved and should be flat white.
+
+## Named nodes
+
+Unity finds parts by **object name**. Names use dots; keep them exactly.
+
+### Cars (`kit: cars`)
+
+| Node | Kind | Notes |
+| --- | --- | --- |
+| `Body` | mesh | Everything that never moves or swaps |
+| `Wheel.FL`, `Wheel.FR`, `Wheel.RL`, `Wheel.RR` | mesh | Origin at the hub; the wheel rolls about its local X axis. Left is Blender +X |
+| `Hood`, `Hood.Damaged` | mesh | Damaged version is dented and buckled; game shows one or the other |
+| `Windshield`, `Windshield.Cracked` | mesh | Glass part (UV2.x = 3); cracked version has white crack lines in vertex colour |
+| `Door.L`, `Door.L.Damaged`, `Door.R`, `Door.R.Damaged` | mesh | Side panels |
+| `Bumper.F`, `Bumper.F.Damaged` | mesh | Front bumper/grille |
+| `Light.Head`, `Light.Tail` | mesh | Emissive part (UV2.x = 2) |
+| `Roof` | mesh | Only on cars whose roof can come off (Coronet). Game hides it for roof-down |
+| `Front` | empty | Front-most point of the car, at bumper height |
+| `Attach.Ram` | empty | Front bumper centre, for plow blades and spiked bumpers |
+| `Attach.Grille` | empty | Grille centre |
+| `Attach.Hood` | empty | Hood top centre (turbo scoop, smoke from a damaged engine) |
+| `Attach.Roof` | empty | Roof top centre (spotlight, harpoon) |
+| `Attach.ArmorL`, `Attach.ArmorR` | empty | Middle of each side, at door height |
+| `Attach.Rear` | empty | Rear bumper centre (oil, caltrops, smoke droppers, nitrous) |
+| `Attach.Cabin` | empty | Cabin centre at window height (cage windows) |
+| `Attach.Seat.Driver`, `Attach.Seat.Passenger` | empty | Hip point of a seated character (driver on the left) |
+| `Attach.Headlight.L`, `Attach.Headlight.R` | empty | Where the game puts spot lights |
+| `Attach.Exhaust` | empty | Exhaust tip |
+
+Gang and boss vehicles follow the same rules. The boss tow rig also has:
+
+| Node | Kind | Notes |
+| --- | --- | --- |
+| `Hook` | mesh | Crane arm and hook, origin at the arm's pivot on the bed; swings about local X |
+| `WeakPoint.TankL`, `WeakPoint.TankR` | mesh | Exposed fuel tanks on each side, the targets for side rams |
+| `WeakPoint.Winch` | mesh | Rear winch drum |
+
+### Characters (`kit: characters`)
+
+Characters are **segmented puppets**, not skinned meshes, so the game can pose them
+procedurally and step their animation on twos. Each part is its own mesh, parented
+directly to the root, with its origin at its joint:
+
+| Node | Joint |
+| --- | --- |
+| `Torso` | Hip centre (pelvis and chest are one piece) |
+| `Head` | Base of the neck |
+| `Arm.L`, `Arm.R` | Shoulder |
+| `Leg.L`, `Leg.R` | Hip socket |
+| `Prop.*` | Optional props (June's `Prop.Sketchbook`, origin at her right hand) |
+
+Rest pose: standing, arms hanging straight down, legs straight. Skin uses
+UV2.x = 4, clothes 5, everything else 0. Big readable shapes: an oversized head
+and hands, comic proportions.
+
+### Props (`kit: route66`) and upgrades (`kit: upgrades`)
+
+A single mesh (or a few) per model. Moving sub-parts get their own named meshes
+(for example `Rotor` on the windmill). Upgrades have their origin at the attach
+point they bolt onto and face forward like the car.
+
+## Manifests
+
+All positions and sizes in manifests are in **Unity space** (x right, y up,
+z forward), metres. Convert from Blender with `(x, y, z)_unity = (-bx, bz, -by)`.
+
+Per model (`<name>.json`):
+
+```json
+{
+  "name": "vance_stallion_gt",
+  "kit": "cars",
+  "display_name": "Vance Stallion GT",
+  "size": [1.9, 1.3, 4.7],
+  "nodes": { "Attach.Ram": [0.0, 0.55, 2.35], "Front": [0.0, 0.6, 2.36] },
+  "triangles": 5120,
+
+  "brand": "Vance Motor Co.",
+  "paint": "#8C1C13",
+  "wheel_radius": 0.36,
+  "wheelbase": 2.8,
+  "track": 1.6
+}
+```
+
+`size` is the bounding box (width, height, length). `nodes` lists the origin of
+every named node. The last block is for cars only. Characters add `"height"`.
+Props add `"footprint": [width, length]` for collision.
+
+Per kit (`<kit>_kit.json`): `{ "kit": "route66", "models": [ { "name": ..., "size": ..., "footprint": ... } ] }`.

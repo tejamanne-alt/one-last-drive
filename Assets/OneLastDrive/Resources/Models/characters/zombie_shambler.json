@@ -1,0 +1,19 @@
+{
+  "name": "zombie_shambler",
+  "kit": "characters",
+  "display_name": "Shambler",
+  "size": [0.744, 1.809, 0.489],
+  "nodes": {
+    "Arm.L": [-0.23, 1.36, 0.119],
+    "Arm.R": [0.23, 1.36, 0.119],
+    "Head": [0.0, 1.38, 0.14],
+    "Leg.L": [-0.1, 0.84, 0.0],
+    "Leg.R": [0.1, 0.84, 0.0],
+    "Torso": [0.0, 0.84, 0.0]
+  },
+  "triangles": 1770,
+  "kind": "zombie",
+  "height": 1.75,
+  "skin": "#8FA876",
+  "cloth": "#FFFFFF"
+}

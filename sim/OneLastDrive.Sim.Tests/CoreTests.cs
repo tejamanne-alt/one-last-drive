@@ -1,0 +1,459 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using OneLastDrive.Core;
+using OneLastDrive.Core.Levels;
+using Xunit;
+using Xunit.Abstractions;
+
+public class CoreTests
+{
+    private readonly ITestOutputHelper _out;
+    public CoreTests(ITestOutputHelper o) { _out = o; }
+
+    private static TrackNetwork StraightTrack(float length = 3000f, float halfWidth = 4.6f)
+    {
+        var b = new RoadBuilder("test", Vector2.Zero, 0f);
+        b.Straight(length);
+        var main = b.Build();
+        main.HalfWidth = halfWidth;
+        main.BoundsHalfWidth = 30f;
+        var t = new TrackNetwork();
+        t.AddMain(main);
+        return t;
+    }
+
+    private static VehicleBody Car(TrackNetwork t, string id = VehicleCatalog.Stallion, float s = 20f)
+    {
+        var c = new VehicleBody(VehicleCatalog.Get(id));
+        c.PlaceOnTrack(t, 0, s, 0f);
+        return c;
+    }
+
+    [Fact]
+    public void TrackProjectionRoundTrips()
+    {
+        var def = Level03Springfield.Build();
+        var main = def.Track.Main;
+        var loc = default(TrackLocation);
+        for (float s = 50; s < main.Length - 50; s += 137f)
+        {
+            foreach (float d in new[] { -6f, 0f, 3.3f })
+            {
+                Vector3 w = main.WorldAt(s, d);
+                loc = def.Track.Locate(new Vector2(w.X, w.Z), loc);
+                if (loc.Path != 0) continue; // detours overlap the main road near junctions
+                Assert.InRange(loc.S, s - 0.5f, s + 0.5f);
+                Assert.InRange(loc.D, d - 0.3f, d + 0.3f);
+            }
+        }
+        Assert.True(main.Length > 4900f, "main road length " + main.Length);
+    }
+
+    [Fact]
+    public void DetourRejoinsMainRoad()
+    {
+        var def = Level03Springfield.Build();
+        var det = def.Track.Paths[1];
+        Assert.Equal("truck_stop", det.Id);
+        Vector3 end = det.Points[det.Points.Count - 1];
+        Vector3 join = def.Track.Main.WorldAt(det.LeaveMainS, 0f);
+        Assert.True(Vector2.Distance(new Vector2(end.X, end.Z), new Vector2(join.X, join.Z)) < 1f);
+        Assert.InRange(det.MainSAt(det.Length * 0.5f), det.JoinMainS, det.LeaveMainS);
+    }
+
+    [Fact]
+    public void StallionAcceleratesAndBrakesLikeAMuscleCar()
+    {
+        var t = StraightTrack();
+        var car = Car(t);
+        float time = 0f, t100 = -1f;
+        while (time < 20f)
+        {
+            car.Step(LevelSim.FixedDt, new DriveInput { Throttle = 1f }, t);
+            time += LevelSim.FixedDt;
+            if (t100 < 0f && car.SpeedKmh >= 100f) t100 = time;
+        }
+        _out.WriteLine($"0-100 km/h {t100:0.00}s, after 20s {car.SpeedKmh:0} km/h");
+        Assert.InRange(t100, 3f, 7f);
+        Assert.InRange(car.Speed, car.Spec.TopSpeed * 0.85f, car.Spec.TopSpeed * 1.02f);
+
+        // Brake from 100 km/h.
+        car = Car(t);
+        car.Velocity = car.Forward * (100f / 3.6f);
+        Vector2 start = car.Pos2;
+        for (int i = 0; i < 600 && car.Speed > 0.3f; i++) car.Step(LevelSim.FixedDt, new DriveInput { Brake = 1f }, t);
+        float dist = Vector2.Distance(start, car.Pos2);
+        _out.WriteLine($"100-0 braking distance {dist:0.0} m");
+        Assert.InRange(dist, 12f, 45f);
+    }
+
+    [Fact]
+    public void HandbrakeBreaksGripIntoADrift()
+    {
+        var t = StraightTrack();
+        var car = Car(t);
+        car.Velocity = car.Forward * 28f;
+        float maxSlip = 0f;
+        for (int i = 0; i < 90; i++)
+        {
+            car.Step(LevelSim.FixedDt, new DriveInput { Throttle = 0.6f, Steer = 1f, Handbrake = i < 40 }, t);
+            maxSlip = MathX.Max(maxSlip, MathX.Abs(car.SlipAngle));
+        }
+        _out.WriteLine($"max slip {maxSlip * MathX.Rad2Deg:0.0} deg");
+        Assert.True(maxSlip > 12f * MathX.Deg2Rad);
+
+        // Without the handbrake the same steer keeps the car mostly gripped.
+        car = Car(t);
+        car.Velocity = car.Forward * 28f;
+        float gripSlip = 0f;
+        for (int i = 0; i < 90; i++)
+        {
+            car.Step(LevelSim.FixedDt, new DriveInput { Throttle = 0.6f, Steer = 1f }, t);
+            gripSlip = MathX.Max(gripSlip, MathX.Abs(car.SlipAngle));
+        }
+        Assert.True(gripSlip < maxSlip);
+    }
+
+    [Fact]
+    public void RampLaunchesTheCar()
+    {
+        var t = StraightTrack();
+        t.Ramps.Add(new Ramp { Path = 0, S = 200f, D = 0f, Length = 7f, Height = 1.4f, HalfWidth = 2f });
+        var car = Car(t, s: 150f);
+        car.Velocity = car.Forward * 32f;
+        float air = 0f, maxAir = 0f;
+        for (int i = 0; i < 300; i++)
+        {
+            car.Step(LevelSim.FixedDt, new DriveInput { Throttle = 1f }, t);
+            if (!car.Grounded) { air += LevelSim.FixedDt; maxAir = MathX.Max(maxAir, air); } else air = 0f;
+        }
+        _out.WriteLine($"airtime {maxAir:0.00}s, landing {car.LastLandingSpeed:0.0} m/s");
+        Assert.True(maxAir > 0.3f);
+        Assert.True(car.Grounded);
+    }
+
+    [Fact]
+    public void CorridorKeepsTheCarOnTheRoad()
+    {
+        var t = StraightTrack();
+        t.Main.BoundsHalfWidth = 12f;
+        var car = Car(t);
+        car.Velocity = car.Forward * 25f;
+        for (int i = 0; i < 400; i++) car.Step(LevelSim.FixedDt, new DriveInput { Throttle = 1f, Steer = 0.6f }, t);
+        Assert.InRange(car.Loc.D, -12.6f, 12.6f);
+    }
+
+    [Fact]
+    public void ArmorSoaksAndFrontHitsHurtTheEngine()
+    {
+        var d = new CarDamage();
+        var mods = VehicleMods.Default;
+        var part = DamageModel.Apply(d, 0.2f, HitZone.Front, 0.32f, mods);
+        Assert.Equal(CarPart.Engine, part);
+        Assert.True(d.Engine < 1f && d.Engine > 0.85f, "engine " + d.Engine);
+        Assert.True(d.Armor < 1f);
+        Assert.True(d.DentFront > 0.3f);
+        var heavy = new CarDamage();
+        DamageModel.Apply(heavy, 0.2f, HitZone.Front, 0.78f, mods);
+        Assert.True(heavy.Engine > d.Engine, "armored car takes less engine damage");
+        // Damage changes handling.
+        d.Engine = 0.2f; d.Tires = 0.2f;
+        Assert.True(d.AccelMultiplier < 0.8f);
+        Assert.True(d.GripMultiplier(0f) < 0.8f);
+        Assert.True(d.SteerWobble > 0f);
+        d.FuelTank = 0.2f;
+        Assert.True(d.FuelLeakPerSecond > 0.2f);
+    }
+
+    private static LevelDef MiniLevel(Action<LevelKit> dress)
+    {
+        var def = new LevelDef { Number = 99, Title = "Test", Type = LevelType.Battle, Time = TimeOfDay.Afternoon, EndMainS = 2800f, Seed = 5 };
+        def.Track = StraightTrack();
+        var k = new LevelKit(def, 1);
+        dress?.Invoke(k);
+        CommonBarks.AddTo(def.Barks);
+        return def;
+    }
+
+    private static void Run(LevelSim sim, float seconds, Func<LevelSim, PlayerCommands> input)
+    {
+        int steps = (int)(seconds / LevelSim.FixedDt);
+        for (int i = 0; i < steps && sim.Outcome == LevelOutcome.Running; i++) sim.Tick(LevelSim.FixedDt, input(sim));
+    }
+
+    private static PlayerCommands Floor(float steer = 0f, bool boost = false) =>
+        new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = 1f, Steer = steer, Boost = boost } };
+
+    [Fact]
+    public void RammingShamblersKillsThemAndFillsRush()
+    {
+        var def = MiniLevel(k => k.Horde(ZombieType.Shambler, 150, 2.3f, 8, 2f));
+        var sim = new LevelSim(def, Level03Springfield.FreshRun());
+        sim.Player.Velocity = sim.Player.Forward * 25f;
+        Run(sim, 8f, s => Floor());
+        _out.WriteLine($"kills {sim.Zombies.KillCount} rush {sim.Rush:0.00} gum {sim.Gum:0.00} integrity {sim.Damage.Integrity:0.00}");
+        Assert.True(sim.Zombies.KillCount >= 3);
+        Assert.True(sim.Rush > 0.08f);
+        Assert.True(sim.Damage.Integrity > 0.9f, "a few shamblers should barely scratch the car");
+    }
+
+    [Fact]
+    public void BruteStopsASlowCarButNotABoostedOne()
+    {
+        var def = MiniLevel(k => k.Horde(ZombieType.Brute, 200, 2.3f, 1, 0.1f));
+        var sim = new LevelSim(def, Level03Springfield.FreshRun());
+        sim.Player.Velocity = sim.Player.Forward * 20f;
+        var events = new List<SimEvent>();
+        // Hold about 20 m/s: far too slow to break a brute.
+        Run(sim, 14f, s => { s.DrainEvents(events); return new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = s.Player.Speed < 20f ? 1f : 0f } }; });
+        Assert.Contains(events, e => e.Type == SimEventType.BruteStopped);
+
+        var sim2 = new LevelSim(MiniLevel(k => k.Horde(ZombieType.Brute, 300, 2.3f, 1, 0.1f)), Level03Springfield.FreshRun());
+        sim2.Rush = 1f;
+        sim2.Player.Velocity = sim2.Player.Forward * 38f;
+        var ev2 = new List<SimEvent>();
+        Run(sim2, 8f, s => { s.DrainEvents(ev2); return Floor(0f, true); });
+        Assert.Contains(ev2, e => e.Type == SimEventType.BruteSmashed);
+    }
+
+    [Fact]
+    public void BarricadeBreaksOnlyWithMomentum()
+    {
+        Func<LevelDef> make = () => MiniLevel(k =>
+        {
+            var b = k.Prop("roadblock_junk", 260, 0f);
+            b.Kind = ObstacleKind.Roadblock; b.Breakable = true; b.BreakMomentum = 62000f; b.Tag = "roadblock";
+        });
+        var slow = new LevelSim(make(), Level03Springfield.FreshRun());
+        slow.Player.PlaceOnTrack(slow.Track, 0, 200f, 0f);
+        Run(slow, 6f, s => new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = s.Player.Speed < 18f ? 1f : 0f } });
+        Assert.DoesNotContain(slow.Obstacles, o => o.Tag == "roadblock" && o.Broken);
+        Assert.True(slow.Player.Loc.MainS < 260f);
+
+        var fast = new LevelSim(make(), Level03Springfield.FreshRun());
+        fast.Player.PlaceOnTrack(fast.Track, 0, 100f, 0f);
+        fast.Player.Velocity = fast.Player.Forward * 34f;
+        fast.Rush = 1f;
+        Run(fast, 6f, s => Floor(0f, true));
+        Assert.Contains(fast.Obstacles, o => o.Tag == "roadblock" && o.Broken);
+        Assert.True(fast.Player.Loc.MainS > 270f);
+    }
+
+    [Fact]
+    public void PitManeuverSpinsARaider()
+    {
+        var def = MiniLevel(null);
+        var sim = new LevelSim(def, Level03Springfield.FreshRun());
+        var raider = sim.Gangs.Spawn(GangRole.Raider, 300f, 0f, false);
+        raider.Body.Velocity = raider.Body.Forward * 22f;
+        raider.State = GangState.Flank;
+        raider.StateTimer = 10f;
+        // Player behind and to the left, nosing into its rear-left corner.
+        sim.Player.PlaceOnTrack(sim.Track, 0, 292f, -2.4f);
+        sim.Player.Velocity = sim.Player.Forward * 27f;
+        var events = new List<SimEvent>();
+        Run(sim, 2f, s => { s.DrainEvents(events); return Floor(s.Time > 0.5f ? 0.35f : 0f); });
+        foreach (var e in events) if (e.Type == SimEventType.Pit || e.Type == SimEventType.CarImpact) _out.WriteLine(e.ToString());
+        Assert.Contains(events, e => e.Type == SimEventType.Pit);
+        Assert.True(raider.Hp < raider.MaxHp);
+    }
+
+    [Fact]
+    public void BloaterBurstsAndHurtsTires()
+    {
+        var def = MiniLevel(k => k.Horde(ZombieType.Bloater, 150, 2.3f, 1, 0.1f));
+        var sim = new LevelSim(def, Level03Springfield.FreshRun());
+        sim.Player.Velocity = sim.Player.Forward * 20f;
+        var events = new List<SimEvent>();
+        Run(sim, 7f, s => { s.DrainEvents(events); return Floor(); });
+        Assert.Contains(events, e => e.Type == SimEventType.BloaterExploded);
+        Assert.True(sim.Damage.Tires < 0.95f);
+    }
+
+    [Fact]
+    public void RunnersLatchOnAndSwervingShakesThemOff()
+    {
+        var def = MiniLevel(null);
+        var sim = new LevelSim(def, Level03Springfield.FreshRun());
+        sim.Player.Velocity = sim.Player.Forward * 10f;
+        Vector2 side = sim.Player.Pos2 + sim.Player.Right * 2.6f;
+        sim.Zombies.Spawn(ZombieType.Runner, side, 0);
+        sim.Zombies.All[0].State = ZombieState.Chase;
+        sim.Zombies.All[0].Velocity = sim.Player.Velocity;
+        var events = new List<SimEvent>();
+        Run(sim, 1.5f, s => { s.DrainEvents(events); return Floor(); });
+        Assert.Contains(events, e => e.Type == SimEventType.ZombieLatched);
+        Run(sim, 4f, s => { s.DrainEvents(events); return new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = 1f, Steer = MathX.Sin(s.Time * 5f), Handbrake = true } }; });
+        Assert.Contains(events, e => e.Type == SimEventType.ZombieShaken);
+    }
+
+    [Fact]
+    public void SalvageCheckRules()
+    {
+        var run = Level03Springfield.FreshRun();
+        run.Upgrades.Add("turbo");
+        var f = SalvageFind.Roll("x", VehicleCatalog.Coronet, new Rng(1), SalvageCondition.NeedsPart, PartKind.Battery);
+        Assert.NotNull(f.CanTake(run)); // not checked yet
+        f.Checked = true;
+        Assert.Contains("battery", f.CanTake(run));
+        run.Batteries = 1;
+        Assert.Null(f.CanTake(run));
+        float fuelBefore = run.Fuel;
+        Assert.True(f.Take(run, true, "test"));
+        Assert.Equal(VehicleCatalog.Coronet, run.VehicleId);
+        Assert.Equal(0, run.Batteries);
+        Assert.True(run.Fuel >= fuelBefore, "fuel is siphoned across");
+        // Stallion and Coronet share the Medium chassis: body upgrades carry over. Gear always does.
+        Assert.Contains("turbo", run.Upgrades);
+        Assert.Contains("oil_dropper", run.OwnedGear);
+
+        // A Light chassis drops Medium body upgrades.
+        var f2 = SalvageFind.Roll("y", VehicleCatalog.Stratos, new Rng(2), SalvageCondition.Ready, PartKind.Battery);
+        f2.Checked = true;
+        Assert.True(f2.Take(run, true, "test"));
+        Assert.Empty(run.Upgrades);
+        Assert.Contains("oil_dropper", run.OwnedGear);
+        Assert.True(run.Stored.Count == 2);
+
+        var dead = SalvageFind.Roll("z", VehicleCatalog.Bulwark, new Rng(3), SalvageCondition.Dead, PartKind.Battery);
+        dead.Checked = true;
+        Assert.NotNull(dead.CanTake(run));
+        int scrap = run.Scrap;
+        Assert.True(dead.Strip(run) > 0);
+        Assert.True(run.Scrap > scrap);
+    }
+
+    [Fact]
+    public void SalvageRollsAreAGamble()
+    {
+        var counts = new Dictionary<SalvageCondition, int>();
+        var rng = new Rng(77);
+        for (int i = 0; i < 2000; i++)
+        {
+            var f = SalvageFind.Roll("r", VehicleCatalog.Bulwark, rng, null, PartKind.Battery);
+            counts.TryGetValue(f.Condition, out int c);
+            counts[f.Condition] = c + 1;
+        }
+        foreach (var kv in counts) _out.WriteLine(kv.Key + " " + kv.Value);
+        Assert.Equal(4, counts.Count);
+        Assert.True(counts[SalvageCondition.Ready] < counts[SalvageCondition.Dead], "a rare Bulwark rarely runs");
+    }
+
+    [Fact]
+    public void GarageRepairsAndUpgrades()
+    {
+        var run = Level03Springfield.FreshRun();
+        run.Scrap = 500;
+        run.Damage.Engine = 0.5f;
+        int cost = DamageModel.RepairCost(run.Damage, CarPart.Engine);
+        Assert.Equal(30, cost);
+        Assert.True(Garage.Repair(run, CarPart.Engine));
+        Assert.Equal(1f, run.Damage.Engine);
+        Assert.Equal(470, run.Scrap);
+        Assert.NotNull(Garage.CanBuy(run, UpgradeCatalog.Get("nitrous"))); // needs turbo first
+        Assert.True(Garage.Buy(run, "turbo"));
+        Assert.True(Garage.Buy(run, "nitrous"));
+        Assert.True(Garage.Buy(run, "harpoon"));
+        Assert.Contains("harpoon", run.OwnedGear);
+        var mods = UpgradeCatalog.Compute(run.ActiveUpgrades());
+        Assert.True(mods.AccelMul > 1.1f);
+        Assert.True(mods.BoostMul > 1.3f);
+    }
+
+    [Fact]
+    public void BondUnlocksJunesAbilities()
+    {
+        var def = MiniLevel(null);
+        var run = Level03Springfield.FreshRun();
+        run.Bond = 5f;
+        var sim = new LevelSim(def, run);
+        var events = new List<SimEvent>();
+        sim.AddBond(30f, "test");
+        sim.DrainEvents(events);
+        Assert.Contains(events, e => e.Type == SimEventType.BondUp && e.Index == 0);
+        Assert.Contains(events, e => e.Type == SimEventType.BondUp && e.Index == 1);
+        Assert.DoesNotContain(events, e => e.Type == SimEventType.BondUp && e.Index == 2);
+        Assert.True(June.CanSpotFuel(run.Bond));
+        Assert.False(June.CanQuickFix(run.Bond));
+    }
+
+    [Fact]
+    public void DialogueChoicesTimeOutToTheFirstOption()
+    {
+        var conv = new Conversation("t")
+            .Ask(Speaker.June, "Question?", Conversation.Choice("A", 3f, "a"), Conversation.Choice("B", 1f, "b"))
+            .Line(new DialogueLine { Id = "a", Who = Speaker.June, Text = "picked a", Next = "end" })
+            .Line(new DialogueLine { Id = "b", Who = Speaker.June, Text = "picked b", Next = "end" })
+            .Line(new DialogueLine { Id = "end", Who = Speaker.Cal, Text = "done" });
+        float bond = 0f;
+        var seen = new List<string>();
+        var r = new DialogueRunner { GetBond = () => bond, AddBond = (a, _) => bond += a, Emit = e => { if (e.Type == SimEventType.Line) seen.Add(e.Text); } };
+        r.Play(conv);
+        for (int i = 0; i < 60 * 30 && r.Current != null; i++) r.Tick(1f / 60f);
+        Assert.Equal(new[] { "Question?", "picked a", "done" }, seen);
+        Assert.Equal(3f, bond);
+    }
+
+    [Fact]
+    public void CheckpointRestartKeepsTheDamageYouHadThere()
+    {
+        var def = Level03Springfield.Build();
+        var run = Level03Springfield.FreshRun();
+        var sim = new LevelSim(def, run, 1090f);
+        Run(sim, 2f, s => Floor());
+        Assert.Equal(0, sim.Progress.CheckpointIndex);
+        float atCheckpoint = sim.CheckpointRun.Damage.Engine;
+        sim.Run.Damage.Engine = 0.01f;
+        sim.DamagePlayer(0.5f, HitZone.Front, true);
+        Assert.Equal(LevelOutcome.Failed, sim.Outcome);
+        var again = sim.RestartFromCheckpoint();
+        Assert.Equal(LevelOutcome.Running, again.Outcome);
+        Assert.InRange(again.Player.Loc.MainS, 1099f, 1101f);
+        Assert.Equal(MathX.Max(0.3f, atCheckpoint), again.Run.Damage.Engine);
+    }
+
+    [Fact]
+    public void SimulationIsDeterministic()
+    {
+        string Play()
+        {
+            var sim = new LevelSim(Level03Springfield.Build(), Level03Springfield.FreshRun());
+            var bot = new AutoDriver();
+            for (int i = 0; i < 60 * 60; i++) sim.Tick(LevelSim.FixedDt, bot.Drive(sim, LevelSim.FixedDt));
+            return $"{sim.Player.Position.X:0.000},{sim.Player.Position.Z:0.000},{sim.Run.Fuel:0.000},{sim.Zombies.KillCount},{sim.Damage.Integrity:0.0000}";
+        }
+        Assert.Equal(Play(), Play());
+    }
+
+    [Fact]
+    public void LeisureDriveHasNoFailState()
+    {
+        var def = Level08UnderTheStars.Build();
+        var sim = new LevelSim(def, Level08UnderTheStars.StandaloneRun());
+        Assert.Equal(VehicleCatalog.Coronet, sim.Run.VehicleId);
+        sim.DamagePlayer(5f, HitZone.Front, true);
+        sim.Run.Fuel = 0f;
+        Run(sim, 5f, s => Floor());
+        Assert.Equal(LevelOutcome.Running, sim.Outcome);
+        Assert.True(sim.Run.Fuel >= 12f);
+        Assert.Equal(1f, sim.Damage.Engine);
+    }
+
+    [Fact]
+    public void ForcedCoronetStoresTheOldCar()
+    {
+        var run = Level03Springfield.FreshRun();
+        var sim = new LevelSim(Level08UnderTheStars.Build(), run);
+        Assert.Equal(VehicleCatalog.Coronet, run.VehicleId);
+        Assert.Contains(run.Stored, v => v.VehicleId == VehicleCatalog.Stallion);
+    }
+
+    [Fact]
+    public void AllPropModelsHaveFootprintsOrAreScenery()
+    {
+        foreach (var def in new[] { Level03Springfield.Build(), Level08UnderTheStars.Build() })
+            foreach (var p in def.Props)
+                if (p.Collides) Assert.True(PropCatalog.TryGet(p.Model, out _), "no footprint for " + p.Model);
+    }
+}

@@ -1,0 +1,376 @@
+using System.Collections.Generic;
+using OneLastDrive.Core;
+using OneLastDrive.Game.Rendering;
+using UnityEngine;
+
+namespace OneLastDrive.Game
+{
+    /// <summary>
+    /// Shows a simulated car: interpolated pose, rolling and steering wheels, a little visual
+    /// suspension (pitch under braking, roll in turns), swap-in damaged panels, smoke and fire,
+    /// headlights at night, bolted-on upgrades and the people inside.
+    /// </summary>
+    public sealed class VehicleView : MonoBehaviour
+    {
+        public VehicleSpec Spec { get; private set; }
+        public Transform Body { get; private set; }       // the model, pitched and rolled
+        public CharacterPuppet Driver, Passenger;
+
+        private readonly List<Transform> _frontWheels = new List<Transform>();
+        private readonly List<Transform> _wheels = new List<Transform>();
+        private readonly List<Quaternion> _wheelRest = new List<Quaternion>();
+        private float _wheelRadius = 0.36f;
+        private float _spin;
+        private Vector3 _prevPos;
+        private float _prevYaw;
+        private Vector3 _accelSmooth;
+        private float _pitch, _roll, _pitchVel, _rollVel;
+
+        private readonly Dictionary<string, (Transform ok, Transform bad)> _swaps = new Dictionary<string, (Transform, Transform)>();
+        private Transform _roof, _hook, _tankL, _tankR, _winch, _hood, _exhaust;
+        private Light _headL, _headR;
+        private ParticleSystem _smoke, _fire, _boost;
+        private readonly List<GameObject> _upgradeObjects = new List<GameObject>();
+        private Color _paint;
+        private float _wreckDarken;
+
+        public static VehicleView Create(VehicleSpec spec, Transform parent, Color paint)
+        {
+            var root = new GameObject("Vehicle_" + spec.Id);
+            root.transform.SetParent(parent, false);
+            var v = root.AddComponent<VehicleView>();
+            v.Build(spec, paint);
+            return v;
+        }
+
+        private void Build(VehicleSpec spec, Color paint)
+        {
+            Spec = spec;
+            _paint = paint;
+            var model = ModelLibrary.Spawn("cars", spec.Model, transform, new Vector3(spec.Width, spec.Height, spec.Length));
+            Body = model.transform;
+            ModelLibrary.Paint(model, paint, Color.white, Color.white);
+
+            foreach (var n in new[] { "Wheel.FL", "Wheel.FR", "Wheel.RL", "Wheel.RR", "Wheel.RL2", "Wheel.RR2" })
+            {
+                var w = ModelLibrary.Find(Body, n);
+                if (w == null) continue;
+                _wheels.Add(w);
+                _wheelRest.Add(w.localRotation);
+                if (n == "Wheel.FL" || n == "Wheel.FR") _frontWheels.Add(w);
+                var r = w.GetComponentInChildren<Renderer>();
+                if (r != null && n == "Wheel.FL") _wheelRadius = Mathf.Max(0.2f, r.bounds.extents.y);
+            }
+            foreach (var part in new[] { "Hood", "Windshield", "Door.L", "Door.R", "Bumper.F" })
+            {
+                var ok = ModelLibrary.Find(Body, part);
+                var bad = ModelLibrary.Find(Body, part == "Windshield" ? "Windshield.Cracked" : part + ".Damaged");
+                if (ok != null || bad != null) _swaps[part] = (ok, bad);
+            }
+            _roof = ModelLibrary.Find(Body, "Roof");
+            _hook = ModelLibrary.Find(Body, "Hook");
+            _tankL = ModelLibrary.Find(Body, "WeakPoint.TankL");
+            _tankR = ModelLibrary.Find(Body, "WeakPoint.TankR");
+            _winch = ModelLibrary.Find(Body, "WeakPoint.Winch");
+            _hood = ModelLibrary.Find(Body, "Attach.Hood") ?? Body;
+            _exhaust = ModelLibrary.Find(Body, "Attach.Exhaust") ?? Body;
+            _prevPos = transform.position;
+        }
+
+        public Transform Node(string name) => ModelLibrary.Find(Body, name);
+
+        // ------------------------------------------------------------ people
+
+        /// <summary>Seats Cal at the wheel and June beside or behind him.</summary>
+        public void SeatHeroes(bool juneFront)
+        {
+            var driverSeat = Node("Attach.Seat.Driver");
+            var passSeat = Node("Attach.Seat.Passenger");
+            if (driverSeat != null)
+            {
+                Driver = CharacterPuppet.Build("cal", driverSeat);
+                Seat(Driver.transform);
+                Driver.Pose = PuppetPose.Drive;
+            }
+            if (passSeat != null)
+            {
+                Passenger = CharacterPuppet.Build("june", passSeat);
+                Seat(Passenger.transform);
+                if (!juneFront)
+                {
+                    // The back seat: behind the passenger seat, nearer the middle.
+                    Passenger.transform.localPosition = new Vector3(-passSeat.localPosition.x * 0.35f, 0f, -0.95f);
+                }
+                Passenger.Pose = PuppetPose.Passenger;
+                Passenger.ShowProp(false);
+            }
+        }
+
+        public void SeatRider(string model = "gang_rider")
+        {
+            var seat = Node("Attach.Seat.Driver");
+            if (seat == null) return;
+            Driver = CharacterPuppet.Build(model, seat);
+            Seat(Driver.transform);
+            Driver.Pose = Spec.Class == VehicleClass.GangBike ? PuppetPose.Ride : PuppetPose.Drive;
+        }
+
+        private static void Seat(Transform puppet)
+        {
+            // Seat nodes mark the hip point; puppets have their origin at the feet.
+            puppet.localPosition = Vector3.zero;
+            puppet.localRotation = Quaternion.identity;
+            var torso = ModelLibrary.Find(puppet, "Torso");
+            if (torso != null) puppet.localPosition = -new Vector3(0f, puppet.InverseTransformPoint(torso.position).y, 0f);
+        }
+
+        // ------------------------------------------------------------ upgrades
+
+        public void SetUpgrades(IEnumerable<string> ids)
+        {
+            foreach (var go in _upgradeObjects) if (go != null) Destroy(go);
+            _upgradeObjects.Clear();
+            foreach (var id in ids)
+            {
+                var u = UpgradeCatalog.Get(id);
+                if (u == null || u.Model == null) continue;
+                if (id == "armor_plates")
+                {
+                    Bolt("armor_plate_l", "Attach.ArmorL");
+                    Bolt("armor_plate_r", "Attach.ArmorR");
+                    continue;
+                }
+                var go = Bolt(u.Model, u.AttachNode);
+                if (go != null && id == "cage_windows") go.transform.localScale = new Vector3(Spec.Width / 1.9f, 1f, 1f);
+            }
+        }
+
+        private GameObject Bolt(string model, string node)
+        {
+            var at = Node(node);
+            if (at == null) return null;
+            var go = ModelLibrary.Spawn("upgrades", model, at, new Vector3(0.5f, 0.4f, 0.5f));
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            ModelLibrary.Paint(go, new Color(0.55f, 0.55f, 0.58f), Color.white, Color.white);
+            _upgradeObjects.Add(go);
+            return go;
+        }
+
+        // ------------------------------------------------------------ per frame
+
+        public void SetRoofDown(bool down)
+        {
+            if (_roof != null) _roof.gameObject.SetActive(!down);
+        }
+
+        /// <summary>Places the car from the simulation, interpolated between the last two steps.</summary>
+        public void Pose(VehicleBody prev, VehicleBody cur, float alpha, float dt)
+        {
+            Vector3 p0 = Conv.V(prev.Position), p1 = Conv.V(cur.Position);
+            Vector3 pos = Vector3.Lerp(p0, p1, alpha);
+            float yaw = Mathf.LerpAngle(prev.Yaw * Mathf.Rad2Deg, cur.Yaw * Mathf.Rad2Deg, alpha);
+            PoseRaw(pos, yaw, cur, dt);
+        }
+
+        public void PoseRaw(Vector3 pos, float yawDeg, VehicleBody body, float dt)
+        {
+            transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yawDeg, 0f));
+            if (dt <= 0f) return;
+
+            // Visual suspension: spring the body toward the felt acceleration.
+            Vector3 vel = (pos - _prevPos) / dt;
+            _prevPos = pos;
+            Vector3 localAccel = transform.InverseTransformDirection(vel - _lastVel) / dt;
+            _lastVel = vel;
+            _accelSmooth = Vector3.Lerp(_accelSmooth, localAccel, 1f - Mathf.Exp(-8f * dt));
+            float massK = Mathf.Clamp(1600f / Mathf.Max(300f, Spec.Mass), 0.35f, 1.6f);
+            float targetPitch = Mathf.Clamp(-_accelSmooth.z * 0.35f * massK, -5f, 5f);
+            float targetRoll = Mathf.Clamp(_accelSmooth.x * 0.45f * massK, -6f, 6f);
+            if (Spec.Class == VehicleClass.GangBike) targetRoll = Mathf.Clamp(-body.YawRate * body.Speed * 1.6f, -35f, 35f);
+            Spring(ref _pitch, ref _pitchVel, targetPitch, dt);
+            Spring(ref _roll, ref _rollVel, targetRoll, dt);
+            float airPitch = body.Grounded ? 0f : Mathf.Clamp(-body.VerticalVelocity * 1.5f, -12f, 12f);
+            float spin = body.SpinTimer > 0f ? Mathf.Sin(Time.time * 30f) * 1.5f : 0f;
+            Body.localRotation = Quaternion.Euler(_pitch + airPitch, 0f, _roll + spin);
+
+            // Wheels.
+            float fwd = body.ForwardSpeed;
+            _spin += fwd / Mathf.Max(0.2f, _wheelRadius) * Mathf.Rad2Deg * dt;
+            float steerDeg = body.Steer * Spec.SteerMaxDeg * Mathf.Lerp(1f, Spec.HighSpeedSteer, Mathf.Clamp01(Mathf.Abs(fwd) / 55f));
+            for (int i = 0; i < _wheels.Count; i++)
+            {
+                var w = _wheels[i];
+                bool front = _frontWheels.Contains(w);
+                w.localRotation = (front ? Quaternion.Euler(0f, steerDeg, 0f) : Quaternion.identity) * _wheelRest[i] * Quaternion.Euler(_spin, 0f, 0f);
+            }
+
+            // Boost flame.
+            if (_boost != null)
+            {
+                var em = _boost.emission;
+                em.enabled = body.Boosting;
+            }
+        }
+
+        private Vector3 _lastVel;
+
+        private static void Spring(ref float x, ref float v, float target, float dt)
+        {
+            const float k = 90f, d = 13f;
+            v += ((target - x) * k - v * d) * dt;
+            x += v * dt;
+        }
+
+        /// <summary>Damage shows on the model: dented panels, cracked glass, a smoking hood, fire.</summary>
+        public void ShowDamage(CarDamage d)
+        {
+            Swap("Hood", d.DentFront > 0.4f || d.Engine < 0.45f);
+            Swap("Bumper.F", d.DentFront > 0.2f);
+            Swap("Windshield", d.Lights < 0.6f);
+            Swap("Door.L", d.DentLeft > 0.3f || d.Armor < 0.25f);
+            Swap("Door.R", d.DentRight > 0.3f || d.Armor < 0.25f);
+            EnsureFx();
+            SetEmit(_smoke, d.EngineSmoking ? Mathf.Lerp(18f, 4f, d.Engine / 0.4f) : 0f);
+            if (_smoke != null)
+            {
+                var main = _smoke.main;
+                main.startColor = d.EngineOnFire ? new Color(0.12f, 0.1f, 0.12f, 0.85f) : new Color(0.55f, 0.55f, 0.58f, 0.6f);
+            }
+            SetEmit(_fire, d.EngineOnFire ? 14f : 0f);
+            if (_headL != null)
+            {
+                float k = d.LightReach;
+                _headL.intensity = _headR.intensity = 2.4f * k;
+                _headL.range = _headR.range = 40f * k;
+            }
+        }
+
+        private void Swap(string part, bool damaged)
+        {
+            if (!_swaps.TryGetValue(part, out var s)) return;
+            if (s.ok != null) s.ok.gameObject.SetActive(!damaged || s.bad == null);
+            if (s.bad != null) s.bad.gameObject.SetActive(damaged);
+        }
+
+        public void SetHeadlights(bool on, float rangeMul = 1f)
+        {
+            if (on && _headL == null)
+            {
+                _headL = MakeHeadlight("Attach.Headlight.L");
+                _headR = MakeHeadlight("Attach.Headlight.R");
+            }
+            if (_headL != null) { _headL.enabled = on; _headR.enabled = on; _headL.range = _headR.range = 40f * rangeMul; }
+        }
+
+        private Light MakeHeadlight(string node)
+        {
+            var at = Node(node) ?? Body;
+            var go = new GameObject("Headlight");
+            go.transform.SetParent(at, false);
+            go.transform.localRotation = Quaternion.Euler(6f, 0f, 0f);
+            var l = go.AddComponent<Light>();
+            l.type = LightType.Spot;
+            l.spotAngle = 62f;
+            l.range = 40f;
+            l.intensity = 2.4f;
+            l.color = new Color(1f, 0.93f, 0.78f);
+            l.shadows = LightShadows.None;
+            l.renderMode = LightRenderMode.ForcePixel;
+            return l;
+        }
+
+        public void EnableBoostFlame()
+        {
+            if (_boost != null) return;
+            _boost = MakeParticles("Boost", _exhaust, ComicMaterials.FXAdditive, new Color(1f, 0.55f, 0.15f, 0.9f), 0.25f, 0.18f, -6f);
+            var em = _boost.emission;
+            em.rateOverTime = 60f;
+            em.enabled = false;
+        }
+
+        private void EnsureFx()
+        {
+            if (_smoke != null) return;
+            _smoke = MakeParticles("Smoke", _hood, ComicMaterials.FX, new Color(0.5f, 0.5f, 0.55f, 0.6f), 1.6f, 0.6f, 2.2f);
+            _fire = MakeParticles("Fire", _hood, ComicMaterials.FXAdditive, new Color(1f, 0.45f, 0.1f, 0.9f), 0.5f, 0.35f, 2.6f);
+            SetEmit(_smoke, 0f);
+            SetEmit(_fire, 0f);
+        }
+
+        private ParticleSystem MakeParticles(string name, Transform at, Material mat, Color color, float life, float size, float speed)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(at, false);
+            go.transform.localRotation = speed < 0f ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.Euler(-90f, 0f, 0f);
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.startLifetime = life;
+            main.startSize = size;
+            main.startSpeed = Mathf.Abs(speed);
+            main.startColor = color;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 120;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 12f;
+            shape.radius = 0.1f;
+            var sol = ps.sizeOverLifetime;
+            sol.enabled = true;
+            sol.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 2.2f));
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                      new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+            col.color = g;
+            var r = ps.GetComponent<ParticleSystemRenderer>();
+            if (mat != null) r.sharedMaterial = mat;
+            return ps;
+        }
+
+        private static void SetEmit(ParticleSystem ps, float rate)
+        {
+            if (ps == null) return;
+            var em = ps.emission;
+            em.rateOverTime = rate;
+            if (rate > 0f && !ps.isPlaying) ps.Play();
+        }
+
+        // ------------------------------------------------------------ gangs and the boss
+
+        public void ShowWrecked(float t)
+        {
+            _wreckDarken = Mathf.Clamp01(t);
+            ModelLibrary.Paint(Body.gameObject, Color.Lerp(_paint, new Color(0.12f, 0.1f, 0.1f), _wreckDarken * 0.8f), Color.white, Color.white, 1f - _wreckDarken);
+            EnsureFx();
+            SetEmit(_smoke, 20f);
+            SetEmit(_fire, 10f * (1f - _wreckDarken * 0.5f));
+        }
+
+        public void ShowBoss(BossUnit b)
+        {
+            if (_hook != null) _hook.localRotation = Quaternion.Euler(-35f * b.HookAngle - (b.HookDisabled ? 25f : 0f), 0f, 0f);
+            WeakPoint(_tankL, b.TankL, b.Def.TankHp, b.LastHitTime);
+            WeakPoint(_tankR, b.TankR, b.Def.TankHp, b.LastHitTime);
+            WeakPoint(_winch, b.Winch, b.Def.WinchHp, b.LastHitTime);
+        }
+
+        private readonly Dictionary<Transform, ParticleSystem> _weakFire = new Dictionary<Transform, ParticleSystem>();
+
+        private void WeakPoint(Transform t, float hp, float max, float lastHit)
+        {
+            if (t == null) return;
+            var r = t.GetComponentInChildren<Renderer>();
+            float k = Mathf.Clamp01(hp / max);
+            if (r != null) ComicMaterials.Apply(r, Color.Lerp(new Color(0.15f, 0.12f, 0.1f), new Color(0.95f, 0.75f, 0.2f), k), Color.white, Color.white, 1f);
+            if (hp <= 0f && !_weakFire.ContainsKey(t))
+            {
+                var fire = MakeParticles("WeakFire", t, ComicMaterials.FXAdditive, new Color(1f, 0.5f, 0.1f, 0.9f), 0.7f, 0.6f, 3f);
+                SetEmit(fire, 25f);
+                _weakFire[t] = fire;
+                t.localScale = new Vector3(1f, 0.6f, 1f);
+            }
+        }
+    }
+}

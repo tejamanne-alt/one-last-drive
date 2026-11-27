@@ -1,0 +1,13 @@
+{
+  "name": "roadblock_junk",
+  "kit": "route66",
+  "display_name": "Roadblock",
+  "size": [8.242, 2.023, 1.82],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 2156,
+  "footprint": [8.242, 1.82],
+  "category": "barrier",
+  "solid": true
+}

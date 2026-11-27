@@ -1,0 +1,13 @@
+{
+  "name": "diner_sign",
+  "kit": "route66",
+  "display_name": "Diner Sign",
+  "size": [3.7, 7.0, 0.51],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 1392,
+  "footprint": [0.4, 0.4],
+  "category": "sign",
+  "solid": true
+}

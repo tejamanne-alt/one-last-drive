@@ -1,0 +1,13 @@
+{
+  "name": "motel_block",
+  "kit": "route66",
+  "display_name": "Motel Block",
+  "size": [24.9, 4.9, 9.8],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 1872,
+  "footprint": [24.9, 9.8],
+  "category": "building",
+  "solid": true
+}

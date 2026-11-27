@@ -1,0 +1,24 @@
+name: Simulation and compile check
+
+# Runs without a Unity licence: the simulation tests (including robot playthroughs of every level)
+# and a compile check of the Unity scripts against Unity's public reference assemblies.
+on:
+  push:
+  pull_request:
+
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Simulation tests and playthroughs
+        run: dotnet test sim/OneLastDrive.Sim.Tests --logger "console;verbosity=normal"
+      - name: Fetch Unity reference assemblies
+        run: sim/fetch_unity_refs.sh
+      - name: Compile Unity runtime scripts
+        run: dotnet build sim/UnityCompileCheck/Game
+      - name: Compile Unity editor scripts
+        run: dotnet build sim/UnityCompileCheck/Editor

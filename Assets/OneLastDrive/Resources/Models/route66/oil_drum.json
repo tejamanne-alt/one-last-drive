@@ -1,0 +1,13 @@
+{
+  "name": "oil_drum",
+  "kit": "route66",
+  "display_name": "Oil Drum",
+  "size": [0.624, 0.915, 0.624],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 236,
+  "footprint": [0.624, 0.624],
+  "category": "prop",
+  "solid": true
+}

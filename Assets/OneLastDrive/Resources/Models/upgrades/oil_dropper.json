@@ -1,0 +1,12 @@
+{
+  "name": "oil_dropper",
+  "kit": "upgrades",
+  "display_name": "Oil Slick Dropper",
+  "size": [0.55, 0.345, 0.33],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 168,
+  "attach": "Attach.Rear",
+  "tree": "Gear"
+}
