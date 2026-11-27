@@ -75,7 +75,8 @@ is missing, the game falls back to the old Input Manager and the axes in
   camera, comic HUD, cutscenes, safe stop, procedural audio, comic rendering.
 - **Blender pipeline** (`tools/blender`): every model is a script; `build_all.py` rebuilds all
   69 models, manifests and the shared atlas. See [docs/ASSET_CONTRACT.md](docs/ASSET_CONTRACT.md)
-  and the preview sheets in `docs/previews/`.
+  and the preview sheets in `docs/previews/`. To replace a model with one made in Meshy from an
+  AI-generated image, see [docs/MESHY_PROMPTS.md](docs/MESHY_PROMPTS.md).
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/RENDERING.md](docs/RENDERING.md),
 [docs/AUDIO.md](docs/AUDIO.md) and [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md).
