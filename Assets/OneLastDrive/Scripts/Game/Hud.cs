@@ -140,7 +140,7 @@ namespace OneLastDrive.Game
         {
             if (s == null) return null;
             bool touch = Input != null && Input.TouchUi;
-            bool pad = UnityEngine.Input.GetJoystickNames().Length > 0 && System.Array.Exists(UnityEngine.Input.GetJoystickNames(), n => !string.IsNullOrEmpty(n));
+            bool pad = RawInput.GamepadConnected;
             string Map(string kb, string gp, string tc) => touch ? tc : (pad ? gp : kb);
             return s.Replace("{ACCEL}", Map("W", "RT", "GAS"))
                     .Replace("{STEER}", Map("A / D", "the left stick", "the arrows"))

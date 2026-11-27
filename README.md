@@ -31,11 +31,12 @@ upgrade carry-over; save and continue.
    support you want.
 2. Unity Hub, **Add project from disk**, choose this folder. The first import takes a few minutes
    (69 models, fonts, shaders).
-3. The project sets itself up on first open (menu **One Last Drive > Set Up Project** runs it again):
-   player settings, linear colour, the boot scene, and Active Input Handling. If it says it switched
-   input handling, restart the editor.
-4. Press **Play** in any scene. The game builds its whole world at runtime, so there is nothing to
-   place by hand.
+3. The project sets itself up on open: it installs the **Input System** package (listed in
+   `Packages/manifest.json`), puts `Assets/OneLastDrive/Scenes/Boot.unity` first in the build scene
+   list, opens it, and the first time applies the player settings (menu **One Last Drive > Set Up
+   Project** runs that again).
+4. Press **Play** in the Boot scene (any scene works). The game builds its whole world at runtime,
+   so the scene is empty on purpose and the Game view says "No cameras rendering" until you press Play.
 5. Commit the `.meta` files Unity generates on first import.
 
 Builds: **One Last Drive > Build > Windows / macOS / Android / iOS**, or in batch mode
@@ -56,8 +57,9 @@ Builds: **One Last Drive > Build > Windows / macOS / Android / iOS**, or in batc
 | Answer June | 1 / 2 / 3 | | tap a choice |
 | Pause | Esc | Start | II |
 
-Gamepad axes use the legacy Input Manager (`ProjectSettings/InputManager.asset`); trigger axes
-vary by platform and driver, so check yours. Moving to the Input System package is on the list.
+Input goes through the Input System package (keyboard, any gamepad, touch, tilt). If the package
+is missing, the game falls back to the old Input Manager and the axes in
+`ProjectSettings/InputManager.asset`.
 
 ## How it's built
 

@@ -39,17 +39,10 @@ namespace OneLastDrive.Game
         public bool BackPressed { get { bool p = _backPressed; _backPressed = false; return p; } }
         public int MenuMove { get { int m = _menuMove; _menuMove = 0; return m; } }
 
-        private static bool Key(KeyCode k) => Input.GetKey(k);
-        private static bool Down(KeyCode k) => Input.GetKeyDown(k);
-
-        private static readonly HashSet<string> _missingAxes = new HashSet<string>();
-
-        private static float Axis(string name)
-        {
-            if (_missingAxes.Contains(name)) return 0f;
-            try { return Input.GetAxisRaw(name); }
-            catch (System.ArgumentException) { _missingAxes.Add(name); return 0f; }
-        }
+        // Device reads go through RawInput: the Input System package when present, else the Input Manager.
+        private static bool Key(KeyCode k) => RawInput.Held(k);
+        private static bool Down(KeyCode k) => RawInput.Down(k);
+        private static float Axis(string name) => RawInput.Axis(name);
 
         /// <summary>Forgets menu presses and touch layouts (called when the game changes screen).</summary>
         public void ClearMenuFlags()
@@ -97,7 +90,7 @@ namespace OneLastDrive.Game
             if (Down(KeyCode.Escape) || Down(KeyCode.Backspace) || Down(KeyCode.JoystickButton1)) _backPressed = true;
             if (Down(KeyCode.UpArrow) || Down(KeyCode.W)) _menuMove = -1;
             if (Down(KeyCode.DownArrow) || Down(KeyCode.S)) _menuMove = 1;
-            if (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began && Buttons.Count == 0) _advancePressed = true;
+            if (_touchBegan && Buttons.Count == 0) _advancePressed = true;
 
             _prevHeld.Clear();
             foreach (var b in Held) _prevHeld.Add(b);
@@ -150,8 +143,9 @@ namespace OneLastDrive.Game
             {
                 if (Held.Contains(TouchButton.Gas)) throttle = 1f;
                 if (Held.Contains(TouchButton.Brake)) brake = 1f;
-                if (TiltSteering && Input.acceleration.sqrMagnitude > 0.01f)
-                    steer = Mathf.Clamp(Input.acceleration.x * 2.2f, -1f, 1f);
+                Vector3 tilt = TiltSteering ? RawInput.Acceleration : Vector3.zero;
+                if (TiltSteering && tilt.sqrMagnitude > 0.01f)
+                    steer = Mathf.Clamp(tilt.x * 2.2f, -1f, 1f);
                 else
                 {
                     if (Held.Contains(TouchButton.Left)) steer -= 1f;
@@ -167,16 +161,20 @@ namespace OneLastDrive.Game
             return raw < -0.95f ? 0f : Mathf.Clamp01(raw);
         }
 
+        private bool _touchBegan;
+
         private void ReadTouches()
         {
             Held.Clear();
-            for (int i = 0; i < Input.touchCount; i++)
+            _touchBegan = false;
+            int n = RawInput.TouchCount;
+            for (int i = 0; i < n; i++)
             {
-                var t = Input.GetTouch(i);
-                if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) continue;
+                if (!RawInput.Touch(i, out Vector2 pos, out bool began)) continue;
                 _touchSeen = true;
+                _touchBegan |= began;
                 // IMGUI rects are top-left based; touches are bottom-left based.
-                var p = new Vector2(t.position.x, Screen.height - t.position.y);
+                var p = new Vector2(pos.x, Screen.height - pos.y);
                 foreach (var kv in Buttons) if (kv.Value.Contains(p)) Held.Add(kv.Key);
             }
         }

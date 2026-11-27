@@ -53,7 +53,6 @@ namespace OneLastDrive.Game
         private int _menuIndex;
         private string _failReason;
         private SalvageFind _find;
-        private string _salvageNote;
 
         private static string SavePath => Path.Combine(Application.persistentDataPath, "one_last_drive_save.json");
 
@@ -293,7 +292,6 @@ namespace OneLastDrive.Game
         private void OpenSalvage(SalvageFind f)
         {
             _find = _session.Sim.PopHood(f);
-            _salvageNote = null;
             Time.timeScale = 0f;
             var a = AudioDirector.Instance;
             a?.Sfx(SfxKind.HoodPop);

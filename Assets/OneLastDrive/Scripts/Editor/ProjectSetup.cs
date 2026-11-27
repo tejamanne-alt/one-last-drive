@@ -8,27 +8,37 @@ using UnityEngine;
 namespace OneLastDrive.EditorTools
 {
     /// <summary>
-    /// One-click project setup (runs once automatically the first time the project is opened):
-    /// player settings for iOS, Android, Mac and Windows, linear colour, the legacy input manager
-    /// enabled, and the boot scene in the build list. The game builds its whole world at runtime,
-    /// so the scene itself is empty.
+    /// Project setup. On every editor load it makes sure the boot scene is first in the build scene
+    /// list (so Unity's Build button never asks to save an Untitled scene) and opens it when the
+    /// editor starts on an empty Untitled scene. The first time, it also applies player settings for
+    /// iOS, Android, Mac and Windows and checks Active Input Handling. The game builds its whole world
+    /// at runtime, so the boot scene itself is empty.
     /// </summary>
     [InitializeOnLoad]
     public static class ProjectSetup
     {
-        public const string MainScene = "Assets/OneLastDrive/Scenes/Main.unity";
+        public const string MainScene = "Assets/OneLastDrive/Scenes/Boot.unity";
         private const string Marker = "Library/OneLastDrive.setup";
 
         static ProjectSetup()
         {
             EditorApplication.delayCall += () =>
             {
+                if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+                EnsureBuildScenes();
+                OpenBootSceneIfUntitled();
                 if (!File.Exists(Marker)) Run(false);
             };
         }
 
         [MenuItem("One Last Drive/Set Up Project")]
         public static void RunFromMenu() => Run(false);
+
+        [MenuItem("One Last Drive/Open Boot Scene")]
+        public static void OpenBootScene()
+        {
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(MainScene);
+        }
 
         public static void Run(bool quiet)
         {
@@ -60,37 +70,58 @@ namespace OneLastDrive.EditorTools
             PlayerSettings.iOS.targetOSVersionString = "15.0";
             PlayerSettings.macOS.buildNumber = "1";
 
-            EnableLegacyInput();
-            EnsureScene();
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(MainScene, true) };
+            CheckInputHandling();
+            EnsureBuildScenes();
             AssetDatabase.SaveAssets();
             Directory.CreateDirectory("Library");
             File.WriteAllText(Marker, "done");
-            if (!quiet) Debug.Log("[OneLastDrive] Project set up. Press Play in any scene: the game boots itself.");
+            if (!quiet) Debug.Log("[OneLastDrive] Project set up. Press Play in the Boot scene (or any scene): the game boots itself.");
         }
 
         /// <summary>
-        /// The game reads input through UnityEngine.Input. Unity 6 templates sometimes ship with only
-        /// the new Input System enabled, which makes that API throw, so switch to "Both".
+        /// The game reads devices through RawInput, which uses the Input System package (listed in
+        /// Packages/manifest.json) and falls back to the old Input Manager. Only if the package is
+        /// missing while Unity is set to the new system alone is there nothing to read, so switch then.
         /// </summary>
-        private static void EnableLegacyInput()
+        private static void CheckInputHandling()
         {
+#if !OLD_INPUTSYSTEM_PACKAGE
             var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
             if (assets == null || assets.Length == 0) return;
             var so = new SerializedObject(assets[0]);
             var prop = so.FindProperty("activeInputHandler");
-            if (prop == null || prop.intValue == 0 || prop.intValue == 2) return;
-            prop.intValue = 2;
+            if (prop == null || prop.intValue != 1) return;
+            prop.intValue = 0;
             so.ApplyModifiedProperties();
-            Debug.LogWarning("[OneLastDrive] Active Input Handling set to 'Both'. Restart the editor for it to take effect.");
+            Debug.LogWarning("[OneLastDrive] The Input System package isn't installed, so Active Input Handling was set to the Input Manager. Restart the editor for it to take effect.");
+#endif
         }
 
-        private static void EnsureScene()
+        /// <summary>Puts the boot scene first and enabled in the build scene list; keeps any others.</summary>
+        public static void EnsureBuildScenes()
         {
-            if (File.Exists(MainScene)) return;
-            Directory.CreateDirectory(Path.GetDirectoryName(MainScene));
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            EditorSceneManager.SaveScene(scene, MainScene);
+            if (!File.Exists(MainScene))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(MainScene));
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                EditorSceneManager.SaveScene(scene, MainScene);
+            }
+            var current = EditorBuildSettings.scenes;
+            if (current.Length > 0 && current[0].path == MainScene && current[0].enabled) return;
+            var list = new System.Collections.Generic.List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(MainScene, true) };
+            // Keep the user's own scenes; drop the empty Main.unity an older setup created.
+            foreach (var s in current) if (s.path != MainScene && s.path != "Assets/OneLastDrive/Scenes/Main.unity") list.Add(s);
+            EditorBuildSettings.scenes = list.ToArray();
+            Debug.Log("[OneLastDrive] Added " + MainScene + " to the build scene list.");
+        }
+
+        /// <summary>Opens the boot scene when the editor starts on an empty, unsaved Untitled scene.</summary>
+        private static void OpenBootSceneIfUntitled()
+        {
+            if (EditorSceneManager.sceneCount != 1) return;
+            var active = EditorSceneManager.GetActiveScene();
+            if (!string.IsNullOrEmpty(active.path) || active.isDirty) return;
+            EditorSceneManager.OpenScene(MainScene);
         }
     }
 
