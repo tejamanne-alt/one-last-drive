@@ -34,28 +34,35 @@ APP = {"chatgpt": "ChatGPT", "gemini": "Gemini"}
 
 # ------------------------------------------------------------------ the shared paragraphs
 # The game's look: the comic shader draws the ink lines and halftone dots itself, so the images must not.
-STYLE = ("Art style: a reference image for building a 3D model for a game that looks like a living comic book, set on "
-         "Route 66 after a zombie outbreak. Stylised and chunky, with simplified shapes and a bold, readable silhouette, "
-         "like a hand-made vinyl toy or a clean game model. Matte surfaces in flat, hand-painted colours with only "
-         "gentle shading. Soft, even front light: no cast shadows, no strong highlights, no reflections, no rim light. "
-         "No black outlines, ink lines, halftone dots or comic effects: the game's shader adds its own ink and dots, "
-         "and drawn ones would double them. Plain flat light-grey background with no floor. No text, letters, numbers, "
-         "logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on "
-         "any existing film, game or real product.")
-G_STYLE = ("Render it as a reference image for building a 3D model, for a game that looks like a living comic book set "
-           "on Route 66 after a zombie outbreak: stylised and chunky, with simplified shapes and a bold, readable "
-           "silhouette, like a hand-made vinyl toy or a clean game model. Every surface is matte, in flat, hand-painted "
-           "colours with only gentle shading, lit softly and evenly from the front so nothing casts a shadow and "
-           "nothing shines, with no reflections and no rim light. Shapes are told apart by colour alone, with no black "
-           "outlines, ink lines, halftone dots or comic effects, because the game's shader draws its own ink and dots "
-           "on top. The background is plain flat light grey, with no floor. The image is clean artwork only: every "
-           "surface is free of text, letters, numbers, logos, badges and licence-plate lettering, and the image is "
-           "unsigned and borderless. It is an original design, not based on any existing film, game or real product.")
+STYLE = ("Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game "
+         "set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, "
+         "film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin "
+         "with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt "
+         "and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or "
+         "stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference "
+         "shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong "
+         "highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic "
+         "effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, "
+         "licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing "
+         "film, game, real person or real product.")
+G_STYLE = ("Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game "
+           "set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it "
+           "photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and "
+           "anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and "
+           "concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, "
+           "never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no "
+           "plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral "
+           "light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background "
+           "is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic "
+           "effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and "
+           "borderless. It is an original design, not based on any existing film, game, real person or real "
+           "product.")
+
 # Vehicles and their bolt-on upgrades are realistic, film-quality models: the game lays its comic-book shading
 # over them, so the images carry real proportions and materials but no lighting of their own.
-REAL_STYLE = ("Art style: a realistic, film-quality 3D vehicle model, as a reference for building a 3D model for a "
-              "cinematic game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on "
-              "top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real "
+REAL_STYLE = ("Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D "
+              "model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own "
+              "comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real "
               "panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this "
               "prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon "
               "exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast "
@@ -63,8 +70,9 @@ REAL_STYLE = ("Art style: a realistic, film-quality 3D vehicle model, as a refer
               "only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no "
               "floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or "
               "watermarks. An original design, not based on any existing film, game or real vehicle.")
-G_REAL_STYLE = ("Render it as a realistic, film-quality 3D vehicle model, the reference for building a 3D model for a "
-                "cinematic game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. "
+G_REAL_STYLE = ("Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a "
+                "3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own "
+                "comic-book shading on top. "
                 "Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: "
                 "real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only "
                 "where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded "
@@ -80,19 +88,22 @@ ONE_EACH = ("Each quarter holds exactly one complete vehicle, drawn once: never 
 G_ONE_EACH = ("Every quarter holds exactly one complete vehicle, drawn once, never two vehicles, cabs or halves joined, "
               "overlapped or mirrored together.")
 
-ZOMBIE = ("Zombies in this game are punchy cartoon monsters, never gory: no blood, no open wounds, no exposed bones, no "
-          "gore of any kind. All of them share sickly, desaturated grey-green skin and glowing yellow-green eyes, so they "
-          "pop against any background.")
-G_ZOMBIE = ("Zombies in this game are punchy cartoon monsters, kept clean and family-friendly: the skin is whole and "
-            "unbroken, the clothes are torn and dirty but free of blood, and nothing inside the body shows. All of them "
-            "share sickly, desaturated grey-green skin and glowing yellow-green eyes, so they pop against any "
-            "background.")
+ZOMBIE = ("The infected in this game are grim and realistic, like a serious zombie film, but never gory: no blood, "
+          "no open wounds, no exposed bones or organs. They are people the virus has turned: sallow, desaturated "
+          "grey-green skin, mottled and dry, with dark veins showing faintly at the temples and wrists, sunken cheeks "
+          "and dark rings round the eyes, and eyes clouded pale with a faint yellow-green glow (so they read against "
+          "any background), in torn, filthy clothes.")
+G_ZOMBIE = ("The infected in this game are grim and realistic, like a serious zombie film, kept free of gore: the skin "
+            "is whole and unbroken, the torn, filthy clothes are free of blood, and nothing inside the body shows. "
+            "They are people the virus has turned, with sallow, desaturated grey-green skin, mottled and dry, dark "
+            "veins showing faintly at the temples and wrists, sunken cheeks, dark rings round the eyes, and eyes "
+            "clouded pale with a faint yellow-green glow, so they read against any background.")
 
 # ------------------------------------------------------------------ people and zombies: one image per view
 PRONOUNS = {"he": dict(he="he", He="He", his="his", His="His", him="him"),
             "she": dict(he="she", He="She", his="her", His="Her", him="her")}
-ADULT = ("Adult proportions pushed a little towards a comic: a slightly oversized head and hands, chunky feet and "
-         "simple clothing folds.")
+ADULT = ("Realistic adult proportions and anatomy: a natural head and hands, real body weight, and clothing that "
+         "folds and creases like real cloth.")
 
 POSE = ("{He} faces the viewer squarely and stands in a symmetrical A-pose, the pose Meshy's auto-rigging needs: "
         "upright, {his} weight on both feet, feet flat, toes forward and slightly apart (about hip-width); {his} arms "
@@ -158,7 +169,7 @@ FIXES = [
 ]
 GORE_FIX = ("Anything gory", "Remove any blood, wounds or bones, so the skin is whole and grey-green, and keep "
                              "everything else the same.")
-GORE_CHECK = "nothing gory: whole grey-green skin with no blood, wounds or bones, and glowing yellow-green eyes"
+GORE_CHECK = "nothing gory: whole grey-green skin with no blood, wounds or bones, and pale clouded eyes with a faint yellow-green glow"
 
 # Each character: what the front view shows, then what the side and back views show. Text names his or her own left
 # and right; "on the right of the picture" etc. is added where a part is on one side only, so the four views agree.
@@ -179,8 +190,8 @@ CHARACTERS = [
               "worn brown leather jacket, with its collar, seams and creases; the belt showing below the jacket's hem; "
               "the backs of the dark indigo jeans; the heels of his work boots; and the backs of his gloved hands",
          checks=["the jacket open over the white T-shirt, the driving gloves on both hands"],
-         meshy="Stylised chunky game character, flat hand-painted matte colours, even light, no baked shadows, no "
-               "outlines. Lean 41-year-old man, tan skin, short dark swept-back hair grey at the temples, stubble. "
+         meshy="Photorealistic film-quality character, true-to-life skin, fabric and leather, even light, no baked "
+               "shadows, no outlines. Lean 41-year-old man, tan skin, short dark swept-back hair grey at the temples, stubble. "
                "Worn brown leather jacket open over a plain white T-shirt, dark leather belt with a small square chrome "
                "buckle, dark indigo jeans, scuffed dark brown leather work boots, dark brown leather driving gloves. "
                "No text, no logos."),
@@ -192,8 +203,8 @@ CHARACTERS = [
                "raincoat cut in an A-line that flares out to just above her knees, with three wooden toggle buttons "
                "down the front, two patch pockets at the hips and the hood bunched behind her neck; plum-purple "
                "leggings; and white sneakers with a red stripe along each side.",
-         proportions="Child proportions pushed a little towards a comic: a slightly large head and hands, slim arms "
-                     "and legs, chunky sneakers and simple clothing folds.",
+         proportions="Realistic proportions for a ten-year-old child: a natural face and hands, slim arms and legs, "
+                     "and a coat and leggings that fold like real cloth.",
          pose_extra="Her hands are empty: no sketchbook, bag or anything else in them.",
          face="A calm, friendly, curious face with the mouth closed.",
          side="her round cheek, small nose and closed mouth; the big round puff of curly hair with the yellow hair tie "
@@ -210,8 +221,8 @@ CHARACTERS = [
                                            "everything else the same.")],
          note="Her red sketchbook stays a separate scripted prop (`Prop.Sketchbook`), so it is left out of the images; "
               "I re-attach it after import.",
-         meshy="Stylised chunky game character, flat hand-painted matte colours, even light, no baked shadows, no "
-               "outlines. Ten-year-old girl, brown skin, rosy cheeks, big round puff of dark curly hair with a yellow "
+         meshy="Photorealistic film-quality character, true-to-life skin, fabric and leather, even light, no baked "
+               "shadows, no outlines. Ten-year-old girl, brown skin, rosy cheeks, big round puff of dark curly hair with a yellow "
                "hair tie. Sunflower-yellow A-line raincoat to the knees with three wooden toggle buttons, two patch "
                "pockets, hood bunched behind the neck. Plum-purple leggings, white sneakers with a red stripe. Empty "
                "hands. No text, no logos."),
@@ -245,13 +256,13 @@ CHARACTERS = [
                 ("Letters on the patch", "Make the back patch two crossed white wrenches on rust orange, with no "
                                          "letters, and keep everything else the same.")],
          symmetry="his spiked pad is on one shoulder only",
-         meshy="Stylised chunky game character, flat hand-painted matte colours, even light, no baked shadows, no "
-               "outlines. Broad-shouldered biker, pale skin, short spiky rust-orange mohawk, aviator goggles on the "
+         meshy="Photorealistic film-quality character, true-to-life skin, fabric and leather, even light, no baked "
+               "shadows, no outlines. Broad-shouldered biker, pale skin, short spiky rust-orange mohawk, aviator goggles on the "
                "forehead, rust-orange bandana over nose and mouth. Dark brown leather vest with rust-orange smears and "
                "a back patch of two crossed white wrenches, dark grey T-shirt, blue jeans, black belt and boots. "
                "Spiked steel pad on the left shoulder only. No text."),
     dict(name="zombie_shambler", group="zombies", title="Shambler", pron="he", zombie=True, start=True,
-         role="a cartoon zombie for a stylised game",
+         role="an infected man, a realistic zombie for a serious game",
          short="zombie in the same torn shirt",
          looks="an ordinary adult man turned zombie, with sickly, desaturated grey-green skin, glowing yellow-green "
                "eyes, a slack jaw showing a few blunt teeth and messy tufts of dark brown hair. He wears a torn, dirty "
@@ -264,12 +275,12 @@ CHARACTERS = [
          back="the back of his head with its messy tufts of dark brown hair; the back of the torn, dirty off-white "
               "shirt with its ragged hem; the greyish-beige trousers; the heels of his worn brown shoes; and the backs "
               "of his grey-green hands",
-         meshy="Stylised chunky cartoon zombie, not gory, flat hand-painted matte colours, even light, no baked "
-               "shadows, no outlines. Adult man, sickly desaturated grey-green skin, glowing yellow-green eyes, slack "
+         meshy="Photorealistic film-quality infected man, grim, not gory, true-to-life skin and torn fabric, even "
+               "light, no baked shadows, no outlines. Adult man, sickly desaturated grey-green skin, pale clouded eyes with a faint yellow-green glow, slack "
                "jaw with a few blunt teeth, messy tufts of dark brown hair, slightly hunched. Torn dirty off-white "
                "button shirt with a ragged hem, greyish-beige trousers, worn brown shoes. No blood, no wounds."),
     dict(name="zombie_runner", group="zombies", title="Runner", pron="he", zombie=True,
-         role="a fast, lean cartoon zombie for a stylised game",
+         role="a fast, lean infected man, a realistic zombie for a serious game",
          short="zombie in the same tank top",
          looks="a wiry, athletic young adult turned zombie, with sickly, desaturated grey-green skin, glowing "
                "yellow-green eyes, short dark hair and a wide-open mouth. He wears a torn pale cream tank top with a "
@@ -280,44 +291,44 @@ CHARACTERS = [
          back="the back of his head with its short dark hair; the back of the torn cream tank top with its ragged hem, "
               "and his grey-green shoulders and arms; the grey-blue running shorts; the backs of his bare legs; and "
               "the heels of his worn white sneakers",
-         meshy="Stylised chunky cartoon zombie, not gory, flat hand-painted matte colours, even light, no baked "
-               "shadows, no outlines. Wiry athletic young man, sickly desaturated grey-green skin, glowing yellow-green "
+         meshy="Photorealistic film-quality infected man, grim, not gory, true-to-life skin and torn fabric, even "
+               "light, no baked shadows, no outlines. Wiry athletic young man, sickly desaturated grey-green skin, glowing yellow-green "
                "eyes, short dark hair, wide-open mouth. Torn pale cream tank top with a ragged hem, faded grey-blue "
                "running shorts, bare shins, worn white sneakers. No blood, no wounds."),
     dict(name="zombie_bloater", group="zombies", title="Bloater", pron="he", zombie=True,
-         role="a comical \"bloater\" cartoon zombie for a stylised game",
+         role="a \"bloater\", a grotesquely swollen infected man, a realistic zombie for a serious game",
          short="bloater zombie",
-         looks="a squat figure with a hugely swollen, perfectly round belly and back, like an overinflated balloon, "
-               "dotted with about a dozen glowing lime-green bubbles on the skin. Sickly, desaturated grey-green skin, a "
-               "small bald head with glowing yellow-green eyes, thin arms, short sturdy legs and bare feet. Dirty beige "
-               "rags are tied round his waist, with a jagged hem.",
-         proportions="Comic proportions: the round body is by far the biggest part of him, the head, arms and legs "
-                     "small beside it.",
+         looks="a heavy-set man swollen grotesquely by the infection: his belly and back are hugely distended and "
+               "drum-tight, the stretched grey-green skin marbled with dark veins and dotted with about a dozen tight, "
+               "glowing lime-green blisters. A bald head, the eyes clouded pale with a faint yellow-green glow, heavy "
+               "arms, thick legs and bare, dirty feet. The rags of torn beige trousers are knotted round his waist.",
+         proportions="Realistic anatomy taken to a disturbing extreme: a real human body, but the swollen trunk is "
+                     "by far the biggest part of him.",
          pose_extra="His thin arms angle out far enough to clear the huge round belly, with a gap of background "
                     "between each arm and the belly.",
-         face="A dazed, puffy-cheeked face with the mouth closed.",
-         side="the huge round belly and back bulging out in front and behind, the bubbles over the curve, the small "
-              "bald head, the rags round his waist, and the short legs and bare feet",
-         back="the back of his small bald head; the swollen, round back with its glowing lime-green bubbles, as round "
-              "as the belly; the dirty beige rags tied round his waist, with their jagged hem and a knot at the back; "
-              "and the backs of his short sturdy legs and his bare heels",
-         checks=["the belly and back perfectly round, the bubbles glowing lime-green and whole, not burst"],
-         meshy="Stylised chunky cartoon zombie, not gory, flat hand-painted matte colours, even light, no baked "
-               "shadows, no outlines. Short figure with a hugely swollen, perfectly round belly and back like a "
-               "balloon, a dozen glowing lime-green bubbles on the skin, sickly desaturated grey-green skin, small "
-               "bald head, glowing yellow-green eyes, thin arms, short sturdy legs, bare feet, dirty beige rags round "
-               "the waist. No blood, no wounds."),
+         face="A slack, swollen face with heavy lids, the mouth closed.",
+         side="the hugely swollen belly and back bulging out in front and behind, the blisters over the curve, the "
+              "bald head, the rags round his waist, and the thick legs and bare feet",
+         back="the back of his bald head; the swollen back with its glowing lime-green blisters, as distended as the "
+              "belly; the rags knotted round his waist; and the backs of his thick legs and his bare heels",
+         checks=["the belly and back swollen and drum-tight, the blisters glowing lime-green and whole, not burst"],
+         meshy="Photorealistic film-quality infected man, grim, not gory, true-to-life skin and torn fabric, even "
+               "light, no baked shadows, no outlines. Heavy-set man, belly and back hugely swollen and drum-tight, a dozen glowing "
+               "lime-green blisters, sallow mottled grey-green skin with dark veins, bald head, pale clouded eyes with "
+               "a faint yellow-green glow, thick legs, bare feet, torn beige trouser rags at the waist. No blood, no "
+               "wounds."),
     dict(name="zombie_brute", group="zombies", title="Brute", pron="he", zombie=True,
-         role="a hulking \"brute\" cartoon zombie for a stylised game",
+         role="a \"brute\", a hulking infected giant, a realistic zombie for a serious game",
          short="brute zombie in the same overalls",
          looks="a giant, far taller and wider than a normal man, with enormous shoulders, bulging neck muscles, huge "
-               "forearms and big hands, and a small head with a heavy brow ridge and glowing yellow-green eyes. "
+               "forearms and big hands, and a small head with a heavy brow ridge and pale clouded eyes with a faint yellow-green glow. "
                "Sickly, desaturated grey-green skin. He wears faded blue-grey work overalls with chrome buttons on the "
                "bib over a torn cream work shirt with a ragged hem, and heavy brown work boots.",
-         proportions="Comic proportions: huge shoulders, arms and hands, a small head and short, thick legs.",
+         proportions="Realistic anatomy on a giant scale: a real human body, about 2.6 m tall, with massive shoulders, "
+                     "arms and hands, a thick neck and heavy legs; the head looks small only beside the shoulders.",
          pose_extra="His huge arms angle out wide enough to clear his bulky body, with a gap of background between "
                     "each arm and his sides, and his big hands are open, not fists.",
-         face="A heavy, dull scowl under the brow ridge, the mouth closed.",
+         face="A heavy, vacant scowl under the brow ridge, the mouth closed.",
          side="the enormous shoulders, the small head pushed forward on the thick neck, the heavy brow ridge, the bib "
               "of the overalls with its chrome buttons, the torn shirt sleeve, the huge forearm and open hand, and the "
               "heavy work boots",
@@ -325,9 +336,9 @@ CHARACTERS = [
               "crossed straps of the blue-grey overalls over it; the seat and legs of the overalls; and the heels of "
               "his heavy brown boots",
          checks=["far taller and broader than the other zombies would be, with open hands, not fists"],
-         meshy="Stylised chunky cartoon zombie giant, not gory, flat hand-painted matte colours, even light, no baked "
-               "shadows, no outlines. Far taller and wider than a man, enormous shoulders, bulging neck, huge "
-               "forearms, small head with a heavy brow ridge, glowing yellow-green eyes, sickly desaturated "
+         meshy="Photorealistic film-quality infected giant, grim, not gory, true-to-life skin and fabric, even "
+               "light, no baked shadows, no outlines. Far taller and wider than a man, enormous shoulders, bulging neck, huge "
+               "forearms, small head with a heavy brow ridge, pale clouded eyes with a faint yellow-green glow, sickly desaturated "
                "grey-green skin. Faded blue-grey work overalls with chrome bib buttons, torn cream work shirt with a "
                "ragged hem, heavy brown work boots. No blood, no wounds."),
     # Optional: named in the story, not modelled yet.
@@ -355,8 +366,8 @@ CHARACTERS = [
                                         "the right of the picture to the left in the front view), and keep "
                                         "everything else the same.")],
          symmetry="his tow chain crosses his body one way",
-         meshy="Stylised chunky game character, flat hand-painted matte colours, even light, no baked shadows, no "
-               "outlines. Huge barrel-chested man in his fifties, bald head, thick grey beard, welding goggles round "
+         meshy="Photorealistic film-quality character, true-to-life skin, fabric and leather, even light, no baked "
+               "shadows, no outlines. Huge barrel-chested man in his fifties, bald head, thick grey beard, welding goggles round "
                "his neck, long rust-brown leather duster coat over oil-stained mechanic's coveralls, heavy steel tow "
                "chain across the chest from left shoulder to right hip, big steel-toed boots, thick work gloves. No "
                "text."),
@@ -372,8 +383,8 @@ CHARACTERS = [
          back="the back of her head with its short, grey-streaked natural hair; the band of the radio headset at the "
               "back of her neck; the plain back of the rumpled white lab coat, with a vent and a half-belt; the grey "
               "trousers; and the heels of her black shoes",
-         meshy="Stylised chunky game character, flat hand-painted matte colours, even light, no baked shadows, no "
-               "outlines. Woman in her late forties, dark skin, short grey-streaked natural hair, round glasses, "
+         meshy="Photorealistic film-quality character, true-to-life skin, fabric and leather, even light, no baked "
+               "shadows, no outlines. Woman in her late forties, dark skin, short grey-streaked natural hair, round glasses, "
                "radio headset round her neck, rumpled white lab coat open over a teal sweater, grey trousers, "
                "sensible black shoes. No text, no badges."),
     dict(name="bishop_varga", group="optional", title='"Bishop" Varga', pron="he", height=1.88,
@@ -399,8 +410,8 @@ CHARACTERS = [
                                             "(from the left of the picture to the right in the front view), and keep "
                                             "everything else the same.")],
          symmetry="his bandolier crosses his body one way",
-         meshy="Stylised chunky game character, flat hand-painted matte colours, even light, no baked shadows, no "
-               "outlines. Tall lean man in his forties, olive skin, neat black beard, slicked-back black hair, long "
+         meshy="Photorealistic film-quality character, true-to-life skin, fabric and leather, even light, no baked "
+               "shadows, no outlines. Tall lean man in his forties, olive skin, neat black beard, slicked-back black hair, long "
                "sand-coloured coat with turquoise stitching over a black shirt, bandolier of old radio valves and keys "
                "from right shoulder to left hip, sun-faded red scarf, polished tan boots. No text."),
 ]
@@ -587,20 +598,20 @@ PROPS = [
      "a red steel jerry can with its three-handle top and spout cap, slightly scuffed",
      "It is flat: the front and back views show its broad faces, the side views its narrow edges."),
     ("pickup_part_battery", "pickup", "Car battery (pickup)",
-     "a chunky car battery: a black case, one red and one black terminal on top, and a carry handle",
+     "a heavy car battery: a black case, one red and one black terminal on top, and a carry handle",
      ""),
     ("pickup_scrap", "pile", "Salvage scrap (pickup)",
      "a small heap of salvage scrap: bent steel plates, a gear, a spring, a few bolts and a short pipe",
      ""),
     ("tree_cottonwood", "tree", "Cottonwood tree",
-     "a big Midwestern cottonwood tree: a thick grey trunk and a broad, rounded canopy of chunky leaf clumps in "
+     "a big Midwestern cottonwood tree: a thick grey trunk and a broad, rounded canopy of dense, real leaves in "
      "summer green",
      ""),
     ("tree_dead", "tree", "Dead tree",
      "a dead, leafless desert tree with a twisted grey trunk and gnarled bare branches",
      ""),
     ("bush", "plant", "Roadside bush",
-     "a round, scrubby roadside bush with chunky leaf clumps, dusty green",
+     "a round, scrubby roadside bush of small, dense, dusty-green leaves",
      ""),
     ("rock_large", "rock", "Large rock",
      "a big, faceted red-sandstone boulder with faint layered bands",
@@ -965,6 +976,8 @@ def howto(t):
     app = APP[t]
     att = "attach" if t == "chatgpt" else "upload"
     steps = [
+        "**Look images first** (the top group, and [look-sheet.md](look-sheet.md)): cinematic Route 66 scenes that "
+        "set the realistic look. Make L1 first; every asset should match it.",
         f"Start one {app} chat per group (people, zombies, vehicles, props and upgrades). If you like, paste the style "
         "primer from [MESHY_PROMPTS.md](../MESHY_PROMPTS.md#2-style-primer-paste-once-at-the-start-of-each-chat) first; "
         "every prompt here carries the same style rules anyway.",
@@ -1107,14 +1120,20 @@ def markdown(recs, t):
 
 
 def site_data(recs):
+    import look_prompts   # same folder: the look images come first on the page
+    looks = look_prompts.records()
     for r in recs:
         if r["kind"] == "character":
             steps = r.pop("steps")
             r["stepsHtml"] = {t: [md_html(s) for s in steps[t]] for t in TOOLS}
             r["noteHtml"] = md_html(r["note"]) if r["note"] else ""
     return {
-        "groups": [{"key": k, "title": t, "blurb": md_html(b)} for k, t, b in GROUPS],
-        "assets": recs,
+        "groups": [{"key": "look", "title": "Look images: make these first",
+                    "blurb": md_html("Cinematic, realistic Route 66 scenes that set the look for everything: the "
+                                     "assets below match them, and the game's lighting and comic filter are tuned "
+                                     "to L1 and L11. Make L1 first.")}]
+                  + [{"key": k, "title": t, "blurb": md_html(b)} for k, t, b in GROUPS],
+        "assets": looks + recs,
         "howto": {t: [md_html(s) for s in howto(t)] for t in TOOLS},
         "fixNote": {t: md_html(fix_note(t)) for t in TOOLS},
         "fixes": {t: [{"label": label, "text": gem_fix(text) if t == "gemini" else text} for label, text in SHEET_FIXES]

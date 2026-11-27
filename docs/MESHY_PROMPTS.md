@@ -12,6 +12,13 @@ ChatGPT / Gemini image  ->  Meshy (image to 3D, + rig for people)  ->  share the
 
 You only do the first three steps. The fitting step is mine (see "What happens after you share").
 
+**Everything is realistic now.** The game renders a realistic world (environment, props, vehicles, people and
+the infected) and lays its comic-book filter on top. So every image is cinematic and realistic, never cartoonish:
+start with the **look images** in [art/look-sheet.md](art/look-sheet.md) (Gemini:
+[art/look-sheet-gemini.md](art/look-sheet-gemini.md)), which set the look, then make each asset from the
+four-view sheets below. The older stylised designs in sections 3 to 6 are kept for reference only; the sheets and
+the look images supersede them.
+
 **Four-view prompt sheets.** Every design below is also written out as full prompts for its front, left,
 right and back views, ready for Meshy's multi-image to 3D: [art/prompt-sheet-3d.md](art/prompt-sheet-3d.md)
 for ChatGPT and [art/prompt-sheet-3d-gemini.md](art/prompt-sheet-3d-gemini.md) for Gemini (written by
@@ -28,13 +35,15 @@ side and back views instead of the 3/4 views below, and keep the images in `art/
 | Background | Plain light grey, or **transparent** if offered (ChatGPT can) | Plain light grey |
 | File | Download the full-size PNG, not a screenshot | Same |
 
-Rules for every image, so Meshy reads it well and the game's shader can do the comic look:
+Rules for every asset image, so Meshy reads it well and the game's filter can do the comic look:
 
 - **One object, whole, centred**, with space around it. Nothing cropped, no ground, no scenery.
-- **Flat colours, soft even light.** No cast shadows, no strong highlights or reflections. Lighting
-  baked into the picture ends up baked into the texture and fights the game's cel shading.
-- **No black outlines, no halftone dots, no comic effects.** The game adds its own ink lines and
-  dots; drawn-on ones would be doubled.
+- **Cinematic realism, even light.** Real proportions, anatomy and materials (skin, fabric, leather,
+  paint, rust, chrome, wood), never cartoonish or toy-like. Soft, even studio light with no cast
+  shadows or strong highlights: lighting baked into the picture ends up baked into the texture and
+  fights the game's own lighting. (The look images are the exception: they are lit like film stills.)
+- **No black outlines, no halftone dots, no comic effects.** The game's filter adds its own ink lines
+  and dots; drawn-on ones would be doubled.
 - **No text, logos, badges or licence-plate letters.** Every brand is fictional; lettering on signs
   is added in the game.
 - **People in an A-pose**: standing straight, feet a little apart, arms straight and angled about
@@ -79,21 +88,24 @@ drift (outlines appear, lighting gets dramatic), paste it again.
 
 ```
 For every image in this chat, follow this style:
-A reference image for building a 3D game model. Stylized, chunky, simplified shapes with a bold,
-readable silhouette, like a hand-made vinyl toy or a clean game model, for a game that looks like
-a living comic book set on Route 66. Matte surfaces with flat, hand-painted base colours and only
-gentle shading. Soft, even studio light from the front: no cast shadows, no strong highlights, no
-reflections, no rim light. No black outlines, no ink lines, no halftone dots. One subject only,
-centred, entirely in frame with margin on all sides, on a plain solid light grey background with no
-floor and no props. No text, no letters, no numbers, no logos, no brand badges, no watermark.
-Original design, not based on any existing film, game or real product.
+A reference image for building a 3D model for a serious, story-driven game set on Route 66 after
+a zombie outbreak, in cinematic realism: photorealistic, film-quality detail like a high-end film
+or AAA game asset, with true-to-life proportions, anatomy and materials (skin with pores, real
+fabric, leather, denim, painted and bare metal, rust, chrome, wood) and real wear and dirt.
+Grounded and serious: never cartoonish, cute, chunky, toy-like or stylised. Lit like a clean
+studio reference shot: soft, even, neutral light from all around, no cast shadows, no strong
+highlights, no reflections, no rim light. No black outlines, no ink lines, no halftone dots (the
+game adds its own comic filter on top). One subject only, centred, entirely in frame with margin
+on all sides, on a plain solid light grey background with no floor and no props. No text, no
+letters, no numbers, no logos, no brand badges, no watermark. Original design, not based on any
+existing film, game, real person or real product.
 Reply only with the image.
 ```
 
 ## 3. People
 
-All are adults at real-world proportions pushed toward comic: slightly oversized head and hands,
-chunky feet, simple clothing folds. Front view, A-pose, full body.
+*Superseded: use the realistic view prompts in [art/prompt-sheet-3d.md](art/prompt-sheet-3d.md).*
+Real-world proportions and anatomy, realistic faces, skin and clothing. Front view, A-pose, full body.
 
 ### Cal "Wheels" Navarro (`cal`, 1.80 m)
 
@@ -164,9 +176,10 @@ away, hands open. Plain light grey background.
 
 ## 4. Zombies
 
-Punchy and readable, never gory: no blood, no open wounds, no exposed bones. They all share the
-game's sickly desaturated green skin and glowing yellow-green eyes, so they pop against any state's
-colours.
+*Superseded: use the realistic view prompts in [art/prompt-sheet-3d.md](art/prompt-sheet-3d.md).*
+Grim and realistic, like a serious zombie film, but never gory: no blood, no open wounds, no exposed
+bones. They share sallow, mottled grey-green skin and pale clouded eyes with a faint yellow-green
+glow, so they read against any state's colours.
 
 ### Shambler (`zombie_shambler`, 1.75 m)
 

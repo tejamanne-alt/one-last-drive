@@ -202,7 +202,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   <header class="top">
     <div class="eyebrow">One Last Drive · ChatGPT or Gemini → Meshy → Blender → Unity</div>
     <h1>Asset View Prompts</h1>
-    <p class="lede">Four views of every asset worth a Meshy model, as prompts for ChatGPT and for Gemini. People and zombies get one image per view, the front first in an A-pose; everything else gets one 2 by 2 sheet, which the cutter on its card slices into the four PNGs Meshy's multi-image to 3D wants.</p>
+    <p class="lede">Cinematic, realistic Route 66 look images first, then four views of every asset worth a Meshy model, as prompts for ChatGPT and for Gemini. The game renders this realistic world and lays its comic filter on top. People and zombies get one image per view, the front first in an A-pose; everything else gets one 2 by 2 sheet, which the cutter on its card slices into the four PNGs Meshy’s multi-image to 3D wants.</p>
     <div class="road" aria-hidden="true"></div>
   </header>
 
@@ -269,6 +269,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   const VIEWS = ['front', 'left', 'right', 'back'];
   const VIEW_NAME = { front: 'Front', left: 'Left', right: 'Right', back: 'Back' };
   const STEPS = {
+    look: [['made', 'Image made'], ['picked', 'Picked as the reference']],
     sheet: [['sheet', 'Sheet made'], ['cut', 'Cut into four'], ['meshy', 'Meshy model'], ['shared', 'Exported and shared']],
     character: [['front', 'Front'], ['left', 'Left'], ['right', 'Right'], ['back', 'Back'], ['meshy', 'Meshy model'], ['rig', 'Rigged'], ['shared', 'Exported and shared']],
   };
@@ -302,7 +303,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     if (on) saved.done[name][step] = true; else delete saved.done[name][step];
     save();
   };
-  const stepsOf = a => STEPS[a.kind === 'character' ? 'character' : 'sheet'];
+  const stepsOf = a => STEPS[a.kind === 'character' ? 'character' : (a.kind === 'look' ? 'look' : 'sheet')];
   const finished = a => stepsOf(a).every(([k]) => isDone(a.name, k));
 
   // ---------------------------------------------------------------- copy
@@ -621,6 +622,36 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     return { card, asset: a, tool, update: list.update };
   }
 
+  // A look image: one cinematic scene, no views to cut and no model.
+  function lookCard(a) {
+    const card = el('article', { class: 'card', id: 'a-' + a.name });
+    const shape = el('dd');
+    const attachLabel = el('dt');
+    const prompt = el('p', { class: 'prompt' });
+    const copy = el('button', { class: 'btn', type: 'button', text: 'Copy prompt' });
+    const hint = el('span', { class: 'hint' });
+    const head = el('div', { class: 'card-head' }, el('span', { class: 'num', text: String(a.num) }), el('h3', { text: a.title }), el('code', { text: a.file }));
+    if (a.start) head.append(el('span', { class: 'pill start', text: 'Start here' }));
+    const attachList = el('dd');
+    if (a.attach.length) a.attach.forEach((f, i) => { if (i) attachList.append(', '); attachList.append(el('code', { text: f })); });
+    else attachList.textContent = 'nothing';
+    const meta = el('dl', { class: 'meta' },
+      metaRow('Save as', el('code', { text: a.file }), ' ', nameBtn(a.file, card)),
+      el('div', {}, el('dt', { text: 'Shape' }), shape),
+      el('div', {}, attachLabel, attachList),
+      metaRow('Used for', a.used));
+    const list = checklist(a, card);
+    card.append(head, meta, prompt, el('div', { class: 'actions' }, copy, hint), list.box);
+    copy.addEventListener('click', () => copyText(gem() ? a.gemini : a.chatgpt, copy, card));
+    const tool = () => {
+      shape.textContent = gem() ? a.gshape : a.shape;
+      attachLabel.textContent = gem() ? 'Upload' : 'Attach';
+      prompt.textContent = gem() ? a.gemini : a.chatgpt;
+      hint.textContent = (gem() ? 'Gemini' : 'ChatGPT') + ' wording';
+    };
+    return { card, asset: a, tool, update: list.update };
+  }
+
   function characterCard(a) {
     const card = el('article', { class: 'card', id: 'a-' + a.name });
     const head = el('div', { class: 'card-head' }, el('span', { class: 'num', text: String(a.num) }), el('h3', { text: a.title }), el('code', { text: a.name }));
@@ -704,7 +735,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     const section = el('section', { class: 'group', 'data-key': g.key, 'aria-labelledby': 'h-' + g.key },
       el('header', {}, h2, el('p', { html: g.blurb })));
     items.forEach(a => {
-      const c = a.kind === 'character' ? characterCard(a) : sheetCard(a);
+      const c = a.kind === 'character' ? characterCard(a) : (a.kind === 'look' ? lookCard(a) : sheetCard(a));
       cards[a.name] = c;
       section.append(c.card);
     });
