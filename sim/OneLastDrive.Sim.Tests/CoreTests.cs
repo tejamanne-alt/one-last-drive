@@ -456,4 +456,33 @@ public class CoreTests
             foreach (var p in def.Props)
                 if (p.Collides) Assert.True(PropCatalog.TryGet(p.Model, out _), "no footprint for " + p.Model);
     }
+
+    [Fact]
+    public void TruckStopPickupCanBeSalvagedMidLevel()
+    {
+        var def = Level03Springfield.Build();
+        var run = Level03Springfield.FreshRun();
+        var sim = new LevelSim(def, run, 1500f);
+        var spot = def.Salvage[0];
+        // Park next to the Ridgeback in the truck stop lot.
+        var w = def.Track.Main.WorldAt(spot.S - 9f, spot.D - 3f);
+        sim.Player.Position = w;
+        sim.Player.Loc = def.Track.Locate(new Vector2(w.X, w.Z), sim.Player.Loc);
+        sim.Player.Velocity = Vector2.Zero;
+        Run(sim, 0.2f, s => PlayerCommands.None);
+        Assert.NotNull(sim.NearbyFind);
+        var find = sim.PopHood(sim.NearbyFind);
+        Assert.Equal(SalvageCondition.NeedsFuel, find.Condition);
+        float fuel = sim.Run.Fuel;
+        Assert.True(sim.TakeFind(find));
+        Assert.Equal(VehicleCatalog.Ridgeback, sim.Player.Spec.Id);
+        Assert.Equal(VehicleCatalog.Ridgeback, sim.Run.VehicleId);
+        Assert.True(sim.Run.Fuel >= fuel, "the old tank is siphoned across");
+        Assert.Contains(sim.Obstacles, o => o.Tag == "parked" && o.Model == VehicleCatalog.Stallion);
+        // And it drives (turning back toward the road, away from the pumps).
+        var start = sim.Player.Pos2;
+        Run(sim, 3f, s => Floor(-0.6f));
+        _out.WriteLine($"moved {Vector2.Distance(start, sim.Player.Pos2):0.0} m, speed {sim.Player.Speed:0.0}");
+        Assert.True(Vector2.Distance(start, sim.Player.Pos2) > 8f);
+    }
 }

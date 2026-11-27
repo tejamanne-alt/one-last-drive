@@ -88,13 +88,12 @@ namespace OneLastDrive.Game
 
             // Build the nearest missing chunk (one per frame).
             int playerChunk = Mathf.FloorToInt(playerMainS / ChunkLength);
-            for (int k = 0; k <= last - first + 1; k++)
+            int span = Mathf.Max(last - playerChunk, playerChunk - first);
+            for (int k = 0; k <= span; k++)
             {
-                int c = playerChunk + (k % 2 == 0 ? k / 2 : -(k + 1) / 2);
-                if (k > 2) c = first + k;
-                if (c < first || c > last || _chunks.ContainsKey(c)) continue;
-                BuildChunk(c);
-                break;
+                int ahead = playerChunk + k, behind = playerChunk - k;
+                if (ahead >= first && ahead <= last && !_chunks.ContainsKey(ahead)) { BuildChunk(ahead); break; }
+                if (k > 0 && behind >= first && behind <= last && !_chunks.ContainsKey(behind)) { BuildChunk(behind); break; }
             }
 
             if (_farPlane != null)

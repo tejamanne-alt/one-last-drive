@@ -112,7 +112,7 @@ namespace OneLastDrive.Game
                     Toast("Pull over and stop: " + e.Text, ComicGui.Caption);
                     break;
                 case SimEventType.SalvageAvailable:
-                    Toast("Abandoned " + e.Text + ": stop and pop the hood", ComicGui.Caption);
+                    Toast("An abandoned " + e.Text, ComicGui.Caption);
                     break;
                 case SimEventType.Line:
                     _speakerLine = e.Text;
@@ -203,6 +203,8 @@ namespace OneLastDrive.Game
             DrawJune(sim, W);
             DrawDialogue(sim, W, H);
             DrawPrompt(W);
+            if (sim.NearbyFind != null && sim.Outcome == LevelOutcome.Running)
+                ComicGui.CaptionBox(new Rect(W * 0.5f - 330f, H - 300f, 660f, 64f), Glyphs("{GEAR}: pop the hood on the " + sim.NearbyFind.Spec.DisplayName), 26);
             DrawToasts(W, H);
             if (Input != null && Input.TouchUi) DrawTouch(sim, W, H);
             else if (Input != null) Input.Buttons.Clear();
@@ -513,7 +515,7 @@ namespace OneLastDrive.Game
             {
                 Btn(TouchButton.Boost, new Rect(W - 400, H - 380, 170, 160), "BOOST");
                 Btn(TouchButton.Handbrake, new Rect(W - 590, H - 200, 170, 160), "DRIFT");
-                Btn(TouchButton.Gear, new Rect(W - 590, H - 380, 170, 160), "GEAR", sim.SelectedGear != GearKind.None);
+                Btn(TouchButton.Gear, new Rect(W - 590, H - 380, 170, 160), sim.NearbyFind != null ? "HOOD" : "GEAR", sim.SelectedGear != GearKind.None || sim.NearbyFind != null);
                 Btn(TouchButton.QuickFix, new Rect(W - 210, 210, 170, 100), "FIX", June.CanQuickFix(sim.Run.Bond));
                 Btn(TouchButton.Flare, new Rect(W - 210, 330, 170, 100), "FLARE", June.CanFlare(sim.Run.Bond));
             }

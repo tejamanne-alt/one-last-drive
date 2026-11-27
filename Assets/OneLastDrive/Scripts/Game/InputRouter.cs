@@ -17,6 +17,7 @@ namespace OneLastDrive.Game
     /// B handbrake, X gear, Y next gear, LB quick-fix, RB flare, Back photo, Start pause.
     /// Phones: steer buttons or tilt, pedals on the right.
     /// </summary>
+    [DefaultExecutionOrder(-100)]
     public sealed class InputRouter : MonoBehaviour
     {
         public bool TiltSteering;
@@ -50,8 +51,20 @@ namespace OneLastDrive.Game
             catch (System.ArgumentException) { _missingAxes.Add(name); return 0f; }
         }
 
+        /// <summary>Forgets menu presses and touch layouts (called when the game changes screen).</summary>
+        public void ClearMenuFlags()
+        {
+            _pausePressed = _advancePressed = _backPressed = false;
+            _menuMove = 0;
+            Buttons.Clear();
+            _latched = PlayerCommands.None;
+        }
+
         private void Update()
         {
+            // Menu presses only count for the frame they happen in.
+            _pausePressed = _advancePressed = _backPressed = false;
+            _menuMove = 0;
             ReadTouches();
 
             // Momentary actions, latched until the next simulation step.
@@ -100,6 +113,14 @@ namespace OneLastDrive.Game
         }
 
         public void Choose(int index) { _latched.Choice = index; }
+
+        /// <summary>Takes a pending gear press for another use (popping a hood), so no gear is dropped.</summary>
+        public bool ConsumeGearPress()
+        {
+            if (!_latched.UseGear) return false;
+            _latched.UseGear = false;
+            return true;
+        }
         public void SkipLine() { _latched.SkipLine = true; }
 
         private DriveInput ReadDrive()

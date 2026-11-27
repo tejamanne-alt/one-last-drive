@@ -819,7 +819,7 @@ namespace OneLastDrive.Core
                 SelectedGear = kinds[(idx + 1) % kinds.Count];
                 Emit(new SimEvent(SimEventType.GearUsed, Player.Position, GearCharges[SelectedGear], (int)SelectedGear, "select"));
             }
-            if (!cmd.UseGear || SelectedGear == GearKind.None || Def.IsLeisure) return;
+            if (!cmd.UseGear || SelectedGear == GearKind.None || Def.IsLeisure || NearbyFind != null) return;
             if (!GearCharges.TryGetValue(SelectedGear, out int left) || left <= 0)
             {
                 Emit(new SimEvent(SimEventType.GearEmpty, Player.Position, 0, (int)SelectedGear));
