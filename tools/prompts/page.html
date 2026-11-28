@@ -571,6 +571,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     return b;
   }
 
+  // The same copy as the big button under the prompt, up beside the file name, so a long prompt needn't be scrolled.
+  function promptBtn(text, host) {
+    const b = el('button', { class: 'mini', type: 'button', text: 'Copy prompt', 'aria-label': 'Copy the prompt' });
+    b.addEventListener('click', () => copyText(text(), b, host));
+    return b;
+  }
+
   function checklist(a, card) {
     const box = el('div', { class: 'checklist', role: 'group', 'aria-label': 'Progress for ' + a.title });
     const count = el('span', { class: 'count' });
@@ -610,7 +617,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     const head = el('div', { class: 'card-head' }, el('span', { class: 'num', text: String(a.num) }), el('h3', { text: a.title }), el('code', { text: a.name }));
     if (a.start) head.append(el('span', { class: 'pill start', text: 'Start here' }));
     const meta = el('dl', { class: 'meta' },
-      metaRow('Save as', el('code', { text: a.file }), ' ', nameBtn(a.file, card)),
+      metaRow('Save as', el('code', { text: a.file }), ' ', nameBtn(a.file, card), ' ',
+        promptBtn(() => gem() ? a.gemini : a.chatgpt, card)),
       el('div', {}, el('dt', { text: 'Shape' }), shape),
       el('div', {}, attachLabel, attachList(a.attach)),
       metaRow('Meshy', a.polycount.toLocaleString('en-US') + ' triangles · texture ' + a.texres),
@@ -643,7 +651,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     if (a.attach.length) a.attach.forEach((f, i) => { if (i) attachList.append(', '); attachList.append(el('code', { text: f })); });
     else attachList.textContent = 'nothing';
     const meta = el('dl', { class: 'meta' },
-      metaRow('Save as', el('code', { text: a.file }), ' ', nameBtn(a.file, card)),
+      metaRow('Save as', el('code', { text: a.file }), ' ', nameBtn(a.file, card), ' ',
+        promptBtn(() => gem() ? a.gemini : a.chatgpt, card)),
       el('div', {}, el('dt', { text: 'Shape' }), shape),
       el('div', {}, attachLabel, attachList),
       metaRow('Used for', a.used),
@@ -706,7 +715,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       tabBtns.forEach((b, i) => { const on = a.views[i] === v; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
       panel.setAttribute('aria-labelledby', 'tab-' + a.name + '-' + v.view);
       fileCode.textContent = v.file;
-      fileHost.replaceChildren(fileCode, ' ', nameBtn(v.file, panel));
+      fileHost.replaceChildren(fileCode, ' ', nameBtn(v.file, panel), ' ',
+        promptBtn(() => gem() ? current().gemini : current().chatgpt, panel));
       shape.textContent = gem() ? '1:1 square' : 'Square 1:1';
       attachLabel.textContent = gem() ? 'Upload' : 'Attach';
       attach.replaceChildren(...(v.attach.length ? v.attach.map(f => el('code', { text: f })) : ['nothing: the prompt describes ' + (a.views && a.him ? a.him : 'them')]));
