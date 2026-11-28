@@ -353,6 +353,53 @@ CHARACTERS = [
                "grey-green skin. Faded blue-grey work overalls with chrome bib buttons, torn cream work shirt with a "
                "ragged hem, heavy brown work boots. No blood, no wounds."),
     # Optional: named in the story, not modelled yet.
+    # Two women among the infected, for variety in the hordes: a runner and a shambler. The runner is a young adult,
+    # not a child: the player rams the infected, and image tools refuse infected children anyway.
+    dict(name="zombie_student", group="zombies", title="Runner, a young woman", pron="she", zombie=True, height=1.65,
+         role="a fast, lean infected young woman, a realistic zombie for a serious game",
+         short="zombie in the same maroon hoodie",
+         looks="a slim young woman of about 19 turned zombie, with sickly, desaturated grey-green skin, glowing "
+               "yellow-green eyes and long dark brown hair in a loose ponytail coming undone, a few strands falling "
+               "across her face. She wears an oversized faded maroon hoodie with no print, its hood down, torn at one "
+               "cuff and along the hem; a small faded dark-green backpack on both shoulders; ripped light-blue jeans; "
+               "and worn grey canvas sneakers.",
+         face="Her mouth hangs half open, the eyes blank.",
+         side="the slim build, the head tipped a little forward, the half-open mouth in profile, the ponytail falling "
+              "down her back, the oversized maroon hoodie with its hood down, the backpack on her back, the ripped "
+              "jeans and the grey canvas sneakers",
+         back="the back of her head with the loose dark brown ponytail; the hood of the maroon hoodie lying down "
+              "between her shoulders; the small dark-green backpack on both shoulders; the backs of the ripped "
+              "light-blue jeans; and the heels of her grey canvas sneakers",
+         checks=["the backpack on both shoulders and the hood down, in every view", "no print or writing on the hoodie"],
+         meshy="Photorealistic film-quality infected young woman, grim, not gory, true-to-life skin and torn fabric, "
+               "even light, no baked shadows, no outlines. Slim woman of about 19, sickly desaturated grey-green skin, "
+               "pale clouded eyes with a faint yellow-green glow, long dark brown hair in a loose ponytail coming "
+               "undone, mouth half open. Oversized faded maroon hoodie with no print, torn at one cuff and the hem, "
+               "small faded dark-green backpack, ripped light-blue jeans, worn grey canvas sneakers. No blood, no "
+               "wounds, no text."),
+    dict(name="zombie_waitress", group="zombies", title="Shambler, a woman", pron="she", zombie=True, height=1.68,
+         role="an infected woman, a realistic zombie for a serious game",
+         short="zombie in the same diner uniform",
+         looks="a woman of about 45 turned zombie, a roadside-diner waitress, with sickly, desaturated grey-green skin, "
+               "glowing yellow-green eyes and greying auburn hair in a bun coming loose, strands hanging by her face. "
+               "She wears a faded mint-green waitress dress with short sleeves, a white collar and a row of white "
+               "buttons down the front; a grubby white apron tied at the waist, with a small front pocket; a blank "
+               "name badge on her chest; beige tights laddered at both knees; and worn white work shoes. Her shoulders "
+               "are slightly hunched.",
+         pose_extra="Even with her hunched shoulders, she holds the A-pose.",
+         face="A slack, vacant stare, the mouth slightly open.",
+         side="the slightly hunched shoulders and the head pushed a little forward, the loose bun and the stray "
+              "strands, the slack mouth in profile, the mint dress with its white collar, the apron tied at the waist "
+              "with its bow at the back, the laddered tights and the white work shoes",
+         back="the back of her head with the loose greying auburn bun; the plain back of the mint dress; the apron's "
+              "ties knotted in a bow at the small of her back; the beige tights; and the heels of her white work shoes",
+         checks=["the apron's bow at the back, its pocket at the front", "the name badge blank, with no writing"],
+         meshy="Photorealistic film-quality infected woman, grim, not gory, true-to-life skin and worn fabric, even "
+               "light, no baked shadows, no outlines. Woman of about 45, sickly desaturated grey-green skin, pale "
+               "clouded eyes with a faint yellow-green glow, greying auburn hair in a loose bun, slack mouth, slightly "
+               "hunched. Faded mint-green diner waitress dress with short sleeves, white collar and white buttons, "
+               "grubby white apron with a front pocket, blank name badge, beige tights laddered at both knees, worn "
+               "white work shoes. No blood, no wounds, no text."),
     dict(name="saint_christopher", group="optional", title='"Saint Christopher", Rust Saints leader', pron="he",
          height=1.95, role="the leader of a fictional road gang",
          short="man in the same long duster coat",

@@ -58,6 +58,8 @@ Fuel and scrap are the two currencies that tie the loop together: detours earn t
 - **Brutes:** huge, can stop a small car dead. Only heavy vehicles or a boosted ram break through.
 - **Night swarms:** after dark, zombies are faster and travel in packs. Headlights slow them.
 
+Shamblers and runners are men and women alike: a diner waitress shambles with the rest, a student in a maroon hoodie runs with the runners. The infected are all adults.
+
 **Fuel and detours.** Fuel is the clock of the game. The main road rarely has enough. Optional detours (a dead town, a truck stop, a farm, a refinery) offer fuel, scrap and parts at a risk: tighter roads, more zombies, sometimes a gang outpost. June can spot detour signs once Bond is high enough.
 
 **Damage and repair.** The car has five parts: **engine, tires, armor, fuel tank, and windshield/lights**. Damage shows on the model (dented panels, a smoking hood, a cracked windshield) and changes handling. Repairs use **scrap** at safe stops; in emergencies June can do a quick-fix while you drive (one per section).

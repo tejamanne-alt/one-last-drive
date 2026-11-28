@@ -219,6 +219,32 @@ cream work shirt with a ragged hem, heavy brown work boots. Standing in a relaxe
 light grey background.
 ```
 
+### Runner, a young woman (`zombie_student`, 1.65 m)
+
+```
+Full-body front view of a realistic infected young woman for a serious game, not gory: a slim
+woman of about 19 with sickly, desaturated grey-green skin, pale clouded eyes with a faint
+yellow-green glow, and long dark brown hair in a loose ponytail coming undone, her mouth half open.
+An oversized faded maroon hoodie with no print, hood down, torn at one cuff and the hem; a small
+faded dark-green backpack on both shoulders; ripped light-blue jeans; worn grey canvas sneakers.
+Standing in a relaxed A-pose: feet apart, arms hanging loosely, angled about 40 degrees down and
+away from the body, elbows slightly bent, hands relaxed, palms turned in towards the thighs, the
+fingers gently curled. No blood, no wounds, no text. Plain light grey background.
+```
+
+### Shambler, a woman (`zombie_waitress`, 1.68 m)
+
+```
+Full-body front view of a realistic infected woman for a serious game, not gory: a roadside-diner
+waitress of about 45 with sickly, desaturated grey-green skin, pale clouded eyes with a faint
+yellow-green glow, greying auburn hair in a loose bun, a slack mouth and slightly hunched
+shoulders. A faded mint-green waitress dress with short sleeves, a white collar and white buttons,
+a grubby white apron with a front pocket, a blank name badge, beige tights laddered at both knees,
+worn white work shoes. Standing in a relaxed A-pose: feet apart, arms hanging loosely, angled about
+40 degrees down and away from the body, elbows slightly bent, hands relaxed, palms turned in towards
+the thighs, the fingers gently curled. No blood, no wounds, no text. Plain light grey background.
+```
+
 ## 5. Vehicles
 
 **Vehicles are now realistic.** Make vehicles and upgrades as realistic, film-quality models with true-to-life proportions and materials (the game adds its comic-book shading on top), using the four-view sheets in [art/prompt-sheet-3d.md](art/prompt-sheet-3d.md) or the web page; they supersede the stylised vehicle prompts below, which are kept for reference. People, zombies and props stay stylised.

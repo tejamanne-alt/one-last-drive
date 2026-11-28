@@ -28,7 +28,7 @@ Each person and zombie has its own fixes under its steps.
 
 ## Which assets
 
-57 assets: 10 people and zombies with four view prompts each (3 people, 4 zombies, 3 optional story characters), and 47 2 by 2 sheets (17 vehicles, 26 props and buildings, 4 upgrades). Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).
+59 assets: 12 people and zombies with four view prompts each (3 people, 6 zombies, 3 optional story characters), and 47 2 by 2 sheets (17 vehicles, 26 props and buildings, 4 upgrades). Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).
 
 Kept scripted, with no sheet (Meshy won't do them better): `fence_segment`, `jersey_barrier`, `street_light`, `telephone_pole`, `route66_shield`, `oil_slick_decal`, `caltrops`, `radio_tower`, `corn_patch`, and the upgrades `armor_plate_l`, `armor_plate_r`, `cage_windows`, `caltrop_dropper`, `nitrous_tanks`, `oil_dropper`, `reinforced_grille`, `smoke_canister`, `turbo_scoop`.
 
@@ -715,11 +715,205 @@ For Meshy's texture prompt in Image to 3D, or for Retexture on the finished mode
 Photorealistic film-quality infected giant, grim, not gory, true-to-life skin and fabric, even light, no baked shadows, no outlines. Far taller and wider than a man, enormous shoulders, bulging neck, huge forearms, small head with a heavy brow ridge, pale clouded eyes with a faint yellow-green glow, sickly desaturated grey-green skin. Faded blue-grey work overalls with chrome bib buttons, torn cream work shirt with a ragged hem, heavy brown work boots. No blood, no wounds.
 ```
 
+### 8. Runner, a young woman · `zombie_student`
+
+Four images, one per view, given to Meshy as front, left, right and back. The front comes first, in the A-pose Meshy's auto-rig needs; the other three are made with it attached, so her scale, pose and details match. All four share one square frame and scale (head and feet at the same heights), orthographic, evenly lit with no shadows, on plain light grey.
+
+Model: `art/meshy/characters/zombie_student.fbx` · Height 1.65 m · Meshy target 6,000 triangles · Symmetry on
+
+1. Make the front view first, in a Gemini chat for this group, uploading nothing: the prompt describes her. In the same chat, make the left, right and back views, one per message, uploading the front view you made (`zombie_student_front.png`): it fixes her scale, pose, colours and details for the others.
+2. Check each image: she stands in a relaxed A-pose, arms hanging loosely about 40 degrees down and out, with a gap of background between each arm and her body in the front and back views, feet flat and slightly apart; each hand relaxed, palm turned in, a thumb and four separate fingers gently curled: not stretched flat, fanned out or clenched; the same clothes, colours and details in all four, the top of her head and the soles of her feet at the same heights; in the left view she faces the left edge, in the right view the right edge, and in the back view her face is hidden; no outlines, shadow, floor or text; the backpack on both shoulders and the hood down, in every view; no print or writing on the hoodie; nothing gory: whole grey-green skin with no blood, wounds or bones, and pale clouded eyes with a faint yellow-green glow.
+3. Fix a view by asking for just the change, in the same chat. Facing the wrong way: *Using the image you just made, flip it left to right and keep everything else the same.* Arms not in the A-pose: *Using the image you just made, put her arms in a relaxed A-pose: hanging loosely, angled about 40 degrees down and away from her body, with a clear gap of background between each arm and her sides, the hands relaxed with the fingers gently curled. Keep everything else the same.* Hands stiff or wrong: *Using the image you just made, relax her hands so they hang naturally at rest: each palm turned in towards her thigh, a thumb and four separate fingers loosely together and gently curled, not stretched flat, fanned out or clenched, and keep everything else the same.* Drifted from the front view: *Using the image you just made, make her clothes, colours and details exactly as in the front view, and keep everything else the same.* Wrong size or place: *Using the image you just made, make her the same size and in the same place in the frame as in the front view, the top of her head and the soles of her feet at the same heights, and keep everything else the same.* Outlines, shadow or floor: *Using the image you just made, remove the black outlines, the shadow and the floor, keep the same flat colours, and keep everything else the same.* Anything gory: *Using the image you just made, remove any blood, wounds or bones, so the skin is whole and grey-green, and keep everything else the same.*
+4. Save them as `zombie_student_front.png`, `zombie_student_left.png`, `zombie_student_right.png` and `zombie_student_back.png` in `art/references/`.
+5. In Meshy, **Image to 3D** with several images (multi-image to 3D): upload the four as front, left, right and back. Turn **symmetry on**: it keeps the two sides, hands and feet matching. Choose **Smart Topology** if it is offered, otherwise the newest model; texture **on** at 2048 with PBR maps off; pose **A-pose**; triangle topology with a target of about **6,000** triangles (or **Remesh** to that after). Paste the **Meshy texture prompt** below where Meshy takes a texture prompt.
+6. Check the model in Meshy's viewer before going on: relaxed hands with a separate thumb and four separate fingers, none fused into a block, no extra limbs, no holes, and the back not a mirror of the front. Regenerate if not (one or two tries is normal), or run **Retexture** with the texture prompt if only the colours are off.
+7. **Animate** > **Rig**: select the model, character type **Humanoid**, place the joint markers (chin, wrists, elbows, knees, groin), set the height to **1.65 m** and confirm. No animations are needed: the game poses her itself.
+8. Export as **FBX** (skeleton template Mixamo, the default; textures embedded or alongside) and save it as `art/meshy/characters/zombie_student.fbx` with the four images in `art/references/` (or upload them all in the chat). I then fit it to the game (its size, facing and the comic shader's skin and cloth parts) and cut it into its puppet parts along the rig.
+
+#### Front · `zombie_student_front.png`
+
+1:1 square · Upload: nothing (the prompt describes her)
+
+```text
+Create a 1:1 square image.
+
+A full-length front view of a fast, lean infected young woman, a realistic zombie for a serious game, for building a 3D model: a slim young woman of about 19 turned zombie, with sickly, desaturated grey-green skin, glowing yellow-green eyes and long dark brown hair in a loose ponytail coming undone, a few strands falling across her face. She wears an oversized faded maroon hoodie with no print, its hood down, torn at one cuff and along the hem; a small faded dark-green backpack on both shoulders; ripped light-blue jeans; and worn grey canvas sneakers. Realistic adult proportions and anatomy: a natural head and hands, real body weight, and clothing that folds and creases like real cloth. She is about 1.65 m tall.
+
+She faces the viewer squarely and stands in a relaxed, symmetrical A-pose, the pose Meshy's auto-rigging needs: upright and at ease, her weight on both feet, feet flat, toes forward and slightly apart (about hip-width); her arms hanging loosely, angled about 40 degrees down and away from her body with the elbows very slightly bent, so a clear gap of background shows between each arm and her sides all the way from armpit to hand; her hands relaxed and natural, as if hanging at rest: palms turned in towards her thighs, the fingers loosely together and gently curled, the thumb resting easily beside them, each finger still clearly separate; never stretched flat, fanned out or reaching, and never fists; her shoulders relaxed and her head level, looking straight ahead. Her mouth hangs half open, the eyes blank.
+
+The infected in this game are grim and realistic, like a serious zombie film, kept free of gore: the skin is whole and unbroken, the torn, filthy clothes are free of blood, and nothing inside the body shows. They are people the virus has turned, with sallow, desaturated grey-green skin, mottled and dry, dark veins showing faintly at the temples and wrists, sunken cheeks, dark rings round the eyes, and eyes clouded pale with a faint yellow-green glow, so they read against any background.
+
+Show only her: one full-length figure, centred, from the top of her head to the soles of her feet, filling about 85 percent of the image height, with clear space all round and nothing cropped. Draw her orthographic and straight on at her own chest height, with no perspective. Light her evenly and softly from the front, so the colours read true, with no cast shadows and no strong highlights. A plain, flat light-grey background, with no floor, no shadow on the ground, and no text, labels, frames or other objects.
+
+Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
+```
+
+#### Left · `zombie_student_left.png`
+
+1:1 square · Upload: `zombie_student_front.png`
+
+```text
+Create a 1:1 square image.
+
+Use the image I've uploaded: the front view of this zombie, for her exact size, position in the frame, proportions, face, hair, clothes, colours and every detail. Match it exactly.
+
+The same zombie in the same maroon hoodie, seen exactly from her left side: a true 90-degree profile, so we see her left side and she faces the left edge of the image. She stands in the same A-pose as in the front view, seen from the side: upright, feet flat and slightly apart, her near arm hanging loosely, angled down and out from the shoulder, the elbow very slightly bent, its hand relaxed with the palm turned in and the fingers gently curled, and her far arm hidden behind her body. Show her profile clearly: the slim build, the head tipped a little forward, the half-open mouth in profile, the ponytail falling down her back, the oversized maroon hoodie with its hood down, the backpack on her back, the ripped jeans and the grey canvas sneakers.
+
+The infected in this game are grim and realistic, like a serious zombie film, kept free of gore: the skin is whole and unbroken, the torn, filthy clothes are free of blood, and nothing inside the body shows. They are people the virus has turned, with sallow, desaturated grey-green skin, mottled and dry, dark veins showing faintly at the temples and wrists, sunken cheeks, dark rings round the eyes, and eyes clouded pale with a faint yellow-green glow, so they read against any background.
+
+Keep her the same size and in the same place as in the front view: the top of her head and the soles of her feet at the same heights, centred, filling about 85 percent of the image height, with clear space all round and nothing cropped. Draw her orthographic and straight on at her own chest height, with no perspective. Light her evenly and softly, with no cast shadows and no strong highlights. A plain, flat light-grey background, with no floor, no shadow on the ground, and no text, labels, frames or other objects.
+
+Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
+```
+
+#### Right · `zombie_student_right.png`
+
+1:1 square · Upload: `zombie_student_front.png`
+
+```text
+Create a 1:1 square image.
+
+Use the image I've uploaded: the front view of this zombie, for her exact size, position in the frame, proportions, face, hair, clothes, colours and every detail. Match it exactly.
+
+The same zombie in the same maroon hoodie, seen exactly from her right side: a true 90-degree profile, so we see her right side and she faces the right edge of the image. She stands in the same A-pose as in the front view, seen from the side: upright, feet flat and slightly apart, her near arm hanging loosely, angled down and out from the shoulder, the elbow very slightly bent, its hand relaxed with the palm turned in and the fingers gently curled, and her far arm hidden behind her body. Show her profile clearly: the slim build, the head tipped a little forward, the half-open mouth in profile, the ponytail falling down her back, the oversized maroon hoodie with its hood down, the backpack on her back, the ripped jeans and the grey canvas sneakers.
+
+The infected in this game are grim and realistic, like a serious zombie film, kept free of gore: the skin is whole and unbroken, the torn, filthy clothes are free of blood, and nothing inside the body shows. They are people the virus has turned, with sallow, desaturated grey-green skin, mottled and dry, dark veins showing faintly at the temples and wrists, sunken cheeks, dark rings round the eyes, and eyes clouded pale with a faint yellow-green glow, so they read against any background.
+
+Keep her the same size and in the same place as in the front view: the top of her head and the soles of her feet at the same heights, centred, filling about 85 percent of the image height, with clear space all round and nothing cropped. Draw her orthographic and straight on at her own chest height, with no perspective. Light her evenly and softly, with no cast shadows and no strong highlights. A plain, flat light-grey background, with no floor, no shadow on the ground, and no text, labels, frames or other objects.
+
+Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
+```
+
+#### Back · `zombie_student_back.png`
+
+1:1 square · Upload: `zombie_student_front.png`
+
+```text
+Create a 1:1 square image.
+
+Use the image I've uploaded: the front view of this zombie, for her exact size, position in the frame, proportions, hair, clothes, colours and every detail, seen here from behind. Match it exactly.
+
+The same zombie in the same maroon hoodie, seen exactly from behind: we look at her back, and she faces away from us, into the picture, so her face is hidden. She stands in the same A-pose as in the front view, seen from behind: upright, feet flat and slightly apart with the heels towards us, arms hanging loosely, angled about 40 degrees down and away from her body with a clear gap of background between each arm and her sides, the hands relaxed with the palms turned in and the fingers gently curled, just as in the front view.
+
+Show her back clearly: the back of her head with the loose dark brown ponytail; the hood of the maroon hoodie lying down between her shoulders; the small dark-green backpack on both shoulders; the backs of the ripped light-blue jeans; and the heels of her grey canvas sneakers.
+
+The infected in this game are grim and realistic, like a serious zombie film, kept free of gore: the skin is whole and unbroken, the torn, filthy clothes are free of blood, and nothing inside the body shows. They are people the virus has turned, with sallow, desaturated grey-green skin, mottled and dry, dark veins showing faintly at the temples and wrists, sunken cheeks, dark rings round the eyes, and eyes clouded pale with a faint yellow-green glow, so they read against any background.
+
+Keep her the same size and in the same place as in the front view: the top of her head and the soles of her feet at the same heights, centred, filling about 85 percent of the image height, with clear space all round and nothing cropped. Draw her orthographic and straight on at her own chest height, with no perspective. Light her evenly and softly, with no cast shadows and no strong highlights. A plain, flat light-grey background, with no floor, no shadow on the ground, and no text, labels, frames or other objects.
+
+Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
+```
+
+#### Meshy texture prompt
+
+For Meshy's texture prompt in Image to 3D, or for Retexture on the finished model:
+
+```text
+Photorealistic film-quality infected young woman, grim, not gory, true-to-life skin and torn fabric, even light, no baked shadows, no outlines. Slim woman of about 19, sickly desaturated grey-green skin, pale clouded eyes with a faint yellow-green glow, long dark brown hair in a loose ponytail coming undone, mouth half open. Oversized faded maroon hoodie with no print, torn at one cuff and the hem, small faded dark-green backpack, ripped light-blue jeans, worn grey canvas sneakers. No blood, no wounds, no text.
+```
+
+### 9. Shambler, a woman · `zombie_waitress`
+
+Four images, one per view, given to Meshy as front, left, right and back. The front comes first, in the A-pose Meshy's auto-rig needs; the other three are made with it attached, so her scale, pose and details match. All four share one square frame and scale (head and feet at the same heights), orthographic, evenly lit with no shadows, on plain light grey.
+
+Model: `art/meshy/characters/zombie_waitress.fbx` · Height 1.68 m · Meshy target 6,000 triangles · Symmetry on
+
+1. Make the front view first, in a Gemini chat for this group, uploading nothing: the prompt describes her. In the same chat, make the left, right and back views, one per message, uploading the front view you made (`zombie_waitress_front.png`): it fixes her scale, pose, colours and details for the others.
+2. Check each image: she stands in a relaxed A-pose, arms hanging loosely about 40 degrees down and out, with a gap of background between each arm and her body in the front and back views, feet flat and slightly apart; each hand relaxed, palm turned in, a thumb and four separate fingers gently curled: not stretched flat, fanned out or clenched; the same clothes, colours and details in all four, the top of her head and the soles of her feet at the same heights; in the left view she faces the left edge, in the right view the right edge, and in the back view her face is hidden; no outlines, shadow, floor or text; the apron's bow at the back, its pocket at the front; the name badge blank, with no writing; nothing gory: whole grey-green skin with no blood, wounds or bones, and pale clouded eyes with a faint yellow-green glow.
+3. Fix a view by asking for just the change, in the same chat. Facing the wrong way: *Using the image you just made, flip it left to right and keep everything else the same.* Arms not in the A-pose: *Using the image you just made, put her arms in a relaxed A-pose: hanging loosely, angled about 40 degrees down and away from her body, with a clear gap of background between each arm and her sides, the hands relaxed with the fingers gently curled. Keep everything else the same.* Hands stiff or wrong: *Using the image you just made, relax her hands so they hang naturally at rest: each palm turned in towards her thigh, a thumb and four separate fingers loosely together and gently curled, not stretched flat, fanned out or clenched, and keep everything else the same.* Drifted from the front view: *Using the image you just made, make her clothes, colours and details exactly as in the front view, and keep everything else the same.* Wrong size or place: *Using the image you just made, make her the same size and in the same place in the frame as in the front view, the top of her head and the soles of her feet at the same heights, and keep everything else the same.* Outlines, shadow or floor: *Using the image you just made, remove the black outlines, the shadow and the floor, keep the same flat colours, and keep everything else the same.* Anything gory: *Using the image you just made, remove any blood, wounds or bones, so the skin is whole and grey-green, and keep everything else the same.*
+4. Save them as `zombie_waitress_front.png`, `zombie_waitress_left.png`, `zombie_waitress_right.png` and `zombie_waitress_back.png` in `art/references/`.
+5. In Meshy, **Image to 3D** with several images (multi-image to 3D): upload the four as front, left, right and back. Turn **symmetry on**: it keeps the two sides, hands and feet matching. Choose **Smart Topology** if it is offered, otherwise the newest model; texture **on** at 2048 with PBR maps off; pose **A-pose**; triangle topology with a target of about **6,000** triangles (or **Remesh** to that after). Paste the **Meshy texture prompt** below where Meshy takes a texture prompt.
+6. Check the model in Meshy's viewer before going on: relaxed hands with a separate thumb and four separate fingers, none fused into a block, no extra limbs, no holes, and the back not a mirror of the front. Regenerate if not (one or two tries is normal), or run **Retexture** with the texture prompt if only the colours are off.
+7. **Animate** > **Rig**: select the model, character type **Humanoid**, place the joint markers (chin, wrists, elbows, knees, groin), set the height to **1.68 m** and confirm. No animations are needed: the game poses her itself.
+8. Export as **FBX** (skeleton template Mixamo, the default; textures embedded or alongside) and save it as `art/meshy/characters/zombie_waitress.fbx` with the four images in `art/references/` (or upload them all in the chat). I then fit it to the game (its size, facing and the comic shader's skin and cloth parts) and cut it into its puppet parts along the rig.
+
+#### Front · `zombie_waitress_front.png`
+
+1:1 square · Upload: nothing (the prompt describes her)
+
+```text
+Create a 1:1 square image.
+
+A full-length front view of an infected woman, a realistic zombie for a serious game, for building a 3D model: a woman of about 45 turned zombie, a roadside-diner waitress, with sickly, desaturated grey-green skin, glowing yellow-green eyes and greying auburn hair in a bun coming loose, strands hanging by her face. She wears a faded mint-green waitress dress with short sleeves, a white collar and a row of white buttons down the front; a grubby white apron tied at the waist, with a small front pocket; a blank name badge on her chest; beige tights laddered at both knees; and worn white work shoes. Her shoulders are slightly hunched. Realistic adult proportions and anatomy: a natural head and hands, real body weight, and clothing that folds and creases like real cloth. She is about 1.68 m tall.
+
+She faces the viewer squarely and stands in a relaxed, symmetrical A-pose, the pose Meshy's auto-rigging needs: upright and at ease, her weight on both feet, feet flat, toes forward and slightly apart (about hip-width); her arms hanging loosely, angled about 40 degrees down and away from her body with the elbows very slightly bent, so a clear gap of background shows between each arm and her sides all the way from armpit to hand; her hands relaxed and natural, as if hanging at rest: palms turned in towards her thighs, the fingers loosely together and gently curled, the thumb resting easily beside them, each finger still clearly separate; never stretched flat, fanned out or reaching, and never fists; her shoulders relaxed and her head level, looking straight ahead. Even with her hunched shoulders, she holds the A-pose. A slack, vacant stare, the mouth slightly open.
+
+The infected in this game are grim and realistic, like a serious zombie film, kept free of gore: the skin is whole and unbroken, the torn, filthy clothes are free of blood, and nothing inside the body shows. They are people the virus has turned, with sallow, desaturated grey-green skin, mottled and dry, dark veins showing faintly at the temples and wrists, sunken cheeks, dark rings round the eyes, and eyes clouded pale with a faint yellow-green glow, so they read against any background.
+
+Show only her: one full-length figure, centred, from the top of her head to the soles of her feet, filling about 85 percent of the image height, with clear space all round and nothing cropped. Draw her orthographic and straight on at her own chest height, with no perspective. Light her evenly and softly from the front, so the colours read true, with no cast shadows and no strong highlights. A plain, flat light-grey background, with no floor, no shadow on the ground, and no text, labels, frames or other objects.
+
+Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
+```
+
+#### Left · `zombie_waitress_left.png`
+
+1:1 square · Upload: `zombie_waitress_front.png`
+
+```text
+Create a 1:1 square image.
+
+Use the image I've uploaded: the front view of this zombie, for her exact size, position in the frame, proportions, face, hair, clothes, colours and every detail. Match it exactly.
+
+The same zombie in the same diner uniform, seen exactly from her left side: a true 90-degree profile, so we see her left side and she faces the left edge of the image. She stands in the same A-pose as in the front view, seen from the side: upright, feet flat and slightly apart, her near arm hanging loosely, angled down and out from the shoulder, the elbow very slightly bent, its hand relaxed with the palm turned in and the fingers gently curled, and her far arm hidden behind her body. Show her profile clearly: the slightly hunched shoulders and the head pushed a little forward, the loose bun and the stray strands, the slack mouth in profile, the mint dress with its white collar, the apron tied at the waist with its bow at the back, the laddered tights and the white work shoes.
+
+The infected in this game are grim and realistic, like a serious zombie film, kept free of gore: the skin is whole and unbroken, the torn, filthy clothes are free of blood, and nothing inside the body shows. They are people the virus has turned, with sallow, desaturated grey-green skin, mottled and dry, dark veins showing faintly at the temples and wrists, sunken cheeks, dark rings round the eyes, and eyes clouded pale with a faint yellow-green glow, so they read against any background.
+
+Keep her the same size and in the same place as in the front view: the top of her head and the soles of her feet at the same heights, centred, filling about 85 percent of the image height, with clear space all round and nothing cropped. Draw her orthographic and straight on at her own chest height, with no perspective. Light her evenly and softly, with no cast shadows and no strong highlights. A plain, flat light-grey background, with no floor, no shadow on the ground, and no text, labels, frames or other objects.
+
+Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
+```
+
+#### Right · `zombie_waitress_right.png`
+
+1:1 square · Upload: `zombie_waitress_front.png`
+
+```text
+Create a 1:1 square image.
+
+Use the image I've uploaded: the front view of this zombie, for her exact size, position in the frame, proportions, face, hair, clothes, colours and every detail. Match it exactly.
+
+The same zombie in the same diner uniform, seen exactly from her right side: a true 90-degree profile, so we see her right side and she faces the right edge of the image. She stands in the same A-pose as in the front view, seen from the side: upright, feet flat and slightly apart, her near arm hanging loosely, angled down and out from the shoulder, the elbow very slightly bent, its hand relaxed with the palm turned in and the fingers gently curled, and her far arm hidden behind her body. Show her profile clearly: the slightly hunched shoulders and the head pushed a little forward, the loose bun and the stray strands, the slack mouth in profile, the mint dress with its white collar, the apron tied at the waist with its bow at the back, the laddered tights and the white work shoes.
+
+The infected in this game are grim and realistic, like a serious zombie film, kept free of gore: the skin is whole and unbroken, the torn, filthy clothes are free of blood, and nothing inside the body shows. They are people the virus has turned, with sallow, desaturated grey-green skin, mottled and dry, dark veins showing faintly at the temples and wrists, sunken cheeks, dark rings round the eyes, and eyes clouded pale with a faint yellow-green glow, so they read against any background.
+
+Keep her the same size and in the same place as in the front view: the top of her head and the soles of her feet at the same heights, centred, filling about 85 percent of the image height, with clear space all round and nothing cropped. Draw her orthographic and straight on at her own chest height, with no perspective. Light her evenly and softly, with no cast shadows and no strong highlights. A plain, flat light-grey background, with no floor, no shadow on the ground, and no text, labels, frames or other objects.
+
+Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
+```
+
+#### Back · `zombie_waitress_back.png`
+
+1:1 square · Upload: `zombie_waitress_front.png`
+
+```text
+Create a 1:1 square image.
+
+Use the image I've uploaded: the front view of this zombie, for her exact size, position in the frame, proportions, hair, clothes, colours and every detail, seen here from behind. Match it exactly.
+
+The same zombie in the same diner uniform, seen exactly from behind: we look at her back, and she faces away from us, into the picture, so her face is hidden. She stands in the same A-pose as in the front view, seen from behind: upright, feet flat and slightly apart with the heels towards us, arms hanging loosely, angled about 40 degrees down and away from her body with a clear gap of background between each arm and her sides, the hands relaxed with the palms turned in and the fingers gently curled, just as in the front view.
+
+Show her back clearly: the back of her head with the loose greying auburn bun; the plain back of the mint dress; the apron's ties knotted in a bow at the small of her back; the beige tights; and the heels of her white work shoes.
+
+The infected in this game are grim and realistic, like a serious zombie film, kept free of gore: the skin is whole and unbroken, the torn, filthy clothes are free of blood, and nothing inside the body shows. They are people the virus has turned, with sallow, desaturated grey-green skin, mottled and dry, dark veins showing faintly at the temples and wrists, sunken cheeks, dark rings round the eyes, and eyes clouded pale with a faint yellow-green glow, so they read against any background.
+
+Keep her the same size and in the same place as in the front view: the top of her head and the soles of her feet at the same heights, centred, filling about 85 percent of the image height, with clear space all round and nothing cropped. Draw her orthographic and straight on at her own chest height, with no perspective. Light her evenly and softly, with no cast shadows and no strong highlights. A plain, flat light-grey background, with no floor, no shadow on the ground, and no text, labels, frames or other objects.
+
+Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
+```
+
+#### Meshy texture prompt
+
+For Meshy's texture prompt in Image to 3D, or for Retexture on the finished model:
+
+```text
+Photorealistic film-quality infected woman, grim, not gory, true-to-life skin and worn fabric, even light, no baked shadows, no outlines. Woman of about 45, sickly desaturated grey-green skin, pale clouded eyes with a faint yellow-green glow, greying auburn hair in a loose bun, slack mouth, slightly hunched. Faded mint-green diner waitress dress with short sleeves, white collar and white buttons, grubby white apron with a front pocket, blank name badge, beige tights laddered at both knees, worn white work shoes. No blood, no wounds, no text.
+```
+
 ## Vehicles
 
 The cars, the Rust Saints' raider, tow rig and chopper, the semi and its trailer, and the roadside wreck: one landscape 2 by 2 sheet each, realistic and film-quality (the game adds its comic-book shading on top). Every brand is fictional, so the prompts describe shapes, never real makes or models, and give each its own grille, lights and lines. The wheels spin in the game; I swap them for the game's own after import.
 
-### 8. Vance Stallion GT (Cal's car, a classic muscle coupe) · `vance_stallion_gt`
+### 10. Vance Stallion GT (Cal's car, a classic muscle coupe) · `vance_stallion_gt`
 
 **Start here** · Save as `vance_stallion_gt_views.png` · 3:2 landscape · Upload: `L1_key_art.png` · Meshy target 15,000 triangles · Model: `art/meshy/cars/vance_stallion_gt.glb`
 
@@ -735,7 +929,7 @@ Nobody is inside, no driver, passengers, heads or figures of any kind: the windo
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 9. Dominion Brigand (a 1970-style muscle coupe, a find) · `dominion_brigand`
+### 11. Dominion Brigand (a 1970-style muscle coupe, a find) · `dominion_brigand`
 
 Save as `dominion_brigand_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/dominion_brigand.glb`
 
@@ -749,7 +943,7 @@ Nobody is inside, no driver, passengers, heads or figures of any kind: the windo
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 10. Meridian Kestrel (a 1969-style pony coupe, a find) · `meridian_kestrel`
+### 12. Meridian Kestrel (a 1969-style pony coupe, a find) · `meridian_kestrel`
 
 Save as `meridian_kestrel_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/meridian_kestrel.glb`
 
@@ -763,7 +957,7 @@ Nobody is inside, no driver, passengers, heads or figures of any kind: the windo
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 11. Coronet Skyliner (a sky-blue 1949 convertible, roof down) · `coronet_skyliner`
+### 13. Coronet Skyliner (a sky-blue 1949 convertible, roof down) · `coronet_skyliner`
 
 Save as `coronet_skyliner_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/coronet_skyliner.glb`
 
@@ -779,7 +973,7 @@ Nobody is inside: the open cabin and its seats are empty. The wheels are round a
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 12. Stratos R9 (the supercar, a rare find) · `stratos_r9`
+### 14. Stratos R9 (the supercar, a rare find) · `stratos_r9`
 
 Save as `stratos_r9_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/stratos_r9.glb`
 
@@ -793,7 +987,7 @@ Nobody is inside, no driver, passengers, heads or figures of any kind: the windo
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 13. Vance Thoroughbred (the last car, into Santa Monica) · `vance_thoroughbred`
+### 15. Vance Thoroughbred (the last car, into Santa Monica) · `vance_thoroughbred`
 
 Save as `vance_thoroughbred_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/vance_thoroughbred.glb`
 
@@ -807,7 +1001,7 @@ Nobody is inside, no driver, passengers, heads or figures of any kind: the windo
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 14. Hoshi Kite (compact, found on the road) · `hoshi_kite`
+### 16. Hoshi Kite (compact, found on the road) · `hoshi_kite`
 
 Save as `hoshi_kite_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/hoshi_kite.glb`
 
@@ -823,7 +1017,7 @@ Nobody is inside, no driver, passengers, heads or figures of any kind: the windo
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 15. Ridgeback Outlaw 4x4 (pickup) · `ridgeback_outlaw`
+### 17. Ridgeback Outlaw 4x4 (pickup) · `ridgeback_outlaw`
 
 Save as `ridgeback_outlaw_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/ridgeback_outlaw.glb`
 
@@ -837,7 +1031,7 @@ Nobody is inside, no driver, passengers, heads or figures of any kind: the windo
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 16. Bulwark M7 (armoured truck) · `bulwark_m7`
+### 18. Bulwark M7 (armoured truck) · `bulwark_m7`
 
 Save as `bulwark_m7_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/bulwark_m7.glb`
 
@@ -851,7 +1045,7 @@ Nobody is inside, no driver, passengers, heads or figures of any kind: the windo
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 17. Volta Arc (electric car) · `volta_arc`
+### 19. Volta Arc (electric car) · `volta_arc`
 
 Save as `volta_arc_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/volta_arc.glb`
 
@@ -865,7 +1059,7 @@ Nobody is inside, no driver, passengers, heads or figures of any kind: the windo
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 18. Pioneer Wanderer RV (motorhome) · `pioneer_wanderer`
+### 20. Pioneer Wanderer RV (motorhome) · `pioneer_wanderer`
 
 Save as `pioneer_wanderer_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/pioneer_wanderer.glb`
 
@@ -879,7 +1073,7 @@ Nobody is inside, no driver, passengers, heads or figures of any kind: the windo
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 19. Halvorsen Titan 18 (semi tractor) · `halvorsen_titan18`
+### 21. Halvorsen Titan 18 (semi tractor) · `halvorsen_titan18`
 
 Save as `halvorsen_titan18_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/halvorsen_titan18.glb`
 
@@ -893,7 +1087,7 @@ Nobody is inside, no driver, passengers, heads or figures of any kind: the windo
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 20. Halvorsen trailer (53-foot box) · `halvorsen_trailer`
+### 22. Halvorsen trailer (53-foot box) · `halvorsen_trailer`
 
 Save as `halvorsen_trailer_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/halvorsen_trailer.glb`
 
@@ -909,7 +1103,7 @@ The wheels are round and read clearly as separate parts. The box sides are plain
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 21. Rust Saints Raider (gang car) · `rust_saints_raider`
+### 23. Rust Saints Raider (gang car) · `rust_saints_raider`
 
 Save as `rust_saints_raider_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/rust_saints_raider.glb`
 
@@ -923,7 +1117,7 @@ Nobody is inside, no driver, passengers, heads or figures of any kind: the windo
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 22. Rust Saints Tow Rig (the Level 3 boss) · `rust_saints_towrig`
+### 24. Rust Saints Tow Rig (the Level 3 boss) · `rust_saints_towrig`
 
 Save as `rust_saints_towrig_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/rust_saints_towrig.glb`
 
@@ -939,7 +1133,7 @@ Nobody is inside, no driver, passengers, heads or figures of any kind: the windo
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 23. Rust Saints chopper · `rust_saints_bike`
+### 25. Rust Saints chopper · `rust_saints_bike`
 
 Save as `rust_saints_bike_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/rust_saints_bike.glb`
 
@@ -953,7 +1147,7 @@ Nobody is riding it. Its two wheels are round and read clearly as separate parts
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 24. Burnt-out sedan (roadside wreck) · `wreck_sedan`
+### 26. Burnt-out sedan (roadside wreck) · `wreck_sedan`
 
 Save as `wreck_sedan_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/wreck_sedan.glb`
 
@@ -971,7 +1165,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 The Route 66 kit: buildings, signs, landmarks, roadside props, pickups, trees and rocks. One 2 by 2 sheet each. The simple, thin or exact-size pieces stay scripted and have no sheet: `fence_segment`, `jersey_barrier`, `street_light`, `telephone_pole`, `route66_shield`, `oil_slick_decal`, `caltrops`, `radio_tower`, `corn_patch`.
 
-### 25. Roadside giant · `roadside_giant`
+### 27. Roadside giant · `roadside_giant`
 
 Save as `roadside_giant_views.png` · 1:1 square · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/roadside_giant.glb`
 
@@ -983,7 +1177,7 @@ A model sheet for building a 3D model of an original roadside fibreglass statue 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 26. Chrome diner · `diner`
+### 28. Chrome diner · `diner`
 
 Save as `diner_views.png` · 3:2 landscape · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/diner.glb`
 
@@ -995,7 +1189,7 @@ A model sheet for building a 3D model of a long 1950s chrome roadside diner: a l
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 27. Diner sign · `diner_sign`
+### 29. Diner sign · `diner_sign`
 
 Save as `diner_sign_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/diner_sign.glb`
 
@@ -1007,7 +1201,7 @@ A model sheet for building a 3D model of a tall roadside diner sign on two steel
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 28. Motel wing · `motel_block`
+### 30. Motel wing · `motel_block`
 
 Save as `motel_block_views.png` · 3:2 landscape · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/motel_block.glb`
 
@@ -1019,7 +1213,7 @@ A model sheet for building a 3D model of a one-storey 1950s roadside motel wing:
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 29. Motel sign · `motel_sign`
+### 31. Motel sign · `motel_sign`
 
 Save as `motel_sign_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/motel_sign.glb`
 
@@ -1031,7 +1225,7 @@ A model sheet for building a 3D model of a tall vertical neon motel sign on two 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 30. Gas station · `gas_station`
+### 32. Gas station · `gas_station`
 
 Save as `gas_station_views.png` · 3:2 landscape · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/gas_station.glb`
 
@@ -1043,7 +1237,7 @@ A model sheet for building a 3D model of a small 1950s roadside gas station: a b
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 31. Gas pump · `gas_pump`
+### 33. Gas pump · `gas_pump`
 
 Save as `gas_pump_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/gas_pump.glb`
 
@@ -1055,7 +1249,7 @@ A model sheet for building a 3D model of a single vintage 1950s gas pump: a roun
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 32. Repair garage · `garage`
+### 34. Repair garage · `garage`
 
 Save as `garage_views.png` · 3:2 landscape · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/garage.glb`
 
@@ -1067,7 +1261,7 @@ A model sheet for building a 3D model of a small-town auto repair garage: brick 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 33. Farmhouse · `farmhouse`
+### 35. Farmhouse · `farmhouse`
 
 Save as `farmhouse_views.png` · 1:1 square · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/farmhouse.glb`
 
@@ -1079,7 +1273,7 @@ A model sheet for building a 3D model of a two-storey Midwestern farmhouse: whit
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 34. Red barn · `barn`
+### 36. Red barn · `barn`
 
 Save as `barn_views.png` · 3:2 landscape · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/barn.glb`
 
@@ -1091,7 +1285,7 @@ A model sheet for building a 3D model of a big red Midwestern barn with a gambre
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 35. Grain elevator · `grain_elevator`
+### 37. Grain elevator · `grain_elevator`
 
 Save as `grain_elevator_views.png` · 1:1 square · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/grain_elevator.glb`
 
@@ -1103,7 +1297,7 @@ A model sheet for building a 3D model of a tall concrete grain elevator: a clust
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 36. Water tower · `water_tower`
+### 38. Water tower · `water_tower`
 
 Save as `water_tower_views.png` · 1:1 square · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/water_tower.glb`
 
@@ -1115,7 +1309,7 @@ A model sheet for building a 3D model of a small-town water tower: a round tank 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 37. Farm windmill · `windmill`
+### 39. Farm windmill · `windmill`
 
 Save as `windmill_views.png` · 1:1 square · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/windmill.glb`
 
@@ -1129,7 +1323,7 @@ A model sheet for building a 3D model of a classic American farm windmill: a tal
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 38. Billboard · `billboard`
+### 40. Billboard · `billboard`
 
 Save as `billboard_views.png` · 3:2 landscape · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/billboard.glb`
 
@@ -1141,7 +1335,7 @@ A model sheet for building a 3D model of a weathered roadside billboard: a big f
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 39. Scenic overlook sign · `overlook_sign`
+### 41. Scenic overlook sign · `overlook_sign`
 
 Save as `overlook_sign_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/overlook_sign.glb`
 
@@ -1153,7 +1347,7 @@ A model sheet for building a 3D model of a wooden scenic-overlook sign on two po
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 40. Junk roadblock · `roadblock_junk`
+### 42. Junk roadblock · `roadblock_junk`
 
 Save as `roadblock_junk_views.png` · 3:2 landscape · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/roadblock_junk.glb`
 
@@ -1165,7 +1359,7 @@ A model sheet for building a 3D model of a makeshift road barricade: two tilted 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 41. Tyre pile · `tire_pile`
+### 43. Tyre pile · `tire_pile`
 
 Save as `tire_pile_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/tire_pile.glb`
 
@@ -1177,7 +1371,7 @@ A model sheet for building a 3D model of a loose pile of six old car tyres, worn
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 42. Oil drum · `oil_drum`
+### 44. Oil drum · `oil_drum`
 
 Save as `oil_drum_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/oil_drum.glb`
 
@@ -1189,7 +1383,7 @@ A model sheet for building a 3D model of a dented, rusty 55-gallon steel oil dru
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 43. Fuel can (pickup) · `pickup_fuel_can`
+### 45. Fuel can (pickup) · `pickup_fuel_can`
 
 Save as `pickup_fuel_can_views.png` · 1:1 square · Upload: nothing · Meshy target 500 triangles · Model: `art/meshy/route66/pickup_fuel_can.glb`
 
@@ -1201,7 +1395,7 @@ A model sheet for building a 3D model of a red steel jerry can with its three-ha
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 44. Car battery (pickup) · `pickup_part_battery`
+### 46. Car battery (pickup) · `pickup_part_battery`
 
 Save as `pickup_part_battery_views.png` · 1:1 square · Upload: nothing · Meshy target 500 triangles · Model: `art/meshy/route66/pickup_part_battery.glb`
 
@@ -1213,7 +1407,7 @@ A model sheet for building a 3D model of a heavy car battery: a black case, one 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 45. Salvage scrap (pickup) · `pickup_scrap`
+### 47. Salvage scrap (pickup) · `pickup_scrap`
 
 Save as `pickup_scrap_views.png` · 1:1 square · Upload: nothing · Meshy target 500 triangles · Model: `art/meshy/route66/pickup_scrap.glb`
 
@@ -1225,7 +1419,7 @@ A model sheet for building a 3D model of a small heap of salvage scrap: bent ste
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 46. Cottonwood tree · `tree_cottonwood`
+### 48. Cottonwood tree · `tree_cottonwood`
 
 Save as `tree_cottonwood_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/tree_cottonwood.glb`
 
@@ -1237,7 +1431,7 @@ A model sheet for building a 3D model of a big Midwestern cottonwood tree: a thi
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 47. Dead tree · `tree_dead`
+### 49. Dead tree · `tree_dead`
 
 Save as `tree_dead_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/tree_dead.glb`
 
@@ -1249,7 +1443,7 @@ A model sheet for building a 3D model of a dead, leafless desert tree with a twi
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 48. Roadside bush · `bush`
+### 50. Roadside bush · `bush`
 
 Save as `bush_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/bush.glb`
 
@@ -1261,7 +1455,7 @@ A model sheet for building a 3D model of a round, scrubby roadside bush of small
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 49. Large rock · `rock_large`
+### 51. Large rock · `rock_large`
 
 Save as `rock_large_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/rock_large.glb`
 
@@ -1273,7 +1467,7 @@ A model sheet for building a 3D model of a big, faceted red-sandstone boulder wi
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 50. Small rock · `rock_small`
+### 52. Small rock · `rock_small`
 
 Save as `rock_small_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/rock_small.glb`
 
@@ -1289,7 +1483,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 The four car upgrades worth trying in Meshy, each shown on its own, not on a car, in the same realistic style as the vehicles. The rest stay scripted.
 
-### 51. Plough blade · `plow_blade`
+### 53. Plough blade · `plow_blade`
 
 Save as `plow_blade_views.png` · 3:2 landscape · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/upgrades/plow_blade.glb`
 
@@ -1301,7 +1495,7 @@ A model sheet for building a 3D model of a welded steel snow-plough blade made t
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 52. Spiked bumper · `spiked_bumper`
+### 54. Spiked bumper · `spiked_bumper`
 
 Save as `spiked_bumper_views.png` · 3:2 landscape · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/upgrades/spiked_bumper.glb`
 
@@ -1313,7 +1507,7 @@ A model sheet for building a 3D model of a heavy welded steel front bumper bar s
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 53. Roof spotlight · `roof_spotlight`
+### 55. Roof spotlight · `roof_spotlight`
 
 Save as `roof_spotlight_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/upgrades/roof_spotlight.glb`
 
@@ -1325,7 +1519,7 @@ A model sheet for building a 3D model of a big round roof-mounted spotlight on a
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 54. Harpoon launcher · `harpoon_launcher`
+### 56. Harpoon launcher · `harpoon_launcher`
 
 Save as `harpoon_launcher_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/upgrades/harpoon_launcher.glb`
 
@@ -1341,7 +1535,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 Named in the story but not modelled yet. Make them only if you want them on screen; the heights are my suggestion.
 
-### 55. "Saint Christopher", Rust Saints leader · `saint_christopher`
+### 57. "Saint Christopher", Rust Saints leader · `saint_christopher`
 
 Four images, one per view, given to Meshy as front, left, right and back. The front comes first, in the A-pose Meshy's auto-rig needs; the other three are made with it attached, so his scale, pose and details match. All four share one square frame and scale (head and feet at the same heights), orthographic, evenly lit with no shadows, on plain light grey. No model of him is in the game yet; 1.95 m is my suggested height.
 
@@ -1430,7 +1624,7 @@ For Meshy's texture prompt in Image to 3D, or for Retexture on the finished mode
 Photorealistic film-quality character, true-to-life skin, fabric and leather, even light, no baked shadows, no outlines. Huge barrel-chested man in his fifties, bald head, thick grey beard, welding goggles round his neck, long rust-brown leather duster coat over oil-stained mechanic's coveralls, heavy steel tow chain across the chest from left shoulder to right hip, big steel-toed boots, thick work gloves. No text.
 ```
 
-### 56. Dr. Amara Kessler · `dr_kessler`
+### 58. Dr. Amara Kessler · `dr_kessler`
 
 Four images, one per view, given to Meshy as front, left, right and back. The front comes first, in the A-pose Meshy's auto-rig needs; the other three are made with it attached, so her scale, pose and details match. All four share one square frame and scale (head and feet at the same heights), orthographic, evenly lit with no shadows, on plain light grey. No model of her is in the game yet; 1.68 m is my suggested height.
 
@@ -1519,7 +1713,7 @@ For Meshy's texture prompt in Image to 3D, or for Retexture on the finished mode
 Photorealistic film-quality character, true-to-life skin, fabric and leather, even light, no baked shadows, no outlines. Woman in her late forties, dark skin, short grey-streaked natural hair, round glasses, radio headset round her neck, rumpled white lab coat open over a teal sweater, grey trousers, sensible black shoes. No text, no badges.
 ```
 
-### 57. "Bishop" Varga · `bishop_varga`
+### 59. "Bishop" Varga · `bishop_varga`
 
 Four images, one per view, given to Meshy as front, left, right and back. The front comes first, in the A-pose Meshy's auto-rig needs; the other three are made with it attached, so his scale, pose and details match. All four share one square frame and scale (head and feet at the same heights), orthographic, evenly lit with no shadows, on plain light grey. No model of him is in the game yet; 1.88 m is my suggested height.
 
