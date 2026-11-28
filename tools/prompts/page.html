@@ -641,6 +641,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       el('div', {}, attachLabel, attachList),
       metaRow('Used for', a.used),
       a.grille ? metaRow('Grille see-through?', 'Send: “' + a.grille + '”') : null,
+      a.glass ? metaRow('Glass missing?', 'Send: “' + a.glass + '”') : null,
       a.blocked ? metaRow('If blocked', 'Send the prompt once more. Blocked again? Send: “' + a.blocked + '”') : null);
     const list = checklist(a, card);
     card.append(head, meta, prompt, el('div', { class: 'actions' }, copy, hint), list.box);
