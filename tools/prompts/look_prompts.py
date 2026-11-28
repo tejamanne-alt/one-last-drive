@@ -42,6 +42,14 @@ G_RULES = ("Keep the tone serious and grounded, with nothing gory and no injurie
            "is clean, free of captions, subtitles, title text, speech bubbles, watermarks and borders.")
 IN_CAR = ("Inside a moving car everyone sits in a seat facing forward with a seatbelt on; the driver's seat is on the "
           "car's left (American left-hand drive). Nobody rides on the hood, roof or bumpers or hangs outside the car.")
+GRILLE = ("The window grilles are solid, opaque dark steel and sit in front of the people inside: every bar runs "
+          "unbroken across the whole window, straight across Cal's and June's faces and bodies, partly hiding them, so "
+          "we see them only in the square gaps between the bars. The bars are never cut away, faded, blurred or "
+          "see-through around the people, and nobody's face is in front of the grille.")
+G_GRILLE = ("Make the window grilles solid, opaque dark steel that sits in front of the people inside: every bar runs "
+            "unbroken across the whole window, straight across Cal's and June's faces and bodies and partly hiding "
+            "them, so we see them only in the square gaps between the bars; the bars are never cut away, faded, "
+            "blurred or see-through around the people, and nobody's face is in front of the grille.")
 G_IN_CAR = ("Inside a moving car, everyone sits in a seat facing forward with a seatbelt on, the driver's seat on the "
             "car's left as in America, and nobody rides on the hood, roof or bumpers or hangs outside the car.")
 # The quality bar is a cinematic cutscene in a AAA story-driven game, described rather than named: naming a studio or
@@ -75,10 +83,10 @@ CAR = ("their car, the Vance Stallion GT: a classic late-1960s American muscle c
        "badge, emblem or logo anywhere (two doors, a long hood with a raised scoop, a fastback roof, a split black "
        "grille with four round headlights, chrome bumpers), in plain sun-faded cherry red with no stripes or decals, "
        "chipped, dusty and rusting at the bottoms of the doors, and armoured by hand in dull "
-       "dark-grey welded steel: window grilles on all four sides (flat steel bars welded in a square grid and bolted "
-       "over the windscreen, both side windows and the fastback rear window, the windscreen's grid wider so the "
-       "driver can see out, the glass intact behind them), a welded tube push bar, wire cages over the headlights, "
-       "and a roof rack carrying two yellow diesel jerry cans side by side under a black strap")
+       "dark-grey welded steel: window grilles on all four sides (solid, opaque flat steel bars about as wide as a thumb, welded "
+       "in a square grid and bolted over the windscreen, both side windows and the fastback rear window, the "
+       "windscreen's squares about a hand and a half wide so the driver can see out, the glass intact behind them), a welded tube push bar, wire cages over the headlights, "
+       "and a roof rack carrying exactly two yellow diesel jerry cans side by side under a black strap")
 INFECTED = ("the infected, people the virus has turned, with sallow, mottled grey-green skin, sunken cheeks and eyes "
             "clouded pale with a faint yellow-green glow, in torn, grimy clothes")
 SAINTS = ("the Rust Saints, a road gang in leather vests with a rust-orange back patch of two crossed white wrenches, "
@@ -105,8 +113,8 @@ LOOKS = [
               "door handles and about four metres from its right (passenger) side, on a 40mm anamorphic lens. The car "
               "is seen side-on in the middle of the frame, travelling from left to right; the road and the cornfields "
               "run behind it.",
-         blocking=f"Both heroes are inside the car, in the two front seats, seen through the welded grille over the "
-                  f"passenger door window, its glass rolled down. Nearest us in the passenger seat is {JUNE}: her red sketchbook closed on her lap, she "
+         blocking=f"Both heroes are inside the car, in the two front seats, seen behind the solid bars of the welded "
+                  f"grille over the passenger door window, its glass rolled down, a bar crossing each face. Nearest us in the passenger seat is {JUNE}: her red sketchbook closed on her lap, she "
                   f"turns to look out of the window at the cornfield, wary but steady. Beyond her at the wheel, on the "
                   f"far side of the car, is {CAL}: both hands on the wheel, he glances across at her. Behind the car, "
                   f"in the corn on both sides of the road, a dozen of {INFECTED} push out between the stalks toward "
@@ -153,7 +161,7 @@ LOOKS = [
          shot="A low, wide shot from the ground at the edge of the forecourt, about ten metres ahead of the car and to "
               "its right, on a 24mm lens. The car sweeps toward the camera and slightly to the left of the picture, "
               "mid-turn, its nose and passenger side toward us, its rear wheels throwing a fan of dust and gravel.",
-         blocking=f"Inside the car, both belted in and facing forward, seen through the windscreen grille: Cal at the "
+         blocking=f"Inside the car, both belted in and facing forward, seen behind the solid bars of the windscreen grille, a bar crossing each face: Cal at the "
                   f"wheel on the right of the picture (the car's left side), focused, both hands on the wheel; June in "
                   f"the passenger seat on the left of the picture, holding the grab handle, wide-eyed but steady. On "
                   f"the left of the picture, five of {INFECTED} stand scattered among the old fuel pumps, each one at "
@@ -171,7 +179,7 @@ LOOKS = [
          shot="A very low shot from the road surface about twenty metres ahead of both vehicles, looking back down "
               "the road toward them, on a 35mm lens. Both vehicles drive straight toward the camera.",
          blocking="The red muscle car is in the foreground, a little left of centre, coming at us nose-first. Inside, "
-                  "both belted in and facing forward toward us, seen through the windscreen: Cal at the wheel on the "
+                  "both belted in and facing forward toward us, seen behind the solid bars of the windscreen grille, a bar crossing each face: Cal at the wheel on the "
                   "right of the picture (the car's left side), eyes on his mirror; June in the passenger seat on the "
                   "left of the picture, holding her seatbelt with both hands. Behind the car and to the right of the "
                   "picture, the Tow-Rig fills the upper half of the frame, also nose-first toward us, about three car "
@@ -315,7 +323,7 @@ def compose(look, gemini):
              ("The light: " if gemini else "Light: ") + g(look["light"])]
     hard = [look["must"]] if look["must"] else []
     if look["in_car"]:
-        hard.insert(0, G_IN_CAR if gemini else IN_CAR)
+        hard[:0] = [G_IN_CAR, G_GRILLE] if gemini else [IN_CAR, GRILLE]
     if hard:
         parts.append(("Keep to these: " if gemini else "Must: ") + " ".join(hard))
     parts += [G_SETTING if gemini else SETTING, G_RULES if gemini else RULES, G_STYLE if gemini else STYLE]
@@ -330,7 +338,7 @@ def records():
                          file=file_of(lid), shape="Landscape 3:2", gshape="16:9 landscape",
                          attach=[file_of(a) for a in look["attach"]], used=look["used"], start=lid in START,
                          optional=False, chatgpt=compose(look, False), gemini=compose(look, True),
-                         blocked=look.get("blocked", "")))
+                         blocked=look.get("blocked", ""), grille=FIXES[0][1] if look["in_car"] else ""))
     return recs
 
 
@@ -339,7 +347,7 @@ HOW = [
     "sets the look for everything after it.",
     "Stay in that chat for the rest and attach what each one lists (L1, and L3 for the scenes with Cal and June).",
     "Check each image against its *Blocking* and *Must* lines before keeping it: who is inside the car, which way "
-    "everyone faces, no badges, nights dark. Ask for just the fix in the same chat if one is off.",
+    "everyone faces, the grille bars solid across their faces, no badges, nights dark. Ask for just the fix in the same chat if one is off.",
     "If ChatGPT says an image may break its rules on violence, send the same prompt once more (the check runs on "
     "the finished picture, so a retry often passes). If it is blocked again, send the near-miss fix below, or make "
     "that one in Gemini.",
@@ -349,6 +357,10 @@ HOW = [
     "to match L1 and L11.",
 ]
 FIXES = [
+    ("Grille see-through around the people", "Make the window grilles solid, opaque steel bars running unbroken "
+                                             "across the whole window in front of Cal and June, crossing their faces "
+                                             "and bodies, so we see them only in the gaps between the bars, and keep "
+                                             "everything else the same."),
     ("Blocked for violence", "Make it a near miss: the car passes the infected with clear ground between them, all of "
                              "them on their feet and nobody touched, and keep everything else the same."),
     ("Someone outside the car", "Put June back inside the car, in the front passenger seat with her seatbelt on, "

@@ -262,7 +262,7 @@ muscle coupe: long flat hood with a raised scoop, fastback roofline sweeping dow
 with a small ducktail spoiler, chrome front and rear bumpers, a split black grille with four round
 headlights set deep in it. Plain sun-faded cherry-red paint all over with no stripes or decals,
 chipped and dusty, rust starting along the bottoms of the doors. Armoured by hand in dull dark-grey
-welded steel: grilles of flat steel bars in squares over the glass on all four sides (windscreen,
+welded steel: grilles of solid, opaque flat steel bars in squares over the glass on all four sides (windscreen,
 side windows and the fastback rear window), a tube push bar in front of the chrome front bumper,
 square wire cages over the four headlights, a black roof rack carrying two yellow diesel jerry cans
 side by side under a black strap. Wide rear tyres, five-spoke steel wheels. No driver, empty dark-
