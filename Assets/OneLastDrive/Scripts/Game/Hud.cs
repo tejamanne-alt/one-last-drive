@@ -690,20 +690,43 @@ namespace OneLastDrive.Game
             b.Clear();
             float s = ComicGui.Scale;
             Rect ToScreen(Rect r) => new Rect(r.x * s, r.y * s, r.width * s, r.height * s);
-            Color Face(TouchButton id) => Input.Held.Contains(id) ? ComicGui.Caption : new Color(1f, 1f, 1f, 0.55f);
+            // See-through controls over the road: a dark wash, a thin pale outline and pale lettering, lit
+            // yellow while held. Pedals are tall panels with a sub-label; the rest are rings.
+            bool On(TouchButton id) => Input.Held.Contains(id);
+            Color Wash(TouchButton id) => On(id) ? new Color(1f, 0.83f, 0.24f, 0.34f) : ComicGui.ControlWash;
+            Color Line(TouchButton id, Color idle) => On(id) ? ComicGui.ControlHeld : idle;
+            void Pedal(TouchButton id, Rect r, string label, string sub)
+            {
+                ComicGui.Rect(r, Wash(id));
+                ComicGui.Outline(r, Line(id, ComicGui.ControlLine), 3f);
+                ComicGui.Lettering(new Vector2(r.center.x, r.y + r.height * 0.40f), label, 52, Line(id, ComicGui.ControlLine), -4f, 2.5f);
+                ComicGui.Lettering(new Vector2(r.center.x, r.y + r.height * 0.74f), sub, 24, Line(id, ComicGui.ControlLine), 0f, 2f);
+                b[id] = ToScreen(r);
+            }
+            void Ring(TouchButton id, Rect r, string label, Color idle, int size = 36, bool show = true)
+            {
+                if (!show) return;
+                float d = Mathf.Min(r.width, r.height);
+                var c = new Rect(r.center.x - d * 0.5f, r.center.y - d * 0.5f, d, d);
+                ComicGui.Circle(c, Wash(id));
+                ComicGui.ThinRing(c, Line(id, idle));
+                ComicGui.Lettering(c.center, label, size, Line(id, idle), -4f, 2.5f);
+                b[id] = ToScreen(r);
+            }
             void Btn(TouchButton id, Rect r, string label, int size = 34, bool show = true)
             {
                 if (!show) return;
-                ComicGui.Panel(r, Face(id), 5f);
+                ComicGui.Panel(r, On(id) ? ComicGui.Caption : ComicGui.Paper, 5f);
                 GUI.Label(r, label, ComicGui.Style(true, size, ComicGui.Ink, TextAnchor.MiddleCenter));
                 b[id] = ToScreen(r);
             }
             void Round(TouchButton id, Rect r, bool left)
             {
-                ComicGui.Circle(new Rect(r.x - 6f, r.y - 6f, r.width + 12f, r.height + 12f), ComicGui.Ink);
-                ComicGui.Circle(r, Face(id));
-                float a = r.width * 0.36f;
-                ComicGui.Arrow(new Rect(r.center.x - a * 0.5f + (left ? -6f : 6f), r.center.y - a * 0.5f, a, a), left, Color.white);
+                ComicGui.Circle(r, Wash(id));
+                ComicGui.ThinRing(r, Line(id, ComicGui.ControlLine));
+                float h = r.height * 0.32f, w = h * 0.55f;
+                var chevron = new Rect(r.center.x - w * 0.5f + (left ? -4f : 4f), r.center.y - h * 0.5f, w, h);
+                ComicGui.Chevron(chevron, left, Line(id, ComicGui.ControlLine), 26f);
                 b[id] = ToScreen(r);
             }
             if (_steerButtons)
@@ -711,23 +734,23 @@ namespace OneLastDrive.Game
                 Round(TouchButton.Left, _steerL, true);
                 Round(TouchButton.Right, _steerR, false);
             }
-            Btn(TouchButton.Gas, _gas, "GAS", 46);
-            Btn(TouchButton.Brake, _brake, "BRAKE", 46);
+            Pedal(TouchButton.Gas, _gas, "GAS", "FORWARD");
+            Pedal(TouchButton.Brake, _brake, "BRAKE", "STOP / BACK");
             Btn(TouchButton.Pause, _pause, "II", 30);
             if (!Minimal)
             {
-                Btn(TouchButton.Boost, _boost, "BOOST");
-                Btn(TouchButton.Handbrake, _drift, "DRIFT");
-                Btn(TouchButton.QuickFix, _fix, "FIX", 30, June.CanQuickFix(sim.Run.Bond));
-                Btn(TouchButton.Flare, _flare, "FLARE", 30, June.CanFlare(sim.Run.Bond));
+                Ring(TouchButton.Boost, _boost, "BOOST", ComicGui.ControlHeld, 38);
+                Ring(TouchButton.Handbrake, _drift, "DRIFT", ComicGui.ControlLine, 38);
+                Ring(TouchButton.QuickFix, _fix, "FIX", ComicGui.ControlLine, 30, June.CanQuickFix(sim.Run.Bond));
+                Ring(TouchButton.Flare, _flare, "FLARE", ComicGui.ControlLine, 28, June.CanFlare(sim.Run.Bond));
                 // No GEAR button: the hood caption or the inventory panel stands in for it.
                 if (_hood.width > 0f) b[TouchButton.Gear] = ToScreen(_hood);
                 else if (InventoryIsGearButton(sim)) b[TouchButton.Gear] = ToScreen(_inv);
             }
             else
             {
-                Btn(TouchButton.Photo, _boost, "PHOTO");
-                Btn(TouchButton.Radio, _drift, "RADIO");
+                Ring(TouchButton.Photo, _boost, "PHOTO", ComicGui.ControlHeld, 34);
+                Ring(TouchButton.Radio, _drift, "RADIO", ComicGui.ControlLine, 34);
             }
         }
     }

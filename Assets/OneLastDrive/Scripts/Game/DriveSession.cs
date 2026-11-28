@@ -91,6 +91,7 @@ namespace OneLastDrive.Game
             PlayerView.SetHeadlights(Def.HeadlightsOn);
             PlayerView.EnableBoostFlame();
             _cam.Target = PlayerView.transform;
+            _cam.NearWheel = spec.Wheelbase * 0.5f;
             _lastPlayerBody = Sim.Player;
         }
 
@@ -110,6 +111,7 @@ namespace OneLastDrive.Game
                 _prev = Copy(Sim.Player);
                 _entities.BeforeStep();
                 _entities.BeforeStepBoss();
+                _input.SteerFor = Sim.Player;
                 var cmd = Attract ? _bot.Drive(Sim, LevelSim.FixedDt) : _input.Consume();
                 Sim.Tick(LevelSim.FixedDt, cmd);
                 _acc -= LevelSim.FixedDt;

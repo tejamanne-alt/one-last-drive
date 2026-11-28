@@ -379,8 +379,10 @@ def import_car(name, length, display, extra):
         "Attach.ArmorR": (-half_w * 0.96, (door_y0 + door_y1) / 2, 0.62),
         "Attach.Rear": (0, rear_y - 0.04, 0.45),
         "Attach.Cabin": (0, roof_y, 1.1),
-        "Attach.Seat.Driver": (0.38, ws_base + 1.0, 0.42),
-        "Attach.Seat.Passenger": (-0.38, ws_base + 1.0, 0.42),
+        # Hip points: high enough that a seated character's feet (shins angled into the footwell) stay above the
+        # floor, low enough that Cal's head clears the roof.
+        "Attach.Seat.Driver": (0.38, ws_base + 1.0, 0.60),
+        "Attach.Seat.Passenger": (-0.38, ws_base + 1.0, 0.60),
         "Attach.Headlight.L": (0.205 * s, grille_y - 0.03, lamp_z),
         "Attach.Headlight.R": (-0.205 * s, grille_y - 0.03, lamp_z),
         "Attach.Exhaust": (0.17 * s, rear_y - 0.02, (-0.135 + 0.2947) * s),

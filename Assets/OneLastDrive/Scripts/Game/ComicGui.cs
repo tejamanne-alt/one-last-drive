@@ -17,7 +17,7 @@ namespace OneLastDrive.Game
         public static readonly Color Teal = new Color(0.27f, 0.66f, 0.64f);
         public static readonly Color Green = new Color(0.45f, 0.72f, 0.32f);
 
-        private static Texture2D _white, _round, _circle, _ring, _tri, _paper, _dots;
+        private static Texture2D _white, _round, _circle, _ring, _thinRing, _tri, _paper, _dots;
         private static GUIStyle _box;
         private static readonly Dictionary<long, GUIStyle> _styles = new Dictionary<long, GUIStyle>();
 
@@ -249,6 +249,49 @@ namespace OneLastDrive.Game
             GUI.color = c;
             GUI.DrawTexture(r, _ring);
             GUI.color = old;
+        }
+
+        // ------------------------------------------------------------ see-through touch controls
+
+        /// <summary>The dark wash behind a touch control: the road shows through it.</summary>
+        public static readonly Color ControlWash = new Color(0.06f, 0.05f, 0.08f, 0.36f);
+        /// <summary>A touch control's thin pale outline, chevron and lettering.</summary>
+        public static readonly Color ControlLine = new Color(0.96f, 0.93f, 0.85f, 0.95f);
+        /// <summary>A held control lights yellow.</summary>
+        public static readonly Color ControlHeld = new Color(1f, 0.83f, 0.24f, 1f);
+
+        /// <summary>A thin ring hugging the edge of r (about 3 percent of its radius).</summary>
+        public static void ThinRing(Rect r, Color c)
+        {
+            if (_thinRing == null) _thinRing = Disc(256, 0.965f);
+            var old = GUI.color;
+            GUI.color = c;
+            GUI.DrawTexture(r, _thinRing);
+            GUI.color = old;
+        }
+
+        /// <summary>A sharp-cornered outline of width w just inside r.</summary>
+        public static void Outline(Rect r, Color c, float w)
+        {
+            Rect(new Rect(r.x, r.y, r.width, w), c);
+            Rect(new Rect(r.x, r.yMax - w, r.width, w), c);
+            Rect(new Rect(r.x, r.y + w, w, r.height - w * 2f), c);
+            Rect(new Rect(r.xMax - w, r.y + w, w, r.height - w * 2f), c);
+        }
+
+        /// <summary>A heavy chevron (a "&lt;" or "&gt;") filling r: two slanted bars meeting at the point.</summary>
+        public static void Chevron(Rect r, bool left, Color fill, float thickness)
+        {
+            float tipX = left ? r.xMin : r.xMax, tailX = left ? r.xMax : r.xMin;
+            var tip = new Vector2(tipX, r.center.y);
+            var top = new Vector2(tailX, r.yMin);
+            var bottom = new Vector2(tailX, r.yMax);
+            // Each bar runs a little past the tip so the two meet in a clean point.
+            Vector2 Past(Vector2 from, Vector2 to) => to + (to - from).normalized * thickness * 0.35f;
+            Line(top, Past(top, tip), thickness, Ink * new Color(1f, 1f, 1f, 0.35f));
+            Line(bottom, Past(bottom, tip), thickness, Ink * new Color(1f, 1f, 1f, 0.35f));
+            Line(top + new Vector2(0f, -2f), Past(top, tip) + new Vector2(0f, -2f), thickness - 4f, fill);
+            Line(bottom + new Vector2(0f, -2f), Past(bottom, tip) + new Vector2(0f, -2f), thickness - 4f, fill);
         }
 
         public static void Line(Vector2 a, Vector2 b, float width, Color c)

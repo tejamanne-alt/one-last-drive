@@ -21,6 +21,19 @@ namespace OneLastDrive.Game
     public sealed class InputRouter : MonoBehaviour
     {
         public bool TiltSteering;
+
+        /// <summary>The car being driven, for speed-aware steering (DriveSession sets it every step).</summary>
+        public OneLastDrive.Core.VehicleBody SteerFor;
+
+        // Steering feel. The sim turns at the yaw rate its steering angle gives, which at speed is far more than a held
+        // button should ask for, so the player's steer is scaled to ask for at most LateralGrip of sideways
+        // acceleration (never less than MinYawRate) and buttons and keys build up instead of snapping to full lock.
+        private const float LateralGrip = 18f;      // m/s^2: the most a held button asks for at speed
+        private const float MinYawRate = 0.5f;      // rad/s: the least it asks for, however fast
+        private const float SteerTap = 0.35f;       // a fresh press starts at this share of the limit...
+        private const float SteerBuild = 1.9f;      // ...and builds to all of it at this rate per second
+        private const float SteerRelease = 8f;      // and lets go this fast
+        private float _digitalSteer;
         public bool TouchUi => Application.isMobilePlatform || _touchSeen;
         public readonly Dictionary<TouchButton, Rect> Buttons = new Dictionary<TouchButton, Rect>();
         public readonly HashSet<TouchButton> Held = new HashSet<TouchButton>();
@@ -121,15 +134,15 @@ namespace OneLastDrive.Game
 
         private DriveInput ReadDrive()
         {
-            float throttle = 0f, brake = 0f, steer = 0f;
+            float throttle = 0f, brake = 0f, digital = 0f, analog = 0f;
             if (Key(KeyCode.W) || Key(KeyCode.UpArrow)) throttle = 1f;
             if (Key(KeyCode.S) || Key(KeyCode.DownArrow)) brake = 1f;
-            if (Key(KeyCode.A) || Key(KeyCode.LeftArrow)) steer -= 1f;
-            if (Key(KeyCode.D) || Key(KeyCode.RightArrow)) steer += 1f;
+            if (Key(KeyCode.A) || Key(KeyCode.LeftArrow)) digital -= 1f;
+            if (Key(KeyCode.D) || Key(KeyCode.RightArrow)) digital += 1f;
 
             // Gamepad (axes defined in ProjectSettings/InputManager.asset).
             float stick = Axis("OLD_Steer");
-            if (Mathf.Abs(stick) > 0.12f) steer = Mathf.Sign(stick) * Mathf.InverseLerp(0.12f, 1f, Mathf.Abs(stick));
+            if (Mathf.Abs(stick) > 0.12f) analog = Mathf.Sign(stick) * Mathf.InverseLerp(0.12f, 1f, Mathf.Abs(stick));
             throttle = Mathf.Max(throttle, Trigger(Axis("OLD_Gas")));
             brake = Mathf.Max(brake, Trigger(Axis("OLD_Brake")));
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
@@ -151,14 +164,46 @@ namespace OneLastDrive.Game
                 if (Held.Contains(TouchButton.Brake)) brake = 1f;
                 Vector3 tilt = TiltSteering ? RawInput.Acceleration : Vector3.zero;
                 if (TiltSteering && tilt.sqrMagnitude > 0.01f)
-                    steer = Mathf.Clamp(tilt.x * 2.2f, -1f, 1f);
+                    analog = Mathf.Clamp(tilt.x * 2.2f, -1f, 1f);
                 else
                 {
-                    if (Held.Contains(TouchButton.Left)) steer -= 1f;
-                    if (Held.Contains(TouchButton.Right)) steer += 1f;
+                    if (Held.Contains(TouchButton.Left)) digital -= 1f;
+                    if (Held.Contains(TouchButton.Right)) digital += 1f;
                 }
             }
+
+            // Buttons and keys build up: a tap is a nudge, a hold turns harder; letting go recentres quickly.
+            float dt = OneLastDrive.Core.LevelSim.FixedDt;
+            digital = Mathf.Clamp(digital, -1f, 1f);
+            if (digital != 0f)
+            {
+                if (_digitalSteer == 0f || Mathf.Sign(_digitalSteer) != Mathf.Sign(digital)) _digitalSteer = digital * SteerTap;
+                _digitalSteer = Mathf.MoveTowards(_digitalSteer, digital, SteerBuild * dt);
+            }
+            else _digitalSteer = Mathf.MoveTowards(_digitalSteer, 0f, SteerRelease * dt);
+            float steer = analog != 0f ? analog : _digitalSteer;
+            steer *= SteerLimit(handbrake);
             return new DriveInput { Throttle = Mathf.Clamp01(throttle), Brake = Mathf.Clamp01(brake), Steer = Mathf.Clamp(steer, -1f, 1f), Handbrake = handbrake, Boost = boost };
+        }
+
+        /// <summary>
+        /// The share of full lock that turns the car at a comfortable rate at its speed: the sim's own steering
+        /// (bicycle model, with less lock at speed) worked backwards from the yaw rate wanted. Full lock when slow;
+        /// more with the handbrake held, so drifts still swing.
+        /// </summary>
+        private float SteerLimit(bool handbrake)
+        {
+            var car = SteerFor;
+            if (car == null || car.Spec == null) return 1f;
+            float v = Mathf.Abs(car.ForwardSpeed);
+            if (v < 6f) return 1f;
+            var s = car.Spec;
+            float lockScale = Mathf.Lerp(1f, s.HighSpeedSteer, Mathf.Clamp01(v / 55f));
+            float yaw = Mathf.Max(MinYawRate, LateralGrip / v);
+            float angle = Mathf.Atan(yaw * s.Wheelbase / v);
+            float share = angle / Mathf.Max(0.01f, s.SteerMaxDeg * Mathf.Deg2Rad * lockScale);
+            if (handbrake) share *= 1.8f;
+            return Mathf.Clamp(share, 0.08f, 1f);
         }
 
         private static float Trigger(float raw)

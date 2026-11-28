@@ -36,6 +36,11 @@ namespace OneLastDrive.Game
         private Transform _hips, _shinL, _shinR;
         private Quaternion _rHips, _rHead, _rArmL, _rArmR, _rLegL, _rLegR, _rShinL, _rShinR;
         private Vector3 _hipsRest;
+        // Seated in a low car: shins angled well forward into the footwell and the back reclined a little, so the feet
+        // stay above the floor and the head under the roof (a straight-down shin put the feet through the floor).
+        private const float ShinForward = 72f;   // seated shin angle off vertical, degrees
+        private const float SeatRecline = 14f;   // seated lean back, degrees
+        private const float SeatedThigh = 70f;   // a thigh this far forward means sitting
         private int _lastFrame = -1;
         private float _time;
 
@@ -278,6 +283,7 @@ namespace OneLastDrive.Game
         private void ApplySkinned(Quaternion torso, Quaternion head, Quaternion armL, Quaternion armR, Quaternion legL, Quaternion legR, Vector3 torsoOff)
         {
             Quaternion root = transform.rotation;
+            if (Forward(legL) > SeatedThigh && Forward(legR) > SeatedThigh) torso = torso * Quaternion.Euler(-SeatRecline, 0f, 0f);
             _hips.rotation = root * torso * _rHips;
             var parent = _hips.parent;
             _hips.localPosition = _hipsRest + (parent != null ? parent.InverseTransformVector(transform.TransformVector(torsoOff)) : torsoOff);
@@ -288,15 +294,23 @@ namespace OneLastDrive.Game
             Leg(_legR, _shinR, legR, _rLegR, _rShinR, root);
         }
 
-        /// <summary>A thigh swung forward bends its knee back toward straight down, so seated legs sit.</summary>
+        /// <summary>How far a pose swings a leg forward of hanging straight down, degrees.</summary>
+        private static float Forward(Quaternion q)
+        {
+            Vector3 v = q * Vector3.down;
+            return Mathf.Atan2(v.z, -v.y) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>
+        /// A thigh swung forward bends its knee so seated legs sit like a driver's: the shin angled forward and down into
+        /// the footwell, ShinForward degrees off vertical. Straight down would push the feet through the car's floor.
+        /// </summary>
         private static void Leg(Transform thigh, Transform shin, Quaternion q, Quaternion restThigh, Quaternion restShin, Quaternion root)
         {
             if (thigh == null) return;
             thigh.rotation = root * q * restThigh;
             if (shin == null) return;
-            Vector3 v = q * Vector3.down;
-            float forward = Mathf.Atan2(v.z, -v.y) * Mathf.Rad2Deg;
-            float bend = forward > 0f ? Mathf.Clamp(forward * 0.95f, 0f, 95f) : 0f;
+            float bend = Mathf.Clamp(Forward(q) - ShinForward, 0f, 95f);
             shin.rotation = root * q * Quaternion.Euler(bend, 0f, 0f) * restShin;
         }
     }
