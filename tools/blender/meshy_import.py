@@ -1066,10 +1066,14 @@ def import_character(name, height, display, extra, texture_px=2048, max_tris=Non
 
 # ------------------------------------------------------------------ static props
 
-def import_statue(name, height, display, category, max_tris, texture_px=2048, extra=None):
-    """A textured Meshy prop that stands still (the Wrench Giant): one mesh scaled to ``height`` with its base on
-    the ground and its footing (the lowest tenth of it) centred on the origin, facing -Y as Meshy builds it,
-    decimated to ``max_tris``; its colour map is saved beside it. The footprint is the footing's."""
+def import_static(name, display, category, fit, max_tris, texture_px=2048, extra=None, rotor=None):
+    """A textured Meshy model that stands still (a building, a tower, a statue): one mesh scaled so its ``fit``
+    ("width", metres) or ("height", metres) is right, its base on the ground and its footing (the lowest tenth of it)
+    centred on the origin, facing -Y as Meshy builds it, decimated to ``max_tris``; its colour map is saved beside
+    it and the footprint is the footing's.
+
+    ``rotor``: a part that turns (the windmill's wheel), as test(centre, normal) on each face in Meshy's own units
+    (before scaling): those faces become ``Rotor``, its origin at their middle, turning about its local Y axis."""
     def build():
         src = source("route66", name)
         K.reset_scene()
@@ -1087,20 +1091,27 @@ def import_statue(name, height, display, category, max_tris, texture_px=2048, ex
             if o is not mesh:
                 bpy.data.objects.remove(o)
         mesh.parent = None
-        bpy.context.view_layer.update()
-        lo, hi = K.scene_bounds([mesh])
-        k = height / (hi.z - lo.z)
-        mesh.scale = mesh.scale * k
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        wheel = faces_where(mesh, rotor) if rotor else []
+        lo, hi = K.scene_bounds([mesh])
+        axis, metres = fit
+        k = metres / ((hi.x - lo.x) if axis == "width" else (hi.z - lo.z))
+        mesh.data.transform(Matrix.Scale(k, 4))
         lo, hi = K.scene_bounds([mesh])
         foot = [v.co for v in mesh.data.vertices if v.co.z < lo.z + 0.1 * (hi.z - lo.z)]
         fx0, fx1 = min(p.x for p in foot), max(p.x for p in foot)
         fy0, fy1 = min(p.y for p in foot), max(p.y for p in foot)
         mesh.data.transform(Matrix.Translation((-(fx0 + fx1) / 2, -(fy0 + fy1) / 2, -lo.z)))
-        decimate(mesh, max_tris)
+        decimate(mesh, max_tris) if not wheel else None    # (decimating would renumber the wheel's faces)
         mesh.name = mesh.data.name = "Body"
         textured(mesh)
         smooth(mesh, 50.0)
+        if wheel:
+            rot = split(mesh, wheel, "Rotor")
+            vs = [v.co for v in rot.data.vertices]
+            hub = Vector(((min(v.x for v in vs) + max(v.x for v in vs)) / 2, sum(v.y for v in vs) / len(vs),
+                          (min(v.z for v in vs) + max(v.z for v in vs)) / 2))
+            set_origin(rot, hub)
         tex = name + "_color"
         save_base_color(image, os.path.join(K.MODELS_DIR, "route66", tex + ".jpg"), texture_px)
         e = {"category": category, "solid": True, "texture": tex, "source": os.path.relpath(src, ROOT)}
@@ -1174,8 +1185,17 @@ OVERRIDES = {
     # Women among the infected: a shambler and a runner (new models with no scripted stand-in).
     ("characters", "zombie_waitress"): zombie("zombie_waitress", 1.68, "Shambler (waitress)", 3500),
     ("characters", "zombie_student"): zombie("zombie_student", 1.65, "Runner (student)", 3500),
-    # The Wrench Giant, the roadside landmark of Level 8: a fibreglass mechanic on his plinth, 9 m tall.
-    ("route66", "roadside_giant"): import_statue("roadside_giant", 9.0, "Roadside Giant", "landmark", 6000),
+    # The roadside structures Meshy made from their reference sheets (each replaces its part-built model in
+    # route66_structures.py; sizes are the part-built models' and the sheets' at a real scale).
+    ("route66", "roadside_giant"): import_static("roadside_giant", "Roadside Giant", "landmark", ("height", 9.0), 6000),
+    ("route66", "motel_block"): import_static("motel_block", "Motel Block", "building", ("width", 24.9), 12000),
+    ("route66", "gas_station"): import_static("gas_station", "Gas Station", "building", ("width", 12.5), 12000),
+    ("route66", "diner"): import_static("diner", "Diner", "building", ("width", 16.7), 12000),
+    ("route66", "grain_elevator"): import_static("grain_elevator", "Grain Elevator", "landmark", ("height", 24.2), 12000),
+    ("route66", "water_tower"): import_static("water_tower", "Water Tower", "landmark", ("height", 17.5), 12000),
+    # the windmill's wheel: the front slab of its head (Meshy units: y < -0.185 above the platform)
+    ("route66", "windmill"): import_static("windmill", "Farm Windmill", "landmark", ("height", 9.5), 12000,
+                                           rotor=lambda c, n: c.y < -0.185 and c.z > 0.36),
 }
 
 for (kit, nm), fn in OVERRIDES.items():

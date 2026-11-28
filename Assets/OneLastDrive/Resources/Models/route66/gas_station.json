@@ -2,16 +2,14 @@
   "name": "gas_station",
   "kit": "route66",
   "display_name": "Gas Station",
-  "size": [12.538, 4.33, 7.43],
+  "size": [12.5, 4.706, 5.946],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0],
-    "Front": [0.0, 0.0, 4.715]
+    "Body": [0.0, 0.0, 0.0]
   },
-  "triangles": 4310,
-  "footprint": [12.2, 7.4],
+  "triangles": 2750,
+  "footprint": [12.18, 4.97],
   "category": "building",
   "solid": true,
   "texture": "gas_station_color",
-  "source": "art/references/gas_station_views.png",
-  "method": "parts"
+  "source": "art/meshy/route66/gas_station.glb"
 }

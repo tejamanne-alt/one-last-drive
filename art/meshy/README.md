@@ -46,6 +46,12 @@ bloater, brute. In a horde, odd outfit variants of shamblers and runners are the
 | `cars/halvorsen_titan18.glb` | Halvorsen Titan 18 semi tractor | 41,506 | the same |
 | `cars/halvorsen_trailer.glb` | Halvorsen 53-foot box trailer | 3,174 | the same |
 | `route66/roadside_giant.glb` | The Wrench Giant, Level 8's roadside landmark: a fibreglass mechanic with a giant wrench on his plinth, textured, not rigged (converted the same way); 9 m tall in game | 3,406 | the same |
+| `route66/motel_block.glb` | The motel wing: rooms off a covered walkway, roof vents and AC; 24.9 m wide in game | 1,878 | the same |
+| `route66/gas_station.glb` | The fuel stop: the office and service bay, the canopy and two pumps; 12.5 m wide | 2,750 | the same |
+| `route66/diner.glb` | The stainless diner with its vestibule, steps and the kitchen annex behind; 16.7 m wide | 4,312 | the same |
+| `route66/grain_elevator.glb` | The grain elevator: three concrete silos, the head house, a hopper bin and its leg; 24.2 m tall | 6,028 | the same |
+| `route66/water_tower.glb` | The water tower: riveted tank, catwalk, splayed legs and braces, ladder; 17.5 m tall | 6,486 | the same |
+| `route66/windmill.glb` | The farm windmill: lattice tower, wheel (cut out as its spinning `Rotor`) and tail vane; 9.5 m tall | 6,234 | the same |
 
 Animation clips:
 

@@ -2,16 +2,14 @@
   "name": "grain_elevator",
   "kit": "route66",
   "display_name": "Grain Elevator",
-  "size": [15.357, 24.222, 9.354],
+  "size": [14.15, 24.2, 5.251],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0],
-    "Front": [0.0, 0.0, 5.6769]
+    "Body": [0.0, 0.0, 0.0]
   },
-  "triangles": 6627,
-  "footprint": [14.0, 8.4],
+  "triangles": 6028,
+  "footprint": [13.86, 5.23],
   "category": "landmark",
   "solid": true,
   "texture": "grain_elevator_color",
-  "source": "art/references/grain_elevator_views.png",
-  "method": "parts"
+  "source": "art/meshy/route66/grain_elevator.glb"
 }

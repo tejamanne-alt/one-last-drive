@@ -2,16 +2,14 @@
   "name": "motel_block",
   "kit": "route66",
   "display_name": "Motel Block",
-  "size": [24.84, 4.78, 8.15],
+  "size": [24.9, 4.727, 6.357],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0],
-    "Front": [0.0, 0.0, 5.075]
+    "Body": [0.0, 0.0, 0.0]
   },
-  "triangles": 6692,
-  "footprint": [24.9, 8.3],
+  "triangles": 1878,
+  "footprint": [24.74, 5.94],
   "category": "building",
   "solid": true,
   "texture": "motel_block_color",
-  "source": "art/references/motel_block_views.png",
-  "method": "parts"
+  "source": "art/meshy/route66/motel_block.glb"
 }

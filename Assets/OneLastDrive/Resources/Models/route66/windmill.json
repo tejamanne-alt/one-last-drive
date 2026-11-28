@@ -2,17 +2,15 @@
   "name": "windmill",
   "kit": "route66",
   "display_name": "Farm Windmill",
-  "size": [2.94, 9.5, 3.393],
+  "size": [2.959, 9.5, 3.371],
   "nodes": {
     "Body": [0.0, 0.0, 0.0],
-    "Front": [0.0, 0.0, 2.6964],
-    "Rotor": [0.0, 8.02, 0.53]
+    "Rotor": [0.0039, 8.0463, 0.5398]
   },
-  "triangles": 2911,
-  "footprint": [3.0, 3.0],
+  "triangles": 6234,
+  "footprint": [2.34, 2.3],
   "category": "landmark",
   "solid": true,
   "texture": "windmill_color",
-  "source": "art/references/windmill_views.png",
-  "method": "parts"
+  "source": "art/meshy/route66/windmill.glb"
 }

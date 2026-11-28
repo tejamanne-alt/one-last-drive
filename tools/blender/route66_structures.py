@@ -586,5 +586,9 @@ def _override(name):
     return run
 
 
+import meshy_import as _MI  # noqa: E402
+
 for _name in SPECS:
+    if _MI.source("route66", _name):        # a Meshy model of it replaces the part-built one (meshy_import.py)
+        continue
     K.OVERRIDES[("route66", _name)] = _override(_name)
