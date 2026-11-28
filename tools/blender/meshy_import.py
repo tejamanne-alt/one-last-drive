@@ -727,10 +727,12 @@ CORONET = {
     "door": lambda m, n: _box(-0.12, 0.18, -0.2, 0.12, 0.30, 0.40)(m, n) and abs(n.y) > 0.55,
     "head": [(0.25, 0.012, 0.041), (-0.248, 0.012, 0.041)],
     "tail": [(0.264, -0.029, 0.03, 0.07), (-0.266, -0.029, 0.03, 0.07)],
-    # An open convertible as built (no top to cut out as "Roof").
+    # An open convertible as built (no top to cut out as "Roof"). Its bench cushions are modelled, 0.76 m up, so the
+    # hip points sit on them (0.85 m), not inside them: down at 0.57 m the cushions, the seat backs and the folded top
+    # hid Cal and June entirely.
     "nodes": {"front_z": -0.08, "grille_z": -0.03, "hood_x": -0.6, "roof_x": 0.0, "cabin_z": 0.12, "door_x": 0.03,
-              "side_y": 0.37, "door_z": -0.04, "rear_z": -0.1, "seat": (-0.02, -0.13, -0.10),
-              "seat2": (-0.02, 0.13, -0.10), "exhaust": (0.9, -0.2, -0.24)},
+              "side_y": 0.37, "door_z": -0.04, "rear_z": -0.1, "seat": (-0.02, -0.13, 0.0),
+              "seat2": (-0.02, 0.13, 0.0), "exhaust": (0.9, -0.2, -0.24)},
 }
 STRATOS = {
     "tris": 12000,
