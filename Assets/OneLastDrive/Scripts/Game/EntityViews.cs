@@ -101,6 +101,7 @@ namespace OneLastDrive.Game
             {
                 var p = stack.Pop();
                 p.gameObject.SetActive(true);
+                p.ResetClips();
                 return p;
             }
             return CharacterPuppet.Build(model, _root);
@@ -134,23 +135,33 @@ namespace OneLastDrive.Game
                 var tr = p.transform;
                 Vector3 pos = Conv.V(z.Position);
                 Quaternion rot = Quaternion.Euler(0f, z.Yaw * Mathf.Rad2Deg, 0f);
+                // Models with clips play them (the falls fall, the hit staggers); the rest are posed by code and
+                // turned here to fake the same.
+                SetClip(p, z);
+                bool clip = p.HasClip(p.Clip);
                 switch (z.State)
                 {
                     case ZombieState.Flung:
                         p.Pose = PuppetPose.Flung;
-                        rot *= Quaternion.Euler(Time.time * z.Spin * 40f, 0f, Time.time * z.Spin * 25f);
+                        if (!clip) rot *= Quaternion.Euler(Time.time * z.Spin * 40f, 0f, Time.time * z.Spin * 25f);
                         break;
                     case ZombieState.Down:
                         p.Pose = PuppetPose.Down;
-                        rot *= Quaternion.Euler(-90f, 0f, 0f);
-                        pos.y += 0.25f;
+                        if (!clip)
+                        {
+                            rot *= Quaternion.Euler(-90f, 0f, 0f);
+                            pos.y += 0.25f;
+                        }
                         break;
                     case ZombieState.Latched:
                         p.Pose = PuppetPose.Latched;
                         break;
                     case ZombieState.Staggered:
                         p.Pose = PuppetPose.Stand;
-                        rot *= Quaternion.Euler(-14f, 0f, Mathf.Sin(Time.time * 20f) * 6f);
+                        if (!clip) rot *= Quaternion.Euler(-14f, 0f, Mathf.Sin(Time.time * 20f) * 6f);
+                        break;
+                    case ZombieState.Attacking:
+                        p.Pose = PuppetPose.Latched;   // arms out at the car, if there's no clip
                         break;
                     default:
                         p.Pose = z.Type == ZombieType.Runner && z.Velocity.LengthSquared() > 4f ? PuppetPose.Run
@@ -165,6 +176,50 @@ namespace OneLastDrive.Game
             _scratch.Clear();
             foreach (var kv in _zombies) if (!_seen.Contains(kv.Key)) _scratch.Add(kv.Key);
             foreach (int id in _scratch) { Release(_zombies[id]); _zombies.Remove(id); }
+        }
+
+        /// <summary>
+        /// The clip for what one of the dead is doing: the slow walk for shamblers (and anyone dawdling), a walk for
+        /// bloaters and brutes, a run for runners on the chase and a charging brute, the hit while staggered, the
+        /// scream-and-lunge at the car while a brute attacks it, thrown through the air (and lying where it lands),
+        /// or a brute's fall where it stood. Latched riders keep their posed grip. The speed follows their pace.
+        /// </summary>
+        private static void SetClip(CharacterPuppet p, Zombie z)
+        {
+            float v = z.Velocity.Length();
+            float slow = z.Blinded ? 0.55f : 1f;
+            string clip;
+            float speed = 1f;
+            switch (z.State)
+            {
+                case ZombieState.Flung: clip = "Thrown"; break;
+                case ZombieState.Down: clip = z.Collapsed ? "Fall" : "Thrown"; break;
+                case ZombieState.Latched: clip = null; break;
+                case ZombieState.Staggered: clip = "Hit"; break;
+                case ZombieState.Attacking: clip = "Attack"; break;
+                default:
+                    switch (z.Type)
+                    {
+                        case ZombieType.Runner:
+                            if (v > 2f) { clip = "Run"; speed = Mathf.Clamp(v / 6.5f, 0.6f, 1.4f); }
+                            else { clip = "WalkSlow"; speed = Mathf.Clamp(v / 0.9f, 0.5f, 1.5f); }
+                            break;
+                        case ZombieType.Brute:
+                            if (v > 3.5f) { clip = "Run"; speed = Mathf.Clamp(v / 6f, 0.6f, 1.2f); }
+                            else { clip = "Walk"; speed = Mathf.Clamp(v / 2.3f, 0.45f, 1.2f); }
+                            break;
+                        case ZombieType.Bloater:
+                            clip = "Walk"; speed = Mathf.Clamp(v / 1.4f, 0.4f, 0.9f);
+                            break;
+                        default:
+                            clip = "WalkSlow"; speed = Mathf.Clamp(v / 0.9f, 0.5f, 1.6f);
+                            break;
+                    }
+                    speed *= slow;
+                    break;
+            }
+            p.Clip = clip;
+            p.ClipSpeed = speed;
         }
 
         // ------------------------------------------------------------ gangs and the boss

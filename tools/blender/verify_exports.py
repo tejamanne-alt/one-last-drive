@@ -91,6 +91,11 @@ def check_model(kit, name):
             errors.append("missing node %s" % n)
     if textured and not os.path.exists(os.path.join(K.MODELS_DIR, kit, man["texture"] + ".jpg")):
         errors.append("texture %s.jpg not beside the model" % man["texture"])
+    # Animated models (the infected): every clip the manifest lists goes out as a take ("Armature|<clip>").
+    takes = {act.name.split("|")[-1] for act in bpy.data.actions}
+    for clip in man.get("clips", {}):
+        if clip not in takes:
+            errors.append("clip %s missing from the FBX (takes: %s)" % (clip, sorted(takes)))
 
     missing = MANIFEST_KEYS - set(man)
     if kit == "cars" and man.get("kind") not in ("wreck", "trailer"):

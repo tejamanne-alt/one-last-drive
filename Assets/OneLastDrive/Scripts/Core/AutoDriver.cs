@@ -125,7 +125,7 @@ namespace OneLastDrive.Core
                 path.Project(z.Pos2, ref h, out float zs, out float zd);
                 float ahead = zs - s;
                 if (ahead < -2f || ahead > look + 10f) continue;
-                if (z.Type == ZombieType.Brute && sim.Rush > 0.3f && p.Speed > 24f && !_ramBarricade) { boost = true; continue; }
+                // Brutes can't be thrown: steer round them, like bloaters.
                 _blockers.Add(new Vector3(zd, z.Radius + p.Spec.HalfWidth + (z.Type == ZombieType.Bloater ? 4.8f : 1.6f), ahead));
             }
             if (_blockers.Count > 0)

@@ -4,8 +4,11 @@ The models made in Meshy from the prompt sheets (`docs/art/prompt-sheet-3d.md`),
 are the sources the Blender import fits to the game; nothing here is loaded by Unity directly.
 `tools/blender/meshy_import.py` turns each into its game model under `Assets/OneLastDrive/Resources/Models/`
 (`python tools/blender/build_all.py --kit characters`, or `--kit cars --only vance_stallion_gt rust_saints_bike
-rust_saints_raider rust_saints_towrig`); see "Meshy models" in `docs/ASSET_CONTRACT.md`. The animation files aren't used yet: the
-game poses the characters by code.
+rust_saints_raider rust_saints_towrig`); see "Meshy models" in `docs/ASSET_CONTRACT.md`. The infected's animation files supply their clips
+(slow walk, walk, run, hit, thrown, fall, and the scream a brute gives at the car), baked into their game
+models; the heroes and the rider are still posed by code.
+
+![The infected's clips](../../docs/previews/zombie_clips.png)
 
 ![The four models](../../docs/previews/meshy_imports.png)
 

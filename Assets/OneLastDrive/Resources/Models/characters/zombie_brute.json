@@ -30,5 +30,15 @@
   "skinned": true,
   "arm_clear": 36.0,
   "texture": "zombie_brute_color",
-  "source": "art/meshy/characters/zombie_brute.fbx"
+  "source": "art/meshy/characters/zombie_brute.fbx",
+  "clips": {
+    "WalkSlow": 23.8,
+    "Walk": 1.033,
+    "Run": 0.633,
+    "Hit": 1.2,
+    "Thrown": 2.667,
+    "Fall": 4.667,
+    "Attack": 2.8
+  },
+  "clip_source": "art/meshy/characters/zombie_brute_animations.fbx"
 }

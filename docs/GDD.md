@@ -55,7 +55,9 @@ Fuel and scrap are the two currencies that tie the loop together: detours earn t
 - **Shamblers:** slow, in crowds; satisfying to plow through but they gum up the grille and slow you down.
 - **Runners:** sprint alongside and leap onto the car; shake them off with swerves.
 - **Bloaters:** explode on contact, damaging tires and engine. Steer around or hit them from range with a pushed wreck.
-- **Brutes:** huge, can stop a small car dead. Only heavy vehicles or a boosted ram break through.
+- **Brutes:** huge and too heavy to throw. Any ram, boosted or not, stops the car dead against one; it
+  staggers, then comes at the car and pounds on it. Drive away from it, or back off and ram it again: it
+  falls where it stands after a few rams (a boost or the ram plate hits harder).
 - **Night swarms:** after dark, zombies are faster and travel in packs. Headlights slow them.
 
 Shamblers and runners are men and women alike: a diner waitress shambles with the rest, a student in a maroon hoodie runs with the runners. The infected are all adults.

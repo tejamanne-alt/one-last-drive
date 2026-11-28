@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bmesh  # noqa: E402
 import bpy  # noqa: E402
-from mathutils import Matrix, Vector  # noqa: E402
+from mathutils import Matrix, Quaternion, Vector  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 
 import kit_lib as K  # noqa: E402
@@ -675,6 +675,156 @@ def gang_towrig():
 
 # ------------------------------------------------------------------ characters
 
+# The infected's clips: the game's name for each, the Meshy actions that can supply it (first found), whether to pin
+# it in place (the falls travel metres; the game moves the body itself), and whether to turn it to face forward
+# (Hit_Reaction_1 stands half turned away; the brute's fall starts side on).
+ZOMBIE_CLIPS = [
+    ("WalkSlow", ["Walk_Slowly_and_Look_Around"], False, False),
+    ("Walk", ["Walking"], False, False),
+    ("Run", ["Running"], False, False),
+    ("Hit", ["Hit_Reaction_to_Waist", "Hit_Reaction_1"], False, True),
+    ("Thrown", ["Shot_and_Blown_Back"], True, False),
+    ("Fall", ["Shot_in_the_Back_and_Fall", "falling_down"], True, True),
+    ("Attack", ["Zombie_Scream"], False, False),
+]
+CLIP_FPS = 15   # keys per second in the game's clips (the game steps them at 12, "on twos")
+
+
+def channelbag(action):
+    from bpy_extras import anim_utils
+    return anim_utils.action_get_channelbag_for_slot(action, action.slots[0])
+
+
+def _keys(action, path, index):
+    for fc in channelbag(action).fcurves:
+        if fc.data_path == path and fc.array_index == index:
+            return fc
+    return None
+
+
+def _hips_yaw(arm, action, fwd_local, start_only=False):
+    """Mean facing of the hips over a clip (or its first sixth), degrees (0: facing -Y, the way the model stands)."""
+    ad = arm.animation_data
+    ad.action = action
+    ad.action_slot = action.slots[0]
+    f0, f1 = int(action.frame_range[0]), int(action.frame_range[1])
+    if start_only:
+        f1 = f0 + max(1, (f1 - f0) // 6)
+    sx = sy = 0.0
+    for f in range(f0, f1 + 1, max(1, (f1 - f0) // 24)):
+        bpy.context.scene.frame_set(f)
+        v = arm.pose.bones["Hips"].matrix.to_3x3() @ fwd_local
+        a = math.atan2(v.x, -v.y)
+        sx += math.cos(a)
+        sy += math.sin(a)
+    return math.degrees(math.atan2(sy, sx))
+
+
+def _turn_hips(action, quat):
+    """Turns the whole clip about the vertical: every Hips rotation and offset key, in the bone's own frame."""
+    rot = [_keys(action, 'pose.bones["Hips"].rotation_quaternion', i) for i in range(4)]
+    if all(rot):
+        for j in range(len(rot[0].keyframe_points)):
+            q = quat @ Quaternion([rot[i].keyframe_points[j].co.y for i in range(4)])
+            for i in range(4):
+                rot[i].keyframe_points[j].co.y = q[i]
+    loc = [_keys(action, 'pose.bones["Hips"].location', i) for i in range(3)]
+    if all(loc):
+        for j in range(len(loc[0].keyframe_points)):
+            v = quat @ Vector([loc[i].keyframe_points[j].co.y for i in range(3)])
+            for i in range(3):
+                loc[i].keyframe_points[j].co.y = v[i]
+    for fc in channelbag(action).fcurves:
+        fc.update()
+
+
+def _pin_hips(action, rest):
+    """
+    Keeps a clip in place: the hips keep their rise and fall but not their travel across the ground. Hips offsets
+    are keyed in the bone's own frame, which needn't line up with the ground, so each key goes to the armature's
+    frame (Z up), loses its across-the-ground part (back to the first key's), and comes back.
+    """
+    loc = [_keys(action, 'pose.bones["Hips"].location', i) for i in range(3)]
+    if not all(loc):
+        return
+    inv = rest.inverted()
+    first = rest @ Vector([loc[i].keyframe_points[0].co.y for i in range(3)])
+    for j in range(len(loc[0].keyframe_points)):
+        v = rest @ Vector([loc[i].keyframe_points[j].co.y for i in range(3)])
+        v.x, v.y = first.x, first.y
+        w = inv @ v
+        for i in range(3):
+            kp = loc[i].keyframe_points[j]
+            kp.co.y = kp.handle_left.y = kp.handle_right.y = w[i]
+    for fc in loc:
+        fc.update()
+
+
+def bake_clips(arm, src, scale, clips):
+    """
+    Brings Meshy's animation clips onto ``arm`` (the game model's armature, scaled and with its transforms applied)
+    as actions named for the game. Meshy exports the animations as the same rig (same bones, same rest pose), so the
+    rotation keys carry over as they are; offset keys are scaled with the model. Returns {name: seconds}.
+    """
+    objs_before, acts_before = set(bpy.data.objects), set(bpy.data.actions)
+    bpy.ops.import_scene.fbx(filepath=src, use_anim=True, ignore_leaf_bones=False)
+    fps = bpy.context.scene.render.fps / bpy.context.scene.render.fps_base
+    new_objs = [o for o in bpy.data.objects if o not in objs_before]
+    src_arm = next(o for o in new_objs if o.type == "ARMATURE")
+    k = scale / src_arm.scale.x
+    imported = {}
+    for a in bpy.data.actions:
+        if a not in acts_before:
+            parts = a.name.split("|")
+            imported[parts[1] if len(parts) >= 3 else parts[-1]] = a
+    for o in new_objs:
+        bpy.data.objects.remove(o, do_unlink=True)
+
+    rest = arm.data.bones["Hips"].matrix_local.to_3x3()
+    up_local = (rest.inverted() @ Vector((0, 0, 1))).normalized()
+    fwd_local = (rest.inverted() @ Vector((0, -1, 0))).normalized()
+    arm.animation_data_create()
+    made, lengths = [], {}
+    walk_yaw = None
+    for game, candidates, in_place, face in clips:
+        src_act = next((imported[c] for c in candidates if c in imported), None)
+        if src_act is None:
+            print("  no clip for", game)
+            continue
+        act = src_act.copy()
+        act.name = game
+        act.use_fake_user = True
+        for fc in channelbag(act).fcurves:
+            if fc.data_path.endswith(".location"):
+                for kp in fc.keyframe_points:
+                    kp.co.y *= k
+                    kp.handle_left.y *= k
+                    kp.handle_right.y *= k
+            fc.update()
+        if in_place:
+            _pin_hips(act, rest)
+        if game == "Walk":
+            walk_yaw = _hips_yaw(arm, act, fwd_local)
+        if face and walk_yaw is not None:
+            # Turn it to start facing the way the walk faces (a fall turns as it goes, so judge by its start).
+            off = _hips_yaw(arm, act, fwd_local, True) - walk_yaw
+            off = (off + 180.0) % 360.0 - 180.0
+            if abs(off) > 20.0:
+                turn = Quaternion(up_local, math.radians(-off))
+                _turn_hips(act, turn)
+                if abs(((_hips_yaw(arm, act, fwd_local, True) - walk_yaw) + 180.0) % 360.0 - 180.0) > abs(off):
+                    _turn_hips(act, Quaternion(up_local, math.radians(2 * off)))
+        lengths[game] = round((act.frame_range[1] - act.frame_range[0]) / fps, 3)
+        made.append(act)
+    for a in imported.values():
+        bpy.data.actions.remove(a)
+    arm.animation_data.action = made[0]
+    arm.animation_data.action_slot = made[0].slots[0]
+    bpy.context.scene.render.fps = int(round(fps))
+    bpy.context.scene.render.fps_base = 1.0
+    return lengths
+
+
 HUMAN_BONES = ["Hips", "Spine", "Chest", "Neck", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm",
                "RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg",
                "RightFoot"]
@@ -701,7 +851,7 @@ def sketchbook(arm, hand_bone):
     return obj
 
 
-def import_character(name, height, display, extra, texture_px=2048, max_tris=None, prop=False, arm_clear=7.0):
+def import_character(name, height, display, extra, texture_px=2048, max_tris=None, prop=False, arm_clear=7.0, clips=None):
     """``arm_clear``: how far out from straight down (degrees) the game hangs the upper arms, so the hands clear the
     body: a few degrees for most, wide for the bloater's belly and the brute's bulk (manifest ``arm_clear``)."""
     src = source("characters", name)
@@ -722,6 +872,7 @@ def import_character(name, height, display, extra, texture_px=2048, max_tris=Non
     lo, hi = K.scene_bounds([mesh])
     k = height / (hi.z - lo.z)
     arm.scale = arm.scale * k
+    scale = arm.scale.x
     bpy.ops.object.select_all(action="DESELECT")
     arm.select_set(True)
     mesh.select_set(True)
@@ -752,7 +903,11 @@ def import_character(name, height, display, extra, texture_px=2048, max_tris=Non
     e = dict(extra)
     e.update({"height": round(height, 3), "skinned": True, "arm_clear": arm_clear, "texture": tex,
               "source": os.path.relpath(src, ROOT)})
-    return K.export_skinned(name, "characters", display, e, nodes)
+    anims = source("characters", name + "_animations") if clips else None
+    if anims:
+        e["clips"] = bake_clips(arm, anims, scale, clips)
+        e["clip_source"] = os.path.relpath(anims, ROOT)
+    return K.export_skinned(name, "characters", display, e, nodes, clip_fps=CLIP_FPS if anims else None)
 
 
 # ------------------------------------------------------------------ registration
@@ -779,7 +934,7 @@ def zombie(name, height, display, max_tris, arm_clear=7.0):
     """The infected: textures at 1024 and lean meshes, since dozens share the screen."""
     def build():
         return import_character(name, height, display, {"kind": "zombie", "skin": "#FFFFFF", "cloth": "#FFFFFF"},
-                                texture_px=1024, max_tris=max_tris, arm_clear=arm_clear)
+                                texture_px=1024, max_tris=max_tris, arm_clear=arm_clear, clips=ZOMBIE_CLIPS)
     return build
 
 

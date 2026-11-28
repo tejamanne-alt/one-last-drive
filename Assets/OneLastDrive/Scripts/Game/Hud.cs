@@ -50,6 +50,7 @@ namespace OneLastDrive.Game
                 case SimEventType.CarImpact:
                 case SimEventType.BruteStopped:
                 case SimEventType.BruteSmashed:
+                case SimEventType.BruteSlam:
                 case SimEventType.GangWrecked:
                 case SimEventType.Pit:
                 case SimEventType.BloaterExploded:

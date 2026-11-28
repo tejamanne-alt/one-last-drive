@@ -181,6 +181,13 @@ student, a runner) come from Meshy
   and `"arm_clear"`: how far out from straight down, in degrees, the game hangs the upper arms so
   the hands clear the body (7; the bloater 30, the brute 36). Heights: Cal and the rider 1.80, June
   1.40, the shambler, runner and bloater 1.75, the waitress 1.68, the student 1.65, the brute 2.60.
+- **The infected carry clips** from their `*_animations.fbx`: `WalkSlow` (Walk_Slowly_and_Look_Around),
+  `Walk`, `Run`, `Hit` (Hit_Reaction_to_Waist or Hit_Reaction_1, turned to face forward), `Thrown`
+  (Shot_and_Blown_Back) and `Fall` (Shot_in_the_Back_and_Fall), both pinned in place since the game
+  moves the body, and `Attack` (Zombie_Scream). Each goes out as an FBX take, `Armature|<clip>`, keyed
+  15 times a second; Unity imports them as legacy animation and `CharacterPuppet` plays them by name,
+  stepped on twos. The manifest lists them with their length in seconds (`"clips"`) and adds
+  `"clip_source"`.
 - Every one adds `"source"`, the file in `art/meshy/` it came from.
 
 ## Manifests

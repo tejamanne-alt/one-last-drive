@@ -1125,8 +1125,11 @@ def export_model(name, kit, display_name=None, extra=None, footprint=None, out_d
     return manifest
 
 
-def export_skinned(name, kit, display_name, extra, nodes, out_dir=None):
+def export_skinned(name, kit, display_name, extra, nodes, out_dir=None, clip_fps=None):
     """Write ``<kit>/<name>.fbx`` and ``<name>.json`` for a skinned model (an armature with its meshes).
+
+    With ``clip_fps``, every action on the armature goes out as its own take (named ``Armature|<action>``),
+    keyed ``clip_fps`` times a second.
 
     The armature goes out as is (no baked space transform, which breaks skinning): Unity's FBX import turns
     it upright, and the game poses the bones relative to their rest pose, so it never relies on their axes.
@@ -1179,7 +1182,13 @@ def export_skinned(name, kit, display_name, extra, nodes, out_dir=None):
         secondary_bone_axis="X",
         use_armature_deform_only=False,
         armature_nodetype="NULL",
-        bake_anim=False,
+        bake_anim=bool(clip_fps),
+        bake_anim_use_all_bones=True,
+        bake_anim_use_nla_strips=False,
+        bake_anim_use_all_actions=bool(clip_fps),
+        bake_anim_force_startend_keying=True,
+        bake_anim_step=(bpy.context.scene.render.fps / clip_fps) if clip_fps else 1.0,
+        bake_anim_simplify_factor=1.0,
         path_mode="STRIP",
         embed_textures=False,
         use_custom_props=False,

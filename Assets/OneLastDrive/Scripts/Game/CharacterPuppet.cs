@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace OneLastDrive.Game
@@ -17,6 +18,9 @@ namespace OneLastDrive.Game
     /// the bones, measured from a rest pose with the arms hanging down like the puppet's, and the knees bend so a
     /// raised thigh sits instead of sticking its leg out straight.</item>
     /// </list>
+    /// Models that carry clips (the infected: WalkSlow, Walk, Run, Hit, Thrown, Fall, Attack, from Meshy) play
+    /// them instead while <see cref="Clip"/> names one, stepped on twos like the poses and cross-faded on a change;
+    /// with no clip named, the poses take the bones back.
     /// </summary>
     public sealed class CharacterPuppet : MonoBehaviour
     {
@@ -44,6 +48,15 @@ namespace OneLastDrive.Game
         private int _lastFrame = -1;
         private float _time;
 
+        /// <summary>The clip to play (see the class notes), or null to pose by code.</summary>
+        public string Clip;
+        public float ClipSpeed = 1f;
+        private Animation _anim;
+        private readonly Dictionary<string, AnimationState> _clips = new Dictionary<string, AnimationState>();
+        private string _clip, _prevClip;
+        private float _clipTime, _prevTime, _blend = 1f;
+        private const float ClipFade = 0.18f;   // seconds to cross-fade between clips
+
         public float ArmClear = 7f;   // skinned: degrees out from straight down that the arms hang (manifest arm_clear)
 
         public static CharacterPuppet Build(string model, Transform parent)
@@ -68,6 +81,7 @@ namespace OneLastDrive.Game
             _legR = ModelLibrary.Find(t, "Leg.R");
             _prop = ModelLibrary.Find(t, "Prop.Sketchbook");
             if (_torso == null) BindSkinned(t);
+            BindClips();
             if (_torso != null)
             {
                 // Parts arrive flat under the root; hang head and arms off the torso so a lean carries them.
@@ -101,6 +115,85 @@ namespace OneLastDrive.Game
             _rArmL = HangDown(_armL, ModelLibrary.Find(t, "LeftLowerArm"));
             _rArmR = HangDown(_armR, ModelLibrary.Find(t, "RightLowerArm"));
             _hipsRest = _hips.localPosition;
+        }
+
+        /// <summary>The model's clips by their short name ("Armature|Walk" plays as "Walk"); none for most models.</summary>
+        private void BindClips()
+        {
+            _anim = GetComponentInChildren<Animation>();
+            if (_anim == null) return;
+            _anim.playAutomatically = false;
+            _anim.cullingType = AnimationCullingType.BasedOnRenderers;   // off screen, no work
+            foreach (AnimationState st in _anim)
+            {
+                string n = st.name;
+                int bar = n.LastIndexOf('|');
+                if (bar >= 0) n = n.Substring(bar + 1);
+                bool loop = n != "Hit" && n != "Thrown" && n != "Fall";
+                st.wrapMode = loop ? WrapMode.Loop : WrapMode.ClampForever;
+                st.speed = 0f;      // time is set here, on twos
+                st.weight = 0f;
+                st.enabled = false;
+                _clips[n] = st;
+            }
+            _anim.Stop();
+            if (_clips.Count == 0) _anim = null;
+        }
+
+        public bool HasClip(string name) => name != null && _clips.ContainsKey(name);
+
+        /// <summary>Forget the clip in play (a pooled character taking a new part starts clean, with no fade).</summary>
+        public void ResetClips()
+        {
+            if (_anim != null) _anim.Stop();
+            _clip = _prevClip = null;
+            Clip = null;
+            _lastFrame = -1;
+        }
+
+        /// <summary>
+        /// Runs the named clip, stepped on twos; returns false when the poses should have the bones instead.
+        /// Loops start at a point set by <see cref="Seed"/>, so a crowd doesn't walk in step.
+        /// </summary>
+        private bool UpdateClips(float dt)
+        {
+            if (_anim == null) return false;
+            string want = HasClip(Clip) ? Clip : null;
+            if (want == null)
+            {
+                if (_clip != null) ResetClips();
+                return false;
+            }
+            if (want != _clip)
+            {
+                _prevClip = _clip;
+                _prevTime = _clipTime;
+                _blend = _clip == null ? 1f : 0f;
+                _clip = want;
+                var st = _clips[want];
+                _clipTime = st.wrapMode == WrapMode.Loop ? Mathf.Repeat(Seed * 0.37f, 1f) * st.length : 0f;
+            }
+            _clipTime += dt * ClipSpeed;
+            _prevTime += dt * ClipSpeed;
+            _blend = Mathf.MoveTowards(_blend, 1f, dt / ClipFade);
+            if (_blend >= 1f) _prevClip = null;
+            float w = Mathf.Floor(_blend * 4f) / 4f;
+            foreach (var kv in _clips)
+            {
+                var st = kv.Value;
+                if (kv.Key == _clip) Step(st, _clipTime, _prevClip == null ? 1f : Mathf.Max(0.25f, w));
+                else if (kv.Key == _prevClip) Step(st, _prevTime, 1f - Mathf.Max(0.25f, w));
+                else if (st.enabled) { st.enabled = false; st.weight = 0f; }
+            }
+            return true;
+        }
+
+        private static void Step(AnimationState st, float t, float weight)
+        {
+            t = Mathf.Floor(t * OnTwos) / OnTwos;
+            st.enabled = true;
+            st.weight = weight;
+            st.time = st.wrapMode == WrapMode.Loop ? Mathf.Repeat(t, st.length) : Mathf.Min(t, st.length);
         }
 
         private Quaternion Rest(Transform bone) => bone == null ? Quaternion.identity : Quaternion.Inverse(transform.rotation) * bone.rotation;
@@ -142,6 +235,7 @@ namespace OneLastDrive.Game
         private void LateUpdate()
         {
             _time += Time.deltaTime * Speed;
+            if (UpdateClips(Time.deltaTime)) return;
             int frame = Mathf.FloorToInt(_time * OnTwos);
             if (frame == _lastFrame) return;
             _lastFrame = frame;

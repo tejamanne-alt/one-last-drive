@@ -14,6 +14,7 @@ namespace OneLastDrive.Core
         Checkpoint, SectionStart, Prompt, Line, Choices, ChoiceMade, ConversationEnd,
         PhotoTaken, LandmarkInView, OverlookAvailable, OverlookStop, RadioChanged,
         SalvageAvailable, ComicMoment, BondUp, LevelComplete, LevelFailed,
+        BruteSlam,
     }
 
     /// <summary>

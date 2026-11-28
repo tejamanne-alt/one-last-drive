@@ -30,5 +30,15 @@
   "skinned": true,
   "arm_clear": 7.0,
   "texture": "zombie_shambler_color",
-  "source": "art/meshy/characters/zombie_shambler.fbx"
+  "source": "art/meshy/characters/zombie_shambler.fbx",
+  "clips": {
+    "WalkSlow": 23.8,
+    "Walk": 1.033,
+    "Run": 0.633,
+    "Hit": 1.633,
+    "Thrown": 2.667,
+    "Fall": 4.667,
+    "Attack": 2.8
+  },
+  "clip_source": "art/meshy/characters/zombie_shambler_animations.fbx"
 }
