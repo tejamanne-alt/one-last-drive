@@ -313,8 +313,9 @@ def file_of(lid):
 JOBS = {"L1": ("the key art (L1)", "for the look: its realism, materials, light and colour grade, and the designs of "
                                    "the car and the two heroes"),
         "L3": ("the heroes and their car (L3)", "for Cal's and June's faces, build and clothes"),
-        "CAR": ("Cal's car from four sides (its view sheet)", "for every part and small detail of the car, from every "
-                                                              "side, so it is exactly the same car")}
+        "CAR": ("Cal's car from four sides (its view sheet)", "the master reference for the car: every part and small "
+                                                              "detail of it, from every side, so it is exactly the same "
+                                                              "car")}
 LABEL = {"CAR": "car sheet"}
 
 
@@ -325,12 +326,14 @@ def anchor(attach, gemini):
         parts = [f"{JOBS[a][0]}, {JOBS[a][1]}" for a in attach]
         return ("Use the " + ("images" if len(attach) > 1 else "image") + " I've uploaded: " + "; and ".join(parts)
                 + ". Match " + ("them" if len(attach) > 1 else "it") + " closely, but follow this shot and blocking "
-                "exactly." + (" Copy the car from the key art and the car sheet detail for detail, from every side."
-                              if "CAR" in attach else "") + "\n\n")
+                "exactly." + (" Copy the car exactly from the car sheet, detail for detail and from every side; "
+                              "wherever the key art shows the car differently (a roof rack or cans), the car sheet is "
+                              "right." if "CAR" in attach else "") + "\n\n")
     names = [f"{LABEL.get(a, a)} ({file_of(a)})" for a in attach]
     named = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
     it = "them" if len(attach) > 1 else "it"
-    car = (" Copy the car from L1 and the car sheet detail for detail, from every side." if "CAR" in attach else "")
+    car = (" Copy the car exactly from the car sheet, detail for detail and from every side; wherever L1 shows the car "
+           "differently (a roof rack or cans), the car sheet is right." if "CAR" in attach else "")
     return (f"Use the attached {named} as the reference and match {it} closely (the realism, materials, light and colour "
             f"grade, and the designs of the car and the two heroes), but follow this shot and blocking exactly.{car}\n\n")
 
@@ -393,10 +396,12 @@ HOW = [
     "to match L1 and L11.",
 ]
 # Adding the luggage to a key art made before the car carried any: send in the same chat with L1 attached.
-LUGGAGE = ("Remove the roof rack and everything on it from the car, leaving its roof bare: smooth sun-faded red "
-           "paint with the same chalky fade and scratches as the rest of the car, with no rack, rails, bags or cans "
-           "(they ride in the trunk now, out of sight). Keep everything else exactly the same, including the grilles "
-           "and the people.")
+LUGGAGE = ("Make the car exactly the car in the attached car sheet (vance_stallion_gt_views.png), detail for detail, "
+           "and keep everything else exactly the same, including the grilles, the people and the scene: take the roof "
+           "rack and everything on it off, leaving the roof bare, smooth sun-faded red paint; and match the sheet's "
+           "bull bar framing the grille with two uprights between the headlights of each pair, the low scoop with two "
+           "openings, the two riveted straps set in from the hood's edges, the scallop on the rear quarter, the side "
+           "marker lamps, the black steel wheels with chrome centre caps, and the rust and scratches.")
 
 FIXES = [
     ("A car part different", stallion.FIX),
@@ -454,7 +459,8 @@ def markdown(t):
                   f"{flag}Save as `{r['file']}` · {shape} · {att}: {files}  ",
                   f"Used for: {r['used']}", ""]
         if r["luggage"]:
-            lines += [f"Made with a roof rack on the car? Send with it attached: *{r['luggage']}*", ""]
+            lines += [f"Car not exactly like the car sheet? Send with this image and the car sheet attached: "
+                      f"*{r['luggage']}*", ""]
         if r["blocked"]:
             lines += [f"If it is blocked twice, send: *{r['blocked']}*", ""]
         lines += ["```text", r[key], "```", ""]

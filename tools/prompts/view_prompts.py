@@ -458,20 +458,24 @@ VEHICLES = [
      "push bar and cages are exactly the same in every view."),
     ("vance_stallion_gt", "car", "Vance Stallion GT (Cal's car, a classic muscle coupe)",
      stallion.DESCRIPTION,
-     "What each view shows. The front view: the bull bar with its uprights at the grille's corners, the one mesh guard "
-     "over the whole grille with the four round headlights in a row behind it, the chrome bumper with its blank plate "
-     "and the amber parking lamps below it, the scoop's wide opening, the two riveted straps along the hood's edges, "
-     "the windscreen grille (a square grid) with the glass behind it, both mirrors, and "
+     "What each view shows. The front view: the bull bar framing the whole grille, with its two uprights running down "
+     "between the headlights of each pair and past the bumper; the one mesh guard filling the grille with the four "
+     "round headlights behind it; the chrome bumper; the blank plate and the two amber parking lamps on the rusty "
+     "panel below it; the low scoop with its two openings; the two riveted straps set in from the hood's edges; the "
+     "windscreen grille (a square grid) with the glass and wiper arms behind it; both mirrors; and "
      f"{stallion.VIEWS['front']}. The left side view (the driver's side, the nose to the left): the whole car from bull "
-     "bar to rear bumper at its true length, the long hood with its strap along the edge and the scoop, the door with "
-     "its handle, key lock and mirror, the door-window grille and the long triangular rear-window grille in their "
-     "riveted frames, the windscreen grille seen at an angle (still a square grid of crossing bars, never slats), the "
-     "rust along the bottom of the door and round both arches, the steel wheels with their chrome centre caps, and "
+     "bar to rear bumper at its true length; the bull bar's tubes curving at the nose; the long hood with the strap "
+     "ends crossing its front edge; the amber marker lamp low on the front fender; the door with its handle, key lock "
+     "and mirror; the door-window grille and the long triangular rear-window grille in their riveted frames; the "
+     "windscreen grille seen at an angle (still a square grid of crossing bars, never slats); the scallop on the rear "
+     "quarter; the red marker lamp near the tail; the ducktail lip; the rust along the bottom of the door and sill and "
+     "round both arches; the black steel wheels with their chrome centre caps; and "
      f"{stallion.VIEWS['left']}. The right side view (the passenger side, the nose to the right): the same car from its "
      f"other side, with the same parts, rust and wear, and {stallion.VIEWS['right']}. The back view: the fastback's "
-     "rear-window grille, the ducktail lip, the wide tail lights in their black panel, the chrome bumper, the blank "
-     f"plate, the two exhaust tips, and {stallion.VIEWS['back']}. Every part and every detail is the same in every "
-     "view, with the same number of each, and the paint has no stripes in any view."),
+     "rear-window grille, the ducktail lip with the trunk lock, the two wide tail lights in chrome surrounds with the "
+     "black panel between them, the chrome bumper, the blank plate on the rusty panel below it, the two exhaust tips "
+     f"near the outer ends, and {stallion.VIEWS['back']}. Every part and every detail is the same in every view, with "
+     "the same number of each, and the paint has no stripes in any view."),
     ("stratos_r9", "car", "Stratos R9 (the supercar, a rare find)",
      "an original modern mid-engine V12 supercar from a fictional make, with no badge, emblem or logo anywhere: very "
      "low and very wide, a sharp angular wedge body, a short nose with slim horizontal light blades, a steeply raked "
@@ -1034,10 +1038,10 @@ def character(c):
 # Sheets made from a look image: the file to attach and the lead that points at it.
 SHEET_FROM = {
     "vance_stallion_gt": ("L1_key_art.png",
-                          "Use the attached key art (L1_key_art.png) as the reference: draw exactly the car in it, the "
-                          "same design, length and proportions and every small detail (each rivet, rust patch, "
-                          "scratch, dent, strap and buckle), from all four sides; where the key art does not show a "
-                          "side, follow this description, and leave out the people and the scene. "),
+                          "Use the attached key art (L1_key_art.png) as the reference: draw the car in it, the same "
+                          "design, length and proportions and every small detail (each rivet, rust patch, scratch and "
+                          "dent), from all four sides, but follow this description wherever they differ (the roof is "
+                          "bare, with no rack or cans), and leave out the people and the scene. "),
 }
 
 
