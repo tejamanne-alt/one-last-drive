@@ -448,17 +448,20 @@ VEHICLES = [
      "push bar and cages are exactly the same in every view."),
     ("vance_stallion_gt", "car", "Vance Stallion GT (Cal's car, a classic muscle coupe)",
      stallion.DESCRIPTION,
-     "What each view shows: the front view shows the push bar in front of the chrome bumper, the one grid guard over "
-     "the whole grille with the four round headlights behind it, the scoop and the two riveted straps on the hood, "
-     "the windscreen grille (the biggest squares) with the glass behind it, the two side mirrors, and the two yellow "
-     "cans standing side by side on the roof rack, their broad faces toward us. Each side view shows the long hood "
-     "with its scoop and strap, the grilles over the door window and the quarter window, the windscreen grille seen "
-     "at an angle at the front of the cabin, the fastback's rear-window grille sloping down to the tail, the crease "
-     "along the flank, one side mirror, and the roof rack with the nearer can's narrow side toward us and the other "
-     "can behind it. The back view shows the rear-window grille, the plain red deck and ducktail spoiler, the wide "
-     "tail lights in their black panel, the chrome bumper, the blank plate, the two exhaust tips, and the two cans "
-     "side by side on the roof. Every part is the same in every view, with the same number of each, and the paint has "
-     "no stripes in any view."),
+     "What each view shows: the front view shows the bull bar with its uprights at the grille's corners, the one "
+     "mesh guard over the whole grille with the four round headlights in a row behind it, the chrome bumper with its "
+     "blank plate and the amber parking lamps below it, the scoop's wide opening, the two riveted straps along the "
+     "hood's edges, the windscreen grille (a square grid) with the glass behind it, both mirrors, the roof rack, and "
+     "the front can's narrow side with the rear can hidden behind it. Each side view shows the whole car from bull bar "
+     "to rear bumper at its true length: the long hood with its strap along the edge and the scoop, the door with its "
+     "handle, key lock and mirror, the door-window grille and the long triangular rear-window grille in their riveted "
+     "frames, the windscreen grille at an angle at the front of the cabin, the rust along the bottom of the door and "
+     "round both arches, the steel wheels with their chrome centre caps, and on the roof rack both cans one behind the "
+     "other, their broad faces with the pressed X toward us, each under its buckled brown strap, the black spout caps "
+     "at their rear top corners. The back view shows the fastback's rear-window grille, the ducktail lip, the wide "
+     "tail lights in their black panel, the chrome bumper, the blank plate, the two exhaust tips, and the rear can's "
+     "narrow side with its black spout cap on top. Every part and every detail is the same in every view, with the same "
+     "number of each, and the paint has no stripes in any view."),
     ("stratos_r9", "car", "Stratos R9 (the supercar, a rare find)",
      "an original modern mid-engine V12 supercar from a fictional make, with no badge, emblem or logo anywhere: very "
      "low and very wide, a sharp angular wedge body, a short nose with slim horizontal light blades, a steeply raked "
@@ -851,10 +854,14 @@ SIZE_OVERRIDE = {
 
 
 # Roof heights for cars whose manifest height includes cargo on the roof.
-ROOF = {"vance_stallion_gt": 1.3}
+ROOF = {}
+# Cars whose description already gives their size and proportions (stallion.SIZE for Cal's car).
+SIZED = {"vance_stallion_gt"}
 
 
 def size_sentence(kit, name):
+    if name in SIZED:
+        return ""
     size = SIZE_OVERRIDE.get(name) or manifest(kit, name).get("size")
     assert size, f"no size in the manifest for {kit}/{name}"
     w, h, d = size
@@ -996,6 +1003,16 @@ def character(c):
 
 
 # ------------------------------------------------------------------ the 2 by 2 sheets
+# Sheets made from a look image: the file to attach and the lead that points at it.
+SHEET_FROM = {
+    "vance_stallion_gt": ("L1_key_art.png",
+                          "Use the attached key art (L1_key_art.png) as the reference: draw exactly the car in it, the "
+                          "same design, length and proportions and every small detail (each rivet, rust patch, "
+                          "scratch, dent, strap and buckle), from all four sides; where the key art does not show a "
+                          "side, follow this description, and leave out the people and the scene. "),
+}
+
+
 def sheet(group, name, kind, title, what, extra):
     kit = KIT[group]
     landscape = group == "vehicles" or name in WIDE
@@ -1006,15 +1023,16 @@ def sheet(group, name, kind, title, what, extra):
     real = group in ("vehicles", "upgrades")
     style, g_style = (REAL_STYLE, G_REAL_STYLE) if real else (STYLE, G_STYLE)
     one, g_one = (" " + ONE_EACH, " " + G_ONE_EACH) if group == "vehicles" else ("", "")
-    chatgpt = (f"{shape} image.\n\nModel sheet for 3D modelling of {what}. {size} {GRID}{one} {guide} {LOOK}"
+    src, lead = SHEET_FROM.get(name, (None, ""))
+    chatgpt = (f"{shape} image.\n\n{lead}Model sheet for 3D modelling of {what}. {size + " " if size else ""}{GRID}{one} {guide} {LOOK}"
                + (f"\n\n{rule_c}" if rule_c else "") + f"\n\n{style}")
-    gemini = (f"Create a {gshape} image.\n\nA model sheet for building a 3D model of {what}. {size} {G_GRID}{g_one} "
+    gemini = (f"Create a {gshape} image.\n\n{gem(lead)}A model sheet for building a 3D model of {what}. {size + " " if size else ""}{G_GRID}{g_one} "
               f"{gem(guide)} {G_LOOK}" + (f"\n\n{rule_g}" if rule_g else "") + f"\n\n{g_style}")
     texres = 2048 if group == "vehicles" else 1024
     return dict(name=name, kind="sheet", group=group, title=title, start=name in START, optional=False,
                 file=f"{name}_views.png", shape=shape, gshape=gshape, chatgpt=chatgpt, gemini=gemini,
                 model=f"art/meshy/{kit}/{name}.glb", polycount=polycount(group, name), texres=texres,
-                note=NOTES.get(name, ""), cuts=[f"{name}_{v}.png" for v in ("front", "left", "right", "back")])
+                note=NOTES.get(name, ""), attach=[src] if src else [], cuts=[f"{name}_{v}.png" for v in ("front", "left", "right", "back")])
 
 
 def records():
@@ -1064,7 +1082,7 @@ def howto(t):
         f"**People and zombies:** make the front view first ({att} nothing), then the left, right and back views in the "
         f"same chat, one per message, each time {att}ing the front view. Save them as `<name>_front.png`, "
         "`<name>_left.png`, `<name>_right.png` and `<name>_back.png` in `art/references/`.",
-        f"**Everything else:** paste the prompt ({att} nothing) and save the image as `<name>_views.png` in "
+        f"**Everything else:** paste the prompt ({att} nothing, unless its card names a file: Cal's car {att}s L1) and save the image as `<name>_views.png` in "
         "`art/references/`. Regenerate it if a view is missing, mirrored wrongly (the left side view faces left, the "
         "right side view faces right), cropped, or has outlines, shadows, labels or a coloured background.",
     ]
@@ -1191,7 +1209,8 @@ def markdown(recs, t):
                           "```text", r["meshy"], "```", ""]
                 continue
             shape = r["gshape"] if g else r["shape"]
-            lines += [f"{flag}Save as `{r['file']}` · {shape} · {att}: nothing · Meshy target {r['polycount']:,} "
+            files = ", ".join(f"`{a}`" for a in r["attach"]) or "nothing"
+            lines += [f"{flag}Save as `{r['file']}` · {shape} · {att}: {files} · Meshy target {r['polycount']:,} "
                       f"triangles · Model: `{r['model']}`", ""]
             if r["note"]:
                 lines += [f"Note: {r['note']}", ""]

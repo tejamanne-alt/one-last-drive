@@ -122,7 +122,8 @@ LOOKS = [
               f"is {CAR}.",
          shot="A tracking shot beside the moving car: the camera low at the side of the road, level with the car's "
               "door handles and about four metres from its right (passenger) side, on a 40mm anamorphic lens. The car "
-              "is seen side-on in the middle of the frame, travelling from left to right; the road and the cornfields "
+              "is seen side-on in the middle of the frame, travelling from left to right, the whole car in the frame "
+              "from its bull bar to its rear bumper with a little road showing at each end; the road and the cornfields "
               "run behind it.",
          blocking=f"Both heroes are inside the car, in the two front seats, seen behind the solid bars of the welded "
                   f"grille over the passenger door window and through its closed glass, a bar crossing each face. Nearest us in the passenger seat is {JUNE}: her red sketchbook closed on her lap, she "
@@ -136,7 +137,7 @@ LOOKS = [
                "behind, a grain elevator on the hazy horizon.",
          must="June stays inside the car. The infected are lit, solid people with visible skin and clothes, not black "
               "silhouettes."),
-    dict(id="L2", stem="colour_script", title="Colour script", attach=["L1"], in_car=False,
+    dict(id="L2", stem="colour_script", title="Colour script", attach=["L1", "CAR"], in_car=False,
          used="The light and grade for each state along the route: one lighting and grade setup per chapter in the "
               "game.",
          lead="A colour script for the whole journey: nine small film frames in a 3 by 3 grid, read left to right and "
@@ -152,12 +153,13 @@ LOOKS = [
          light="Each frame has the real exposure of its time of day: the rain frame grey and soft, the night frame dark "
                "with the land almost black under the stars, the noon frame bleached and hard.",
          must="No words or numbers in the gutters or frames."),
-    dict(id="L3", stem="cast", title="The heroes and their car", attach=["L1"], in_car=False, car=True,
+    dict(id="L3", stem="cast", title="The heroes and their car", attach=["L1", "CAR"], in_car=False, car=True,
          used="The faces, build and costumes for Cal and June, and the car, for their view sheets and Meshy models.",
          lead=f"A portrait of the two heroes with their car, parked on the cracked shoulder of Route 66 in open "
               f"prairie. The car is {CAR}.",
          shot="A medium-wide shot at eye level from about six metres in front of the car, on a 50mm lens. The car "
-              "faces us, turned slightly to the right of the picture; both people are seen full-length.",
+              "faces us, turned slightly to the right of the picture, the whole car in the frame; both people are seen "
+              "full-length.",
          blocking=f"On the left of the picture, {CAL} leans back against the front fender, arms folded, looking off to "
                   f"the side. On the right of the picture, beside the front bumper, stands {JUNE}, holding her red "
                   f"sketchbook against her chest, her head about level with his chest, looking up at him. Natural and "
@@ -165,7 +167,7 @@ LOOKS = [
          light="Late afternoon: the low sun to the right of the picture gives a warm key light on their faces and the "
                "car, with soft fill from the sky; a far-off water tower and a lone fence line in the haze behind.",
          must="Nothing written on the car, no badge on the grille."),
-    dict(id="L4", stem="springfield_battle", title="Springfield: the battle", attach=["L1", "L3"], in_car=True, car=True,
+    dict(id="L4", stem="springfield_battle", title="Springfield: the battle", attach=["L1", "L3", "CAR"], in_car=True, car=True,
          used="The action look for Level 3: speed, dust, the infected and the Rust Saints in daylight.",
          lead="Afternoon on the outskirts of Springfield, Illinois, a high-speed escape: the heroes' red muscle car "
               "swerves across the forecourt of a dead truck stop in a sweeping arc of dust, slipping past a scattered "
@@ -186,7 +188,7 @@ LOOKS = [
               "Exactly one raider car and two choppers.",
          blocked="Make it a near miss: the car passes the infected with clear ground between them, all of them on "
                  "their feet and nobody touched, and keep everything else the same."),
-    dict(id="L5", stem="the_tow_rig", title="The Tow-Rig", attach=["L1", "L3"], in_car=True, car=True,
+    dict(id="L5", stem="the_tow_rig", title="The Tow-Rig", attach=["L1", "L3", "CAR"], in_car=True, car=True,
          used="The boss: its scale, menace and weak points (the side fuel tanks and the rear winch).",
          lead=f"A pursuit on an empty highway: the gang's war rig closes in behind the heroes. It is {TOWRIG}.",
          shot="A very low shot from the road surface about twenty metres ahead of both vehicles, looking back down "
@@ -203,7 +205,7 @@ LOOKS = [
          must="Both vehicles and both people face the camera. The Tow-Rig has exactly one crane boom.",
          blocked="Put more road between the two vehicles, with the hook hanging still from the boom, and keep "
                  "everything else the same."),
-    dict(id="L6", stem="mother_road_garage", title="Mother Road Garage", attach=["L1", "L3"], in_car=False, car=True,
+    dict(id="L6", stem="mother_road_garage", title="Mother Road Garage", attach=["L1", "L3", "CAR"], in_car=False, car=True,
          used="The safe stop: repairs, upgrades and the salvage lot, warm light against blue dusk.",
          lead="A safe stop at dusk: a small-town brick garage with a big painted GARAGE sign and one flickering neon "
               "tube, its roll-up door open on warm work lights.",
@@ -296,7 +298,12 @@ G_COMIC = ("Redraw the key art I've uploaded as a printed comic-book illustratio
 START = {"L1", "L3", "L10"}
 
 
+CAR_SHEET = "vance_stallion_gt_views.png"   # Cal's car from four sides, made from L1 on the Vehicles list
+
+
 def file_of(lid):
+    if lid == "CAR":
+        return CAR_SHEET
     for look in LOOKS:
         if look["id"] == lid:
             return f"{lid}_{look['stem']}.png"
@@ -305,7 +312,10 @@ def file_of(lid):
 
 JOBS = {"L1": ("the key art (L1)", "for the look: its realism, materials, light and colour grade, and the designs of "
                                    "the car and the two heroes"),
-        "L3": ("the heroes and their car (L3)", "for Cal's and June's faces, build and clothes")}
+        "L3": ("the heroes and their car (L3)", "for Cal's and June's faces, build and clothes"),
+        "CAR": ("Cal's car from four sides (its view sheet)", "for every part and small detail of the car, from every "
+                                                              "side, so it is exactly the same car")}
+LABEL = {"CAR": "car sheet"}
 
 
 def anchor(attach, gemini):
@@ -315,11 +325,14 @@ def anchor(attach, gemini):
         parts = [f"{JOBS[a][0]}, {JOBS[a][1]}" for a in attach]
         return ("Use the " + ("images" if len(attach) > 1 else "image") + " I've uploaded: " + "; and ".join(parts)
                 + ". Match " + ("them" if len(attach) > 1 else "it") + " closely, but follow this shot and blocking "
-                "exactly.\n\n")
-    named = " and ".join(f"{a} ({file_of(a)})" for a in attach)
+                "exactly." + (" Copy the car from the key art and the car sheet detail for detail, from every side."
+                              if "CAR" in attach else "") + "\n\n")
+    names = [f"{LABEL.get(a, a)} ({file_of(a)})" for a in attach]
+    named = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
     it = "them" if len(attach) > 1 else "it"
+    car = (" Copy the car from L1 and the car sheet detail for detail, from every side." if "CAR" in attach else "")
     return (f"Use the attached {named} as the reference and match {it} closely (the realism, materials, light and colour "
-            "grade, and the designs of the car and the two heroes), but follow this shot and blocking exactly.\n\n")
+            f"grade, and the designs of the car and the two heroes), but follow this shot and blocking exactly.{car}\n\n")
 
 
 def gem(text):
@@ -362,7 +375,12 @@ def records():
 HOW = [
     "Make **L1** first, in a new chat, attaching nothing. Regenerate it until it is the game you want to see: it "
     "sets the look for everything after it.",
-    "Stay in that chat for the rest and attach what each one lists (L1, and L3 for the scenes with Cal and June).",
+    "Then make **Cal's car sheet** before anything else: the Vance Stallion GT card on the Vehicles list, attaching "
+    "L1. It draws the car from all four sides with every detail of L1's car, and every later image with the car "
+    "attaches it (`" + "vance_stallion_gt_views.png" + "`), so the car stays the same down to the rivets, rust and "
+    "buckles.",
+    "Stay in that chat for the rest and attach what each one lists (L1, L3 for the scenes with Cal and June, and the "
+    "car sheet for the scenes with the car).",
     "Check each image against its *Blocking* and *Must* lines before keeping it: who is inside the car, which way "
     "everyone faces, the grille bars solid across their faces with glass behind them, the car's parts the same as "
     "in L1 and L3 (count the cans: two), no badges, nights dark. Ask for just the fix in the same chat if one is off.",

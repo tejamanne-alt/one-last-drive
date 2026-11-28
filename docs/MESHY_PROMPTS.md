@@ -256,34 +256,55 @@ windows, four round separate wheels, no lettering, no logos, no badges. Plain li
 
 ### Vance Stallion GT (`vance_stallion_gt`, Cal's car, muscle coupe)
 
-The parts come from [tools/prompts/stallion.py](../tools/prompts/stallion.py), the one list every prompt that shows the car uses, so it is the same car, part for part, in every image.
+The design is the car in the key art (`L1_key_art.png`), and the parts and details come from [tools/prompts/stallion.py](../tools/prompts/stallion.py), the one list every prompt that shows the car uses, so it is the same car, detail for detail, in every image. Attach L1 when you make this image.
 
 ```
-3/4 front view from the front-left, camera slightly above, of an original late-1960s American
-muscle coupe from a fictional make: two doors, a long flat hood, a fastback roof sweeping down to a
-short rear deck, and a sculpted crease along each flank from the front wheel to the tail. Plain
-sun-faded cherry-red paint all over, chipped and dusty, with rust along the bottoms of the doors
-and round the wheel arches; no stripes, decals, badges, emblems or lettering anywhere. Cal has
-armoured it by hand, all in dull dark-grey welded steel showing weld beads, bolt heads and scrapes.
-Its parts, exactly: 1) one black steel tube push bar bolted in front of the front bumper: two
-upright tubes joined by one curved top tube, with one straight crossbar halfway down; 2) one chrome
-front bumper with a blank, sun-bleached licence plate; 3) a split black grille with four round
-headlights, two on each side, all four behind one welded steel grid guard that covers the whole
-grille; 4) on the hood, one raised scoop in the middle with two openings at its front, and two
-riveted steel straps running from the front of the hood to the windscreen, one on each side of the
-scoop; 5) six window grilles of solid, opaque flat steel bars welded in a square grid, each fitted
+3/4 front view from the front-left, camera slightly above, of an original American fastback muscle
+coupe of about 1970, from a fictional make: two long doors, a long flat hood, a fastback roof
+sloping in one smooth line down to a short rear deck, a long triangular rear side window behind
+each door, and a gentle crease along the top of each front fender. It is about 4.9 m long including
+its bull bar, 1.9 m wide (2.1 m across the mirrors) and 1.35 m tall to its roof (1.9 m to the top
+of the cans), on a 2.8 m wheelbase. Seen side-on, the distance between the wheel centres is four
+tyre-heights, there is about one and a third tyre-heights of car ahead of the front wheel's centre
+and about one and a half behind the rear wheel's centre, and the roof is two tyre-heights above the
+road: a long, low car, never stretched and never stubby. Deep cherry-red paint, sun-faded to a
+matte, chalky finish on the roof, hood and tops of the fenders and deeper red down the sides,
+covered in fine scratches and small chips showing grey primer. Rust: a ragged band of orange-brown
+rust along the bottom of both doors and the sills, rust flaking round the edges of all four wheel
+arches, and rust spots on the lower front corners behind the bumper. A thin film of road dust over
+everything, heavier low down. No stripes, decals, badges, emblems or lettering anywhere. Cal has
+armoured it by hand, all in dull dark-grey steel with an orange-brown rust bloom, showing weld
+beads, bolt heads and scrapes. Its parts, exactly: 1) a black steel tube bull bar, scuffed to bare
+metal on its edges: two upright tubes at the outer corners of the grille, rising from under the
+bumper (where they bend back to bolt to the chassis) to just above the grille, joined across the
+top of the grille by one straight tube, and from the top of each upright a short tube curving back
+along the top of the fender; 2) four round headlights in one row across the full width of the
+grille, all four behind one welded steel guard of small square mesh that covers the whole grille;
+3) a chrome front bumper, pitted and slightly dented, with a blank, sun-bleached licence plate in
+its middle; under it, a rusty lower panel with one small amber parking lamp at each end; 4) on the
+hood, one raised scoop near the back of the hood with one wide rectangular opening at its front,
+and two flat steel straps running along the hood's two side edges from the windscreen to the nose,
+each with round rivet heads a hand's width apart; 5) six window grilles, each a square grid of flat
+dark steel bars (squares about 10 cm, a bar crossing every face behind it) welded at every crossing
+and set in a frame of flat steel strip with round rivet heads every hand's width all round, fitted
 inside its window frame a hand's width in front of the closed glass: one over the windscreen (the
-biggest squares, so the driver can see out), one over each door window, one over each small rear
-quarter window, and one over the fastback rear window; 6) two chrome side mirrors, one on each
-door; 7) one black steel tube roof rack, a low rectangular rail on four feet over the middle of the
-roof; 8) on the rack, exactly two yellow steel diesel jerry cans (the standard flat, rectangular
-kind with three handles across the top and a spout cap at one corner), standing upright side by
-side across the rack with their broad faces to the front, each held by one brown strap over its
-top; nothing else on the roof; 9) at the back, a small ducktail spoiler on the deck, wide red tail
-lights in a recessed black panel, one chrome rear bumper with a blank, sun-bleached licence plate,
-and two chrome exhaust tips under it; 10) four wide black tyres on plain five-spoke steel wheels,
-the rear tyres wider than the front. Nothing else is on it: no spikes, no extra lights, no spare
-tyre, no extra plates, panels or side armour, no third can, no tarp, no stripes, no badges and no
+same square grid, never slats or louvres), one over each door window (its front edge slanted along
+the windscreen pillar), one over each long triangular rear side window, and one over the fastback
+rear window; 6) on each door, a chrome pull handle near its rear edge with a small round chrome key
+lock below it, and a chrome side mirror with a rounded rectangular head on a short stalk at the
+front corner, below the window; 7) one black steel tube roof rack: a basket of a lower and an upper
+rail joined by short posts, with rounded corners, on four flat steel feet bolted to the roof's
+edges with two bolts each, covering most of the roof; 8) on the rack, exactly two yellow pressed-
+steel diesel jerry cans, scuffed, dented and spotted with rust, each with the raised X pressed into
+its broad faces, three handles across its top and a black screw cap on a short spout at its top
+rear corner, standing upright one behind the other along the middle of the rack with their broad
+faces to the sides, each held by one brown leather strap with a steel buckle running over its top
+and down both broad faces to the rack; nothing else on the roof; 9) at the back, a small ducktail
+lip on the deck, a wide red tail light on each side in a recessed black panel, a pitted chrome rear
+bumper with a blank, sun-bleached licence plate, and two chrome exhaust tips under it; 10) four
+plain dark-grey steel wheels, each with a small domed chrome centre cap and five wheel nuts, on
+wide black tyres, worn and dusty. Nothing else is on it: no spikes, no extra lights, no spare tyre,
+no extra plates, panels or side armour, no third can, no tarp, no stripes, no badges and no
 writing. No driver, empty seats behind the glass, four round separate wheels. Plain light grey
 background.
 ```

@@ -593,6 +593,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     return { box, update };
   }
 
+  function attachList(files) {
+    const dd = el('dd');
+    if (files && files.length) files.forEach((f, i) => { if (i) dd.append(', '); dd.append(el('code', { text: f })); });
+    else dd.textContent = 'nothing';
+    return dd;
+  }
+
   function sheetCard(a) {
     const card = el('article', { class: 'card', id: 'a-' + a.name });
     const shape = el('dd');
@@ -605,7 +612,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     const meta = el('dl', { class: 'meta' },
       metaRow('Save as', el('code', { text: a.file }), ' ', nameBtn(a.file, card)),
       el('div', {}, el('dt', { text: 'Shape' }), shape),
-      el('div', {}, attachLabel, el('dd', { text: 'nothing' })),
+      el('div', {}, attachLabel, attachList(a.attach)),
       metaRow('Meshy', a.polycount.toLocaleString('en-US') + ' triangles · texture ' + a.texres),
       metaRow('Model', el('code', { text: a.model })));
     const list = checklist(a, card);

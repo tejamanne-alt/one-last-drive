@@ -2,7 +2,7 @@
   "name": "vance_stallion_gt",
   "kit": "cars",
   "display_name": "Vance Stallion GT",
-  "size": [2.12, 1.88, 5.038],
+  "size": [2.12, 1.875, 5.038],
   "nodes": {
     "Attach.ArmorL": [-0.98, 0.61, -0.035],
     "Attach.ArmorR": [0.98, 0.61, -0.035],
@@ -36,7 +36,7 @@
     "Windshield": [0.0, 0.0, 0.0],
     "Windshield.Cracked": [0.0, 0.0, 0.0]
   },
-  "triangles": 6240,
+  "triangles": 6408,
   "kind": "car",
   "brand": "Vance Motor Co.",
   "paint": "#8C1C13",
