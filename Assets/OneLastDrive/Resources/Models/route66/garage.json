@@ -2,12 +2,16 @@
   "name": "garage",
   "kit": "route66",
   "display_name": "Garage",
-  "size": [10.3, 6.0, 12.15],
+  "size": [12.082, 6.72, 12.204],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 7.1019]
   },
-  "triangles": 1560,
-  "footprint": [10.3, 12.15],
+  "triangles": 10446,
+  "footprint": [10.3, 10.5],
   "category": "building",
-  "solid": true
+  "solid": true,
+  "texture": "garage_color",
+  "source": "art/references/garage_views.png",
+  "method": "parts"
 }

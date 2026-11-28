@@ -75,16 +75,16 @@ namespace OneLastDrive.Core
 
         private static readonly Dictionary<string, Footprint> _fp = new Dictionary<string, Footprint>
         {
-            { "motel_block", new Footprint(24, 10, 5, ObstacleKind.Building) },
-            { "motel_sign", new Footprint(1.2f, 0.6f, 8, ObstacleKind.Sign) },
+            { "motel_block", new Footprint(24.9f, 8.2f, 4.8f, ObstacleKind.Building) },
+            { "motel_sign", new Footprint(1.4f, 0.4f, 8.8f, ObstacleKind.Sign) },
             { "diner", new Footprint(16.7f, 14.5f, 5.8f, ObstacleKind.Building) },
             { "diner_sign", new Footprint(1.9f, 0.45f, 5.4f, ObstacleKind.Sign) },
             { "gas_station", new Footprint(12.5f, 7.4f, 4.3f, ObstacleKind.Building) },
             { "gas_pump", new Footprint(0.8f, 0.6f, 1.8f, ObstacleKind.Pump) },
-            { "garage", new Footprint(10, 12, 6, ObstacleKind.Building) },
+            { "garage", new Footprint(10.3f, 10.5f, 6.7f, ObstacleKind.Building) },
             { "grain_elevator", new Footprint(8, 8, 30, ObstacleKind.Building) },
             { "water_tower", new Footprint(6.6f, 6.6f, 17.5f, ObstacleKind.Building, true) },
-            { "billboard", new Footprint(10, 0.5f, 7, ObstacleKind.Sign) },
+            { "billboard", new Footprint(7.5f, 0.6f, 6.9f, ObstacleKind.Sign) },
             { "route66_shield", new Footprint(0.3f, 0.3f, 2.5f, ObstacleKind.Pole, true) },
             { "telephone_pole", new Footprint(0.35f, 0.35f, 9, ObstacleKind.Pole, true) },
             { "fence_segment", new Footprint(4, 0.15f, 1.2f, ObstacleKind.Barrier) },

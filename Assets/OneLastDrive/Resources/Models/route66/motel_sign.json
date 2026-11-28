@@ -2,12 +2,16 @@
   "name": "motel_sign",
   "kit": "route66",
   "display_name": "Motel Sign",
-  "size": [3.0, 8.43, 0.58],
+  "size": [2.97, 8.8, 0.733],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.3664]
   },
-  "triangles": 1152,
+  "triangles": 1786,
   "footprint": [1.4, 0.3],
   "category": "sign",
-  "solid": true
+  "solid": true,
+  "texture": "motel_sign_color",
+  "source": "art/references/motel_sign_views.png",
+  "method": "parts"
 }
