@@ -27,7 +27,7 @@ Each person and zombie has its own fixes under its steps.
 
 ## Which assets
 
-54 assets: 10 people and zombies with four view prompts each (3 people, 4 zombies, 3 optional story characters), and 44 2 by 2 sheets (14 vehicles, 26 props and buildings, 4 upgrades). Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).
+57 assets: 10 people and zombies with four view prompts each (3 people, 4 zombies, 3 optional story characters), and 47 2 by 2 sheets (17 vehicles, 26 props and buildings, 4 upgrades). Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).
 
 Kept scripted, with no sheet (Meshy won't do them better): `fence_segment`, `jersey_barrier`, `street_light`, `telephone_pole`, `route66_shield`, `oil_slick_decal`, `caltrops`, `radio_tower`, `corn_patch`, and the upgrades `armor_plate_l`, `armor_plate_r`, `cage_windows`, `caltrop_dropper`, `nitrous_tanks`, `oil_dropper`, `reinforced_grille`, `smoke_canister`, `turbo_scoop`.
 
@@ -718,7 +718,95 @@ Photorealistic film-quality infected giant, grim, not gory, true-to-life skin an
 
 The cars, the Rust Saints' raider, tow rig and chopper, the semi and its trailer, and the roadside wreck: one landscape 2 by 2 sheet each, realistic and film-quality (the game adds its comic-book shading on top). Every brand is fictional, so the prompts describe shapes, never real makes or models, and give each its own grille, lights and lines. The wheels spin in the game; I swap them for the game's own after import.
 
-### 8. Hoshi Kite (compact, found on the road) · `hoshi_kite`
+### 8. Vance Stallion GT (Cal's car, a classic muscle coupe) · `vance_stallion_gt`
+
+**Start here** · Save as `vance_stallion_gt_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/vance_stallion_gt.glb`
+
+Note: Meshy can melt thin grille bars into the glass, so I rebuild the grilles as real bars after import, following your images: check that every grille is clear, evenly gridded and the same in all four views before you send them.
+
+```text
+Landscape 3:2 image.
+
+Model sheet for 3D modelling of an original late-1960s American muscle coupe from a fictional make, with no badge, emblem or logo anywhere: two doors, a long flat hood with a raised scoop, a fastback roofline sweeping down to a short rear deck with a small ducktail spoiler, chrome front and rear bumpers, a split black grille with four round headlights set deep in it, a sculpted crease along each flank from the front wheel to the tail, wide horizontal tail lights in a recessed black panel, wide rear tyres and five-spoke steel wheels. Sun-faded cherry-red paint all over, in one plain colour with no racing stripes, no stripes of any kind and no decals, chipped and dusty, with rust starting along the bottoms of the doors and round the arches. Cal has armoured it by hand, all in dull dark-grey steel showing weld beads, bolt heads and scrapes. Window grilles on all four sides: each is a grid of flat steel bars welded in squares inside a frame of steel angle, bolted to the body round the window opening and standing about two fingers' width off the glass, with the glass intact behind it. One grille covers the windscreen (a wider grid, squares about 15 cm, so the driver can see out), one covers each side's windows (the door window and the small rear quarter window behind it, squares about 10 cm), and one covers the sloping fastback rear window (squares about 10 cm). Also a welded steel tube push bar bolted in front of the chrome front bumper, square wire cages over the four headlights, and a black roof rack carrying exactly two yellow diesel jerry cans (the standard flat, rectangular steel kind with three handles along the top and a spout cap at one corner), lying side by side on the rack, pointing front to back, held down with a black ratchet strap across both. A blank, sun-bleached licence plate front and back. It is about 5 m long, 2.1 m wide and 1.6 m tall: keep those proportions. Show it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: top left, the front view; top right, the left side view (seen from its left, so it faces left); bottom left, the right side view (seen from its right, so it faces right); bottom right, the back view. Each quarter holds exactly one complete vehicle, drawn once: never two vehicles, cabs or halves joined, overlapped or mirrored together in one view. The front view looks at its nose head-on and the back view at its tail; the two side views show its whole length, the nose pointing left in the left side view and right in the right side view, with the same wheels, panels, wear and add-ons on both sides unless this prompt says a part is on one side only. What each view shows: the front view shows the windscreen grille (the widest grid) across the whole windscreen, the push bar in front of the chrome bumper, the four caged headlights in the split grille, the hood scoop, and the two yellow diesel cans on the roof rack above the windscreen. Each side view shows the long hood, the grilles over the door window and the quarter window, the windscreen grille seen at an angle at the front of the cabin, the fastback's rear-window grille sloping down to the tail, the crease along the flank and the two yellow diesel cans lying on the roof rack, one behind the other's shoulder. The back view shows the rear-window grille, the plain red trunk, the two yellow cans side by side on the roof, the wide tail lights in their black panel, the ducktail spoiler and the blank plate. The grilles, push bar, cages and the two cans are exactly the same in every view, and the paint has no stripes in any view. Each view is centred in its own quarter with clear space around it, nothing cropped. Orthographic, no perspective, seen straight on at its own height. Even, flat lighting with no cast shadows. Plain flat light-grey background everywhere, with no dividing lines, frames, ground plane or labels.
+
+Nobody is inside: no driver, passengers, heads or figures of any kind; the windows are dark-tinted and any seats behind them are empty. The wheels are round and clearly separate from the body. No lettering, badges, logos or emblems anywhere, and the licence plates are blank. An original design with its own grille, lights and body lines, not a copy of any real make or model.
+
+Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
+```
+
+### 9. Dominion Brigand (a 1970-style muscle coupe, a find) · `dominion_brigand`
+
+Save as `dominion_brigand_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/dominion_brigand.glb`
+
+```text
+Landscape 3:2 image.
+
+Model sheet for 3D modelling of an original 1970-style American muscle coupe from a fictional make, with no badge, emblem or logo anywhere: a wide, low two-door hardtop, a long flat hood with a raised rectangular scoop standing up through it, a full-width recessed black grille with one round headlight set in each outer end, slim chrome bumpers, a long straight beltline with a gentle kick-up over the rear wheel, a short flat trunk with a full-width red tail-light panel, wide tyres and black steel wheels with chrome trim rings. Deep plum-purple paint with a single black stripe wrapping round the tail, sun-faded and dusty, the chrome pitted, a crack across one corner of the windscreen. It is about 4.9 m long, 1.9 m wide and 1.3 m tall: keep those proportions. Show it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: top left, the front view; top right, the left side view (seen from its left, so it faces left); bottom left, the right side view (seen from its right, so it faces right); bottom right, the back view. Each quarter holds exactly one complete vehicle, drawn once: never two vehicles, cabs or halves joined, overlapped or mirrored together in one view. The front view looks at its nose head-on and the back view at its tail; the two side views show its whole length, the nose pointing left in the left side view and right in the right side view, with the same wheels, panels, wear and add-ons on both sides unless this prompt says a part is on one side only. The black stripe wraps round the tail: it shows across the back view and along the rear of both side views. Each view is centred in its own quarter with clear space around it, nothing cropped. Orthographic, no perspective, seen straight on at its own height. Even, flat lighting with no cast shadows. Plain flat light-grey background everywhere, with no dividing lines, frames, ground plane or labels.
+
+Nobody is inside: no driver, passengers, heads or figures of any kind; the windows are dark-tinted and any seats behind them are empty. The wheels are round and clearly separate from the body. No lettering, badges, logos or emblems anywhere, and the licence plates are blank. An original design with its own grille, lights and body lines, not a copy of any real make or model.
+
+Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
+```
+
+### 10. Meridian Kestrel (a 1969-style pony coupe, a find) · `meridian_kestrel`
+
+Save as `meridian_kestrel_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/meridian_kestrel.glb`
+
+```text
+Landscape 3:2 image.
+
+Model sheet for 3D modelling of an original 1969-style American pony coupe from a fictional make, with no badge, emblem or logo anywhere: a long hood with a raised cowl bulge at its back edge, a short rear deck with a small spoiler lip, a deep-set full-width black mesh grille with round headlights flush at its outer ends and a slim chrome bumper below, wide rear haunches, a sharp crease running back from the front wheel, square tail lights in a black panel, and five-slot steel wheels. Bright orange paint with two black stripes running over the hood and trunk, dusty and stone-chipped. It is about 4.8 m long, 1.9 m wide and 1.3 m tall: keep those proportions. Show it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: top left, the front view; top right, the left side view (seen from its left, so it faces left); bottom left, the right side view (seen from its right, so it faces right); bottom right, the back view. Each quarter holds exactly one complete vehicle, drawn once: never two vehicles, cabs or halves joined, overlapped or mirrored together in one view. The front view looks at its nose head-on and the back view at its tail; the two side views show its whole length, the nose pointing left in the left side view and right in the right side view, with the same wheels, panels, wear and add-ons on both sides unless this prompt says a part is on one side only. The two black stripes run up the middle of the hood in the front view and down the middle of the trunk in the back view. No fake vents on the sides. Each view is centred in its own quarter with clear space around it, nothing cropped. Orthographic, no perspective, seen straight on at its own height. Even, flat lighting with no cast shadows. Plain flat light-grey background everywhere, with no dividing lines, frames, ground plane or labels.
+
+Nobody is inside: no driver, passengers, heads or figures of any kind; the windows are dark-tinted and any seats behind them are empty. The wheels are round and clearly separate from the body. No lettering, badges, logos or emblems anywhere, and the licence plates are blank. An original design with its own grille, lights and body lines, not a copy of any real make or model.
+
+Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
+```
+
+### 11. Coronet Skyliner (a sky-blue 1949 convertible, roof down) · `coronet_skyliner`
+
+Save as `coronet_skyliner_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/coronet_skyliner.glb`
+
+Note: The folding roof is added by script, so the image shows the car open.
+
+```text
+Landscape 3:2 image.
+
+Model sheet for 3D modelling of an original late-1940s American luxury convertible from a fictional make, with no badge, emblem or logo anywhere, its canvas top folded down: a long, rounded body with the front fenders flowing back into the doors, a tall chrome grille of fine vertical bars, round headlights set in the fronts of the fenders, a long chrome spear sweeping down each side, chrome bumpers with bullet-shaped guards, fender skirts over the rear wheels, wide whitewall tyres with chrome hubcaps, and a thin chrome-framed windscreen. Sky-blue paint, ivory leather bench seats front and back, a cream steering wheel with a chrome horn ring. Weathered but cared for. It is about 5.3 m long, 2 m wide and 1.4 m tall: keep those proportions. Show it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: top left, the front view; top right, the left side view (seen from its left, so it faces left); bottom left, the right side view (seen from its right, so it faces right); bottom right, the back view. Each quarter holds exactly one complete vehicle, drawn once: never two vehicles, cabs or halves joined, overlapped or mirrored together in one view. The front view looks at its nose head-on and the back view at its tail; the two side views show its whole length, the nose pointing left in the left side view and right in the right side view, the same on both sides. The folded top sits under a sky-blue boot behind the rear seat, so from the sides you look into the open cabin: the ivory bench seats and the steering wheel, with nobody in them. No round vents or portholes on the fenders. Each view is centred in its own quarter with clear space around it, nothing cropped. Orthographic, no perspective, seen straight on at its own height. Even, flat lighting with no cast shadows. Plain flat light-grey background everywhere, with no dividing lines, frames, ground plane or labels.
+
+No people: the open cabin and its seats are empty. The wheels are round and clearly separate from the body. No lettering, badges, logos or emblems anywhere, and the licence plates are blank. An original design, not any real make or model.
+
+Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
+```
+
+### 12. Stratos R9 (the supercar, a rare find) · `stratos_r9`
+
+Save as `stratos_r9_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/stratos_r9.glb`
+
+```text
+Landscape 3:2 image.
+
+Model sheet for 3D modelling of an original modern mid-engine V12 supercar from a fictional make, with no badge, emblem or logo anywhere: very low and very wide, a sharp angular wedge body, a short nose with slim horizontal light blades, a steeply raked windscreen flowing into a low cabin, two scissor doors (closed), huge angular air intakes cut into the flanks behind the doors, a glass engine cover over the V12 behind the cabin, a rear wing lying flat in its slot, four exhaust tips in a black diffuser, and large multi-spoke forged wheels with low tyres. Bright yellow paint with a black lower body and black roof, dusty and scuffed from the road but whole. It is about 4.8 m long, 2 m wide and 1.1 m tall: keep those proportions. Show it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: top left, the front view; top right, the left side view (seen from its left, so it faces left); bottom left, the right side view (seen from its right, so it faces right); bottom right, the back view. Each quarter holds exactly one complete vehicle, drawn once: never two vehicles, cabs or halves joined, overlapped or mirrored together in one view. The front view looks at its nose head-on and the back view at its tail; the two side views show its whole length, the nose pointing left in the left side view and right in the right side view, with the same wheels, panels, wear and add-ons on both sides unless this prompt says a part is on one side only. Its doors are closed in every view. Its light blades, intakes and diffuser are its own design: no Y-shaped lights and no hexagon patterns. Each view is centred in its own quarter with clear space around it, nothing cropped. Orthographic, no perspective, seen straight on at its own height. Even, flat lighting with no cast shadows. Plain flat light-grey background everywhere, with no dividing lines, frames, ground plane or labels.
+
+Nobody is inside: no driver, passengers, heads or figures of any kind; the windows are dark-tinted and any seats behind them are empty. The wheels are round and clearly separate from the body. No lettering, badges, logos or emblems anywhere, and the licence plates are blank. An original design with its own grille, lights and body lines, not a copy of any real make or model.
+
+Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
+```
+
+### 13. Vance Thoroughbred (the last car, into Santa Monica) · `vance_thoroughbred`
+
+Save as `vance_thoroughbred_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/vance_thoroughbred.glb`
+
+```text
+Landscape 3:2 image.
+
+Model sheet for 3D modelling of an original 1969-style American fastback pony car from a fictional make, with no badge, emblem or logo anywhere: a long hood with a wide flat black scoop, a steep fastback roof with black slatted louvres over the rear window, a short deck with a small black rear wing, a black chin spoiler, a deep black mesh grille with two round headlights at its outer edges and two round driving lamps inside it, a sculpted indent ahead of each rear wheel, a bold black stripe along each flank at the height of the door handles, wide tyres and five-spoke wheels. Bright metallic-blue paint, clean under a fine layer of desert dust: the best car Cal has ever driven. It is about 4.8 m long, 1.9 m wide and 1.3 m tall: keep those proportions. Show it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: top left, the front view; top right, the left side view (seen from its left, so it faces left); bottom left, the right side view (seen from its right, so it faces right); bottom right, the back view. Each quarter holds exactly one complete vehicle, drawn once: never two vehicles, cabs or halves joined, overlapped or mirrored together in one view. The front view looks at its nose head-on and the back view at its tail; the two side views show its whole length, the nose pointing left in the left side view and right in the right side view, with the same wheels, panels, wear and add-ons on both sides unless this prompt says a part is on one side only. Its tail has one wide tail light on each side in a black panel, not three vertical lamps. The black flank stripe is the same on both sides. Each view is centred in its own quarter with clear space around it, nothing cropped. Orthographic, no perspective, seen straight on at its own height. Even, flat lighting with no cast shadows. Plain flat light-grey background everywhere, with no dividing lines, frames, ground plane or labels.
+
+Nobody is inside: no driver, passengers, heads or figures of any kind; the windows are dark-tinted and any seats behind them are empty. The wheels are round and clearly separate from the body. No lettering, badges, logos or emblems anywhere, and the licence plates are blank. An original design with its own grille, lights and body lines, not a copy of any real make or model.
+
+Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
+```
+
+### 14. Hoshi Kite (compact, found on the road) · `hoshi_kite`
 
 Save as `hoshi_kite_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/hoshi_kite.glb`
 
@@ -734,37 +822,7 @@ Nobody is inside: no driver, passengers, heads or figures of any kind; the windo
 Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
 ```
 
-### 9. Vance Stallion GT (Cal's car, a classic muscle coupe) · `vance_stallion_gt`
-
-**Start here** · Save as `vance_stallion_gt_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/vance_stallion_gt.glb`
-
-Note: Meshy can melt thin grille bars into the glass, so I rebuild the grilles as real bars after import, following your images: check that every grille is clear, evenly gridded and the same in all four views before you send them.
-
-```text
-Landscape 3:2 image.
-
-Model sheet for 3D modelling of an original late-1960s American muscle coupe from a fictional make, with no badge, emblem or logo anywhere: two doors, a long flat hood with a raised scoop, a fastback roofline sweeping down to a short rear deck with a small ducktail spoiler, chrome front and rear bumpers, a split black grille with four round headlights set deep in it, a sculpted crease along each flank from the front wheel to the tail, wide horizontal tail lights in a recessed black panel, wide rear tyres and five-spoke steel wheels. Sun-faded cherry-red paint with two white racing stripes running over the hood, roof and trunk, chipped and dusty, with rust starting along the bottoms of the doors and round the arches. Cal has armoured it by hand, all in dull dark-grey steel showing weld beads, bolt heads and scrapes. Window grilles on all four sides: each is a grid of flat steel bars welded in squares inside a frame of steel angle, bolted to the body round the window opening and standing about two fingers' width off the glass, with the glass intact behind it. One grille covers the windscreen (a wider grid, squares about 15 cm, so the driver can see out), one covers each side's windows (the door window and the small rear quarter window behind it, squares about 10 cm), and one covers the sloping fastback rear window (squares about 10 cm). Also a welded steel tube push bar bolted in front of the chrome front bumper, square wire cages over the four headlights, and a black roof rack carrying a red jerry can and a strapped olive canvas tarp roll. A blank, sun-bleached licence plate front and back. It is about 5 m long, 2.1 m wide and 1.6 m tall: keep those proportions. Show it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: top left, the front view; top right, the left side view (seen from its left, so it faces left); bottom left, the right side view (seen from its right, so it faces right); bottom right, the back view. Each quarter holds exactly one complete vehicle, drawn once: never two vehicles, cabs or halves joined, overlapped or mirrored together in one view. The front view looks at its nose head-on and the back view at its tail; the two side views show its whole length, the nose pointing left in the left side view and right in the right side view, with the same wheels, panels, wear and add-ons on both sides unless this prompt says a part is on one side only. What each view shows: the front view shows the windscreen grille (the widest grid) across the whole windscreen, the push bar in front of the chrome bumper, the four caged headlights in the split grille, the hood scoop and the two white stripes up the middle of the hood. Each side view shows the long hood, the grilles over the door window and the quarter window, the windscreen grille seen at an angle at the front of the cabin, the fastback's rear-window grille sloping down to the tail, the crease along the flank and the white stripes along the top of the roofline. The back view shows the rear-window grille, the two white stripes down the middle of the trunk, the wide tail lights in their black panel, the ducktail spoiler and the blank plate. The grilles, push bar and cages are exactly the same in every view. Each view is centred in its own quarter with clear space around it, nothing cropped. Orthographic, no perspective, seen straight on at its own height. Even, flat lighting with no cast shadows. Plain flat light-grey background everywhere, with no dividing lines, frames, ground plane or labels.
-
-Nobody is inside: no driver, passengers, heads or figures of any kind; the windows are dark-tinted and any seats behind them are empty. The wheels are round and clearly separate from the body. No lettering, badges, logos or emblems anywhere, and the licence plates are blank. An original design with its own grille, lights and body lines, not a copy of any real make or model.
-
-Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
-```
-
-### 10. Stratos R9 (race car) · `stratos_r9`
-
-Save as `stratos_r9_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/stratos_r9.glb`
-
-```text
-Landscape 3:2 image.
-
-Model sheet for 3D modelling of an original low, mid-engined 1970s rally coupe: a long, flat front with four square driving lamps in a black bar, a flat, steeply raked windscreen, a short cabin set well back, a flat louvred engine deck behind it, boxy flared wheel arches and a full-width ducktail spoiler at the tail. Royal-blue paint with two thin white pinstripes along the flanks, black lower panels and silver multi-spoke wheels. No race numbers. It is about 4.5 m long, 2 m wide and 1.1 m tall: keep those proportions. Show it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: top left, the front view; top right, the left side view (seen from its left, so it faces left); bottom left, the right side view (seen from its right, so it faces right); bottom right, the back view. Each quarter holds exactly one complete vehicle, drawn once: never two vehicles, cabs or halves joined, overlapped or mirrored together in one view. The front view looks at its nose head-on and the back view at its tail; the two side views show its whole length, the nose pointing left in the left side view and right in the right side view, with the same wheels, panels, wear and add-ons on both sides unless this prompt says a part is on one side only. It has no tall wing: the ducktail spoiler is part of the tail, so the side views show a clean, low line from the nose to the tail. Each view is centred in its own quarter with clear space around it, nothing cropped. Orthographic, no perspective, seen straight on at its own height. Even, flat lighting with no cast shadows. Plain flat light-grey background everywhere, with no dividing lines, frames, ground plane or labels.
-
-Nobody is inside: no driver, passengers, heads or figures of any kind; the windows are dark-tinted and any seats behind them are empty. The wheels are round and clearly separate from the body. No lettering, badges, logos or emblems anywhere, and the licence plates are blank. An original design with its own grille, lights and body lines, not a copy of any real make or model.
-
-Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
-```
-
-### 11. Ridgeback Outlaw 4x4 (pickup) · `ridgeback_outlaw`
+### 15. Ridgeback Outlaw 4x4 (pickup) · `ridgeback_outlaw`
 
 Save as `ridgeback_outlaw_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/ridgeback_outlaw.glb`
 
@@ -778,7 +836,7 @@ Nobody is inside: no driver, passengers, heads or figures of any kind; the windo
 Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
 ```
 
-### 12. Bulwark M7 (armoured truck) · `bulwark_m7`
+### 16. Bulwark M7 (armoured truck) · `bulwark_m7`
 
 Save as `bulwark_m7_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/bulwark_m7.glb`
 
@@ -792,23 +850,7 @@ Nobody is inside: no driver, passengers, heads or figures of any kind; the windo
 Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
 ```
 
-### 13. Coronet Skyliner (convertible, roof down) · `coronet_skyliner`
-
-Save as `coronet_skyliner_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/coronet_skyliner.glb`
-
-Note: The folding roof is added by script, so the image shows the car open.
-
-```text
-Landscape 3:2 image.
-
-Model sheet for 3D modelling of an original 1950s American convertible cruiser with the top folded down: a long, low body with sweeping chrome side trim, big chrome bumpers and grille, hooded round headlights, tall rear tail fins with round tail lights, and whitewall tyres with chrome hubcaps. Seafoam-mint paint, cream leather bench seats inside and a thin chrome-framed windscreen. It is about 5.8 m long, 2.1 m wide and 1.4 m tall: keep those proportions. Show it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: top left, the front view; top right, the left side view (seen from its left, so it faces left); bottom left, the right side view (seen from its right, so it faces right); bottom right, the back view. Each quarter holds exactly one complete vehicle, drawn once: never two vehicles, cabs or halves joined, overlapped or mirrored together in one view. The front view looks at its nose head-on and the back view at its tail; the two side views show its whole length, the nose pointing left in the left side view and right in the right side view, the same on both sides. The top is folded away out of sight behind the rear seat, so from the sides you look into the open cabin: the cream bench seats and the steering wheel, with nobody in them. Each view is centred in its own quarter with clear space around it, nothing cropped. Orthographic, no perspective, seen straight on at its own height. Even, flat lighting with no cast shadows. Plain flat light-grey background everywhere, with no dividing lines, frames, ground plane or labels.
-
-No people: the open cabin and its seats are empty. The wheels are round and clearly separate from the body. No lettering, badges, logos or emblems anywhere, and the licence plates are blank. An original design, not any real make or model.
-
-Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
-```
-
-### 14. Volta Arc (electric car) · `volta_arc`
+### 17. Volta Arc (electric car) · `volta_arc`
 
 Save as `volta_arc_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/volta_arc.glb`
 
@@ -822,7 +864,7 @@ Nobody is inside: no driver, passengers, heads or figures of any kind; the windo
 Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
 ```
 
-### 15. Pioneer Wanderer RV (motorhome) · `pioneer_wanderer`
+### 18. Pioneer Wanderer RV (motorhome) · `pioneer_wanderer`
 
 Save as `pioneer_wanderer_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/pioneer_wanderer.glb`
 
@@ -836,7 +878,7 @@ Nobody is inside: no driver, passengers, heads or figures of any kind; the windo
 Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
 ```
 
-### 16. Halvorsen Titan 18 (semi tractor) · `halvorsen_titan18`
+### 19. Halvorsen Titan 18 (semi tractor) · `halvorsen_titan18`
 
 Save as `halvorsen_titan18_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/halvorsen_titan18.glb`
 
@@ -850,7 +892,7 @@ Nobody is inside: no driver, passengers, heads or figures of any kind; the windo
 Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
 ```
 
-### 17. Halvorsen trailer (53-foot box) · `halvorsen_trailer`
+### 20. Halvorsen trailer (53-foot box) · `halvorsen_trailer`
 
 Save as `halvorsen_trailer_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/halvorsen_trailer.glb`
 
@@ -866,7 +908,7 @@ The wheels are round and clearly separate from the body. No lettering, logos or 
 Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
 ```
 
-### 18. Rust Saints Raider (gang car) · `rust_saints_raider`
+### 21. Rust Saints Raider (gang car) · `rust_saints_raider`
 
 Save as `rust_saints_raider_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/rust_saints_raider.glb`
 
@@ -880,7 +922,7 @@ Nobody is inside: no driver, passengers, heads or figures of any kind; the windo
 Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
 ```
 
-### 19. Rust Saints Tow Rig (the Level 3 boss) · `rust_saints_towrig`
+### 22. Rust Saints Tow Rig (the Level 3 boss) · `rust_saints_towrig`
 
 Save as `rust_saints_towrig_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/rust_saints_towrig.glb`
 
@@ -896,7 +938,7 @@ Nobody is inside: no driver, passengers, heads or figures of any kind; the windo
 Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
 ```
 
-### 20. Rust Saints chopper · `rust_saints_bike`
+### 23. Rust Saints chopper · `rust_saints_bike`
 
 Save as `rust_saints_bike_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/rust_saints_bike.glb`
 
@@ -910,7 +952,7 @@ No rider. Two round wheels, clearly separate from the frame. No lettering, badge
 Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
 ```
 
-### 21. Burnt-out sedan (roadside wreck) · `wreck_sedan`
+### 24. Burnt-out sedan (roadside wreck) · `wreck_sedan`
 
 Save as `wreck_sedan_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/wreck_sedan.glb`
 
@@ -928,7 +970,7 @@ Art style: cinematic realism, a photorealistic, film-quality vehicle, as a refer
 
 The Route 66 kit: buildings, signs, landmarks, roadside props, pickups, trees and rocks. One 2 by 2 sheet each. The simple, thin or exact-size pieces stay scripted and have no sheet: `fence_segment`, `jersey_barrier`, `street_light`, `telephone_pole`, `route66_shield`, `oil_slick_decal`, `caltrops`, `radio_tower`, `corn_patch`.
 
-### 22. Roadside giant · `roadside_giant`
+### 25. Roadside giant · `roadside_giant`
 
 Save as `roadside_giant_views.png` · Square 1:1 · Attach: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/roadside_giant.glb`
 
@@ -940,7 +982,7 @@ Model sheet for 3D modelling of an original roadside fibreglass statue of a chee
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 23. Chrome diner · `diner`
+### 26. Chrome diner · `diner`
 
 Save as `diner_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/diner.glb`
 
@@ -952,7 +994,7 @@ Model sheet for 3D modelling of a long 1950s chrome roadside diner: a long, low 
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 24. Diner sign · `diner_sign`
+### 27. Diner sign · `diner_sign`
 
 Save as `diner_sign_views.png` · Square 1:1 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/diner_sign.glb`
 
@@ -964,7 +1006,7 @@ Model sheet for 3D modelling of a tall roadside diner sign on two steel poles: a
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 25. Motel wing · `motel_block`
+### 28. Motel wing · `motel_block`
 
 Save as `motel_block_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/motel_block.glb`
 
@@ -976,7 +1018,7 @@ Model sheet for 3D modelling of a one-storey 1950s roadside motel wing: a long r
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 26. Motel sign · `motel_sign`
+### 29. Motel sign · `motel_sign`
 
 Save as `motel_sign_views.png` · Square 1:1 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/motel_sign.glb`
 
@@ -988,7 +1030,7 @@ Model sheet for 3D modelling of a tall vertical neon motel sign on two poles: a 
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 27. Gas station · `gas_station`
+### 30. Gas station · `gas_station`
 
 Save as `gas_station_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/gas_station.glb`
 
@@ -1000,7 +1042,7 @@ Model sheet for 3D modelling of a small 1950s roadside gas station: a boxy white
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 28. Gas pump · `gas_pump`
+### 31. Gas pump · `gas_pump`
 
 Save as `gas_pump_views.png` · Square 1:1 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/gas_pump.glb`
 
@@ -1012,7 +1054,7 @@ Model sheet for 3D modelling of a single vintage 1950s gas pump: a rounded-top b
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 29. Repair garage · `garage`
+### 32. Repair garage · `garage`
 
 Save as `garage_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/garage.glb`
 
@@ -1024,7 +1066,7 @@ Model sheet for 3D modelling of a small-town auto repair garage: brick walls, a 
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 30. Farmhouse · `farmhouse`
+### 33. Farmhouse · `farmhouse`
 
 Save as `farmhouse_views.png` · Square 1:1 · Attach: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/farmhouse.glb`
 
@@ -1036,7 +1078,7 @@ Model sheet for 3D modelling of a two-storey Midwestern farmhouse: white clapboa
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 31. Red barn · `barn`
+### 34. Red barn · `barn`
 
 Save as `barn_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/barn.glb`
 
@@ -1048,7 +1090,7 @@ Model sheet for 3D modelling of a big red Midwestern barn with a gambrel roof, w
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 32. Grain elevator · `grain_elevator`
+### 35. Grain elevator · `grain_elevator`
 
 Save as `grain_elevator_views.png` · Square 1:1 · Attach: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/grain_elevator.glb`
 
@@ -1060,7 +1102,7 @@ Model sheet for 3D modelling of a tall concrete grain elevator: a cluster of rou
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 33. Water tower · `water_tower`
+### 36. Water tower · `water_tower`
 
 Save as `water_tower_views.png` · Square 1:1 · Attach: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/water_tower.glb`
 
@@ -1072,7 +1114,7 @@ Model sheet for 3D modelling of a small-town water tower: a round tank with a co
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 34. Farm windmill · `windmill`
+### 37. Farm windmill · `windmill`
 
 Save as `windmill_views.png` · Square 1:1 · Attach: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/windmill.glb`
 
@@ -1086,7 +1128,7 @@ Model sheet for 3D modelling of a classic American farm windmill: a tall lattice
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 35. Billboard · `billboard`
+### 38. Billboard · `billboard`
 
 Save as `billboard_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/billboard.glb`
 
@@ -1098,7 +1140,7 @@ Model sheet for 3D modelling of a weathered roadside billboard: a big flat board
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 36. Scenic overlook sign · `overlook_sign`
+### 39. Scenic overlook sign · `overlook_sign`
 
 Save as `overlook_sign_views.png` · Square 1:1 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/overlook_sign.glb`
 
@@ -1110,7 +1152,7 @@ Model sheet for 3D modelling of a wooden scenic-overlook sign on two posts: a ro
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 37. Junk roadblock · `roadblock_junk`
+### 40. Junk roadblock · `roadblock_junk`
 
 Save as `roadblock_junk_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/roadblock_junk.glb`
 
@@ -1122,7 +1164,7 @@ Model sheet for 3D modelling of a makeshift road barricade: two tilted concrete 
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 38. Tyre pile · `tire_pile`
+### 41. Tyre pile · `tire_pile`
 
 Save as `tire_pile_views.png` · Square 1:1 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/tire_pile.glb`
 
@@ -1134,7 +1176,7 @@ Model sheet for 3D modelling of a loose pile of six old car tyres, worn and dust
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 39. Oil drum · `oil_drum`
+### 42. Oil drum · `oil_drum`
 
 Save as `oil_drum_views.png` · Square 1:1 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/oil_drum.glb`
 
@@ -1146,7 +1188,7 @@ Model sheet for 3D modelling of a dented, rusty 55-gallon steel oil drum in fade
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 40. Fuel can (pickup) · `pickup_fuel_can`
+### 43. Fuel can (pickup) · `pickup_fuel_can`
 
 Save as `pickup_fuel_can_views.png` · Square 1:1 · Attach: nothing · Meshy target 500 triangles · Model: `art/meshy/route66/pickup_fuel_can.glb`
 
@@ -1158,7 +1200,7 @@ Model sheet for 3D modelling of a red steel jerry can with its three-handle top 
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 41. Car battery (pickup) · `pickup_part_battery`
+### 44. Car battery (pickup) · `pickup_part_battery`
 
 Save as `pickup_part_battery_views.png` · Square 1:1 · Attach: nothing · Meshy target 500 triangles · Model: `art/meshy/route66/pickup_part_battery.glb`
 
@@ -1170,7 +1212,7 @@ Model sheet for 3D modelling of a heavy car battery: a black case, one red and o
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 42. Salvage scrap (pickup) · `pickup_scrap`
+### 45. Salvage scrap (pickup) · `pickup_scrap`
 
 Save as `pickup_scrap_views.png` · Square 1:1 · Attach: nothing · Meshy target 500 triangles · Model: `art/meshy/route66/pickup_scrap.glb`
 
@@ -1182,7 +1224,7 @@ Model sheet for 3D modelling of a small heap of salvage scrap: bent steel plates
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 43. Cottonwood tree · `tree_cottonwood`
+### 46. Cottonwood tree · `tree_cottonwood`
 
 Save as `tree_cottonwood_views.png` · Square 1:1 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/tree_cottonwood.glb`
 
@@ -1194,7 +1236,7 @@ Model sheet for 3D modelling of a big Midwestern cottonwood tree: a thick grey t
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 44. Dead tree · `tree_dead`
+### 47. Dead tree · `tree_dead`
 
 Save as `tree_dead_views.png` · Square 1:1 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/tree_dead.glb`
 
@@ -1206,7 +1248,7 @@ Model sheet for 3D modelling of a dead, leafless desert tree with a twisted grey
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 45. Roadside bush · `bush`
+### 48. Roadside bush · `bush`
 
 Save as `bush_views.png` · Square 1:1 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/bush.glb`
 
@@ -1218,7 +1260,7 @@ Model sheet for 3D modelling of a round, scrubby roadside bush of small, dense, 
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 46. Large rock · `rock_large`
+### 49. Large rock · `rock_large`
 
 Save as `rock_large_views.png` · Square 1:1 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/rock_large.glb`
 
@@ -1230,7 +1272,7 @@ Model sheet for 3D modelling of a big, faceted red-sandstone boulder with faint 
 Art style: cinematic realism, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). Photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear where this prompt describes them. Grounded and serious: not cartoonish, cute, chunky, toy-like or stylised, no exaggerated proportions, no big eyes and no plastic look. Lit like a clean studio reference shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong highlights or lens effects, so every surface shows only its own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game, real person or real product.
 ```
 
-### 47. Small rock · `rock_small`
+### 50. Small rock · `rock_small`
 
 Save as `rock_small_views.png` · Square 1:1 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/rock_small.glb`
 
@@ -1246,7 +1288,7 @@ Art style: cinematic realism, as a reference for building a 3D model for a serio
 
 The four car upgrades worth trying in Meshy, each shown on its own, not on a car, in the same realistic style as the vehicles. The rest stay scripted.
 
-### 48. Plough blade · `plow_blade`
+### 51. Plough blade · `plow_blade`
 
 Save as `plow_blade_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/upgrades/plow_blade.glb`
 
@@ -1258,7 +1300,7 @@ Model sheet for 3D modelling of a welded steel snow-plough blade made to bolt on
 Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
 ```
 
-### 49. Spiked bumper · `spiked_bumper`
+### 52. Spiked bumper · `spiked_bumper`
 
 Save as `spiked_bumper_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/upgrades/spiked_bumper.glb`
 
@@ -1270,7 +1312,7 @@ Model sheet for 3D modelling of a heavy welded steel front bumper bar studded wi
 Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
 ```
 
-### 50. Roof spotlight · `roof_spotlight`
+### 53. Roof spotlight · `roof_spotlight`
 
 Save as `roof_spotlight_views.png` · Square 1:1 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/upgrades/roof_spotlight.glb`
 
@@ -1282,7 +1324,7 @@ Model sheet for 3D modelling of a big round roof-mounted spotlight on a swivel b
 Art style: cinematic realism, a photorealistic, film-quality vehicle, as a reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak (the game adds its own comic-book shading on top). True-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear where this prompt describes them. Not chunky, stubby, rounded or toy-like, no oversized wheels and no cartoon exaggeration. Lit like a clean studio product shot: soft, even, neutral light from all around, no cast shadows, no dramatic or coloured light, no strong reflections, no lens effects, so the surfaces show only their own colours. No outlines, halftone or comic effects. Plain flat light-grey background with no floor. No text, letters, numbers, logos, badges, licence-plate lettering, signatures, borders or watermarks. An original design, not based on any existing film, game or real vehicle.
 ```
 
-### 51. Harpoon launcher · `harpoon_launcher`
+### 54. Harpoon launcher · `harpoon_launcher`
 
 Save as `harpoon_launcher_views.png` · Square 1:1 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/upgrades/harpoon_launcher.glb`
 
@@ -1298,7 +1340,7 @@ Art style: cinematic realism, a photorealistic, film-quality vehicle, as a refer
 
 Named in the story but not modelled yet. Make them only if you want them on screen; the heights are my suggestion.
 
-### 52. "Saint Christopher", Rust Saints leader · `saint_christopher`
+### 55. "Saint Christopher", Rust Saints leader · `saint_christopher`
 
 Four images, one per view, given to Meshy as front, left, right and back. The front comes first, in the A-pose Meshy's auto-rig needs; the other three are made with it attached, so his scale, pose and details match. All four share one square frame and scale (head and feet at the same heights), orthographic, evenly lit with no shadows, on plain light grey. No model of him is in the game yet; 1.95 m is my suggested height.
 
@@ -1387,7 +1429,7 @@ For Meshy's texture prompt in Image to 3D, or for Retexture on the finished mode
 Photorealistic film-quality character, true-to-life skin, fabric and leather, even light, no baked shadows, no outlines. Huge barrel-chested man in his fifties, bald head, thick grey beard, welding goggles round his neck, long rust-brown leather duster coat over oil-stained mechanic's coveralls, heavy steel tow chain across the chest from left shoulder to right hip, big steel-toed boots, thick work gloves. No text.
 ```
 
-### 53. Dr. Amara Kessler · `dr_kessler`
+### 56. Dr. Amara Kessler · `dr_kessler`
 
 Four images, one per view, given to Meshy as front, left, right and back. The front comes first, in the A-pose Meshy's auto-rig needs; the other three are made with it attached, so her scale, pose and details match. All four share one square frame and scale (head and feet at the same heights), orthographic, evenly lit with no shadows, on plain light grey. No model of her is in the game yet; 1.68 m is my suggested height.
 
@@ -1476,7 +1518,7 @@ For Meshy's texture prompt in Image to 3D, or for Retexture on the finished mode
 Photorealistic film-quality character, true-to-life skin, fabric and leather, even light, no baked shadows, no outlines. Woman in her late forties, dark skin, short grey-streaked natural hair, round glasses, radio headset round her neck, rumpled white lab coat open over a teal sweater, grey trousers, sensible black shoes. No text, no badges.
 ```
 
-### 54. "Bishop" Varga · `bishop_varga`
+### 57. "Bishop" Varga · `bishop_varga`
 
 Four images, one per view, given to Meshy as front, left, right and back. The front comes first, in the A-pose Meshy's auto-rig needs; the other three are made with it attached, so his scale, pose and details match. All four share one square frame and scale (head and feet at the same heights), orthographic, evenly lit with no shadows, on plain light grey. No model of him is in the game yet; 1.88 m is my suggested height.
 

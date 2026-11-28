@@ -254,26 +254,71 @@ exhaust, plain steel wheels. A blank, sun-bleached licence plate. No driver, emp
 windows, four round separate wheels, no lettering, no logos, no badges. Plain light grey background.
 ```
 
-### Vance Stallion GT (`vance_stallion_gt`, muscle coupe)
+### Vance Stallion GT (`vance_stallion_gt`, Cal's car, muscle coupe)
 
 ```
-3/4 front view from the front-left, camera slightly above, of an original late-1960s American-style
-muscle coupe: long flat hood with a raised scoop, fastback roofline, short rear deck with a small
-spoiler, chrome front and rear bumpers, round headlights in a wide grille. Deep cherry-red paint
-with two white racing stripes over the hood, roof and trunk. Wide rear tyres, five-spoke steel
-wheels. Lightly road-worn. No driver, empty dark-tinted windows, four round separate wheels, no
-lettering, no logos, no badges. Plain light grey background.
-```
-
-### Stratos R9 (`stratos_r9`, race car)
-
-```
-3/4 front view from the front-left, camera slightly above, of an original low wedge-shaped 1970s
-rally race car: very low and wide, sharp wedge nose, wraparound windscreen, short tail with a tall
-rear wing, flared wheel arches, pop-up style headlights closed. Rich royal-blue paint with a white
-stripe, black lower panels, gold multi-spoke wheels. No driver, empty dark-tinted windows, four
-round separate wheels, no lettering, no logos, no badges, no race numbers. Plain light grey
+3/4 front view from the front-left, camera slightly above, of an original late-1960s American
+muscle coupe: long flat hood with a raised scoop, fastback roofline sweeping down to a short deck
+with a small ducktail spoiler, chrome front and rear bumpers, a split black grille with four round
+headlights set deep in it. Plain sun-faded cherry-red paint all over with no stripes or decals,
+chipped and dusty, rust starting along the bottoms of the doors. Armoured by hand in dull dark-grey
+welded steel: grilles of flat steel bars in squares over the glass on all four sides (windscreen,
+side windows and the fastback rear window), a tube push bar in front of the chrome front bumper,
+square wire cages over the four headlights, a black roof rack carrying two yellow diesel jerry cans
+side by side under a black strap. Wide rear tyres, five-spoke steel wheels. No driver, empty dark-
+tinted windows, four round separate wheels, no lettering, no logos, no badges. Plain light grey
 background.
+```
+
+### Dominion Brigand (`dominion_brigand`, a 1970-style muscle coupe, a find)
+
+```
+3/4 front view from the front-left, camera slightly above, of an original 1970-style American
+muscle coupe: a wide, low two-door hardtop, a long flat hood with a raised rectangular scoop, a
+full-width recessed black grille with one round headlight in each outer end, slim chrome bumpers, a
+long straight beltline with a gentle kick-up over the rear wheel, a short flat trunk, wide tyres on
+black steel wheels with chrome trim rings. Deep plum-purple paint with a single black stripe
+wrapping round the tail, sun-faded and dusty, the chrome pitted. No driver, empty dark-tinted
+windows, four round separate wheels, no lettering, no logos, no badges. Plain light grey
+background.
+```
+
+### Meridian Kestrel (`meridian_kestrel`, a 1969-style pony coupe, a find)
+
+```
+3/4 front view from the front-left, camera slightly above, of an original 1969-style American pony
+coupe: a long hood with a raised cowl bulge at its back edge, a short rear deck with a small
+spoiler lip, a deep-set full-width black mesh grille with round headlights flush at its outer ends,
+a slim chrome bumper, wide rear haunches, a sharp crease running back from the front wheel, five-
+slot steel wheels. Bright orange paint with two black stripes over the hood and trunk, dusty and
+stone-chipped. No fake side vents. No driver, empty dark-tinted windows, four round separate
+wheels, no lettering, no logos, no badges. Plain light grey background.
+```
+
+### Stratos R9 (`stratos_r9`, the supercar, a rare find)
+
+```
+3/4 front view from the front-left, camera slightly above, of an original modern mid-engine V12
+supercar: very low and very wide, a sharp angular wedge body, a short nose with slim horizontal
+light blades, a steeply raked windscreen, scissor doors closed, huge angular air intakes in the
+flanks behind the doors, a glass engine cover, a flat rear wing in its slot, large multi-spoke
+forged wheels with low tyres. Bright yellow paint with a black lower body and black roof, dusty but
+whole. No Y-shaped lights, no hexagon patterns. No driver, empty dark-tinted windows, four round
+separate wheels, no lettering, no logos, no badges. Plain light grey background.
+```
+
+### Vance Thoroughbred (`vance_thoroughbred`, the last car, into Santa Monica)
+
+```
+3/4 front view from the front-left, camera slightly above, of an original 1969-style American
+fastback pony car: a long hood with a wide flat black scoop, a steep fastback roof with black
+slatted louvres over the rear window, a short deck with a small black rear wing, a black chin
+spoiler, a deep black mesh grille with two round headlights at its outer edges and two round
+driving lamps inside it, a sculpted indent ahead of each rear wheel, a bold black stripe along each
+flank at door-handle height, wide tyres and five-spoke wheels. Bright metallic-blue paint under a
+fine layer of desert dust. One wide tail light each side, not three vertical lamps. No driver,
+empty dark-tinted windows, four round separate wheels, no lettering, no logos, no badges. Plain
+light grey background.
 ```
 
 ### Ridgeback Outlaw 4x4 (`ridgeback_outlaw`, pickup)
@@ -296,15 +341,18 @@ paint, scuffed edges. No driver, empty dark-tinted windows, four round separate 
 lettering, no logos, no badges. Plain light grey background.
 ```
 
-### Coronet Skyliner (`coronet_skyliner`, convertible, roof down)
+### Coronet Skyliner (`coronet_skyliner`, a sky-blue 1949 convertible, roof down)
 
 ```
-3/4 front view from the front-left, camera slightly above, of an original 1950s American
-convertible cruiser with the top folded down: long, low body, sweeping chrome side trim, big
-chrome bumpers and grille, hooded round headlights, tall rear tail fins with round tail lights,
-whitewall tyres with chrome hubcaps. Seafoam-mint paint, cream leather bench seats visible inside,
-a thin chrome-framed windscreen. No people, four round separate wheels, no lettering, no logos, no
-badges. Plain light grey background.
+3/4 front view from the front-left, camera slightly above, of an original late-1940s American
+luxury convertible with the canvas top folded down under a sky-blue boot: a long, rounded body with
+the front fenders flowing back into the doors, a tall chrome grille of fine vertical bars, round
+headlights in the fronts of the fenders, a long chrome spear sweeping down each side, chrome
+bumpers with bullet-shaped guards, fender skirts over the rear wheels, wide whitewall tyres with
+chrome hubcaps, a thin chrome-framed windscreen. Sky-blue paint, ivory leather bench seats and a
+cream steering wheel inside. Weathered but cared for. No round vents or portholes on the fenders,
+no tail fins. No people, four round separate wheels, no lettering, no
+logos, no badges. Plain light grey background.
 ```
 
 The folding roof is added by script, so the image shows the car open.

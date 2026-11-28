@@ -73,12 +73,12 @@ JUNE = ("June, a ten-year-old girl, tall for her age with an older child's face 
         "wooden toggle buttons, plum-purple leggings and white sneakers with a red stripe")
 CAR = ("their car, the Vance Stallion GT: a classic late-1960s American muscle coupe from a fictional make with no "
        "badge, emblem or logo anywhere (two doors, a long hood with a raised scoop, a fastback roof, a split black "
-       "grille with four round headlights, chrome bumpers), in sun-faded cherry red with two white racing stripes over "
-       "the hood, roof and trunk, chipped, dusty and rusting at the bottoms of the doors, and armoured by hand in dull "
+       "grille with four round headlights, chrome bumpers), in plain sun-faded cherry red with no stripes or decals, "
+       "chipped, dusty and rusting at the bottoms of the doors, and armoured by hand in dull "
        "dark-grey welded steel: window grilles on all four sides (flat steel bars welded in a square grid and bolted "
        "over the windscreen, both side windows and the fastback rear window, the windscreen's grid wider so the "
        "driver can see out, the glass intact behind them), a welded tube push bar, wire cages over the headlights, "
-       "and a roof rack with a red jerry can and a strapped olive tarp roll")
+       "and a roof rack carrying two yellow diesel jerry cans side by side under a black strap")
 INFECTED = ("the infected, people the virus has turned, with sallow, mottled grey-green skin, sunken cheeks and eyes "
             "clouded pale with a faint yellow-green glow, in torn, grimy clothes")
 SAINTS = ("the Rust Saints, a road gang in leather vests with a rust-orange back patch of two crossed white wrenches, "
@@ -88,9 +88,9 @@ TOWRIG = ("the Tow-Rig, the gang's war rig: a 1950s heavy tow truck in rust-brow
           "side windows leaving narrow slits, spikes and a light bar on the roof, two tall exhaust stacks, a heavy "
           "plough-ram on the front, exactly one crane boom with yellow and black hazard stripes and a hook on a steel "
           "cable, one yellow fuel tank exposed on each side, and a big winch drum on its back")
-CONVERTIBLE = ("an original seafoam-mint 1950s convertible, top down, with its own design and no badges: a wide oval "
-               "grille with one chrome bar, hooded round headlights, a long chrome spear along each flank, small "
-               "upright tail fins with round red lamps, cream bench seats")
+CONVERTIBLE = ("an original sky-blue late-1940s convertible, top down, with no badges: a long rounded body with the "
+               "front fenders flowing into the doors, a tall chrome grille of fine vertical bars, a chrome spear down "
+               "each side, fender skirts over the rear wheels, whitewall tyres and ivory leather bench seats")
 
 
 # ------------------------------------------------------------------ the look images

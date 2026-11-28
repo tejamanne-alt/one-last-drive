@@ -448,32 +448,63 @@ VEHICLES = [
      "doors, a long flat hood with a raised scoop, a fastback roofline sweeping down to a short rear deck with a small "
      "ducktail spoiler, chrome front and rear bumpers, a split black grille with four round headlights set deep in it, "
      "a sculpted crease along each flank from the front wheel to the tail, wide horizontal tail lights in a recessed "
-     "black panel, wide rear tyres and five-spoke steel wheels. Sun-faded cherry-red paint with two white racing "
-     "stripes running over the hood, roof and trunk, chipped and dusty, with rust starting along the bottoms of the "
-     "doors and round the arches. Cal has armoured it by hand, all in dull dark-grey steel showing weld beads, bolt "
+     "black panel, wide rear tyres and five-spoke steel wheels. Sun-faded cherry-red paint all over, in one plain "
+     "colour with no racing stripes, no stripes of any kind and no decals, chipped and dusty, with rust starting along "
+     "the bottoms of the doors and round the arches. Cal has armoured it by hand, all in dull dark-grey steel showing weld beads, bolt "
      "heads and scrapes. Window grilles on all four sides: each is a grid of flat steel bars welded in squares inside "
      "a frame of steel angle, bolted to the body round the window opening and standing about two fingers' width off "
      "the glass, with the glass intact behind it. One grille covers the windscreen (a wider grid, squares about "
      "15 cm, so the driver can see out), one covers each side's windows (the door window and the small rear quarter "
      "window behind it, squares about 10 cm), and one covers the sloping fastback rear window (squares about 10 cm). "
      "Also a welded steel tube push bar bolted in front of the chrome front bumper, square wire cages over the four "
-     "headlights, and a black roof rack carrying a red jerry can and a strapped olive canvas tarp roll. A blank, "
-     "sun-bleached licence plate front and back",
+     "headlights, and a black roof rack carrying exactly two yellow diesel jerry cans (the standard flat, rectangular "
+     "steel kind with three handles along the top and a spout cap at one corner), lying side by side on the rack, "
+     "pointing front to back, held down with a black ratchet strap across both. A blank, sun-bleached licence plate "
+     "front and back",
      "What each view shows: the front view shows the windscreen grille (the widest grid) across the whole "
      "windscreen, the push bar in front of the chrome bumper, the four caged headlights in the split grille, the hood "
-     "scoop and the two white stripes up the middle of the hood. Each side view shows the long hood, the grilles over "
+     "scoop, and the two yellow diesel cans on the roof rack above the windscreen. Each side view shows the long hood, the grilles over "
      "the door window and the quarter window, the windscreen grille seen at an angle at the front of the cabin, the "
-     "fastback's rear-window grille sloping down to the tail, the crease along the flank and the white stripes along "
-     "the top of the roofline. The back view shows the rear-window grille, the two white stripes down the middle of "
-     "the trunk, the wide tail lights in their black panel, the ducktail spoiler and the blank plate. The grilles, "
-     "push bar and cages are exactly the same in every view."),
-    ("stratos_r9", "car", "Stratos R9 (race car)",
-     "an original low, mid-engined 1970s rally coupe: a long, flat front with four square driving lamps in a black "
-     "bar, a flat, steeply raked windscreen, a short cabin set well back, a flat louvred engine deck behind it, boxy "
-     "flared wheel arches and a full-width ducktail spoiler at the tail. Royal-blue paint with two thin white "
-     "pinstripes along the flanks, black lower panels and silver multi-spoke wheels. No race numbers",
-     "It has no tall wing: the ducktail spoiler is part of the tail, so the side views show a clean, low line from "
-     "the nose to the tail."),
+     "fastback's rear-window grille sloping down to the tail, the crease along the flank and the two yellow diesel cans "
+     "lying on the roof rack, one behind the other's shoulder. The back view shows the rear-window grille, the plain "
+     "red trunk, the two yellow cans side by side on the roof, the wide tail lights in their black panel, the ducktail spoiler and the blank plate. The grilles, "
+     "push bar, cages and the two cans are exactly the same in every view, and the paint has no stripes in any view."),
+    ("stratos_r9", "car", "Stratos R9 (the supercar, a rare find)",
+     "an original modern mid-engine V12 supercar from a fictional make, with no badge, emblem or logo anywhere: very "
+     "low and very wide, a sharp angular wedge body, a short nose with slim horizontal light blades, a steeply raked "
+     "windscreen flowing into a low cabin, two scissor doors (closed), huge angular air intakes cut into the flanks "
+     "behind the doors, a glass engine cover over the V12 behind the cabin, a rear wing lying flat in its slot, four "
+     "exhaust tips in a black diffuser, and large multi-spoke forged wheels with low tyres. Bright yellow paint with a "
+     "black lower body and black roof, dusty and scuffed from the road but whole",
+     "Its doors are closed in every view. Its light blades, intakes and diffuser are its own design: no Y-shaped "
+     "lights and no hexagon patterns."),
+    ("dominion_brigand", "car", "Dominion Brigand (a 1970-style muscle coupe, a find)",
+     "an original 1970-style American muscle coupe from a fictional make, with no badge, emblem or logo anywhere: a "
+     "wide, low two-door hardtop, a long flat hood with a raised rectangular scoop standing up through it, a "
+     "full-width recessed black grille with one round headlight set in each outer end, slim chrome bumpers, a long "
+     "straight beltline with a gentle kick-up over the rear wheel, a short flat trunk with a full-width red "
+     "tail-light panel, wide tyres and black steel wheels with chrome trim rings. Deep plum-purple paint with a single "
+     "black stripe wrapping round the tail, sun-faded and dusty, the chrome pitted, a crack across one corner of the "
+     "windscreen",
+     "The black stripe wraps round the tail: it shows across the back view and along the rear of both side views."),
+    ("meridian_kestrel", "car", "Meridian Kestrel (a 1969-style pony coupe, a find)",
+     "an original 1969-style American pony coupe from a fictional make, with no badge, emblem or logo anywhere: a "
+     "long hood with a raised cowl bulge at its back edge, a short rear deck with a small spoiler lip, a deep-set "
+     "full-width black mesh grille with round headlights flush at its outer ends and a slim chrome bumper below, wide "
+     "rear haunches, a sharp crease running back from the front wheel, square tail lights in a black panel, and "
+     "five-slot steel wheels. Bright orange paint with two black stripes running over the hood and trunk, dusty and "
+     "stone-chipped",
+     "The two black stripes run up the middle of the hood in the front view and down the middle of the trunk in the "
+     "back view. No fake vents on the sides."),
+    ("vance_thoroughbred", "car", "Vance Thoroughbred (the last car, into Santa Monica)",
+     "an original 1969-style American fastback pony car from a fictional make, with no badge, emblem or logo "
+     "anywhere: a long hood with a wide flat black scoop, a steep fastback roof with black slatted louvres over the "
+     "rear window, a short deck with a small black rear wing, a black chin spoiler, a deep black mesh grille with "
+     "two round headlights at its outer edges and two round driving lamps inside it, a sculpted indent ahead of each "
+     "rear wheel, a bold black stripe along each flank at the height of the door handles, wide tyres and five-spoke "
+     "wheels. Bright metallic-blue paint, clean under a fine layer of desert dust: the best car Cal has ever driven",
+     "Its tail has one wide tail light on each side in a black panel, not three vertical lamps. The black flank "
+     "stripe is the same on both sides."),
     ("ridgeback_outlaw", "car", "Ridgeback Outlaw 4x4 (pickup)",
      "an original lifted off-road pickup truck: a boxy two-door cab, high suspension, big knobby off-road tyres, a "
      "black steel front bumper with a winch in the middle, a roll bar behind the cab with two round lights facing "
@@ -484,13 +515,16 @@ VEHICLES = [
      "steel plates, a heavy wedge ram bumper on the front, a roof hatch in the middle of the roof, and run-flat tyres "
      "on four big steel wheels. Slate blue-grey paint with scuffed edges",
      ""),
-    ("coronet_skyliner", "open", "Coronet Skyliner (convertible, roof down)",
-     "an original 1950s American convertible cruiser with the top folded down: a long, low body with sweeping chrome "
-     "side trim, big chrome bumpers and grille, hooded round headlights, tall rear tail fins with round tail lights, "
-     "and whitewall tyres with chrome hubcaps. Seafoam-mint paint, cream leather bench seats inside and a thin "
-     "chrome-framed windscreen",
-     "The top is folded away out of sight behind the rear seat, so from the sides you look into the open cabin: the "
-     "cream bench seats and the steering wheel, with nobody in them."),
+    ("coronet_skyliner", "open", "Coronet Skyliner (a sky-blue 1949 convertible, roof down)",
+     "an original late-1940s American luxury convertible from a fictional make, with no badge, emblem or logo "
+     "anywhere, its canvas top folded down: a long, rounded body with the front fenders flowing back into the doors, "
+     "a tall chrome grille of fine vertical bars, round headlights set in the fronts of the fenders, a long chrome "
+     "spear sweeping down each side, chrome bumpers with bullet-shaped guards, fender skirts over the rear wheels, "
+     "wide whitewall tyres with chrome hubcaps, and a thin chrome-framed windscreen. Sky-blue paint, ivory leather "
+     "bench seats front and back, a cream steering wheel with a chrome horn ring. Weathered but cared for",
+     "The folded top sits under a sky-blue boot behind the rear seat, so from the sides you look into the open "
+     "cabin: the ivory bench seats and the steering wheel, with nobody in them. No round vents or portholes on the "
+     "fenders."),
     ("volta_arc", "car", "Volta Arc (electric car)",
      "an original small electric hatchback from the near future, but believable: a smooth body, a short sloping "
      "grille-less nose with a thin white full-width light bar above a closed lower panel, a raked windscreen, flush "
@@ -648,6 +682,11 @@ PROPS = [
      "a small, faceted red-sandstone rock",
      ""),
 ]
+# Cal's cars in the order he drives them, then everything else.
+_ROUTE = ["vance_stallion_gt", "dominion_brigand", "meridian_kestrel", "coronet_skyliner", "stratos_r9",
+          "vance_thoroughbred", "hoshi_kite"]
+VEHICLES.sort(key=lambda v: _ROUTE.index(v[0]) if v[0] in _ROUTE else len(_ROUTE))
+
 UPGRADES = [
     ("plow_blade", "upgrade", "Plough blade",
      "a welded steel snow-plough blade made to bolt onto the front of a car: a wide, curved blade with bolted brackets "
@@ -811,8 +850,18 @@ def num(v):
     return f"{v:.2f}".rstrip("0").rstrip(".")
 
 
+# Sizes (width, height, length) for cars whose look has moved past their stand-in model, or that have none yet.
+SIZE_OVERRIDE = {
+    "dominion_brigand": [1.95, 1.3, 4.9],
+    "meridian_kestrel": [1.85, 1.3, 4.75],
+    "vance_thoroughbred": [1.85, 1.3, 4.75],
+    "coronet_skyliner": [2.03, 1.45, 5.3],
+    "stratos_r9": [2.03, 1.14, 4.8],
+}
+
+
 def size_sentence(kit, name):
-    size = manifest(kit, name).get("size")
+    size = SIZE_OVERRIDE.get(name) or manifest(kit, name).get("size")
     assert size, f"no size in the manifest for {kit}/{name}"
     w, h, d = size
     if kit == "cars":

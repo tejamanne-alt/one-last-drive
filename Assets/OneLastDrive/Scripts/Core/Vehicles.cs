@@ -97,8 +97,8 @@ namespace OneLastDrive.Core
                 Weaknesses = "Light for ramming: brutes and big rigs shove it around",
             });
             // Cal's own car and the one every run starts in: a classic late-60s muscle coupe, sun-faded
-            // cherry red with white stripes, with steel window grilles on all four sides and the rest of
-            // the armour he welded on himself.
+            // cherry red with no stripes, steel window grilles on all four sides, two diesel cans on the
+            // roof rack and the rest of the armour he welded on himself.
             AddPlayer(new VehicleSpec
             {
                 Id = Stallion, DisplayName = "Vance Stallion GT", Brand = "Vance Motor Co.", Class = VehicleClass.Muscle,
@@ -108,6 +108,8 @@ namespace OneLastDrive.Core
                 FuelCapacity = 100, FuelPerKm = 13.5f, ArmorRating = 0.42f, RamPower = 1.15f, CrowdResistance = 0.55f,
                 UpgradeSlots = 6, Strengths = "Balanced speed and ramming, many upgrade slots", Weaknesses = "Thirsty on fuel",
             });
+            // The rare fast find: a modern mid-engine V12 supercar, bright yellow over black, with
+            // scissor doors. Its model is a stand-in until the reference images arrive.
             AddPlayer(new VehicleSpec
             {
                 Id = Stratos, DisplayName = "Stratos R9", Brand = "Stratos Racing", Class = VehicleClass.Race,
@@ -146,10 +148,12 @@ namespace OneLastDrive.Core
                 FuelCapacity = 150, FuelPerKm = 20f, ArmorRating = 0.78f, RamPower = 2.1f, CrowdResistance = 1f,
                 NarrowDetours = false, UpgradeSlots = 4, Rarity = 3, Strengths = "Near-indestructible, beats brutes", Weaknesses = "Slowest vehicle, rarely runs when found",
             });
+            // The leisure-drive car: a sky-blue late-1940s convertible with ivory seats, roof down for
+            // the stars. Its model is a stand-in until the reference images arrive.
             AddPlayer(new VehicleSpec
             {
                 Id = Coronet, DisplayName = "Coronet Skyliner", Brand = "Coronet", Class = VehicleClass.Cruiser,
-                Family = ChassisFamily.Medium, Model = Coronet, PaintHex = "#6FC2B4",
+                Family = ChassisFamily.Medium, Model = Coronet, PaintHex = "#8EC5E8",
                 Mass = 1750, Width = 2.0f, Length = 5.4f, Height = 1.4f, Wheelbase = 3.2f,
                 TopSpeed = 50f, Accel = 6.6f, Brake = 15f, Grip = 6.0f, DriftGrip = 1.7f, SteerRate = 2.8f,
                 FuelCapacity = 90, FuelPerKm = 12.5f, ArmorRating = 0.1f, RamPower = 0.85f, CrowdResistance = 0.4f,

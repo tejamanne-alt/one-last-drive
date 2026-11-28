@@ -597,16 +597,16 @@ def mirrors(body, x, y, z, color=None):
 
 @model(KIT)
 def build_vance_stallion_gt():
-    """Cal's own car: a classic late-60s muscle coupe, cherry red with two white stripes, armoured by
+    """Cal's own car: a classic late-60s muscle coupe in plain cherry red with no stripes, armoured by
     hand: welded steel window grilles on all four sides (windscreen, both side windows, the fastback
-    rear glass), a tube push bar, cages over the quad headlights, and a roof rack with a jerry can."""
+    rear glass), a tube push bar, cages over the quad headlights, and a roof rack carrying two yellow
+    diesel cans."""
     fy, ry = -2.35, 2.35
     axle = 0.36
     lower = outline(0.2, -2.28, 2.28, [(-1.4, 0.45, axle), (1.4, 0.47, axle)], [
         (2.34, 0.28), (2.38, 0.6), (2.34, 0.84), (2.2, 0.9), (1.6, 0.93), (0.6, 0.95), (-0.6, 0.95), (-0.8, 0.93),
         (-1.7, 0.9), (-2.25, 0.86), (-2.36, 0.8), (-2.39, 0.58), (-2.35, 0.3)])
     gh = [(-0.62, 0.9), (1.72, 0.9), (0.5, 1.29), (-0.12, 1.3)]
-    stripes = [(-0.32, -0.14), (0.14, 0.32)]
 
     def scoop(b):
         y = -1.45
@@ -615,10 +615,6 @@ def build_vance_stallion_gt():
         b.box((0, y - 0.38, z + 0.06), (0.42, 0.02, 0.07), color=PAL["black"])
 
     def body_extra(b, ctx):
-        # stripes over the roof and trunk
-        for x0, x1 in stripes:
-            b.ribbon([(-0.12, 1.3), (0.5, 1.29)], x0, x1, lift=0.006, color=PAL["white"])
-            b.ribbon([(1.62, 0.93), (2.2, 0.9)], x0, x1, lift=0.006, color=PAL["white"])
         # side scoop on the rear fender, black rocker trim, dual exhaust
         for s in (1, -1):
             b.box((s * 0.955, 0.95, 0.62), (0.03, 0.42, 0.14), color=PAL["black"])
@@ -684,15 +680,20 @@ def build_vance_stallion_gt():
                 b.beam((s * 0.42, -2.48, z), (s * 0.82, -2.48, z), 0.014, **weld)
             for x in (0.52, 0.72):
                 b.beam((s * x, -2.48, 0.52), (s * x, -2.48, 0.72), 0.014, **weld)
-        # roof rack with a red jerry can and a strapped olive tarp roll
+        # roof rack with two yellow diesel cans lying side by side under a strap
         for s in (1, -1):
             b.beam((s * 0.5, -0.08, 1.35), (s * 0.5, 0.46, 1.35), 0.03, color=PAL["black"])
             for y in (-0.06, 0.44):
                 b.beam((s * 0.5, y, 1.3), (s * 0.5, y, 1.35), 0.025, color=PAL["black"])
         for y in (0.02, 0.38):
             b.beam((0.52, y, 1.36), (-0.52, y, 1.36), 0.025, color=PAL["black"])
-        b.box((0.24, 0.2, 1.49), (0.2, 0.34, 0.24), bevel=0.02, color=PAL["tail_lamp"])
-        b.cylinder((-0.2, 0.2, 1.45), 0.1, 0.62, "y", 10, color="#6E7356", cell="fabric")
+        diesel = "#D9A520"
+        for x in (0.2, -0.2):
+            b.box((x, 0.19, 1.46), (0.32, 0.46, 0.17), bevel=0.02, color=diesel)
+            for y in (0.06, 0.19, 0.32):  # the three handles along the top
+                b.box((x, y, 1.56), (0.04, 0.07, 0.03), color=diesel)
+            b.cylinder((x + 0.11, 0.39, 1.56), 0.026, 0.04, "z", 8, color=PAL["black"])  # spout cap
+        b.beam((0.42, 0.24, 1.555), (-0.42, 0.24, 1.555), 0.012, color=PAL["black"])  # ratchet strap
 
     def push_bar(bb):
         # welded tube push bar across the nose, in front of the chrome bumper
@@ -706,7 +707,7 @@ def build_vance_stallion_gt():
         name="vance_stallion_gt", display="Vance Stallion GT", brand="Vance Motor Co.", paint="#8C1C13",
         lower=lower, hw=0.95, chamfer=0.06,
         greenhouse=gh, gh_hw=0.74, gh_taper=0.14, b_pillar=0.42,
-        hood=dict(y0=-2.22, y1=-0.66, stripes=stripes, extra=scoop),
+        hood=dict(y0=-2.22, y1=-0.66, extra=scoop),
         doors=dict(y0=-0.55, y1=0.62, z0=0.32, z1=0.9),
         windshield=dict(a=(-0.6, 0.92), b=(-0.14, 1.29), hw_a=0.66, hw_b=0.58),
         bumper=dict(y0=-2.44, y1=-2.33, z0=0.3, z1=0.43, hw=0.92,

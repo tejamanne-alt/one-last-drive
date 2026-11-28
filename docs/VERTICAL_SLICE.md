@@ -14,10 +14,10 @@ Both levels are also playable on their own from **Choose a Road**.
 ## The starting car: Vance Stallion GT
 
 Cal's own car, and the one every run starts in: a classic late-60s muscle coupe (fictional brand,
-Vance Motor Co.) in sun-faded cherry red with two white stripes over the hood, roof and trunk. The
+Vance Motor Co.) in plain sun-faded cherry red, with no stripes. The
 armour is home-welded: steel window grilles on all four sides (windscreen, both side windows and the
-fastback rear glass), a tube push bar, cages over the quad headlights, and a roof rack carrying a
-jerry can and a tarp roll.
+fastback rear glass), a tube push bar, cages over the quad headlights, and a roof rack carrying two
+yellow diesel cans.
 
 | | Stallion | Kite (a find on the road) |
 | --- | --- | --- |
