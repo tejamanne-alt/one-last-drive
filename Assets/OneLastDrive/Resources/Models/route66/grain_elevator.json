@@ -2,12 +2,16 @@
   "name": "grain_elevator",
   "kit": "route66",
   "display_name": "Grain Elevator",
-  "size": [8.483, 30.0, 8.05],
+  "size": [15.357, 24.222, 9.354],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 5.6769]
   },
-  "triangles": 1228,
-  "footprint": [8.483, 8.05],
+  "triangles": 6627,
+  "footprint": [14.0, 8.4],
   "category": "landmark",
-  "solid": true
+  "solid": true,
+  "texture": "grain_elevator_color",
+  "source": "art/references/grain_elevator_views.png",
+  "method": "parts"
 }

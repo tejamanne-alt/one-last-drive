@@ -168,6 +168,9 @@ water tower and the windmill.
   spinning about its axle. Sizes follow the sheets' proportions at a realistic scale, and the collision footprints
   in `World.cs` follow the models.
 
+`docs/previews/route66_vs_sheets.jpg` sets each model beside its sheet's front view; `docs/previews/route66.png` is
+the whole kit in the game's shading.
+
 ## Meshy models
 
 Cal, June, the Rust Saints rider, the Vance Stallion GT and Cal's later cars (the Coronet Skyliner, Stratos

@@ -2,12 +2,16 @@
   "name": "barn",
   "kit": "route66",
   "display_name": "Barn",
-  "size": [12.7, 9.351, 16.6],
+  "size": [13.706, 11.569, 19.611],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 10.8056]
   },
-  "triangles": 220,
-  "footprint": [12.7, 16.6],
+  "triangles": 4870,
+  "footprint": [12.7, 18.0],
   "category": "building",
-  "solid": true
+  "solid": true,
+  "texture": "barn_color",
+  "source": "art/references/barn_views.png",
+  "method": "parts"
 }

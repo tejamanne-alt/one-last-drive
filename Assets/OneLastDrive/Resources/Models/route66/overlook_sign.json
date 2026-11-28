@@ -2,12 +2,16 @@
   "name": "overlook_sign",
   "kit": "route66",
   "display_name": "Scenic View Sign",
-  "size": [1.5, 2.0, 0.15],
+  "size": [1.46, 1.82, 0.26],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.13]
   },
-  "triangles": 644,
+  "triangles": 524,
   "footprint": [1.4, 0.15],
   "category": "sign",
-  "solid": true
+  "solid": true,
+  "texture": "overlook_sign_color",
+  "source": "art/references/overlook_sign_views.png",
+  "method": "parts"
 }
