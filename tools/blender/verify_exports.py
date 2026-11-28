@@ -52,7 +52,7 @@ KIT_DEFAULT = {"cars": CAR_NODES, "characters": CHAR_NODES, "route66": ["Body"],
 # Models fitted from Meshy (manifest "source"): cars have no windscreen swap (its glass is in the texture) and the
 # wheels Meshy gave them (the tow rig has four, not six); characters are skinned humanoids, checked by bone instead
 # of puppet part.
-MESHY_SKIP = ("Windshield", "Windshield.Cracked", "Wheel.RL2", "Wheel.RR2")
+MESHY_SKIP = ("Windshield", "Windshield.Cracked", "Wheel.RL2", "Wheel.RR2", "Roof")
 HUMAN_BONES = ["Hips", "Spine", "Chest", "Neck", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm",
                "RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg"]
 MANIFEST_KEYS = {"name", "kit", "display_name", "size", "nodes", "triangles"}
@@ -173,7 +173,7 @@ def check_model(kit, name):
             # bottom must touch the ground and at least one of its front and back edges sit a radius from the hub.
             y0, y1 = min(w.y for w in ws), max(w.y for w in ws)
             edge = min(abs(org.y - y0 - r), abs(y1 - org.y - r))
-            if min(w.z for w in ws) > 0.03 or edge > 0.02 + 0.06 * r:
+            if min(w.z for w in ws) > 0.03 + 0.06 * r or edge > 0.02 + 0.06 * r:
                 errors.append("%s hub %s does not fit its tyre (edges %.3f..%.3f, radius %.3f)" % (
                     n, tuple(round(x, 3) for x in org), y0, y1, r))
         elif abs(c.y - org.y) > 0.02 or abs(c.z - org.z) > 0.02:

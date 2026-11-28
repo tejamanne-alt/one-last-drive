@@ -2,27 +2,31 @@
   "name": "halvorsen_trailer",
   "kit": "cars",
   "display_name": "Halvorsen Freight Trailer",
-  "size": [2.72, 4.12, 14.13],
+  "size": [2.806, 4.502, 14.0],
   "nodes": {
-    "Attach.Hitch": [0.0, 1.2, 6.2],
-    "Attach.Rear": [0.0, 0.75, -7.1],
+    "Attach.Hitch": [0.0, 1.2355, 6.2541],
+    "Attach.Rear": [0.0, 1.3505, -6.96],
     "Body": [0.0, 0.0, 0.0],
-    "Front": [0.0, 2.6, 7.0],
-    "Wheel.RL": [-0.91, 0.52, -4.5],
-    "Wheel.RL2": [-0.91, 0.52, -5.8],
-    "Wheel.RR": [0.91, 0.52, -4.5],
-    "Wheel.RR2": [0.91, 0.52, -5.8]
+    "Front": [0.0, 2.2285, 7.0],
+    "Light.Tail": [0.0, 0.0, 0.0],
+    "Wheel.RL": [-0.9672, 0.6252, -4.1599],
+    "Wheel.RL2": [-0.9672, 0.6325, -5.4289],
+    "Wheel.RR": [0.9672, 0.6252, -4.1599],
+    "Wheel.RR2": [0.9672, 0.6325, -5.4056]
   },
-  "triangles": 4588,
+  "triangles": 3198,
   "kind": "trailer",
   "brand": "Halvorsen Freight",
   "paint": "#1E3F66",
-  "wheel_radius": 0.52,
-  "wheels": 4,
   "extra_wheels": [
     "Wheel.RL2",
     "Wheel.RR2"
   ],
-  "track": 1.82,
-  "wheelbase": 0.0
+  "wheel_radius": 0.629,
+  "wheel_radius_rear": 0.629,
+  "wheelbase": 0.0,
+  "track": 1.934,
+  "wheels": 4,
+  "texture": "halvorsen_trailer_color",
+  "source": "art/meshy/cars/halvorsen_trailer.glb"
 }
