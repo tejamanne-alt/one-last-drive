@@ -446,7 +446,7 @@ public class CoreTests
         var run = Level03Springfield.FreshRun();
         var sim = new LevelSim(Level08UnderTheStars.Build(), run);
         Assert.Equal(VehicleCatalog.Coronet, run.VehicleId);
-        Assert.Contains(run.Stored, v => v.VehicleId == VehicleCatalog.Kite);
+        Assert.Contains(run.Stored, v => v.VehicleId == VehicleCatalog.Stallion);
     }
 
     [Fact]
@@ -478,7 +478,7 @@ public class CoreTests
         Assert.Equal(VehicleCatalog.Ridgeback, sim.Player.Spec.Id);
         Assert.Equal(VehicleCatalog.Ridgeback, sim.Run.VehicleId);
         Assert.True(sim.Run.Fuel >= fuel, "the old tank is siphoned across");
-        Assert.Contains(sim.Obstacles, o => o.Tag == "parked" && o.Model == VehicleCatalog.Kite);
+        Assert.Contains(sim.Obstacles, o => o.Tag == "parked" && o.Model == VehicleCatalog.Stallion);
         // And it drives (turning back toward the road, away from the pumps).
         var start = sim.Player.Pos2;
         Run(sim, 3f, s => Floor(-0.6f));
@@ -487,25 +487,26 @@ public class CoreTests
     }
 
     [Fact]
-    public void EveryRunStartsInTheHoshiKite()
+    public void EveryRunStartsInTheStallion()
     {
         var run = Level03Springfield.FreshRun();
-        Assert.Equal(VehicleCatalog.Kite, run.VehicleId);
-        var kite = VehicleCatalog.Get(VehicleCatalog.Kite);
+        Assert.Equal(VehicleCatalog.Stallion, run.VehicleId);
         var stallion = VehicleCatalog.Get(VehicleCatalog.Stallion);
+        var kite = VehicleCatalog.Get(VehicleCatalog.Kite);
+        var stratos = VehicleCatalog.Get(VehicleCatalog.Stratos);
         var bulwark = VehicleCatalog.Get(VehicleCatalog.Bulwark);
-        Assert.Equal("#93545D", kite.PaintHex);
-        Assert.Equal(VehicleClass.Compact, kite.Class);
-        // Moderately armored: tougher than the muscle car, nowhere near the armored truck.
-        Assert.InRange(kite.ArmorRating, stallion.ArmorRating + 0.05f, bulwark.ArmorRating - 0.2f);
-        // An economy compact: thriftier, nimbler, slower and lighter than the Stallion.
-        Assert.True(kite.FuelPerKm < stallion.FuelPerKm);
-        Assert.True(kite.SteerMaxDeg > stallion.SteerMaxDeg);
-        Assert.True(kite.TopSpeed < stallion.TopSpeed);
-        Assert.True(kite.Mass < stallion.Mass);
+        Assert.Equal("#8C1C13", stallion.PaintHex);
+        Assert.Equal(VehicleClass.Muscle, stallion.Class);
+        // Armoured by hand: well clear of the race car, nowhere near the armoured truck.
+        Assert.InRange(stallion.ArmorRating, stratos.ArmorRating + 0.2f, bulwark.ArmorRating - 0.2f);
+        // A muscle car: faster, heavier and harder-ramming than the compact, and thirstier.
+        Assert.True(stallion.TopSpeed > kite.TopSpeed);
+        Assert.True(stallion.Mass > kite.Mass);
+        Assert.True(stallion.RamPower > kite.RamPower);
+        Assert.True(stallion.FuelPerKm > kite.FuelPerKm);
 
         var t = StraightTrack();
-        var car = Car(t, VehicleCatalog.Kite);
+        var car = Car(t, VehicleCatalog.Stallion);
         float time = 0f, t100 = -1f;
         while (time < 20f)
         {
@@ -513,15 +514,15 @@ public class CoreTests
             time += LevelSim.FixedDt;
             if (t100 < 0f && car.SpeedKmh >= 100f) t100 = time;
         }
-        _out.WriteLine($"Kite 0-100 km/h {t100:0.00}s, after 20s {car.SpeedKmh:0} km/h");
-        Assert.InRange(t100, 3.5f, 8f);
-        Assert.InRange(car.SpeedKmh, 165f, 190f);
+        _out.WriteLine($"Stallion 0-100 km/h {t100:0.00}s, after 20s {car.SpeedKmh:0} km/h");
+        Assert.InRange(t100, 3f, 7f);
+        Assert.InRange(car.SpeedKmh, 180f, 220f);
 
-        // Its own armor soaks more of a side-swipe than the Stallion's does.
-        var dk = new CarDamage();
+        // Its welded armour soaks more of a side-swipe than the race car's bare panels do.
         var ds = new CarDamage();
-        DamageModel.Apply(dk, 0.2f, HitZone.Left, kite.ArmorRating, VehicleMods.Default);
+        var dr = new CarDamage();
         DamageModel.Apply(ds, 0.2f, HitZone.Left, stallion.ArmorRating, VehicleMods.Default);
-        Assert.True(dk.Tires > ds.Tires && dk.FuelTank > ds.FuelTank);
+        DamageModel.Apply(dr, 0.2f, HitZone.Left, stratos.ArmorRating, VehicleMods.Default);
+        Assert.True(ds.Tires > dr.Tires && ds.FuelTank > dr.FuelTank);
     }
 }

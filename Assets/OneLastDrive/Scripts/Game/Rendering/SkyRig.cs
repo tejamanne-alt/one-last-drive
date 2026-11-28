@@ -392,7 +392,7 @@ namespace OneLastDrive.Game.Rendering
                 (3, 1, 1f), (1, 2, 1f), (1, 0, 1f), (0, 4, 1f), (4, 5, 1f), (5, 6, 1f), (6, 7, 1f), (7, 8, 1f), (8, 9, 1f), (9, 10, 1f), (10, 11, 1f), (11, 12, 1f),
             }, null));
 
-            // The one Cal makes up, named after his car: a kite with its cross-spar and a tail
+            // The one Cal makes up on the spot: a kite with its cross-spar and a tail
             // tumbling down the western sky.
             result.Add(MakeConstellation("Kite", Dir(-78f, 30f), 1.3f, -12f, new[]
             {

@@ -31,7 +31,7 @@ tools/
 | `Track.cs` | Roads as dense centreline polylines. `RoadBuilder` lays the main road with turtle steps (straight, curve, meander, elevation keys). Detours are authored in the main road's (s, d) frame. `TrackNetwork` answers "where am I" (`Locate`), ground height (including jump ramps), terrain height for scenery, and the drivable corridor. |
 | `VehicleBody.cs` | Arcade car physics: a bicycle model with weight, grip that breaks into a handbrake drift, boost, airtime and landings. Integrated by the simulation, not Unity physics. |
 | `Collision2D.cs` | Oriented boxes and circles on the ground plane, SAT contacts and impulse resolution with spin. |
-| `Vehicles.cs` | The nine fictional brands (the run starts in the Hoshi Kite) plus the Rust Saints' bike, raider and war-rig, with handling and survival numbers. |
+| `Vehicles.cs` | The nine fictional brands (the run starts in the Vance Stallion GT, Cal's own car) plus the Rust Saints' bike, raider and war-rig, with handling and survival numbers. |
 | `Damage.cs` | The five parts (engine, tires, armor, fuel tank, windshield/lights), hit zones, armor soak, and what damage does to handling. |
 | `Upgrades.cs` | The four upgrade trees and the chassis-family carry-over rule. |
 | `Zombies.cs` | Shamblers, runners (latch on, shake them off), bloaters (burst; push a wreck into them), brutes (stop small cars dead), night speed, headlight slowdown. |

@@ -23,7 +23,7 @@ namespace OneLastDrive.Core
     [Serializable]
     public sealed class RunState
     {
-        public string VehicleId = VehicleCatalog.Kite;
+        public string VehicleId = VehicleCatalog.Stallion;
         public CarDamage Damage = new CarDamage();
         public float Fuel = 70f;
         public int Scrap = 40;

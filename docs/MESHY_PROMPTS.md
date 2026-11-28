@@ -238,7 +238,7 @@ Every brand is fictional, so describe shapes, never real makes or models. Main v
 Every vehicle prompt ends with the same line, already included below: no driver, empty dark-tinted
 windows, round separate wheels, no lettering or badges.
 
-### Hoshi Kite (`hoshi_kite`, Cal's starting car, 4.7 m long)
+### Hoshi Kite (`hoshi_kite`, a compact found on the road, 4.7 m long)
 
 ```
 3/4 front view from the front-left, camera slightly above, of an original compact four-door sedan
@@ -497,7 +497,7 @@ Name each file after its model, the names in backticks above (for example `hoshi
   `upgrades`) and the images under `art/references/`, on any branch. Not under `Assets/`, so Unity
   doesn't import the raw files.
 
-Start with one of each (Cal or June, one zombie, the Hoshi Kite) so we can check the whole path in
+Start with one of each (Cal or June, one zombie, the Vance Stallion GT, Cal's car) so we can check the whole path in
 the game before you make the rest.
 
 ## 9. What happens after you share
@@ -505,7 +505,7 @@ the game before you make the rest.
 I'll write a Blender import script when the first files arrive. It fits each Meshy model to
 `docs/ASSET_CONTRACT.md`:
 
-- **Scale, facing and origin**: scaled to the size in its manifest (the Kite stays 4.73 m long),
+- **Scale, facing and origin**: scaled to the size in its manifest (the Stallion stays 4.95 m long),
   turned to face -Y, origin on the ground.
 - **Material**: one `OLD_Shared` material. Meshy's colour texture is used as the model's own
   texture in the comic shader, and parts are tagged for the shader by colour (car paint, glass,

@@ -89,8 +89,8 @@ All brands are fictional, which avoids licensing costs and lets the art team exa
 
 | Brand | Class | Signature vehicle | Strengths | Weaknesses |
 | --- | --- | --- | --- | --- |
-| **Hoshi Motors** | Compact | Hoshi Kite (the starting car, Cal's own): a Civic-style compact four-door in washed-out burgundy, moderately armored by hand | Thrifty, nimble, better armored than it looks | Light for ramming; brutes and big rigs shove it around |
-| **Vance Motor Co.** | Muscle car | Vance Stallion GT | Balanced speed and ramming, many upgrade slots | Thirsty on fuel |
+| **Hoshi Motors** | Compact | Hoshi Kite: a Civic-style compact four-door in washed-out burgundy, armored by a previous owner | Thrifty, nimble, better armored than it looks | Light for ramming; brutes and big rigs shove it around |
+| **Vance Motor Co.** | Muscle car | Vance Stallion GT (the starting car, Cal's own): a classic late-60s muscle coupe in sun-faded cherry red with white stripes, armored by hand with welded window grilles on all four sides | Balanced speed and ramming, many upgrade slots | Thirsty on fuel |
 | **Stratos Racing** | Race car | Stratos R9 | Top speed, best handling | Low armor, bottoms out on rough roads, crowds stop it cold |
 | **Halvorsen Freight** | Semi truck | Halvorsen Titan 18 | Plows anything, huge fuel tank | Slow, wide turns, can't take narrow detours |
 | **Ridgeback** | Pickup / off-road | Ridgeback Outlaw 4x4 | Off-road detours, bed storage for extra fuel | Average at everything on asphalt |

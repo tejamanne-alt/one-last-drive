@@ -47,7 +47,7 @@ namespace OneLastDrive.Core
         static Cutscenes()
         {
             var p = Page("l3_intro", "Springfield, Illinois");
-            p.Panel("road_ahead", 0.02f, 0.03f, 0.96f, 0.36f, PanelMotion.Zoom, "Two days out of Chicago. The Kite still smells like smoke.");
+            p.Panel("road_ahead", 0.02f, 0.03f, 0.96f, 0.36f, PanelMotion.Zoom, "Two days out of Chicago. The Stallion still smells like smoke.");
             p.Panel("june_seat", 0.02f, 0.42f, 0.46f, 0.3f, PanelMotion.SlideRight).Say(Speaker.June, "Are we there yet?");
             p.Panel("cal_driving", 0.52f, 0.42f, 0.46f, 0.3f, PanelMotion.SlideLeft).Say(Speaker.Cal, "Twenty-three hundred miles to go.");
             p.Panel("car_wide", 0.02f, 0.75f, 0.96f, 0.22f, PanelMotion.SlideUp, "Then the radio crackled.").Sfx = "KSSHHH";

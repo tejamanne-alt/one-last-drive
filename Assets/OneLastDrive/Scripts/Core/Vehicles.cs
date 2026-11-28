@@ -84,8 +84,7 @@ namespace OneLastDrive.Core
 
         static VehicleCatalog()
         {
-            // Cal's own car and the one every run starts in: a plain compact four-door, sun-faded
-            // burgundy, with armour he welded on himself. Nobody looks twice at a getaway car like this.
+            // A plain compact four-door, sun-faded burgundy, armoured by a previous owner: a find on the road.
             AddPlayer(new VehicleSpec
             {
                 Id = Kite, DisplayName = "Hoshi Kite", Brand = "Hoshi Motors", Class = VehicleClass.Compact,
@@ -97,13 +96,16 @@ namespace OneLastDrive.Core
                 UpgradeSlots = 5, Strengths = "Thrifty, nimble, and better armored than it looks",
                 Weaknesses = "Light for ramming: brutes and big rigs shove it around",
             });
+            // Cal's own car and the one every run starts in: a classic late-60s muscle coupe, sun-faded
+            // cherry red with white stripes, with steel window grilles on all four sides and the rest of
+            // the armour he welded on himself.
             AddPlayer(new VehicleSpec
             {
                 Id = Stallion, DisplayName = "Vance Stallion GT", Brand = "Vance Motor Co.", Class = VehicleClass.Muscle,
                 Family = ChassisFamily.Medium, Model = Stallion, PaintHex = "#8C1C13",
-                Mass = 1550, Width = 1.9f, Length = 4.7f, Height = 1.3f, Wheelbase = 2.8f,
+                Mass = 1620, Width = 1.9f, Length = 4.7f, Height = 1.3f, Wheelbase = 2.8f,
                 TopSpeed = 60f, Accel = 9.5f, Brake = 19f, Grip = 7.2f, DriftGrip = 1.5f,
-                FuelCapacity = 100, FuelPerKm = 13.5f, ArmorRating = 0.32f, RamPower = 1.15f, CrowdResistance = 0.55f,
+                FuelCapacity = 100, FuelPerKm = 13.5f, ArmorRating = 0.42f, RamPower = 1.15f, CrowdResistance = 0.55f,
                 UpgradeSlots = 6, Strengths = "Balanced speed and ramming, many upgrade slots", Weaknesses = "Thirsty on fuel",
             });
             AddPlayer(new VehicleSpec
@@ -204,7 +206,7 @@ namespace OneLastDrive.Core
         public static VehicleSpec Get(string id)
         {
             if (id != null && _byId.TryGetValue(id, out var s)) return s;
-            return _byId[Kite];
+            return _byId[Stallion];
         }
 
         public static bool Exists(string id) => id != null && _byId.ContainsKey(id);

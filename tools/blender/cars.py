@@ -597,6 +597,9 @@ def mirrors(body, x, y, z, color=None):
 
 @model(KIT)
 def build_vance_stallion_gt():
+    """Cal's own car: a classic late-60s muscle coupe, cherry red with two white stripes, armoured by
+    hand: welded steel window grilles on all four sides (windscreen, both side windows, the fastback
+    rear glass), a tube push bar, cages over the quad headlights, and a roof rack with a jerry can."""
     fy, ry = -2.35, 2.35
     axle = 0.36
     lower = outline(0.2, -2.28, 2.28, [(-1.4, 0.45, axle), (1.4, 0.47, axle)], [
@@ -628,6 +631,77 @@ def build_vance_stallion_gt():
         # gas cap
         b.cylinder((0.955, 1.55, 0.78), 0.06, 0.02, "x", 10, color=PAL["chrome"])
 
+        # Cal's armour: welded steel grilles over the glass on all four sides
+        weld = dict(color="#3A3C40", part=BASE)
+
+        def window_x(z):
+            return 0.74 * (1 - 0.14 * (z - 0.9) / (1.3 - 0.9))
+
+        def y_front(z):   # the A-pillar line, (-0.62, 0.9) to (-0.12, 1.3)
+            return -0.62 + (z - 0.9) * (0.5 / 0.4)
+
+        def y_rear(z):    # the fastback line, (1.72, 0.9) to (0.5, 1.29)
+            return 0.5 + (1.29 - z) * (1.22 / 0.39)
+
+        for s in (1, -1):
+            for z in (0.98, 1.1, 1.21):
+                b.beam((s * (window_x(z) + 0.025), y_front(z) + 0.05, z),
+                       (s * (window_x(z) + 0.025), min(y_rear(z) - 0.05, 1.45), z), 0.018, **weld)
+            for y in (-0.3, 0.05, 0.42, 0.8, 1.15):
+                ztop = min(1.25, 0.9 + (y + 0.62) * 0.4 / 0.5 - 0.04) if y < -0.12 else min(1.25, 1.29 - (y - 0.5) * 0.39 / 1.22 - 0.04)
+                if ztop < 1.0:
+                    continue
+                b.beam((s * (window_x(0.94) + 0.025), y, 0.94), (s * (window_x(ztop) + 0.025), y, ztop), 0.018, **weld)
+        # windscreen: a wide weave to drive by, a hair proud of the glass
+        ws_a, ws_b = (-0.6, 0.92), (-0.14, 1.29)
+        dy, dz = ws_b[0] - ws_a[0], ws_b[1] - ws_a[1]
+        ln = (dy * dy + dz * dz) ** 0.5
+        off = (-dz / ln * 0.03, dy / ln * 0.03)
+        for k in range(3):
+            t = (k + 0.5) / 3
+            w = 0.66 - 0.08 * t - 0.07
+            b.beam((w, ws_a[0] + dy * t + off[0], ws_a[1] + dz * t + off[1]),
+                   (-w, ws_a[0] + dy * t + off[0], ws_a[1] + dz * t + off[1]), 0.016, **weld)
+        for x in (-0.45, 0.0, 0.45):
+            b.beam((x, ws_a[0] + off[0] + 0.02, ws_a[1] + off[1] + 0.02),
+                   (x, ws_b[0] + off[0] - 0.02, ws_b[1] + off[1] - 0.02), 0.016, **weld)
+        # the fastback's rear glass
+        ra, rb = (0.62, 1.25), (1.5, 0.97)
+        dy, dz = rb[0] - ra[0], rb[1] - ra[1]
+        ln = (dy * dy + dz * dz) ** 0.5
+        off = (-dz / ln * 0.03 * -1, dy / ln * 0.03 * -1)
+        off = (abs(off[0]), abs(off[1]))   # outward: back and up
+        for k in range(4):
+            t = (k + 0.5) / 4
+            z = ra[1] + dz * t
+            w = window_x(z) - 0.1
+            b.beam((w, ra[0] + dy * t + off[0], z + off[1]), (-w, ra[0] + dy * t + off[0], z + off[1]), 0.018, **weld)
+        for x in (-0.4, 0.0, 0.4):
+            b.beam((x, ra[0] + off[0], ra[1] + off[1]), (x, rb[0] + off[0], rb[1] + off[1]), 0.018, **weld)
+        # cages over the quad headlights
+        for s in (1, -1):
+            for z in (0.58, 0.66):
+                b.beam((s * 0.42, -2.48, z), (s * 0.82, -2.48, z), 0.014, **weld)
+            for x in (0.52, 0.72):
+                b.beam((s * x, -2.48, 0.52), (s * x, -2.48, 0.72), 0.014, **weld)
+        # roof rack with a red jerry can and a strapped olive tarp roll
+        for s in (1, -1):
+            b.beam((s * 0.5, -0.08, 1.35), (s * 0.5, 0.46, 1.35), 0.03, color=PAL["black"])
+            for y in (-0.06, 0.44):
+                b.beam((s * 0.5, y, 1.3), (s * 0.5, y, 1.35), 0.025, color=PAL["black"])
+        for y in (0.02, 0.38):
+            b.beam((0.52, y, 1.36), (-0.52, y, 1.36), 0.025, color=PAL["black"])
+        b.box((0.24, 0.2, 1.49), (0.2, 0.34, 0.24), bevel=0.02, color=PAL["tail_lamp"])
+        b.cylinder((-0.2, 0.2, 1.45), 0.1, 0.62, "y", 10, color="#6E7356", cell="fabric")
+
+    def push_bar(bb):
+        # welded tube push bar across the nose, in front of the chrome bumper
+        for s in (1, -1):
+            bb.beam((s * 0.4, -2.52, 0.26), (s * 0.4, -2.52, 0.8), 0.06, color=PAL["black"])
+            bb.beam((s * 0.4, -2.52, 0.32), (s * 0.4, -2.38, 0.32), 0.05, color=PAL["black"])
+        bb.beam((0.46, -2.52, 0.8), (-0.46, -2.52, 0.8), 0.06, color=PAL["black"])
+        bb.beam((0.46, -2.52, 0.56), (-0.46, -2.52, 0.56), 0.05, color=PAL["black"])
+
     return build_car(dict(
         name="vance_stallion_gt", display="Vance Stallion GT", brand="Vance Motor Co.", paint="#8C1C13",
         lower=lower, hw=0.95, chamfer=0.06,
@@ -636,7 +710,8 @@ def build_vance_stallion_gt():
         doors=dict(y0=-0.55, y1=0.62, z0=0.32, z1=0.9),
         windshield=dict(a=(-0.6, 0.92), b=(-0.14, 1.29), hw_a=0.66, hw_b=0.58),
         bumper=dict(y0=-2.44, y1=-2.33, z0=0.3, z1=0.43, hw=0.92,
-                    grille=dict(y0=-2.42, y1=-2.3, z0=0.46, z1=0.76, hw=0.86, cell="corrugated", tile=0.12)),
+                    grille=dict(y0=-2.42, y1=-2.3, z0=0.46, z1=0.76, hw=0.86, cell="corrugated", tile=0.12),
+                    extra=push_bar),
         rear_bumper=dict(y0=2.32, y1=2.44, z0=0.3, z1=0.43, hw=0.92),
         headlights=[dict(x=s * xx, y=-2.44, z=0.62, r=0.085) for s in (1, -1) for xx in (0.72, 0.52)],
         taillights=[dict(x=s * 0.6, y=2.4, z=0.68, w=0.48, h=0.1) for s in (1, -1)],

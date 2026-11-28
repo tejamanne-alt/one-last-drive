@@ -419,13 +419,13 @@ CHARACTERS = [
 # ------------------------------------------------------------------ vehicles, props and upgrades: one 2 by 2 sheet
 # (name, kind, title, what it is, anything particular)
 VEHICLES = [
-    ("hoshi_kite", "car", "Hoshi Kite (Cal's car)",
+    ("hoshi_kite", "car", "Hoshi Kite (compact, found on the road)",
      "an original compact four-door sedan in the style of an early-1990s Japanese economy car, from a fictional make: "
      "a plain black grille, and no badge, emblem or logo anywhere on the car. A low, rounded wedge body with a short "
      "sloping hood, small rectangular headlights with amber corner lamps, a short squared-off trunk, black plastic "
      "bumpers and plain grey steel wheels. Sun-faded burgundy paint, bleached almost pink on the roof and hood and "
      "deeper burgundy down the sides, with rust round the wheel arches and along the sills; the front-left fender is "
-     "a replacement panel in matte grey primer. Cal has armoured it by hand, all in dull dark-grey steel showing weld "
+     "a replacement panel in matte grey primer. A previous owner armoured it by hand, all in dull dark-grey steel showing weld "
      "beads, bolt heads and scrapes. Window grilles on all four sides: each is a grid of flat steel bars welded in "
      "squares inside a frame of steel angle, bolted to the body round the window opening and standing about two "
      "fingers' width off the glass, with the glass intact behind it. One grille covers the windscreen (a wider grid, "
@@ -443,14 +443,30 @@ VEHICLES = [
      "fender is the grey primer one, and in the right side view it is burgundy like the rest. The back view shows "
      "the rear-window grille, the tail lights, the lip spoiler, the dented exhaust and the blank plate. The grilles, "
      "push bar and cages are exactly the same in every view."),
-    ("vance_stallion_gt", "car", "Vance Stallion GT (muscle coupe)",
-     "an original late-1960s American-style muscle coupe: a long flat hood with a raised scoop, a fastback roofline, a "
-     "short rear deck with a small spoiler, chrome front and rear bumpers, a split grille with four round headlights "
-     "set deep in it, a sculpted crease running along each flank from the front wheel to the tail, and wide "
-     "horizontal tail lights in a recessed black panel. Deep cherry-red paint with two white racing stripes running "
-     "over the hood, roof and trunk. Wide rear tyres and five-spoke steel wheels. Lightly road-worn",
-     "The two white stripes run up the middle of the hood in the front view and down the middle of the trunk in the "
-     "back view, and show along the top of the roofline in the side views."),
+    ("vance_stallion_gt", "car", "Vance Stallion GT (Cal's car, a classic muscle coupe)",
+     "an original late-1960s American muscle coupe from a fictional make, with no badge, emblem or logo anywhere: two "
+     "doors, a long flat hood with a raised scoop, a fastback roofline sweeping down to a short rear deck with a small "
+     "ducktail spoiler, chrome front and rear bumpers, a split black grille with four round headlights set deep in it, "
+     "a sculpted crease along each flank from the front wheel to the tail, wide horizontal tail lights in a recessed "
+     "black panel, wide rear tyres and five-spoke steel wheels. Sun-faded cherry-red paint with two white racing "
+     "stripes running over the hood, roof and trunk, chipped and dusty, with rust starting along the bottoms of the "
+     "doors and round the arches. Cal has armoured it by hand, all in dull dark-grey steel showing weld beads, bolt "
+     "heads and scrapes. Window grilles on all four sides: each is a grid of flat steel bars welded in squares inside "
+     "a frame of steel angle, bolted to the body round the window opening and standing about two fingers' width off "
+     "the glass, with the glass intact behind it. One grille covers the windscreen (a wider grid, squares about "
+     "15 cm, so the driver can see out), one covers each side's windows (the door window and the small rear quarter "
+     "window behind it, squares about 10 cm), and one covers the sloping fastback rear window (squares about 10 cm). "
+     "Also a welded steel tube push bar bolted in front of the chrome front bumper, square wire cages over the four "
+     "headlights, and a black roof rack carrying a red jerry can and a strapped olive canvas tarp roll. A blank, "
+     "sun-bleached licence plate front and back",
+     "What each view shows: the front view shows the windscreen grille (the widest grid) across the whole "
+     "windscreen, the push bar in front of the chrome bumper, the four caged headlights in the split grille, the hood "
+     "scoop and the two white stripes up the middle of the hood. Each side view shows the long hood, the grilles over "
+     "the door window and the quarter window, the windscreen grille seen at an angle at the front of the cabin, the "
+     "fastback's rear-window grille sloping down to the tail, the crease along the flank and the white stripes along "
+     "the top of the roofline. The back view shows the rear-window grille, the two white stripes down the middle of "
+     "the trunk, the wide tail lights in their black panel, the ducktail spoiler and the blank plate. The grilles, "
+     "push bar and cages are exactly the same in every view."),
     ("stratos_r9", "car", "Stratos R9 (race car)",
      "an original low, mid-engined 1970s rally coupe: a long, flat front with four square driving lamps in a black "
      "bar, a flat, steeply raked windscreen, a short cabin set well back, a flat louvred engine deck behind it, boxy "
@@ -658,6 +674,9 @@ WIDE = {"motel_block", "diner", "barn", "billboard", "roadblock_junk", "gas_stat
         "spiked_bumper"}
 NOTES = {
     "coronet_skyliner": "The folding roof is added by script, so the image shows the car open.",
+    "vance_stallion_gt": "Meshy can melt thin grille bars into the glass, so I rebuild the grilles as real bars after "
+                         "import, following your images: check that every grille is clear, evenly gridded and the same "
+                         "in all four views before you send them.",
     "hoshi_kite": "Meshy can melt thin grille bars into the glass, so I rebuild the grilles as real bars after import, "
                   "following your images: check that every grille is clear, evenly gridded and the same in all four "
                   "views before you send them.",
@@ -775,7 +794,7 @@ GROUPS = [
 ]
 KIT = {"people": "characters", "zombies": "characters", "optional": "characters", "vehicles": "cars",
        "route66": "route66", "upgrades": "upgrades"}
-START = {"cal", "june", "zombie_shambler", "hoshi_kite"}
+START = {"cal", "june", "zombie_shambler", "vance_stallion_gt"}
 
 
 # ------------------------------------------------------------------ helpers
@@ -1012,10 +1031,10 @@ def howto(t):
         "In Meshy, **Image to 3D** with several images (multi-image to 3D): give it the four views, each in its slot "
         "(front, left, right, back), with the settings under *Meshy settings*. People and zombies are then rigged "
         "(**Animate** > **Rig**, Humanoid, with their height).",
-        "Export GLB with the texture inside (rigged people and zombies: FBX), named after the model (`hoshi_kite.glb`, "
+        "Export GLB with the texture inside (rigged people and zombies: FBX), named after the model (`vance_stallion_gt.glb`, "
         "`june.fbx`), and commit it under `art/meshy/<kit>/` (`characters`, `cars`, `route66`, `upgrades`), not under "
         "`Assets/`, or upload it in the chat with the images you made it from. Start with one of each (Cal or June, "
-        "the shambler, the Hoshi Kite) so the whole path can be checked in the game first.",
+        "the shambler, the Vance Stallion GT) so the whole path can be checked in the game first.",
     ]
     return steps
 
@@ -1094,7 +1113,7 @@ def markdown(recs, t):
               f"{len(recs)} assets: {chars} people and zombies with four view prompts each ({count['people']} people, "
               f"{count['zombies']} zombies, {count['optional']} optional story characters), and {sheets} 2 by 2 "
               f"sheets ({count['vehicles']} vehicles, {count['route66']} props and buildings, {count['upgrades']} "
-              "upgrades). Start with the four marked **Start here** (Cal, June, the shambler and the Hoshi Kite).", "",
+              "upgrades). Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).", "",
               "Kept scripted, with no sheet (Meshy won't do them better): " + ", ".join(f"`{n}`" for n in KEEP_SCRIPTED)
               + ", and the upgrades " + ", ".join(f"`{n}`" for n in scripted_upgrades()) + ".", ""]
     lines += ["## Meshy settings", "",

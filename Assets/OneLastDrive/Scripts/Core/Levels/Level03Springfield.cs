@@ -337,14 +337,14 @@ namespace OneLastDrive.Core.Levels
         }
 
         /// <summary>
-        /// The run a new player starts the slice with: Cal's own Hoshi Kite (a compact four-door he armored
-        /// himself), a little scrap and the oil dropper.
+        /// The run a new player starts the slice with: Cal's own Vance Stallion GT (a classic muscle coupe he
+        /// armoured himself, window grilles on all four sides), a little scrap and the oil dropper.
         /// </summary>
         public static RunState FreshRun()
         {
             var r = new RunState
             {
-                VehicleId = VehicleCatalog.Kite,
+                VehicleId = VehicleCatalog.Stallion,
                 Fuel = 60f,
                 Scrap = 40,
                 Bond = 12f,

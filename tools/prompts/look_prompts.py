@@ -71,13 +71,14 @@ CAL = ("Cal, a lean, wiry man of 41 with tan skin, short dark hair swept back an
 JUNE = ("June, a ten-year-old girl, tall for her age with an older child's face (not a little child), brown skin and a "
         "big puff of dark curly hair held with a yellow hair tie, in a sunflower-yellow raincoat to her knees with "
         "wooden toggle buttons, plum-purple leggings and white sneakers with a red stripe")
-KITE = ("their car, the Hoshi Kite: a sun-faded burgundy compact four-door sedan in the style of an early-1990s "
-        "Japanese economy car, from a fictional make with a plain black grille and no badge, emblem or logo anywhere, "
-        "armoured by hand in dull dark-grey welded steel: window grilles on all four sides (flat steel bars welded in "
-        "a square grid and bolted over the windscreen, all four side windows and the rear window, the windscreen's "
-        "grid wider so the driver can see out, the glass intact behind them), a welded tube push bar, wire cages over "
-        "the headlights, a riveted plate bolted on the hood, a matte grey primer front-left fender, rust round the "
-        "wheel arches, and a roof rack with a red jerry can and a strapped olive tarp roll")
+CAR = ("their car, the Vance Stallion GT: a classic late-1960s American muscle coupe from a fictional make with no "
+       "badge, emblem or logo anywhere (two doors, a long hood with a raised scoop, a fastback roof, a split black "
+       "grille with four round headlights, chrome bumpers), in sun-faded cherry red with two white racing stripes over "
+       "the hood, roof and trunk, chipped, dusty and rusting at the bottoms of the doors, and armoured by hand in dull "
+       "dark-grey welded steel: window grilles on all four sides (flat steel bars welded in a square grid and bolted "
+       "over the windscreen, both side windows and the fastback rear window, the windscreen's grid wider so the "
+       "driver can see out, the glass intact behind them), a welded tube push bar, wire cages over the headlights, "
+       "and a roof rack with a red jerry can and a strapped olive tarp roll")
 INFECTED = ("the infected, people the virus has turned, with sallow, mottled grey-green skin, sunken cheeks and eyes "
             "clouded pale with a faint yellow-green glow, in torn, grimy clothes")
 SAINTS = ("the Rust Saints, a road gang in leather vests with a rust-orange back patch of two crossed white wrenches, "
@@ -99,13 +100,13 @@ LOOKS = [
          used="Sets the look every other image and every asset matches: realism, materials, light and grade, and the "
               "designs of the car and the two heroes.",
          lead=f"Key art for the game: the two heroes driving Route 66 through Illinois, the danger closing in. The car "
-              f"is {KITE}.",
+              f"is {CAR}.",
          shot="A tracking shot beside the moving car: the camera low at the side of the road, level with the car's "
               "door handles and about four metres from its right (passenger) side, on a 40mm anamorphic lens. The car "
               "is seen side-on in the middle of the frame, travelling from left to right; the road and the cornfields "
               "run behind it.",
-         blocking=f"Both heroes are inside the car, in the two front seats, seen through the welded mesh over the "
-                  f"front passenger window, its glass rolled down. Nearest us in the passenger seat is {JUNE}: her red sketchbook closed on her lap, she "
+         blocking=f"Both heroes are inside the car, in the two front seats, seen through the welded grille over the "
+                  f"passenger door window, its glass rolled down. Nearest us in the passenger seat is {JUNE}: her red sketchbook closed on her lap, she "
                   f"turns to look out of the window at the cornfield, wary but steady. Beyond her at the wheel, on the "
                   f"far side of the car, is {CAL}: both hands on the wheel, he glances across at her. Behind the car, "
                   f"in the corn on both sides of the road, a dozen of {INFECTED} push out between the stalks toward "
@@ -121,7 +122,7 @@ LOOKS = [
               "game.",
          lead="A colour script for the whole journey: nine small film frames in a 3 by 3 grid, read left to right and "
               "top to bottom, separated by thin dark gutters.",
-         shot="Every frame is a wide, simple shot of the same burgundy car small on the road, from a different place "
+         shot="Every frame is a wide, simple shot of the same red muscle car small on the road, from a different place "
               "on the route, composed for light and colour.",
          blocking="1: leaving Chicago at dawn, an empty overpass and smoke on the skyline. 2: Illinois cornfields in a "
                   "golden afternoon. 3: a Missouri river bridge in grey rain. 4: Oklahoma plains under storm-green "
@@ -134,7 +135,7 @@ LOOKS = [
     dict(id="L3", stem="cast", title="The heroes and their car", attach=["L1"], in_car=False,
          used="The faces, build and costumes for Cal and June, and the car, for their view sheets and Meshy models.",
          lead=f"A portrait of the two heroes with their car, parked on the cracked shoulder of Route 66 in open "
-              f"prairie. The car is {KITE}.",
+              f"prairie. The car is {CAR}.",
          shot="A medium-wide shot at eye level from about six metres in front of the car, on a 50mm lens. The car "
               "faces us, turned slightly to the right of the picture; both people are seen full-length.",
          blocking=f"On the left of the picture, {CAL} leans back against the front fender, arms folded, looking off to "
@@ -146,7 +147,7 @@ LOOKS = [
          must="Nothing written on the car, no badge on the grille."),
     dict(id="L4", stem="springfield_battle", title="Springfield: the battle", attach=["L1", "L3"], in_car=True,
          used="The action look for Level 3: speed, dust, the infected and the Rust Saints in daylight.",
-         lead="Afternoon on the outskirts of Springfield, Illinois: the heroes' burgundy car bursts through the "
+         lead="Afternoon on the outskirts of Springfield, Illinois: the heroes' red muscle car bursts through the "
               "infected in the forecourt of a dead truck stop, with the Rust Saints on its tail.",
          shot="A low, wide shot from the ground at the edge of the forecourt, about ten metres ahead of the car and to "
               "its right, on a 24mm lens. The car charges toward the camera and slightly to the left of the picture, "
@@ -164,7 +165,7 @@ LOOKS = [
          lead=f"The boss bears down on the heroes on an empty highway: {TOWRIG}.",
          shot="A very low shot from the road surface about twenty metres ahead of both vehicles, looking back down "
               "the road toward them, on a 35mm lens. Both vehicles drive straight toward the camera.",
-         blocking="The burgundy car is in the foreground, a little left of centre, coming at us nose-first. Inside, "
+         blocking="The red muscle car is in the foreground, a little left of centre, coming at us nose-first. Inside, "
                   "both belted in and facing forward toward us, seen through the windscreen: Cal at the wheel on the "
                   "right of the picture (the car's left side), eyes on his mirror; June in the passenger seat on the "
                   "left of the picture, gripping her seat. Close behind the car and to the right of the picture, the "
@@ -179,7 +180,7 @@ LOOKS = [
               "tube, its roll-up door open on warm work lights.",
          shot="A wide shot at standing height from the edge of the road, about twelve metres from the garage, on a "
               "28mm lens, the open door on the left of the picture and the empty prairie on the right.",
-         blocking="The burgundy car sits on jack stands on the apron in front of the open door, nose toward the right "
+         blocking="The red muscle car sits on jack stands on the apron in front of the open door, nose toward the right "
                   "of the picture, hood up. Cal stands at the front of it, bent over the engine with a trouble light "
                   "in one gloved hand. June sits on an upturned crate by a stack of tyres on the left of the picture, "
                   f"drawing in her sketchbook. To the right, a small salvage lot: {CONVERTIBLE}, abandoned, and a "
@@ -230,7 +231,7 @@ LOOKS = [
                   "spiked pad on his left shoulder, a big wrench in his hand.",
          light="Late afternoon: a low sun through dust haze behind the water tower, warm rim light on the people and "
                "the metal, the fires glowing orange.",
-         must="The heroes' burgundy car is not in this scene. The Tow-Rig has exactly one crane boom."),
+         must="The heroes' red muscle car is not in this scene. The Tow-Rig has exactly one crane boom."),
     dict(id="L10", stem="roadside_route66", title="Roadside Route 66", attach=["L1"], in_car=False,
          used="The environment kit: buildings, signs, props, the road and the land, for the props' view sheets and the "
               "game's terrain, road and lighting.",
