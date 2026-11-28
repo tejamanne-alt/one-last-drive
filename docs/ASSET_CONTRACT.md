@@ -190,8 +190,9 @@ seven infected (shambler, runner, bloater, brute, the two women: the waitress, a
 student, a runner, and the gas station attendant, a shambler whose hit and fall clips are the shambler's), the Wrench
 Giant (`roadside_giant`, a statue), seven roadside structures (the motel wing, gas station, diner, garage, grain
 elevator, water tower and windmill, made in Meshy from their reference sheets), the car battery and fuel can pickups,
-and two more wrecks beside the burnt-out sedan (`wreck_van`, a rusted van, and `wreck_taxi`, an abandoned taxi; the
-level kit strews them in turn) come from Meshy. The still ones are each one textured mesh scaled to a real width,
+and the roadside wrecks (the burnt-out sedan `wreck_sedan`, `wreck_van`, a rusted van, `wreck_taxi`, an abandoned
+taxi, `wreck_compact`, a rusting compact, and `wreck_vintage`, a graffiti-tagged 1940s sedan; the level kit strews
+them in turn) come from Meshy. The still ones are each one textured mesh scaled to a real width,
 length or height, the footing on the origin; the windmill's wheel is cut out as its `Rotor`, and the wrecks carry the
 cars kit's `Front` marker. They all come from Meshy
 (`art/meshy/`) and replace their scripted stand-ins. They follow the rules above, with these differences:

@@ -668,6 +668,16 @@ VEHICLES = [
      "with a dark stripe along the doors, a rust-brown bonnet and boot lid, a box-shaped light on the roof, dull "
      "chrome bumpers and grille, grimy but whole windows, and flat, dusty tyres",
      ""),
+    ("wreck_compact", "wreck", "Rusted compact (roadside wreck)",
+     "an abandoned 1960s-style four-door compact left by the road: a small, upright, boxy body with round headlamps "
+     "and a slatted grille, chrome bumpers with overriders, off-white paint streaked and blotched with rust running "
+     "down from every seam, a rusty roof and bonnet, grimy but whole windows, and rusty steel wheels",
+     ""),
+    ("wreck_vintage", "wreck", "Tagged 1940s sedan (roadside wreck)",
+     "an abandoned late-1940s fastback sedan rusted almost all over: rounded fenders, a split windscreen and all its "
+     "glass gone, a chrome grille gone dull, round headlamps, its paint worn back to rust, and old spray-painted "
+     "scribbles in blue, white and yellow across the doors, bonnet and boot (abstract shapes, no readable words)",
+     ""),
 ]
 PROPS = [
     ("roadside_giant", "statue", "Roadside giant",

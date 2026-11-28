@@ -2,12 +2,17 @@
   "name": "wreck_sedan",
   "kit": "cars",
   "display_name": "Burnt-out Sedan",
-  "size": [1.896, 1.575, 4.647],
+  "size": [1.79, 1.488, 4.606],
   "nodes": {
     "Body": [0.0, 0.0, 0.0],
-    "Front": [0.0, 0.5, 2.35]
+    "Front": [0.0, 0.5, 2.1567]
   },
-  "triangles": 556,
+  "triangles": 9000,
+  "footprint": [1.67, 3.37],
+  "category": "wreck",
+  "solid": true,
+  "texture": "wreck_sedan_color",
+  "source": "art/meshy/cars/wreck_sedan.glb",
   "kind": "wreck",
   "paint": "#3A2E28"
 }

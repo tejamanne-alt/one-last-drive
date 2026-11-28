@@ -48,6 +48,9 @@ bloater, brute. In a horde, odd outfit variants of shamblers and runners are the
 | `cars/halvorsen_trailer.glb` | Halvorsen 53-foot box trailer | 3,174 | the same |
 | `cars/wreck_van.glb` | A rusted, glassless van, a wreck beside the burnt-out sedan; 2.0 m tall, 4.1 m long in game | 9,891 (9,000 in game) | the same |
 | `cars/wreck_taxi.glb` | An abandoned yellow taxi with its roof sign, another wreck; 2.0 m wide, 4.8 m long in game | 4,780 | the same |
+| `cars/wreck_sedan.glb` | The burnt-out sedan, crushed roof and fire-scorched rust (replaces its scripted stand-in); 4.6 m long in game | 17,952 (9,000 in game) | the same |
+| `cars/wreck_compact.glb` | A rusting 1960s compact, glass still in; 1.7 m wide, 3.2 m long in game | 10,000 (9,000 in game) | colour only, inside the GLB |
+| `cars/wreck_vintage.glb` | A graffiti-tagged 1940s sedan rusted all over; 4.8 m long in game | 3,000 | colour only, inside the GLB |
 | `route66/roadside_giant.glb` | The Wrench Giant, Level 8's roadside landmark: a fibreglass mechanic with a giant wrench on his plinth, textured, not rigged (converted the same way); 9 m tall in game | 3,406 | the same |
 | `route66/motel_block.glb` | The motel wing: rooms off a covered walkway, roof vents and AC; 24.9 m wide in game | 1,878 | the same |
 | `route66/gas_station.glb` | The fuel stop: the office and service bay, the canopy and two pumps; 12.5 m wide | 2,750 | the same |

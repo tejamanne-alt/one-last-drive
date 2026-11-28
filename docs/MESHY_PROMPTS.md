@@ -515,7 +515,8 @@ smoke, no people, no lettering. Plain light grey background.
 
 ### Rusted van (`wreck_van`, roadside wreck) and abandoned taxi (`wreck_taxi`)
 
-Both delivered from Meshy; the level kit strews them among the burnt-out sedans.
+Both delivered from Meshy, like the burnt-out sedan itself, a rusting 1960s compact (`wreck_compact`) and a
+graffiti-tagged 1940s sedan (`wreck_vintage`); the level kit strews all five along the road.
 
 ```
 3/4 front view from the front-left, camera slightly above, of an abandoned 1960s-style passenger

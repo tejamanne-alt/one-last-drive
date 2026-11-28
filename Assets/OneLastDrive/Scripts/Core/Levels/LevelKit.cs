@@ -68,9 +68,10 @@ namespace OneLastDrive.Core.Levels
             }
         }
 
-        /// <summary>The abandoned vehicles a stretch of road is strewn with, in turn: mostly burnt-out sedans, with a rusted
-        /// van and a taxi among them.</summary>
-        private static readonly string[] WreckModels = { "wreck_sedan", "wreck_van", "wreck_sedan", "wreck_taxi" };
+        /// <summary>The abandoned vehicles a stretch of road is strewn with, in turn: burnt-out sedans most often, with a
+        /// rusted van, a rusting compact, a taxi and a graffiti-tagged 1940s sedan among them.</summary>
+        private static readonly string[] WreckModels =
+            { "wreck_sedan", "wreck_van", "wreck_compact", "wreck_sedan", "wreck_taxi", "wreck_vintage" };
 
         /// <summary>Abandoned cars on and beside the road. Some are pushable; one in three sits in a lane.</summary>
         public void Wrecks(float from, float to, int count, float laneChance = 0.35f, float pushChance = 0.4f, int path = 0)

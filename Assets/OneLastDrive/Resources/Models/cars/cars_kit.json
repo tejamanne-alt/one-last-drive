@@ -106,8 +106,11 @@
     {
       "name": "wreck_sedan",
       "display_name": "Burnt-out Sedan",
-      "size": [1.896, 1.575, 4.647],
-      "kind": "wreck"
+      "size": [1.79, 1.488, 4.606],
+      "footprint": [1.67, 3.37],
+      "category": "wreck",
+      "kind": "wreck",
+      "texture": "wreck_sedan_color"
     },
     {
       "name": "wreck_van",
@@ -126,6 +129,24 @@
       "category": "wreck",
       "kind": "wreck",
       "texture": "wreck_taxi_color"
+    },
+    {
+      "name": "wreck_compact",
+      "display_name": "Rusted Compact",
+      "size": [1.7, 1.513, 3.213],
+      "footprint": [1.36, 2.5],
+      "category": "wreck",
+      "kind": "wreck",
+      "texture": "wreck_compact_color"
+    },
+    {
+      "name": "wreck_vintage",
+      "display_name": "Tagged 1940s Sedan",
+      "size": [1.811, 1.641, 4.8],
+      "footprint": [1.62, 3.25],
+      "category": "wreck",
+      "kind": "wreck",
+      "texture": "wreck_vintage_color"
     },
     {
       "name": "vance_thoroughbred",

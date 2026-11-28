@@ -103,9 +103,11 @@ namespace OneLastDrive.Core
             { "roadside_giant", new Footprint(3.35f, 2.24f, 9, ObstacleKind.Sign) },
             { "radio_tower", new Footprint(2, 2, 40, ObstacleKind.Pole) },
             { "street_light", new Footprint(0.3f, 0.3f, 7, ObstacleKind.Pole, true) },
-            { "wreck_sedan", new Footprint(1.9f, 4.6f, 1.3f, ObstacleKind.Wreck, false, 1300) },
+            { "wreck_sedan", new Footprint(1.8f, 4.6f, 1.5f, ObstacleKind.Wreck, false, 1300) },
             { "wreck_van", new Footprint(2.0f, 4.1f, 2.0f, ObstacleKind.Wreck, false, 1600) },
             { "wreck_taxi", new Footprint(2.0f, 4.75f, 1.45f, ObstacleKind.Wreck, false, 1400) },
+            { "wreck_compact", new Footprint(1.7f, 3.2f, 1.5f, ObstacleKind.Wreck, false, 900) },
+            { "wreck_vintage", new Footprint(1.8f, 4.8f, 1.6f, ObstacleKind.Wreck, false, 1500) },
             { "halvorsen_trailer", new Footprint(2.6f, 13f, 4.2f, ObstacleKind.Wreck) },
         };
 

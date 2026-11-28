@@ -1216,6 +1216,14 @@ OVERRIDES = {
                                          front=True, texture_px=2048, extra={"kind": "wreck", "paint": "#7FA3C4"}),
     ("cars", "wreck_taxi"): import_static("wreck_taxi", "Abandoned Taxi", "wreck", ("width", 2.0), 9000, kit="cars",
                                           turn=90.0, front=True, texture_px=2048, extra={"kind": "wreck", "paint": "#D9B65A"}),
+    # The burnt-out sedan itself (replacing its scripted stand-in), a rusting compact and a graffiti-tagged 1940s sedan
+    ("cars", "wreck_sedan"): import_static("wreck_sedan", "Burnt-out Sedan", "wreck", ("length", 4.6), 9000, kit="cars",
+                                           turn=90.0, front=True, texture_px=2048, extra={"kind": "wreck", "paint": "#3A2E28"}),
+    ("cars", "wreck_compact"): import_static("wreck_compact", "Rusted Compact", "wreck", ("width", 1.7), 9000, kit="cars",
+                                             front=True, texture_px=2048, extra={"kind": "wreck", "paint": "#C9C2B2"}),
+    ("cars", "wreck_vintage"): import_static("wreck_vintage", "Tagged 1940s Sedan", "wreck", ("length", 4.8), 9000,
+                                             kit="cars", front=True, texture_px=2048,
+                                             extra={"kind": "wreck", "paint": "#8A5A3A"}),
     # The roadside structures Meshy made from their reference sheets (each replaces its part-built model in
     # route66_structures.py; sizes are the part-built models' and the sheets' at a real scale).
     ("route66", "roadside_giant"): import_static("roadside_giant", "Roadside Giant", "landmark", ("height", 9.0), 6000),

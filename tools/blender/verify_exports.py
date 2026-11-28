@@ -47,6 +47,8 @@ REQUIRED = {
     "wreck_sedan": ["Body", "Front"],
     "wreck_van": ["Body", "Front"],
     "wreck_taxi": ["Body", "Front"],
+    "wreck_compact": ["Body", "Front"],
+    "wreck_vintage": ["Body", "Front"],
     "june": CHAR_NODES + ["Prop.Sketchbook"],
     "windmill": ["Body", "Rotor"],
 }
