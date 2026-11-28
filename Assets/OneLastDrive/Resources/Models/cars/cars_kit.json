@@ -4,9 +4,10 @@
     {
       "name": "vance_stallion_gt",
       "display_name": "Vance Stallion GT",
-      "size": [2.12, 1.306, 4.95],
+      "size": [1.874, 1.454, 4.702],
       "kind": "car",
-      "brand": "Vance Motor Co."
+      "brand": "Vance Motor Co.",
+      "texture": "vance_stallion_gt_color"
     },
     {
       "name": "hoshi_kite",

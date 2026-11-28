@@ -1050,7 +1050,7 @@ def triangle_count(objects):
     return tris
 
 
-def export_model(name, kit, display_name=None, extra=None, footprint=None, out_dir=None):
+def export_model(name, kit, display_name=None, extra=None, footprint=None, out_dir=None, smooth=False):
     """Write ``<kit>/<name>.fbx`` and ``<name>.json`` from the current scene.
 
     ``extra`` adds kit-specific manifest keys (cars: brand, paint, ...).
@@ -1109,11 +1109,76 @@ def export_model(name, kit, display_name=None, extra=None, footprint=None, out_d
         axis_forward="-Z",
         axis_up="Y",
         use_mesh_modifiers=True,
-        mesh_smooth_type="OFF",
+        mesh_smooth_type="FACE" if smooth else "OFF",
         use_tspace=False,
         colors_type="SRGB",
         prioritize_active_color=True,
         add_leaf_bones=False,
+        bake_anim=False,
+        path_mode="STRIP",
+        embed_textures=False,
+        use_custom_props=False,
+        global_scale=1.0,
+    )
+    with open(os.path.join(out_dir, name + ".json"), "w") as fh:
+        fh.write(dump_json(manifest) + "\n")
+    return manifest
+
+
+def export_skinned(name, kit, display_name, extra, nodes, out_dir=None):
+    """Write ``<kit>/<name>.fbx`` and ``<name>.json`` for a skinned model (an armature with its meshes).
+
+    The armature goes out as is (no baked space transform, which breaks skinning): Unity's FBX import turns
+    it upright, and the game poses the bones relative to their rest pose, so it never relies on their axes.
+    ``nodes`` are the joints the manifest lists (Unity space).
+    """
+    out_dir = out_dir or os.path.join(MODELS_DIR, kit)
+    os.makedirs(out_dir, exist_ok=True)
+    bpy.context.view_layer.update()
+    objs = list(bpy.context.scene.objects)
+    mat = shared_material()
+    for o in objs:
+        if o.type == "MESH":
+            o.data.materials.clear()
+            o.data.materials.append(mat)
+            if not any(m.type == "TRIANGULATE" for m in o.modifiers):
+                mod = o.modifiers.new("Triangulate", "TRIANGULATE")
+                mod.quad_method = "BEAUTY"
+                mod.ngon_method = "BEAUTY"
+                mod.keep_custom_normals = True
+    lo, hi = scene_bounds(objs)
+    size_b = hi - lo
+    manifest = {
+        "name": name,
+        "kit": kit,
+        "display_name": display_name or name.replace("_", " ").title(),
+        "size": _round([size_b.x, size_b.z, size_b.y], 3),
+        "nodes": nodes,
+        "triangles": triangle_count(objs),
+    }
+    manifest.update(extra or {})
+    path = os.path.join(out_dir, name + ".fbx")
+    for o in bpy.context.scene.objects:
+        o.select_set(True)
+    bpy.ops.export_scene.fbx(
+        filepath=path,
+        use_selection=False,
+        object_types={"ARMATURE", "MESH", "EMPTY"},
+        apply_unit_scale=True,
+        apply_scale_options="FBX_SCALE_ALL",
+        bake_space_transform=False,
+        axis_forward="-Z",
+        axis_up="Y",
+        use_mesh_modifiers=True,
+        mesh_smooth_type="FACE",
+        use_tspace=False,
+        colors_type="SRGB",
+        prioritize_active_color=True,
+        add_leaf_bones=False,
+        primary_bone_axis="Y",
+        secondary_bone_axis="X",
+        use_armature_deform_only=False,
+        armature_nodetype="NULL",
         bake_anim=False,
         path_mode="STRIP",
         embed_textures=False,
@@ -1155,6 +1220,8 @@ class ModelDef:
 
 
 REGISTRY: dict[str, list] = {}
+# (kit, name) -> build function that replaces the scripted one (meshy_import.py registers the Meshy models here).
+OVERRIDES: dict = {}
 
 
 def model(kit, name=None, description=""):
@@ -1175,7 +1242,7 @@ def build_kit(kit, only=None, verbose=True):
         if only and md.name not in only:
             continue
         reset_scene()
-        m = md.build()
+        m = OVERRIDES.get((kit, md.name), md.build)()
         manifests.append(m)
         if verbose:
             print("  %-22s %6d tris  size %s" % (m["name"], m["triangles"], m["size"]))

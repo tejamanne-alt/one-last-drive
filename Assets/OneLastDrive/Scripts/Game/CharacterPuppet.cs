@@ -9,9 +9,14 @@ namespace OneLastDrive.Game
     }
 
     /// <summary>
-    /// A segmented character (Torso, Head, Arm.L/R, Leg.L/R from the Blender puppet build) posed
-    /// procedurally. Poses update "on twos" (12 fps) for the hand-made look while the car and camera
-    /// run at full frame rate.
+    /// A character posed procedurally. Poses update "on twos" (12 fps) for the hand-made look while the car and
+    /// camera run at full frame rate. Two kinds of model take the same poses:
+    /// <list type="bullet">
+    /// <item>segmented puppets (Torso, Head, Arm.L/R, Leg.L/R from the Blender build): each part turns at its joint;</item>
+    /// <item>skinned humanoids (the Meshy models: Hips, Head, LeftUpperArm, LeftUpperLeg...): the same turns go to
+    /// the bones, measured from a rest pose with the arms hanging down like the puppet's, and the knees bend so a
+    /// raised thigh sits instead of sticking its leg out straight.</item>
+    /// </list>
     /// </summary>
     public sealed class CharacterPuppet : MonoBehaviour
     {
@@ -25,6 +30,12 @@ namespace OneLastDrive.Game
 
         private Transform _torso, _head, _armL, _armR, _legL, _legR, _prop;
         private Vector3 _torsoRest;
+
+        // Skinned humanoids: bones, and each one's rest rotation relative to this root (arms hanging down).
+        private bool _skinned;
+        private Transform _hips, _shinL, _shinR;
+        private Quaternion _rHips, _rHead, _rArmL, _rArmR, _rLegL, _rLegR, _rShinL, _rShinR;
+        private Vector3 _hipsRest;
         private int _lastFrame = -1;
         private float _time;
 
@@ -46,6 +57,7 @@ namespace OneLastDrive.Game
             _legL = ModelLibrary.Find(t, "Leg.L");
             _legR = ModelLibrary.Find(t, "Leg.R");
             _prop = ModelLibrary.Find(t, "Prop.Sketchbook");
+            if (_torso == null) BindSkinned(t);
             if (_torso != null)
             {
                 // Parts arrive flat under the root; hang head and arms off the torso so a lean carries them.
@@ -56,6 +68,56 @@ namespace OneLastDrive.Game
                 _torsoRest = _torso.localPosition;
             }
             Seed = Random.value * 10f;
+        }
+
+        private void BindSkinned(Transform t)
+        {
+            _hips = ModelLibrary.Find(t, "Hips");
+            if (_hips == null) return;
+            _skinned = true;
+            _head = ModelLibrary.Find(t, "Head");
+            _armL = ModelLibrary.Find(t, "LeftUpperArm");
+            _armR = ModelLibrary.Find(t, "RightUpperArm");
+            _legL = ModelLibrary.Find(t, "LeftUpperLeg");
+            _legR = ModelLibrary.Find(t, "RightUpperLeg");
+            _shinL = ModelLibrary.Find(t, "LeftLowerLeg");
+            _shinR = ModelLibrary.Find(t, "RightLowerLeg");
+            _rHips = Rest(_hips);
+            _rHead = Rest(_head);
+            _rLegL = Rest(_legL);
+            _rLegR = Rest(_legR);
+            _rShinL = Rest(_shinL);
+            _rShinR = Rest(_shinR);
+            _rArmL = HangDown(_armL, ModelLibrary.Find(t, "LeftLowerArm"));
+            _rArmR = HangDown(_armR, ModelLibrary.Find(t, "RightLowerArm"));
+            _hipsRest = _hips.localPosition;
+        }
+
+        private Quaternion Rest(Transform bone) => bone == null ? Quaternion.identity : Quaternion.Inverse(transform.rotation) * bone.rotation;
+
+        /// <summary>
+        /// Meshy rigs stand in a relaxed A-pose; the poses assume arms hanging straight down (a few degrees out,
+        /// so a sleeve clears the hip). The rest rotation that turns the upper arm that way.
+        /// </summary>
+        private Quaternion HangDown(Transform upper, Transform lower)
+        {
+            if (upper == null) return Quaternion.identity;
+            if (lower == null) return Rest(upper);
+            var inv = Quaternion.Inverse(transform.rotation);
+            Vector3 dir = inv * (lower.position - upper.position);
+            float side = Mathf.Sign(transform.InverseTransformPoint(upper.position).x);
+            Vector3 down = new Vector3(side * 0.12f, -1f, 0f).normalized;
+            return Quaternion.FromToRotation(dir, down) * Rest(upper);
+        }
+
+        /// <summary>Hip height above the model's feet, at rest: where a seat node puts the character.</summary>
+        public float HipHeight
+        {
+            get
+            {
+                var hip = _skinned ? _hips : _torso;
+                return hip != null ? transform.InverseTransformPoint(hip.position).y : 0f;
+            }
         }
 
         public bool HasProp => _prop != null;
@@ -196,15 +258,46 @@ namespace OneLastDrive.Game
 
             if (HasLook && _head != null)
             {
-                Vector3 to = transform.InverseTransformPoint(LookTarget) - (_head.localPosition);
+                Vector3 to = transform.InverseTransformPoint(LookTarget) - transform.InverseTransformPoint(_head.position);
                 float yaw = Mathf.Clamp(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, -70f, 70f);
                 float pitch = Mathf.Clamp(-Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg, -50f, 30f);
                 head = Quaternion.Euler(pitch, yaw, 0f);
             }
 
+            if (_skinned)
+            {
+                ApplySkinned(torso, head, armL, armR, legL, legR, torsoOff);
+                return;
+            }
             Set(_torso, torso); Set(_head, head);
             Set(_armL, armL); Set(_armR, armR); Set(_legL, legL); Set(_legR, legR);
             if (_torso != null) _torso.localPosition = _torsoRest + torsoOff;
+        }
+
+        /// <summary>The puppet's turns on the bones: torso at the hips; head and arms ride the torso; legs from the root.</summary>
+        private void ApplySkinned(Quaternion torso, Quaternion head, Quaternion armL, Quaternion armR, Quaternion legL, Quaternion legR, Vector3 torsoOff)
+        {
+            Quaternion root = transform.rotation;
+            _hips.rotation = root * torso * _rHips;
+            var parent = _hips.parent;
+            _hips.localPosition = _hipsRest + (parent != null ? parent.InverseTransformVector(transform.TransformVector(torsoOff)) : torsoOff);
+            if (_head != null) _head.rotation = root * torso * head * _rHead;
+            if (_armL != null) _armL.rotation = root * torso * armL * _rArmL;
+            if (_armR != null) _armR.rotation = root * torso * armR * _rArmR;
+            Leg(_legL, _shinL, legL, _rLegL, _rShinL, root);
+            Leg(_legR, _shinR, legR, _rLegR, _rShinR, root);
+        }
+
+        /// <summary>A thigh swung forward bends its knee back toward straight down, so seated legs sit.</summary>
+        private static void Leg(Transform thigh, Transform shin, Quaternion q, Quaternion restThigh, Quaternion restShin, Quaternion root)
+        {
+            if (thigh == null) return;
+            thigh.rotation = root * q * restThigh;
+            if (shin == null) return;
+            Vector3 v = q * Vector3.down;
+            float forward = Mathf.Atan2(v.z, -v.y) * Mathf.Rad2Deg;
+            float bend = forward > 0f ? Mathf.Clamp(forward * 0.95f, 0f, 95f) : 0f;
+            shin.rotation = root * q * Quaternion.Euler(bend, 0f, 0f) * restShin;
         }
     }
 }

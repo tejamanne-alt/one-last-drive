@@ -39,7 +39,9 @@ python tools/blender/atlas.py                        # just the shared atlas
 | `kit_lib.py` | `MeshBuilder` (boxes, bevelled boxes, beams, cylinders, spheres, lathes, side-profile extrusions, prisms, height-field slabs, stroke-font text), export, manifests, the shared palette |
 | `atlas.py` | `Assets/OneLastDrive/Resources/Atlases/shared_atlas.png` (8 x 8 cells of greyscale detail) |
 | `cars.py` | 8 brand vehicles, the Halvorsen trailer, Rust Saints raider + chopper, the boss tow rig, a burnt-out wreck |
-| `characters.py` | Cal, June, shambler, runner, bloater, brute, Rust Saints rider (segmented puppets) |
+| `characters.py` | Cal, June, shambler, runner, bloater, brute, Rust Saints rider (segmented puppets; Cal, June and the rider are stand-ins once their Meshy models exist) |
+| `meshy_import.py` | Fits the Meshy models in `art/meshy/` to the contract and replaces the scripted stand-ins in `build_all.py`: cars turned, scaled, wheels cut at their hubs, damage swaps and lamp glow added; characters scaled to height and kept skinned. Each keeps its own texture (`<name>_color.jpg`) |
+| `meshy_fbx_to_glb.py` | Converts a textured Meshy FBX to the GLB the prompt sheets ask for, textures inside |
 | `route66_kit.py` | 35 props: motel, diner, gas station, garage, signs, farm, landmarks, trees, rocks, barriers, pickups, hazards |
 | `upgrades_kit.py` | 13 bolt-on parts for the Ram, Armor, Engine and Gear trees |
 | `build_all.py` | Runs everything and prints a size/triangle table |

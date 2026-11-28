@@ -21,6 +21,10 @@ needed. Everything lives in four shaders and four C# files:
    is multiplied by the greyscale detail in `shared_atlas.png`. UV2.x picks a part:
    0 base, 1 paint (`_PaintColor`), 2 emissive glow, 3 glass, 4 skin (`_SkinColor`), 5 cloth (`_ClothColor`).
    Zombies get their sick green from `_SkinColor`, cars their paint from `_PaintColor`.
+   The Meshy models (Cal, June, the Rust Saints rider, the Stallion) bring their own painted texture
+   instead: faces with UV2.y = 1 read `_BaseMap` (the model's `<name>_color.jpg`, bound per renderer
+   by `ComicMaterials` from its `ModelTexture`) through UV0 in place of the atlas. Everything after
+   this step (bands, dots, hatching, ink, fog) is the same for both.
 2. **Cel bands.** Light (sun or moon, with shadows) is cut into three steps: lit, a middle band and
    shadow. Shadows are tinted by the state's `ShadowTint` (blue and violet, like a postcard print).
 3. **Ben-Day dots.** The middle band is a 45-degree halftone dot screen in screen space that grows
@@ -110,6 +114,8 @@ fog stripping can't remove it.
 ## Import settings
 
 - FBX models: Materials = None, Normals = Import, Generate Lightmap UVs **off** (UV2 is the part index).
+  Skinned characters import with Rig = None: the game poses their bones itself.
+- Model colour maps (`Resources/Models/<kit>/<name>_color.jpg`): sRGB, mipmaps on, Wrap Clamp, max 2048.
 - `shared_atlas.png`: Wrap Clamp, Filter Bilinear, and ideally mipmaps off (cells are only inset 2 px,
   so low mip levels bleed between cells). `ComicMaterials` forces Clamp at runtime.
 

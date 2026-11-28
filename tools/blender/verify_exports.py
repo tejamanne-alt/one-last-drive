@@ -49,6 +49,11 @@ REQUIRED = {
     "windmill": ["Body", "Rotor"],
 }
 KIT_DEFAULT = {"cars": CAR_NODES, "characters": CHAR_NODES, "route66": ["Body"], "upgrades": ["Body"]}
+# Models fitted from Meshy (manifest "source"): cars have no windscreen swap (its glass is in the texture);
+# characters are skinned humanoids, checked by bone instead of puppet part.
+MESHY_CAR_NODES = [n for n in CAR_NODES if not n.startswith("Windshield")]
+HUMAN_BONES = ["Hips", "Spine", "Chest", "Neck", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm",
+               "RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg"]
 MANIFEST_KEYS = {"name", "kit", "display_name", "size", "nodes", "triangles"}
 CAR_KEYS = {"brand", "paint", "wheel_radius", "wheelbase", "track", "wheels"}
 
@@ -62,10 +67,29 @@ def check_model(kit, name):
     bpy.ops.import_scene.fbx(filepath=fbx, axis_forward="-Z", axis_up="Y")
     bpy.context.view_layer.update()
     objs = {o.name: o for o in bpy.context.scene.objects}
+    skinned = bool(man.get("skinned"))
+    textured = "texture" in man
+    arm = next((o for o in objs.values() if o.type == "ARMATURE"), None)
+    bones = {}
+    if arm is not None:
+        bones = {b.name: arm.matrix_world @ b.head_local for b in arm.data.bones}
 
-    for n in REQUIRED.get(name, KIT_DEFAULT[kit]):
+    if skinned:
+        required = [n for n in REQUIRED.get(name, []) if n not in CHAR_NODES]
+        if arm is None:
+            errors.append("skinned model has no armature")
+        for b in HUMAN_BONES:
+            if b not in bones:
+                errors.append("missing bone %s" % b)
+    elif "source" in man and kit == "cars":
+        required = MESHY_CAR_NODES
+    else:
+        required = REQUIRED.get(name, KIT_DEFAULT[kit])
+    for n in required:
         if n not in objs:
             errors.append("missing node %s" % n)
+    if textured and not os.path.exists(os.path.join(K.MODELS_DIR, kit, man["texture"] + ".jpg")):
+        errors.append("texture %s.jpg not beside the model" % man["texture"])
 
     missing = MANIFEST_KEYS - set(man)
     if kit == "cars" and man.get("kind") not in ("wreck", "trailer"):
@@ -89,10 +113,11 @@ def check_model(kit, name):
         else:
             vals = set()
             data = me.uv_layers[1].data
+            ys = (0.0, 1.0) if textured else (0.0,)   # UVPart.y = 1 marks a textured face
             for d in data:
                 vals.add(round(d.uv[0], 3))
-                if abs(d.uv[1]) > 1e-4:
-                    errors.append("%s: UVPart.y not 0" % o.name)
+                if min(abs(d.uv[1] - y) for y in ys) > 1e-4:
+                    errors.append("%s: UVPart.y %s" % (o.name, "not 0 or 1" if textured else "not 0"))
                     break
             bad = [v for v in vals if v not in (0.0, 1.0, 2.0, 3.0, 4.0, 5.0)]
             if bad:
@@ -119,10 +144,13 @@ def check_model(kit, name):
 
     for n, pos in man["nodes"].items():
         o = objs.get(n)
-        if o is None:
+        if o is None and n in bones:
+            u = K.to_unity(bones[n])
+        elif o is None:
             errors.append("manifest node %s not in FBX" % n)
             continue
-        u = K.to_unity(o.matrix_world.translation)
+        else:
+            u = K.to_unity(o.matrix_world.translation)
         if any(abs(a - b) > 0.002 for a, b in zip(u, pos)):
             errors.append("node %s at %s, manifest says %s" % (n, [round(x, 3) for x in u], pos))
 

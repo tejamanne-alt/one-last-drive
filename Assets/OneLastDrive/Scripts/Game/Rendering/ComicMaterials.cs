@@ -14,6 +14,7 @@ namespace OneLastDrive.Game.Rendering
     public static class ComicMaterials
     {
         public static readonly int MainTexId = Shader.PropertyToID("_MainTex");
+        public static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
         public static readonly int ColorId = Shader.PropertyToID("_Color");
         public static readonly int PaintId = Shader.PropertyToID("_PaintColor");
         public static readonly int SkinId = Shader.PropertyToID("_SkinColor");
@@ -170,6 +171,9 @@ namespace OneLastDrive.Game.Rendering
             _mpb.SetColor(ClothId, cloth);
             _mpb.SetFloat(EmissionId, emission);
             _mpb.SetFloat(OutlineWidthId, outlineWidth);
+            // Textured models (the Meshy ones) carry their own colour map; it rides in the block, so those
+            // renderers don't instance with others, which they never could anyway (each map is its own).
+            if (r.TryGetComponent(out ModelTexture mt) && mt.Texture != null) _mpb.SetTexture(BaseMapId, mt.Texture);
             r.SetPropertyBlock(_mpb);
         }
 

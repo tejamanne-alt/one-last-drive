@@ -2,7 +2,9 @@
 
 Every model in One Last Drive is built by a Python script in `tools/blender/` and
 exported with `kit_lib.export_model`. Nothing is modelled by hand, so any asset can
-be rebuilt or restyled in one run. This file is the contract between those scripts
+be rebuilt or restyled in one run. The exceptions are the models made in Meshy from the
+prompt sheets (`art/meshy/`): `meshy_import.py` fits them to this contract in the same run
+(see "Meshy models" below). This file is the contract between those scripts
 and the Unity code that loads the models. If you change one side, change the other.
 
 ## Toolchain
@@ -46,7 +48,7 @@ with **UV0**. Unity ignores the imported material and applies
 `OneLastDrive/ComicToon`.
 
 **UV2.x is the part index**, read by the shader to recolour or light a part.
-UV2.y is free (set to 0).
+UV2.y is 0, except on a textured model's faces, where it is 1 (see "Meshy models").
 
 | UV2.x | Part | Shader behaviour |
 | --- | --- | --- |
@@ -143,6 +145,29 @@ and hands, comic proportions.
 A single mesh (or a few) per model. Moving sub-parts get their own named meshes
 (for example `Rotor` on the windmill). Upgrades have their origin at the attach
 point they bolt onto and face forward like the car.
+
+## Meshy models
+
+Cal, June, the Rust Saints rider and the Vance Stallion GT come from Meshy (`art/meshy/`) and
+replace their scripted stand-ins. They follow the rules above, with these differences:
+
+- **Their own texture.** The colour map is saved beside the model as `<name>_color.jpg` (2048 px,
+  the rider 1024) and named in the manifest (`"texture"`). Their faces have UV2 = (0, 1): UV0 is
+  Meshy's own unwrap into that map, the vertex colour is white, and ComicToon reads the map instead
+  of the atlas. Parts added in Blender (lamp glow, June's sketchbook) use the atlas as usual.
+- **Smooth shading**, with edges sharper than 40 degrees (60 on people) kept hard.
+- **Budgets.** The car is about 18,000 triangles (Meshy's 29,554 decimated to 16,000, plus the
+  damage swaps and lamps); Cal 10,000, June and the rider about 5,500.
+- **Cars** have every node in the table above except `Windshield` and `Windshield.Cracked` (the
+  glass and its grille are in the texture). The hood, doors and front end are cut out of the body,
+  and their `.Damaged` twins are the same faces dented by smooth noise.
+- **Characters are skinned humanoids**, not puppets: one mesh, `Body`, on an armature with Meshy's
+  Unity humanoid bone names (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftUpperArm`,
+  `LeftLowerArm`, `LeftHand`, `LeftUpperLeg`, `LeftLowerLeg`, `LeftFoot`, and the `Right` ones).
+  Rest pose is Meshy's relaxed A-pose, facing -Y, feet on the ground. The game turns the bones with
+  the same poses it gives the puppets (`CharacterPuppet`). June's `Prop.Sketchbook` rides on her
+  `RightHand` bone. Their manifests list the main joints under `nodes` and add `"skinned": true`.
+- Every one adds `"source"`, the file in `art/meshy/` it came from.
 
 ## Manifests
 

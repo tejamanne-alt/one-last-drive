@@ -21,6 +21,7 @@ namespace OneLastDrive.Game
     public static class ModelLibrary
     {
         private static readonly Dictionary<string, GameObject> _prefabs = new Dictionary<string, GameObject>();
+        private static readonly Dictionary<string, Texture2D> _textures = new Dictionary<string, Texture2D>();
         private static readonly HashSet<string> _missing = new HashSet<string>();
 
         public static GameObject Prefab(string kit, string name)
@@ -31,6 +32,19 @@ namespace OneLastDrive.Game
             if (p == null && _missing.Add(key)) Debug.LogWarning("[OneLastDrive] Missing model " + key + "; using a placeholder box.");
             _prefabs[key] = p;
             return p;
+        }
+
+        /// <summary>
+        /// A textured model's colour map, saved beside it as &lt;name&gt;_color (the Meshy models; see
+        /// docs/ASSET_CONTRACT.md). Null for the atlas-coloured models.
+        /// </summary>
+        public static Texture2D TextureOf(string kit, string name)
+        {
+            string key = kit + "/" + name;
+            if (_textures.TryGetValue(key, out var t)) return t;
+            t = Resources.Load<Texture2D>("Models/" + key + "_color");
+            _textures[key] = t;
+            return t;
         }
 
         public static string KitOf(string model)
@@ -72,7 +86,15 @@ namespace OneLastDrive.Game
             model.transform.localPosition = Vector3.zero;
             model.transform.localRotation = Quaternion.identity;
             Sanitize(model, fallbackSize);
-            foreach (var r in model.GetComponentsInChildren<Renderer>(true)) ComicMaterials.ApplyDefault(r);
+            var tex = TextureOf(kit, name);
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                if (tex != null) r.gameObject.AddComponent<ModelTexture>().Texture = tex;
+                // Skinned characters are posed by code, often far from their bind pose (seated, riding):
+                // keep their bounds live so they aren't culled while on screen.
+                if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = true;
+                ComicMaterials.ApplyDefault(r);
+            }
             HideSwaps(model.transform);
             return root;
         }

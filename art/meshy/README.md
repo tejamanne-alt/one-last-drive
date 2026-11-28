@@ -2,8 +2,16 @@
 
 The models made in Meshy from the prompt sheets (`docs/art/prompt-sheet-3d.md`), named as the sheets ask. They
 are the sources the Blender import fits to the game; nothing here is loaded by Unity directly.
+`tools/blender/meshy_import.py` turns each into its game model under `Assets/OneLastDrive/Resources/Models/`
+(`python tools/blender/build_all.py --kit characters --only cal june gang_rider`, or `--kit cars --only
+vance_stallion_gt`); see "Meshy models" in `docs/ASSET_CONTRACT.md`. The animation files aren't used yet: the
+game poses the characters by code.
 
 ![The four models](../../docs/previews/meshy_imports.png)
+
+In the game, posed by code as the game poses them (Cal at the wheel; June and the rider standing):
+
+![Posed](../../docs/previews/meshy_posed.png)
 
 | File | What it is | Triangles | Textures |
 | --- | --- | --- | --- |

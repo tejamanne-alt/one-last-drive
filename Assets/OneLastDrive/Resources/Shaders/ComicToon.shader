@@ -2,6 +2,8 @@
 //
 // Colour = vertex colour (sRGB, linearised here) x shared atlas (UV0). UV2.x is the part index:
 //   0 base, 1 paint (_PaintColor), 2 emissive (unlit glow), 3 glass, 4 skin (_SkinColor), 5 cloth (_ClothColor).
+// UV2.y = 1 marks a textured face (the Meshy models): it reads the model's own colour map, _BaseMap, through UV0
+// instead of the atlas. ComicMaterials binds _BaseMap per renderer from its ModelTexture.
 // Lighting is cel-banded into three steps. The middle band is a 45-degree Ben-Day halftone dot screen,
 // the darkest band gets hatching on the High tier, and an inverted-hull pass draws the ink outline.
 // Emissive parts write 1 into alpha: ComicPostFX uses that as its glow mask.
@@ -16,6 +18,7 @@ Shader "OneLastDrive/ComicToon"
     Properties
     {
         _MainTex ("Atlas (greyscale detail)", 2D) = "white" {}
+        _BaseMap ("Model texture (faces with UV2.y = 1)", 2D) = "white" {}
         _PaintColor ("Paint (part 1)", Color) = (1,1,1,1)
         _SkinColor ("Skin (part 4)", Color) = (1,1,1,1)
         _ClothColor ("Cloth (part 5)", Color) = (1,1,1,1)
@@ -44,6 +47,13 @@ Shader "OneLastDrive/ComicToon"
 
     sampler2D _MainTex;
     float4 _MainTex_ST;
+    sampler2D _BaseMap;
+
+    // The face's colour detail: the model's own texture where UV2.y = 1 (carried in colour alpha), else the atlas.
+    float3 OLD_Detail(float2 uv, float textured)
+    {
+        return textured > 0.5 ? tex2D(_BaseMap, uv).rgb : tex2D(_MainTex, uv).rgb;
+    }
 
     UNITY_INSTANCING_BUFFER_START(OLDProps)
         UNITY_DEFINE_INSTANCED_PROP(float4, _PaintColor)
@@ -148,6 +158,7 @@ Shader "OneLastDrive/ComicToon"
             vc.rgb = GammaToLinearSpace(vc.rgb);
         #endif
         vc.rgb *= OLD_PartTint(part);
+        vc.a = v.uv1.y;   // 1 on textured faces
         o.color = vc;
         o.uvPart = float4(TRANSFORM_TEX(v.uv0, _MainTex), part, OLD_FogAmount(wp));
         o.screenPos = ComputeScreenPos(o.pos);
@@ -160,7 +171,7 @@ Shader "OneLastDrive/ComicToon"
         UNITY_SETUP_INSTANCE_ID(i);
         float part = i.uvPart.z;
         float fog = i.uvPart.w;
-        float3 albedo = i.color.rgb * tex2D(_MainTex, i.uvPart.xy).rgb;
+        float3 albedo = i.color.rgb * OLD_Detail(i.uvPart.xy, i.color.a);
 
         // Neon, lamps, tail lights: unlit glow, marked in alpha for the post glow.
         if (part > 1.5 && part < 2.5)
@@ -229,7 +240,7 @@ Shader "OneLastDrive/ComicToon"
         UNITY_SETUP_INSTANCE_ID(i);
         float part = i.uvPart.z;
         if (part > 1.5 && part < 2.5) return float4(0, 0, 0, 0);
-        float3 albedo = i.color.rgb * tex2D(_MainTex, i.uvPart.xy).rgb;
+        float3 albedo = i.color.rgb * OLD_Detail(i.uvPart.xy, i.color.a);
         float2 pixel = (i.screenPos.xy / max(i.screenPos.w, 0.00001)) * _ScreenParams.xy;
         float3 N = normalize(i.worldNormal);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));

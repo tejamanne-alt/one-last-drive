@@ -222,7 +222,10 @@ namespace OneLastDrive.EditorTools
         }
     }
 
-    /// <summary>Import rules for the Blender-built models and the shared atlas (docs/ASSET_CONTRACT.md).</summary>
+    /// <summary>
+    /// Import rules for the Blender-built models, the textured models' colour maps and the shared atlas
+    /// (docs/ASSET_CONTRACT.md). Skinned characters import with no rig type: the game poses their bones itself.
+    /// </summary>
     public sealed class OneLastDriveImport : AssetPostprocessor
     {
         private void OnPreprocessModel()
@@ -250,6 +253,20 @@ namespace OneLastDrive.EditorTools
         private void OnPreprocessTexture()
         {
             string p = assetPath.Replace('\\', '/');
+            if (p.Contains("OneLastDrive/Resources/Models/"))
+            {
+                // A textured model's colour map (<name>_color, the Meshy models): mipmapped, clamped, at most 2048.
+                var mt = (TextureImporter)assetImporter;
+                mt.textureType = TextureImporterType.Default;
+                mt.sRGBTexture = true;
+                mt.mipmapEnabled = true;
+                mt.wrapMode = TextureWrapMode.Clamp;
+                mt.filterMode = FilterMode.Bilinear;
+                mt.anisoLevel = 2;
+                mt.maxTextureSize = 2048;
+                mt.textureCompression = TextureImporterCompression.Compressed;
+                return;
+            }
             if (!p.Contains("OneLastDrive/Resources/Atlases/")) return;
             var ti = (TextureImporter)assetImporter;
             ti.mipmapEnabled = false;        // cells are tiny; mips would bleed neighbours together

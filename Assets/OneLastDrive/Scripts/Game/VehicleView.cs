@@ -88,13 +88,13 @@ namespace OneLastDrive.Game
             if (driverSeat != null)
             {
                 Driver = CharacterPuppet.Build("cal", driverSeat);
-                Seat(Driver.transform);
+                Seat(Driver);
                 Driver.Pose = PuppetPose.Drive;
             }
             if (passSeat != null)
             {
                 Passenger = CharacterPuppet.Build("june", passSeat);
-                Seat(Passenger.transform);
+                Seat(Passenger);
                 if (!juneFront)
                 {
                     // The back seat: behind the passenger seat, nearer the middle, at the same hip
@@ -112,17 +112,17 @@ namespace OneLastDrive.Game
             var seat = Node("Attach.Seat.Driver");
             if (seat == null) return;
             Driver = CharacterPuppet.Build(model, seat);
-            Seat(Driver.transform);
+            Seat(Driver);
             Driver.Pose = Spec.Class == VehicleClass.GangBike ? PuppetPose.Ride : PuppetPose.Drive;
         }
 
-        private static void Seat(Transform puppet)
+        private static void Seat(CharacterPuppet puppet)
         {
-            // Seat nodes mark the hip point; puppets have their origin at the feet.
-            puppet.localPosition = Vector3.zero;
-            puppet.localRotation = Quaternion.identity;
-            var torso = ModelLibrary.Find(puppet, "Torso");
-            if (torso != null) puppet.localPosition = -new Vector3(0f, puppet.InverseTransformPoint(torso.position).y, 0f);
+            // Seat nodes mark the hip point; characters have their origin at the feet.
+            var t = puppet.transform;
+            t.localPosition = Vector3.zero;
+            t.localRotation = Quaternion.identity;
+            t.localPosition = -new Vector3(0f, puppet.HipHeight, 0f);
         }
 
         // ------------------------------------------------------------ upgrades

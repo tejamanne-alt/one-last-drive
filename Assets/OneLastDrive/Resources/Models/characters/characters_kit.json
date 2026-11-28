@@ -4,16 +4,20 @@
     {
       "name": "cal",
       "display_name": "Cal \"Wheels\" Navarro",
-      "size": [0.692, 1.857, 0.5],
+      "size": [0.778, 1.801, 0.361],
       "kind": "human",
-      "height": 1.8
+      "height": 1.8,
+      "texture": "cal_color",
+      "skinned": true
     },
     {
       "name": "june",
       "display_name": "June Okafor",
-      "size": [0.548, 1.459, 0.463],
+      "size": [0.58, 1.4, 0.337],
       "kind": "human",
-      "height": 1.4
+      "height": 1.4,
+      "texture": "june_color",
+      "skinned": true
     },
     {
       "name": "zombie_shambler",
@@ -46,9 +50,11 @@
     {
       "name": "gang_rider",
       "display_name": "Rust Saints Rider",
-      "size": [0.738, 1.89, 0.48],
-      "kind": "gang",
-      "height": 1.8
+      "size": [0.844, 1.8, 0.338],
+      "kind": "human",
+      "height": 1.8,
+      "texture": "gang_rider_color",
+      "skinned": true
     }
   ]
 }
