@@ -474,19 +474,10 @@ def m_motel_sign(B):
                         "steeld"))
 
 
-def _ms_face(dr, w, h):
-    dr.rectangle((0, 0, w, h), fill=(232, 220, 192))
-
-
-def _ms_back(dr, w, h):
-    dr.rectangle((0, 0, w, h), fill=(84, 138, 128))
-
-
 MS_TILES = [
-    ("ms_face", 192, 576, weathered_tile(_ms_face, (1.4, 4.9), 51, rust=0.48, chip=0.3, dirt=0.25, scratch=0.25,
-                                          streak=0.5, edge=0.4)),
-    ("ms_back", 192, 576, weathered_tile(_ms_back, (1.74, 5.25), 52, rust=0.5, chip=0.35, dirt=0.3, scratch=0.25,
-                                          streak=0.4, edge=0.4)),
+    # the faded cream face and the teal back, photographed off the Meshy gas station and motel (meshy_swatches.py)
+    ("ms_face", 192, 576, swatch_fill("cream_plaster", (1.4, 4.9))),
+    ("ms_back", 192, 576, swatch_fill("teal_paint", (1.74, 5.25), tint=(0.33, 0.54, 0.50))),
 ]
 
 

@@ -41,29 +41,6 @@ for _k, _v in FM_MAT.items():
 
 
 # ---------------------------------------------------------------- tiles
-def brick_tile(size, seed, base=(0.66, 0.30, 0.22), wash=0.3):
-    """Brick (absolute colour) over size = (width, height) metres: running bond, a tone per brick, mortar joints,
-    patches of old whitewash and soot, weathered."""
-    def f(U, V, w, h):
-        wm, hm = size
-        x, z = U * wm, V * hm
-        row = np.floor(z / 0.075)
-        xo = x + (row % 2) * 0.11
-        col = np.floor(xo / 0.225)
-        r = np.random.default_rng(seed).random((256, 64))
-        tone = r[(row.astype(int) % 256), (col.astype(int) % 64)]
-        sub = np.array(base, np.float32)[None, None] * (0.82 + 0.3 * tone)[..., None]
-        sub = np.where((tone > 0.92)[..., None], np.array((0.46, 0.22, 0.18), np.float32), sub)
-        jz = np.minimum(z % 0.075, 0.075 - z % 0.075)
-        jx = np.minimum(xo % 0.225, 0.225 - xo % 0.225)
-        sub = C._blend(sub, C._ss(0.011, 0.005, np.minimum(jz, jx)), (0.70, 0.66, 0.60), 1.0)
-        H_, W_ = U.shape
-        n = C.fbm(H_, W_, wm / 0.5, hm / 0.5, seed + 1, 4)
-        sub = C._blend(sub, C._ss(0.62, 0.70, n) * wash, (0.86, 0.82, 0.76), 0.75)
-        return C.weather(sub, U, V, size, seed + 2, rust=0.0, chip=0.0, dirt=0.4, scratch=0.0, streak=0.35)
-    return f
-
-
 def lattice_tile(size, seed):
     """A porch skirt's lattice: white diagonal laths over the dark crawl space."""
     def f(U, V, w, h):
@@ -959,7 +936,7 @@ def _no_roof(m):
 SPECS = {
     "farmhouse": Spec("farmhouse", "Farmhouse", "building", m_farmhouse, (FH["W"], FH["D"], FH["E"], 2.75), atlas=2048,
                       maps=_no_roof(wall_maps(-5.0, 5.0, -2.5, 7.0, 9.3)), ppm=64,
-                      tiles=[("fm_brick", 128, 840, brick_tile((1.4, 9.3), 51)),
+                      tiles=[("fm_brick", 128, 840, swatch_fill("brick", (1.4, 9.3))),      # the Meshy garage's brick
                              ("fm_lattice", 512, 64, lattice_tile((3.4, 0.42), 52))] +
                       [roof_tile(n, FH_ROOFS[n], 44, 53 + i, base=(0.38, 0.37, 0.36), lichen=(0.56, 0.50, 0.40))
                        for i, n in enumerate(("fh_roof_main", "fh_roof_cross", "fh_roof_back"))] +

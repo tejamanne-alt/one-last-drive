@@ -65,6 +65,10 @@ Animation clips:
   - runner and student: Crouch_Charge_and_Throw, falling_down, Hit_Reaction_to_Waist
   - bloater and brute: Hit_Reaction_1
 
+`swatches/` holds material swatches photographed off the roadside models by `tools/blender/meshy_swatches.py`
+(red paint, cream render and the pumps' faces from the gas station, teal and coral from the motel, brick from the
+garage, blue paint from the water tower). The models built from parts paint with them, so they match these.
+
 Every vehicle at its real-world size, side on, with Cal (1.8 m) for scale:
 
 ![At scale](../../docs/previews/vehicle_scale.png)

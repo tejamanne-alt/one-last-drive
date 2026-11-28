@@ -167,6 +167,12 @@ water tower and the windmill.
 - **Meshy first.** The motel wing, gas station, diner, garage, grain elevator, water tower and windmill now come from Meshy
   models of the same sheets (see "Meshy models"); their part-built versions stay in the scripts and build again if
   the Meshy source (`art/meshy/route66/<name>.glb`) is removed. The other ten are built from parts.
+- **Materials from the Meshy models.** `tools/blender/meshy_swatches.py` photographs material swatches straight off
+  the Meshy structures (`art/meshy/swatches/`: the gas station's red paint, cream render and its pumps' faces, the
+  motel's teal and coral, the garage's brick, the water tower's blue paint), and the part-built props paint with
+  them at their real scale: the gas pump wears the station pumps' own faces, the diner and motel signs the same red,
+  cream and teal, the oil drum the tower's paint in its own blue, the farmhouse chimney the garage's brick, so the
+  two kinds of model sit together.
 - **Manifest.** `"source"` names the sheet and `"method": "parts"`; the windmill's wheel is its own `Rotor`,
   spinning about its axle. Sizes follow the sheets' proportions at a realistic scale, and the collision footprints
   in `World.cs` follow the models.

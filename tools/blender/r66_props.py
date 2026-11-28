@@ -128,11 +128,9 @@ def _drum_skin(U, V, w, h):
     """The drum's wrap: dull blue paint gone chalky in places, the chimes rusted through, rust round the hoops,
     a scatter of rust pits each with its run of rust below it, a few blooms, light scratches."""
     H_, W_ = U.shape
-    sub = np.ones(U.shape + (3,), np.float32) * DRUM_BLUE
+    # the Meshy water tower's blue paint (meshy_swatches.py) in the drum's own blue, three repeats round
+    sub = C.swatch_fill("blue_tank", (1.98, 0.98), tint=DRUM_BLUE)(U, V, w, h)
     n = C.fbm(H_, W_, 24, 8, 401, 4, True)
-    chalk = C._ss(0.55, 0.75, n)
-    sub = C._blend(sub, chalk, (0.47, 0.56, 0.63), 0.5)
-    sub *= (0.92 + 0.12 * C.fbm(H_, W_, 80, 40, 406, 3, True))[..., None]
     zs = V * 0.98
     ragged = C.pnoise(H_, W_, 90, 20, 407, True)
     # the chimes, and the hoops
@@ -155,7 +153,7 @@ def _drum_skin(U, V, w, h):
 
 
 def _drum_lid(U, V, w, h):
-    sub = np.ones(U.shape + (3,), np.float32) * DRUM_BLUE
+    sub = C.swatch_fill("blue_tank", (0.62, 0.62), tint=DRUM_BLUE)(U, V, w, h)
     r = np.hypot(U - 0.5, V - 0.5) * 2
     sub = C.weather(sub, U, V, (0.62, 0.62), 404, rust=0.55, chip=0.3, dirt=0.0, scratch=0.4, streak=0.0)
     sub = C._blend(sub, C._ss(0.8, 0.98, r) * (0.6 + 0.4 * C.pnoise(U.shape[0], U.shape[1], 30, 30, 405)), C.RUST, 0.85)

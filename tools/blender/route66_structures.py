@@ -33,44 +33,26 @@ PUMP_CREAM = (0.90, 0.85, 0.72)
 PUMP = dict(w=0.62, d=0.42, cr=0.09, z0=0.14, z1=1.44)
 
 
-def _pump_skin(dr, w, h):
-    """The pump body's wrap (u once round from the back centre, v up the body): red sides, a cream panel framed in
-    red on the front and the back, a plate under the dial window."""
-    P = 2 * (PUMP["w"] + PUMP["d"]) - (8 - 2 * PI) * PUMP["cr"]
-    red = tuple(int(c * 255) for c in PUMP_RED)
-    cream = tuple(int(c * 255) for c in PUMP_CREAM)
-    dr.rectangle((0, 0, w, h), fill=red)
-    half = (PUMP["w"] / 2 - PUMP["cr"] - 0.03) / P
-    for uc in (0.5, 0.0, 1.0):
-        x0, x1 = (uc - half) * w, (uc + half) * w
-        dr.rounded_rectangle((x0, h * 0.06, x1, h * 0.93), radius=int(h * 0.05), fill=cream, outline=(120, 28, 22),
-                             width=max(2, int(h * 0.006)))
-    # the plate under the dial window and the window's shadow
-    dr.rectangle(((0.5 - half * 0.55) * w, h * 0.30, (0.5 + half * 0.55) * w, h * 0.33), fill=(70, 60, 55))
-    dr.rectangle(((0.5 - half * 0.75) * w, h * 0.38, (0.5 + half * 0.75) * w, h * 0.41), fill=(200, 190, 170))
-
-
-def _pump_dial(dr, w, h):
-    """The dial behind the window: a pale face, two thin rows of number wheels, a faded rule."""
-    dr.rectangle((0, 0, w, h), fill=(226, 220, 198))
-    for k, y in enumerate((0.30, 0.62)):
-        y0, y1 = h * y, h * (y + 0.1)
-        for j in range(4):
-            x = w * (0.28 + j * 0.12)
-            dr.rectangle((x, y0, x + w * 0.09, y1), fill=(58, 52, 46))
-    dr.line((w * 0.15, h * 0.5, w * 0.85, h * 0.5), fill=(150, 140, 120), width=max(1, int(h * 0.02)))
-
-
 def _pump_globe(dr, w, h):
     dr.rectangle((0, 0, w, h), fill=(236, 228, 210))
     dr.rectangle((0, h * 0.40, w, h * 0.60), fill=(170, 40, 32))
     dr.rectangle((0, h * 0.42, w, h * 0.58), fill=(236, 228, 210))
 
 
+def _pump_skin_meshy(U, V, w, h):
+    """The body's wrap from the Meshy gas station's own pumps (meshy_swatches.py): its red paint all round, a
+    pump's front photographed off the station over the front (the flat and half of each rounded corner) and a
+    pump's back over the back, across the wrap's seam."""
+    P = 2 * (PUMP["w"] + PUMP["d"]) - (8 - 2 * PI) * PUMP["cr"]
+    sub = swatch_fill("red_paint", (P, 1.3))(U, V, w, h)
+    hf = (PUMP["w"] / 2 - PUMP["cr"] + PUMP["cr"] * PI / 4) / P
+    swatch_paste(sub, U, V, "pump_front", 0.5 - hf, 0.5 + hf, 0.0, 1.0)
+    swatch_paste(sub, np.where(U < 0.5, U + 1.0, U), V, "pump_back", 1.0 - hf, 1.0 + hf, 0.0, 1.0)
+    return sub
+
+
 PUMP_TILES = [
-    ("pump_skin", 512, 384, weathered_tile(_pump_skin, (2.0, 1.3), 31, rust=0.55, chip=0.3, dirt=0.45, scratch=0.3,
-                                            streak=0.45, edge=0.15)),
-    ("pump_dial", 96, 96, weathered_tile(_pump_dial, (0.3, 0.3), 32, rust=0.0, chip=0.0, dirt=0.15, scratch=0.1, streak=0.0)),
+    ("pump_skin", 512, 384, _pump_skin_meshy),
     ("pump_globe", 128, 64, weathered_tile(_pump_globe, (1.0, 0.33), 33, rust=0.05, chip=0.1, dirt=0.2, scratch=0.0,
                                             streak=0.2)),
 ]
@@ -93,14 +75,7 @@ def pump(B, x, y, s=1.0, base=True):
     body = rrect_loft(rings, w, d, cr, "redp", "pump_skin", z0, z1)
     B.add(at(body))
     B.add(at(cbox2((-w / 2 - 0.01 * s, -d / 2 - 0.01 * s, z0), (w / 2 + 0.01 * s, d / 2 + 0.01 * s, z0 + 0.05 * s), 0.01 * s, "redp")))
-    # the dial window: a chrome frame and the dial behind glass
-    fy = -d / 2 - 0.005 * s
-    wx, wz0, wz1 = 0.17 * s, 0.98 * s, 1.26 * s
-    fr = cbox2((-wx - 0.03 * s, fy - 0.02 * s, wz0 - 0.03 * s), (wx + 0.03 * s, fy + 0.03 * s, wz1 + 0.03 * s), 0.012 * s, "chromer")
-    B.add(at(fr))
-    dial = box((-wx, fy - 0.025 * s, wz0), (wx, fy - 0.02 * s, wz1), "tex", skip=("+y",))
-    plane_uv(dial, "pump_dial", 0, 2, (-wx, wz0), (wx, wz1))
-    B.add(at(dial))
+    # (the dials, panel and weathering are the Meshy station pump's, in the skin)
     # the globe on its neck
     B.add(at(cap_lathe([(0.05 * s, z1), (0.06 * s, z1 + 0.03 * s), (0.045 * s, z1 + 0.07 * s), (0.0, z1 + 0.075 * s)], 10,
                        "chromer")))
@@ -500,9 +475,24 @@ def pipe(B, path, r, region, sides=8):
     B.add(bm)
 
 
+def swatch_mats(bm, mapping):
+    """Faces of the named materials take a swatch tile instead (box-projected at real scale): {mat: (region, size)}."""
+    lm = L(bm)[0]
+    for mat, (region, size) in mapping.items():
+        fs = [f for f in bm.faces if f[lm] == G.MID[mat]]
+        if fs:
+            box_uv_m(bm, region, size, fs)
+            setmat(bm, "tex", fs)
+    return bm
+
+
+SIGN_SW = {"redp": ("sign_red", (3.0, 3.0)), "teal": ("sign_teal", (2.0, 2.0)), "creamp2": ("sign_face", (2.0, 2.0))}
 SIGN_TILES = [
-    ("sign_face", 512, 512, skin((0.90, 0.86, 0.74), (2.0, 2.0), 51, rust=0.45, chip=0.35, dirt=0.25, scratch=0.25,
-                                 streak=0.4, edge=0.4)),
+    # paint and plaster photographed off the Meshy diner's neighbours: the gas station's red band and cream render,
+    # the motel's teal doors (meshy_swatches.py)
+    ("sign_face", 384, 384, swatch_fill("cream_plaster", (2.0, 2.0))),
+    ("sign_red", 384, 384, swatch_fill("red_paint", (3.0, 3.0))),
+    ("sign_teal", 192, 192, swatch_fill("teal_paint", (2.0, 2.0), tint=(0.36, 0.55, 0.52))),
     ("pipe_skin", 128, 512, skin((0.55, 0.55, 0.54), (0.45, 5.0), 52, rust=0.7, chip=0.2, dirt=0.3, scratch=0.1,
                                  streak=0.6, periodic=True)),
 ]
@@ -523,7 +513,7 @@ def m_diner_sign(B):
     disc = disc_y(prof, 36, ["redp", "redp", "redp", "redp", "teal", "teal", "tex"], 0.0, 0.0, cz)
     face = [f for f in disc.faces if f.normal.y < -0.9 and (f.calc_center_median() - Vector((0, 0, cz))).length < 0.74]
     plane_uv(disc, "sign_face", 0, 2, (-0.74, cz - 0.74), (0.74, cz + 0.74), faces=face)
-    B.add(disc)
+    B.add(swatch_mats(disc, SIGN_SW))
     for k in range(22):
         a = 2 * PI * (k + 0.5) / 22
         b = sphere(0.05, 8, 4, "bulb")
@@ -532,21 +522,23 @@ def m_diner_sign(B):
     for sx in (-1, 1):
         for k, (zc, tip) in enumerate(((cz + 0.32, 1.85), (cz + 0.12, 1.74), (cz - 0.08, 1.6))):
             x0, x1 = sorted((sx * 0.7, sx * tip))
-            B.add(cbox2((x0, -0.06, zc - 0.08), (x1, 0.12, zc + 0.08), 0.04, "teal"))
-            B.add(cbox2((x0, -0.07, zc + 0.05), (x1 - 0.02 * sx if sx > 0 else x1, 0.13, zc + 0.09), 0.015, "creamp2"))
-        B.add(cbox2((min(sx * 0.7, sx * 1.0), -0.07, cz - 0.2), (max(sx * 0.7, sx * 1.0), 0.13, cz + 0.42), 0.03, "redp"))
+            B.add(swatch_mats(cbox2((x0, -0.06, zc - 0.08), (x1, 0.12, zc + 0.08), 0.04, "teal"), SIGN_SW))
+            B.add(swatch_mats(cbox2((x0, -0.07, zc + 0.05), (x1 - 0.02 * sx if sx > 0 else x1, 0.13, zc + 0.09), 0.015,
+                                    "creamp2"), SIGN_SW))
+        B.add(swatch_mats(cbox2((min(sx * 0.7, sx * 1.0), -0.07, cz - 0.2), (max(sx * 0.7, sx * 1.0), 0.13, cz + 0.42), 0.03,
+                                "redp"), SIGN_SW))
     # the board below
     bw, bh, bz = 2.54, 0.72, 2.9
     out = [(x, z) for x, z in rrect_ring(bw, bh, 0.1, 4)[0][:-1]]
     frame_ = extrude_poly(out, 0.26, "redp")
     xform(frame_, T(0, 0.13, bz) @ R(PI / 2, "X"))
-    B.add(frame_)
+    B.add(swatch_mats(frame_, SIGN_SW))
     inner = [(x, z) for x, z in rrect_ring(bw - 0.18, bh - 0.18, 0.06, 4)[0][:-1]]
     pnl = extrude_poly(inner, 0.02, "tex", side_mat="redp")
     xform(pnl, T(0, -0.13, bz) @ R(PI / 2, "X"))
     plane_uv(pnl, "sign_face", 0, 2, (-bw / 2, bz - bh / 2), (bw / 2, bz + bh / 2),
              faces=[f for f in pnl.faces if f.normal.y < -0.9])
-    B.add(pnl)
+    B.add(swatch_mats(pnl, SIGN_SW))
     # rails and clamps behind
     for z in (cz - 0.5, cz + 0.45, bz - 0.2, bz + 0.2):
         B.add(cbox2((-1.0, 0.13, z - 0.04), (1.0, 0.2, z + 0.04), 0.01, "rust"))

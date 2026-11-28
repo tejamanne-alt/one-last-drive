@@ -278,6 +278,61 @@ def roof_fn(B, mp="roof"):
     return f
 
 
+# ---------------------------------------------------------------- swatches cut from the Meshy models
+SW_DIR = os.path.join(ROOT, "art", "meshy", "swatches")
+SW_PPM = 200          # meshy_swatches.SW_PPM: swatch pixels per metre
+_SW = {}
+
+
+def swatch(name):
+    """A material swatch photographed off a Meshy model (meshy_swatches.py), as floats; its pixels are 1/SW_PPM m."""
+    if name not in _SW:
+        _SW[name] = np.asarray(Image.open(os.path.join(SW_DIR, name + ".jpg")).convert("RGB"), np.float32) / 255.0
+    return _SW[name]
+
+
+def swatch_fill(name, size, tint=None):
+    """A painter: the swatch repeated at its real scale over a tile size = (width, height) metres. tint: an sRGB
+    colour the swatch's mean is moved to (its texture kept), for a part painted another colour than its source."""
+    def f(U, V, w, h):
+        a = swatch(name)
+        if tint is not None:
+            a = np.clip(a * (np.array(tint, np.float32) / np.maximum(a.reshape(-1, 3).mean(0), 1e-3)), 0, 1)
+        sh, sw = a.shape[:2]
+        X = np.mod(U * size[0] * SW_PPM, sw).astype(int).clip(0, sw - 1)
+        Y = np.mod((1 - V) * size[1] * SW_PPM, sh).astype(int).clip(0, sh - 1)
+        return a[Y, X].copy()
+    return f
+
+
+def swatch_paste(sub, U, V, name, u0, u1, v0, v1, flip=False):
+    """Paste a whole swatch (a part's face) over the tile rectangle u0..u1, v0..v1."""
+    a = swatch(name)
+    sh, sw = a.shape[:2]
+    m = (U >= u0) & (U < u1) & (V >= v0) & (V < v1)
+    s_ = (U - u0) / max(u1 - u0, 1e-6)
+    X = ((1 - s_ if flip else s_) * sw).astype(int).clip(0, sw - 1)
+    Y = ((1 - (V - v0) / max(v1 - v0, 1e-6)) * sh).astype(int).clip(0, sh - 1)
+    sub[m] = a[Y[m], X[m]]
+    return sub
+
+
+def box_uv_m(bm, region, size, faces=None):
+    """Box-projected UVs in metres into a tile `size` = (w, h) m: each face by the axis its normal is nearest, from
+    the piece's own lower corner (a tile filled with swatch_fill keeps the material at its real scale)."""
+    lu = L(bm)[3]
+    vs = [v.co for v in bm.verts]
+    lo = [min(v[i] for v in vs) for i in range(3)]
+    bm.normal_update()
+    for f in (bm.faces if faces is None else faces):
+        ax = max(range(3), key=lambda i: abs(f.normal[i]))
+        a, b = [(1, 2), (0, 2), (0, 1)][ax]
+        for lp in f.loops:
+            co = lp.vert.co
+            lp[lu].uv = reg_uv(region, (co[a] - lo[a]) / size[0], (co[b] - lo[b]) / size[1])
+    return bm
+
+
 # ---------------------------------------------------------------- UV helpers for absolute-colour tiles
 def cyl_uv(bm, region, cx, cy, z0, z1, faces=None):
     """Cylindrical UVs about the vertical axis through (cx, cy): u once round it, v up z0..z1. Build the piece with
