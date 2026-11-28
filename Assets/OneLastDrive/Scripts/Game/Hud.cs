@@ -690,34 +690,28 @@ namespace OneLastDrive.Game
             b.Clear();
             float s = ComicGui.Scale;
             Rect ToScreen(Rect r) => new Rect(r.x * s, r.y * s, r.width * s, r.height * s);
-            // See-through controls over the road: a dark wash, a thin pale outline and pale lettering, lit
-            // yellow while held. Pedals are tall panels with a sub-label; the rest are rings.
+            // See-through controls over the road, like frosted glass: a faint white wash, a thin white ring and
+            // soft lettering, so the game shows through; lit yellow while held. Pedals are tall panels with a
+            // sub-label; the rest are rings.
             bool On(TouchButton id) => Input.Held.Contains(id);
-            Color Wash(TouchButton id) => On(id) ? new Color(1f, 0.83f, 0.24f, 0.34f) : ComicGui.ControlWash;
+            Color Wash(TouchButton id) => On(id) ? ComicGui.ControlHeldWash : ComicGui.ControlWash;
             Color Line(TouchButton id, Color idle) => On(id) ? ComicGui.ControlHeld : idle;
             void Pedal(TouchButton id, Rect r, string label, string sub)
             {
                 ComicGui.Rect(r, Wash(id));
                 ComicGui.Outline(r, Line(id, ComicGui.ControlLine), 3f);
-                ComicGui.Lettering(new Vector2(r.center.x, r.y + r.height * 0.40f), label, 52, Line(id, ComicGui.ControlLine), -4f, 2.5f);
-                ComicGui.Lettering(new Vector2(r.center.x, r.y + r.height * 0.74f), sub, 24, Line(id, ComicGui.ControlLine), 0f, 2f);
+                ComicGui.GhostLettering(new Vector2(r.center.x, r.y + r.height * 0.40f), label, 52, Line(id, ComicGui.ControlText), -4f);
+                ComicGui.GhostLettering(new Vector2(r.center.x, r.y + r.height * 0.74f), sub, 24, Line(id, ComicGui.ControlText));
                 b[id] = ToScreen(r);
             }
-            void Ring(TouchButton id, Rect r, string label, Color idle, int size = 36, bool show = true)
+            void Ring(TouchButton id, Rect r, string label, bool accent, int size = 36, bool show = true)
             {
                 if (!show) return;
                 float d = Mathf.Min(r.width, r.height);
                 var c = new Rect(r.center.x - d * 0.5f, r.center.y - d * 0.5f, d, d);
                 ComicGui.Circle(c, Wash(id));
-                ComicGui.ThinRing(c, Line(id, idle));
-                ComicGui.Lettering(c.center, label, size, Line(id, idle), -4f, 2.5f);
-                b[id] = ToScreen(r);
-            }
-            void Btn(TouchButton id, Rect r, string label, int size = 34, bool show = true)
-            {
-                if (!show) return;
-                ComicGui.Panel(r, On(id) ? ComicGui.Caption : ComicGui.Paper, 5f);
-                GUI.Label(r, label, ComicGui.Style(true, size, ComicGui.Ink, TextAnchor.MiddleCenter));
+                ComicGui.ThinRing(c, Line(id, accent ? ComicGui.ControlAccent : ComicGui.ControlLine));
+                ComicGui.GhostLettering(c.center, label, size, Line(id, accent ? ComicGui.ControlAccent : ComicGui.ControlText), -4f);
                 b[id] = ToScreen(r);
             }
             void Round(TouchButton id, Rect r, bool left)
@@ -726,8 +720,18 @@ namespace OneLastDrive.Game
                 ComicGui.ThinRing(r, Line(id, ComicGui.ControlLine));
                 float h = r.height * 0.32f, w = h * 0.55f;
                 var chevron = new Rect(r.center.x - w * 0.5f + (left ? -4f : 4f), r.center.y - h * 0.5f, w, h);
-                ComicGui.Chevron(chevron, left, Line(id, ComicGui.ControlLine), 26f);
+                ComicGui.Chevron(chevron, left, Line(id, ComicGui.ControlText), 26f, 0.18f);
                 b[id] = ToScreen(r);
+            }
+            void Pause(Rect r)
+            {
+                // A small glass disc like the rest; the whole rect still takes the tap.
+                float d = r.height;
+                var c = new Rect(r.center.x - d * 0.5f, r.center.y - d * 0.5f, d, d);
+                ComicGui.Circle(c, Wash(TouchButton.Pause));
+                ComicGui.ThinRing(c, Line(TouchButton.Pause, ComicGui.ControlLine));
+                ComicGui.GhostLettering(c.center, "II", 30, Line(TouchButton.Pause, ComicGui.ControlText));
+                b[TouchButton.Pause] = ToScreen(r);
             }
             if (_steerButtons)
             {
@@ -736,21 +740,21 @@ namespace OneLastDrive.Game
             }
             Pedal(TouchButton.Gas, _gas, "GAS", "FORWARD");
             Pedal(TouchButton.Brake, _brake, "BRAKE", "STOP / BACK");
-            Btn(TouchButton.Pause, _pause, "II", 30);
+            Pause(_pause);
             if (!Minimal)
             {
-                Ring(TouchButton.Boost, _boost, "BOOST", ComicGui.ControlHeld, 38);
-                Ring(TouchButton.Handbrake, _drift, "DRIFT", ComicGui.ControlLine, 38);
-                Ring(TouchButton.QuickFix, _fix, "FIX", ComicGui.ControlLine, 30, June.CanQuickFix(sim.Run.Bond));
-                Ring(TouchButton.Flare, _flare, "FLARE", ComicGui.ControlLine, 28, June.CanFlare(sim.Run.Bond));
+                Ring(TouchButton.Boost, _boost, "BOOST", true, 38);
+                Ring(TouchButton.Handbrake, _drift, "DRIFT", false, 38);
+                Ring(TouchButton.QuickFix, _fix, "FIX", false, 30, June.CanQuickFix(sim.Run.Bond));
+                Ring(TouchButton.Flare, _flare, "FLARE", false, 28, June.CanFlare(sim.Run.Bond));
                 // No GEAR button: the hood caption or the inventory panel stands in for it.
                 if (_hood.width > 0f) b[TouchButton.Gear] = ToScreen(_hood);
                 else if (InventoryIsGearButton(sim)) b[TouchButton.Gear] = ToScreen(_inv);
             }
             else
             {
-                Ring(TouchButton.Photo, _boost, "PHOTO", ComicGui.ControlHeld, 34);
-                Ring(TouchButton.Radio, _drift, "RADIO", ComicGui.ControlLine, 34);
+                Ring(TouchButton.Photo, _boost, "PHOTO", true, 34);
+                Ring(TouchButton.Radio, _drift, "RADIO", false, 34);
             }
         }
     }

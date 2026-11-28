@@ -253,12 +253,34 @@ namespace OneLastDrive.Game
 
         // ------------------------------------------------------------ see-through touch controls
 
-        /// <summary>The dark wash behind a touch control: the road shows through it.</summary>
-        public static readonly Color ControlWash = new Color(0.06f, 0.05f, 0.08f, 0.36f);
-        /// <summary>A touch control's thin pale outline, chevron and lettering.</summary>
-        public static readonly Color ControlLine = new Color(0.96f, 0.93f, 0.85f, 0.95f);
-        /// <summary>A held control lights yellow.</summary>
-        public static readonly Color ControlHeld = new Color(1f, 0.83f, 0.24f, 1f);
+        // Touch controls are frosted glass over the road, so the game shows through them: a faint white wash, a thin
+        // white ring at a little over half strength, and lettering a little stronger than the ring.
+        /// <summary>The faint white wash inside a touch control.</summary>
+        public static readonly Color ControlWash = new Color(1f, 1f, 1f, 0.13f);
+        /// <summary>A touch control's thin outline.</summary>
+        public static readonly Color ControlLine = new Color(1f, 0.98f, 0.94f, 0.62f);
+        /// <summary>A touch control's lettering and chevrons.</summary>
+        public static readonly Color ControlText = new Color(1f, 0.98f, 0.94f, 0.78f);
+        /// <summary>A control that stands out at rest (BOOST, PHOTO): yellow, as see-through as the rest.</summary>
+        public static readonly Color ControlAccent = new Color(1f, 0.83f, 0.24f, 0.70f);
+        /// <summary>A held control lights yellow: its outline and lettering...</summary>
+        public static readonly Color ControlHeld = new Color(1f, 0.83f, 0.24f, 0.95f);
+        /// <summary>...and its wash, still see-through.</summary>
+        public static readonly Color ControlHeldWash = new Color(1f, 0.83f, 0.24f, 0.26f);
+
+        /// <summary>
+        /// Lettering for the see-through controls: the fill over one soft shadow, with no ink outline (eight
+        /// overlapping see-through outlines would build up into a dark smudge).
+        /// </summary>
+        public static void GhostLettering(Vector2 center, string text, int size, Color fill, float angle = 0f)
+        {
+            var m = GUI.matrix;
+            if (angle != 0f) Rotate(angle, center);
+            var r = new Rect(center.x - 800f, center.y - size, 1600f, size * 2f);
+            GUI.Label(new Rect(r.x + 1.5f, r.y + 2.5f, r.width, r.height), text, Style(true, size, new Color(Ink.r, Ink.g, Ink.b, fill.a * 0.35f), TextAnchor.MiddleCenter));
+            GUI.Label(r, text, Style(true, size, fill, TextAnchor.MiddleCenter));
+            GUI.matrix = m;
+        }
 
         /// <summary>A thin ring hugging the edge of r (about 3 percent of its radius).</summary>
         public static void ThinRing(Rect r, Color c)
@@ -280,7 +302,7 @@ namespace OneLastDrive.Game
         }
 
         /// <summary>A heavy chevron (a "&lt;" or "&gt;") filling r: two slanted bars meeting at the point.</summary>
-        public static void Chevron(Rect r, bool left, Color fill, float thickness)
+        public static void Chevron(Rect r, bool left, Color fill, float thickness, float shadow = 0.35f)
         {
             float tipX = left ? r.xMin : r.xMax, tailX = left ? r.xMax : r.xMin;
             var tip = new Vector2(tipX, r.center.y);
@@ -288,8 +310,8 @@ namespace OneLastDrive.Game
             var bottom = new Vector2(tailX, r.yMax);
             // Each bar runs a little past the tip so the two meet in a clean point.
             Vector2 Past(Vector2 from, Vector2 to) => to + (to - from).normalized * thickness * 0.35f;
-            Line(top, Past(top, tip), thickness, Ink * new Color(1f, 1f, 1f, 0.35f));
-            Line(bottom, Past(bottom, tip), thickness, Ink * new Color(1f, 1f, 1f, 0.35f));
+            Line(top, Past(top, tip), thickness, Ink * new Color(1f, 1f, 1f, shadow));
+            Line(bottom, Past(bottom, tip), thickness, Ink * new Color(1f, 1f, 1f, shadow));
             Line(top + new Vector2(0f, -2f), Past(top, tip) + new Vector2(0f, -2f), thickness - 4f, fill);
             Line(bottom + new Vector2(0f, -2f), Past(bottom, tip) + new Vector2(0f, -2f), thickness - 4f, fill);
         }
