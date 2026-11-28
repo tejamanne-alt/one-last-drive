@@ -107,21 +107,27 @@ PRONOUNS = {"he": dict(he="he", He="He", his="his", His="His", him="him"),
 ADULT = ("Realistic adult proportions and anatomy: a natural head and hands, real body weight, and clothing that "
          "folds and creases like real cloth.")
 
-POSE = ("{He} faces the viewer squarely and stands in a symmetrical A-pose, the pose Meshy's auto-rigging needs: "
-        "upright, {his} weight on both feet, feet flat, toes forward and slightly apart (about hip-width); {his} arms "
-        "straight, angled about 45 degrees down and away from {his} body, so a clear gap of background shows between "
-        "each arm and {his} sides all the way from armpit to hand; {his} hands open and flat, the fingers straight and "
-        "held together, thumbs relaxed, palms facing down and in; {his} head level, looking straight ahead.")
+# Relaxed hands read as a real person standing at ease; stiff, flat, outstretched hands read as a mannequin. Meshy's
+# auto-rig only needs the arms clear of the body and the fingers apart from each other, not flat.
+HANDS = ("{his} hands relaxed and natural, as if hanging at rest: palms turned in towards {his} thighs, the fingers "
+         "loosely together and gently curled, the thumb resting easily beside them, each finger still clearly "
+         "separate; never stretched flat, fanned out or reaching, and never fists")
+POSE = ("{He} faces the viewer squarely and stands in a relaxed, symmetrical A-pose, the pose Meshy's auto-rigging needs: "
+        "upright and at ease, {his} weight on both feet, feet flat, toes forward and slightly apart (about hip-width); "
+        "{his} arms hanging loosely, angled about 40 degrees down and away from {his} body with the elbows very slightly "
+        "bent, so a clear gap of background shows between each arm and {his} sides all the way from armpit to hand; "
+        + HANDS + "; {his} shoulders relaxed and {his} head level, looking straight ahead.")
 SIDE = ("The same {short}, seen exactly from {his} {side} side: a true 90-degree profile, so we see {his} {side} side "
         "and {he} faces the {side} edge of the image. {He} stands in the same A-pose as in the front view, seen from "
-        "the side: upright, feet flat and slightly apart, {his} near arm straight and angled down and out from the "
-        "shoulder with its hand open and the fingers together, and {his} far arm hidden behind {his} body. Show {his} "
-        "profile clearly: ")
+        "the side: upright, feet flat and slightly apart, {his} near arm hanging loosely, angled down and out from the "
+        "shoulder, the elbow very slightly bent, its hand relaxed with the palm turned in and the fingers gently curled, and {his} "
+        "far arm hidden behind {his} body. Show {his} profile clearly: ")
 BACK = ("The same {short}, seen exactly from behind: we look at {his} back, and {he} faces away from us, into the "
         "picture, so {his} face is hidden. {He} stands in the same A-pose as in the front view, seen from behind: "
-        "upright, feet flat and slightly apart with the heels towards us, arms straight and angled about 45 degrees "
-        "down and away from {his} body with a clear gap of background between each arm and {his} sides, hands open "
-        "with the fingers together and their backs towards us.\n\nShow {his} back clearly: ")
+        "upright, feet flat and slightly apart with the heels towards us, arms hanging loosely, angled about 40 degrees "
+        "down and away from {his} body with a clear gap of background between each arm and {his} sides, the hands "
+        "relaxed with the palms turned in and the fingers gently curled, just as in the front view.\n\nShow {his} "
+        "back clearly: ")
 FRAME_C = ("Only {him}: one full-length figure, centred, from the top of {his} head to the soles of {his} feet, filling "
            "about 85% of the image height, clear space all round, nothing cropped. Orthographic, no perspective, seen "
            "straight on at {his} chest height. Even, soft front lighting so the colours read true: no cast shadows, no "
@@ -145,9 +151,10 @@ SAME_G = ("Keep {him} the same size and in the same place as in the front view: 
           "light-grey background, with no floor, no shadow on the ground, and no text, labels, frames or other "
           "objects.")
 CHECKS = [
-    "{he} stands in the A-pose, arms straight and about 45 degrees down and out, with a gap of background between "
+    "{he} stands in a relaxed A-pose, arms hanging loosely about 40 degrees down and out, with a gap of background between "
     "each arm and {his} body in the front and back views, feet flat and slightly apart",
-    "each hand open, a thumb and four fingers held together",
+    "each hand relaxed, palm turned in, a thumb and four separate fingers gently curled: not stretched flat, fanned "
+    "out or clenched",
     "the same clothes, colours and details in all four, the top of {his} head and the soles of {his} feet at the same "
     "heights",
     "in the left view {he} faces the left edge, in the right view the right edge, and in the back view {his} face is "
@@ -156,10 +163,12 @@ CHECKS = [
 ]
 FIXES = [
     ("Facing the wrong way", "Flip this image left to right and keep everything else the same."),
-    ("Arms not in the A-pose", "Put {his} arms in an A-pose: straight, angled about 45 degrees down and away from {his} "
-                               "body, with a clear gap of background between each arm and {his} sides, hands open with "
-                               "the fingers held together. Keep everything else the same."),
-    ("Hands wrong", "Give each hand a thumb and four separate fingers, open and held together, and keep everything "
+    ("Arms not in the A-pose", "Put {his} arms in a relaxed A-pose: hanging loosely, angled about 40 degrees down and away from {his} "
+                               "body, with a clear gap of background between each arm and {his} sides, the hands "
+                               "relaxed with the fingers gently curled. Keep everything else the same."),
+    ("Hands stiff or wrong", "Relax {his} hands so they hang naturally at rest: each palm turned in towards {his} "
+                             "thigh, a thumb and four separate fingers loosely together and gently curled, not "
+                             "stretched flat, fanned out or clenched, and keep everything "
                     "else the same."),
     ("Drifted from the front view", "Make {his} clothes, colours and details exactly as in the front view, and keep "
                                     "everything else the same."),
@@ -329,15 +338,15 @@ CHARACTERS = [
          proportions="Realistic anatomy on a giant scale: a real human body, about 2.6 m tall, with massive shoulders, "
                      "arms and hands, a thick neck and heavy legs; the head looks small only beside the shoulders.",
          pose_extra="His huge arms angle out wide enough to clear his bulky body, with a gap of background between "
-                    "each arm and his sides, and his big hands are open, not fists.",
+                    "each arm and his sides, and his big hands hang relaxed, the fingers gently curled, not fists.",
          face="A heavy, vacant scowl under the brow ridge, the mouth closed.",
          side="the enormous shoulders, the small head pushed forward on the thick neck, the heavy brow ridge, the bib "
-              "of the overalls with its chrome buttons, the torn shirt sleeve, the huge forearm and open hand, and the "
+              "of the overalls with its chrome buttons, the torn shirt sleeve, the huge forearm and relaxed hand, and the "
               "heavy work boots",
          back="the back of his small head and thick, bulging neck; the broad back of the torn cream work shirt; the "
               "crossed straps of the blue-grey overalls over it; the seat and legs of the overalls; and the heels of "
               "his heavy brown boots",
-         checks=["far taller and broader than the other zombies would be, with open hands, not fists"],
+         checks=["far taller and broader than the other zombies would be, with relaxed hands, not fists"],
          meshy="Photorealistic film-quality infected giant, grim, not gory, true-to-life skin and fabric, even "
                "light, no baked shadows, no outlines. Far taller and wider than a man, enormous shoulders, bulging neck, huge "
                "forearms, small head with a heavy brow ridge, pale clouded eyes with a faint yellow-green glow, sickly desaturated "
@@ -999,7 +1008,8 @@ def character(c):
             f"**on** at 2048 with PBR maps off; pose **A-pose**; triangle topology with a target of about "
             f"**{poly:,}** triangles (or **Remesh** to that after). Paste the **Meshy texture prompt** below where "
             "Meshy takes a texture prompt.",
-            "Check the model in Meshy's viewer before going on: open hands with a separate thumb, no fingers fused "
+            "Check the model in Meshy's viewer before going on: relaxed hands with a separate thumb and four separate "
+            "fingers, none fused "
             "into a block, no extra limbs, no holes, and the back not a mirror of the front. Regenerate if not (one or "
             "two tries is normal), or run **Retexture** with the texture prompt if only the colours are off.",
             f"**Animate** > **Rig**: select the model, character type **Humanoid**, place the joint markers (chin, "

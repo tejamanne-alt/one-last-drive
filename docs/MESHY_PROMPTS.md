@@ -47,7 +47,7 @@ Rules for every asset image, so Meshy reads it well and the game's filter can do
 - **No text, logos, badges or licence-plate letters.** Every brand is fictional; lettering on signs
   is added in the game.
 - **People in an A-pose**: standing straight, feet a little apart, arms straight and angled about
-  45 degrees down and away from the body, hands open, fingers together, neutral face. This is what
+  45 degrees down and away from the body, hands relaxed with the fingers gently curled, neutral face. This is what
   Meshy's auto-rig needs. The game poses them itself.
 
 ### Getting several views of the same thing
@@ -115,7 +115,8 @@ watchful with a dry, tired half-smile. Tan skin, short dark hair swept back with
 temples, a five o'clock shadow. Worn brown leather jacket hanging open over a plain white T-shirt,
 dark leather belt with a small square chrome buckle, dark indigo jeans, scuffed dark brown leather
 work boots, dark brown leather driving gloves. Standing in an A-pose: feet slightly apart, arms
-straight and angled 45 degrees down and away from the body, hands open with fingers together.
+straight and angled 45 degrees down and away from the body, hands relaxed with
+the fingers gently curled.
 Plain light grey background.
 ```
 
@@ -127,7 +128,8 @@ cheeks and a big round puff of dark curly hair held with a yellow hair tie. Brig
 raincoat cut in an A-line that flares to her knees, with three wooden toggle buttons down the front,
 two patch pockets, and the hood bunched behind her neck. Plum-purple leggings, white sneakers with
 a red stripe. Hands empty. Standing in an A-pose: feet slightly apart, arms straight and angled 45
-degrees down and away from the body, hands open with fingers together. Plain light grey background.
+degrees down and away from the body, hands relaxed with
+the fingers gently curled. Plain light grey background.
 ```
 
 Her red sketchbook stays a separate scripted prop (`Prop.Sketchbook`), so leave it out of the image.
@@ -141,8 +143,8 @@ mohawk, aviator goggles pushed
 up on his forehead, and a rust-orange bandana tied over his nose and mouth. Dark brown leather vest over
 a dark grey T-shirt, blue jeans, black boots, a black belt. A riveted steel shoulder pad with three
 short blunt spikes on his left shoulder only. Rust-orange paint smears on the vest. Standing in an
-A-pose: feet slightly apart, arms straight and angled 45 degrees down and away from the body, hands
-open with fingers together. Plain light grey background.
+A-pose: feet slightly apart, arms straight and angled 45 degrees down and away from the body, hands relaxed with
+the fingers gently curled. Plain light grey background.
 ```
 
 For the back view add: `On the back of the vest, a large rust-orange patch showing two crossed
@@ -157,21 +159,21 @@ Full-body front view of "Saint Christopher", leader of the Rust Saints road gang
 chested man in his fifties with a thick grey beard and a bald head, welding goggles on a strap
 round his neck, a long rust-brown leather duster coat over oil-stained mechanic's coveralls, a
 heavy tow chain worn across his chest like a sash, big steel-toed boots, thick work gloves. A-pose,
-feet slightly apart, arms straight and angled 45 degrees down and away, hands open. Plain light
+feet slightly apart, arms straight and angled 45 degrees down and away, hands relaxed, fingers gently curled. Plain light
 grey background.
 ```
 ```
 Full-body front view of Dr. Amara Kessler, a virologist in her late forties, tired but steady, with
 dark skin and short grey-streaked natural hair, round glasses, a rumpled white lab coat over a teal
 sweater, grey trousers, sensible black shoes, a radio headset round her neck. A-pose, feet slightly
-apart, arms straight and angled 45 degrees down and away, hands open. Plain light grey background.
+apart, arms straight and angled 45 degrees down and away, hands relaxed, fingers gently curled. Plain light grey background.
 ```
 ```
 Full-body front view of "Bishop" Varga, a charismatic desert warlord in his forties: tall and lean,
 olive skin, a neat black beard, slicked-back hair, a long sand-coloured coat with turquoise
 stitching over a black shirt, a bandolier of old radio valves and keys, polished tan boots, a
 sun-faded red scarf. A-pose, feet slightly apart, arms straight and angled 45 degrees down and
-away, hands open. Plain light grey background.
+away, hands relaxed, fingers gently curled. Plain light grey background.
 ```
 
 ## 4. Zombies
@@ -188,7 +190,7 @@ Full-body front view of a cartoon zombie for a stylized game, not gory: an ordin
 sickly, desaturated grey-green skin, glowing yellow-green eyes, a slack jaw showing a few blunt
 teeth, and messy tufts of dark brown hair. A torn, dirty off-white button shirt with a ragged hem,
 greyish-beige trousers, worn brown shoes. Slightly hunched shoulders but standing in an A-pose: feet
-apart, arms straight and angled 45 degrees down and away from the body, hands open. No blood, no
+apart, arms straight and angled 45 degrees down and away from the body, hands relaxed, fingers gently curled. No blood, no
 wounds. Plain light grey background.
 ```
 
@@ -199,7 +201,7 @@ Full-body front view of a fast, lean cartoon zombie for a stylized game, not gor
 adult with sickly, desaturated grey-green skin, glowing yellow-green eyes, short dark hair and a
 wide-open mouth. A torn pale cream tank top with a ragged hem, faded grey-blue running shorts, bare
 shins, worn white sneakers. Athletic build. Standing in an A-pose: feet apart, arms straight and
-angled 45 degrees down and away from the body, hands open. No blood, no wounds. Plain light grey
+angled 45 degrees down and away from the body, hands relaxed, fingers gently curled. No blood, no wounds. Plain light grey
 background.
 ```
 
@@ -211,7 +213,7 @@ figure with a hugely swollen, perfectly round belly and back, like an overinflat
 with a dozen glowing lime-green bubbles on the skin. Sickly, desaturated grey-green skin, a small
 bald head with glowing yellow-green eyes, thin arms, short sturdy legs, bare feet. Dirty beige rags
 tied round the waist with a jagged hem. Standing in an A-pose: feet apart, arms straight and angled
-45 degrees down and away from the body, hands open. No blood, no wounds. Plain light grey
+45 degrees down and away from the body, hands relaxed, fingers gently curled. No blood, no wounds. Plain light grey
 background.
 ```
 
@@ -223,7 +225,7 @@ far taller and wider than a normal man, with enormous shoulders and bulging neck
 forearms and fists, a small head with a heavy brow ridge and glowing yellow-green eyes. Sickly,
 desaturated grey-green skin. Faded blue-grey work overalls with chrome buttons on the bib, a torn
 cream work shirt with a ragged hem, heavy brown work boots. Standing in an A-pose: feet apart, arms
-straight and angled 45 degrees down and away from the body, hands open. No blood, no wounds. Plain
+straight and angled 45 degrees down and away from the body, hands relaxed, fingers gently curled. No blood, no wounds. Plain
 light grey background.
 ```
 
