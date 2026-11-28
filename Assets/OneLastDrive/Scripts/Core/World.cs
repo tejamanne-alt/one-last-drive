@@ -104,7 +104,7 @@ namespace OneLastDrive.Core
             { "radio_tower", new Footprint(2, 2, 40, ObstacleKind.Pole) },
             { "street_light", new Footprint(0.3f, 0.3f, 7, ObstacleKind.Pole, true) },
             { "wreck_sedan", new Footprint(1.9f, 4.6f, 1.3f, ObstacleKind.Wreck, false, 1300) },
-            { "halvorsen_trailer", new Footprint(2.6f, 14f, 4.1f, ObstacleKind.Wreck) },
+            { "halvorsen_trailer", new Footprint(2.6f, 13f, 4.2f, ObstacleKind.Wreck) },
         };
 
         public static bool TryGet(string model, out Footprint fp)

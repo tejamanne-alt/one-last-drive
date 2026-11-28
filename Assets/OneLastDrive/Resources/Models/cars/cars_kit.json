@@ -19,7 +19,7 @@
     {
       "name": "stratos_r9",
       "display_name": "Stratos R9",
-      "size": [2.141, 1.108, 4.503],
+      "size": [2.274, 1.177, 4.784],
       "kind": "car",
       "brand": "Stratos Racing",
       "texture": "stratos_r9_color"
@@ -27,7 +27,7 @@
     {
       "name": "ridgeback_outlaw",
       "display_name": "Ridgeback Outlaw 4x4",
-      "size": [2.311, 2.579, 5.505],
+      "size": [2.101, 2.345, 5.004],
       "kind": "car",
       "brand": "Ridgeback",
       "texture": "ridgeback_outlaw_color"
@@ -42,7 +42,7 @@
     {
       "name": "coronet_skyliner",
       "display_name": "Coronet Skyliner",
-      "size": [2.248, 1.791, 5.602],
+      "size": [2.127, 1.695, 5.302],
       "kind": "car",
       "brand": "Coronet",
       "texture": "coronet_skyliner_color"
@@ -50,7 +50,7 @@
     {
       "name": "volta_arc",
       "display_name": "Volta Arc",
-      "size": [2.139, 1.617, 4.3],
+      "size": [2.119, 1.601, 4.26],
       "kind": "car",
       "brand": "Volta",
       "texture": "volta_arc_color"
@@ -58,7 +58,7 @@
     {
       "name": "pioneer_wanderer",
       "display_name": "Pioneer Wanderer RV",
-      "size": [2.929, 3.621, 8.599],
+      "size": [2.52, 3.115, 7.399],
       "kind": "car",
       "brand": "Pioneer Coach",
       "texture": "pioneer_wanderer_color"
@@ -66,7 +66,7 @@
     {
       "name": "halvorsen_titan18",
       "display_name": "Halvorsen Titan 18",
-      "size": [2.7, 3.461, 7.208],
+      "size": [3.224, 4.134, 8.61],
       "kind": "car",
       "brand": "Halvorsen Freight",
       "texture": "halvorsen_titan18_color"
@@ -74,7 +74,7 @@
     {
       "name": "halvorsen_trailer",
       "display_name": "Halvorsen Freight Trailer",
-      "size": [2.806, 4.502, 14.0],
+      "size": [2.605, 4.18, 13.0],
       "kind": "trailer",
       "brand": "Halvorsen Freight",
       "texture": "halvorsen_trailer_color"
@@ -82,7 +82,7 @@
     {
       "name": "rust_saints_raider",
       "display_name": "Rust Saints Raider",
-      "size": [1.978, 1.743, 5.0],
+      "size": [2.137, 1.883, 5.4],
       "kind": "gang",
       "brand": "Rust Saints",
       "texture": "rust_saints_raider_color"
@@ -90,7 +90,7 @@
     {
       "name": "rust_saints_towrig",
       "display_name": "Rust Saints Tow Rig",
-      "size": [2.924, 3.774, 8.8],
+      "size": [2.824, 3.646, 8.5],
       "kind": "boss",
       "brand": "Rust Saints",
       "texture": "rust_saints_towrig_color"
@@ -98,7 +98,7 @@
     {
       "name": "rust_saints_bike",
       "display_name": "Rust Saints Chopper",
-      "size": [0.892, 1.245, 2.294],
+      "size": [0.969, 1.353, 2.494],
       "kind": "gang",
       "brand": "Rust Saints",
       "texture": "rust_saints_bike_color"
@@ -120,7 +120,7 @@
     {
       "name": "meridian_kestrel",
       "display_name": "Meridian Kestrel",
-      "size": [2.032, 1.481, 4.752],
+      "size": [2.02, 1.471, 4.722],
       "kind": "car",
       "brand": "Meridian",
       "texture": "meridian_kestrel_color"

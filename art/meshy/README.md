@@ -57,8 +57,12 @@ Animation clips:
   - runner and student: Crouch_Charge_and_Throw, falling_down, Hit_Reaction_to_Waist
   - bloater and brute: Hit_Reaction_1
 
+Every vehicle at its real-world size, side on, with Cal (1.8 m) for scale:
+
+![At scale](../../docs/previews/vehicle_scale.png)
+
 The other vehicles in the game: the Thoroughbred, Kestrel, Coronet, Stratos and Volta, then the Ridgeback, the
-Wanderer and the Titan 18 (the trailer, 14 m long, isn't shown):
+Wanderer and the Titan 18 (the trailer, 13 m long, isn't shown):
 
 ![The vehicles](../../docs/previews/meshy_vehicles.png)
 

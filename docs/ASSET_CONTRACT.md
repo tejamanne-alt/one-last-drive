@@ -161,6 +161,12 @@ student, a runner) come from Meshy
   of the atlas. Parts added in Blender (lamp glow, June's sketchbook) use the atlas as usual. Paint,
   skin and cloth tints don't reach textured faces; `_TextureTint` does (a wrecked gang car darkens, the
   tow rig's weak points redden as they take damage).
+- **Real-world sizes.** Each vehicle is scaled to its real counterpart's length, and its catalog size
+  (`VehicleSpec` width, length, height and wheelbase) matches the model: the Stratos 4.78 m, the
+  Volta 4.26 m, the Kestrel 4.72 m, the Stallion 4.7 m, the Thoroughbred 4.75 m, the Coronet 5.3 m,
+  the Ridgeback 5.0 m (lifted, 2.3 m tall), the raider 5.4 m, the chopper 2.5 m, the Wanderer RV 7.4 m
+  (3.1 m tall), the Titan 18 8.6 m (4.1 m to its stacks) and its trailer 13 m (4.2 m tall). The Rust
+  Saints' tow rig stays 8.5 m, the size its boss fight is tuned to.
 - **Smooth shading**, with edges sharper than 40 degrees (60 on people) kept hard.
 - **Budgets.** The car is about 18,000 triangles (Meshy's 29,554 decimated to 16,000, plus the
   damage swaps and lamps); the later cars 13,000 to 15,000 (the Volta 5,400, the trailer 3,200, its map at

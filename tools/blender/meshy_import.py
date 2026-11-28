@@ -683,7 +683,12 @@ TOWRIG = {
 }
 
 
-# Cal's later cars and the other vehicles on the road. Wheels found by contact patch and tyre profile; lamps, hood,
+# Cal's later cars and the other vehicles on the road, each at its real-world length (the registrations below): the
+# Kestrel a 1969 pony coupe's 4.72 m, the Coronet a 1949 cruiser's 5.3 m, the Stratos a modern supercar's 4.78 m, the
+# Volta a compact EV's 4.26 m, the Ridgeback a lifted short-bed 4x4's 5.0 m, the Wanderer a 24-foot motorhome's
+# 7.4 m, the Titan a long-nose sleeper tractor's 8.6 m (4.1 m to its stacks), and the trailer 13 m, where its
+# Meshy proportions give a real trailer's 4.2 m height. The Rust Saints: chopper 2.5 m, a 1970s sedan 5.4 m, and the boss, a
+# 1950s heavy wrecker built up with a plough and armour, 8.5 m with its boom (the length its fight is tuned to). Wheels found by contact patch and tyre profile; lamps, hood,
 # doors and seats measured on gridded renders. Seats are hip points (Meshy space): a car's at 0.6 m, a pickup's
 # and an RV's higher, a semi's at 1.75 m; the driver on the left (Meshy -Y).
 def _car_wheels(fx, rx, band_f, band_r, rf, rr):
@@ -807,17 +812,17 @@ def vehicle(name, length, display, extra, cfg):
 
 
 def gang_bike():
-    return import_vehicle("rust_saints_bike", 2.3, "Rust Saints Chopper",
+    return import_vehicle("rust_saints_bike", 2.5, "Rust Saints Chopper",
                        {"kind": "gang", "brand": "Rust Saints", "paint": "#C25A26"}, BIKE)
 
 
 def gang_raider():
-    return import_vehicle("rust_saints_raider", 5.0, "Rust Saints Raider",
+    return import_vehicle("rust_saints_raider", 5.4, "Rust Saints Raider",
                        {"kind": "gang", "brand": "Rust Saints", "paint": "#B4532A"}, RAIDER)
 
 
 def gang_towrig():
-    return import_vehicle("rust_saints_towrig", 8.8, "Rust Saints Tow Rig",
+    return import_vehicle("rust_saints_towrig", 8.5, "Rust Saints Tow Rig",
                        {"kind": "boss", "brand": "Rust Saints", "paint": "#7A3B1E", "hook_pivot_axis": "x",
                         "weak_points": ["WeakPoint.TankL", "WeakPoint.TankR", "WeakPoint.Winch"]}, TOWRIG)
 
@@ -1094,23 +1099,23 @@ OVERRIDES = {
     ("cars", "rust_saints_towrig"): gang_towrig,
     ("cars", "vance_thoroughbred"): vehicle("vance_thoroughbred", 4.75, "Vance Thoroughbred",
                                             {"kind": "car", "brand": "Vance Motor Co.", "paint": "#2F6DB5"}, THOROUGHBRED),
-    ("cars", "meridian_kestrel"): vehicle("meridian_kestrel", 4.75, "Meridian Kestrel",
+    ("cars", "meridian_kestrel"): vehicle("meridian_kestrel", 4.72, "Meridian Kestrel",
                                           {"kind": "car", "brand": "Meridian", "paint": "#E8641E"}, KESTREL),
-    ("cars", "coronet_skyliner"): vehicle("coronet_skyliner", 5.6, "Coronet Skyliner",
+    ("cars", "coronet_skyliner"): vehicle("coronet_skyliner", 5.3, "Coronet Skyliner",
                                           {"kind": "car", "brand": "Coronet", "paint": "#7FC8C0", "roof_removable": True}, CORONET),
-    ("cars", "stratos_r9"): vehicle("stratos_r9", 4.5, "Stratos R9",
+    ("cars", "stratos_r9"): vehicle("stratos_r9", 4.78, "Stratos R9",
                                     {"kind": "car", "brand": "Stratos Racing", "paint": "#F2B705"}, STRATOS),
-    ("cars", "volta_arc"): vehicle("volta_arc", 4.3, "Volta Arc",
+    ("cars", "volta_arc"): vehicle("volta_arc", 4.26, "Volta Arc",
                                    {"kind": "car", "brand": "Volta", "paint": "#DDE6EA", "electric": True}, VOLTA),
-    ("cars", "ridgeback_outlaw"): vehicle("ridgeback_outlaw", 5.5, "Ridgeback Outlaw 4x4",
+    ("cars", "ridgeback_outlaw"): vehicle("ridgeback_outlaw", 5.0, "Ridgeback Outlaw 4x4",
                                           {"kind": "car", "brand": "Ridgeback", "paint": "#6B7140"}, RIDGEBACK),
-    ("cars", "pioneer_wanderer"): vehicle("pioneer_wanderer", 8.6, "Pioneer Wanderer RV",
+    ("cars", "pioneer_wanderer"): vehicle("pioneer_wanderer", 7.4, "Pioneer Wanderer RV",
                                           {"kind": "car", "brand": "Pioneer Coach", "paint": "#E9DFC4",
                                            "mobile_safe_stop": True}, WANDERER),
-    ("cars", "halvorsen_titan18"): vehicle("halvorsen_titan18", 7.2, "Halvorsen Titan 18",
+    ("cars", "halvorsen_titan18"): vehicle("halvorsen_titan18", 8.6, "Halvorsen Titan 18",
                                            {"kind": "car", "brand": "Halvorsen Freight", "paint": "#1E3F66", "tow_hitch": True,
                                             "extra_wheels": ["Wheel.RL2", "Wheel.RR2"]}, TITAN),
-    ("cars", "halvorsen_trailer"): vehicle("halvorsen_trailer", 14.0, "Halvorsen Freight Trailer",
+    ("cars", "halvorsen_trailer"): vehicle("halvorsen_trailer", 13.0, "Halvorsen Freight Trailer",
                                            {"kind": "trailer", "brand": "Halvorsen Freight", "paint": "#1E3F66",
                                             "extra_wheels": ["Wheel.RL2", "Wheel.RR2"]}, TRAILER),
     ("characters", "cal"): char_cal,

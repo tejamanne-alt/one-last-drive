@@ -924,10 +924,10 @@ def num(v):
 # Sizes (width, height, length) for cars whose look has moved past their stand-in model, or that have none yet.
 SIZE_OVERRIDE = {
     "dominion_brigand": [1.95, 1.3, 4.9],
-    "meridian_kestrel": [1.85, 1.3, 4.75],
+    "meridian_kestrel": [1.88, 1.3, 4.72],
     "vance_thoroughbred": [1.85, 1.3, 4.75],
     "coronet_skyliner": [2.03, 1.45, 5.3],
-    "stratos_r9": [2.03, 1.14, 4.8],
+    "stratos_r9": [2.03, 1.14, 4.78],
 }
 
 
