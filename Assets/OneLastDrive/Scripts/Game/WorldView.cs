@@ -49,9 +49,13 @@ namespace OneLastDrive.Game
             _root = new GameObject("World").transform;
             _root.SetParent(transform, false);
             _land = new Landscape(def);
-            // The scenery's plan first: it lays the farmyards' lawns and the pumpjacks' pads into the land's masks.
+            // The scenery's plan and the towns' first: they lay the yards' lawns and the pumpjacks' pads into the land's
+            // masks. The towns' buildings are drawn with the scenery; their streets are laid here.
             var plan = new SceneryPlan(_land);
+            var towns = new TownPlan(def, _land);
+            plan.Pieces.AddRange(towns.Pieces);
             _scenery = new SceneryView(plan, _land, def.Time == TimeOfDay.Night);
+            BuildStreets(towns);
             _landColors = Palette.Land(def.Land != null ? def.Land.Style : LandStyle.Cornbelt, def.Time);
             BindLand();
             // The land's tiles leave a hole along the highway where the strip beside the road is drawn finely.
@@ -65,6 +69,43 @@ namespace OneLastDrive.Game
                 if (!_propsByChunk.TryGetValue(c, out var list)) _propsByChunk[c] = list = new List<int>();
                 list.Add(i);
             }
+        }
+
+        /// <summary>
+        /// The towns' streets: asphalt laid on the land (a hand's breadth above it, so it never flickers through),
+        /// with a kerb's edge darker, as the highway's own surface is drawn.
+        /// </summary>
+        private void BuildStreets(TownPlan towns)
+        {
+            if (towns.Streets.Count == 0) return;
+            var b = new MeshBuilder();
+            Color tar = _look.Asphalt * 1.12f, kerb = _look.Shoulder;
+            tar.a = kerb.a = 1f;
+            foreach (var st in towns.Streets)
+            {
+                var a = new Vector2(st.A.X, st.A.Y);
+                var dir = new Vector2(st.B.X, st.B.Y) - a;
+                float len = dir.magnitude;
+                if (len < 0.5f) continue;
+                dir /= len;
+                var side = new Vector2(dir.y, -dir.x);
+                int n = Mathf.Max(1, Mathf.CeilToInt(len / 8f));
+                Vector3 P(float t, float d)
+                {
+                    var q = a + dir * (len * t) + side * d;
+                    return new Vector3(q.x, _land.Height(q.x, q.y) + 0.12f, q.y);
+                }
+                for (int i = 0; i < n; i++)
+                {
+                    float t0 = i / (float)n, t1 = (i + 1) / (float)n;
+                    b.Quad(P(t0, -st.Half), P(t0, st.Half), P(t1, st.Half), P(t1, -st.Half), tar, tar, tar, tar, CellAsphalt);
+                    b.Quad(P(t0, -st.Half - 0.6f), P(t0, -st.Half), P(t1, -st.Half), P(t1, -st.Half - 0.6f), kerb, kerb, kerb, kerb, CellFlat);
+                    b.Quad(P(t0, st.Half), P(t0, st.Half + 0.6f), P(t1, st.Half + 0.6f), P(t1, st.Half), kerb, kerb, kerb, kerb, CellFlat);
+                }
+            }
+            var go = new GameObject("Town streets");
+            go.transform.SetParent(_root, false);
+            AddMesh(go, "Streets", b);
         }
 
         private void BindLand()

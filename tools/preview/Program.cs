@@ -26,6 +26,8 @@ static class LandPreview
         var land = new Landscape(def);
         var t0 = DateTime.Now;
         var scenery = new SceneryPlan(land);     // first: it lays the farmyards' lawns and the pads into the land
+        var towns = new TownPlan(def, land);
+        scenery.Pieces.AddRange(towns.Pieces);
         Console.WriteLine($"scenery: {scenery.Pieces.Count} pieces, {scenery.Farmsteads.Count} farmsteads, {(DateTime.Now - t0).TotalMilliseconds:0} ms");
         var counts = new SortedDictionary<string, int>();
         foreach (var p in scenery.Pieces) counts[p.Model] = counts.TryGetValue(p.Model, out int n) ? n + 1 : 1;
@@ -73,7 +75,7 @@ static class LandPreview
         WriteGround(Path.Combine(outDir, "ground.bin"), ground);
 
         // The road: asphalt, shoulders and lines, as WorldView.BuildRoad lays them.
-        WriteRoad(Path.Combine(outDir, "road.bin"), def, look, Math.Max(0f, mainS - 220f), Math.Min(main.Length, mainS + 900f));
+        WriteRoad(Path.Combine(outDir, "road.bin"), def, look, Math.Max(0f, mainS - 220f), Math.Min(main.Length, mainS + 900f), towns, land);
 
         // The scenery round the camera: model, position on the land, turn, size, the moving part's phase.
         var models = new List<string>();
@@ -156,7 +158,7 @@ static class LandPreview
         foreach (var g in parts) { foreach (int t in g.T) w.Write(t + b); b += g.V.Count; }
     }
 
-    static void WriteRoad(string file, LevelDef def, LookPreset look, float s0, float s1)
+    static void WriteRoad(string file, LevelDef def, LookPreset look, float s0, float s1, TownPlan towns, Landscape land)
     {
         var v = new List<float>();
         var t = new List<int>();
@@ -184,6 +186,27 @@ static class LandPreview
                 Quad(W(s, -e - lw, 0.015f), W(s, -e, 0.015f), W(sb, -e, 0.015f), W(sb, -e - lw, 0.015f), white);
                 Quad(W(s, e, 0.015f), W(s, e + lw, 0.015f), W(sb, e + lw, 0.015f), W(sb, e, 0.015f), white);
                 if (pi == 0 && (s % 9f) < 3.5f) Quad(W(s, -0.09f, 0.016f), W(s, 0.09f, 0.016f), W(sb, 0.09f, 0.016f), W(sb, -0.09f, 0.016f), look.LaneLine);
+            }
+        }
+        // The towns' streets, laid on the land as WorldView.BuildStreets lays them.
+        var tar = look.Asphalt * 1.12f;
+        foreach (var st in towns.Streets)
+        {
+            var dir = st.B - st.A;
+            float len = dir.Length();
+            if (len < 0.5f) continue;
+            dir /= len;
+            var side = new Vector2(dir.Y, -dir.X);
+            int n = Math.Max(1, (int)Math.Ceiling(len / 8f));
+            Vector3 P(float tt, float d)
+            {
+                var q = st.A + dir * (len * tt) + side * d;
+                return new Vector3(q.X, land.Height(q.X, q.Y) + 0.12f, q.Y);
+            }
+            for (int i = 0; i < n; i++)
+            {
+                float t0 = i / (float)n, t1 = (i + 1) / (float)n;
+                Quad(P(t0, -st.Half), P(t0, st.Half), P(t1, st.Half), P(t1, -st.Half), tar);
             }
         }
         using var w = new BinaryWriter(File.Create(file));

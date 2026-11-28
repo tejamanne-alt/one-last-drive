@@ -1,0 +1,18 @@
+{
+  "name": "house_bungalow",
+  "kit": "route66",
+  "display_name": "Bungalow",
+  "size": [9.86, 6.6, 14.645],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 8.3225]
+  },
+  "triangles": 4138,
+  "footprint": [9.0, 13.3],
+  "category": "building",
+  "solid": true,
+  "texture": "house_bungalow_color",
+  "source": "art/references/house_bungalow_views.png",
+  "method": "parts",
+  "town": true
+}

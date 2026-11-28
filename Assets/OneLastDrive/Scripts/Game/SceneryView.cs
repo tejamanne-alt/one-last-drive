@@ -160,6 +160,7 @@ namespace OneLastDrive.Game
             switch (model)
             {
                 case "bush": case "hay_bale": return 520f;
+                case "street_light": return 700f;
                 case "telephone_pole": return 950f;
                 case "tree_cottonwood": case "tree_dead": return 1300f;
                 case "yard_light": case "pumpjack": return 1200f;

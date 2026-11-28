@@ -294,6 +294,55 @@
       "size": [0.815, 9.0, 2.41],
       "footprint": [0.4, 0.4],
       "category": "prop"
+    },
+    {
+      "name": "store_brick",
+      "display_name": "Brick Store",
+      "size": [8.16, 8.94, 19.551],
+      "footprint": [8.0, 18.0],
+      "category": "building"
+    },
+    {
+      "name": "store_buff",
+      "display_name": "Buff Brick Store",
+      "size": [10.16, 8.94, 20.29],
+      "footprint": [10.0, 20.0],
+      "category": "building"
+    },
+    {
+      "name": "store_corner",
+      "display_name": "Corner Block",
+      "size": [12.16, 12.34, 23.551],
+      "footprint": [12.0, 22.0],
+      "category": "building"
+    },
+    {
+      "name": "store_low",
+      "display_name": "One-Storey Shop",
+      "size": [14.16, 5.54, 17.551],
+      "footprint": [14.0, 16.0],
+      "category": "building"
+    },
+    {
+      "name": "house_bungalow",
+      "display_name": "Bungalow",
+      "size": [9.86, 6.6, 14.645],
+      "footprint": [9.0, 13.3],
+      "category": "building"
+    },
+    {
+      "name": "house_foursquare",
+      "display_name": "Foursquare House",
+      "size": [9.86, 9.45, 13.145],
+      "footprint": [9.0, 11.8],
+      "category": "building"
+    },
+    {
+      "name": "church",
+      "display_name": "Church",
+      "size": [9.69, 24.1, 23.98],
+      "footprint": [9.0, 21.6],
+      "category": "landmark"
     }
   ]
 }

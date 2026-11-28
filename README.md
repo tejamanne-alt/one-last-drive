@@ -85,7 +85,8 @@ the package is missing, the game falls back to the old Input Manager and the axe
   view prompts for every asset are in [docs/art/prompt-sheet-3d.md](docs/art/prompt-sheet-3d.md)
   (ChatGPT) and [docs/art/prompt-sheet-3d-gemini.md](docs/art/prompt-sheet-3d-gemini.md) (Gemini).
 
-More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/RENDERING.md](docs/RENDERING.md),
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/WORLD.md](docs/WORLD.md) (the land, scenery and towns off the road),
+[docs/RENDERING.md](docs/RENDERING.md),
 [docs/AUDIO.md](docs/AUDIO.md) and [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md).
 
 ## Checks that run without Unity

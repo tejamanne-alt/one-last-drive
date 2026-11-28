@@ -74,9 +74,9 @@ namespace OneLastDrive.Game
             if (f.EdgeDist < 2.6f) col = c.Margin;
             if (f.RoadDist < Landscape.FarmRoadHalf + 2.5f) col = f.RoadDist < Landscape.FarmRoadHalf ? c.Gravel : c.Verge;
             col = Color.Lerp(col, c.Wild, mask.W);
-            col = Color.Lerp(col, c.Lawn, mask.Y);
             col = Color.Lerp(col, c.Lot, mask.Z);
-            col = Color.Lerp(col, c.Verge, mask.X);
+            col = Color.Lerp(col, c.Lawn, mask.Y);
+            col = Color.Lerp(col, Color.Lerp(c.Verge, c.Lot * 1.3f, mask.Z), mask.X);
             col.a = 1f;
             return col;
         }

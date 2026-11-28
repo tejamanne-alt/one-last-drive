@@ -140,13 +140,17 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float up, out float ink)
     col = lerp(col, wild, wildAmt);
     ink *= 1.0 - wildAmt;
 
-    // What the view laid over the fields: lawns, town ground, and the highway's own mown verge.
+    // What the view laid over the fields: town ground (lots and cinders), the lawns on it, and the highway's own
+    // verge: mown grass gone to straw in patches out in the country, a concrete pavement in its slabs in a town.
+    float town = saturate(mask.z);
+    col = lerp(col, _OLD_LandLot.rgb * (0.85 + 0.3 * mot), town);
     col = lerp(col, _OLD_LandLawn.rgb * (0.9 + 0.2 * mot), saturate(mask.y));
-    col = lerp(col, _OLD_LandLot.rgb * (0.85 + 0.3 * mot), saturate(mask.z));
-    // The highway's verge: mown grass gone to straw in patches.
     float3 verge = _OLD_LandVerge.rgb * (1.0 + (mot - 0.5) * _OLD_LandVerge.w);
     verge = lerp(verge, verge * float3(1.2, 1.06, 0.72), smoothstep(0.5, 0.72, OLD_ValueNoise(g / 9.0)) * 0.7);
-    col = lerp(col, verge, saturate(mask.x));
+    float2 slab = abs(frac(g / 1.6) - 0.5) * 1.6;
+    float joint = 1.0 - smoothstep(0.0, fwidth(g.x / 1.6) * 1.6 + 0.03, min(slab.x, slab.y));
+    float3 pave = min(_OLD_LandLot.rgb * 1.3, 1.0) * (0.95 + 0.08 * mot) * (1.0 - 0.18 * joint);
+    col = lerp(col, lerp(verge, pave, town), saturate(mask.x));
     ink *= 1.0 - saturate(mask.x + mask.y + mask.z);
     return col;
 }

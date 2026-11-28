@@ -1,0 +1,53 @@
+# The world off the road
+
+The owner, 29 Nov 2026: "Create and place the assets by referencing the game drive-2099 ... build the world for the
+two levels we have built". drive-2099 bakes a whole island; our levels are a 6 km road, so the land is built round
+the road instead, by rule, from each level's `LandDef` (Level03Springfield.cs, Level08UnderTheStars.cs). Everything
+is a pure function of position and the level's seed, so the game, the tests and the previews agree.
+
+## The land (Core/Land.cs, Core/LandMesh.cs)
+
+- **Height.** Inside the drivable corridor the ground is the simulation's own (the road and its verge bumps), so
+  the car sits on what is drawn. From the corridor's edge it rises over 90 m into the land's relief: gentle swells
+  in Illinois, long swells in Oklahoma with red buttes past a kilometre.
+- **Fields.** The survey's section-line grid, turned to the level (36 degrees across Route 66 in Illinois, with it
+  in Oklahoma): quarter-mile cells cut into one to three strips, each a crop from the style's table (corn, soy,
+  stubble, plowed, pasture, fallow; wheat, red dirt, scrub), rows the long way of the strip, a grass margin and an
+  ink line round each, gravel section roads with their wheel tracks on every mile line.
+- **Masks** over the fields: the highway's mown verge (a concrete pavement in a town), farmyard and house lawns, town
+  ground and gravel pads, rough country on the buttes.
+- **Tiles.** A quadtree of square tiles round the camera, 64 m (4 m cells) near it and coarser out to 2.6 km, with
+  skirts; a hole along the highway where the strip beside the road is drawn finely instead (WorldView).
+- **The horizon.** Three layers of silhouettes drawn with the sky (`HorizonPlan`): tree lines, woodlots and a
+  town's elevator or water tower in Illinois; swells, then buttes and mesas in Oklahoma. Day fog ends at 2.2 km,
+  night at 1.2 km.
+
+The shader is `ComicGround.shader`, painting from `ComicGroundPaint.cginc` with the same numbers as
+`Landscape.FieldAt` (keep the two in step). `tools/shaders/check_ground.sh` compiles its HLSL. If it can't run on a
+device, the land falls back to ComicToon with the fields' colours in its vertices.
+
+## The scenery (Core/Scenery.cs)
+
+Farmsteads on the section roads (house, barn, machine shed, grain bins, a stave silo in Illinois, sometimes a
+windmill, a yard light, a windbreak and a lawn), hedgerows, woodlots, pole lines, round bales, and in Oklahoma a
+wind farm and pumpjacks. Nothing stands in the corridor, near a level's own roadside buildings, or in a town.
+`SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier; rotors turn, pumpjacks nod and
+the wind farm's lights blink at night.
+
+## The towns (Core/Towns.cs)
+
+Each `TownZone`: a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
+own businesses, detours and cross streets leave room; cross streets every 90 m and back streets parallel to the
+highway; rows of stores and frame houses on lawns behind, a yard tree here and there, one church, street lights.
+Springfield is a downtown 800 m long; Oklahoma's Hollis Bend is a few blocks at the motel.
+
+## The models
+
+Built from parts like the rest of the route66 kit: `tools/blender/r66_land.py` (grain bin, stave silo, machine
+shed, round hay bale, wind turbine, pumpjack, yard light) and `tools/blender/r66_town.py` (four stores, two houses,
+a church). See [ASSET_CONTRACT.md](ASSET_CONTRACT.md) and `docs/previews/route66.png`.
+
+## Seeing it without Unity
+
+`tools/preview` draws a level's land from the chase camera, from above, or at a farmstead, with the real ground
+shader and the scenery, towns and the levels' own props (see its README).
