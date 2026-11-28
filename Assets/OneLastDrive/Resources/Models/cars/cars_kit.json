@@ -19,16 +19,18 @@
     {
       "name": "stratos_r9",
       "display_name": "Stratos R9",
-      "size": [2.032, 1.11, 4.507],
+      "size": [2.141, 1.108, 4.503],
       "kind": "car",
-      "brand": "Stratos Racing"
+      "brand": "Stratos Racing",
+      "texture": "stratos_r9_color"
     },
     {
       "name": "ridgeback_outlaw",
       "display_name": "Ridgeback Outlaw 4x4",
-      "size": [2.12, 2.012, 5.701],
+      "size": [2.311, 2.579, 5.505],
       "kind": "car",
-      "brand": "Ridgeback"
+      "brand": "Ridgeback",
+      "texture": "ridgeback_outlaw_color"
     },
     {
       "name": "bulwark_m7",
@@ -40,37 +42,42 @@
     {
       "name": "coronet_skyliner",
       "display_name": "Coronet Skyliner",
-      "size": [2.14, 1.4, 5.759],
+      "size": [2.248, 1.791, 5.602],
       "kind": "car",
-      "brand": "Coronet"
+      "brand": "Coronet",
+      "texture": "coronet_skyliner_color"
     },
     {
       "name": "volta_arc",
       "display_name": "Volta Arc",
-      "size": [1.926, 1.44, 4.337],
+      "size": [2.139, 1.617, 4.3],
       "kind": "car",
-      "brand": "Volta"
+      "brand": "Volta",
+      "texture": "volta_arc_color"
     },
     {
       "name": "pioneer_wanderer",
       "display_name": "Pioneer Wanderer RV",
-      "size": [2.675, 3.5, 8.917],
+      "size": [2.929, 3.621, 8.599],
       "kind": "car",
-      "brand": "Pioneer Coach"
+      "brand": "Pioneer Coach",
+      "texture": "pioneer_wanderer_color"
     },
     {
       "name": "halvorsen_titan18",
       "display_name": "Halvorsen Titan 18",
-      "size": [2.82, 4.135, 7.217],
+      "size": [2.7, 3.461, 7.208],
       "kind": "car",
-      "brand": "Halvorsen Freight"
+      "brand": "Halvorsen Freight",
+      "texture": "halvorsen_titan18_color"
     },
     {
       "name": "halvorsen_trailer",
       "display_name": "Halvorsen Freight Trailer",
-      "size": [2.72, 4.12, 14.13],
+      "size": [2.806, 4.502, 14.0],
       "kind": "trailer",
-      "brand": "Halvorsen Freight"
+      "brand": "Halvorsen Freight",
+      "texture": "halvorsen_trailer_color"
     },
     {
       "name": "rust_saints_raider",
@@ -101,6 +108,22 @@
       "display_name": "Burnt-out Sedan",
       "size": [1.896, 1.575, 4.647],
       "kind": "wreck"
+    },
+    {
+      "name": "vance_thoroughbred",
+      "display_name": "Vance Thoroughbred",
+      "size": [1.946, 1.394, 4.751],
+      "kind": "car",
+      "brand": "Vance Motor Co.",
+      "texture": "vance_thoroughbred_color"
+    },
+    {
+      "name": "meridian_kestrel",
+      "display_name": "Meridian Kestrel",
+      "size": [2.032, 1.481, 4.752],
+      "kind": "car",
+      "brand": "Meridian",
+      "texture": "meridian_kestrel_color"
     }
   ]
 }

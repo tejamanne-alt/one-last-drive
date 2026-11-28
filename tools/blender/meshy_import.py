@@ -219,11 +219,17 @@ def ray(bvh, origin, direction):
 
 
 def glow(builder_name, centres, kind):
-    """Lamp glow: discs for headlights, flat bars for tail lights; atlas white, emissive part."""
+    """
+    Lamp glow: discs for round headlights, flat bars for tail lights and for light-bar headlights ("headbar", a
+    size pair); atlas white, emissive part. Each entry is (centre, size, kind override or None).
+    """
     b = MeshBuilder()
-    for c, size, normal in centres:
-        if kind == "head":
+    for c, size, k in centres:
+        k = k or kind
+        if k == "head":
             b.cylinder(c, size, 0.006, "y", 16, color="#FFF2C8", part=K.PART_EMISSIVE)
+        elif k == "headbar":
+            b.box(c, (size[0], 0.008, size[1]), color="#FFF2C8", part=K.PART_EMISSIVE)
         else:
             b.box(c, (size[0], 0.008, size[1]), color="#FF3020", part=K.PART_EMISSIVE)
     return b.to_object(builder_name, origin=(0, 0, 0))
@@ -423,12 +429,15 @@ def fit_circle(points, hub_x, band, ground, r_guess):
     return r_guess, cx, bottom + r_guess
 
 
-def import_gang(name, length, display, extra, cfg):
+def import_vehicle(name, length, display, extra, cfg):
     """
-    A Rust Saints vehicle from Meshy. Same steps as ``import_car`` (turned to face -Y, scaled to ``length``, origin
-    between the axles on the ground, wheels cut at their hubs, damage swaps, lamp glow, attach nodes), but every
-    landmark comes from ``cfg``, measured on the model in Meshy space (length along X, front at -X, Z up; Y across,
-    +Y being the vehicle's right). The tow rig adds its crane (``Hook``), fuel tanks and winch as separate parts.
+    A vehicle from Meshy. Same steps as ``import_car`` (turned to face -Y, scaled to ``length``, origin between the
+    axles on the ground, wheels cut at their hubs, damage swaps, lamp glow, attach nodes), but every landmark comes
+    from ``cfg``, measured on the model in Meshy space (length along X, front at -X, Z up; Y across, +Y being the
+    vehicle's right). Optional in ``cfg``: ``origin`` "centre" (midway along the length, for long overhangs: trucks,
+    the RV, the trailer), ``parts`` cut out on their own (the tow rig's crane, tanks and winch), no ``hood`` /
+    ``bumper`` / ``door`` (the trailer has none), ``head_bars`` for light-bar headlights, and ``extra_nodes``
+    (a hitch). A vehicle with no front wheels (the trailer) gets a wheelbase of 0.
     """
     src = source("cars", name)
     K.reset_scene()
@@ -458,13 +467,14 @@ def import_gang(name, length, display, extra, cfg):
     # Both wheels of an axle share one hub height and radius; the hub sits its radius above the ground.
     front = [f for n, f in fits.items() if n.startswith("Wheel.F")]
     rear = [f for n, f in fits.items() if n.startswith("Wheel.R")]
-    hub_f = sum(f[1] for f in front) / len(front)
-    hub_r = sum(f[1] for f in rear) / len(rear)
-    r_front = sum(f[0] for f in front) / len(front)
     r_rear = sum(f[0] for f in rear) / len(rear)
+    r_front = sum(f[0] for f in front) / len(front) if front else r_rear
 
     s = length / (hi.x - lo.x)
-    mid = (hub_f + hub_r) / 2
+    if cfg.get("origin") == "centre" or not front:
+        mid = (lo.x + hi.x) / 2
+    else:
+        mid = (sum(f[1] for f in front) / len(front) + sum(f[1] for f in rear) / len(rear)) / 2
 
     def C(x, y, z):
         """Meshy space to the contract's (Blender, -Y forward, +X the vehicle's left)."""
@@ -497,8 +507,11 @@ def import_gang(name, length, display, extra, cfg):
         hub.x = side * lat
         track = max(track, 2 * lat if side else 0.0)
         cut = cfg.get("wheel_cut", 0.99)
-        sel = faces_where(body, where(lambda m, n, cx=cx, r=r, band=band, side=side:
+        # Tandem axles: a wheel keeps to its own side of the gap to the next axle along.
+        reach = min([abs(cx - f[1]) / 2 for o, f in fits.items() if o != nm and abs(f[1] - cx) > 0.01] + [r * 2])
+        sel = faces_where(body, where(lambda m, n, cx=cx, r=r, band=band, side=side, reach=reach:
                                       band[0] <= abs(m.y) <= band[1] and (side == 0 or -side * m.y > 0)
+                                      and abs(m.x - cx) < reach
                                       and math.hypot(m.x - cx, m.z - (ground + r)) < r * cut))
         w = split(body, sel, nm)
         # Centre the hub between the wheel's front and back edges when both came away whole (a swing arm or an
@@ -515,17 +528,19 @@ def import_gang(name, length, display, extra, cfg):
         part = split(body, faces_where(body, where(test)), nm)
         set_origin(part, C(*pivot))
 
-    # Damage swaps.
-    hood = split(body, faces_where(body, where(cfg["hood"])), "Hood")
-    bumper = split(body, faces_where(body, where(cfg["bumper"])), "Bumper.F")
-    doors = {nm: split(body, faces_where(body, where(lambda m, n, sx=sx: cfg["door"](m, n) and -sx * m.y > 0)), nm)
-             for nm, sx in (("Door.L", 1), ("Door.R", -1))}
+    # Damage swaps (dents scaled to a car's size: a truck's are no deeper than a car's).
     front_y = C(lo.x, 0, 0).y
-    dented_copy(hood, "Hood.Damaged", 21, 0.05 * length / 4.8)
-    dented_copy(bumper, "Bumper.F.Damaged", 22, 0.03 * length / 4.8, push=Vector((0, 0.05, -0.02)),
-                tilt=(Vector((1, 0, 0)), math.radians(-5), Vector((0, front_y + 0.3, 0.3))))
-    dented_copy(doors["Door.L"], "Door.L.Damaged", 23, 0.06 * length / 4.8, push=Vector((-0.02, 0, 0)))
-    dented_copy(doors["Door.R"], "Door.R.Damaged", 24, 0.06 * length / 4.8, push=Vector((0.02, 0, 0)))
+    dent = min(length, 5.0) / 4.8
+    if "hood" in cfg:
+        hood = split(body, faces_where(body, where(cfg["hood"])), "Hood")
+        bumper = split(body, faces_where(body, where(cfg["bumper"])), "Bumper.F")
+        doors = {nm: split(body, faces_where(body, where(lambda m, n, sx=sx: cfg["door"](m, n) and -sx * m.y > 0)), nm)
+                 for nm, sx in (("Door.L", 1), ("Door.R", -1))}
+        dented_copy(hood, "Hood.Damaged", 21, 0.05 * dent)
+        dented_copy(bumper, "Bumper.F.Damaged", 22, 0.03 * dent, push=Vector((0, 0.05, -0.02)),
+                    tilt=(Vector((1, 0, 0)), math.radians(-5), Vector((0, front_y + 0.3, 0.3))))
+        dented_copy(doors["Door.L"], "Door.L.Damaged", 23, 0.06 * dent, push=Vector((-0.02, 0, 0)))
+        dented_copy(doors["Door.R"], "Door.R.Damaged", 24, 0.06 * dent, push=Vector((0.02, 0, 0)))
 
     # Lamp glow, found by casting at the whole vehicle from in front and behind.
     bpy.context.view_layer.update()
@@ -548,25 +563,36 @@ def import_gang(name, length, display, extra, cfg):
         return h.y if h else c.y
 
     heads = []
-    for (y, z, rad) in cfg["head"]:
+    for (y, z, rad) in cfg.get("head", []):
         c = C(0, y, z)
-        heads.append(((c.x, face_y(c, 1) - 0.004, c.z), rad * s, None))
-    glow("Light.Head", heads, "head")
+        heads.append(((c.x, face_y(c, 1) - 0.004, c.z), rad * s, "head"))
+    for (y, z, w, h) in cfg.get("head_bars", []):
+        c = C(0, y, z)
+        heads.append(((c.x, face_y(c, 1) - 0.004, c.z), (w * s, h * s), "headbar"))
+    if heads:
+        glow("Light.Head", heads, "head")
     tails = []
-    for (y, z, w, h) in cfg["tail"]:
+    for (y, z, w, h) in cfg.get("tail", []):
         c = C(0, y, z)
         tails.append(((c.x, face_y(c, -1) + 0.004, c.z), (w * s, h * s), None))
-    glow("Light.Tail", tails, "tail")
+    if tails:
+        glow("Light.Tail", tails, "tail")
 
     def top(x, y=0.0):
         c = C(x, y, 0)
         h = ray(bvh, (c.x, c.y, 50), (0, 0, -1))
         return h.z if h else c.z
 
-    n = cfg["nodes"]
-    lamp = C(0, cfg["head"][0][0], cfg["head"][0][1])
-    grille = C(lo.x, 0, n["grille_z"])
+    n = cfg.get("nodes")
     nodes = {
+        "Front": (0, front_y, C(0, 0, cfg.get("front_z", (lo.z + hi.z) / 2)).z),
+        "Attach.Rear": (0, rear_y - 0.04, C(0, 0, cfg.get("rear_z", lo.z + 0.3 * (hi.z - lo.z))).z),
+    }
+    for nm, p in cfg.get("extra_nodes", {}).items():
+        nodes[nm] = tuple(C(*p))
+    lamp = C(0, *(cfg["head"][0][:2] if cfg.get("head") else cfg["head_bars"][0][:2])) if n else None
+    grille = C(lo.x, 0, n["grille_z"]) if n else None
+    nodes.update({} if not n else {
         "Front": (0, front_y, C(0, 0, n["front_z"]).z),
         "Attach.Ram": (0, front_y + 0.05, C(0, 0, n["front_z"]).z),
         "Attach.Grille": (0, face_y(grille, 1), grille.z),
@@ -581,7 +607,7 @@ def import_gang(name, length, display, extra, cfg):
         "Attach.Headlight.L": (abs(lamp.x), face_y(lamp, 1) - 0.03, lamp.z),
         "Attach.Headlight.R": (-abs(lamp.x), face_y(lamp, 1) - 0.03, lamp.z),
         "Attach.Exhaust": tuple(C(*n["exhaust"])),
-    }
+    })
     for nm, p in nodes.items():
         K.add_empty(nm, p)
     bm.free()
@@ -595,7 +621,7 @@ def import_gang(name, length, display, extra, cfg):
     e.update({
         "wheel_radius": round(r_front * s, 3), "wheel_radius_rear": round(r_rear * s, 3),
         "wheelbase": round(sum(h.y for n, h in hubs.items() if n.startswith("Wheel.R")) / len(rear)
-                           - sum(h.y for n, h in hubs.items() if n.startswith("Wheel.F")) / len(front), 3),
+                           - sum(h.y for n, h in hubs.items() if n.startswith("Wheel.F")) / len(front), 3) if front else 0.0,
         "track": round(track, 3), "wheels": len(cfg["wheels"]),
         "texture": tex, "source": os.path.relpath(src, ROOT),
     })
@@ -657,18 +683,141 @@ TOWRIG = {
 }
 
 
+# Cal's later cars and the other vehicles on the road. Wheels found by contact patch and tyre profile; lamps, hood,
+# doors and seats measured on gridded renders. Seats are hip points (Meshy space): a car's at 0.6 m, a pickup's
+# and an RV's higher, a semi's at 1.75 m; the driver on the left (Meshy -Y).
+def _car_wheels(fx, rx, band_f, band_r, rf, rr):
+    return [("Wheel.FL", fx, band_f, rf), ("Wheel.FR", fx, band_f, rf), ("Wheel.RL", rx, band_r, rr), ("Wheel.RR", rx, band_r, rr)]
+
+
+THOROUGHBRED = {
+    "tris": 12000,
+    "wheels": _car_wheels(-0.599, 0.525, (0.244, 0.351), (0.257, 0.371), 0.142, 0.136),
+    "hood": lambda m, n: _box(-0.88, -0.27, 0.05, 0.2, 0.0, 0.33)(m, n) and n.z > 0.55,
+    "bumper": _box(-0.96, -0.86, -0.28, 0.05),
+    "door": lambda m, n: _box(-0.18, 0.20, -0.16, 0.13, 0.31, 0.40)(m, n) and abs(n.y) > 0.55,
+    "head": [(0.243, -0.013, 0.041), (-0.243, -0.013, 0.041), (0.12, -0.013, 0.033), (-0.12, -0.013, 0.033)],
+    "tail": [(0.21, 0.03, 0.18, 0.035), (-0.21, 0.03, 0.18, 0.035)],
+    "nodes": {"front_z": -0.05, "grille_z": -0.01, "hood_x": -0.55, "roof_x": 0.1, "cabin_z": 0.18, "door_x": 0.0,
+              "side_y": 0.37, "door_z": -0.02, "rear_z": -0.05, "seat": (0.08, -0.152, -0.04),
+              "seat2": (0.08, 0.152, -0.04), "exhaust": (0.93, -0.19, -0.12)},
+}
+KESTREL = {
+    "tris": 12000,
+    "wheels": _car_wheels(-0.590, 0.551, (0.271, 0.385), (0.27, 0.388), 0.143, 0.144),
+    "hood": lambda m, n: _box(-0.88, -0.25, 0.04, 0.2, 0.0, 0.36)(m, n) and n.z > 0.55,
+    "bumper": _box(-0.96, -0.86, -0.3, 0.04),
+    "door": lambda m, n: _box(-0.16, 0.22, -0.18, 0.12, 0.33, 0.42)(m, n) and abs(n.y) > 0.55,
+    "head": [(0.291, -0.008, 0.041), (-0.293, -0.008, 0.041)],
+    "tail": [(0.268, 0.031, 0.1, 0.06), (-0.268, 0.031, 0.1, 0.06)],
+    "nodes": {"front_z": -0.06, "grille_z": -0.01, "hood_x": -0.55, "roof_x": 0.15, "cabin_z": 0.18, "door_x": 0.03,
+              "side_y": 0.39, "door_z": -0.03, "rear_z": -0.06, "seat": (0.08, -0.152, -0.056),
+              "seat2": (0.08, 0.152, -0.056), "exhaust": (0.93, -0.23, -0.13)},
+}
+CORONET = {
+    "tris": 12000,
+    "wheels": _car_wheels(-0.640, 0.523, (0.247, 0.332), (0.248, 0.326), 0.141, 0.137),
+    "hood": lambda m, n: _box(-0.88, -0.32, 0.05, 0.22, 0.0, 0.34)(m, n) and n.z > 0.55,
+    "bumper": _box(-0.96, -0.88, -0.3, 0.06),
+    "door": lambda m, n: _box(-0.12, 0.18, -0.2, 0.12, 0.30, 0.40)(m, n) and abs(n.y) > 0.55,
+    "head": [(0.25, 0.012, 0.041), (-0.248, 0.012, 0.041)],
+    "tail": [(0.264, -0.029, 0.03, 0.07), (-0.266, -0.029, 0.03, 0.07)],
+    # An open convertible as built (no top to cut out as "Roof").
+    "nodes": {"front_z": -0.08, "grille_z": -0.03, "hood_x": -0.6, "roof_x": 0.0, "cabin_z": 0.12, "door_x": 0.03,
+              "side_y": 0.37, "door_z": -0.04, "rear_z": -0.1, "seat": (-0.02, -0.13, -0.10),
+              "seat2": (-0.02, 0.13, -0.10), "exhaust": (0.9, -0.2, -0.24)},
+}
+STRATOS = {
+    "tris": 12000,
+    "wheels": _car_wheels(-0.504, 0.601, (0.261, 0.393), (0.259, 0.398), 0.14, 0.135),
+    "hood": lambda m, n: _box(-0.85, -0.38, -0.05, 0.2, 0.0, 0.36)(m, n) and n.z > 0.55,
+    "bumper": _box(-0.96, -0.82, -0.24, -0.02),
+    "door": lambda m, n: _box(-0.30, 0.12, -0.12, 0.12, 0.34, 0.45)(m, n) and abs(n.y) > 0.55,
+    "head_bars": [(0.272, -0.014, 0.19, 0.014), (-0.267, -0.014, 0.19, 0.014)],
+    "tail": [(0.24, 0.087, 0.19, 0.014), (-0.247, 0.087, 0.19, 0.014)],
+    "nodes": {"front_z": -0.1, "grille_z": -0.05, "hood_x": -0.6, "roof_x": 0.0, "cabin_z": 0.1, "door_x": -0.1,
+              "side_y": 0.42, "door_z": -0.03, "rear_z": -0.08, "seat": (-0.05, -0.15, -0.128),
+              "seat2": (-0.05, 0.15, -0.128), "exhaust": (0.93, -0.17, -0.11)},   # a supercar's low seat: hips 0.25 m up
+}
+VOLTA = {
+    "tris": 12000,
+    "wheels": _car_wheels(-0.595, 0.607, (0.309, 0.413), (0.289, 0.411), 0.144, 0.142),
+    "hood": lambda m, n: _box(-0.88, -0.42, 0.0, 0.2, 0.0, 0.4)(m, n) and n.z > 0.55,
+    "bumper": _box(-0.96, -0.86, -0.36, 0.0),
+    "door": lambda m, n: _box(-0.30, 0.45, -0.22, 0.15, 0.36, 0.48)(m, n) and abs(n.y) > 0.55,
+    "head_bars": [(0.25, 0.022, 0.2, 0.014), (0.0, 0.005, 0.3, 0.012), (-0.25, 0.022, 0.2, 0.014)],
+    "tail": [(0.0, 0.108, 0.68, 0.018)],
+    "nodes": {"front_z": -0.12, "grille_z": -0.1, "hood_x": -0.65, "roof_x": 0.2, "cabin_z": 0.15, "door_x": 0.05,
+              "side_y": 0.42, "door_z": -0.05, "rear_z": -0.12, "seat": (-0.08, -0.17, -0.093),
+              "seat2": (-0.08, 0.17, -0.093), "exhaust": (0.92, 0.0, -0.25)},
+}
+RIDGEBACK = {
+    "tris": 14000, "wheel_cut": 1.06,   # mud tyres: the tread blocks stand proud of the measured radius
+    # Radius to the tread tips (the median tyre profile falls between the blocks and set the hubs 5 cm low).
+    "wheels": _car_wheels(-0.596, 0.512, (0.24, 0.40), (0.24, 0.40), 0.175, 0.173),
+    "hood": lambda m, n: _box(-0.88, -0.42, 0.05, 0.25, 0.0, 0.36)(m, n) and n.z > 0.55,
+    "bumper": _box(-0.96, -0.86, -0.3, 0.05),
+    "door": lambda m, n: _box(-0.36, -0.02, -0.12, 0.2, 0.30, 0.40)(m, n) and abs(n.y) > 0.55,
+    "head": [(0.254, 0.028, 0.036), (-0.257, 0.028, 0.036)],
+    "tail": [(0.308, 0.035, 0.05, 0.09), (-0.315, 0.035, 0.05, 0.09)],
+    "nodes": {"front_z": -0.05, "grille_z": 0.03, "hood_x": -0.65, "roof_x": -0.1, "cabin_z": 0.25, "door_x": -0.19,
+              "side_y": 0.38, "door_z": 0.0, "rear_z": -0.08, "seat": (-0.12, -0.145, -0.11),
+              "seat2": (-0.12, 0.145, -0.11), "exhaust": (0.9, -0.25, -0.2)},
+}
+WANDERER = {
+    "tris": 12000, "origin": "centre",
+    "wheels": _car_wheels(-0.723, 0.297, (0.179, 0.253), (0.131, 0.27), 0.116, 0.115),
+    "hood": lambda m, n: _box(-0.96, -0.84, -0.12, 0.05, 0.0, 0.26)(m, n) and n.z > 0.45,
+    "bumper": _box(-0.97, -0.9, -0.4, -0.15),
+    "door": lambda m, n: _box(-0.80, -0.62, -0.2, 0.15, 0.24, 0.33)(m, n) and abs(n.y) > 0.55,
+    "head": [(0.171, -0.167, 0.028), (-0.171, -0.167, 0.028)],
+    "tail": [(0.226, -0.119, 0.035, 0.04), (-0.233, -0.119, 0.035, 0.04)],
+    "nodes": {"front_z": -0.2, "grille_z": -0.17, "hood_x": -0.9, "roof_x": -0.3, "cabin_z": 0.15, "door_x": -0.7,
+              "side_y": 0.3, "door_z": -0.05, "rear_z": -0.2, "seat": (-0.68, -0.11, -0.146),
+              "seat2": (-0.68, 0.11, -0.146), "exhaust": (0.9, -0.2, -0.33)},
+}
+TITAN = {
+    "tris": 14000, "origin": "centre",
+    "wheels": _car_wheels(-0.762, 0.465, (0.207, 0.289), (0.141, 0.302), 0.13, 0.129)
+              + [("Wheel.RL2", 0.755, (0.141, 0.302), 0.124), ("Wheel.RR2", 0.755, (0.141, 0.302), 0.124)],
+    "hood": lambda m, n: _box(-0.93, -0.52, -0.1, 0.1, 0.0, 0.3)(m, n) and n.z > 0.5,
+    "bumper": _box(-0.97, -0.9, -0.46, -0.25),
+    "door": lambda m, n: _box(-0.46, -0.30, -0.25, 0.15, 0.22, 0.32)(m, n) and abs(n.y) > 0.55,
+    "head": [(0.17, -0.174, 0.022), (0.23, -0.174, 0.022), (-0.17, -0.174, 0.022), (-0.23, -0.174, 0.022)],
+    "tail": [(0.212, -0.224, 0.09, 0.025), (-0.218, -0.224, 0.09, 0.025)],
+    "extra_nodes": {"Attach.Hitch": (0.61, 0.0, -0.12)},   # the fifth wheel, between the rear axles
+    "nodes": {"front_z": -0.25, "grille_z": -0.1, "hood_x": -0.7, "roof_x": -0.42, "cabin_z": 0.2, "door_x": -0.38,
+              "side_y": 0.3, "door_z": -0.05, "rear_z": -0.25, "seat": (-0.40, -0.146, 0.004),
+              "seat2": (-0.40, 0.146, 0.004), "exhaust": (-0.33, -0.27, 0.46)},
+}
+TRAILER = {
+    "tris": 6000, "origin": "centre", "texture_px": 1024,
+    "wheels": [("Wheel.RL", 0.565, (0.077, 0.186), 0.085), ("Wheel.RR", 0.565, (0.077, 0.186), 0.085),
+               ("Wheel.RL2", 0.736, (0.077, 0.186), 0.086), ("Wheel.RR2", 0.736, (0.077, 0.186), 0.086)],
+    "tail": [(0.14, -0.119, 0.065, 0.02), (-0.142, -0.119, 0.065, 0.02)],
+    "front_z": 0.0,
+    "extra_nodes": {"Attach.Hitch": (-0.85, 0.0, -0.135)},   # the kingpin under the front
+}
+
+
+def vehicle(name, length, display, extra, cfg):
+    def build():
+        return import_vehicle(name, length, display, extra, cfg)
+    return build
+
+
 def gang_bike():
-    return import_gang("rust_saints_bike", 2.3, "Rust Saints Chopper",
+    return import_vehicle("rust_saints_bike", 2.3, "Rust Saints Chopper",
                        {"kind": "gang", "brand": "Rust Saints", "paint": "#C25A26"}, BIKE)
 
 
 def gang_raider():
-    return import_gang("rust_saints_raider", 5.0, "Rust Saints Raider",
+    return import_vehicle("rust_saints_raider", 5.0, "Rust Saints Raider",
                        {"kind": "gang", "brand": "Rust Saints", "paint": "#B4532A"}, RAIDER)
 
 
 def gang_towrig():
-    return import_gang("rust_saints_towrig", 8.8, "Rust Saints Tow Rig",
+    return import_vehicle("rust_saints_towrig", 8.8, "Rust Saints Tow Rig",
                        {"kind": "boss", "brand": "Rust Saints", "paint": "#7A3B1E", "hook_pivot_axis": "x",
                         "weak_points": ["WeakPoint.TankL", "WeakPoint.TankR", "WeakPoint.Winch"]}, TOWRIG)
 
@@ -943,6 +1092,27 @@ OVERRIDES = {
     ("cars", "rust_saints_bike"): gang_bike,
     ("cars", "rust_saints_raider"): gang_raider,
     ("cars", "rust_saints_towrig"): gang_towrig,
+    ("cars", "vance_thoroughbred"): vehicle("vance_thoroughbred", 4.75, "Vance Thoroughbred",
+                                            {"kind": "car", "brand": "Vance Motor Co.", "paint": "#2F6DB5"}, THOROUGHBRED),
+    ("cars", "meridian_kestrel"): vehicle("meridian_kestrel", 4.75, "Meridian Kestrel",
+                                          {"kind": "car", "brand": "Meridian", "paint": "#E8641E"}, KESTREL),
+    ("cars", "coronet_skyliner"): vehicle("coronet_skyliner", 5.6, "Coronet Skyliner",
+                                          {"kind": "car", "brand": "Coronet", "paint": "#7FC8C0", "roof_removable": True}, CORONET),
+    ("cars", "stratos_r9"): vehicle("stratos_r9", 4.5, "Stratos R9",
+                                    {"kind": "car", "brand": "Stratos Racing", "paint": "#F2B705"}, STRATOS),
+    ("cars", "volta_arc"): vehicle("volta_arc", 4.3, "Volta Arc",
+                                   {"kind": "car", "brand": "Volta", "paint": "#DDE6EA", "electric": True}, VOLTA),
+    ("cars", "ridgeback_outlaw"): vehicle("ridgeback_outlaw", 5.5, "Ridgeback Outlaw 4x4",
+                                          {"kind": "car", "brand": "Ridgeback", "paint": "#6B7140"}, RIDGEBACK),
+    ("cars", "pioneer_wanderer"): vehicle("pioneer_wanderer", 8.6, "Pioneer Wanderer RV",
+                                          {"kind": "car", "brand": "Pioneer Coach", "paint": "#E9DFC4",
+                                           "mobile_safe_stop": True}, WANDERER),
+    ("cars", "halvorsen_titan18"): vehicle("halvorsen_titan18", 7.2, "Halvorsen Titan 18",
+                                           {"kind": "car", "brand": "Halvorsen Freight", "paint": "#1E3F66", "tow_hitch": True,
+                                            "extra_wheels": ["Wheel.RL2", "Wheel.RR2"]}, TITAN),
+    ("cars", "halvorsen_trailer"): vehicle("halvorsen_trailer", 14.0, "Halvorsen Freight Trailer",
+                                           {"kind": "trailer", "brand": "Halvorsen Freight", "paint": "#1E3F66",
+                                            "extra_wheels": ["Wheel.RL2", "Wheel.RR2"]}, TRAILER),
     ("characters", "cal"): char_cal,
     ("characters", "june"): char_june,
     ("characters", "gang_rider"): char_rider,

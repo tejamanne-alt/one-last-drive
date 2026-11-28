@@ -3,8 +3,7 @@
 The models made in Meshy from the prompt sheets (`docs/art/prompt-sheet-3d.md`), named as the sheets ask. They
 are the sources the Blender import fits to the game; nothing here is loaded by Unity directly.
 `tools/blender/meshy_import.py` turns each into its game model under `Assets/OneLastDrive/Resources/Models/`
-(`python tools/blender/build_all.py --kit characters`, or `--kit cars --only vance_stallion_gt rust_saints_bike
-rust_saints_raider rust_saints_towrig`); see "Meshy models" in `docs/ASSET_CONTRACT.md`. The infected's animation files supply their clips
+(`python tools/blender/build_all.py --kit characters`, or `--kit cars --only <names>`); see "Meshy models" in `docs/ASSET_CONTRACT.md`. The infected's animation files supply their clips
 (slow walk, walk, run, hit, thrown, fall, and the scream a brute gives at the car), baked into their game
 models; the heroes and the rider are still posed by code.
 
@@ -37,6 +36,15 @@ bloater, brute. In a horde, odd outfit variants of shamblers and runners are the
 | `cars/rust_saints_bike.glb` | The Rust Saints' chopper, textured, not rigged (converted the same way) | 10,284 | the same |
 | `cars/rust_saints_raider.glb` | The Rust Saints' raider car | 6,570 | the same |
 | `cars/rust_saints_towrig.glb` | The Rust Saints' tow rig, the Level 3 boss | 13,030 | the same |
+| `cars/vance_thoroughbred.glb` | Vance Thoroughbred, Cal's last car (Levels 17 and 18) | 20,250 | the same |
+| `cars/meridian_kestrel.glb` | Meridian Kestrel, the storm-chase car (Level 7) | 23,348 | the same |
+| `cars/coronet_skyliner.glb` | Coronet Skyliner, the 1949 convertible (built open, top down) | 24,048 | the same |
+| `cars/stratos_r9.glb` | Stratos R9, the supercar | 21,006 | the same |
+| `cars/volta_arc.glb` | Volta Arc, the electric hatchback | 4,620 | the same |
+| `cars/ridgeback_outlaw.glb` | Ridgeback Outlaw 4x4 pickup | 45,028 | the same |
+| `cars/pioneer_wanderer.glb` | Pioneer Wanderer RV | 21,258 | the same |
+| `cars/halvorsen_titan18.glb` | Halvorsen Titan 18 semi tractor | 41,506 | the same |
+| `cars/halvorsen_trailer.glb` | Halvorsen 53-foot box trailer | 3,174 | the same |
 
 Animation clips:
 
@@ -48,6 +56,11 @@ Animation clips:
   - waitress: Crouch_Charge_and_Throw, Hit_Reaction_1
   - runner and student: Crouch_Charge_and_Throw, falling_down, Hit_Reaction_to_Waist
   - bloater and brute: Hit_Reaction_1
+
+The other vehicles in the game: the Thoroughbred, Kestrel, Coronet, Stratos and Volta, then the Ridgeback, the
+Wanderer and the Titan 18 (the trailer, 14 m long, isn't shown):
+
+![The vehicles](../../docs/previews/meshy_vehicles.png)
 
 The Rust Saints' vehicles in the game, a rider at each wheel (chopper, raider, tow rig):
 

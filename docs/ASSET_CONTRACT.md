@@ -148,8 +148,10 @@ point they bolt onto and face forward like the car.
 
 ## Meshy models
 
-Cal, June, the Rust Saints rider, the Vance Stallion GT, the Rust Saints' chopper, raider and tow rig, and
-the six infected (shambler, runner, bloater, brute, and the two women: the waitress, a shambler, and the
+Cal, June, the Rust Saints rider, the Vance Stallion GT and Cal's later cars (the Coronet Skyliner, Stratos
+R9, Volta Arc, Ridgeback Outlaw, Pioneer Wanderer, Halvorsen Titan 18 and its trailer, and two with no level
+yet: the Meridian Kestrel and the Vance Thoroughbred), the Rust Saints' chopper, raider and tow rig, and the
+six infected (shambler, runner, bloater, brute, and the two women: the waitress, a shambler, and the
 student, a runner) come from Meshy
 (`art/meshy/`) and replace their scripted stand-ins. They follow the rules above, with these differences:
 
@@ -161,8 +163,8 @@ student, a runner) come from Meshy
   tow rig's weak points redden as they take damage).
 - **Smooth shading**, with edges sharper than 40 degrees (60 on people) kept hard.
 - **Budgets.** The car is about 18,000 triangles (Meshy's 29,554 decimated to 16,000, plus the
-  damage swaps and lamps); the chopper and the raider about 8,000, the tow rig about 12,500 (the
-  chopper's colour map at 1024); Cal 10,000, June and the rider about 5,500; the infected 3,500 (the
+  damage swaps and lamps); the later cars 13,000 to 15,000 (the Volta 5,400, the trailer 3,200, its map at
+  1024); the chopper and the raider about 8,000, the tow rig about 12,500 (the chopper's colour map at 1024); Cal 10,000, June and the rider about 5,500; the infected 3,500 (the
   bloater 4,000, the brute 4,500), since dozens share the screen.
 - **Cars** have every node in the table above except `Windshield` and `Windshield.Cracked` (the
   glass and its grille are in the texture). The hood, doors and front end are cut out of the body,
@@ -170,7 +172,11 @@ student, a runner) come from Meshy
   (`Wheel.FL`, `Wheel.RL`); its fuel tank is its `Hood`, its crash bars its `Bumper.F` and its engine
   covers its doors. The tow rig has four wheels, not six, and its crane (`Hook`, pivoting at the
   boom's foot), fuel tanks (`WeakPoint.TankL`, `WeakPoint.TankR`) and winch drum (`WeakPoint.Winch`)
-  are cut out of the body. A wheel can't always come away whole (a fender over its top, a swing arm
+  are cut out of the body. The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
+  fifth wheel as `Attach.Hitch`; the trailer has its two rear axles, its kingpin as `Attach.Hitch` and no
+  hood, doors or headlights. Long vehicles (the Titan, the RV, the trailer) have their origin midway along
+  their length rather than between the axles. The Coronet was built open, so it has no `Roof` to fold.
+  A wheel can't always come away whole (a fender over its top, a swing arm
   across its front); what stays behind is round, so it doesn't show while the wheel turns.
 - **Characters are skinned humanoids**, not puppets: one mesh, `Body`, on an armature with Meshy's
   Unity humanoid bone names (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftUpperArm`,
