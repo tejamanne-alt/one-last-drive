@@ -16,8 +16,9 @@ Both levels are also playable on their own from **Choose a Road**.
 Cal's own car, and the one every run starts in: a Civic-style compact four-door (fictional brand,
 Hoshi Motors) in sun-faded burgundy, deeper on the flanks and bleached on top, with a grey-primer
 replacement fender and rust at the arches. The armor is moderate and home-welded: a tube push bar,
-a riveted plate over the engine, steel sill plates, arch guards, mesh over the rear windows and
-headlights, and a roof rack carrying a jerry can and a tarp roll.
+a riveted plate over the engine, steel sill plates, arch guards, welded mesh grilles over the glass
+on all four sides (windscreen, side windows and rear window) and over the headlights, and a roof rack
+carrying a jerry can and a tarp roll.
 
 | | Kite | Stallion (for comparison) |
 | --- | --- | --- |

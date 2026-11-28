@@ -74,7 +74,8 @@ JUNE = ("June, a ten-year-old girl, tall for her age with an older child's face 
 KITE = ("their car, the Hoshi Kite, a sun-faded burgundy compact four-door sedan in the style of a 1990s Japanese "
         "economy car, a fictional make with a plain grille and no badge, emblem or logo anywhere, armoured by hand with "
         "a welded steel push bar, a riveted plate bolted on the hood, wire-mesh cages over the headlights, a matte grey "
-        "primer front-left fender, welded mesh over the rear windows (the front windows clear), rust round the wheel "
+        "primer front-left fender, welded steel mesh grilles over the glass on all four sides (the windscreen, every side window and "
+        "the rear window, the windscreen's a wider weave), rust round the wheel "
         "arches, and a roof rack with a red jerry can and a strapped olive tarp roll")
 INFECTED = ("the infected, people the virus has turned, with sallow, mottled grey-green skin, sunken cheeks and eyes "
             "clouded pale with a faint yellow-green glow, in torn, grimy clothes")
@@ -102,8 +103,8 @@ LOOKS = [
               "door handles and about four metres from its right (passenger) side, on a 40mm anamorphic lens. The car "
               "is seen side-on in the middle of the frame, travelling from left to right; the road and the cornfields "
               "run behind it.",
-         blocking=f"Both heroes are inside the car, in the two front seats, seen through the open front passenger "
-                  f"window. Nearest us in the passenger seat is {JUNE}: her red sketchbook closed on her lap, she "
+         blocking=f"Both heroes are inside the car, in the two front seats, seen through the welded mesh over the "
+                  f"front passenger window, its glass rolled down. Nearest us in the passenger seat is {JUNE}: her red sketchbook closed on her lap, she "
                   f"turns to look out of the window at the cornfield, wary but steady. Beyond her at the wheel, on the "
                   f"far side of the car, is {CAL}: both hands on the wheel, he glances across at her. Behind the car, "
                   f"in the corn on both sides of the road, a dozen of {INFECTED} push out between the stalks toward "

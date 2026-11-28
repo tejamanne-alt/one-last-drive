@@ -426,8 +426,9 @@ VEHICLES = [
      "the roof and hood and deeper burgundy down the sides. Survivor modifications, armoured by hand: a welded steel "
      "tube push bar across the nose, a riveted steel plate bolted on the hood, wire-mesh cages over the headlights, the "
      "front-left fender replaced with a matte grey primer panel, rust around the wheel arches and sills, riveted steel "
-     "strips along both sills, bolted steel guards over the rear wheel arches, welded steel mesh over the rear side "
-     "windows and the rear window (the front windows clear), a roof rack with a red jerry can and a strapped olive "
+     "strips along both sills, bolted steel guards over the rear wheel arches, welded steel mesh grilles over the glass "
+     "on all four sides (the windscreen, all four side windows and the rear window, the windscreen's grille a "
+     "wider weave to see through), a roof rack with a red jerry can and a strapped olive "
      "tarp roll, a small lip spoiler, a dented exhaust and plain steel wheels. A blank, sun-bleached licence plate",
      "Its only one-sided part is the replacement front-left fender in matte grey primer: in the front view it is on "
      "the right-hand side of the picture (the car's own left), in the left side view it is the fender over the front "

@@ -248,7 +248,7 @@ and hood and deeper burgundy down the sides. Survivor modifications, armoured by
 steel tube push bar across the nose, a riveted steel plate bolted on the hood, wire-mesh cages over
 the headlights, the front-left fender replaced with a matte grey primer panel, rust around the
 wheel arches and sills, riveted steel strips along both sills, bolted steel guards over the rear
-wheel arches, welded steel mesh over the rear side windows and rear window (front windows clear), a
+wheel arches, welded steel mesh grilles over the glass on all four sides (windscreen, side windows and rear window), a
 roof rack with a red jerry can and a strapped olive tarp roll, a small lip spoiler, a dented
 exhaust, plain steel wheels. A blank, sun-bleached licence plate. No driver, empty dark-tinted
 windows, four round separate wheels, no lettering, no logos, no badges. Plain light grey background.

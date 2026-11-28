@@ -661,8 +661,9 @@ def build_hoshi_kite():
     stubby trunk. Paint is sun-faded (lighter on top than down the sides), one
     front fender is a grey-primer replacement, rust eats the arches, and the
     armour is the kind a getaway driver welds on himself: push bar, a riveted
-    plate over the engine, sill plates, mesh over the rear glass, lamp cages,
-    and a roof rack with a jerry can."""
+    plate over the engine, sill plates, welded mesh grilles over the glass on all
+    four sides (windscreen, both side windows front and back, rear window), lamp
+    cages, and a roof rack with a jerry can."""
     axle = 0.31
     hw = 0.88
     lower = outline(0.2, -2.16, 2.18, [(-1.31, 0.39, axle), (1.31, 0.39, axle)], [
@@ -720,7 +721,33 @@ def build_hoshi_kite():
             for i in range(len(pts) - 1):
                 b.beam((s * (hw + 0.012), pts[i][0], pts[i][1]), (s * (hw + 0.012), pts[i + 1][0], pts[i + 1][1]), 0.045, 0.02,
                        up=(s, 0, 0), color=PAL["gunmetal"], extend=0.01)
-        # welded mesh over the rear side windows (front ones stay clear to drive by)
+        # welded mesh grilles over the glass on all four sides; the windscreen's is a wide weave to drive by
+        a_slope = (-0.1 + 0.84) / (1.42 - 0.9)   # the A-pillar line: y = -0.84 + (z - 0.9) * a_slope
+        for s in (1, -1):
+            # front side windows: bars from the A-pillar back to the B-pillar
+            for z in (0.97, 1.13, 1.29):
+                y0 = -0.84 + (z - 0.9) * a_slope + 0.06
+                b.beam((s * (window_x(z) + 0.025), y0, z), (s * (window_x(z) + 0.025), b_pillar - 0.06, z), 0.018, **weld)
+            for y in (-0.45, -0.15, 0.15):
+                ztop = min(1.38, 0.9 + (y + 0.84) / a_slope - 0.04)
+                if ztop < 1.0:
+                    continue
+                b.beam((s * (window_x(0.95) + 0.025), y, 0.95), (s * (window_x(ztop) + 0.025), y, ztop), 0.018, **weld)
+        # windscreen: along the glass from its base (-0.82, 0.92) to its top (-0.12, 1.41), a hair proud of it
+        ws_a, ws_b = (-0.82, 0.92), (-0.12, 1.41)
+        dy, dz = ws_b[0] - ws_a[0], ws_b[1] - ws_a[1]
+        ln = (dy * dy + dz * dz) ** 0.5
+        off = (-dz / ln * 0.03, dy / ln * 0.03)   # outward normal (forward and up)
+        for k in range(3):
+            t = (k + 0.5) / 3
+            y = ws_a[0] + dy * t + off[0]
+            z = ws_a[1] + dz * t + off[1]
+            w = 0.66 - 0.06 * t - 0.07
+            b.beam((w, y, z), (-w, y, z), 0.016, **weld)
+        for x in (-0.45, 0.0, 0.45):
+            b.beam((x, ws_a[0] + off[0] + 0.02, ws_a[1] + off[1] + 0.02),
+                   (x, ws_b[0] + off[0] - 0.02, ws_b[1] + off[1] - 0.02), 0.016, **weld)
+        # rear side windows
         for s in (1, -1):
             zs = [0.97, 1.13, 1.29]
             for z in zs:
