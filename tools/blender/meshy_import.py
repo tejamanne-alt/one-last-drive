@@ -1064,6 +1064,52 @@ def import_character(name, height, display, extra, texture_px=2048, max_tris=Non
     return K.export_skinned(name, "characters", display, e, nodes, clip_fps=CLIP_FPS if anims else None)
 
 
+# ------------------------------------------------------------------ static props
+
+def import_statue(name, height, display, category, max_tris, texture_px=2048, extra=None):
+    """A textured Meshy prop that stands still (the Wrench Giant): one mesh scaled to ``height`` with its base on
+    the ground and its footing (the lowest tenth of it) centred on the origin, facing -Y as Meshy builds it,
+    decimated to ``max_tris``; its colour map is saved beside it. The footprint is the footing's."""
+    def build():
+        src = source("route66", name)
+        K.reset_scene()
+        bpy.ops.import_scene.gltf(filepath=src)
+        meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+        image = base_color_image(meshes[0])
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in meshes:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = meshes[0]
+        if len(meshes) > 1:
+            bpy.ops.object.join()
+        mesh = bpy.context.view_layer.objects.active
+        for o in list(bpy.context.scene.objects):
+            if o is not mesh:
+                bpy.data.objects.remove(o)
+        mesh.parent = None
+        bpy.context.view_layer.update()
+        lo, hi = K.scene_bounds([mesh])
+        k = height / (hi.z - lo.z)
+        mesh.scale = mesh.scale * k
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        lo, hi = K.scene_bounds([mesh])
+        foot = [v.co for v in mesh.data.vertices if v.co.z < lo.z + 0.1 * (hi.z - lo.z)]
+        fx0, fx1 = min(p.x for p in foot), max(p.x for p in foot)
+        fy0, fy1 = min(p.y for p in foot), max(p.y for p in foot)
+        mesh.data.transform(Matrix.Translation((-(fx0 + fx1) / 2, -(fy0 + fy1) / 2, -lo.z)))
+        decimate(mesh, max_tris)
+        mesh.name = mesh.data.name = "Body"
+        textured(mesh)
+        smooth(mesh, 50.0)
+        tex = name + "_color"
+        save_base_color(image, os.path.join(K.MODELS_DIR, "route66", tex + ".jpg"), texture_px)
+        e = {"category": category, "solid": True, "texture": tex, "source": os.path.relpath(src, ROOT)}
+        e.update(extra or {})
+        return K.export_model(name, "route66", display_name=display,
+                              footprint=(round(fx1 - fx0, 2), round(fy1 - fy0, 2)), extra=e, smooth=True)
+    return build
+
+
 # ------------------------------------------------------------------ registration
 
 def car_stallion():
@@ -1128,6 +1174,8 @@ OVERRIDES = {
     # Women among the infected: a shambler and a runner (new models with no scripted stand-in).
     ("characters", "zombie_waitress"): zombie("zombie_waitress", 1.68, "Shambler (waitress)", 3500),
     ("characters", "zombie_student"): zombie("zombie_student", 1.65, "Runner (student)", 3500),
+    # The Wrench Giant, the roadside landmark of Level 8: a fibreglass mechanic on his plinth, 9 m tall.
+    ("route66", "roadside_giant"): import_statue("roadside_giant", 9.0, "Roadside Giant", "landmark", 6000),
 }
 
 for (kit, nm), fn in OVERRIDES.items():

@@ -177,7 +177,8 @@ Cal, June, the Rust Saints rider, the Vance Stallion GT and Cal's later cars (th
 R9, Volta Arc, Ridgeback Outlaw, Pioneer Wanderer, Halvorsen Titan 18 and its trailer, and two with no level
 yet: the Meridian Kestrel and the Vance Thoroughbred), the Rust Saints' chopper, raider and tow rig, and the
 six infected (shambler, runner, bloater, brute, and the two women: the waitress, a shambler, and the
-student, a runner) come from Meshy
+student, a runner), and the Wrench Giant (`roadside_giant`, a statue: one textured mesh, 9 m tall, its plinth on the
+origin) come from Meshy
 (`art/meshy/`) and replace their scripted stand-ins. They follow the rules above, with these differences:
 
 - **Their own texture.** The colour map is saved beside the model as `<name>_color.jpg` (2048 px;

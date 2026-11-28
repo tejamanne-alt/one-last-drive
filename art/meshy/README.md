@@ -45,6 +45,7 @@ bloater, brute. In a horde, odd outfit variants of shamblers and runners are the
 | `cars/pioneer_wanderer.glb` | Pioneer Wanderer RV | 21,258 | the same |
 | `cars/halvorsen_titan18.glb` | Halvorsen Titan 18 semi tractor | 41,506 | the same |
 | `cars/halvorsen_trailer.glb` | Halvorsen 53-foot box trailer | 3,174 | the same |
+| `route66/roadside_giant.glb` | The Wrench Giant, Level 8's roadside landmark: a fibreglass mechanic with a giant wrench on his plinth, textured, not rigged (converted the same way); 9 m tall in game | 3,406 | the same |
 
 Animation clips:
 

@@ -214,8 +214,8 @@
     {
       "name": "roadside_giant",
       "display_name": "Roadside Giant",
-      "size": [3.097, 8.983, 2.143],
-      "footprint": [2.0, 1.8],
+      "size": [4.386, 9.0, 2.24],
+      "footprint": [3.35, 2.24],
       "category": "landmark"
     },
     {

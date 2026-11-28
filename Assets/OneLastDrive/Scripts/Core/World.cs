@@ -100,7 +100,7 @@ namespace OneLastDrive.Core
             { "farmhouse", new Footprint(9.2f, 8.6f, 9.3f, ObstacleKind.Building) },
             { "barn", new Footprint(12.7f, 18.0f, 11.6f, ObstacleKind.Building) },
             { "overlook_sign", new Footprint(1.4f, 0.2f, 1.8f, ObstacleKind.Sign) },
-            { "roadside_giant", new Footprint(2.2f, 1.6f, 9, ObstacleKind.Sign) },
+            { "roadside_giant", new Footprint(3.35f, 2.24f, 9, ObstacleKind.Sign) },
             { "radio_tower", new Footprint(2, 2, 40, ObstacleKind.Pole) },
             { "street_light", new Footprint(0.3f, 0.3f, 7, ObstacleKind.Pole, true) },
             { "wreck_sedan", new Footprint(1.9f, 4.6f, 1.3f, ObstacleKind.Wreck, false, 1300) },
