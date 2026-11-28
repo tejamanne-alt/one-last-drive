@@ -563,7 +563,7 @@ SPECS = {
 
 
 # The other groups of models live in their own modules (r66_<group>.py, each with a SPECS dict of its own).
-GROUPS = ("r66_motel", "r66_farm", "r66_props")
+GROUPS = ("r66_motel", "r66_farm", "r66_props", "r66_land")
 for _g in GROUPS:
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _g + ".py")):
         try:
@@ -580,7 +580,12 @@ def _override(name):
 
 import meshy_import as _MI  # noqa: E402
 
+_scripted = {md.name for md in K.REGISTRY.get("route66", [])}
 for _name in SPECS:
     if _MI.source("route66", _name):        # a Meshy model of it replaces the part-built one (meshy_import.py)
         continue
-    K.OVERRIDES[("route66", _name)] = _override(_name)
+    if _name in _scripted:
+        K.OVERRIDES[("route66", _name)] = _override(_name)
+    else:
+        # A model only built from parts (the land's scenery, r66_land.py): it joins the kit itself.
+        K.REGISTRY.setdefault("route66", []).append(K.ModelDef(_name, "route66", _override(_name), SPECS[_name].display))

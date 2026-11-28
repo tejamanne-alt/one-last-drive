@@ -2,11 +2,11 @@
 //
 // Plain HLSL with no Unity includes, so it can be compiled on its own (tools/shaders/check_ground.sh).
 // The fields come from the same numbers as Landscape.FieldAt in Core/Land.cs: the survey grid turned by
-// _OLD_LandGrid.xy, half-mile cells cut into one to four strips, a crop picked from the style's table, rows the
+// _OLD_LandGrid.xy, quarter-mile cells cut into one to three strips, a crop picked from the style's table, rows the
 // long way of the strip, gravel section roads on the mile lines. Keep the two in step.
 //
 // Globals (set by LandPainter.Bind):
-//   _OLD_LandGrid     x cos, y sin of the grid's turn, z the cell (804.672 m), w the land's seed
+//   _OLD_LandGrid     x cos, y sin of the grid's turn, z the cell (402.336 m, a quarter mile), w the land's seed
 //   _OLD_CropUpTo[8]  x: running share of the crop table (unused entries 2)
 //   _OLD_CropBase[8]  rgb the crop's ground, w its row spacing in metres (0: no rows)
 //   _OLD_CropRow[8]   rgb its rows or furrows, w how mottled it is
@@ -73,7 +73,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float up, out float ink)
     float2 cell = floor(g / sec);
     float2 l = g - cell * sec;
     float stackV = OLD_LandH(cell.x, cell.y, 0.0) < 0.5 ? 1.0 : 0.0;
-    float n = 1.0 + floor(OLD_LandH(cell.x, cell.y, 1.0) * 3.999);
+    float n = 1.0 + floor(OLD_LandH(cell.x, cell.y, 1.0) * 2.999);
     float w = sec / n;
     float across = lerp(l.x, l.y, stackV);
     float k = floor(across / w);
@@ -117,7 +117,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float up, out float ink)
     ink = (1.0 - smoothstep(0.0, ew * 1.5 + 0.04, edge)) * saturate(2.0 - ew * 0.6) * _OLD_LandDetail.y;
 
     // Gravel section roads on the mile lines, with their mown verges and two wheel tracks.
-    float mile = 2.0 * sec;
+    float mile = 4.0 * sec;
     float2 r = abs(g - round(g / mile) * mile);
     float roadDist = min(r.x, r.y);
     float gh = _OLD_LandGravel.w;

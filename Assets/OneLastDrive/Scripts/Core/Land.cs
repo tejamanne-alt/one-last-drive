@@ -82,7 +82,8 @@ namespace OneLastDrive.Core
     /// </summary>
     public sealed class Landscape
     {
-        public const float Section = 804.672f;     // half a mile: the grid's cell
+        public const float Section = 402.336f;     // a quarter mile: the grid's cell (a quarter-quarter section)
+        public const int MileCells = 4;            // section roads run every fourth cell line, on the mile lines
         public const float FarmRoadHalf = 3.2f;     // a gravel section road's half width
         public readonly LandDef Def;
         public readonly float BaseY;
@@ -94,6 +95,9 @@ namespace OneLastDrive.Core
 
         /// <summary>Lawns round farmsteads and houses: x, z and radius (laid by the scenery plan).</summary>
         public readonly List<Vector3> Yards = new List<Vector3>();
+
+        /// <summary>Gravel and cinder ground off the fields (a pumpjack's pad): x, z and radius, painted as town ground.</summary>
+        public readonly List<Vector3> Lots = new List<Vector3>();
 
         public Landscape(LevelDef level)
         {
@@ -139,8 +143,8 @@ namespace OneLastDrive.Core
         private float H(float a, float b, float salt) => Hash12(a + Def.Seed * 17.13f + salt * 3.7f, b - Def.Seed * 7.71f + salt * 11.3f);
 
         /// <summary>
-        /// The field at a point. Each half-mile cell of the grid is one field or is cut into two to four strips, all
-        /// one way; rows run the long way of the strip. Section roads (gravel) run on every mile line both ways.
+        /// The field at a point. Each quarter-mile cell of the grid is one field or is cut into two or three strips,
+        /// all one way; rows run the long way of the strip. Section roads (gravel) run on every mile line both ways.
         /// </summary>
         public FieldInfo FieldAt(float x, float z)
         {
@@ -148,7 +152,7 @@ namespace OneLastDrive.Core
             float cu = (float)Math.Floor(g.X / Section), cv = (float)Math.Floor(g.Y / Section);
             float lu = g.X - cu * Section, lv = g.Y - cv * Section;
             bool stackV = H(cu, cv, 0f) < 0.5f;
-            int n = 1 + (int)(H(cu, cv, 1f) * 3.999f);
+            int n = 1 + (int)(H(cu, cv, 1f) * 2.999f);
             float w = Section / n;
             float across = stackV ? lv : lu;
             float k = (float)Math.Floor(across / w);
@@ -156,7 +160,7 @@ namespace OneLastDrive.Core
             float edge = MathX.Min(MathX.Min(lu, Section - lu), MathX.Min(lv, Section - lv));
             edge = MathX.Min(edge, MathX.Min(inStrip, w - inStrip));
             float id = H(cu * 4f + (stackV ? 0f : k), cv * 4f + (stackV ? k : 0f), 2f);
-            float mile = 2f * Section;
+            float mile = MileCells * Section;
             float ru = MathX.Abs(g.X - (float)Math.Round(g.X / mile) * mile);
             float rv = MathX.Abs(g.Y - (float)Math.Round(g.Y / mile) * mile);
             return new FieldInfo
@@ -215,7 +219,7 @@ namespace OneLastDrive.Core
             var mask = new Vector4(
                 n.Found ? 1f - MathX.SmoothStep(n.Bounds + 2f, n.Bounds + 14f, n.Dist) : 0f,
                 YardAt(x, z),
-                TownAt(x, z),
+                MathX.Max(TownAt(x, z), LotAt(x, z)),
                 Wild(x, z));
             return new LandSample { Height = HeightNear(n, x, z), Mask = mask, Road = n };
         }
@@ -309,10 +313,15 @@ namespace OneLastDrive.Core
         }
 
         /// <summary>How much a point is lawn, 0..1 (the yards laid by the scenery plan).</summary>
-        public float YardAt(float x, float z)
+        public float YardAt(float x, float z) => Within(Yards, x, z);
+
+        /// <summary>How much a point is a gravel lot, 0..1 (the pads laid by the scenery plan).</summary>
+        public float LotAt(float x, float z) => Within(Lots, x, z);
+
+        private static float Within(List<Vector3> discs, float x, float z)
         {
             float best = 0f;
-            foreach (var y in Yards)
+            foreach (var y in discs)
             {
                 float dx = x - y.X, dz = z - y.Y;
                 float d2 = dx * dx + dz * dz;

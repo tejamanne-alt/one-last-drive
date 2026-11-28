@@ -59,7 +59,7 @@ namespace OneLastDrive.Core.Levels
                 GridAngleDeg = 36f,
                 Relief = 3.2f,
                 FarmChance = 0.6f,
-                TreeLines = 0.32f,
+                TreeLines = 0.4f,
             };
             def.Land.Towns.Add(new TownZone { Name = "Springfield", S0 = 2380f, S1 = 3180f, Depth = 320f, Downtown = true });
 

@@ -24,6 +24,12 @@ static class LandPreview
         Directory.CreateDirectory(outDir);
         LevelDef def = level == 8 ? Level08UnderTheStars.Build() : Level03Springfield.Build();
         var land = new Landscape(def);
+        var t0 = DateTime.Now;
+        var scenery = new SceneryPlan(land);     // first: it lays the farmyards' lawns and the pads into the land
+        Console.WriteLine($"scenery: {scenery.Pieces.Count} pieces, {scenery.Farmsteads.Count} farmsteads, {(DateTime.Now - t0).TotalMilliseconds:0} ms");
+        var counts = new SortedDictionary<string, int>();
+        foreach (var p in scenery.Pieces) counts[p.Model] = counts.TryGetValue(p.Model, out int n) ? n + 1 : 1;
+        foreach (var kv in counts) Console.WriteLine($"  {kv.Key,-16} {kv.Value}");
         var look = Palette.For(def);
         var colors = Palette.Land(def.Land.Style, def.Time);
 
@@ -34,6 +40,27 @@ static class LandPreview
         var fwd = new Vector3(f.Tangent.X, 0f, f.Tangent.Y);
         var eye = car - fwd * 7.5f + new Vector3(0f, 2.9f, 0f);
         var at = car + fwd * 14f + new Vector3(0f, 0.6f, 0f);
+        if (a.Length > 3 && a[3] == "farm")
+        {
+            // The farmstead nearest this spot, seen from its section road's side, from 110 m off.
+            Vector2 best = default; float bd = float.MaxValue;
+            foreach (var fs in scenery.Farmsteads)
+            {
+                float d2 = (fs.X - car.X) * (fs.X - car.X) + (fs.Y - car.Z) * (fs.Y - car.Z);
+                if (d2 < bd) { bd = d2; best = fs; }
+            }
+            var fc = new Vector3(best.X, land.Height(best.X, best.Y), best.Y);
+            var dir = Vector3.Normalize(new Vector3(car.X - fc.X, 0f, car.Z - fc.Z));
+            eye = fc + dir * 110f + new Vector3(0f, 14f, 0f);
+            at = fc + new Vector3(0f, 4f, 0f);
+        }
+        if (a.Length > 3 && a[3] == "high")
+        {
+            // A look over the land from above and behind, to judge how it's laid out.
+            var side = new Vector3(f.Right.X, 0f, f.Right.Y);
+            eye = car - fwd * 160f + side * 60f + new Vector3(0f, 95f, 0f);
+            at = car + fwd * 420f;
+        }
 
         // Ground: the land's tiles round the camera and the strip beside the road, as WorldView streams them.
         var tiles = new LandTiles(land, main.BoundsHalfWidth + 44f);
@@ -47,6 +74,29 @@ static class LandPreview
 
         // The road: asphalt, shoulders and lines, as WorldView.BuildRoad lays them.
         WriteRoad(Path.Combine(outDir, "road.bin"), def, look, Math.Max(0f, mainS - 220f), Math.Min(main.Length, mainS + 900f));
+
+        // The scenery round the camera: model, position on the land, turn, size, the moving part's phase.
+        var models = new List<string>();
+        using (var w = new BinaryWriter(File.Create(Path.Combine(outDir, "scenery.bin"))))
+        {
+            var near = scenery.Pieces.FindAll(p => (p.X - eye.X) * (p.X - eye.X) + (p.Z - eye.Z) * (p.Z - eye.Z) < 2600f * 2600f);
+            // The level's own props beside the road, stood as WorldView stands them.
+            foreach (var pp in def.Props)
+            {
+                var path = def.Track.Paths[pp.Path];
+                var fr = path.Sample(pp.S);
+                var wp = path.WorldAt(pp.S, pp.D);
+                if ((wp.X - eye.X) * (wp.X - eye.X) + (wp.Z - eye.Z) * (wp.Z - eye.Z) > 1600f * 1600f) continue;
+                near.Add(new ScenePiece(pp.Model, wp.X, wp.Z, fr.Yaw * 180f / MathF.PI + pp.YawDeg, pp.Scale));
+            }
+            w.Write(near.Count);
+            foreach (var p in near)
+            {
+                int mi = models.IndexOf(p.Model);
+                if (mi < 0) { models.Add(p.Model); mi = models.Count - 1; }
+                w.Write((float)mi); w.Write(p.X); w.Write(land.Height(p.X, p.Z)); w.Write(p.Z); w.Write(p.Yaw); w.Write(p.Scale); w.Write(p.Phase);
+            }
+        }
 
         var sb = new StringBuilder();
         sb.Append("{\"eye\":[").Append(F(eye.X)).Append(',').Append(F(eye.Y)).Append(',').Append(F(eye.Z)).Append("],");
@@ -82,6 +132,8 @@ static class LandPreview
             for (int j = 0; j < L.Height.Length; j++) { if (j > 0) sb.Append(','); sb.Append(F(L.Height[j])); }
             sb.Append("]}");
         }
+        sb.Append("],\"models\":[");
+        for (int i = 0; i < models.Count; i++) { if (i > 0) sb.Append(','); sb.Append('"').Append(models[i]).Append('"'); }
         sb.Append("],\"baseY\":").Append(F(land.BaseY)).Append('}');
         File.WriteAllText(Path.Combine(outDir, "view.json"), sb.ToString());
         Console.WriteLine($"{def.Title} at {mainS} m: {keys.Count} tiles");

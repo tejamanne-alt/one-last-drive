@@ -157,8 +157,8 @@ namespace OneLastDrive.Game
                 // Aerial perspective: distance fades into the horizon haze, like an illustration. Far enough out that
                 // the land reads as country to the horizon (owner, 29 Nov 2026: "large world"), whose own layers
                 // carry on past it (Horizon).
-                FogStart = 70f,
-                FogEnd = 1500f,
+                FogStart = 90f,
+                FogEnd = 2200f,
             };
             switch (time)
             {
@@ -192,7 +192,7 @@ namespace OneLastDrive.Game
                     p.SunColor = Hex("#9DB2FF"); p.SunIntensity = 0.28f; p.AmbientColor = Hex("#2A3058"); p.ShadowTint = Hex("#1A1C3C");
                     p.SunDirection = new Vector3(-0.3f, -0.6f, -0.74f); p.FogColor = Hex("#1C2044"); p.GradeTint = Hex("#C8D2FF");
                     p.Stars = 1f; p.Moon = true; p.Headlights = true;
-                    p.FogStart = 60f; p.FogEnd = 900f;
+                    p.FogStart = 70f; p.FogEnd = 1200f;
                     p.Paper = Hex("#DCD6E8");
                     p.Asphalt = Hex("#2E2E3A"); p.Shoulder = Hex("#3E3B46");
                     p.NeonBoost = new Color(2.2f, 2.2f, 2.2f, 1f);

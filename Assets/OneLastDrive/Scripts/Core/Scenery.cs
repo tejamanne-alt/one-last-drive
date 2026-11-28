@@ -1,0 +1,299 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace OneLastDrive.Core
+{
+    /// <summary>One thing standing on the land: a model, where, which way it faces (degrees, as Unity turns), how big.</summary>
+    public struct ScenePiece
+    {
+        public string Model;
+        public float X, Z, Yaw, Scale;
+        public float Phase;     // where a moving part starts (a turbine's blades, a pumpjack's beam), 0..1
+
+        public ScenePiece(string model, float x, float z, float yaw, float scale = 1f, float phase = 0f)
+        {
+            Model = model; X = x; Z = z; Yaw = yaw; Scale = scale; Phase = phase;
+        }
+    }
+
+    /// <summary>
+    /// Everything standing on a level's land off the road, laid out once from the land's own grid and seed
+    /// (owner, 29 Nov 2026: "Create and place the assets ... build the world for the two levels"; after drive-2099's
+    /// island, whose verges, cover, crop fields and farms are laid by rule, never by hand):
+    /// <list type="bullet">
+    /// <item>farmsteads on the section roads: the house near the road, the barn, a machine shed, grain bins (and in
+    /// Illinois a stave silo), a yard light, and a windbreak of trees on two sides; their yards are lawn;</item>
+    /// <item>hedgerows along some field edges, and in Illinois woodlots;</item>
+    /// <item>pole lines down the section roads;</item>
+    /// <item>round bales lying in some pasture and stubble near the road;</item>
+    /// <item>in Oklahoma, a wind farm's rows on the high ground and pumpjacks nodding on their gravel pads.</item>
+    /// </list>
+    /// Nothing stands in the drivable corridor, near the level's own roadside buildings, or in a town (the towns are
+    /// laid separately). The view draws it all instanced (SceneryView); the previews draw the same list.
+    /// </summary>
+    public sealed class SceneryPlan
+    {
+        public const float Reach = 1700f;          // how far off the road the land is dressed; the horizon takes over
+        public readonly List<ScenePiece> Pieces = new List<ScenePiece>();
+        public readonly List<Vector2> Farmsteads = new List<Vector2>();
+        private readonly Landscape _land;
+        private readonly LandDef _def;
+        private readonly Rng _rng;
+
+        public SceneryPlan(Landscape land)
+        {
+            _land = land;
+            _def = land.Def;
+            _rng = new Rng(_def.Seed * 7919 + 17);
+            float sec = Landscape.Section;
+            // Every quarter-mile cell of the grid the dressed land touches.
+            var corners = new[]
+            {
+                land.ToGrid(land.Min.X - Reach, land.Min.Y - Reach), land.ToGrid(land.Max.X + Reach, land.Min.Y - Reach),
+                land.ToGrid(land.Min.X - Reach, land.Max.Y + Reach), land.ToGrid(land.Max.X + Reach, land.Max.Y + Reach),
+            };
+            float u0 = float.MaxValue, u1 = float.MinValue, v0 = float.MaxValue, v1 = float.MinValue;
+            foreach (var c in corners) { u0 = MathX.Min(u0, c.X); u1 = MathX.Max(u1, c.X); v0 = MathX.Min(v0, c.Y); v1 = MathX.Max(v1, c.Y); }
+            int cu0 = (int)Math.Floor(u0 / sec), cu1 = (int)Math.Floor(u1 / sec), cv0 = (int)Math.Floor(v0 / sec), cv1 = (int)Math.Floor(v1 / sec);
+            var cells = new List<(int cu, int cv)>();
+            for (int cu = cu0; cu <= cu1; cu++)
+                for (int cv = cv0; cv <= cv1; cv++)
+                {
+                    var mid = land.FromGrid((cu + 0.5f) * sec, (cv + 0.5f) * sec);
+                    if (land.OffRoad(mid.X, mid.Y) < Reach + sec * 0.7f) cells.Add((cu, cv));
+                }
+
+            foreach (var (cu, cv) in cells) Farmsteads_(cu, cv);
+            foreach (var (cu, cv) in cells) Hedgerows(cu, cv);
+            if (_def.Style == LandStyle.Cornbelt) foreach (var (cu, cv) in cells) Woodlot(cu, cv);
+            foreach (var (cu, cv) in cells) Poles(cu, cv);
+            foreach (var (cu, cv) in cells) Bales(cu, cv);
+            if (_def.WindFarm) foreach (var (cu, cv) in cells) Turbines(cu, cv);
+            if (_def.Style == LandStyle.RedPlains) Pumpjacks(cells);
+        }
+
+        // ------------------------------------------------------------------ where things may stand
+
+        /// <summary>Clear of the road (and the level's own buildings beside it), of towns, and on farmable ground.</summary>
+        private bool Free(float x, float z, float offRoad)
+        {
+            if (_land.OffRoad(x, z) < offRoad) return false;
+            if (_land.TownAt(x, z) > 0.02f) return false;
+            if (_land.Wild(x, z) > 0.3f) return false;
+            return true;
+        }
+
+        private bool NearFarm(float x, float z, float r)
+        {
+            foreach (var f in Farmsteads) if (Vector2.DistanceSquared(f, new Vector2(x, z)) < r * r) return true;
+            return false;
+        }
+
+        private static float Yaw(Vector2 dir) => MathX.Atan2(dir.X, dir.Y) * 180f / MathX.Pi;
+
+        private float H(float a, float b, float salt) => Landscape.Hash12(a * 1.37f + _def.Seed * 3.1f + salt * 7.7f, b * 0.91f - salt * 5.3f);
+
+        private void Tree(float x, float z, bool dryland = false)
+        {
+            if (!Free(x, z, 70f)) return;
+            bool dead = dryland ? _rng.Chance(0.55f) : _rng.Chance(0.12f);
+            Pieces.Add(new ScenePiece(dead ? "tree_dead" : "tree_cottonwood", x, z, _rng.Range(0f, 360f), _rng.Range(0.85f, 1.35f)));
+            if (_rng.Chance(0.45f))
+                Pieces.Add(new ScenePiece("bush", x + _rng.Range(-4f, 4f), z + _rng.Range(-4f, 4f), _rng.Range(0f, 360f), _rng.Range(0.8f, 1.5f)));
+        }
+
+        // ------------------------------------------------------------------ farmsteads
+
+        /// <summary>
+        /// A farmstead on each mile-line side of the cell, now and then: its yard set back from the gravel road, the
+        /// house nearest it, the barn and the bins across the yard, the shed behind, and a windbreak on two sides.
+        /// </summary>
+        private void Farmsteads_(int cu, int cv)
+        {
+            float sec = Landscape.Section;
+            for (int side = 0; side < 4; side++)
+            {
+                // The side's line and whether it's a mile line (a section road runs there).
+                bool alongU = side < 2;                       // the side runs along u (it's at a fixed v)
+                int line = side == 0 ? cv : side == 1 ? cv + 1 : side == 2 ? cu : cu + 1;
+                if (line % Landscape.MileCells != 0) continue;
+                if (H(cu, cv, 20 + side) > _def.FarmChance * 0.35f) continue;
+                float t = 0.22f + 0.56f * H(cu, cv, 30 + side);
+                float inward = side == 0 || side == 2 ? 1f : -1f;
+                Vector2 edgeG = alongU ? new Vector2((cu + t) * sec, line * sec) : new Vector2(line * sec, (cv + t) * sec);
+                Vector2 inG = alongU ? new Vector2(0f, inward) : new Vector2(inward, 0f);
+                Vector2 alongG = alongU ? new Vector2(1f, 0f) : new Vector2(0f, 1f);
+                Vector2 oG = edgeG + inG * 64f;
+                var o = _land.FromGrid(oG.X, oG.Y);
+                if (!Free(o.X, o.Y, 115f) || NearFarm(o.X, o.Y, 360f)) continue;
+                // The grid's axes in world xz.
+                var inW = _land.FromGrid(inG.X, inG.Y);
+                var alW = _land.FromGrid(alongG.X, alongG.Y);
+                Vector2 P(float a, float i) => o + alW * a + inW * i;
+                float face = Yaw(-inW);                        // facing the road
+                bool corn = _def.Style == LandStyle.Cornbelt;
+
+                Farmsteads.Add(o);
+                _land.Yards.Add(new Vector3(P(0f, 4f).X, P(0f, 4f).Y, 66f));
+                var house = P(-14f, -30f);
+                Pieces.Add(new ScenePiece("farmhouse", house.X, house.Y, face));
+                var barn = P(24f, 16f);
+                Pieces.Add(new ScenePiece("barn", barn.X, barn.Y, face + (_rng.Chance(0.5f) ? 0f : 90f)));
+                var shed = P(-34f, 30f);
+                Pieces.Add(new ScenePiece("machine_shed", shed.X, shed.Y, Yaw(alW)));
+                int bins = 1 + (int)(H(cu, cv, 40 + side) * (corn ? 3.99f : 2.5f));
+                for (int b = 0; b < bins; b++)
+                {
+                    var p = P(44f + b * 12f, -6f + (b % 2) * 3f);
+                    Pieces.Add(new ScenePiece("grain_bin", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.85f, 1.1f)));
+                }
+                if (corn && H(cu, cv, 50 + side) < 0.6f)
+                {
+                    var p = P(36f, 30f);
+                    Pieces.Add(new ScenePiece("stave_silo", p.X, p.Y, _rng.Range(0f, 360f)));
+                }
+                if (H(cu, cv, 55 + side) < (corn ? 0.3f : 0.7f))
+                {
+                    var p = P(-6f, 46f);
+                    Pieces.Add(new ScenePiece("windmill", p.X, p.Y, face, 1f, _rng.Value()));
+                }
+                var light = P(2f, -8f);
+                Pieces.Add(new ScenePiece("yard_light", light.X, light.Y, face));
+                // The windbreak: two staggered rows behind the yard and one down its far side.
+                for (float a = -64f; a <= 64f; a += corn ? 8f : 11f)
+                    for (int row = 0; row < 2; row++)
+                    {
+                        var p = P(a + row * 4f + _rng.Range(-1.5f, 1.5f), 66f + row * 7f + _rng.Range(-1f, 1f));
+                        Tree(p.X, p.Y, !corn);
+                    }
+                for (float i = -36f; i <= 60f; i += corn ? 9f : 12f)
+                {
+                    var p = P(-70f + _rng.Range(-1.5f, 1.5f), i);
+                    Tree(p.X, p.Y, !corn);
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ trees
+
+        /// <summary>Now and then a cell's edge (off the mile lines) grows a hedgerow along most of its length.</summary>
+        private void Hedgerows(int cu, int cv)
+        {
+            float sec = Landscape.Section;
+            for (int side = 0; side < 2; side++)
+            {
+                bool alongU = side == 0;
+                int line = alongU ? cv : cu;
+                if (line % Landscape.MileCells == 0) continue;    // the mile lines carry roads and poles instead
+                if (H(cu, cv, 60 + side) > _def.TreeLines) continue;
+                float a0 = H(cu, cv, 70 + side) * 0.3f, a1 = a0 + 0.5f + 0.5f * H(cu, cv, 80 + side);
+                float step = _def.Style == LandStyle.Cornbelt ? 9f : 14f;
+                for (float t = a0 * sec; t < MathX.Min(a1, 1f) * sec; t += step * _rng.Range(0.8f, 1.3f))
+                {
+                    if (_rng.Chance(0.12f)) { t += step * 2f; continue; }
+                    Vector2 g = alongU ? new Vector2(cu * sec + t, line * sec) : new Vector2(line * sec, cv * sec + t);
+                    var p = _land.FromGrid(g.X + _rng.Range(-1.5f, 1.5f), g.Y + _rng.Range(-1.5f, 1.5f));
+                    if (NearFarm(p.X, p.Y, 110f)) continue;
+                    Tree(p.X, p.Y, _def.Style == LandStyle.RedPlains);
+                }
+            }
+        }
+
+        /// <summary>In about one cell in ten, a woodlot in a corner: a clump of cottonwoods and scrub.</summary>
+        private void Woodlot(int cu, int cv)
+        {
+            if (H(cu, cv, 90) > 0.1f) return;
+            float sec = Landscape.Section;
+            var cG = new Vector2((cu + (H(cu, cv, 91) < 0.5f ? 0.18f : 0.82f)) * sec, (cv + (H(cu, cv, 92) < 0.5f ? 0.18f : 0.82f)) * sec);
+            float rx = 40f + 50f * H(cu, cv, 93), ry = 35f + 40f * H(cu, cv, 94);
+            int n = 25 + (int)(35 * H(cu, cv, 95));
+            for (int i = 0; i < n; i++)
+            {
+                var d = _rng.InsideCircle(1f);
+                var p = _land.FromGrid(cG.X + d.X * rx, cG.Y + d.Y * ry);
+                if (NearFarm(p.X, p.Y, 110f) || !Free(p.X, p.Y, 100f)) continue;
+                Tree(p.X, p.Y);
+            }
+        }
+
+        // ------------------------------------------------------------------ poles, bales, turbines, pumpjacks
+
+        /// <summary>A pole line down one side of every section road, a pole every 55 m.</summary>
+        private void Poles(int cu, int cv)
+        {
+            float sec = Landscape.Section;
+            for (int side = 0; side < 2; side++)
+            {
+                bool alongU = side == 0;
+                int line = alongU ? cv : cu;
+                if (line % Landscape.MileCells != 0) continue;
+                var dir = _land.FromGrid(alongU ? 1f : 0f, alongU ? 0f : 1f);
+                for (float t = 0f; t < sec; t += 55f)
+                {
+                    Vector2 g = alongU ? new Vector2(cu * sec + t, line * sec + 8.5f) : new Vector2(line * sec + 8.5f, cv * sec + t);
+                    var p = _land.FromGrid(g.X, g.Y);
+                    if (!Free(p.X, p.Y, 45f) || _land.OffRoad(p.X, p.Y) > 1400f) continue;
+                    Pieces.Add(new ScenePiece("telephone_pole", p.X, p.Y, Yaw(dir) + _rng.Range(-3f, 3f)));
+                }
+            }
+        }
+
+        /// <summary>Round bales left lying in rows in some pasture, stubble and wheat fields near the road.</summary>
+        private void Bales(int cu, int cv)
+        {
+            float sec = Landscape.Section;
+            for (int k = 0; k < 2; k++)
+            {
+                if (H(cu, cv, 100 + k) > 0.35f) continue;
+                var cG = new Vector2((cu + 0.2f + 0.6f * H(cu, cv, 110 + k)) * sec, (cv + 0.2f + 0.6f * H(cu, cv, 120 + k)) * sec);
+                var c = _land.FromGrid(cG.X, cG.Y);
+                var f = _land.FieldAt(c.X, c.Y);
+                if (f.Crop != Crop.Pasture && f.Crop != Crop.Stubble && f.Crop != Crop.Wheat) continue;
+                if (!Free(c.X, c.Y, 60f) || _land.OffRoad(c.X, c.Y) > 900f) continue;
+                int rows = 2 + (int)(3 * H(cu, cv, 130 + k)), per = 4 + (int)(6 * H(cu, cv, 140 + k));
+                var rowDir = _land.FromGrid(f.RowsAlongU ? 1f : 0f, f.RowsAlongU ? 0f : 1f);
+                var across = new Vector2(-rowDir.Y, rowDir.X);
+                for (int r = 0; r < rows; r++)
+                    for (int i = 0; i < per; i++)
+                    {
+                        if (_rng.Chance(0.2f)) continue;
+                        var p = c + rowDir * (i * 22f + _rng.Range(-4f, 4f)) + across * (r * 30f + _rng.Range(-3f, 3f));
+                        if (!Free(p.X, p.Y, 60f)) continue;
+                        Pieces.Add(new ScenePiece("hay_bale", p.X, p.Y, Yaw(rowDir) + 90f + _rng.Range(-25f, 25f), _rng.Range(0.95f, 1.05f)));
+                    }
+            }
+        }
+
+        /// <summary>A wind farm on the high ground: in the cells where the land rises, about 330 m apart, all
+        /// facing into the south-west wind.</summary>
+        private void Turbines(int cu, int cv)
+        {
+            float sec = Landscape.Section;
+            for (float a = 0.5f; a < 1f; a += 1f)
+                for (float b = 0.5f; b < 1f; b += 1f)
+                {
+                    var p = _land.FromGrid((cu + a) * sec, (cv + b) * sec);
+                    if (_land.Relief(p.X, p.Y) < _def.Relief * 0.25f) continue;
+                    float off = _land.OffRoad(p.X, p.Y);
+                    if (off < 520f || off > 2500f || !Free(p.X, p.Y, 520f)) continue;
+                    Pieces.Add(new ScenePiece("wind_turbine", p.X, p.Y, 225f + _rng.Range(-6f, 6f), 1f, _rng.Value()));
+                }
+        }
+
+        /// <summary>Pumpjacks scattered over the fields, each on its own gravel pad.</summary>
+        private void Pumpjacks(List<(int cu, int cv)> cells)
+        {
+            float sec = Landscape.Section;
+            foreach (var (cu, cv) in cells)
+            {
+                if (H(cu, cv, 150) > 0.14f) continue;
+                var p = _land.FromGrid((cu + 0.15f + 0.7f * H(cu, cv, 151)) * sec, (cv + 0.15f + 0.7f * H(cu, cv, 152)) * sec);
+                float off = _land.OffRoad(p.X, p.Y);
+                if (off < 140f || off > 1500f || !Free(p.X, p.Y, 140f) || NearFarm(p.X, p.Y, 150f)) continue;
+                _land.Lots.Add(new Vector3(p.X, p.Y, 16f));
+                Pieces.Add(new ScenePiece("pumpjack", p.X, p.Y, _rng.Range(0f, 360f), 1f, _rng.Value()));
+            }
+        }
+    }
+}

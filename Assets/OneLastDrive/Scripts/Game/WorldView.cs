@@ -37,6 +37,7 @@ namespace OneLastDrive.Game
         private LandColors _landColors;
         private LandTerrain _terrain;
         private Horizon _horizon;
+        private SceneryView _scenery;
         private int _landTier = -2;
 
         public System.Action<Vector3, string> OnDebris; // position, word
@@ -48,6 +49,9 @@ namespace OneLastDrive.Game
             _root = new GameObject("World").transform;
             _root.SetParent(transform, false);
             _land = new Landscape(def);
+            // The scenery's plan first: it lays the farmyards' lawns and the pumpjacks' pads into the land's masks.
+            var plan = new SceneryPlan(_land);
+            _scenery = new SceneryView(plan, _land, def.Time == TimeOfDay.Night);
             _landColors = Palette.Land(def.Land != null ? def.Land.Style : LandStyle.Cornbelt, def.Time);
             BindLand();
             // The land's tiles leave a hole along the highway where the strip beside the road is drawn finely.
@@ -69,6 +73,7 @@ namespace OneLastDrive.Game
             LandPainter.Bind(_land, _landColors, Mathf.Max(0, _landTier), _def.Time == TimeOfDay.Night);
             // The land's reach by tier: the far tiles are cheap, but there's no use drawing past the haze.
             if (_terrain != null) _terrain.MaxDistance = _landTier <= GraphicsTier.Low ? 1500f : (_landTier == GraphicsTier.Medium ? 2200f : 2600f);
+            _scenery?.SetTier(_landTier);
         }
 
         public void Bind(LevelSim sim)
@@ -118,6 +123,7 @@ namespace OneLastDrive.Game
             if (GraphicsTier.Current != _landTier) BindLand();
             _terrain.Tick(cameraPos);
             _horizon.Follow(cameraPos);
+            _scenery.Render(cameraPos, Time.time);
 
             float t = Time.time;
             foreach (var r in _rotors) if (r != null) r.localRotation = Quaternion.Euler(0f, 0f, t * 70f);

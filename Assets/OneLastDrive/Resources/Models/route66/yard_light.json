@@ -1,0 +1,17 @@
+{
+  "name": "yard_light",
+  "kit": "route66",
+  "display_name": "Yard Light",
+  "size": [0.815, 9.0, 2.41],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 2.205]
+  },
+  "triangles": 160,
+  "footprint": [0.4, 0.4],
+  "category": "prop",
+  "solid": true,
+  "texture": "yard_light_color",
+  "source": "art/references/yard_light_views.png",
+  "method": "parts"
+}

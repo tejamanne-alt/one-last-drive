@@ -1,0 +1,17 @@
+{
+  "name": "stave_silo",
+  "kit": "route66",
+  "display_name": "Stave Silo",
+  "size": [7.25, 20.45, 6.3],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 4.15]
+  },
+  "triangles": 504,
+  "footprint": [6.4, 6.4],
+  "category": "farm",
+  "solid": true,
+  "texture": "stave_silo_color",
+  "source": "art/references/stave_silo_views.png",
+  "method": "parts"
+}

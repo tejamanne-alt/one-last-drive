@@ -74,6 +74,48 @@ void main() {
 }
 """
 
+VERT_MODEL = """
+#version 330
+uniform mat4 mvp;
+in vec3 in_pos; in vec3 in_nrm; in vec3 in_col; in float in_rotor; in vec3 in_piv;
+in vec3 i_at; in vec3 i_turn;          // instance: where it stands; yaw degrees, scale, moving part's phase
+out vec3 v_col; out vec3 v_n; out vec3 v_wp;
+uniform float spin;                    // 1 for a rotor that spins about its hub (z), 0 for a beam that rocks (x)
+void main() {
+    vec3 p = in_pos; vec3 n = in_nrm;
+    if (in_rotor > 0.5) {
+        vec3 q = p - in_piv;
+        float a = spin > 0.5 ? i_turn.z * 6.2832 : sin(i_turn.z * 6.2832) * 0.28;
+        float c = cos(a), s = sin(a);
+        if (spin > 0.5) { q = vec3(c * q.x - s * q.y, s * q.x + c * q.y, q.z); n = vec3(c * n.x - s * n.y, s * n.x + c * n.y, n.z); }
+        else { q = vec3(q.x, c * q.y - s * q.z, s * q.y + c * q.z); }
+        p = q + in_piv;
+    }
+    float y = radians(i_turn.x), c = cos(y), s = sin(y);
+    // Unity's turn about y: +z toward +x
+    vec3 w = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z) * i_turn.y + i_at;
+    v_n = vec3(c * n.x + s * n.z, n.y, -s * n.x + c * n.z);
+    v_col = in_col; v_wp = w;
+    gl_Position = mvp * vec4(w.x, w.y, -w.z, 1.0);
+}
+"""
+
+FRAG_MODEL = """
+#version 330
+uniform vec3 cam; uniform vec3 fogCol; uniform vec3 fogParams; uniform vec3 lightDir; uniform vec3 sun; uniform vec3 amb;
+in vec3 v_col; in vec3 v_n; in vec3 v_wp;
+out vec4 o;
+void main() {
+    vec3 N = normalize(v_n);
+    float l = clamp(dot(N, lightDir), 0.0, 1.0);
+    float band = l > 0.5 ? 1.0 : (l > 0.14 ? 0.55 : 0.0);           // the cel bands, without the dots
+    vec3 c = v_col * (amb + sun * band);
+    float f = clamp((distance(v_wp, cam) - fogParams.x) / max(fogParams.y - fogParams.x, 0.001), 0.0, 1.0);
+    float fog = (1.0 - (1.0 - f) * (1.0 - f)) * 0.92 * fogParams.z;
+    o = vec4(mix(c, fogCol, fog), 1.0);
+}
+"""
+
 VERT_SKY = """
 #version 330
 in vec2 in_xy; out vec2 v_xy;
@@ -234,6 +276,39 @@ def main(src, out):
     flat["light"].value = tuple(min(4.0, s * max(0.0, toward[1]) + a) for s, a in zip(sun, amb))
     ctx.polygon_offset = (-1, -1)
     ctx.vertex_array(flat, [(ctx.buffer(rv.astype("f4").tobytes()), "3f 3f", "in_pos", "in_col")], ctx.buffer(ri.astype("i4").tobytes())).render()
+
+    # The scenery, instanced: each model's triangles once, an instance per piece.
+    scen = os.path.join(src, "scenery.bin")
+    models_dir = os.environ.get("PREVIEW_MODELS", os.path.join(HERE, "out", "models"))
+    if os.path.exists(scen) and view.get("models"):
+        raw = open(scen, "rb").read()
+        n = np.frombuffer(raw[:4], "i4")[0]
+        inst = np.frombuffer(raw[4:4 + n * 28], "f4").reshape(-1, 7)
+        mprog = ctx.program(vertex_shader=VERT_MODEL, fragment_shader=FRAG_MODEL)
+        mprog["mvp"].write(mvp)
+        mprog["cam"].value = tuple(view["eye"])
+        mprog["fogCol"].value = tuple(lin(lk["fog"]))
+        mprog["fogParams"].value = (lk["fogStart"], lk["fogEnd"], 1.0)
+        mprog["lightDir"].value = tuple(np.array(toward) / np.linalg.norm(toward))
+        mprog["sun"].value = tuple(sun)
+        mprog["amb"].value = tuple(amb_sky)
+        for mi, name in enumerate(view["models"]):
+            path = os.path.join(models_dir, name + ".bin")
+            if not os.path.exists(path):
+                print("  no baked model for", name)
+                continue
+            mraw = open(path, "rb").read()
+            nv = np.frombuffer(mraw[:4], "i4")[0]
+            mv = np.frombuffer(mraw[4:4 + nv * 52], "f4").reshape(-1, 13).copy()
+            mv[:, 6:9] = np.power(np.clip(mv[:, 6:9], 0, None), 1.0)   # baked from linear pixels already
+            sel = inst[inst[:, 0] == mi]
+            if len(sel) == 0:
+                continue
+            ib = np.concatenate([sel[:, 1:4], sel[:, 4:7]], 1).astype("f4")
+            mprog["spin"].value = 0.0 if name == "pumpjack" else 1.0
+            vao = ctx.vertex_array(mprog, [(ctx.buffer(mv.astype("f4").tobytes()), "3f 3f 3f 1f 3f", "in_pos", "in_nrm", "in_col", "in_rotor", "in_piv"),
+                                           (ctx.buffer(ib.tobytes()), "3f 3f/i", "i_at", "i_turn")])
+            vao.render(instances=len(sel))
 
     data = np.frombuffer(fbo.read(components=3, dtype="f1"), "u1").reshape(h, w, 3)[::-1].astype("f4") / 255.0
     img = np.power(np.clip(data, 0, 1), 1 / 2.2)
