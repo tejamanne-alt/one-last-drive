@@ -30,14 +30,14 @@ G_SETTING = ("It is set on Route 66 eight months after a zombie outbreak, from I
              "and telephone poles. Everything is an original design, free of real brand names, logos, trademarks and "
              "car makes; the only words on signs are generic ones (MOTEL, DINER, EAT, GAS, GARAGE) and the Route 66 "
              "highway shield.")
-RULES = ("Rules: nothing gory (the infected look grim, but there is no blood, no open wounds and no exposed bones; "
-         "their stains are dirt, grease and dust in browns and greys, never red). June is never hurt, never in a "
-         "frightening close-up. Faces are original and do not resemble any real actor or famous person. Every person, "
+RULES = ("Rules: a serious, grounded tone with nothing gory and no injuries shown. The infected look ill and "
+         "unsettling, and their clothes are stained only with dirt, grease and dust in browns and greys. Nobody is "
+         "struck or knocked down. June is always safe, never in a frightening close-up. Faces are original and do not resemble any real actor or famous person. Every person, "
          "vehicle and part appears exactly once: no doubled figures, limbs, crane booms or wheels. No captions, "
          "subtitles, title text, speech bubbles, watermarks or borders.")
-G_RULES = ("Keep it free of gore: the infected look grim, with no blood, open wounds or exposed bones, and their "
-           "stains are dirt, grease and dust in browns and greys, never red. June is never hurt or shown in a "
-           "frightening close-up. Every face is original, unlike any real actor or famous person. Every person, "
+G_RULES = ("Keep the tone serious and grounded, with nothing gory and no injuries shown: the infected look ill and "
+           "unsettling, and their clothes are stained only with dirt, grease and dust in browns and greys. Nobody is "
+           "struck or knocked down. June is always safe and never shown in a frightening close-up. Every face is original, unlike any real actor or famous person. Every person, "
            "vehicle and part appears exactly once, with no doubled figures, limbs, crane booms or wheels. The image "
            "is clean, free of captions, subtitles, title text, speech bubbles, watermarks and borders.")
 IN_CAR = ("Inside a moving car everyone sits in a seat facing forward with a seatbelt on; the driver's seat is on the "
@@ -147,33 +147,40 @@ LOOKS = [
          must="Nothing written on the car, no badge on the grille."),
     dict(id="L4", stem="springfield_battle", title="Springfield: the battle", attach=["L1", "L3"], in_car=True,
          used="The action look for Level 3: speed, dust, the infected and the Rust Saints in daylight.",
-         lead="Afternoon on the outskirts of Springfield, Illinois: the heroes' red muscle car bursts through the "
-              "infected in the forecourt of a dead truck stop, with the Rust Saints on its tail.",
+         lead="Afternoon on the outskirts of Springfield, Illinois, a high-speed escape: the heroes' red muscle car "
+              "swerves across the forecourt of a dead truck stop in a sweeping arc of dust, slipping past a scattered "
+              "group of the infected, with the Rust Saints following through the haze.",
          shot="A low, wide shot from the ground at the edge of the forecourt, about ten metres ahead of the car and to "
-              "its right, on a 24mm lens. The car charges toward the camera and slightly to the left of the picture, "
-              "mid-turn, its nose and passenger side toward us.",
-         blocking=f"Inside the car, both belted in and facing forward, seen through the windscreen: Cal at the wheel "
-                  f"on the right of the picture (the car's left side), jaw set; June in the passenger seat on the left "
-                  f"of the picture, braced with both hands on the dashboard. The push bar shoves two of "
-                  f"{INFECTED} aside; they fall away from the car without blood. Further back, {SAINTS}: one raider "
-                  f"car and two choppers chase the car through the dust, riders leaning low.",
+              "its right, on a 24mm lens. The car sweeps toward the camera and slightly to the left of the picture, "
+              "mid-turn, its nose and passenger side toward us, its rear wheels throwing a fan of dust and gravel.",
+         blocking=f"Inside the car, both belted in and facing forward, seen through the windscreen grille: Cal at the "
+                  f"wheel on the right of the picture (the car's left side), focused, both hands on the wheel; June in "
+                  f"the passenger seat on the left of the picture, holding the grab handle, wide-eyed but steady. On "
+                  f"the left of the picture, five of {INFECTED} stand scattered among the old fuel pumps, each one at "
+                  f"least five metres from the car, turning to watch it pass. Further back, half-hidden in the dust, "
+                  f"{SAINTS}: one raider car and two choppers follow the car's trail, riders leaning low.",
          light="Hazy afternoon sun high and to the left; dust and grit everywhere; a touch of motion blur on the "
                "wheels and the background. A tall MOTEL sign and a roadblock of tyres and barrels behind.",
-         must="Exactly one raider car and two choppers."),
+         must="A near miss: clear ground between the car and every one of the infected, all of them on their feet. "
+              "Exactly one raider car and two choppers.",
+         blocked="Make it a near miss: the car passes the infected with clear ground between them, all of them on "
+                 "their feet and nobody touched, and keep everything else the same."),
     dict(id="L5", stem="the_tow_rig", title="The Tow-Rig", attach=["L1", "L3"], in_car=True,
          used="The boss: its scale, menace and weak points (the side fuel tanks and the rear winch).",
-         lead=f"The boss bears down on the heroes on an empty highway: {TOWRIG}.",
+         lead=f"A pursuit on an empty highway: the gang's war rig closes in behind the heroes. It is {TOWRIG}.",
          shot="A very low shot from the road surface about twenty metres ahead of both vehicles, looking back down "
               "the road toward them, on a 35mm lens. Both vehicles drive straight toward the camera.",
          blocking="The red muscle car is in the foreground, a little left of centre, coming at us nose-first. Inside, "
                   "both belted in and facing forward toward us, seen through the windscreen: Cal at the wheel on the "
                   "right of the picture (the car's left side), eyes on his mirror; June in the passenger seat on the "
-                  "left of the picture, gripping her seat. Close behind the car and to the right of the picture, the "
-                  "Tow-Rig fills the upper half of the frame, also nose-first toward us, its plough-ram a car's length "
-                  "from the car's tail, its one crane boom swinging the hook out over the car.",
+                  "left of the picture, holding her seatbelt with both hands. Behind the car and to the right of the "
+                  "picture, the Tow-Rig fills the upper half of the frame, also nose-first toward us, about three car "
+                  "lengths back, its one crane boom raised with the hook hanging from its cable.",
          light="Late afternoon in a dust storm: the sun a pale disc behind the vehicles, backlighting the dust; sparks "
                "where the plough-ram scrapes the road; the war rig's yellow side tanks catch the low sun.",
-         must="Both vehicles and both people face the camera. The Tow-Rig has exactly one crane boom."),
+         must="Both vehicles and both people face the camera. The Tow-Rig has exactly one crane boom.",
+         blocked="Put more road between the two vehicles, with the hook hanging still from the boom, and keep "
+                 "everything else the same."),
     dict(id="L6", stem="mother_road_garage", title="Mother Road Garage", attach=["L1", "L3"], in_car=False,
          used="The safe stop: repairs, upgrades and the salvage lot, warm light against blue dusk.",
          lead="A safe stop at dusk: a small-town brick garage with a big painted GARAGE sign and one flickering neon "
@@ -214,12 +221,14 @@ LOOKS = [
          blocking="Four infected walk toward the camera, spread across the road, each seen full-length: on the left, a "
                   "shambler (an ordinary man in a torn off-white shirt and trousers, slack-jawed, dragging one foot); "
                   "next, a runner (a wiry young man in a torn tank top and running shorts, breaking into a sprint); "
-                  "next, a bloater (a heavy-set man whose belly and back are grotesquely swollen and drum-tight, dotted "
-                  "with glowing lime-green blisters); and on the right, a brute (a 2.6-metre giant with massive "
+                  "next, a bloater (a heavy-set man whose belly and back are hugely swollen and tight, with faint lime-green "
+                  "patches glowing under the skin); and on the right, a brute (a 2.6-metre giant with massive "
                   "shoulders, in faded blue-grey work overalls over a torn shirt), a head taller than a doorway.",
          light="Overcast dusk: flat, cold, low-contrast light under a heavy grey sky; real dusk exposure; the faint "
                "yellow-green glow of their eyes reads in the gloom.",
-         must="Grim and menacing like a serious zombie film, but not gory."),
+         must="Eerie and unsettling, like a serious zombie drama, with nothing gory.",
+         blocked="Make them eerie rather than frightening, ill-looking people with clean, unhurt skin, and keep "
+                 "everything else the same."),
     dict(id="L9", stem="rust_saints_camp", title="The Rust Saints", attach=["L1"], in_car=False,
          used="The gang: their people, colours, vehicles and the crossed-wrenches mark.",
          lead=f"The camp of {SAINTS}, in a junkyard under a rusting water tower.",
@@ -320,7 +329,8 @@ def records():
         recs.append(dict(name=f"look_{lid.lower()}", kind="look", group="look", num=lid, title=look["title"],
                          file=file_of(lid), shape="Landscape 3:2", gshape="16:9 landscape",
                          attach=[file_of(a) for a in look["attach"]], used=look["used"], start=lid in START,
-                         optional=False, chatgpt=compose(look, False), gemini=compose(look, True)))
+                         optional=False, chatgpt=compose(look, False), gemini=compose(look, True),
+                         blocked=look.get("blocked", "")))
     return recs
 
 
@@ -330,12 +340,17 @@ HOW = [
     "Stay in that chat for the rest and attach what each one lists (L1, and L3 for the scenes with Cal and June).",
     "Check each image against its *Blocking* and *Must* lines before keeping it: who is inside the car, which way "
     "everyone faces, no badges, nights dark. Ask for just the fix in the same chat if one is off.",
+    "If ChatGPT says an image may break its rules on violence, send the same prompt once more (the check runs on "
+    "the finished picture, so a retry often passes). If it is blocked again, send the near-miss fix below, or make "
+    "that one in Gemini.",
     "Save each image with the file name shown, in `" + FOLDER + "` (or upload them in the chat).",
     "When you're happy with them, I point every asset prompt at them (L1 for the look, L3 for the heroes, L8 for the "
     "infected, L9 for the Rust Saints, L10 for the props) and tune the game's realistic lighting and comic filter "
     "to match L1 and L11.",
 ]
 FIXES = [
+    ("Blocked for violence", "Make it a near miss: the car passes the infected with clear ground between them, all of "
+                             "them on their feet and nobody touched, and keep everything else the same."),
     ("Someone outside the car", "Put June back inside the car, in the front passenger seat with her seatbelt on, "
                                 "facing forward, and keep everything else the same."),
     ("Facing the wrong way", "Turn the car and the people in it to face forward, as described in the shot, and keep "
@@ -375,7 +390,10 @@ def markdown(t):
         shape = r["gshape"] if g else r["shape"]
         lines += [f"### {r['num']} · {r['title']}", "",
                   f"{flag}Save as `{r['file']}` · {shape} · {att}: {files}  ",
-                  f"Used for: {r['used']}", "", "```text", r[key], "```", ""]
+                  f"Used for: {r['used']}", ""]
+        if r["blocked"]:
+            lines += [f"If it is blocked twice, send: *{r['blocked']}*", ""]
+        lines += ["```text", r[key], "```", ""]
     return "\n".join(lines)
 
 

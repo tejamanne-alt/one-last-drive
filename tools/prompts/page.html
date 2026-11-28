@@ -639,7 +639,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       metaRow('Save as', el('code', { text: a.file }), ' ', nameBtn(a.file, card)),
       el('div', {}, el('dt', { text: 'Shape' }), shape),
       el('div', {}, attachLabel, attachList),
-      metaRow('Used for', a.used));
+      metaRow('Used for', a.used),
+      a.blocked ? metaRow('If blocked', 'Send the prompt once more. Blocked again? Send: “' + a.blocked + '”') : null);
     const list = checklist(a, card);
     card.append(head, meta, prompt, el('div', { class: 'actions' }, copy, hint), list.box);
     copy.addEventListener('click', () => copyText(gem() ? a.gemini : a.chatgpt, copy, card));
