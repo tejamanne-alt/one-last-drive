@@ -164,9 +164,9 @@ water tower and the windmill.
   absolute-colour tiles where the vertex colour is white (glass with the room behind it, painted-metal skins, timber,
   sign faces). All faces have UV2.y = 1, so ComicToon reads that atlas; UV2.x is 0, 2 for lamps and bulbs (they
   glow) and 3 for glass.
-- **Meshy first.** The motel wing, gas station, diner, grain elevator, water tower and windmill now come from Meshy
+- **Meshy first.** The motel wing, gas station, diner, garage, grain elevator, water tower and windmill now come from Meshy
   models of the same sheets (see "Meshy models"); their part-built versions stay in the scripts and build again if
-  the Meshy source (`art/meshy/route66/<name>.glb`) is removed. The other eleven are built from parts.
+  the Meshy source (`art/meshy/route66/<name>.glb`) is removed. The other ten are built from parts.
 - **Manifest.** `"source"` names the sheet and `"method": "parts"`; the windmill's wheel is its own `Rotor`,
   spinning about its axle. Sizes follow the sheets' proportions at a realistic scale, and the collision footprints
   in `World.cs` follow the models.
@@ -180,8 +180,8 @@ Cal, June, the Rust Saints rider, the Vance Stallion GT and Cal's later cars (th
 R9, Volta Arc, Ridgeback Outlaw, Pioneer Wanderer, Halvorsen Titan 18 and its trailer, and two with no level
 yet: the Meridian Kestrel and the Vance Thoroughbred), the Rust Saints' chopper, raider and tow rig, and the
 six infected (shambler, runner, bloater, brute, and the two women: the waitress, a shambler, and the
-student, a runner), and the Wrench Giant (`roadside_giant`, a statue) and six roadside structures (the motel wing, gas station,
-diner, grain elevator, water tower and windmill, made in Meshy from their reference sheets: each one textured mesh
+student, a runner), and the Wrench Giant (`roadside_giant`, a statue) and seven roadside structures (the motel wing, gas station,
+diner, garage, grain elevator, water tower and windmill, made in Meshy from their reference sheets: each one textured mesh
 scaled to its real width or height, its footing on the origin; the windmill's wheel cut out as its `Rotor`) come from
 Meshy
 (`art/meshy/`) and replace their scripted stand-ins. They follow the rules above, with these differences:

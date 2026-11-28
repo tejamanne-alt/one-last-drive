@@ -46,8 +46,8 @@
     {
       "name": "garage",
       "display_name": "Garage",
-      "size": [12.082, 6.72, 12.204],
-      "footprint": [10.3, 10.5],
+      "size": [11.804, 6.6, 5.959],
+      "footprint": [11.04, 5.96],
       "category": "building"
     },
     {

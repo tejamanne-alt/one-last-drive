@@ -1189,6 +1189,7 @@ OVERRIDES = {
     # route66_structures.py; sizes are the part-built models' and the sheets' at a real scale).
     ("route66", "roadside_giant"): import_static("roadside_giant", "Roadside Giant", "landmark", ("height", 9.0), 6000),
     ("route66", "motel_block"): import_static("motel_block", "Motel Block", "building", ("width", 24.9), 12000),
+    ("route66", "garage"): import_static("garage", "Garage", "building", ("height", 6.6), 12000),
     ("route66", "gas_station"): import_static("gas_station", "Gas Station", "building", ("width", 12.5), 12000),
     ("route66", "diner"): import_static("diner", "Diner", "building", ("width", 16.7), 12000),
     ("route66", "grain_elevator"): import_static("grain_elevator", "Grain Elevator", "landmark", ("height", 24.2), 12000),
