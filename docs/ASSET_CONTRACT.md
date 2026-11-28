@@ -148,16 +148,18 @@ point they bolt onto and face forward like the car.
 
 ## Meshy models
 
-Cal, June, the Rust Saints rider and the Vance Stallion GT come from Meshy (`art/meshy/`) and
-replace their scripted stand-ins. They follow the rules above, with these differences:
+Cal, June, the Rust Saints rider, the Vance Stallion GT and the six infected (shambler, runner, bloater,
+brute, and the two women: the waitress, a shambler, and the student, a runner) come from Meshy
+(`art/meshy/`) and replace their scripted stand-ins. They follow the rules above, with these differences:
 
-- **Their own texture.** The colour map is saved beside the model as `<name>_color.jpg` (2048 px,
-  the rider 1024) and named in the manifest (`"texture"`). Their faces have UV2 = (0, 1): UV0 is
+- **Their own texture.** The colour map is saved beside the model as `<name>_color.jpg` (2048 px;
+  the rider and the infected 1024) and named in the manifest (`"texture"`). Their faces have UV2 = (0, 1): UV0 is
   Meshy's own unwrap into that map, the vertex colour is white, and ComicToon reads the map instead
   of the atlas. Parts added in Blender (lamp glow, June's sketchbook) use the atlas as usual.
 - **Smooth shading**, with edges sharper than 40 degrees (60 on people) kept hard.
 - **Budgets.** The car is about 18,000 triangles (Meshy's 29,554 decimated to 16,000, plus the
-  damage swaps and lamps); Cal 10,000, June and the rider about 5,500.
+  damage swaps and lamps); Cal 10,000, June and the rider about 5,500; the infected 3,500 (the
+  bloater 4,000, the brute 4,500), since dozens share the screen.
 - **Cars** have every node in the table above except `Windshield` and `Windshield.Cracked` (the
   glass and its grille are in the texture). The hood, doors and front end are cut out of the body,
   and their `.Damaged` twins are the same faces dented by smooth noise.
@@ -166,7 +168,10 @@ replace their scripted stand-ins. They follow the rules above, with these differ
   `LeftLowerArm`, `LeftHand`, `LeftUpperLeg`, `LeftLowerLeg`, `LeftFoot`, and the `Right` ones).
   Rest pose is Meshy's relaxed A-pose, facing -Y, feet on the ground. The game turns the bones with
   the same poses it gives the puppets (`CharacterPuppet`). June's `Prop.Sketchbook` rides on her
-  `RightHand` bone. Their manifests list the main joints under `nodes` and add `"skinned": true`.
+  `RightHand` bone. Their manifests list the main joints under `nodes` and add `"skinned": true`
+  and `"arm_clear"`: how far out from straight down, in degrees, the game hangs the upper arms so
+  the hands clear the body (7; the bloater 30, the brute 36). Heights: Cal and the rider 1.80, June
+  1.40, the shambler, runner and bloater 1.75, the waitress 1.68, the student 1.65, the brute 2.60.
 - Every one adds `"source"`, the file in `art/meshy/` it came from.
 
 ## Manifests
@@ -194,7 +199,8 @@ Per model (`<name>.json`):
 ```
 
 `size` is the bounding box (width, height, length). `nodes` lists the origin of
-every named node. The last block is for cars only. Characters add `"height"`.
+every named node. The last block is for cars only. Characters add `"height"` (and the Meshy ones
+`"skinned"`, `"arm_clear"`, `"texture"` and `"source"`).
 Props add `"footprint": [width, length]` for collision.
 
 Per kit (`<kit>_kit.json`): `{ "kit": "route66", "models": [ { "name": ..., "size": ..., "footprint": ... } ] }`.

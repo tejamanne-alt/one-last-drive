@@ -14,7 +14,7 @@ namespace OneLastDrive.Game
         private LevelSim _sim;
         private Transform _root;
         private readonly Dictionary<int, CharacterPuppet> _zombies = new Dictionary<int, CharacterPuppet>();
-        private readonly Dictionary<ZombieType, Stack<CharacterPuppet>> _pool = new Dictionary<ZombieType, Stack<CharacterPuppet>>();
+        private readonly Dictionary<string, Stack<CharacterPuppet>> _pool = new Dictionary<string, Stack<CharacterPuppet>>();
         private readonly Dictionary<int, VehicleView> _gangs = new Dictionary<int, VehicleView>();
         private readonly Dictionary<int, (VehicleBody prev, float wreck)> _gangPrev = new Dictionary<int, (VehicleBody, float)>();
         private readonly Dictionary<int, GameObject> _pickups = new Dictionary<int, GameObject>();
@@ -78,44 +78,41 @@ namespace OneLastDrive.Game
 
         // ------------------------------------------------------------ the dead
 
-        private static string ModelOf(ZombieType t)
+        /// <summary>
+        /// The model for one of the dead. Shamblers and runners come as men and women: odd outfit variants are the
+        /// waitress (a shambler) and the student (a runner).
+        /// </summary>
+        private static string ModelOf(Zombie z)
         {
-            switch (t)
+            bool woman = (z.Variant & 1) == 1;
+            switch (z.Type)
             {
-                case ZombieType.Runner: return "zombie_runner";
+                case ZombieType.Runner: return woman ? "zombie_student" : "zombie_runner";
                 case ZombieType.Bloater: return "zombie_bloater";
                 case ZombieType.Brute: return "zombie_brute";
-                default: return "zombie_shambler";
+                default: return woman ? "zombie_waitress" : "zombie_shambler";
             }
         }
 
         private CharacterPuppet Acquire(Zombie z)
         {
-            if (_pool.TryGetValue(z.Type, out var stack) && stack.Count > 0)
+            string model = ModelOf(z);
+            if (_pool.TryGetValue(model, out var stack) && stack.Count > 0)
             {
                 var p = stack.Pop();
                 p.gameObject.SetActive(true);
                 return p;
             }
-            var puppet = CharacterPuppet.Build(ModelOf(z.Type), _root);
-            return puppet;
+            return CharacterPuppet.Build(model, _root);
         }
 
+        /// <summary>Back to the pool for its model (a puppet's root is named after its model).</summary>
         private void Release(CharacterPuppet p)
         {
             if (p == null) return;
             p.gameObject.SetActive(false);
-            var t = ZombieTypeOf(p.name);
-            if (!_pool.TryGetValue(t, out var stack)) _pool[t] = stack = new Stack<CharacterPuppet>();
+            if (!_pool.TryGetValue(p.name, out var stack)) _pool[p.name] = stack = new Stack<CharacterPuppet>();
             stack.Push(p);
-        }
-
-        private static ZombieType ZombieTypeOf(string name)
-        {
-            if (name.Contains("runner")) return ZombieType.Runner;
-            if (name.Contains("bloater")) return ZombieType.Bloater;
-            if (name.Contains("brute")) return ZombieType.Brute;
-            return ZombieType.Shambler;
         }
 
         private void RenderZombies()

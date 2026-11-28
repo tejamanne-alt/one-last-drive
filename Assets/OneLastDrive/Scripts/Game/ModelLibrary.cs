@@ -47,6 +47,37 @@ namespace OneLastDrive.Game
             return t;
         }
 
+        /// <summary>
+        /// The few manifest fields the game reads (&lt;name&gt;.json beside the model; see docs/ASSET_CONTRACT.md).
+        /// Defaults when a model has no manifest.
+        /// </summary>
+        [System.Serializable]
+        public sealed class Meta
+        {
+            public float height;
+            public bool skinned;
+            public float arm_clear;   // degrees out from straight down that a skinned model's arms hang
+        }
+
+        private static readonly Dictionary<string, Meta> _meta = new Dictionary<string, Meta>();
+
+        public static Meta MetaOf(string kit, string name)
+        {
+            string key = kit + "/" + name;
+            if (_meta.TryGetValue(key, out var m)) return m;
+            var text = Resources.Load<TextAsset>("Models/" + key);
+            m = null;
+            if (text != null)
+            {
+                try { m = JsonUtility.FromJson<Meta>(text.text); }
+                catch (System.ArgumentException) { m = null; }
+            }
+            m = m ?? new Meta();
+            if (m.arm_clear <= 0f) m.arm_clear = 7f;
+            _meta[key] = m;
+            return m;
+        }
+
         public static string KitOf(string model)
         {
             if (model == null) return "route66";
@@ -55,6 +86,7 @@ namespace OneLastDrive.Game
             {
                 case "cal": case "june": case "gang_rider":
                 case "zombie_shambler": case "zombie_runner": case "zombie_bloater": case "zombie_brute":
+                case "zombie_waitress": case "zombie_student":
                     return "characters";
             }
             if (OneLastDrive.Core.UpgradeCatalog.Get(model) != null) return "upgrades";
@@ -90,13 +122,27 @@ namespace OneLastDrive.Game
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
                 if (tex != null) r.gameObject.AddComponent<ModelTexture>().Texture = tex;
-                // Skinned characters are posed by code, often far from their bind pose (seated, riding):
-                // keep their bounds live so they aren't culled while on screen.
-                if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = true;
+                if (r is SkinnedMeshRenderer smr) LooseBounds(smr);
                 ComicMaterials.ApplyDefault(r);
             }
             HideSwaps(model.transform);
             return root;
+        }
+
+        /// <summary>
+        /// Skinned characters are posed by code, often far from their bind pose (seated, riding, flung, lying down).
+        /// Rather than recompute their bounds from the skinned mesh every frame (costly for a horde, and it skins the
+        /// ones behind the camera too), give each a fixed box big enough for any pose: a cube 1.6 times the model's
+        /// largest half-size round its centre. Measured in the mesh's own bounds space, so it holds whatever that is.
+        /// </summary>
+        private static void LooseBounds(SkinnedMeshRenderer smr)
+        {
+            smr.updateWhenOffscreen = false;
+            var b = smr.localBounds;
+            float r = Mathf.Max(b.extents.x, Mathf.Max(b.extents.y, b.extents.z)) * 1.6f;
+            if (r <= 0f) { smr.updateWhenOffscreen = true; return; }
+            b.extents = new Vector3(r, r, r);
+            smr.localBounds = b;
         }
 
         /// <summary>Facing and scale sanity: models face +Z and are metres. Fix them if not.</summary>

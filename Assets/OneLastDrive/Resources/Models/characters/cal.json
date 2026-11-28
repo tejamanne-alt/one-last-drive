@@ -28,6 +28,7 @@
   "cloth": "#FFFFFF",
   "height": 1.8,
   "skinned": true,
+  "arm_clear": 7.0,
   "texture": "cal_color",
   "source": "art/meshy/characters/cal.fbx"
 }

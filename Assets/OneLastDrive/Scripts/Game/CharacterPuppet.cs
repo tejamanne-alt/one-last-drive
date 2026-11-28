@@ -44,10 +44,15 @@ namespace OneLastDrive.Game
         private int _lastFrame = -1;
         private float _time;
 
+        public float ArmClear = 7f;   // skinned: degrees out from straight down that the arms hang (manifest arm_clear)
+
         public static CharacterPuppet Build(string model, Transform parent)
         {
-            var go = ModelLibrary.Spawn("characters", model, parent, new Vector3(0.6f, model == "zombie_brute" ? 2.6f : (model == "june" ? 1.4f : 1.8f), 0.4f));
+            var meta = ModelLibrary.MetaOf("characters", model);
+            float h = meta.height > 0.1f ? meta.height : (model == "zombie_brute" ? 2.6f : (model == "june" ? 1.4f : 1.8f));
+            var go = ModelLibrary.Spawn("characters", model, parent, new Vector3(0.6f, h, 0.4f));
             var p = go.AddComponent<CharacterPuppet>();
+            p.ArmClear = meta.arm_clear;
             p.Bind();
             return p;
         }
@@ -101,8 +106,9 @@ namespace OneLastDrive.Game
         private Quaternion Rest(Transform bone) => bone == null ? Quaternion.identity : Quaternion.Inverse(transform.rotation) * bone.rotation;
 
         /// <summary>
-        /// Meshy rigs stand in a relaxed A-pose; the poses assume arms hanging straight down (a few degrees out,
-        /// so a sleeve clears the hip). The rest rotation that turns the upper arm that way.
+        /// Meshy rigs stand in a relaxed A-pose; the poses assume arms hanging down, ArmClear degrees out so the
+        /// hands clear the body (a few degrees for most; wide round the bloater's belly and the brute's bulk).
+        /// The rest rotation that turns the upper arm that way.
         /// </summary>
         private Quaternion HangDown(Transform upper, Transform lower)
         {
@@ -111,7 +117,8 @@ namespace OneLastDrive.Game
             var inv = Quaternion.Inverse(transform.rotation);
             Vector3 dir = inv * (lower.position - upper.position);
             float side = Mathf.Sign(transform.InverseTransformPoint(upper.position).x);
-            Vector3 down = new Vector3(side * 0.12f, -1f, 0f).normalized;
+            float a = Mathf.Clamp(ArmClear, 0f, 60f) * Mathf.Deg2Rad;
+            Vector3 down = new Vector3(side * Mathf.Sin(a), -Mathf.Cos(a), 0f);
             return Quaternion.FromToRotation(dir, down) * Rest(upper);
         }
 

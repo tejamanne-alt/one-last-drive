@@ -29,6 +29,7 @@
   "cloth": "#FFFFFF",
   "height": 1.4,
   "skinned": true,
+  "arm_clear": 7.0,
   "texture": "june_color",
   "source": "art/meshy/characters/june.fbx"
 }

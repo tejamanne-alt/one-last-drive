@@ -20,8 +20,8 @@ needed. Everything lives in four shaders and four C# files:
 1. **Colour.** Each vertex colour (authored in sRGB by the Blender scripts, linearised in the shader)
    is multiplied by the greyscale detail in `shared_atlas.png`. UV2.x picks a part:
    0 base, 1 paint (`_PaintColor`), 2 emissive glow, 3 glass, 4 skin (`_SkinColor`), 5 cloth (`_ClothColor`).
-   Zombies get their sick green from `_SkinColor`, cars their paint from `_PaintColor`.
-   The Meshy models (Cal, June, the Rust Saints rider, the Stallion) bring their own painted texture
+   Cars get their paint from `_PaintColor` (and the scripted zombies got their sick green from `_SkinColor`).
+   The Meshy models (Cal, June, the Rust Saints rider, the Stallion and the six infected) bring their own painted texture
    instead: faces with UV2.y = 1 read `_BaseMap` (the model's `<name>_color.jpg`, bound per renderer
    by `ComicMaterials` from its `ModelTexture`) through UV0 in place of the atlas. Everything after
    this step (bands, dots, hatching, ink, fog) is the same for both.

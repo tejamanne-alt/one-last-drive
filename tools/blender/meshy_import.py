@@ -432,7 +432,9 @@ def sketchbook(arm, hand_bone):
     return obj
 
 
-def import_character(name, height, display, extra, texture_px=2048, max_tris=None, prop=False):
+def import_character(name, height, display, extra, texture_px=2048, max_tris=None, prop=False, arm_clear=7.0):
+    """``arm_clear``: how far out from straight down (degrees) the game hangs the upper arms, so the hands clear the
+    body: a few degrees for most, wide for the bloater's belly and the brute's bulk (manifest ``arm_clear``)."""
     src = source("characters", name)
     K.reset_scene()
     bpy.ops.import_scene.fbx(filepath=src, use_anim=False, ignore_leaf_bones=False)
@@ -479,7 +481,8 @@ def import_character(name, height, display, extra, texture_px=2048, max_tris=Non
     tex = name + "_color"
     save_base_color(image, os.path.join(K.MODELS_DIR, "characters", tex + ".jpg"), texture_px)
     e = dict(extra)
-    e.update({"height": round(height, 3), "skinned": True, "texture": tex, "source": os.path.relpath(src, ROOT)})
+    e.update({"height": round(height, 3), "skinned": True, "arm_clear": arm_clear, "texture": tex,
+              "source": os.path.relpath(src, ROOT)})
     return K.export_skinned(name, "characters", display, e, nodes)
 
 
@@ -503,13 +506,31 @@ def char_rider():
                             texture_px=1024)
 
 
+def zombie(name, height, display, max_tris, arm_clear=7.0):
+    """The infected: textures at 1024 and lean meshes, since dozens share the screen."""
+    def build():
+        return import_character(name, height, display, {"kind": "zombie", "skin": "#FFFFFF", "cloth": "#FFFFFF"},
+                                texture_px=1024, max_tris=max_tris, arm_clear=arm_clear)
+    return build
+
+
 OVERRIDES = {
     ("cars", "vance_stallion_gt"): car_stallion,
     ("characters", "cal"): char_cal,
     ("characters", "june"): char_june,
     ("characters", "gang_rider"): char_rider,
+    ("characters", "zombie_shambler"): zombie("zombie_shambler", 1.75, "Shambler", 3500),
+    ("characters", "zombie_runner"): zombie("zombie_runner", 1.75, "Runner", 3500),
+    ("characters", "zombie_bloater"): zombie("zombie_bloater", 1.75, "Bloater", 4000, arm_clear=30.0),
+    ("characters", "zombie_brute"): zombie("zombie_brute", 2.60, "Brute", 4500, arm_clear=36.0),
+    # Women among the infected: a shambler and a runner (new models with no scripted stand-in).
+    ("characters", "zombie_waitress"): zombie("zombie_waitress", 1.68, "Shambler (waitress)", 3500),
+    ("characters", "zombie_student"): zombie("zombie_student", 1.65, "Runner (student)", 3500),
 }
 
 for (kit, nm), fn in OVERRIDES.items():
-    if source(kit, nm):
-        K.OVERRIDES[(kit, nm)] = fn
+    if not source(kit, nm):
+        continue
+    K.OVERRIDES[(kit, nm)] = fn
+    if not any(md.name == nm for md in K.REGISTRY.get(kit, [])):
+        K.REGISTRY.setdefault(kit, []).append(K.ModelDef(nm, kit, fn, "Meshy model"))
