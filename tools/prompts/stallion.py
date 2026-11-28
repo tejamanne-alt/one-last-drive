@@ -57,8 +57,10 @@ PARTS = [
     "passenger side of the cans, a rolled olive-drab canvas tent tied in a long bundle (about 0.9 m long and as thick "
     "as a man's thigh) by two buckled straps, the ends of two grey tent poles poking out of its front end, lying "
     "front to back; on the driver's side of the cans, a weathered tan canvas duffel bag with brown leather handles and "
-    "end patches (about 0.7 m long), lying front to back. The cans stand taller than both, so all three show from the "
-    "side; nothing else is on the roof",
+    "end patches (about 0.7 m long), lying front to back. So the roof load is three in a row across the car's width, "
+    "all on the same stretch of the rack: the tent roll, the two cans, the duffel bag. The tent and the duffel lie "
+    "alongside the cans, level with them, never in front of or behind them, and the cans stand taller than both; "
+    "nothing else is on the roof",
     "at the back, a small ducktail lip on the deck, a wide red tail light on each side in a recessed black panel, a "
     "pitted chrome rear bumper with a blank, sun-bleached licence plate, and two chrome exhaust tips under it",
     "four plain dark-grey steel wheels, each with a small domed chrome centre cap and five wheel nuts, on wide black "
@@ -78,6 +80,30 @@ DESCRIPTION = (f"{BODY}. {SIZE}. {PAINT}. Cal has armoured it by hand, all in du
                f"Nothing else is on it: {NOT}")
 
 
+# What the roof load looks like from each side, so it is the same in every view and every shot. The tent roll is on
+# the car's right (passenger) side and the duffel on its left (driver's) side: from the front the car's right is on
+# the left of the picture, from behind it is on the right of the picture.
+VIEWS = {
+    "front": "on the roof, three in a row across it: the tent roll's end on the left of the picture (the car's "
+             "passenger side) with its two pole ends toward us, the front can in the middle standing taller, its "
+             "narrow side toward us and the rear can hidden behind it, and the duffel bag's end on the right of the "
+             "picture (the car's driver's side)",
+    "back": "on the roof, three in a row across it: the duffel bag's end on the left of the picture (the car's "
+            "driver's side), the rear can in the middle standing taller, its narrow side toward us and the front can "
+            "hidden behind it, and the tent roll's end on the right of the picture (the car's passenger side). This is "
+            "the front view's row seen from behind, so the tent and the duffel swap sides of the picture",
+    "left": "on the roof rack, the two cans one behind the other, their broad faces toward us; the duffel bag lies "
+            "along them on the near side, level with them and the same length, hiding their lower halves; the tent "
+            "roll is hidden behind them on the far side",
+    "right": "on the roof rack, the two cans one behind the other, their broad faces toward us; the tent roll lies "
+             "along them on the near side, level with them and a little longer, hiding their lower halves, its two "
+             "pole ends poking out toward the car's nose; the duffel bag is hidden behind them on the far side",
+}
+SEEN = ("Seen from the car's passenger side, the tent roll lies nearest, along the cans and hiding their lower halves, "
+        "and the duffel bag is hidden behind; from the driver's side the duffel lies nearest and the tent is hidden; "
+        "from the front or the back the three sit in a row across the roof, the near can hiding the other")
+
+
 # Every look image that shows the car carries this rule.
 def same(attached, gemini=False):
     if gemini:
@@ -85,12 +111,12 @@ def same(attached, gemini=False):
                "dent, strap and buckle") if attached else "built exactly to this description"
         return (f"Keep the car the same as in every other image, {ref}, with the same length and proportions: "
                 f"{SIZE}. {PAINT}. Its parts, with the same number of each in the same place: {parts_text()}. Add "
-                f"nothing and leave nothing out: {NOT}. Nothing about it is redesigned.")
+                f"nothing and leave nothing out: {NOT}. {SEEN}. Nothing about it is redesigned.")
     ref = ("copied from the attached references detail for detail, down to every rivet, rust patch, scratch, dent, "
            "strap and buckle") if attached else "built exactly to this description"
     return (f"The car is the same in every image, {ref}, with the same length and proportions: {SIZE}. {PAINT}. Its "
             f"parts, with the same number of each in the same place: {parts_text()}. Nothing is added and nothing is "
-            f"left out: {NOT}. Nothing about it is redesigned.")
+            f"left out: {NOT}. {SEEN}. Nothing about it is redesigned.")
 
 
 # The parts people check first, for the fix line.
@@ -98,7 +124,18 @@ CHECK = ("its length and proportions, one bull bar, four headlights in a row beh
          "riveted straps along the hood's edges, six square-grid window grilles in riveted frames with glass behind "
          "them, one chrome mirror and one handle on each door, the basket roof rack, exactly two yellow cans standing "
          "one behind the other with their broad faces to the sides, each under one buckled brown strap, the rolled "
-         "olive tent on the passenger side of them and the tan duffel bag on the driver's side, the steel "
+         "olive tent lying alongside them on the passenger side and the tan duffel bag alongside them on the "
+         "driver's side (three in a row across the roof, never one in front of another), the steel "
          "wheels with chrome centre caps, and the same rust along the door bottoms and wheel arches")
 FIX = (f"Make the car match the attached references detail for detail: {CHECK}, plain red paint with no stripes, and "
        f"nothing else added; keep everything else the same.")
+
+# For a car sheet whose roof load moved between the views: keep the front view, fix the other three to match it.
+SHEET_FIX = ("Keep the front view exactly as it is and fix the other three views to match it, keeping everything else "
+             "the same. The roof load is three in a row across the roof: the tent roll, the two cans, the duffel bag. "
+             "In the back view, the duffel bag's end is on the left of the picture and the tent roll's end on the "
+             "right, with the rear can between them. In both side views, the two cans stand one behind the other and "
+             "the near bag lies along them, level with them and hiding their lower halves, never in front of or "
+             "behind them: the duffel bag in the left side view (top right), the tent roll in the right side view "
+             "(bottom left), with its two pole ends toward the car's nose. The windscreen grille is a square grid of "
+             "crossing bars in every view, never slats.")

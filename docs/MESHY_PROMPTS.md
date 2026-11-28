@@ -304,14 +304,17 @@ with the same buckled brown leather straps: on the passenger side of the cans, a
 canvas tent tied in a long bundle (about 0.9 m long and as thick as a man's thigh) by two buckled
 straps, the ends of two grey tent poles poking out of its front end, lying front to back; on the
 driver's side of the cans, a weathered tan canvas duffel bag with brown leather handles and end
-patches (about 0.7 m long), lying front to back. The cans stand taller than both, so all three show
-from the side; nothing else is on the roof; 10) at the back, a small ducktail lip on the deck, a
-wide red tail light on each side in a recessed black panel, a pitted chrome rear bumper with a
-blank, sun-bleached licence plate, and two chrome exhaust tips under it; 11) four plain dark-grey
-steel wheels, each with a small domed chrome centre cap and five wheel nuts, on wide black tyres,
-worn and dusty. Nothing else is on it: no spikes, no extra lights, no spare tyre, no extra plates,
-panels or side armour, no third can, no other bags or boxes, no stripes, no badges and no writing.
-No driver, empty seats behind the glass, four round separate wheels. Plain light grey background.
+patches (about 0.7 m long), lying front to back. So the roof load is three in a row across the
+car's width, all on the same stretch of the rack: the tent roll, the two cans, the duffel bag. The
+tent and the duffel lie alongside the cans, level with them, never in front of or behind them, and
+the cans stand taller than both; nothing else is on the roof; 10) at the back, a small ducktail lip
+on the deck, a wide red tail light on each side in a recessed black panel, a pitted chrome rear
+bumper with a blank, sun-bleached licence plate, and two chrome exhaust tips under it; 11) four
+plain dark-grey steel wheels, each with a small domed chrome centre cap and five wheel nuts, on
+wide black tyres, worn and dusty. Nothing else is on it: no spikes, no extra lights, no spare tyre,
+no extra plates, panels or side armour, no third can, no other bags or boxes, no stripes, no badges
+and no writing. No driver, empty seats behind the glass, four round separate wheels. Plain light
+grey background.
 ```
 
 ### Dominion Brigand (`dominion_brigand`, a 1970-style muscle coupe, a find)

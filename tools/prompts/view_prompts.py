@@ -436,7 +436,8 @@ VEHICLES = [
      "10 cm), and one covers the rear window (squares about 10 cm). Also a welded steel tube push bar bolted across "
      "the front bumper, square wire cages over both headlights, a riveted steel plate bolted flat over the hood, "
      "riveted steel strips along both sills, and bolted steel guards over the rear wheel-arch lips. A black roof rack "
-     "carries a red jerry can and a strapped olive canvas tarp roll. A small lip spoiler on the trunk, a dented "
+     "carries, side by side across it, a red jerry can standing upright on the passenger side and a strapped olive "
+     "canvas tarp roll lying front to back on the driver's side. A small lip spoiler on the trunk, a dented "
      "exhaust, and a blank, sun-bleached licence plate front and back",
      "What each view shows: the front view shows the windscreen grille (the widest grid) across the whole "
      "windscreen, the push bar, the two headlight cages and the plate on the hood, with the grey primer fender on "
@@ -448,23 +449,20 @@ VEHICLES = [
      "push bar and cages are exactly the same in every view."),
     ("vance_stallion_gt", "car", "Vance Stallion GT (Cal's car, a classic muscle coupe)",
      stallion.DESCRIPTION,
-     "What each view shows: the front view shows the bull bar with its uprights at the grille's corners, the one "
-     "mesh guard over the whole grille with the four round headlights in a row behind it, the chrome bumper with its "
-     "blank plate and the amber parking lamps below it, the scoop's wide opening, the two riveted straps along the "
-     "hood's edges, the windscreen grille (a square grid) with the glass behind it, both mirrors, the roof rack, and "
-     "the front can's narrow side with the rear can hidden behind it, the tent roll's front end with its two pole ends "
-     "on one side of it and the duffel bag's end on the other. Each side view shows the whole car from bull bar "
-     "to rear bumper at its true length: the long hood with its strap along the edge and the scoop, the door with its "
-     "handle, key lock and mirror, the door-window grille and the long triangular rear-window grille in their riveted "
-     "frames, the windscreen grille at an angle at the front of the cabin, the rust along the bottom of the door and "
-     "round both arches, the steel wheels with their chrome centre caps, and on the roof rack both cans one behind the "
-     "other, their broad faces with the pressed X toward us, each under its buckled brown strap, the black spout caps "
-     "at their rear top corners, with the long tent roll (in the right side view, the passenger side) or the duffel "
-     "bag (in the left side view, the driver's side) lying low beside them. The back view shows the fastback's rear-window grille, the ducktail lip, the wide "
-     "tail lights in their black panel, the chrome bumper, the blank plate, the two exhaust tips, and the rear can's "
-     "narrow side with its black spout cap on top, between the back end of the tent roll and the back end of the "
-     "duffel bag. Every part and every detail is the same in every view, with the same "
-     "number of each, and the paint has no stripes in any view."),
+     "What each view shows. The front view: the bull bar with its uprights at the grille's corners, the one mesh guard "
+     "over the whole grille with the four round headlights in a row behind it, the chrome bumper with its blank plate "
+     "and the amber parking lamps below it, the scoop's wide opening, the two riveted straps along the hood's edges, "
+     "the windscreen grille (a square grid) with the glass behind it, both mirrors, the roof rack, and "
+     f"{stallion.VIEWS['front']}. The left side view (the driver's side, the nose to the left): the whole car from bull "
+     "bar to rear bumper at its true length, the long hood with its strap along the edge and the scoop, the door with "
+     "its handle, key lock and mirror, the door-window grille and the long triangular rear-window grille in their "
+     "riveted frames, the windscreen grille seen at an angle (still a square grid of crossing bars, never slats), the "
+     "rust along the bottom of the door and round both arches, the steel wheels with their chrome centre caps, and "
+     f"{stallion.VIEWS['left']}. The right side view (the passenger side, the nose to the right): the same car from its "
+     f"other side, with the same parts, rust and wear, and {stallion.VIEWS['right']}. The back view: the fastback's "
+     "rear-window grille, the ducktail lip, the wide tail lights in their black panel, the chrome bumper, the blank "
+     f"plate, the two exhaust tips, and {stallion.VIEWS['back']}. Every part and every detail is the same in every "
+     "view, with the same number of each, and the paint has no stripes in any view."),
     ("stratos_r9", "car", "Stratos R9 (the supercar, a rare find)",
      "an original modern mid-engine V12 supercar from a fictional make, with no badge, emblem or logo anywhere: very "
      "low and very wide, a sharp angular wedge body, a short nose with slim horizontal light blades, a steeply raked "
@@ -504,7 +502,8 @@ VEHICLES = [
     ("ridgeback_outlaw", "car", "Ridgeback Outlaw 4x4 (pickup)",
      "an original lifted off-road pickup truck: a boxy two-door cab, high suspension, big knobby off-road tyres, a "
      "black steel front bumper with a winch in the middle, a roll bar behind the cab with two round lights facing "
-     "forward, and an open bed holding two jerry cans. Faded olive-drab paint with mud splashes along the bottom",
+     "forward, and an open bed holding two red jerry cans standing upright side by side across the front of the bed, against the "
+     "cab. Faded olive-drab paint with mud splashes along the bottom",
      ""),
     ("bulwark_m7", "car", "Bulwark M7 (armoured truck)",
      "an original armoured security truck: a tall, boxy, slab-sided armoured body with narrow slit windows, riveted "
@@ -550,7 +549,8 @@ VEHICLES = [
     ("rust_saints_raider", "car", "Rust Saints Raider (gang car)",
      "an original 1970s American sedan rebuilt as a road-gang raider car: rust-orange paint patched with grey primer, "
      "welded scrap steel plates on the doors, a steel cage over the side windows, short blunt spikes along the roof "
-     "edge, a roof rack piled with tyres and junk, a side exhaust pipe, and a cow-catcher-style ram on the front. A "
+     "edge, a roof rack carrying two bald tyres lying flat, one on top of the other, in the middle of the roof, a side "
+     "exhaust pipe, and a cow-catcher-style ram on the front. A "
      "painted crossed-wrenches symbol in white on the trunk lid, with no lettering. Rusty and dented but not burnt",
      "The side exhaust pipe runs along its left side only. The crossed wrenches are on the trunk lid, so they show in "
      "the back view."),
@@ -711,7 +711,10 @@ NOTES = {
     "coronet_skyliner": "The folding roof is added by script, so the image shows the car open.",
     "vance_stallion_gt": "Meshy can melt thin grille bars into the glass, so I rebuild the grilles as real bars after "
                          "import, following your images: check that every grille is clear, evenly gridded and the same "
-                         "in all four views before you send them.",
+                         "in all four views before you send them. Check the roof load too: three in a row across the "
+                         "roof in the front and back views (the tent on the left of the picture from the front, on the "
+                         "right from behind), and in each side view the near bag lying along the cans, hiding their "
+                         "lower halves. If it moves between views, send: \u201c" + stallion.SHEET_FIX + "\u201d",
     "hoshi_kite": "Meshy can melt thin grille bars into the glass, so I rebuild the grilles as real bars after import, "
                   "following your images: check that every grille is clear, evenly gridded and the same in all four "
                   "views before you send them.",
@@ -728,6 +731,19 @@ GRID = ("Show it four times in a 2 by 2 grid, at exactly the same scale and stan
 G_GRID = ("Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front "
           "view at top left; the left side view at top right, seen from its left so it faces left; the right side view "
           "at bottom left, seen from its right so it faces right; and the back view at bottom right.")
+TURN = ("The four views are one object turned round, so every part keeps its place and its count: its right side is "
+        "on the left of the picture in the front view and on the right of the picture in the back view; the left side "
+        "view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way "
+        "round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back "
+        "views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in "
+        "the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views.")
+G_TURN = ("Treat the four views as one object turned round, so every part keeps its place and its count: its right side "
+          "is on the left of the picture in the front view and on the right of the picture in the back view; the left "
+          "side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the "
+          "other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front "
+          "and back views and overlap in the side views, the nearer one in front; things set one behind the other sit "
+          "in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between "
+          "the views.")
 LOOK = ("Each view is centred in its own quarter with clear space around it, nothing cropped. Orthographic, no "
         "perspective, seen straight on at its own height. Even, flat lighting with no cast shadows. Plain flat "
         "light-grey background everywhere, with no dividing lines, frames, ground plane or labels.")
@@ -1027,10 +1043,10 @@ def sheet(group, name, kind, title, what, extra):
     style, g_style = (REAL_STYLE, G_REAL_STYLE) if real else (STYLE, G_STYLE)
     one, g_one = (" " + ONE_EACH, " " + G_ONE_EACH) if group == "vehicles" else ("", "")
     src, lead = SHEET_FROM.get(name, (None, ""))
-    chatgpt = (f"{shape} image.\n\n{lead}Model sheet for 3D modelling of {what}. {size + " " if size else ""}{GRID}{one} {guide} {LOOK}"
+    chatgpt = (f"{shape} image.\n\n{lead}Model sheet for 3D modelling of {what}. {size + " " if size else ""}{GRID}{one} {TURN} {guide} {LOOK}"
                + (f"\n\n{rule_c}" if rule_c else "") + f"\n\n{style}")
     gemini = (f"Create a {gshape} image.\n\n{gem(lead)}A model sheet for building a 3D model of {what}. {size + " " if size else ""}{G_GRID}{g_one} "
-              f"{gem(guide)} {G_LOOK}" + (f"\n\n{rule_g}" if rule_g else "") + f"\n\n{g_style}")
+              f"{G_TURN} {gem(guide)} {G_LOOK}" + (f"\n\n{rule_g}" if rule_g else "") + f"\n\n{g_style}")
     texres = 2048 if group == "vehicles" else 1024
     return dict(name=name, kind="sheet", group=group, title=title, start=name in START, optional=False,
                 file=f"{name}_views.png", shape=shape, gshape=gshape, chatgpt=chatgpt, gemini=gemini,

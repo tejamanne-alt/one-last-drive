@@ -396,10 +396,11 @@ HOW = [
 LUGGAGE = ("Add Cal's luggage to the car's roof rack, beside the two yellow cans, and keep everything else exactly the "
            "same, including the cans, the grilles and the people: on the passenger side of the cans (the side nearest "
            "us), a rolled olive-drab canvas tent tied in a long bundle by two buckled brown leather straps, the ends of "
-           "two grey tent poles poking out of its front end, lying front to back on the rack; and on the far side of "
-           "the cans, a weathered tan canvas duffel bag with brown leather handles, lying front to back, mostly hidden "
-           "behind the cans. Both are lashed to the rack with buckled brown leather straps, and the cans stand taller "
-           "than both.")
+           "two grey tent poles poking out of its front end toward the car's nose, lying front to back alongside the "
+           "cans, level with them and hiding their lower halves, never in front of or behind them; and on the far "
+           "side of the cans, a weathered tan canvas duffel bag with brown leather handles, lying alongside them the "
+           "same way, hidden behind them. So the roof load is three in a row across the roof: tent, cans, duffel. "
+           "Both are lashed to the rack with buckled brown leather straps, and the cans stand taller than both.")
 
 FIXES = [
     ("A car part different", stallion.FIX),
