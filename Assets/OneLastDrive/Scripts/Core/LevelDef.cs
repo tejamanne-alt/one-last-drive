@@ -141,6 +141,7 @@ namespace OneLastDrive.Core
         public string Music = "battle";
 
         public TrackNetwork Track;
+        public LandDef Land;                 // the country off the road, to the horizon (Land.cs)
         public List<PropPlacement> Props = new List<PropPlacement>();
         public List<ZombieGroup> Zombies = new List<ZombieGroup>();
         public List<GangWave> Gangs = new List<GangWave>();

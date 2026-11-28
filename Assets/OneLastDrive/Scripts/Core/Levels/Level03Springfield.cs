@@ -50,6 +50,18 @@ namespace OneLastDrive.Core.Levels
             var track = new TrackNetwork { TerrainSeed = 33, ScenicHillHeight = 10f };
             track.AddMain(main);
             def.Track = track;
+            // Flat cornbelt on the survey's section lines, Route 66 crossing them on the slant, with Springfield's
+            // blocks along Business 66.
+            def.Land = new LandDef
+            {
+                Style = LandStyle.Cornbelt,
+                Seed = 3,
+                GridAngleDeg = 36f,
+                Relief = 3.2f,
+                FarmChance = 0.6f,
+                TreeLines = 0.32f,
+            };
+            def.Land.Towns.Add(new TownZone { Name = "Springfield", S0 = 2380f, S1 = 3180f, Depth = 320f, Downtown = true });
 
             // Detour 1: the dead truck stop (right side, rejoins later). Fuel, scrap, a battery.
             track.AddDetour("truck_stop", "Dead Truck Stop", new[]

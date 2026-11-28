@@ -53,6 +53,20 @@ namespace OneLastDrive.Core.Levels
             var track = new TrackNetwork { TerrainSeed = 88, ScenicHillHeight = 6f, OffroadBumpiness = 0.12f };
             track.AddMain(main);
             def.Track = track;
+            // Western Oklahoma: red soil, wheat and pasture on the section lines (Route 66 runs with the grid out
+            // here), long swells, red buttes off toward Texas and a wind farm's red lights on the high ground.
+            def.Land = new LandDef
+            {
+                Style = LandStyle.RedPlains,
+                Seed = 8,
+                GridAngleDeg = 2f,
+                Relief = 7f,
+                FarmChance = 0.35f,
+                TreeLines = 0.12f,
+                WindFarm = true,
+                ButteHeight = 46f,
+            };
+            def.Land.Towns.Add(new TownZone { Name = "Hollis Bend", S0 = 5560f, S1 = 5860f, Depth = 180f });
 
             var k = new LevelKit(def, 8808);
 

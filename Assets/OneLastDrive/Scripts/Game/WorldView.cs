@@ -30,8 +30,14 @@ namespace OneLastDrive.Game
         private readonly List<Transform> _rotors = new List<Transform>();
         private readonly List<Renderer> _blinkers = new List<Renderer>();
         private readonly HashSet<int> _brokenShown = new HashSet<int>();
-        private GameObject _farPlane;
         private Transform _root;
+
+        // The land past the road (LandView.cs): its plan, colours, tiles to the horizon and the horizon itself.
+        private Landscape _land;
+        private LandColors _landColors;
+        private LandTerrain _terrain;
+        private Horizon _horizon;
+        private int _landTier = -2;
 
         public System.Action<Vector3, string> OnDebris; // position, word
 
@@ -41,6 +47,12 @@ namespace OneLastDrive.Game
             _look = look;
             _root = new GameObject("World").transform;
             _root.SetParent(transform, false);
+            _land = new Landscape(def);
+            _landColors = Palette.Land(def.Land != null ? def.Land.Style : LandStyle.Cornbelt, def.Time);
+            BindLand();
+            // The land's tiles leave a hole along the highway where the strip beside the road is drawn finely.
+            _terrain = new LandTerrain(_land, _landColors, _root, ComicMaterials.Ground(0f), def.Track.Main.BoundsHalfWidth + 44f);
+            _horizon = new Horizon(_land, _landColors, look, _root);
             for (int i = 0; i < def.Props.Count; i++)
             {
                 var p = def.Props[i];
@@ -49,7 +61,14 @@ namespace OneLastDrive.Game
                 if (!_propsByChunk.TryGetValue(c, out var list)) _propsByChunk[c] = list = new List<int>();
                 list.Add(i);
             }
-            BuildFarPlane();
+        }
+
+        private void BindLand()
+        {
+            _landTier = GraphicsTier.Current;
+            LandPainter.Bind(_land, _landColors, Mathf.Max(0, _landTier), _def.Time == TimeOfDay.Night);
+            // The land's reach by tier: the far tiles are cheap, but there's no use drawing past the haze.
+            if (_terrain != null) _terrain.MaxDistance = _landTier <= GraphicsTier.Low ? 1500f : (_landTier == GraphicsTier.Medium ? 2200f : 2600f);
         }
 
         public void Bind(LevelSim sim)
@@ -96,11 +115,9 @@ namespace OneLastDrive.Game
                 if (k > 0 && behind >= first && behind <= last && !_chunks.ContainsKey(behind)) { BuildChunk(behind); break; }
             }
 
-            if (_farPlane != null)
-            {
-                float y = Conv.V(_def.Track.Main.Sample(Mathf.Clamp(playerMainS, 0f, _def.Track.Main.Length)).Position).y - 4f;
-                _farPlane.transform.position = new Vector3(Mathf.Round(cameraPos.x / 50f) * 50f, y, Mathf.Round(cameraPos.z / 50f) * 50f);
-            }
+            if (GraphicsTier.Current != _landTier) BindLand();
+            _terrain.Tick(cameraPos);
+            _horizon.Follow(cameraPos);
 
             float t = Time.time;
             foreach (var r in _rotors) if (r != null) r.localRotation = Quaternion.Euler(0f, 0f, t * 70f);
@@ -114,6 +131,8 @@ namespace OneLastDrive.Game
             int first = Mathf.Max(0, Mathf.FloorToInt((mainS - KeepBehind) / ChunkLength));
             int last = Mathf.Min(Mathf.FloorToInt(_def.Track.Main.Length / ChunkLength), Mathf.FloorToInt((mainS + 400f) / ChunkLength));
             for (int c = first; c <= last; c++) if (!_chunks.ContainsKey(c)) BuildChunk(c);
+            var at = _def.Track.Main.Sample(Mathf.Clamp(mainS, 0f, _def.Track.Main.Length));
+            _terrain.BuildAround(Conv.V(at.Position) + Vector3.up * 3f);
         }
 
         private void DestroyChunk(int c)
@@ -156,9 +175,8 @@ namespace OneLastDrive.Game
             AddMesh(go, "Road", road);
             AddMesh(go, "Lines", lines);
 
-            var terrain = new MeshBuilder();
-            BuildTerrain(s0, s1, terrain);
-            AddMesh(go, "Terrain", terrain);
+            var terrain = RoadStrip.Build(_def.Track, _land, s0, s1);
+            if (terrain.T.Count > 0) GroundMesh.Attach(go.transform, "Terrain", GroundMesh.ToMesh(terrain, "Strip", _land, _landColors), ComicMaterials.Ground(-1f));
 
             var ramps = new MeshBuilder();
             foreach (var r in _def.Track.Ramps)
@@ -280,49 +298,6 @@ namespace OneLastDrive.Game
             }
         }
 
-        private static readonly float[] TerrainD = { 0f, 1f, 3f, 6f, 10f, 16f, 24f, 34f, 48f, 66f, 90f, 120f, 160f };
-
-        private void BuildTerrain(float s0, float s1, MeshBuilder b)
-        {
-            var main = _def.Track.Main;
-            var track = _def.Track;
-            float edge = main.HalfWidth + main.Shoulder;
-            float step = 4f;
-            int rows = Mathf.CeilToInt((s1 - s0) / step) + 1;
-            int cols = TerrainD.Length;
-            var grid = new Vector3[rows, cols * 2];
-            var col = new Color[rows, cols * 2];
-            var loc = default(TrackLocation);
-            for (int r = 0; r < rows; r++)
-            {
-                float s = Mathf.Min(s0 + r * step, s1);
-                for (int k = 0; k < cols * 2; k++)
-                {
-                    int ci = k < cols ? cols - 1 - k : k - cols;
-                    float sign = k < cols ? -1f : 1f;
-                    float d = sign * (edge + TerrainD[ci]);
-                    var w = main.WorldAt(s, d);
-                    var p2 = new N.Vector2(w.X, w.Z);
-                    loc = track.Locate(p2, loc);
-                    float h = track.TerrainHeight(p2, loc);
-                    if (ci == 0) h = w.Y - 0.08f;
-                    grid[r, k] = new Vector3(w.X, h, w.Z);
-                    float n = Mathf.PerlinNoise(w.X * 0.03f + 100f, w.Z * 0.03f);
-                    float far = Mathf.InverseLerp(30f, 160f, TerrainD[ci]);
-                    Color baseC = Color.Lerp(_look.Grass, _look.Dirt, Mathf.SmoothStep(0.35f, 0.75f, n) * 0.7f);
-                    if (ci < 2) baseC = Color.Lerp(_look.Dirt, baseC, 0.4f);
-                    baseC = Color.Lerp(baseC, _look.FogColor, far * 0.25f) * (0.92f + 0.08f * n);
-                    col[r, k] = baseC;
-                }
-            }
-            for (int r = 0; r < rows - 1; r++)
-                for (int k = 0; k < cols * 2 - 1; k++)
-                {
-                    if (k == cols - 1) continue; // the road sits between the two halves
-                    b.Quad(grid[r, k], grid[r, k + 1], grid[r + 1, k + 1], grid[r + 1, k], col[r, k], col[r, k + 1], col[r + 1, k + 1], col[r + 1, k], CellGrass);
-                }
-        }
-
         private void BuildRamp(Ramp r, MeshBuilder b)
         {
             var path = _def.Track.Paths[r.Path];
@@ -377,20 +352,6 @@ namespace OneLastDrive.Game
             ComicMaterials.Apply(go.GetComponent<Renderer>(), c, Color.white, Color.white);
         }
 
-        private void BuildFarPlane()
-        {
-            _farPlane = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            Destroy(_farPlane.GetComponent<Collider>());
-            _farPlane.name = "FarGround";
-            _farPlane.transform.SetParent(transform, false);
-            _farPlane.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            _farPlane.transform.localScale = new Vector3(6000f, 6000f, 1f);
-            var r = _farPlane.GetComponent<Renderer>();
-            r.sharedMaterial = ComicMaterials.Unlit(Color.Lerp(_look.Grass, _look.FogColor, 0.55f));
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            r.receiveShadows = false;
-        }
-
         // ------------------------------------------------------------------ props
 
         private void SpawnProp(int i, Transform parent)
@@ -410,7 +371,9 @@ namespace OneLastDrive.Game
             var w = path.WorldAt(p.S, p.D);
             var p2 = new N.Vector2(w.X, w.Z);
             var loc = _def.Track.Locate(p2, default);
-            float y = _def.Track.TerrainHeight(p2, loc);
+            // On the land as drawn: the simulation's ground in the corridor, the land's own beyond it.
+            float y = loc.Valid && Mathf.Abs(loc.D) <= _def.Track.Paths[loc.Path].BoundsHalfWidth + 6f
+                ? _def.Track.TerrainHeight(p2, loc) : _land.Height(w.X, w.Z);
             if (loc.Valid && Mathf.Abs(loc.D) <= _def.Track.Paths[loc.Path].HalfWidth + _def.Track.Paths[loc.Path].Shoulder) y = _def.Track.GroundHeight(p2, loc);
             string kit = ModelLibrary.KitOf(p.Model);
             var go = ModelLibrary.Spawn(kit, p.Model, parent, ModelLibrary.FootprintSize(p.Model));
@@ -491,6 +454,7 @@ namespace OneLastDrive.Game
         public void Clear()
         {
             foreach (var c in new List<int>(_chunks.Keys)) DestroyChunk(c);
+            _terrain?.Clear();
             foreach (var kv in _dynamic) if (kv.Value != null) Destroy(kv.Value);
             _dynamic.Clear();
         }

@@ -123,6 +123,51 @@ namespace OneLastDrive.Game.Rendering
         }
 
         /// <summary>Opaque unlit colour, cached per colour, with a small polygon offset for ground decals.</summary>
+        /// <summary>
+        /// The land's material: ComicGround, painting the fields per pixel (ComicGroundPaint.cginc). zOffset -1 pulls
+        /// the strip beside the road in front of the land's tiles where they overlap. If ComicGround can't run here,
+        /// ComicToon with the fields' colours baked into the vertices (the ground meshes carry both), so the land
+        /// never goes flat white.
+        /// </summary>
+        public static Material Ground(float zOffset)
+        {
+            EnsureGlobals();
+            if (_ground.TryGetValue(zOffset, out var m) && m != null) return m;
+            var shader = Resources.Load<Shader>("Shaders/ComicGround");
+            if (shader == null) shader = Shader.Find("OneLastDrive/ComicGround");
+            if (shader != null && shader.isSupported)
+            {
+                m = new Material(shader) { name = "ComicGround " + zOffset };
+                m.SetFloat("_ZOffset", zOffset);
+            }
+            else
+            {
+                Debug.LogWarning("[OneLastDrive] ComicGround is missing or unsupported here; the land falls back to ComicToon.");
+                m = new Material(Toon) { name = "ComicGround fallback " + zOffset };
+            }
+            _ground[zOffset] = m;
+            return m;
+        }
+
+        private static readonly Dictionary<float, Material> _ground = new Dictionary<float, Material>();
+
+        /// <summary>
+        /// A layer of the horizon's silhouettes (Horizon): unlit vertex colour, drawn just after the sky (far layers
+        /// first) without writing depth, so everything in the world draws over it and no ink pass sees it.
+        /// </summary>
+        public static Material HorizonLayer(int layer)
+        {
+            EnsureGlobals();
+            if (_horizon.TryGetValue(layer, out var m) && m != null) return m;
+            m = CreateUnlit("ComicHorizon " + layer, BlendMode.One, BlendMode.Zero, false, CullMode.Off,
+                ColorWriteMask.Red | ColorWriteMask.Green | ColorWriteMask.Blue, false, false, false, false, 1005 + layer);
+            m.SetColor(ColorId, Color.white);
+            _horizon[layer] = m;
+            return m;
+        }
+
+        private static readonly Dictionary<int, Material> _horizon = new Dictionary<int, Material>();
+
         public static Material Unlit(Color c)
         {
             EnsureGlobals();

@@ -1,0 +1,18 @@
+// Compiles ComicGroundPaint.cginc on its own as a pixel shader (tools/shaders/check_ground.sh), since the cloud has
+// no Unity: a syntax or type error there would otherwise only show on the phone.
+#include "../../Assets/OneLastDrive/Resources/Shaders/ComicGroundPaint.cginc"
+
+struct PSIn
+{
+    float4 pos : SV_POSITION;
+    float3 wp : TEXCOORD0;
+    float4 mask : TEXCOORD1;
+    float up : TEXCOORD2;
+};
+
+float4 main(PSIn i) : SV_Target
+{
+    float ink;
+    float3 c = OLD_PaintGround(i.wp, i.mask, i.up, ink);
+    return float4(c * (1.0 - ink), 1.0);
+}

@@ -48,7 +48,7 @@ namespace OneLastDrive.Game
             go.transform.SetParent(parent, false);
             var cam = go.AddComponent<Camera>();
             cam.nearClipPlane = 0.3f;
-            cam.farClipPlane = 1400f;
+            cam.farClipPlane = 2800f;   // the land's far tiles reach 2.6 km (LandTerrain)
             cam.fieldOfView = 60f;
             cam.allowHDR = false;
             cam.allowMSAA = true;

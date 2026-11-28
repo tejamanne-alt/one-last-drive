@@ -25,8 +25,68 @@ namespace OneLastDrive.Game
         public bool Headlights;
     }
 
+    /// <summary>The colours of a level's land (ComicGround's globals, and the vertex colours its fallback shows).</summary>
+    public sealed class LandColors
+    {
+        public readonly Color[] CropBase = new Color[9], CropRow = new Color[9];
+        public readonly float[] RowSpacing = new float[9], Mottle = new float[9];
+        public Color Verge, Gravel, Margin, Lawn, Lot, Wild;
+        public float VergeMottle = 0.55f;
+        public Color[] Silhouettes;   // the horizon's three layers, near to far, before haze
+    }
+
     public static class Palette
     {
+        /// <summary>
+        /// The land's colours for its style at an hour: each crop's ground and rows (late-summer Illinois; Oklahoma's
+        /// red soil, wheat and pasture), the verges, gravel roads, lawns, town ground and rough country. Night dims and
+        /// cools them, as the other night colours are.
+        /// </summary>
+        public static LandColors Land(LandStyle style, TimeOfDay time)
+        {
+            var c = new LandColors();
+            void Crop(Crop k, string ground, string rows, float spacing, float mottle)
+            {
+                c.CropBase[(int)k] = Hex(ground);
+                c.CropRow[(int)k] = Hex(rows);
+                c.RowSpacing[(int)k] = spacing;
+                c.Mottle[(int)k] = mottle;
+            }
+            if (style == LandStyle.RedPlains)
+            {
+                Crop(OneLastDrive.Core.Crop.Wheat, "#C9A85A", "#A8853F", 0.19f, 0.6f);
+                Crop(OneLastDrive.Core.Crop.Pasture, "#8E9E58", "#6E7E44", 0f, 0.8f);
+                Crop(OneLastDrive.Core.Crop.RedDirt, "#A65B3C", "#82432C", 1.0f, 0.5f);
+                Crop(OneLastDrive.Core.Crop.Plowed, "#8A4B33", "#6A3726", 0.9f, 0.5f);
+                Crop(OneLastDrive.Core.Crop.Scrub, "#8C8A5A", "#5E6A3E", 0f, 1f);
+                Crop(OneLastDrive.Core.Crop.Stubble, "#C8AE72", "#A58C58", 0.25f, 0.6f);
+                c.Verge = Hex("#8E9A5A"); c.Gravel = Hex("#B78B6A"); c.Margin = Hex("#8E9658");
+                c.Lawn = Hex("#7E9A50"); c.Lot = Hex("#A58E78"); c.Wild = Hex("#A0563A");
+                c.Silhouettes = new[] { Hex("#7D6A4E"), Hex("#9A6A58"), Hex("#A88A86") };
+            }
+            else
+            {
+                Crop(OneLastDrive.Core.Crop.Corn, "#7D9A38", "#4A6526", 0.76f, 0.5f);
+                Crop(OneLastDrive.Core.Crop.Soy, "#5F8C36", "#3F6428", 0.76f, 0.45f);
+                Crop(OneLastDrive.Core.Crop.Stubble, "#D2B46C", "#B39552", 0.38f, 0.6f);
+                Crop(OneLastDrive.Core.Crop.Plowed, "#7B5B41", "#5C4231", 0.9f, 0.5f);
+                Crop(OneLastDrive.Core.Crop.Pasture, "#9DB25E", "#7F9A48", 0f, 0.8f);
+                Crop(OneLastDrive.Core.Crop.Fallow, "#A6A266", "#7E8A4C", 0f, 0.9f);
+                c.Verge = Hex("#9CAB5C"); c.Gravel = Hex("#B5A486"); c.Margin = Hex("#8FA24E");
+                c.Lawn = Hex("#86A84C"); c.Lot = Hex("#9A9282"); c.Wild = Hex("#8A7A58");
+                c.Silhouettes = new[] { Hex("#4E6A3C"), Hex("#6F8466"), Hex("#93A094") };
+            }
+            if (time == TimeOfDay.Night)
+            {
+                // Moonlight: a third of the day's light, cooled.
+                var k = new Color(0.36f, 0.4f, 0.58f);
+                for (int i = 0; i < c.CropBase.Length; i++) { c.CropBase[i] *= k; c.CropRow[i] *= k; }
+                c.Verge *= k; c.Gravel *= k; c.Margin *= k; c.Lawn *= k; c.Lot *= k; c.Wild *= k;
+                c.Silhouettes = new[] { Hex("#0E1026"), Hex("#151834"), Hex("#1D2142") };
+            }
+            return c;
+        }
+
         public static readonly Color ZombieSkin = Hex("#8FA876");
         public static readonly Color ZombieSkinNight = Hex("#7E9A6A");
         public static readonly Color[] ZombieCloth =
@@ -94,9 +154,11 @@ namespace OneLastDrive.Game
                 Dirt = Hex("#8B6E4E"),
                 GradeSaturation = 1f,
                 NeonBoost = Color.white,
-                // Aerial perspective: distance fades into the horizon haze, like an illustration.
-                FogStart = 60f,
-                FogEnd = 800f,
+                // Aerial perspective: distance fades into the horizon haze, like an illustration. Far enough out that
+                // the land reads as country to the horizon (owner, 29 Nov 2026: "large world"), whose own layers
+                // carry on past it (Horizon).
+                FogStart = 70f,
+                FogEnd = 1500f,
             };
             switch (time)
             {
@@ -130,7 +192,7 @@ namespace OneLastDrive.Game
                     p.SunColor = Hex("#9DB2FF"); p.SunIntensity = 0.28f; p.AmbientColor = Hex("#2A3058"); p.ShadowTint = Hex("#1A1C3C");
                     p.SunDirection = new Vector3(-0.3f, -0.6f, -0.74f); p.FogColor = Hex("#1C2044"); p.GradeTint = Hex("#C8D2FF");
                     p.Stars = 1f; p.Moon = true; p.Headlights = true;
-                    p.FogStart = 60f; p.FogEnd = 520f;
+                    p.FogStart = 60f; p.FogEnd = 900f;
                     p.Paper = Hex("#DCD6E8");
                     p.Asphalt = Hex("#2E2E3A"); p.Shoulder = Hex("#3E3B46");
                     p.NeonBoost = new Color(2.2f, 2.2f, 2.2f, 1f);

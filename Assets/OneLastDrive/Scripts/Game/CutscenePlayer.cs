@@ -32,7 +32,7 @@ namespace OneLastDrive.Game
             go.transform.SetParent(parent, false);
             _panelCam = go.AddComponent<Camera>();
             _panelCam.enabled = false;
-            _panelCam.farClipPlane = 1400f;
+            _panelCam.farClipPlane = 2800f;   // the land's far tiles reach 2.6 km (LandTerrain)
             _panelCam.clearFlags = CameraClearFlags.Skybox;
             var fx = go.AddComponent<ComicPostFX>();
             fx.Tier = GraphicsTier.Current;
