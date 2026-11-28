@@ -420,19 +420,29 @@ CHARACTERS = [
 # (name, kind, title, what it is, anything particular)
 VEHICLES = [
     ("hoshi_kite", "car", "Hoshi Kite (Cal's car)",
-     "an original compact four-door sedan in the style of a 1990s Japanese economy car, a fictional make with a plain grille "
-     "and no badge, emblem or logo anywhere: a rounded wedge body, a short "
-     "sloping hood, small rectangular headlights and a short trunk. Sun-faded burgundy paint, bleached almost pink on "
-     "the roof and hood and deeper burgundy down the sides. Survivor modifications, armoured by hand: a welded steel "
-     "tube push bar across the nose, a riveted steel plate bolted on the hood, wire-mesh cages over the headlights, the "
-     "front-left fender replaced with a matte grey primer panel, rust around the wheel arches and sills, riveted steel "
-     "strips along both sills, bolted steel guards over the rear wheel arches, welded steel mesh grilles over the glass "
-     "on all four sides (the windscreen, all four side windows and the rear window, the windscreen's grille a "
-     "wider weave to see through), a roof rack with a red jerry can and a strapped olive "
-     "tarp roll, a small lip spoiler, a dented exhaust and plain steel wheels. A blank, sun-bleached licence plate",
-     "Its only one-sided part is the replacement front-left fender in matte grey primer: in the front view it is on "
-     "the right-hand side of the picture (the car's own left), in the left side view it is the fender over the front "
-     "wheel, and in the right side view the front fender is burgundy like the rest."),
+     "an original compact four-door sedan in the style of an early-1990s Japanese economy car, from a fictional make: "
+     "a plain black grille, and no badge, emblem or logo anywhere on the car. A low, rounded wedge body with a short "
+     "sloping hood, small rectangular headlights with amber corner lamps, a short squared-off trunk, black plastic "
+     "bumpers and plain grey steel wheels. Sun-faded burgundy paint, bleached almost pink on the roof and hood and "
+     "deeper burgundy down the sides, with rust round the wheel arches and along the sills; the front-left fender is "
+     "a replacement panel in matte grey primer. Cal has armoured it by hand, all in dull dark-grey steel showing weld "
+     "beads, bolt heads and scrapes. Window grilles on all four sides: each is a grid of flat steel bars welded in "
+     "squares inside a frame of steel angle, bolted to the body round the window opening and standing about two "
+     "fingers' width off the glass, with the glass intact behind it. One grille covers the windscreen (a wider grid, "
+     "squares about 15 cm, so the driver can see out), one covers each of the four side windows (squares about "
+     "10 cm), and one covers the rear window (squares about 10 cm). Also a welded steel tube push bar bolted across "
+     "the front bumper, square wire cages over both headlights, a riveted steel plate bolted flat over the hood, "
+     "riveted steel strips along both sills, and bolted steel guards over the rear wheel-arch lips. A black roof rack "
+     "carries a red jerry can and a strapped olive canvas tarp roll. A small lip spoiler on the trunk, a dented "
+     "exhaust, and a blank, sun-bleached licence plate front and back",
+     "What each view shows: the front view shows the windscreen grille (the widest grid) across the whole "
+     "windscreen, the push bar, the two headlight cages and the plate on the hood, with the grey primer fender on "
+     "the right-hand side of the picture (the car's own left). Each side view shows a grille over both side windows "
+     "(the front door's and the rear door's), the windscreen grille seen at an angle at the front of the cabin and "
+     "the rear-window grille at the back, the sill strips and the arch guards; in the left side view the front "
+     "fender is the grey primer one, and in the right side view it is burgundy like the rest. The back view shows "
+     "the rear-window grille, the tail lights, the lip spoiler, the dented exhaust and the blank plate. The grilles, "
+     "push bar and cages are exactly the same in every view."),
     ("vance_stallion_gt", "car", "Vance Stallion GT (muscle coupe)",
      "an original late-1960s American-style muscle coupe: a long flat hood with a raised scoop, a fastback roofline, a "
      "short rear deck with a small spoiler, chrome front and rear bumpers, a split grille with four round headlights "
@@ -648,6 +658,9 @@ WIDE = {"motel_block", "diner", "barn", "billboard", "roadblock_junk", "gas_stat
         "spiked_bumper"}
 NOTES = {
     "coronet_skyliner": "The folding roof is added by script, so the image shows the car open.",
+    "hoshi_kite": "Meshy can melt thin grille bars into the glass, so I rebuild the grilles as real bars after import, "
+                  "following your images: check that every grille is clear, evenly gridded and the same in all four "
+                  "views before you send them.",
     "rust_saints_towrig": "The hook moves in the game and the wheels spin; I split those off after import, so they "
                           "stay part of the one model here.",
     "windmill": "The fan spins in the game; I split it off after import, so it stays part of the one model here.",

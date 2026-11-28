@@ -71,12 +71,13 @@ CAL = ("Cal, a lean, wiry man of 41 with tan skin, short dark hair swept back an
 JUNE = ("June, a ten-year-old girl, tall for her age with an older child's face (not a little child), brown skin and a "
         "big puff of dark curly hair held with a yellow hair tie, in a sunflower-yellow raincoat to her knees with "
         "wooden toggle buttons, plum-purple leggings and white sneakers with a red stripe")
-KITE = ("their car, the Hoshi Kite, a sun-faded burgundy compact four-door sedan in the style of a 1990s Japanese "
-        "economy car, a fictional make with a plain grille and no badge, emblem or logo anywhere, armoured by hand with "
-        "a welded steel push bar, a riveted plate bolted on the hood, wire-mesh cages over the headlights, a matte grey "
-        "primer front-left fender, welded steel mesh grilles over the glass on all four sides (the windscreen, every side window and "
-        "the rear window, the windscreen's a wider weave), rust round the wheel "
-        "arches, and a roof rack with a red jerry can and a strapped olive tarp roll")
+KITE = ("their car, the Hoshi Kite: a sun-faded burgundy compact four-door sedan in the style of an early-1990s "
+        "Japanese economy car, from a fictional make with a plain black grille and no badge, emblem or logo anywhere, "
+        "armoured by hand in dull dark-grey welded steel: window grilles on all four sides (flat steel bars welded in "
+        "a square grid and bolted over the windscreen, all four side windows and the rear window, the windscreen's "
+        "grid wider so the driver can see out, the glass intact behind them), a welded tube push bar, wire cages over "
+        "the headlights, a riveted plate bolted on the hood, a matte grey primer front-left fender, rust round the "
+        "wheel arches, and a roof rack with a red jerry can and a strapped olive tarp roll")
 INFECTED = ("the infected, people the virus has turned, with sallow, mottled grey-green skin, sunken cheeks and eyes "
             "clouded pale with a faint yellow-green glow, in torn, grimy clothes")
 SAINTS = ("the Rust Saints, a road gang in leather vests with a rust-orange back patch of two crossed white wrenches, "
