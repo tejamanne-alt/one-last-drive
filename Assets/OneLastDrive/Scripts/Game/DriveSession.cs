@@ -89,6 +89,7 @@ namespace OneLastDrive.Game
             // effects join it): its width, and how far its rear end reaches behind the origin.
             var b = ModelLibrary.MeshBounds(PlayerView.Body);
             var carSize = new Vector2(b.size.x, -(b.center.z - b.extents.z));
+            _entities.SetCar(PlayerView.Body, ModelLibrary.MetaOf("cars", spec.Model).deck);
             PlayerView.SeatHeroes(Def.JuneFrontSeat);
             PlayerView.SetUpgrades(Sim.Run.ActiveUpgrades());
             PlayerView.SetRoofDown(Def.RoofDown || spec.RoofRemovable && Def.IsLeisure);

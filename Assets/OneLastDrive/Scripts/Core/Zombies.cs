@@ -33,6 +33,7 @@ namespace OneLastDrive.Core
         public Vector2 WanderTarget;
         public bool Collapsed;        // killed where it stood (a brute), not thrown
         public float AttackTimer;     // brute: time to its next blow on the car
+        public float Grip;            // latched: seconds of hold left before it slips off
 
         public bool Alive => State != ZombieState.Flung && State != ZombieState.Down && !Removed;
         public Vector2 Pos2 => new Vector2(Position.X, Position.Z);
@@ -51,6 +52,12 @@ namespace OneLastDrive.Core
         public const float BruteReach = 0.9f;        // gap to the car within which a brute pounds on it
         public const float BruteSlamEvery = 1.3f;    // seconds between blows
         public const float BruteSlamDamage = 0.035f;
+        /// <summary>
+        /// How long a rider holds on before it slips off by itself, at most (and less the faster the car goes). With no
+        /// limit, one that got on rode the bonnet until the driver swerved it off, and on a straight it seemed stuck to
+        /// the car (owner, 29 Nov 2026: "Sometimes these are getting stuck").
+        /// </summary>
+        public const float GripSeconds = 5f;
         public readonly List<Zombie> All = new List<Zombie>();
         private int _nextGroup;
         private int _nextId;
@@ -191,7 +198,6 @@ namespace OneLastDrive.Core
                 }
                 else if (z.State == ZombieState.Staggered)
                 {
-                    z.Velocity = MathX.Damp(z.Velocity, Vector2.Zero, 4f, dt);
                     if (z.Timer <= 0f) z.State = ZombieState.Chase;
                 }
                 else if (dist < aggro && !_sim.Def.IsLeisure)
@@ -205,7 +211,16 @@ namespace OneLastDrive.Core
 
                 float speed = SpeedOf(z.Type) * speedMul * (z.Blinded ? 0.55f : 1f);
                 Vector2 desired;
-                if (z.State == ZombieState.Chase)
+                float steer = z.Type == ZombieType.Runner ? 6f : 2.5f;
+                bool staggered = z.State == ZombieState.Staggered;
+                if (staggered)
+                {
+                    // Rocked back on its heels: it slows to a stop facing the way it was, and only then comes on again
+                    // (it used to start wandering off mid-stagger, the wander overriding the stop).
+                    desired = Vector2.Zero;
+                    steer = 4f;
+                }
+                else if (z.State == ZombieState.Chase)
                 {
                     float lead = MathX.Clamp(dist / (speed + pSpeed + 1f), 0f, z.Type == ZombieType.Runner ? 1.4f : 0.6f);
                     Vector2 target = pPos + pVel * lead;
@@ -222,9 +237,9 @@ namespace OneLastDrive.Core
                     desired = MathX.SafeNormalize(z.WanderTarget - zp, Vector2.Zero) * speed * 0.4f;
                     if (Vector2.Distance(z.WanderTarget, zp) < 0.5f) desired = Vector2.Zero;
                 }
-                z.Velocity = MathX.Damp(z.Velocity, desired, z.Type == ZombieType.Runner ? 6f : 2.5f, dt);
+                z.Velocity = MathX.Damp(z.Velocity, desired, steer, dt);
                 zp += z.Velocity * dt;
-                if (z.Velocity.LengthSquared() > 0.04f) z.Yaw = MathX.YawOf(z.Velocity);
+                if (!staggered && z.Velocity.LengthSquared() > 0.04f) z.Yaw = MathX.YawOf(z.Velocity);
                 z.Loc = _sim.Track.Locate(zp, z.Loc);
                 z.Position = new Vector3(zp.X, _sim.Track.GroundHeight(zp, z.Loc), zp.Y);
 
@@ -271,6 +286,7 @@ namespace OneLastDrive.Core
             z.State = ZombieState.Latched;
             z.LatchSlot = slot;
             z.ShakeTimer = 0f;
+            z.Grip = GripSeconds + z.AnimSeed * 0.3f;   // 5 to 8 s, from a number it already drew
             _sim.Emit(new SimEvent(SimEventType.ZombieLatched, z.Position, 0, slot, _sim.Mods.CageWindows ? "CLANG" : "THUD"));
             _sim.Bark("zombie_on_car", 6f);
             return true;
@@ -303,7 +319,10 @@ namespace OneLastDrive.Core
             // Swerve, drift or slam the brakes to shake them off.
             bool shaking = MathX.Abs(player.YawRate) > 1.0f || MathX.Abs(player.SlipAngle) > 0.22f || player.SpinTimer > 0f || _sim.PlayerDecel > 11f || !player.Grounded;
             z.ShakeTimer = shaking ? z.ShakeTimer + dt : MathX.Max(0f, z.ShakeTimer - dt * 0.5f);
+            // Wind tears at them: past 20 m/s the grip goes up to twice as fast.
+            z.Grip -= dt * (1f + MathX.Clamp01((player.Speed - 20f) / 15f));
             if (z.ShakeTimer > 0.4f || _sim.ShakeAllLatched) ShakeOff(z);
+            else if (z.Grip <= 0f) ShakeOff(z, "SLIP!");
         }
 
         /// <summary>
@@ -347,18 +366,19 @@ namespace OneLastDrive.Core
             return true;
         }
 
-        public void ShakeOff(Zombie z)
+        public void ShakeOff(Zombie z, string word = "SHAKE!")
         {
             var player = _sim.Player;
             Vector2 away = MathX.SafeNormalize(z.Pos2 - player.Pos2, player.Right);
             z.State = ZombieState.Flung;
             z.FlingVelocity = new Vector3(player.Velocity.X * 0.7f + away.X * 6f, 4f, player.Velocity.Y * 0.7f + away.Y * 6f);
-            z.Spin = _rng.Range(-8f, 8f);
+            z.Yaw = MathX.YawOf(-away);   // facing the car as it goes, so the blown-back clip throws it away from it
+            z.Spin = _rng.Range(-8f, 8f) * 0.3f;
             z.LatchSlot = -1;
             KillCount++;
             _sim.Run.ZombiesHit++;
             _sim.AddRush(0.06f);
-            _sim.Emit(new SimEvent(SimEventType.ZombieShaken, z.Position, player.Speed, (int)z.Type, "SHAKE!"));
+            _sim.Emit(new SimEvent(SimEventType.ZombieShaken, z.Position, player.Speed, (int)z.Type, word));
         }
 
         private void CollideWithPlayer(Zombie z, float dt)
@@ -516,12 +536,26 @@ namespace OneLastDrive.Core
             }
         }
 
+        /// <summary>
+        /// Thrown by a vehicle: up, and off the side it was hit on, at near the vehicle's own pace. Thrown straight on at
+        /// more than the car's speed, a body hung a few metres in front of the bonnet for a second, standing, and looked
+        /// stuck to the car (owner, 29 Nov 2026). Hit dead centre, it goes off whichever side its id says (no new draw,
+        /// so a level's run stays as it was).
+        /// </summary>
         public void Fling(Zombie z, VehicleBody by, Vector2 normal, float speed, bool byPlayer = true)
         {
-            Vector2 v = by.Velocity * 0.75f + normal * speed * 0.45f;
+            Vector2 fwd = by.Forward, right = by.Right;
+            float side = Vector2.Dot(z.Pos2 - by.Pos2, right);
+            float sign = MathX.Abs(side) > 0.2f ? MathX.Sign(side) : ((z.Id & 1) == 0 ? 1f : -1f);
+            float along = Vector2.Dot(by.Velocity, fwd);
+            Vector2 lateral = by.Velocity - fwd * along;
+            Vector2 v = fwd * (along * 0.92f + MathX.Max(0f, Vector2.Dot(normal, fwd)) * 1.5f) + lateral * 0.8f
+                      + right * sign * (4f + speed * 0.3f);
             z.State = ZombieState.Flung;
             z.FlingVelocity = new Vector3(v.X, MathX.Clamp(2.5f + speed * 0.18f, 3f, 9f) * (z.Type == ZombieType.Brute ? 0.5f : 1f), v.Y);
-            z.Spin = _rng.Range(-10f, 10f);
+            // Facing back the way it was hit from, so the blown-back clip throws it the way it flies.
+            z.Yaw = MathX.YawOf(MathX.SafeNormalize(by.Velocity - v, -fwd));
+            z.Spin = _rng.Range(-10f, 10f) * 0.25f;
             z.Hp = 0f;
             if (byPlayer)
             {

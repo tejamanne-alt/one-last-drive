@@ -57,6 +57,32 @@ namespace OneLastDrive.Game
             public float height;
             public bool skinned;
             public float arm_clear;   // degrees out from straight down that a skinned model's arms hang
+            public Deck deck;         // vehicles: the top of the body along its length (riders lie on it)
+        }
+
+        /// <summary>
+        /// A vehicle's top, from the manifest (kit_lib.deck_profile): its height every <see cref="step"/> metres from
+        /// z0 forward, along the centre line and at <see cref="side_x"/> either side. The game can't measure the
+        /// model itself, as meshes import unreadable.
+        /// </summary>
+        [System.Serializable]
+        public sealed class Deck
+        {
+            public float z0, step, side_x;
+            public float[] mid, side;
+
+            public bool Valid => mid != null && mid.Length > 1 && step > 0f;
+
+            /// <summary>Height of the top at <paramref name="z"/> metres along (model space), on the centre line or the side.</summary>
+            public float At(float z, bool atSide = false)
+            {
+                var a = atSide && side != null && side.Length == mid.Length ? side : mid;
+                float f = Mathf.Clamp((z - z0) / step, 0f, a.Length - 1.001f);
+                int i = (int)f;
+                return Mathf.Lerp(a[i], a[i + 1], f - i);
+            }
+
+            public float Front => z0 + step * (mid.Length - 1);
         }
 
         private static readonly Dictionary<string, Meta> _meta = new Dictionary<string, Meta>();

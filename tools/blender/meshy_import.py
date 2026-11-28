@@ -832,16 +832,21 @@ def gang_towrig():
 # ------------------------------------------------------------------ characters
 
 # The infected's clips: the game's name for each, the Meshy actions that can supply it (first found), whether to pin
-# it in place (the falls travel metres; the game moves the body itself), and whether to turn it to face forward
-# (Hit_Reaction_1 stands half turned away; the brute's fall starts side on).
+# it in place (the falls travel metres; the game moves the body itself), whether to turn it to face forward
+# (Hit_Reaction_1 stands half turned away; the brute's fall starts side on), and how to trim it:
+#  - "steps": only the stepping, cut where the pose comes round again so it loops clean. Meshy's slow walk stands still
+#    for its first 2.2 s and its last second, and a shambler sliding along in that stretch looked stuck (owner,
+#    29 Nov 2026: "Sometimes these are getting stuck").
+#  - "blow": from the moment of the blow. Meshy's blown-back walks backwards for 0.7 s first, so a body the car had just
+#    thrown flew up standing and walking.
 ZOMBIE_CLIPS = [
-    ("WalkSlow", ["Walk_Slowly_and_Look_Around"], False, False),
-    ("Walk", ["Walking"], False, False),
-    ("Run", ["Running"], False, False),
-    ("Hit", ["Hit_Reaction_to_Waist", "Hit_Reaction_1"], False, True),
-    ("Thrown", ["Shot_and_Blown_Back"], True, False),
-    ("Fall", ["Shot_in_the_Back_and_Fall", "falling_down"], True, True),
-    ("Attack", ["Zombie_Scream"], False, False),
+    ("WalkSlow", ["Walk_Slowly_and_Look_Around"], False, False, "steps"),
+    ("Walk", ["Walking"], False, False, None),
+    ("Run", ["Running"], False, False, None),
+    ("Hit", ["Hit_Reaction_to_Waist", "Hit_Reaction_1"], False, True, None),
+    ("Thrown", ["Shot_and_Blown_Back"], True, False, "blow"),
+    ("Fall", ["Shot_in_the_Back_and_Fall", "falling_down"], True, True, None),
+    ("Attack", ["Zombie_Scream"], False, False, None),
 ]
 CLIP_FPS = 15   # keys per second in the game's clips (the game steps them at 12, "on twos")
 
@@ -916,6 +921,78 @@ def _pin_hips(action, rest):
         fc.update()
 
 
+def _track(arm, action, bones):
+    """World positions of ``bones`` at every frame of ``action`` on ``arm``: {frame: [Vector...]}."""
+    ad = arm.animation_data
+    ad.action = action
+    ad.action_slot = action.slots[0]
+    f0, f1 = int(action.frame_range[0]), int(action.frame_range[1])
+    out = {}
+    for f in range(f0, f1 + 1):
+        bpy.context.scene.frame_set(f)
+        out[f] = [arm.matrix_world @ arm.pose.bones[b].head for b in bones]
+    return out
+
+
+def _pose_gap(arm, action, fa, fb):
+    """How far apart two frames' poses are: the summed angle between every bone's rotation keys, radians."""
+    gap = 0.0
+    for fc_w in channelbag(action).fcurves:
+        if not fc_w.data_path.endswith("rotation_quaternion") or fc_w.array_index != 0:
+            continue
+        q = [_keys(action, fc_w.data_path, i) for i in range(4)]
+        if not all(q):
+            continue
+        qa = Quaternion([c.evaluate(fa) for c in q]).normalized()
+        qb = Quaternion([c.evaluate(fb) for c in q]).normalized()
+        gap += qa.rotation_difference(qb).angle
+    return gap
+
+
+def _trim(action, fa, fb):
+    """Keeps frames fa..fb of a clip, moved to start where it started."""
+    start = action.frame_range[0]
+    for fc in channelbag(action).fcurves:
+        va, vb = fc.evaluate(fa), fc.evaluate(fb)
+        for kp in list(fc.keyframe_points)[::-1]:
+            if kp.co.x < fa - 1e-3 or kp.co.x > fb + 1e-3:
+                fc.keyframe_points.remove(kp)
+        fc.keyframe_points.insert(fa, va)
+        fc.keyframe_points.insert(fb, vb)
+        for kp in fc.keyframe_points:
+            kp.co.x += start - fa
+            kp.handle_left.x += start - fa
+            kp.handle_right.x += start - fa
+        fc.update()
+
+
+def _trim_clip(arm, action, mode, fps):
+    """The trims in ZOMBIE_CLIPS: "steps" keeps the stepping and loops it where the pose comes round; "blow" starts at
+    the moment the hips are thrown (faster than 3 m/s across the ground). Returns (start, end) seconds kept, or None."""
+    f0, f1 = int(action.frame_range[0]), int(action.frame_range[1])
+    if mode == "steps":
+        tr = _track(arm, action, ["LeftFoot", "RightFoot"])
+        moving = [f for f in range(f0 + 1, f1 + 1)
+                  if ((tr[f][0] - tr[f - 1][0]).length + (tr[f][1] - tr[f - 1][1]).length) * fps > 0.15]
+        if len(moving) < fps:
+            return None
+        fa, last = moving[0], moving[-1]
+        # The end: the frame in the last two seconds of stepping whose pose is nearest the start's.
+        cands = range(max(fa + int(fps), last - int(2 * fps)), last + 1)
+        fb = min(cands, key=lambda f: _pose_gap(arm, action, fa, f))
+        _trim(action, fa, fb)
+        return round((fa - f0) / fps, 2), round((fb - f0) / fps, 2)
+    if mode == "blow":
+        tr = _track(arm, action, ["Hips"])
+        for f in range(f0 + 1, f1 + 1):
+            d = tr[f][0] - tr[f - 1][0]
+            if math.hypot(d.x, d.y) * fps > 3.0:
+                fa = max(f0, f - int(round(0.1 * fps)))
+                _trim(action, fa, f1)
+                return round((fa - f0) / fps, 2), round((f1 - f0) / fps, 2)
+    return None
+
+
 def bake_clips(arm, src, scale, clips, ref_walk=None):
     """
     Brings Meshy's animation clips onto ``arm`` (the game model's armature, scaled and with its transforms applied)
@@ -944,7 +1021,7 @@ def bake_clips(arm, src, scale, clips, ref_walk=None):
     arm.animation_data_create()
     made, lengths = [], {}
     walk_yaw = _hips_yaw(arm, ref_walk, fwd_local) if ref_walk is not None else None
-    for game, candidates, in_place, face in clips:
+    for game, candidates, in_place, face, trim in clips:
         src_act = next((imported[c] for c in candidates if c in imported), None)
         if src_act is None:
             print("  no clip for", game)
@@ -959,6 +1036,9 @@ def bake_clips(arm, src, scale, clips, ref_walk=None):
                     kp.handle_left.y *= k
                     kp.handle_right.y *= k
             fc.update()
+        if trim:
+            kept = _trim_clip(arm, act, trim, fps)
+            print("  trimmed", game, "to", kept)
         if in_place:
             _pin_hips(act, rest)
         if game == "Walk":

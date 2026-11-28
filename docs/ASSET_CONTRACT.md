@@ -241,7 +241,10 @@ cars kit's `Front` marker. They all come from Meshy
   moves the body, and `Attack` (Zombie_Scream). Each goes out as an FBX take, `Armature|<clip>`, keyed
   15 times a second; Unity imports them as legacy animation and `CharacterPuppet` plays them by name,
   stepped on twos. The manifest lists them with their length in seconds (`"clips"`) and adds
-  `"clip_source"`.
+  `"clip_source"`. Two are trimmed at the bake (`ZOMBIE_CLIPS` in `meshy_import.py`): `WalkSlow` keeps only
+  its stepping (Meshy's stands still for its first 2.2 s and last second, and a shambler sliding along in
+  that stretch looked stuck), cut where the pose comes round so it loops clean, and `Thrown` starts at the
+  blow (Meshy's walks backwards for 0.65 s first, so a thrown body flew up standing).
 - Every one adds `"source"`, the file in `art/meshy/` it came from.
 
 ## Manifests
@@ -269,7 +272,12 @@ Per model (`<name>.json`):
 ```
 
 `size` is the bounding box (width, height, length). `nodes` lists the origin of
-every named node. The last block is for cars only. Characters add `"height"` (and the Meshy ones
+every named node. The last block is for cars only. Every vehicle also has a `"deck"`: the top of its
+body every `step` (0.1) metres from `z0` forward, the first surface met looking straight down, along
+the centre line (`mid`) and at `side_x` either side (`side`, the lower of the two). The infected that
+get on lie along it and hang off its sides (`EntityViews.RiderPose`). The game can't measure a model
+itself, since meshes import unreadable. `kit_lib.deck_profile` writes it on export, and
+`tools/blender/car_decks.py` adds it to a car exported before it existed. Characters add `"height"` (and the Meshy ones
 `"skinned"`, `"arm_clear"`, `"texture"` and `"source"`).
 Props add `"footprint": [width, length]` for collision.
 

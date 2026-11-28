@@ -7,6 +7,8 @@ namespace OneLastDrive.Game
     {
         Stand, Drive, Passenger, PassengerPoint, PassengerSketch, PassengerSleep, LookUp,
         Shamble, Run, Waddle, Stomp, Latched, Flung, Down, Ride, Cheer,
+        Cling,   // lying face down on a panel (the root is laid flat by the caller), clawing at the glass ahead
+        Hang,    // hanging off a car's door, leaning in (the caller leans the root), hands over the roof line
     }
 
     /// <summary>
@@ -343,6 +345,32 @@ namespace OneLastDrive.Game
                     armL = XYZ(-160f + s * 12f, 0f, 18f); armR = XYZ(-160f - s * 12f, 0f, -18f);
                     legL = X(30f + c * 25f); legR = X(30f - c * 25f);
                     break;
+                case PuppetPose.Cling:
+                {
+                    // Body frame: "up" runs along the panel to the glass. Arms reach past the head and claw at it in
+                    // turn, the head is lifted to look in, the back arches and the legs kick for a hold.
+                    float claw = t * 8.5f;
+                    armL = XYZ(-168f + Mathf.Sin(claw) * 20f, 0f, 30f + Mathf.Cos(claw) * 6f);
+                    armR = XYZ(-168f + Mathf.Sin(claw + 2.2f) * 20f, 0f, -30f - Mathf.Cos(claw + 2.2f) * 6f);
+                    head = X(-52f + Mathf.Sin(t * 3.1f) * 6f);
+                    torso = XYZ(-10f, 0f, Mathf.Sin(t * 2.3f) * 4f);
+                    // Thighs swung toward the face, which is down: the legs hang over the end of the car, kicking.
+                    legL = XYZ(-48f + Mathf.Sin(t * 5.3f) * 12f, 0f, 9f);
+                    legR = XYZ(-48f - Mathf.Sin(t * 4.7f) * 12f, 0f, -9f);
+                    break;
+                }
+                case PuppetPose.Hang:
+                {
+                    // Hands up over the roof line, one gripping, one clawing; feet scrabbling at the road.
+                    float claw = t * 7.5f;
+                    armL = XYZ(-128f + Mathf.Sin(claw) * 16f, 0f, 14f);
+                    armR = XYZ(-138f + Mathf.Sin(claw + 2.6f) * 6f, 0f, -14f);
+                    head = X(-14f + Mathf.Sin(t * 2.7f) * 5f);
+                    torso = XYZ(4f, 0f, Mathf.Sin(t * 3.3f) * 5f);
+                    legL = X(18f + Mathf.Sin(t * 9f) * 22f);
+                    legR = X(18f - Mathf.Sin(t * 9f) * 22f);
+                    break;
+                }
                 case PuppetPose.Flung:
                 {
                     float f = t * 3f;

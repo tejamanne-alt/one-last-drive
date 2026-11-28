@@ -26,7 +26,30 @@ namespace OneLastDrive.Game
         private ParticleSystem _debris;
         private bool _night;
 
+        /// <summary>The player car's body as drawn (pitched and rolled) and the top of it, for the dead riding on it.</summary>
+        private Transform _car;
+        private ModelLibrary.Deck _deck;
+
+        /// <summary>How one of the dead was last drawn, so a change of state eases in rather than snapping.</summary>
+        private sealed class ZView
+        {
+            public ZombieState State;
+            public float Since;               // seconds drawn in this state
+            public Vector3 Pos, FromLocal;    // last drawn root; where it was, on the car, when the state changed
+            public Quaternion Rot, FromRot;
+            public bool Drawn;
+            public float AirTime;             // flung: how long the flight lasts, so the thrown clip lands with it
+        }
+        private readonly Dictionary<int, ZView> _zv = new Dictionary<int, ZView>();
+
         public VehicleView BossView => _boss;
+
+        /// <summary>The car the dead can ride: its drawn body and its manifest's deck (null: none given).</summary>
+        public void SetCar(Transform body, ModelLibrary.Deck deck)
+        {
+            _car = body;
+            _deck = deck != null && deck.Valid ? deck : null;
+        }
 
         public void Init(Transform parent, bool night)
         {
@@ -42,6 +65,7 @@ namespace OneLastDrive.Game
             // A checkpoint restart replaces the simulation: clear everything spawned by the old one.
             foreach (var kv in _zombies) Release(kv.Value);
             _zombies.Clear();
+            _zv.Clear();
             foreach (var kv in _gangs) if (kv.Value != null) Destroy(kv.Value.gameObject);
             _gangs.Clear();
             _gangPrev.Clear();
@@ -69,7 +93,7 @@ namespace OneLastDrive.Game
         public void Render(float alpha, float dt)
         {
             if (_sim == null) return;
-            RenderZombies();
+            RenderZombies(dt);
             RenderGangs(alpha, dt);
             RenderBoss(alpha, dt);
             RenderPickups();
@@ -116,7 +140,7 @@ namespace OneLastDrive.Game
             stack.Push(p);
         }
 
-        private void RenderZombies()
+        private void RenderZombies(float dt)
         {
             _seen.Clear();
             foreach (var z in _sim.Zombies.All)
@@ -132,12 +156,23 @@ namespace OneLastDrive.Game
                     ModelLibrary.Paint(p.gameObject, Color.white, skin, cloth, _night ? 1.6f : 1f);
                     p.Seed = z.AnimSeed;
                 }
+                if (!_zv.TryGetValue(z.Id, out var v)) _zv[z.Id] = v = new ZView { State = z.State };
+                if (v.State != z.State)
+                {
+                    v.FromRot = v.Rot;
+                    v.FromLocal = _car != null ? _car.InverseTransformPoint(v.Pos) : v.Pos;
+                    v.Since = 0f;
+                    v.State = z.State;
+                    if (z.State == ZombieState.Flung) v.AirTime = FlightTime(z);
+                }
+                else v.Since += dt;
+
                 var tr = p.transform;
                 Vector3 pos = Conv.V(z.Position);
                 Quaternion rot = Quaternion.Euler(0f, z.Yaw * Mathf.Rad2Deg, 0f);
                 // Models with clips play them (the falls fall, the hit staggers); the rest are posed by code and
                 // turned here to fake the same.
-                SetClip(p, z);
+                SetClip(p, z, v);
                 bool clip = p.HasClip(p.Clip);
                 switch (z.State)
                 {
@@ -152,9 +187,11 @@ namespace OneLastDrive.Game
                             rot *= Quaternion.Euler(-90f, 0f, 0f);
                             pos.y += 0.25f;
                         }
+                        // The body sinks out of sight in its last moment rather than vanishing.
+                        if (z.Timer < SinkTime) pos.y -= (SinkTime - z.Timer) / SinkTime * 0.5f;
                         break;
                     case ZombieState.Latched:
-                        p.Pose = PuppetPose.Latched;
+                        RiderPose(z, p, ref pos, ref rot);
                         break;
                     case ZombieState.Staggered:
                         p.Pose = PuppetPose.Stand;
@@ -171,11 +208,95 @@ namespace OneLastDrive.Game
                         p.Speed = z.Blinded ? 0.55f : 1f;
                         break;
                 }
+
+                // Ease into a new state from the last pose: a leap up on to the car, carried with it (its position on
+                // the car eases, so a car doing 30 m/s doesn't leave it behind), or a turn into a fall.
+                if (v.Drawn)
+                {
+                    if (z.State == ZombieState.Latched && _car != null && v.Since < LeapTime)
+                    {
+                        float k = Mathf.SmoothStep(0f, 1f, v.Since / LeapTime);
+                        Vector3 local = Vector3.Lerp(v.FromLocal, _car.InverseTransformPoint(pos), k);
+                        pos = _car.TransformPoint(local) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * 0.6f);
+                        rot = Quaternion.Slerp(v.FromRot, rot, k);
+                    }
+                    else if (v.Since < TurnTime)
+                    {
+                        rot = Quaternion.Slerp(v.FromRot, rot, Mathf.SmoothStep(0f, 1f, v.Since / TurnTime));
+                    }
+                }
+                v.Pos = pos;
+                v.Rot = rot;
+                v.Drawn = true;
                 tr.SetPositionAndRotation(pos, rot);
             }
             _scratch.Clear();
             foreach (var kv in _zombies) if (!_seen.Contains(kv.Key)) _scratch.Add(kv.Key);
-            foreach (int id in _scratch) { Release(_zombies[id]); _zombies.Remove(id); }
+            foreach (int id in _scratch) { Release(_zombies[id]); _zombies.Remove(id); _zv.Remove(id); }
+        }
+
+        private const float LeapTime = 0.3f;   // seconds for a runner's leap on to the car
+        private const float TurnTime = 0.15f;  // seconds to turn into a new state's pose
+        private const float SinkTime = 0.8f;   // the dead sink into the road over their last this-many seconds
+
+        /// <summary>How long a thrown body is in the air (it leaves the ground as it's thrown).</summary>
+        private static float FlightTime(Zombie z) => Mathf.Max(0.3f, 2f * z.FlingVelocity.Y / MathX.Gravity);
+
+        /// <summary>
+        /// One of the dead riding the car, laid on the car as drawn (with its pitch and roll), on the top of the body
+        /// its manifest gives (owner, 29 Nov 2026: "the zombie reactions are not good"; a rider used to stand
+        /// upright on the bonnet). On the bonnet or the boot it lies flat along the panel, head at the glass, clawing
+        /// at it; at a door it hangs off the roof line, leaning in, its feet scrabbling at the road.
+        /// </summary>
+        private void RiderPose(Zombie z, CharacterPuppet p, ref Vector3 pos, ref Quaternion rot)
+        {
+            if (_car == null)
+            {
+                p.Pose = PuppetPose.Latched;
+                return;
+            }
+            var spec = _sim.Player.Spec;
+            float hl = spec.Length * 0.5f, hw = spec.Width * 0.5f;
+            float hip = Mathf.Max(0.5f, p.HipHeight);
+            float front = _deck != null ? _deck.Front : hl, back = _deck != null ? _deck.z0 : -hl;
+            float jitter = (z.Id & 1) == 0 ? 0.08f : -0.08f;   // two riders never lie in exactly the same line
+            Quaternion local;
+            Vector3 root;
+            if (z.LatchSlot == 0 || z.LatchSlot == 3)
+            {
+                bool hood = z.LatchSlot == 0;
+                // Hips 1.05 m in from the end, the head 0.75 m on toward the glass, each just clear of the panel; a body
+                // is longer than a bonnet, so its legs hang down over the nose (the pose bends them).
+                float zHips = hood ? front - 1.05f : back + 1.05f;
+                float zHead = zHips + (hood ? -0.75f : 0.75f);
+                float yHips = Top(zHips, spec) + 0.14f, yHead = Top(zHead, spec) + 0.12f;
+                float rise = Mathf.Clamp(Mathf.Atan2(yHead - yHips, 0.75f) * Mathf.Rad2Deg, -10f, 50f);
+                local = Quaternion.Euler(0f, hood ? 180f : 0f, 0f) * Quaternion.Euler(90f - rise, 0f, 0f);
+                root = new Vector3(jitter, yHips, zHips) - local * new Vector3(0f, hip, 0f);
+                p.Pose = PuppetPose.Cling;
+            }
+            else
+            {
+                float side = z.LatchSlot == 1 ? -1f : 1f;
+                float zs = z.LatchSlot == 1 ? 0.25f : -0.25f;
+                // Facing the car, leaning in over the door, feet just off the road.
+                local = Quaternion.Euler(0f, side > 0f ? -90f : 90f, 0f) * Quaternion.Euler(18f, 0f, 0f);
+                root = new Vector3(side * (hw + 0.38f), 0.12f, zs + jitter);
+                p.Pose = PuppetPose.Hang;
+            }
+            pos = _car.TransformPoint(root);
+            rot = _car.rotation * local;
+        }
+
+        /// <summary>Height of the car's top <paramref name="z"/> metres along it, from its deck, or a guess from its size.</summary>
+        private float Top(float z, VehicleSpec spec)
+        {
+            if (_deck != null)
+            {
+                float y = _deck.At(z);
+                if (y > 0.2f) return y;
+            }
+            return spec.Height * 0.75f;
         }
 
         /// <summary>
@@ -184,7 +305,7 @@ namespace OneLastDrive.Game
         /// scream-and-lunge at the car while a brute attacks it, thrown through the air (and lying where it lands),
         /// or a brute's fall where it stood. Latched riders keep their posed grip. The speed follows their pace.
         /// </summary>
-        private static void SetClip(CharacterPuppet p, Zombie z)
+        private static void SetClip(CharacterPuppet p, Zombie z, ZView view)
         {
             float v = z.Velocity.Length();
             float slow = z.Blinded ? 0.55f : 1f;
@@ -192,7 +313,11 @@ namespace OneLastDrive.Game
             float speed = 1f;
             switch (z.State)
             {
-                case ZombieState.Flung: clip = "Thrown"; break;
+                case ZombieState.Flung:
+                    // The clip lies flat about 1 s after the blow: timed to touch down as the body does.
+                    clip = "Thrown";
+                    speed = Mathf.Clamp(1f / view.AirTime, 0.6f, 1.6f);
+                    break;
                 case ZombieState.Down: clip = z.Collapsed ? "Fall" : "Thrown"; break;
                 case ZombieState.Latched: clip = null; break;
                 case ZombieState.Staggered: clip = "Hit"; break;
