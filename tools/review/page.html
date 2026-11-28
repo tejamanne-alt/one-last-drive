@@ -1,0 +1,324 @@
+<title>One Last Drive Asset Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* A contact sheet on sun-faded Route 66 paper: a sticky filter bar, then a grid of model cards, each a render (or the
+   sheet it was made from) over its facts and a verdict. Same family as the Asset View Prompts page. */
+:root {
+  --bg: #f1ece2;
+  --surface: #fffcf6;
+  --ink: #1d2126;          /* asphalt */
+  --muted: #5d6168;
+  --line: #dcd2c1;
+  --chip: #e9e1d2;
+  --shot: #dde0e4;          /* the renders' studio grey */
+  --accent: #b5481a;        /* rust orange */
+  --accent-ink: #ffffff;
+  --teal: #1b6f6c;          /* motel-sign teal */
+  --ok: #2c7a47;
+  --fix: #b5361a;
+  --stripe: #d9a21b;        /* centre-line yellow */
+  --font-display: "Oswald", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171b; --surface: #1e2126; --ink: #ece6dc; --muted: #a7a39b; --line: #343840; --chip: #2a2e35;
+    --shot: #2b2f36; --accent: #f08a52; --accent-ink: #1b0c03; --teal: #5ec4bf; --ok: #6cc48c; --fix: #f0835f;
+    --stripe: #e8b93a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171b; --surface: #1e2126; --ink: #ece6dc; --muted: #a7a39b; --line: #343840; --chip: #2a2e35;
+  --shot: #2b2f36; --accent: #f08a52; --accent-ink: #1b0c03; --teal: #5ec4bf; --ok: #6cc48c; --fix: #f0835f;
+  --stripe: #e8b93a; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.5 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  overflow-x: hidden;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1240px; margin: 0 auto; min-width: 0; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; margin: 0; text-wrap: balance; font-weight: 600; }
+code { font-family: var(--font-mono); font-size: 0.8em; background: var(--chip); border-radius: 4px; padding: 0.02em 0.3em; overflow-wrap: anywhere; }
+button, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+header.top { padding-block: 2rem 1rem; display: grid; gap: 0.8rem; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; }
+.lede { margin: 0; max-width: 68ch; color: var(--muted); font-size: 1.05rem; }
+.road { height: 4px; background: linear-gradient(90deg, var(--stripe) 0 44px, transparent 44px 72px) repeat-x; background-size: 72px 4px; border-radius: 2px; }
+
+.tally { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; align-items: baseline; font-size: 0.95rem; }
+.tally b { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 0.25rem; }
+.tally .ok b { color: var(--ok); } .tally .fix b { color: var(--fix); }
+.store-note { margin: 0; font-size: 0.92rem; color: var(--muted); }
+.store-note.warn { color: var(--fix); }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding-block: 0.6rem; display: grid; gap: 0.45rem; margin-top: 0.6rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; min-width: 0; }
+.chips .label { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); width: 5.2rem; flex: 0 0 auto; }
+.chip { border: 1px solid var(--line); background: var(--chip); border-radius: 999px; padding: 0.1rem 0.7rem; font-size: 0.88rem; font-weight: 600; white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip .n { font-variant-numeric: tabular-nums; opacity: 0.7; margin-left: 0.25rem; font-weight: 400; }
+@media (max-width: 640px) {
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; }
+  .chips .label { width: auto; }
+}
+
+main { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); padding-block: 1.2rem 2rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+.card.v-ok { border-color: var(--ok); }
+.card.v-fix { border-color: var(--fix); box-shadow: inset 4px 0 0 var(--fix); }
+.shot { position: relative; background: var(--shot); }
+.shot img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; }
+.views { position: absolute; left: 0.5rem; top: 0.5rem; display: flex; gap: 0.25rem; }
+.views button { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 0.05rem 0.55rem; font-size: 0.8rem; font-weight: 600; opacity: 0.92; }
+.views button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); opacity: 1; }
+.body { padding: 0.8rem 0.95rem 0.95rem; display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
+.head { display: flex; align-items: baseline; gap: 0.3rem 0.6rem; flex-wrap: wrap; }
+.head h3 { font-size: 1.25rem; flex: 1 1 10rem; min-width: 0; }
+.pill { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 0.05rem 0.5rem; border: 1px solid currentColor; white-space: nowrap; }
+.st-meshy { color: var(--ok); } .st-parts { color: var(--teal); } .st-scripted { color: var(--muted); }
+.specs { display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; margin: 0; font-size: 0.88rem; }
+.specs div { display: flex; gap: 0.35rem; min-width: 0; }
+.specs dt { color: var(--muted); }
+.specs dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.note { margin: 0; font-size: 0.93rem; color: var(--teal); }
+.verdict { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.2rem; }
+.verdict button { flex: 1 1 8rem; border: 1.5px solid var(--line); background: var(--bg); border-radius: 8px; padding: 0.35rem 0.6rem; font-weight: 700; font-size: 0.92rem; }
+.verdict button[data-v="ok"][aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.verdict button[data-v="fix"][aria-pressed="true"] { background: var(--fix); border-color: var(--fix); color: var(--surface); }
+.verdict button:disabled { cursor: not-allowed; opacity: 0.55; }
+.note-field { display: grid; gap: 0.25rem; }
+.note-field label { font-size: 0.82rem; color: var(--muted); }
+.note-field textarea { width: 100%; min-height: 3.2rem; resize: vertical; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 0.4rem 0.55rem; font-size: 0.93rem; }
+.saved { font-size: 0.78rem; color: var(--muted); min-height: 1em; }
+.empty { grid-column: 1 / -1; color: var(--muted); margin: 0; }
+footer.end { padding-block: 0.5rem 3rem; color: var(--muted); font-size: 0.88rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">One Last Drive · every model in the game</div>
+    <h1>Asset Review</h1>
+    <p class="lede" id="lede"></p>
+    <div class="road" aria-hidden="true"></div>
+    <div class="tally" id="tally" aria-live="polite"></div>
+    <p class="store-note" id="store-note">Loading saved verdicts…</p>
+  </header>
+
+  <div class="bar" role="region" aria-label="Filters">
+    <div class="chips" id="kit-chips" role="group" aria-label="Kind"><span class="label">Show</span></div>
+    <div class="chips" id="src-chips" role="group" aria-label="Made from"><span class="label">Made from</span></div>
+    <div class="chips" id="ver-chips" role="group" aria-label="Verdict"><span class="label">Verdict</span></div>
+  </div>
+
+  <main id="grid"></main>
+
+  <footer class="end"><p id="footer" style="margin:0"></p></footer>
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(() => {
+  const data = JSON.parse(document.getElementById('data').textContent);
+  const SHORT = { meshy: 'From Meshy', parts: 'Built from parts', scripted: 'Scripted stand-in' };
+  const reviews = {};          // id -> { verdict: 'ok' | 'fix' | '', note: '' }
+  let db = null, canWrite = false;
+
+  const el = (tag, attrs, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'text') n.textContent = v; else n.setAttribute(k, v === true ? '' : v);
+    }
+    kids.flat().forEach(k => k != null && n.append(k));
+    return n;
+  };
+
+  // per-viewer filter memory (a convenience only)
+  let state = { kit: 'all', src: 'all', ver: 'all' };
+  try { Object.assign(state, JSON.parse(localStorage.getItem('old-review-filters') || '{}')); } catch (e) {}
+  const remember = () => { try { localStorage.setItem('old-review-filters', JSON.stringify(state)); } catch (e) {} };
+
+  document.getElementById('lede').textContent =
+    data.assets.length + ' models in the game, each beside the sheet it was made from. Mark each one Looks right or ' +
+    'Needs work, and say what to change: your marks save as you go and Claude reads them from here.';
+  document.getElementById('footer').textContent = 'Renders re-import each exported model, as the game gets it. Built ' +
+    data.generated + '.';
+
+  // ---- cards
+  const cards = {};
+  const grid = document.getElementById('grid');
+  data.assets.forEach(a => {
+    const img = el('img', { src: a.img, alt: a.title + ', game model', width: 640, height: 480, loading: 'lazy', decoding: 'async' });
+    const shot = el('div', { class: 'shot' }, img);
+    if (a.ref) {
+      const bModel = el('button', { type: 'button', 'aria-pressed': 'true', text: 'Game model' });
+      const bSheet = el('button', { type: 'button', 'aria-pressed': 'false', text: 'Your sheet' });
+      const show = sheet => {
+        img.src = sheet ? a.ref : a.img;
+        img.alt = a.title + (sheet ? ', reference sheet' : ', game model');
+        bModel.setAttribute('aria-pressed', String(!sheet)); bSheet.setAttribute('aria-pressed', String(sheet));
+      };
+      bModel.addEventListener('click', () => show(false));
+      bSheet.addEventListener('click', () => show(true));
+      shot.append(el('div', { class: 'views', role: 'group', 'aria-label': 'Image' }, bModel, bSheet));
+    }
+    const specs = el('dl', { class: 'specs' },
+      el('div', {}, el('dt', { text: 'Size' }), el('dd', { text: a.size })),
+      el('div', {}, el('dt', { text: 'Triangles' }), el('dd', { text: a.tris.toLocaleString('en-US') })),
+      a.clips.length ? el('div', {}, el('dt', { text: 'Clips' }),
+        el('dd', { text: a.clips.join(', ') + (a.borrowed.length ? ' (' + a.borrowed.join(', ') + ' borrowed)' : '') })) : null);
+    const bOk = el('button', { type: 'button', 'data-v': 'ok', 'aria-pressed': 'false', text: 'Looks right' });
+    const bFix = el('button', { type: 'button', 'data-v': 'fix', 'aria-pressed': 'false', text: 'Needs work' });
+    const ta = el('textarea', { id: 'note-' + a.id, rows: '2', placeholder: 'What to change (optional)' });
+    const saved = el('span', { class: 'saved', 'aria-live': 'polite' });
+    const card = el('article', { class: 'card', id: 'a-' + a.id },
+      shot,
+      el('div', { class: 'body' },
+        el('div', { class: 'head' }, el('h3', { text: a.title }), el('span', { class: 'pill st-' + a.status, text: SHORT[a.status] || a.statusLabel })),
+        el('code', { text: a.kit + '/' + a.name }),
+        specs,
+        a.note ? el('p', { class: 'note', text: a.note }) : null,
+        el('div', { class: 'verdict', role: 'group', 'aria-label': 'Verdict on ' + a.title }, bOk, bFix),
+        el('div', { class: 'note-field' }, el('label', { for: 'note-' + a.id, text: 'Note for Claude' }), ta),
+        saved));
+    grid.append(card);
+    cards[a.id] = { a, card, bOk, bFix, ta, saved };
+
+    const pick = v => {
+      const r = reviews[a.id] || { verdict: '', note: '' };
+      const verdict = r.verdict === v ? '' : v;      // a second tap clears it
+      write(a.id, { verdict, note: ta.value });
+    };
+    bOk.addEventListener('click', () => pick('ok'));
+    bFix.addEventListener('click', () => pick('fix'));
+    let t = null;
+    ta.addEventListener('input', () => {
+      clearTimeout(t);
+      saved.textContent = '';
+      t = setTimeout(() => write(a.id, { verdict: (reviews[a.id] || {}).verdict || '', note: ta.value }), 900);
+    });
+  });
+  grid.append(el('p', { class: 'empty', id: 'empty', text: 'Nothing matches these filters.', hidden: true }));
+
+  // ---- saving: one write at a time per model
+  const chains = {};
+  function write(id, body) {
+    if (!db || !canWrite) return;
+    reviews[id] = { verdict: body.verdict, note: body.note };
+    paint(id); render();
+    const c = cards[id];
+    c.saved.textContent = 'Saving…';
+    const doc = { verdict: body.verdict, note: body.note, model: c.a.kit + '/' + c.a.name, updated: new Date().toISOString() };
+    chains[id] = (chains[id] || Promise.resolve()).then(() => db.collection('reviews').doc(id).set(doc))
+      .then(() => { c.saved.textContent = 'Saved'; })
+      .catch(e => { c.saved.textContent = 'Not saved: ' + ((e && e.code) === 'not_granted' ? 'you can only view this page' : 'try again'); });
+  }
+
+  function paint(id) {
+    const c = cards[id], r = reviews[id] || {};
+    c.bOk.setAttribute('aria-pressed', String(r.verdict === 'ok'));
+    c.bFix.setAttribute('aria-pressed', String(r.verdict === 'fix'));
+    c.card.classList.toggle('v-ok', r.verdict === 'ok');
+    c.card.classList.toggle('v-fix', r.verdict === 'fix');
+    if (document.activeElement !== c.ta && typeof r.note === 'string' && c.ta.value !== r.note) c.ta.value = r.note;
+  }
+
+  function setWritable(on) {
+    Object.values(cards).forEach(c => { c.bOk.disabled = !on; c.bFix.disabled = !on; c.ta.disabled = !on; });
+  }
+  setWritable(false);
+
+  // ---- filters
+  const counts = key => data.assets.reduce((m, a) => (m[a[key]] = (m[a[key]] || 0) + 1, m), {});
+  const kitN = counts('kit'), srcN = counts('status');
+  function chipRow(hostId, field, opts) {
+    const host = document.getElementById(hostId);
+    opts.forEach(o => {
+      const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': String(state[field] === o.key) }, o.label,
+        o.n != null ? el('span', { class: 'n', text: String(o.n) }) : null);
+      b.addEventListener('click', () => {
+        state[field] = o.key; remember();
+        host.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        render();
+      });
+      host.append(b);
+    });
+  }
+  chipRow('kit-chips', 'kit', [{ key: 'all', label: 'All', n: data.assets.length }].concat(data.kits.map(k => ({ key: k.key, label: k.title, n: kitN[k.key] || 0 }))));
+  chipRow('src-chips', 'src', [{ key: 'all', label: 'Anything' }].concat(data.statuses.map(s => ({ key: s.key, label: SHORT[s.key], n: srcN[s.key] || 0 }))));
+  chipRow('ver-chips', 'ver', [{ key: 'all', label: 'Any' }, { key: 'none', label: 'Not marked' }, { key: 'fix', label: 'Needs work' }, { key: 'ok', label: 'Looks right' }]);
+
+  function render() {
+    let shown = 0, ok = 0, fix = 0;
+    data.assets.forEach(a => {
+      const v = (reviews[a.id] || {}).verdict || '';
+      if (v === 'ok') ok++; else if (v === 'fix') fix++;
+      const show = (state.kit === 'all' || a.kit === state.kit) && (state.src === 'all' || a.status === state.src) &&
+        (state.ver === 'all' || (state.ver === 'none' ? !v : v === state.ver));
+      cards[a.id].card.hidden = !show;
+      if (show) shown++;
+    });
+    document.getElementById('empty').hidden = shown > 0;
+    const tally = document.getElementById('tally');
+    tally.replaceChildren(
+      el('span', {}, el('b', { text: String(ok + fix) }), 'of ' + data.assets.length + ' marked'),
+      el('span', { class: 'ok' }, el('b', { text: String(ok) }), 'look right'),
+      el('span', { class: 'fix' }, el('b', { text: String(fix) }), 'need work'),
+      el('span', {}, el('b', { text: String(srcN.meshy || 0) }), 'from Meshy'),
+      el('span', {}, el('b', { text: String(srcN.parts || 0) }), 'built from parts'),
+      el('span', {}, el('b', { text: String(srcN.scripted || 0) }), 'scripted'));
+  }
+  render();
+
+  // ---- the saved verdicts
+  const note = document.getElementById('store-note');
+  (async () => {
+    try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+    if (!db) {
+      note.textContent = 'Read-only here: open this page in claude.ai, signed in, to mark assets.';
+      return;
+    }
+    canWrite = true;
+    setWritable(true);
+    note.textContent = 'Loading saved verdicts…';
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) { note.textContent = 'Saved verdicts can’t be reached yet; what you mark now still saves.'; note.classList.add('warn'); }
+    }, 10000);
+    db.collection('reviews').onSnapshot(snap => {
+      snap.docs.forEach(d => {
+        if (!cards[d.id]) return;
+        const b = d.data() || {};
+        reviews[d.id] = { verdict: b.verdict || '', note: typeof b.note === 'string' ? b.note : '' };
+        paint(d.id);
+      });
+      if (!snap.metadata.fromCache) {
+        settled = true; clearTimeout(timer); note.classList.remove('warn');
+        note.textContent = 'Your marks save as you make them.';
+      }
+      render();
+    }, err => {
+      settled = true; clearTimeout(timer);
+      note.textContent = 'Saved verdicts couldn’t load (' + ((err && err.code) || 'error') + '); reload the page to try again.';
+      note.classList.add('warn');
+    });
+  })();
+})();
+</script>

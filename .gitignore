@@ -56,3 +56,4 @@ __pycache__/
 
 # Built prompt page and its data (tools/prompts/build_page.py)
 tools/prompts/out/
+tools/review/out/
