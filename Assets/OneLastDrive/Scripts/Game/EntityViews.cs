@@ -80,7 +80,7 @@ namespace OneLastDrive.Game
 
         /// <summary>
         /// The model for one of the dead. Shamblers and runners come as men and women: odd outfit variants are the
-        /// waitress (a shambler) and the student (a runner).
+        /// waitress (a shambler) and the student (a runner); outfit 4 of the shamblers is the gas station attendant.
         /// </summary>
         private static string ModelOf(Zombie z)
         {
@@ -90,7 +90,7 @@ namespace OneLastDrive.Game
                 case ZombieType.Runner: return woman ? "zombie_student" : "zombie_runner";
                 case ZombieType.Bloater: return "zombie_bloater";
                 case ZombieType.Brute: return "zombie_brute";
-                default: return woman ? "zombie_waitress" : "zombie_shambler";
+                default: return woman ? "zombie_waitress" : (z.Variant == 4 ? "zombie_attendant" : "zombie_shambler");
             }
         }
 

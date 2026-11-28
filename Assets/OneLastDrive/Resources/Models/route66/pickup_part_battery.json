@@ -2,17 +2,15 @@
   "name": "pickup_part_battery",
   "kit": "route66",
   "display_name": "Car Battery",
-  "size": [0.38, 0.331, 0.208],
+  "size": [0.33, 0.279, 0.176],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0],
-    "Front": [0.0, 0.0, 1.104]
+    "Body": [0.0, 0.0, 0.0]
   },
-  "triangles": 1072,
-  "footprint": [0.38, 0.208],
+  "triangles": 1999,
+  "footprint": [0.3, 0.17],
   "category": "pickup",
   "solid": false,
   "texture": "pickup_part_battery_color",
-  "source": "art/references/pickup_part_battery_views.png",
-  "method": "parts",
+  "source": "art/meshy/route66/pickup_part_battery.glb",
   "pickup": "part_battery"
 }

@@ -104,6 +104,8 @@ namespace OneLastDrive.Core
             { "radio_tower", new Footprint(2, 2, 40, ObstacleKind.Pole) },
             { "street_light", new Footprint(0.3f, 0.3f, 7, ObstacleKind.Pole, true) },
             { "wreck_sedan", new Footprint(1.9f, 4.6f, 1.3f, ObstacleKind.Wreck, false, 1300) },
+            { "wreck_van", new Footprint(2.0f, 4.1f, 2.0f, ObstacleKind.Wreck, false, 1600) },
+            { "wreck_taxi", new Footprint(2.0f, 4.75f, 1.45f, ObstacleKind.Wreck, false, 1400) },
             { "halvorsen_trailer", new Footprint(2.6f, 13f, 4.2f, ObstacleKind.Wreck) },
         };
 

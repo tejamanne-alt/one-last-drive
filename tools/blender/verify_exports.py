@@ -45,6 +45,8 @@ REQUIRED = {
     "halvorsen_titan18": CAR_NODES + ["Wheel.RL2", "Wheel.RR2", "Attach.Hitch"],
     "halvorsen_trailer": ["Body", "Wheel.RL", "Wheel.RR", "Wheel.RL2", "Wheel.RR2", "Front", "Attach.Hitch"],
     "wreck_sedan": ["Body", "Front"],
+    "wreck_van": ["Body", "Front"],
+    "wreck_taxi": ["Body", "Front"],
     "june": CHAR_NODES + ["Prop.Sketchbook"],
     "windmill": ["Body", "Rotor"],
 }

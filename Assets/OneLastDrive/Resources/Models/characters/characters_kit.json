@@ -63,6 +63,13 @@
       "size": [0.74, 1.65, 0.426],
       "kind": "zombie",
       "height": 1.65
+    },
+    {
+      "name": "zombie_attendant",
+      "display_name": "Shambler (attendant)",
+      "size": [1.016, 1.756, 1.072],
+      "kind": "zombie",
+      "height": 1.75
     }
   ]
 }

@@ -68,6 +68,10 @@ namespace OneLastDrive.Core.Levels
             }
         }
 
+        /// <summary>The abandoned vehicles a stretch of road is strewn with, in turn: mostly burnt-out sedans, with a rusted
+        /// van and a taxi among them.</summary>
+        private static readonly string[] WreckModels = { "wreck_sedan", "wreck_van", "wreck_sedan", "wreck_taxi" };
+
         /// <summary>Abandoned cars on and beside the road. Some are pushable; one in three sits in a lane.</summary>
         public void Wrecks(float from, float to, int count, float laneChance = 0.35f, float pushChance = 0.4f, int path = 0)
         {
@@ -79,7 +83,8 @@ namespace OneLastDrive.Core.Levels
                 bool inLane = _rng.Chance(laneChance);
                 float side = _rng.Chance(0.5f) ? 1f : -1f;
                 float d = inLane ? side * _rng.Range(1.5f, road.HalfWidth - 1f) : side * _rng.Range(road.HalfWidth + 1.5f, road.HalfWidth + road.Shoulder + 3f);
-                var p = Prop("wreck_sedan", s, d, _rng.Range(-40f, 40f) + (_rng.Chance(0.3f) ? 180f : 0f), true, 1f, path);
+                // (the model goes by turn, not by a draw, so every other draw from the level's seed stays as it was)
+                var p = Prop(WreckModels[i % WreckModels.Length], s, d, _rng.Range(-40f, 40f) + (_rng.Chance(0.3f) ? 180f : 0f), true, 1f, path);
                 p.Kind = ObstacleKind.Wreck;
                 p.Pushable = _rng.Chance(pushChance);
             }

@@ -1,0 +1,18 @@
+{
+  "name": "wreck_taxi",
+  "kit": "cars",
+  "display_name": "Abandoned Taxi",
+  "size": [2.0, 1.63, 4.758],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.5, 2.1871]
+  },
+  "triangles": 6897,
+  "footprint": [1.68, 3.1],
+  "category": "wreck",
+  "solid": true,
+  "texture": "wreck_taxi_color",
+  "source": "art/meshy/cars/wreck_taxi.glb",
+  "kind": "wreck",
+  "paint": "#D9B65A"
+}

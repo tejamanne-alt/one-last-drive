@@ -1,0 +1,51 @@
+{
+  "name": "zombie_attendant",
+  "kit": "characters",
+  "display_name": "Shambler (attendant)",
+  "size": [1.016, 1.756, 1.072],
+  "nodes": {
+    "Hips": [0.0196, 0.9923, -0.2358],
+    "Spine": [0.0208, 1.1104, -0.217],
+    "Chest": [0.0158, 1.2285, -0.1783],
+    "Neck": [0.0266, 1.4197, 0.0045],
+    "Head": [0.0398, 1.4886, 0.1209],
+    "LeftUpperArm": [-0.1812, 1.3979, -0.0444],
+    "LeftLowerArm": [-0.3134, 1.1798, -0.1502],
+    "LeftHand": [-0.3798, 0.9983, -0.061],
+    "RightUpperArm": [0.2024, 1.4638, -0.1031],
+    "RightLowerArm": [0.3189, 1.1803, -0.1772],
+    "RightHand": [0.4038, 1.0096, 0.0122],
+    "LeftUpperLeg": [-0.0607, 0.895, -0.1942],
+    "LeftLowerLeg": [-0.1444, 0.5365, 0.0039],
+    "LeftFoot": [-0.1815, 0.2395, -0.2281],
+    "RightUpperLeg": [0.1368, 0.8847, -0.2145],
+    "RightLowerLeg": [0.2779, 0.5571, -0.0263],
+    "RightFoot": [0.2873, 0.1995, -0.1063]
+  },
+  "triangles": 3500,
+  "kind": "zombie",
+  "skin": "#FFFFFF",
+  "cloth": "#FFFFFF",
+  "height": 1.75,
+  "skinned": true,
+  "arm_clear": 7.0,
+  "texture": "zombie_attendant_color",
+  "source": "art/meshy/characters/zombie_attendant.fbx",
+  "clips": {
+    "WalkSlow": 23.8,
+    "Walk": 1.033,
+    "Run": 0.633,
+    "Thrown": 2.667,
+    "Attack": 2.8,
+    "Hit": 1.633,
+    "Fall": 4.667
+  },
+  "clip_source": "art/meshy/characters/zombie_attendant_animations.fbx",
+  "clip_borrowed": {
+    "from": "art/meshy/characters/zombie_shambler_animations.fbx",
+    "clips": [
+      "Hit",
+      "Fall"
+    ]
+  }
+}

@@ -81,12 +81,12 @@ namespace OneLastDrive.Game
         public static string KitOf(string model)
         {
             if (model == null) return "route66";
-            if (OneLastDrive.Core.VehicleCatalog.Exists(model) || model == "wreck_sedan" || model == "halvorsen_trailer") return "cars";
+            if (OneLastDrive.Core.VehicleCatalog.Exists(model) || model.StartsWith("wreck_") || model == "halvorsen_trailer") return "cars";
             switch (model)
             {
                 case "cal": case "june": case "gang_rider":
                 case "zombie_shambler": case "zombie_runner": case "zombie_bloater": case "zombie_brute":
-                case "zombie_waitress": case "zombie_student":
+                case "zombie_waitress": case "zombie_student": case "zombie_attendant":
                     return "characters";
             }
             if (OneLastDrive.Core.UpgradeCatalog.Get(model) != null) return "upgrades";

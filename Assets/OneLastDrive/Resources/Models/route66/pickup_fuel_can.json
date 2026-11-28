@@ -2,17 +2,15 @@
   "name": "pickup_fuel_can",
   "kit": "route66",
   "display_name": "Fuel Can",
-  "size": [0.405, 0.531, 0.182],
+  "size": [0.372, 0.5, 0.174],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0],
-    "Front": [0.0, 0.0, 1.0909]
+    "Body": [0.0, 0.0, 0.0]
   },
-  "triangles": 932,
-  "footprint": [0.405, 0.182],
+  "triangles": 1998,
+  "footprint": [0.36, 0.16],
   "category": "pickup",
   "solid": false,
   "texture": "pickup_fuel_can_color",
-  "source": "art/references/pickup_fuel_can_views.png",
-  "method": "parts",
+  "source": "art/meshy/route66/pickup_fuel_can.glb",
   "pickup": "fuel"
 }

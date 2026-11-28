@@ -110,6 +110,24 @@
       "kind": "wreck"
     },
     {
+      "name": "wreck_van",
+      "display_name": "Rusted Van",
+      "size": [2.024, 2.0, 4.08],
+      "footprint": [1.76, 2.82],
+      "category": "wreck",
+      "kind": "wreck",
+      "texture": "wreck_van_color"
+    },
+    {
+      "name": "wreck_taxi",
+      "display_name": "Abandoned Taxi",
+      "size": [2.0, 1.63, 4.758],
+      "footprint": [1.68, 3.1],
+      "category": "wreck",
+      "kind": "wreck",
+      "texture": "wreck_taxi_color"
+    },
+    {
       "name": "vance_thoroughbred",
       "display_name": "Vance Thoroughbred",
       "size": [1.946, 1.394, 4.751],

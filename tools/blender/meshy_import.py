@@ -914,11 +914,13 @@ def _pin_hips(action, rest):
         fc.update()
 
 
-def bake_clips(arm, src, scale, clips):
+def bake_clips(arm, src, scale, clips, ref_walk=None):
     """
     Brings Meshy's animation clips onto ``arm`` (the game model's armature, scaled and with its transforms applied)
     as actions named for the game. Meshy exports the animations as the same rig (same bones, same rest pose), so the
     rotation keys carry over as they are; offset keys are scaled with the model. Returns {name: seconds}.
+    ``ref_walk``: the model's own Walk, when these clips are borrowed from another of the infected (same rig), so the
+    ones that must face the way the walk does are turned to it.
     """
     objs_before, acts_before = set(bpy.data.objects), set(bpy.data.actions)
     bpy.ops.import_scene.fbx(filepath=src, use_anim=True, ignore_leaf_bones=False)
@@ -939,7 +941,7 @@ def bake_clips(arm, src, scale, clips):
     fwd_local = (rest.inverted() @ Vector((0, -1, 0))).normalized()
     arm.animation_data_create()
     made, lengths = [], {}
-    walk_yaw = None
+    walk_yaw = _hips_yaw(arm, ref_walk, fwd_local) if ref_walk is not None else None
     for game, candidates, in_place, face in clips:
         src_act = next((imported[c] for c in candidates if c in imported), None)
         if src_act is None:
@@ -972,8 +974,9 @@ def bake_clips(arm, src, scale, clips):
         made.append(act)
     for a in imported.values():
         bpy.data.actions.remove(a)
-    arm.animation_data.action = made[0]
-    arm.animation_data.action_slot = made[0].slots[0]
+    if ref_walk is None:
+        arm.animation_data.action = made[0]
+        arm.animation_data.action_slot = made[0].slots[0]
     bpy.context.scene.render.fps = int(round(fps))
     bpy.context.scene.render.fps_base = 1.0
     return lengths
@@ -1005,9 +1008,12 @@ def sketchbook(arm, hand_bone):
     return obj
 
 
-def import_character(name, height, display, extra, texture_px=2048, max_tris=None, prop=False, arm_clear=7.0, clips=None):
+def import_character(name, height, display, extra, texture_px=2048, max_tris=None, prop=False, arm_clear=7.0, clips=None,
+                     borrow=None):
     """``arm_clear``: how far out from straight down (degrees) the game hangs the upper arms, so the hands clear the
-    body: a few degrees for most, wide for the bloater's belly and the brute's bulk (manifest ``arm_clear``)."""
+    body: a few degrees for most, wide for the bloater's belly and the brute's bulk (manifest ``arm_clear``).
+    ``borrow``: another of the infected whose clips fill the ones this model's own animation file lacks (the same
+    Meshy rig); the manifest names it (``clip_borrowed``)."""
     src = source("characters", name)
     K.reset_scene()
     bpy.ops.import_scene.fbx(filepath=src, use_anim=False, ignore_leaf_bones=False)
@@ -1061,21 +1067,30 @@ def import_character(name, height, display, extra, texture_px=2048, max_tris=Non
     if anims:
         e["clips"] = bake_clips(arm, anims, scale, clips)
         e["clip_source"] = os.path.relpath(anims, ROOT)
+        missing = [c for c in clips if c[0] not in e["clips"]]
+        if borrow and missing:
+            other = source("characters", borrow + "_animations")
+            e["clips"].update(bake_clips(arm, other, scale, missing, ref_walk=bpy.data.actions.get("Walk")))
+            e["clip_borrowed"] = {"from": os.path.relpath(other, ROOT), "clips": [c[0] for c in missing]}
     return K.export_skinned(name, "characters", display, e, nodes, clip_fps=CLIP_FPS if anims else None)
 
 
 # ------------------------------------------------------------------ static props
 
-def import_static(name, display, category, fit, max_tris, texture_px=2048, extra=None, rotor=None):
+def import_static(name, display, category, fit, max_tris, texture_px=2048, extra=None, rotor=None, kit="route66",
+                  turn=0.0, front=False):
     """A textured Meshy model that stands still (a building, a tower, a statue): one mesh scaled so its ``fit``
     ("width", metres) or ("height", metres) is right, its base on the ground and its footing (the lowest tenth of it)
     centred on the origin, facing -Y as Meshy builds it, decimated to ``max_tris``; its colour map is saved beside
     it and the footprint is the footing's.
 
     ``rotor``: a part that turns (the windmill's wheel), as test(centre, normal) on each face in Meshy's own units
-    (before scaling): those faces become ``Rotor``, its origin at their middle, turning about its local Y axis."""
+    (before scaling): those faces become ``Rotor``, its origin at their middle, turning about its local Y axis.
+    ``kit``: where the source is (``art/meshy/<kit>/``) and the model goes; ``turn``: degrees about Z to bring its
+    front to -Y (a vehicle Meshy built nose to -X takes 90); ``fit`` may also be ("length", metres) along Y once
+    turned; ``front``: add the ``Front`` marker the cars kit's wrecks carry, at the nose, half a metre up."""
     def build():
-        src = source("route66", name)
+        src = source(kit, name)
         K.reset_scene()
         bpy.ops.import_scene.gltf(filepath=src)
         meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
@@ -1093,9 +1108,11 @@ def import_static(name, display, category, fit, max_tris, texture_px=2048, extra
         mesh.parent = None
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         wheel = faces_where(mesh, rotor) if rotor else []
+        if turn:
+            mesh.data.transform(Matrix.Rotation(math.radians(turn), 4, "Z"))
         lo, hi = K.scene_bounds([mesh])
         axis, metres = fit
-        k = metres / ((hi.x - lo.x) if axis == "width" else (hi.z - lo.z))
+        k = metres / {"width": hi.x - lo.x, "length": hi.y - lo.y, "height": hi.z - lo.z}[axis]
         mesh.data.transform(Matrix.Scale(k, 4))
         lo, hi = K.scene_bounds([mesh])
         foot = [v.co for v in mesh.data.vertices if v.co.z < lo.z + 0.1 * (hi.z - lo.z)]
@@ -1112,11 +1129,14 @@ def import_static(name, display, category, fit, max_tris, texture_px=2048, extra
             hub = Vector(((min(v.x for v in vs) + max(v.x for v in vs)) / 2, sum(v.y for v in vs) / len(vs),
                           (min(v.z for v in vs) + max(v.z for v in vs)) / 2))
             set_origin(rot, hub)
+        if front:
+            lo, hi = K.scene_bounds([mesh])
+            K.add_empty("Front", (0.0, lo.y, 0.5))
         tex = name + "_color"
-        save_base_color(image, os.path.join(K.MODELS_DIR, "route66", tex + ".jpg"), texture_px)
+        save_base_color(image, os.path.join(K.MODELS_DIR, kit, tex + ".jpg"), texture_px)
         e = {"category": category, "solid": True, "texture": tex, "source": os.path.relpath(src, ROOT)}
         e.update(extra or {})
-        return K.export_model(name, "route66", display_name=display,
+        return K.export_model(name, kit, display_name=display,
                               footprint=(round(fx1 - fx0, 2), round(fy1 - fy0, 2)), extra=e, smooth=True)
     return build
 
@@ -1141,11 +1161,12 @@ def char_rider():
                             texture_px=1024)
 
 
-def zombie(name, height, display, max_tris, arm_clear=7.0):
+def zombie(name, height, display, max_tris, arm_clear=7.0, borrow=None):
     """The infected: textures at 1024 and lean meshes, since dozens share the screen."""
     def build():
         return import_character(name, height, display, {"kind": "zombie", "skin": "#FFFFFF", "cloth": "#FFFFFF"},
-                                texture_px=1024, max_tris=max_tris, arm_clear=arm_clear, clips=ZOMBIE_CLIPS)
+                                texture_px=1024, max_tris=max_tris, arm_clear=arm_clear, clips=ZOMBIE_CLIPS,
+                                borrow=borrow)
     return build
 
 
@@ -1185,11 +1206,26 @@ OVERRIDES = {
     # Women among the infected: a shambler and a runner (new models with no scripted stand-in).
     ("characters", "zombie_waitress"): zombie("zombie_waitress", 1.68, "Shambler (waitress)", 3500),
     ("characters", "zombie_student"): zombie("zombie_student", 1.65, "Runner (student)", 3500),
+    # The gas station attendant (a shambler); Meshy gave him only his walks and run, so his hit, thrown, fall and
+    # attack are the shambler's (the same rig).
+    ("characters", "zombie_attendant"): zombie("zombie_attendant", 1.75, "Shambler (attendant)", 3500,
+                                               borrow="zombie_shambler"),
+    # Abandoned vehicles beside the burnt-out sedan (Meshy built them nose to -X, and stubby: the van is fitted to a
+    # van's height and the taxi to a sedan's width, so neither comes out too wide)
+    ("cars", "wreck_van"): import_static("wreck_van", "Rusted Van", "wreck", ("height", 2.0), 9000, kit="cars", turn=90.0,
+                                         front=True, texture_px=2048, extra={"kind": "wreck", "paint": "#7FA3C4"}),
+    ("cars", "wreck_taxi"): import_static("wreck_taxi", "Abandoned Taxi", "wreck", ("width", 2.0), 9000, kit="cars",
+                                          turn=90.0, front=True, texture_px=2048, extra={"kind": "wreck", "paint": "#D9B65A"}),
     # The roadside structures Meshy made from their reference sheets (each replaces its part-built model in
     # route66_structures.py; sizes are the part-built models' and the sheets' at a real scale).
     ("route66", "roadside_giant"): import_static("roadside_giant", "Roadside Giant", "landmark", ("height", 9.0), 6000),
     ("route66", "motel_block"): import_static("motel_block", "Motel Block", "building", ("width", 24.9), 12000),
     ("route66", "garage"): import_static("garage", "Garage", "building", ("height", 6.6), 12000),
+    # The pickups: a car battery and a jerry can
+    ("route66", "pickup_part_battery"): import_static("pickup_part_battery", "Car Battery", "pickup", ("width", 0.33), 2000,
+                                                      texture_px=1024, extra={"solid": False, "pickup": "part_battery"}),
+    ("route66", "pickup_fuel_can"): import_static("pickup_fuel_can", "Fuel Can", "pickup", ("height", 0.5), 2000,
+                                                  texture_px=1024, extra={"solid": False, "pickup": "fuel"}),
     ("route66", "gas_station"): import_static("gas_station", "Gas Station", "building", ("width", 12.5), 12000),
     ("route66", "diner"): import_static("diner", "Diner", "building", ("width", 16.7), 12000),
     ("route66", "grain_elevator"): import_static("grain_elevator", "Grain Elevator", "landmark", ("height", 24.2), 12000),
