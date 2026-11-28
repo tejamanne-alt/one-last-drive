@@ -66,14 +66,22 @@ namespace OneLastDrive.Core.Levels
             k.Shields(150, 6300, 900f, 7.2f);
             k.Building("farmhouse", 1580, -42f);
             k.Building("barn", 1620, -60f);
+            k.Prop("windmill", 1555, -30f, 25f);
+            k.Prop("wreck_compact", 1600, -29f, 70f);
+            k.Prop("oil_drum", 1612, -48f, 0f);
             k.Building("farmhouse", 4450, 48f);
             k.Prop("water_tower", 4420, 34f, 0f);
+            k.Building("barn", 4490, 62f);
+            k.Prop("wreck_vintage", 4472, 30f, 110f);
             k.Prop("billboard", 700, 15f, -12f);
             k.Prop("billboard", 3900, -16f, 10f);
             k.Wrecks(500, 6000, 6, 0.08f, 0.2f);
 
             // Landmarks to photograph.
             k.Prop("roadside_giant", 900, 26f, -100f);
+            // The Wrench Giant stands on the forecourt of the filling station he advertised, long shut.
+            k.Building("gas_station", 938, 38f);
+            k.Prop("wreck_vintage", 962, 27f, -75f);
             def.Landmarks.Add(new Landmark { Id = "giant", Name = "The Wrench Giant", S = 900, D = 26f, Height = 9f, Model = "roadside_giant",
                 JuneLine = "He looks lonely. Now he's in my book." });
             k.Prop("grain_elevator", 2400, -46f, 0f);
@@ -87,6 +95,11 @@ namespace OneLastDrive.Core.Levels
                 JuneLine = "Still turning. Nobody told them." });
             k.Building("motel_block", 5700, 40f);
             k.Prop("motel_sign", 5660, 13.5f, -90f);
+            // A motel-and-diner stop: the diner next door, its sign out by the road, cars left in the lot.
+            k.Building("diner", 5760, 40f);
+            k.Prop("diner_sign", 5738, 26f, -90f);
+            k.Prop("wreck_taxi", 5690, 30f, 88f);
+            k.Prop("wreck_van", 5722, 30.5f, 92f);
             def.Landmarks.Add(new Landmark { Id = "motel", Name = "Blue Sky Motel", S = 5660, D = 13.5f, Height = 8f, Model = "motel_sign",
                 JuneLine = "The sign still works! Somebody's keeping the lights on." });
 
