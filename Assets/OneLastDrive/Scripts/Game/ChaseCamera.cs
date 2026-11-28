@@ -5,22 +5,35 @@ namespace OneLastDrive.Game
     /// <summary>
     /// Third-person chase camera: trails the car, widens with speed and boost, shakes on rams,
     /// and can be handed a fixed shot for cutscenes and the overlook (looking up at the stars).
-    /// The field of view is set across the screen, so a wide phone sees the same road and the same
-    /// big car as a 16:9 screen, and the camera pitches so the bottom of the car (where its nearer tyres
-    /// meet the road) sits a fixed share of the screen height up from the bottom (between FrameMin and
-    /// FrameMax, at FrameAim).
+    /// <list type="bullet">
+    /// <item>The field of view is set across the screen, so a wide phone sees the same road as a 16:9 screen.</item>
+    /// <item>The car's size on screen is held between two views: SizeMax (its width as a share of the screen width)
+    /// when stopped or reversing, easing to SizeMin by SizeSpeed (about 80 km/h) and staying there however fast it
+    /// goes. The camera's distance is worked out from that each frame, so a wider view at speed or on boost
+    /// stretches the road, not the car, and the camera no longer drops back as the car speeds up.</item>
+    /// <item>The camera pitches so the bottom of the car (where its nearer tyres meet the road) sits a fixed share of
+    /// the screen height up from the bottom (between FrameMin and FrameMax, at FrameAim).</item>
+    /// </list>
     /// </summary>
     public sealed class ChaseCamera : MonoBehaviour
     {
         public Camera Cam { get; private set; }
         public Transform Target;
-        public float Distance = 6.6f, Height = 2.2f, LookAhead = 4f;
+        public float Height = 2.2f, LookAhead = 4f;
         public float BaseHFov = 74f;            // horizontal, degrees
         public float NearWheel = 1.4f;          // car origin to the axle nearest the camera (DriveSession sets it)
         public float FrameMin = 0.10f, FrameMax = 0.25f, FrameAim = 0.17f;   // car bottom, share of screen height
+        // The car's width as a share of the screen width, measured just inside its rear end: stopped (the biggest
+        // it gets) and at speed (the smallest). Matched to the two views signed off on the phone.
+        public float SizeMax = 0.35f, SizeMin = 0.20f;
+        public float SizeSpeed = 22f;           // m/s (about 80 km/h): the car is down to SizeMin from here up
+        // The car, from its model (DriveSession sets them): width, and origin to the section the size is measured at.
+        public float CarWidth = 1.9f, RearReach = 2.05f;
+        private const float SectionHeight = 0.6f;   // height of that section above the road, metres
 
-        private Vector3 _vel;
         private float _yaw;
+        private float _size = -1f, _chaseFov = -1f;
+        private float _y, _yVel;
         private float _shake, _fovKick;
         private bool _hasShot;
         private Vector3 _shotPos, _shotLook;
@@ -49,11 +62,18 @@ namespace OneLastDrive.Game
         {
             if (Target == null) return;
             _yaw = Target.eulerAngles.y;
+            _size = SizeMax;
+            _chaseFov = VerticalFov(BaseHFov);
             Vector3 back = Quaternion.Euler(0f, _yaw, 0f) * Vector3.back;
-            transform.position = Target.position + back * Distance + Vector3.up * Height;
+            transform.position = Target.position + back * BackFor(_size, Height, _chaseFov) + Vector3.up * Height;
+            _y = transform.position.y;
+            _yVel = 0f;
             transform.LookAt(Target.position + Vector3.up * 1f + Target.forward * LookAhead);
-            if (Cam != null) Cam.fieldOfView = VerticalFov(BaseHFov);
-            _vel = Vector3.zero;
+            if (Cam != null)
+            {
+                Cam.fieldOfView = _chaseFov;
+                Frame(1f);
+            }
         }
 
         public void Shake(float amount) { _shake = Mathf.Min(1.2f, _shake + amount); }
@@ -71,21 +91,33 @@ namespace OneLastDrive.Game
 
         public bool LookBack { set { _lookBack = value ? 1f : 0f; } }
 
-        /// <summary>Called after the car is posed each frame.</summary>
+        /// <summary>
+        /// Called after the car is posed each frame. <paramref name="speed"/> is the car's forward speed, m/s
+        /// (reversing counts as stopped: the car stays at its biggest).
+        /// </summary>
         public void Follow(float speed, bool boosting, float groundY, float dt)
         {
             if (Target == null) return;
+            if (_size < 0f) Snap();
             float targetYaw = Target.eulerAngles.y + 180f * _lookBack;
             _yaw = Mathf.LerpAngle(_yaw, targetYaw, 1f - Mathf.Exp(-4.5f * dt));
-            float speedK = Mathf.Clamp01(speed / 55f);
-            float dist = Distance + speedK * 1.4f + (boosting ? 0.8f : 0f);
-            Vector3 back = Quaternion.Euler(0f, _yaw, 0f) * Vector3.back;
-            Vector3 want = Target.position + back * dist + Vector3.up * (Height + speedK * 0.3f);
-            want.y = Mathf.Max(want.y, groundY + 1.1f);
-            Vector3 pos = Vector3.SmoothDamp(transform.position, want, ref _vel, 0.09f, Mathf.Infinity, dt);
-            Vector3 look = Target.position + Vector3.up * 1.1f + Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward * (LookAhead + speedK * 5f);
-            float fov = VerticalFov(BaseHFov + speedK * 10f + (boosting ? 6f : 0f)) + _fovKick;
+            float fwd = Mathf.Max(0f, speed);
+            float speedK = Mathf.Clamp01(fwd / 55f);
+            float chaseFov = VerticalFov(BaseHFov + speedK * 10f + (boosting ? 6f : 0f)) + _fovKick;
             _fovKick = Mathf.MoveTowards(_fovKick, 0f, dt * 25f);
+            _chaseFov = Mathf.Lerp(_chaseFov, chaseFov, 1f - Mathf.Exp(-6f * dt));
+            float wantSize = Mathf.Lerp(SizeMax, SizeMin, Mathf.SmoothStep(0f, 1f, fwd / Mathf.Max(1f, SizeSpeed)));
+            _size = Mathf.Lerp(_size, wantSize, 1f - Mathf.Exp(-2.5f * dt));
+            float up = Height + speedK * 0.3f;
+
+            // Locked to the car across the road (no lag to shrink it at speed); eased up and down over bumps.
+            Vector3 back = Quaternion.Euler(0f, _yaw, 0f) * Vector3.back;
+            Vector3 pos = Target.position + back * BackFor(_size, up, _chaseFov);
+            float wantY = Mathf.Max(Target.position.y + up, groundY + 1.1f);
+            _y = Mathf.SmoothDamp(_y, wantY, ref _yVel, 0.12f, Mathf.Infinity, dt);
+            pos.y = _y;
+            Vector3 look = Target.position + Vector3.up * 1.1f + Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward * (LookAhead + speedK * 5f);
+            float fov = _chaseFov;
 
             if (_hasShot) _shotBlend = Mathf.MoveTowards(_shotBlend, 1f, dt * 1.2f);
             else _shotBlend = Mathf.MoveTowards(_shotBlend, 0f, dt * 2f);
@@ -106,8 +138,36 @@ namespace OneLastDrive.Game
             }
             transform.position = pos;
             transform.rotation = Quaternion.LookRotation(look - pos + shake, Vector3.up);
-            Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, fov, 1f - Mathf.Exp(-6f * dt));
+            Cam.fieldOfView = fov;
             if (k < 0.999f) Frame(1f - k);
+        }
+
+        /// <summary>
+        /// How far behind the car's origin the camera sits for the car to fill <paramref name="size"/> of the screen
+        /// width, from <paramref name="up"/> metres up with a vertical field of view of <paramref name="vfov"/>
+        /// degrees, pitched the way Frame() pitches it. Found by halving: the car only shrinks as the camera backs off.
+        /// </summary>
+        private float BackFor(float size, float up, float vfov)
+        {
+            float aspect = Cam != null && Cam.aspect > 0.1f ? Cam.aspect : 16f / 9f;
+            float tanV = Mathf.Tan(vfov * 0.5f * Mathf.Deg2Rad), tanH = tanV * aspect;
+            float aim = Mathf.Atan((2f * Mathf.Clamp(FrameAim, FrameMin, FrameMax) - 1f) * tanV);
+            float lo = RearReach + 0.5f, hi = RearReach + 60f;
+            for (int i = 0; i < 18; i++)
+            {
+                float mid = 0.5f * (lo + hi);
+                if (SizeAt(mid, up, aim, tanH) > size) lo = mid; else hi = mid;
+            }
+            return 0.5f * (lo + hi);
+        }
+
+        /// <summary>The car's width as a share of the screen width from <paramref name="back"/> metres behind its origin.</summary>
+        private float SizeAt(float back, float up, float aim, float tanH)
+        {
+            // Camera axis below the horizontal (negative): the near tyres' contact sits at the framing aim.
+            float pitch = Mathf.Atan2(-up, Mathf.Max(0.05f, back - NearWheel)) - aim;
+            float depth = (back - RearReach) * Mathf.Cos(pitch) + (SectionHeight - up) * Mathf.Sin(pitch);
+            return depth > 0.05f ? CarWidth / (2f * depth * tanH) : 99f;
         }
 
         /// <summary>The vertical field of view that shows <paramref name="hfov"/> degrees across this screen.</summary>

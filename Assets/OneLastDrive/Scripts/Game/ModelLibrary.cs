@@ -168,6 +168,30 @@ namespace OneLastDrive.Game
             return b;
         }
 
+        /// <summary>
+        /// Bounds of the meshes under <paramref name="t"/> (not skinned characters, particles or anything switched off),
+        /// in <paramref name="t"/>'s own space.
+        /// </summary>
+        public static Bounds MeshBounds(Transform t)
+        {
+            var b = new Bounds();
+            bool any = false;
+            foreach (var mf in t.GetComponentsInChildren<MeshFilter>(false))
+            {
+                if (mf.sharedMesh == null || mf.GetComponent<MeshRenderer>() == null) continue;
+                var mb = mf.sharedMesh.bounds;
+                var m = t.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                for (int i = 0; i < 8; i++)
+                {
+                    var c = mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
+                    var p = m.MultiplyPoint3x4(c);
+                    if (!any) { b = new Bounds(p, Vector3.zero); any = true; }
+                    else b.Encapsulate(p);
+                }
+            }
+            return b;
+        }
+
         public static void HideSwaps(Transform t)
         {
             foreach (var tr in t.GetComponentsInChildren<Transform>(true))

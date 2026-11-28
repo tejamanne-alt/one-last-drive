@@ -85,6 +85,10 @@ namespace OneLastDrive.Game
             if (PlayerView != null) Object.Destroy(PlayerView.gameObject);
             var spec = Sim.Player.Spec;
             PlayerView = VehicleView.Create(spec, _root.transform, Palette.Hex(spec.PaintHex));
+            // The camera holds the car's size on screen, measured on the bare model (before the heroes, upgrades and
+            // effects join it): its width, and how far its rear end reaches behind the origin.
+            var b = ModelLibrary.MeshBounds(PlayerView.Body);
+            var carSize = new Vector2(b.size.x, -(b.center.z - b.extents.z));
             PlayerView.SeatHeroes(Def.JuneFrontSeat);
             PlayerView.SetUpgrades(Sim.Run.ActiveUpgrades());
             PlayerView.SetRoofDown(Def.RoofDown || spec.RoofRemovable && Def.IsLeisure);
@@ -92,6 +96,8 @@ namespace OneLastDrive.Game
             PlayerView.EnableBoostFlame();
             _cam.Target = PlayerView.transform;
             _cam.NearWheel = spec.Wheelbase * 0.5f;
+            _cam.CarWidth = carSize.x > 0.5f ? carSize.x : spec.Width;
+            _cam.RearReach = carSize.y > 1f ? carSize.y - 0.3f : spec.Length * 0.5f - 0.3f;
             _lastPlayerBody = Sim.Player;
         }
 
@@ -149,7 +155,7 @@ namespace OneLastDrive.Game
             DialogueActions();
 
             float ground = Conv.V(body.Position).y;
-            _cam.Follow(body.Speed, body.Boosting, ground, dt > 0f ? dt : 0.016f);
+            _cam.Follow(body.ForwardSpeed, body.Boosting, ground, dt > 0f ? dt : 0.016f);
             if (_sky != null) _sky.Follow(_cam.transform.position);
             if (_post != null)
             {
