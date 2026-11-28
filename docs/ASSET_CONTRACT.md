@@ -146,6 +146,28 @@ A single mesh (or a few) per model. Moving sub-parts get their own named meshes
 (for example `Rotor` on the windmill). Upgrades have their origin at the attach
 point they bolt onto and face forward like the car.
 
+## Props and buildings modelled from parts
+
+The roadside props and buildings with a reference sheet (`art/references/<name>_views.png`) are modelled from
+parts in Blender, the way the kick-off project builds its streets (`tools/blender/route66_structures.py` and its
+group modules `r66_motel.py`, `r66_farm.py`, `r66_props.py`; the kit code `bk_*.py` is ported from kick-off): the
+gas station and its pumps, the diner and its sign, the motel wing and its sign, the garage, the billboard, the
+farmhouse, barn and grain elevator, the scenic-view sign, the oil drum, the car battery and fuel can pickups, the
+water tower and the windmill.
+
+- **Real geometry.** Walls have their openings cut, with recessed windows (frames, mullions, sills) and doors
+  (linings, panels, glass), trims, bands, copings, roofs (shingled and corrugated slopes, flat roofs, the diner's
+  loaf roof), rails, posts, pipes, ladders, lamps and roof plant, each sized after the sheet.
+- **Colour.** Every face's material puts its base colour in the vertex colours; the model's own atlas
+  (`<name>_color.jpg`, named in the manifest's `"texture"`) multiplies it: weathering maps projected onto each wall
+  (peeling paint, rust runs, dirt at the base, streaks under sills), wear scaled to each small part, and
+  absolute-colour tiles where the vertex colour is white (glass with the room behind it, painted-metal skins, timber,
+  sign faces). All faces have UV2.y = 1, so ComicToon reads that atlas; UV2.x is 0, 2 for lamps and bulbs (they
+  glow) and 3 for glass.
+- **Manifest.** `"source"` names the sheet and `"method": "parts"`; the windmill's wheel is its own `Rotor`,
+  spinning about its axle. Sizes follow the sheets' proportions at a realistic scale, and the collision footprints
+  in `World.cs` follow the models.
+
 ## Meshy models
 
 Cal, June, the Rust Saints rider, the Vance Stallion GT and Cal's later cars (the Coronet Skyliner, Stratos

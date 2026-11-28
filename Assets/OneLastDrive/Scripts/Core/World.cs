@@ -77,9 +77,9 @@ namespace OneLastDrive.Core
         {
             { "motel_block", new Footprint(24, 10, 5, ObstacleKind.Building) },
             { "motel_sign", new Footprint(1.2f, 0.6f, 8, ObstacleKind.Sign) },
-            { "diner", new Footprint(16, 9, 5, ObstacleKind.Building) },
-            { "diner_sign", new Footprint(1.2f, 0.5f, 7, ObstacleKind.Sign) },
-            { "gas_station", new Footprint(12, 8, 5, ObstacleKind.Building) },
+            { "diner", new Footprint(16.7f, 14.5f, 5.8f, ObstacleKind.Building) },
+            { "diner_sign", new Footprint(1.9f, 0.45f, 5.4f, ObstacleKind.Sign) },
+            { "gas_station", new Footprint(12.5f, 7.4f, 4.3f, ObstacleKind.Building) },
             { "gas_pump", new Footprint(0.8f, 0.6f, 1.8f, ObstacleKind.Pump) },
             { "garage", new Footprint(10, 12, 6, ObstacleKind.Building) },
             { "grain_elevator", new Footprint(8, 8, 30, ObstacleKind.Building) },

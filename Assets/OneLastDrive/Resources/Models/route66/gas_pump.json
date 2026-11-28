@@ -2,12 +2,16 @@
   "name": "gas_pump",
   "kit": "route66",
   "display_name": "Gas Pump",
-  "size": [0.85, 1.79, 0.55],
+  "size": [0.89, 1.86, 0.6],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.3]
   },
-  "triangles": 332,
+  "triangles": 869,
   "footprint": [0.8, 0.6],
   "category": "prop",
-  "solid": true
+  "solid": true,
+  "texture": "gas_pump_color",
+  "source": "art/references/gas_pump_views.png",
+  "method": "parts"
 }

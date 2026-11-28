@@ -2,12 +2,16 @@
   "name": "diner",
   "kit": "route66",
   "display_name": "Diner",
-  "size": [16.6, 5.0, 8.8],
+  "size": [16.72, 5.75, 14.524],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 8.2619]
   },
-  "triangles": 768,
-  "footprint": [16.6, 8.8],
+  "triangles": 6144,
+  "footprint": [16.6, 11.4],
   "category": "building",
-  "solid": true
+  "solid": true,
+  "texture": "diner_color",
+  "source": "art/references/diner_views.png",
+  "method": "parts"
 }
