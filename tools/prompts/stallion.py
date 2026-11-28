@@ -52,14 +52,20 @@ PARTS = [
     "the raised X pressed into its broad faces, three handles across its top and a black screw cap on a short spout at "
     "its top rear corner, standing upright one behind the other along the middle of the rack with their broad faces to "
     "the sides, each held by one brown leather strap with a steel buckle running over its top and down both broad "
-    "faces to the rack; nothing else on the roof",
+    "faces to the rack",
+    "beside the cans on the rack, Cal's luggage, lashed down with the same buckled brown leather straps: on the "
+    "passenger side of the cans, a rolled olive-drab canvas tent tied in a long bundle (about 0.9 m long and as thick "
+    "as a man's thigh) by two buckled straps, the ends of two grey tent poles poking out of its front end, lying "
+    "front to back; on the driver's side of the cans, a weathered tan canvas duffel bag with brown leather handles and "
+    "end patches (about 0.7 m long), lying front to back. The cans stand taller than both, so all three show from the "
+    "side; nothing else is on the roof",
     "at the back, a small ducktail lip on the deck, a wide red tail light on each side in a recessed black panel, a "
     "pitted chrome rear bumper with a blank, sun-bleached licence plate, and two chrome exhaust tips under it",
     "four plain dark-grey steel wheels, each with a small domed chrome centre cap and five wheel nuts, on wide black "
     "tyres, worn and dusty",
 ]
-NOT = ("no spikes, no extra lights, no spare tyre, no extra plates, panels or side armour, no third can, no tarp, no "
-       "stripes, no badges and no writing")
+NOT = ("no spikes, no extra lights, no spare tyre, no extra plates, panels or side armour, no third can, no other bags or "
+       "boxes, no stripes, no badges and no writing")
 
 
 def parts_text():
@@ -91,7 +97,8 @@ def same(attached, gemini=False):
 CHECK = ("its length and proportions, one bull bar, four headlights in a row behind one mesh guard, one scoop and two "
          "riveted straps along the hood's edges, six square-grid window grilles in riveted frames with glass behind "
          "them, one chrome mirror and one handle on each door, the basket roof rack, exactly two yellow cans standing "
-         "one behind the other with their broad faces to the sides, each under one buckled brown strap, the steel "
+         "one behind the other with their broad faces to the sides, each under one buckled brown strap, the rolled "
+         "olive tent on the passenger side of them and the tan duffel bag on the driver's side, the steel "
          "wheels with chrome centre caps, and the same rust along the door bottoms and wheel arches")
 FIX = (f"Make the car match the attached references detail for detail: {CHECK}, plain red paint with no stripes, and "
        f"nothing else added; keep everything else the same.")

@@ -600,7 +600,7 @@ def build_vance_stallion_gt():
     """Cal's own car: a classic late-60s muscle coupe in plain cherry red with no stripes, armoured by
     hand: welded steel window grilles on all four sides (windscreen, both side windows, the fastback
     rear glass), a tube push bar, one guard over the whole grille, two riveted straps on the hood, and a
-    roof rack carrying two yellow diesel cans standing upright. The parts follow tools/prompts/stallion.py,
+    roof rack carrying two yellow diesel cans standing upright, a rolled tent and a duffel bag. The parts follow tools/prompts/stallion.py,
     the list every image prompt of this car uses."""
     fy, ry = -2.35, 2.35
     axle = 0.36
@@ -712,6 +712,18 @@ def build_vance_stallion_gt():
                 b.box((sx * 0.087, y, 1.6), (0.008, 0.04, 0.47), color=leather)
                 b.box((sx * 0.089, y, 1.62), (0.006, 0.05, 0.04), color=PAL["chrome"])  # buckle
             b.box((0, y, 1.838), (0.182, 0.04, 0.008), color=leather)
+        # Cal's luggage beside the cans (the model's left, +X, is the driver's side):
+        # a rolled olive tent with two pole ends on the passenger side, a tan duffel bag on the driver's side
+        b.cylinder((-0.3, 0.21, 1.485), 0.11, 0.86, "y", 12, color="#5E6343", cell="fabric")
+        for y in (0.0, 0.42):
+            b.cylinder((-0.3, y, 1.485), 0.116, 0.04, "y", 12, color=leather)
+        for dx, dz in ((0.03, 0.02), (-0.025, -0.01)):
+            b.cylinder((-0.3 + dx, -0.25, 1.485 + dz), 0.012, 0.1, "y", 6, color="#8A8C8E")  # tent pole ends
+        b.box((0.3, 0.21, 1.49), (0.26, 0.7, 0.24), bevel=0.06, color="#A88B62", cell="fabric")
+        for y in (-0.12, 0.54):
+            b.box((0.3, y, 1.49), (0.27, 0.06, 0.25), bevel=0.05, color=leather)  # end patches
+        b.box((0.3, 0.21, 1.618), (0.08, 0.2, 0.02), color=leather)  # handles
+        b.box((0.3, 0.21, 1.49), (0.272, 0.04, 0.252), color=leather)  # lashing strap
 
     def push_bar(bb):
         # welded tube push bar across the nose, in front of the chrome bumper

@@ -368,7 +368,7 @@ def records():
                          attach=[file_of(a) for a in look["attach"]], used=look["used"], start=lid in START,
                          optional=False, chatgpt=compose(look, False), gemini=compose(look, True),
                          blocked=look.get("blocked", ""), grille=FIX["grille"] if look["in_car"] else "", glass=FIX["glass"] if look["in_car"] else "",
-                         carfix=FIX["car"] if look.get("car") else ""))
+                         carfix=FIX["car"] if look.get("car") else "", luggage=LUGGAGE if lid == "L1" else ""))
     return recs
 
 
@@ -392,6 +392,15 @@ HOW = [
     "infected, L9 for the Rust Saints, L10 for the props) and tune the game's realistic lighting and comic filter "
     "to match L1 and L11.",
 ]
+# Adding the luggage to a key art made before the car carried any: send in the same chat with L1 attached.
+LUGGAGE = ("Add Cal's luggage to the car's roof rack, beside the two yellow cans, and keep everything else exactly the "
+           "same, including the cans, the grilles and the people: on the passenger side of the cans (the side nearest "
+           "us), a rolled olive-drab canvas tent tied in a long bundle by two buckled brown leather straps, the ends of "
+           "two grey tent poles poking out of its front end, lying front to back on the rack; and on the far side of "
+           "the cans, a weathered tan canvas duffel bag with brown leather handles, lying front to back, mostly hidden "
+           "behind the cans. Both are lashed to the rack with buckled brown leather straps, and the cans stand taller "
+           "than both.")
+
 FIXES = [
     ("A car part different", stallion.FIX),
     ("Glass missing behind the grille", "Put clear, closed windscreen glass back a hand's width behind the grille, "
@@ -447,6 +456,8 @@ def markdown(t):
         lines += [f"### {r['num']} · {r['title']}", "",
                   f"{flag}Save as `{r['file']}` · {shape} · {att}: {files}  ",
                   f"Used for: {r['used']}", ""]
+        if r["luggage"]:
+            lines += [f"Already made this one before the luggage? Send with it attached: *{r['luggage']}*", ""]
         if r["blocked"]:
             lines += [f"If it is blocked twice, send: *{r['blocked']}*", ""]
         lines += ["```text", r[key], "```", ""]
