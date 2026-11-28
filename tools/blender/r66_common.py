@@ -409,13 +409,14 @@ def part(B, name):
 # ---------------------------------------------------------------- the build driver
 class Spec:
     def __init__(self, name, display, category, fn, size, atlas=2048, maps=None, ppm=60, tiles=(), pal=None,
-                 style=None, footprint=None, solid=True, extra=None, rotor=None):
+                 style=None, footprint=None, solid=True, extra=None, rotor=None, centre=None):
         self.name, self.display, self.category, self.fn = name, display, category, fn
         self.W, self.D, self.H, self.RH = size        # width (x), depth (y), wall height, roof rise
         self.atlas, self.maps, self.ppm, self.tiles = atlas, maps or {}, ppm, list(tiles)
         self.pal = dict(PAL, **(pal or {}))
         self.style = style or {}
         self.footprint, self.solid, self.extra, self.rotor = footprint, solid, extra or {}, rotor
+        self.centre = centre          # the build-space (x, y) that goes to the origin (default: the bounds' centre)
 
 
 SHARED = [("glass0", 128, 192), ("glass1", 128, 192), ("glass2", 128, 192), ("glass3", 128, 192),
@@ -468,7 +469,8 @@ def build(spec):
     # centre the footprint on the origin (the body's ground plan), ground at z = 0
     co = np.array([body.matrix_world @ v.co for v in body.data.vertices])
     lo, hi = co.min(0), co.max(0)
-    shift = Vector((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]))
+    cx, cy = spec.centre if spec.centre is not None else ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2)
+    shift = Vector((-cx, -cy, -lo[2]))
     for ob in parts:
         ob.data.transform(__import__("mathutils").Matrix.Translation(shift))
     body.name = body.data.name = "Body"

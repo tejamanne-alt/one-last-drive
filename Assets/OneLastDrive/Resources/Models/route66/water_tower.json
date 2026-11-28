@@ -2,12 +2,16 @@
   "name": "water_tower",
   "kit": "route66",
   "display_name": "Water Tower",
-  "size": [6.56, 18.067, 6.56],
+  "size": [7.6, 17.513, 7.6],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 4.8]
   },
-  "triangles": 836,
-  "footprint": [6.0, 6.0],
+  "triangles": 4980,
+  "footprint": [7.4, 7.4],
   "category": "landmark",
-  "solid": true
+  "solid": true,
+  "texture": "water_tower_color",
+  "source": "art/references/water_tower_views.png",
+  "method": "parts"
 }

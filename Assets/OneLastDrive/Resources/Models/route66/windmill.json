@@ -2,13 +2,17 @@
   "name": "windmill",
   "kit": "route66",
   "display_name": "Farm Windmill",
-  "size": [2.96, 12.544, 3.0],
+  "size": [2.94, 9.5, 3.393],
   "nodes": {
     "Body": [0.0, 0.0, 0.0],
-    "Rotor": [0.0, 11.05, 0.45]
+    "Front": [0.0, 0.0, 2.6964],
+    "Rotor": [0.0, 8.02, 0.53]
   },
-  "triangles": 1300,
+  "triangles": 2911,
   "footprint": [3.0, 3.0],
   "category": "landmark",
-  "solid": true
+  "solid": true,
+  "texture": "windmill_color",
+  "source": "art/references/windmill_views.png",
+  "method": "parts"
 }

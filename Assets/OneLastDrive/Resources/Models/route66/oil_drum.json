@@ -2,12 +2,16 @@
   "name": "oil_drum",
   "kit": "route66",
   "display_name": "Oil Drum",
-  "size": [0.624, 0.915, 0.624],
+  "size": [0.622, 0.984, 0.622],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.311]
   },
-  "triangles": 236,
-  "footprint": [0.624, 0.624],
+  "triangles": 1444,
+  "footprint": [0.6, 0.6],
   "category": "prop",
-  "solid": true
+  "solid": true,
+  "texture": "oil_drum_color",
+  "source": "art/references/oil_drum_views.png",
+  "method": "parts"
 }
