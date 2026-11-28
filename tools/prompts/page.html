@@ -127,6 +127,11 @@ section.group > header p { margin: 0; color: var(--muted); }
 .pill.start { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
 .pill.optional { color: var(--muted); }
 .pill.done { color: var(--ok); }
+.pill.st-meshy { color: var(--ok); }
+.pill.st-parts { color: var(--teal); }
+.pill.st-scripted { color: var(--muted); }
+.pill.st-wanted { color: var(--accent); }
+.status { margin: 0; font-size: 0.92rem; color: var(--muted); }
 .intro, .note { margin: 0; font-size: 0.97rem; }
 .note { color: var(--teal); }
 dl.meta { display: flex; flex-wrap: wrap; gap: 0.3rem 1.3rem; margin: 0; font-size: 0.92rem; }
@@ -249,6 +254,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     <div class="bar-row">
       <label class="toggle" for="start-only"><input type="checkbox" id="start-only"> Start here only</label>
       <label class="toggle" for="todo-only"><input type="checkbox" id="todo-only"> Still to do</label>
+      <label class="toggle" for="wanted-only"><input type="checkbox" id="wanted-only"> Not from Meshy yet</label>
     </div>
   </div>
 
@@ -275,7 +281,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   };
 
   // Per-viewer state: the chosen tool, filters, tabs and ticks. The page works the same without storage.
-  let saved = { tool: 'chatgpt', group: 'all', startOnly: false, todoOnly: false, done: {}, tabs: {} };
+  let saved = { tool: 'chatgpt', group: 'all', startOnly: false, todoOnly: false, wantedOnly: false, done: {}, tabs: {} };
   try {
     const raw = window.localStorage.getItem(KEY);
     if (raw) saved = Object.assign(saved, JSON.parse(raw));
@@ -558,6 +564,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   startOnly.checked = !!saved.startOnly; todoOnly.checked = !!saved.todoOnly;
   startOnly.addEventListener('change', () => { saved.startOnly = startOnly.checked; save(); render(); });
   todoOnly.addEventListener('change', () => { saved.todoOnly = todoOnly.checked; save(); render(); });
+  const wantedOnly = document.getElementById('wanted-only');
+  wantedOnly.checked = !!saved.wantedOnly;
+  wantedOnly.addEventListener('change', () => { saved.wantedOnly = wantedOnly.checked; save(); render(); });
 
   // ---------------------------------------------------------------- cards
   const cards = {};        // name -> { card, asset, toolBits: [fn], checklist: fn }
@@ -616,6 +625,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     const hint = el('span', { class: 'hint' });
     const head = el('div', { class: 'card-head' }, el('span', { class: 'num', text: String(a.num) }), el('h3', { text: a.title }), el('code', { text: a.name }));
     if (a.start) head.append(el('span', { class: 'pill start', text: 'Start here' }));
+    if (a.status) head.append(el('span', { class: 'pill st-' + a.status, text: a.statusLabel }));
     const meta = el('dl', { class: 'meta' },
       metaRow('Save as', el('code', { text: a.file }), ' ', nameBtn(a.file, card), ' ',
         promptBtn(() => gem() ? a.gemini : a.chatgpt, card)),
@@ -625,7 +635,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       metaRow('Model', el('code', { text: a.model })));
     const list = checklist(a, card);
     const cutter = makeCutter(a, () => { setDone(a.name, 'cut', true); render(); });
-    card.append(...[head, meta, a.note ? el('p', { class: 'note', text: a.note }) : null, prompt,
+    card.append(...[head, a.statusHtml ? el('p', { class: 'status', html: a.statusHtml }) : null, meta,
+      a.note ? el('p', { class: 'note', text: a.note }) : null, prompt,
       el('div', { class: 'actions' }, copy, hint), cutter, list.box].filter(Boolean));
     copy.addEventListener('click', () => copyText(gem() ? a.gemini : a.chatgpt, copy, card));
     const tool = () => {
@@ -678,6 +689,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     const head = el('div', { class: 'card-head' }, el('span', { class: 'num', text: String(a.num) }), el('h3', { text: a.title }), el('code', { text: a.name }));
     if (a.start) head.append(el('span', { class: 'pill start', text: 'Start here' }));
     if (a.optional) head.append(el('span', { class: 'pill optional', text: 'Optional' }));
+    if (a.status) head.append(el('span', { class: 'pill st-' + a.status, text: a.statusLabel }));
     const meta = el('dl', { class: 'meta' },
       metaRow('Model', el('code', { text: a.model })),
       metaRow('Height', a.height.toFixed(2) + ' m'),
@@ -743,7 +755,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       steps.replaceChildren(...items);
     }
     const list = checklist(a, card);
-    card.append(...[head, el('p', { class: 'intro', text: a.intro }), a.noteHtml ? el('p', { class: 'note', html: a.noteHtml }) : null,
+    card.append(...[head, a.statusHtml ? el('p', { class: 'status', html: a.statusHtml }) : null,
+      el('p', { class: 'intro', text: a.intro }), a.noteHtml ? el('p', { class: 'note', html: a.noteHtml }) : null,
       meta, tabs, panel, more, tex, list.box].filter(Boolean));
     const tool = () => { showView(); renderSteps(); };
     return { card, asset: a, tool, update: list.update };
@@ -783,7 +796,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
         c.update();
         const steps = stepsOf(a), n = steps.filter(([k]) => isDone(a.name, k)).length;
         const inScope = !saved.startOnly || a.start;
-        const show = inScope && (!saved.todoOnly || n < steps.length);
+        const show = inScope && (!saved.todoOnly || n < steps.length) && (!saved.wantedOnly || a.status !== 'meshy');
         c.card.hidden = !show;
         if (show) visible++;
         if (inScope) { gTotal += steps.length; gDone += n; }

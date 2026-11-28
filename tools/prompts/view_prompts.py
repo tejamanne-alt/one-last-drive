@@ -400,6 +400,29 @@ CHARACTERS = [
                "hunched. Faded mint-green diner waitress dress with short sleeves, white collar and white buttons, "
                "grubby white apron with a front pocket, blank name badge, beige tights laddered at both knees, worn "
                "white work shoes. No blood, no wounds, no text."),
+    dict(name="zombie_attendant", group="zombies", title="Shambler, the gas station attendant", pron="he", zombie=True,
+         height=1.75, role="an infected man, a realistic zombie for a serious game",
+         short="zombie in the same gas station uniform",
+         looks="a man of about 40 turned zombie, a roadside gas station attendant, with sickly, desaturated grey-green "
+               "skin, pale clouded eyes with a faint yellow-green glow and short dark hair under a faded red work cap. "
+               "He wears a red short-sleeved work shirt with a white stripe across the chest and a blank name patch, "
+               "torn at the hem and half untucked; faded blue jeans worn through at one knee; a plain leather belt; and "
+               "scuffed brown work boots. In his right hand he still grips a fuel-pump nozzle trailing a short length "
+               "of torn black hose. His shoulders sag forward.",
+         pose_extra="Even holding the nozzle, he keeps the A-pose: the nozzle hangs from his right hand, pointing down.",
+         face="A slack, vacant stare, the mouth hanging open.",
+         side="the sagging shoulders and the head pushed a little forward under the red cap, the slack mouth in "
+              "profile, the red work shirt with its white stripe, the torn hem, the jeans and the work boots",
+         left="This is his left side: his empty left hand hangs nearest us.",
+         right="This is his right side: the fuel nozzle and its torn hose hang from his near hand.",
+         back="the back of the red cap and his neck; the plain back of the red work shirt, half untucked; the jeans and "
+              "belt; and the heels of his work boots",
+         checks=["the fuel nozzle in his right hand, with its short torn hose", "the name patch blank, with no writing"],
+         meshy="Photorealistic film-quality infected man, grim, not gory, true-to-life skin and worn fabric, even "
+               "light, no baked shadows, no outlines. Gas station attendant of about 40, sickly desaturated "
+               "grey-green skin, pale clouded eyes with a faint yellow-green glow, faded red work cap, red "
+               "short-sleeved work shirt with a white chest stripe and blank name patch, torn hem, faded jeans, "
+               "work boots, a fuel nozzle with torn hose in his right hand. No blood, no wounds, no text."),
     dict(name="saint_christopher", group="optional", title='"Saint Christopher", Rust Saints leader', pron="he",
          height=1.95, role="the leader of a fictional road gang",
          short="man in the same long duster coat",
@@ -634,27 +657,42 @@ VEHICLES = [
      "roof slightly crushed, all the windows gone, bare dark wheel rims with no tyres, sagging on its suspension, and "
      "dented panels",
      ""),
+    ("wreck_van", "wreck", "Rusted van (roadside wreck)",
+     "an abandoned 1960s-style passenger van left to rust beside a highway: a boxy body with a rounded, flat nose and "
+     "round headlamps, a split windscreen with its glass gone, a row of empty side windows, faded pale-blue paint "
+     "below and a cream roof, rust blooming in patches and along every seam, a dented roof, sagging on its suspension "
+     "on rusty rims",
+     ""),
+    ("wreck_taxi", "wreck", "Abandoned taxi (roadside wreck)",
+     "an abandoned 1980s full-size taxi sedan left on the roadside: a long, square-cut body in faded yellow paint "
+     "with a dark stripe along the doors, a rust-brown bonnet and boot lid, a box-shaped light on the roof, dull "
+     "chrome bumpers and grille, grimy but whole windows, and flat, dusty tyres",
+     ""),
 ]
 PROPS = [
     ("roadside_giant", "statue", "Roadside giant",
      "an original roadside fibreglass statue of a cheerful mechanic, a classic roadside attraction: a big friendly man "
-     "in a cap with a huge grin, wearing sky-blue coveralls, holding a giant wrench across his waist with both hands, "
-     "standing on a short concrete plinth. Sun-faded paint, a little chipped. The cap and coveralls are plain, with "
+     "in a cap with a huge grin, wearing blue denim bib overalls over a cream short-sleeved work shirt, holding a "
+     "giant wrench across his waist with both hands, standing on a short concrete plinth. Sun-faded paint, chipped in "
+     "patches. The cap and overalls are plain, with "
      "no badge or name patch",
      ""),
     ("diner", "building", "Chrome diner",
      "a long 1950s chrome roadside diner: a long, low body with rounded corners, wrapped in stainless-steel and red "
-     "horizontal bands, a row of big windows along the front, a glass entrance vestibule in the middle of the front "
-     "with a short flight of steps, a flat roof with a low parapet and a few round roof vents, and a smaller white "
-     "kitchen block built onto the back",
+     "horizontal bands, a row of big windows along the front and round its curved ends, a glass entrance vestibule "
+     "with a rounded roof in the middle of the front, with a short flight of steps and rusty handrails, a rounded, "
+     "loaf-shaped stainless roof with a raised red panel along its middle and round mushroom vents, and a plain cream "
+     "rendered kitchen block built onto the back, with small windows, doors, pipes and roof vents",
      "There is no sign on the building: its sign is a separate model."),
     ("diner_sign", "sign", "Diner sign",
      "a tall roadside diner sign on two steel poles: a big round board ringed with light bulbs at the top, over a "
      "smaller rectangular panel, painted red, cream and teal, both panels blank (no words)",
      ""),
     ("motel_block", "building", "Motel wing",
-     "a one-storey 1950s roadside motel wing: a long row of eight room doors, each with a window beside it, under a "
-     "long flat canopy on thin steel posts, a concrete walkway along the front, and pastel salmon and cream walls",
+     "a one-storey 1950s roadside motel wing: a long row of eight teal room doors, each with a curtained window beside "
+     "it and a small lamp over it, under a long flat canopy on thin teal steel posts, a concrete walkway along the "
+     "front, cream walls over a coral-pink base band, and round turbine vents and an air-conditioning box on the "
+     "roof",
      "The back is a plain wall with a small window for each room; the ends are plain walls."),
     ("motel_sign", "sign", "Motel sign",
      "a tall vertical neon motel sign on two poles: a long upright teal board with a cream panel, a coloured neon-tube "
@@ -662,8 +700,9 @@ PROPS = [
      ""),
     ("gas_station", "building", "Gas station",
      "a small 1950s roadside gas station: a boxy white and cream building with a red band round the top, a door, a "
-     "window and a garage bay, beside a flat red-and-white canopy on four posts over a pump island with two vintage "
-     "pumps, all on a concrete forecourt. The canopy's edge and the building are blank, with no words",
+     "window and a garage bay, a round turbine vent and an air-conditioning box on its roof, beside a flat "
+     "red-and-white canopy on four posts over a pump island with two vintage pumps, all on a concrete forecourt. The "
+     "canopy's edge and the building are blank, with no words",
      "Seen from the front, the canopy and the pump island are on the left and the building on the right, set back a "
      "little."),
     ("gas_pump", "prop", "Gas pump",
@@ -671,9 +710,10 @@ PROPS = [
      "dial face behind glass, and a black hose and nozzle hanging on its side, on a small concrete base",
      "The hose and nozzle hang on its own left side, so they are on the right of the picture in the front view."),
     ("garage", "building", "Repair garage",
-     "a small-town auto repair garage: brick walls, a stepped false front above the entrance, a big roll-up door, an "
-     "oil-stained concrete apron in front, and an old tyre leaning by the door. The false front is blank, with no "
-     "sign lettering",
+     "a small-town auto repair garage: one long red-brick workshop under a rusty corrugated-metal pitched roof, a "
+     "brick chimney at one end and a round turbine vent on the roof, a big roll-up door with a row of small windows, "
+     "a side door and a multi-pane window with gooseneck lamps over them, oil drums and an old tyre by the walls, on "
+     "an oil-stained concrete apron. No sign lettering anywhere",
      ""),
     ("farmhouse", "building", "Farmhouse",
      "a two-storey Midwestern farmhouse: white clapboard siding, a covered front porch on white posts, a steep grey "
@@ -684,8 +724,9 @@ PROPS = [
      "hayloft door above them",
      "The back gable end has the same shape, plainer, with a smaller pair of doors."),
     ("grain_elevator", "round", "Grain elevator",
-     "a tall concrete grain elevator: a cluster of round silos with a taller head house on top, in weathered grey "
-     "concrete with streaks",
+     "a tall concrete grain elevator: three tall round silos side by side, a corrugated-metal head house on top with "
+     "a railed deck and a stair up to it, a roll-up loading door at the base, and a small steel hopper bin on legs "
+     "beside it with a pipe up to the head house, in weathered grey concrete with dark streaks",
      ""),
     ("water_tower", "round", "Water tower",
      "a small-town water tower: a round tank with a cone roof on four splayed steel legs with cross-bracing, a ladder "
@@ -887,9 +928,10 @@ RULES = {
 GROUPS = [
     ("people", "People", "The hero, June and the Rust Saints rider: four images each, one per view, the front first in "
                          "an A-pose and the others matched to it. Rigged in Meshy and exported as FBX."),
-    ("zombies", "Zombies", "The four zombie types, never gory, made the same way as the people."),
+    ("zombies", "Zombies", "The four zombie types and their variants (the waitress, the student and the gas station "
+                           "attendant), never gory, made the same way as the people."),
     ("vehicles", "Vehicles", "The cars, the Rust Saints' raider, tow rig and chopper, the semi and its trailer, and the "
-                             "roadside wreck: one landscape 2 by 2 sheet each, realistic and film-quality (the game "
+                             "roadside wrecks: one landscape 2 by 2 sheet each, realistic and film-quality (the game "
                              "adds its comic-book shading on top). Every brand is fictional, so the prompts describe "
                              "shapes, never real makes or models, and give each its own grille, lights and lines. The "
                              "wheels spin in the game; I swap them for the game's own after import."),
@@ -908,6 +950,27 @@ START = {"cal", "june", "zombie_shambler", "vance_stallion_gt"}
 
 
 # ------------------------------------------------------------------ helpers
+MESHY = ROOT / "art" / "meshy"
+STATUS = {"meshy": "In the game from Meshy", "parts": "In the game, built from parts", "scripted": "Scripted stand-in",
+          "wanted": "Not made yet"}
+
+
+def status(kit, name):
+    """Where the asset stands, read from the repo: (key, label, sentence)."""
+    for ext in (".glb", ".fbx"):
+        if (MESHY / kit / (name + ext)).exists():
+            return ("meshy", STATUS["meshy"], f"Your Meshy model is in the game (`art/meshy/{kit}/{name}{ext}`). The prompt "
+                    "describes it as delivered, for a remake.")
+    m = manifest(kit, name)
+    if m.get("method") == "parts":
+        return ("parts", STATUS["parts"], "In the game, modelled from parts after its reference sheet "
+                f"(`art/references/{name}_views.png`); a Meshy model of it would replace that.")
+    if m:
+        return ("scripted", STATUS["scripted"], "In the game as a simple scripted stand-in; a Meshy model would "
+                "replace it.")
+    return ("wanted", STATUS["wanted"], "Not in the game yet.")
+
+
 def manifest(kit, name):
     p = MODELS / kit / f"{name}.json"
     return json.loads(p.read_text()) if p.exists() else {}
@@ -1128,6 +1191,9 @@ def records():
             assert p.stem in have or p.stem in KEEP_SCRIPTED, f"no prompt written for {kit}/{p.stem}"
     for name in KEEP_SCRIPTED:
         assert name not in have, name
+    for r in recs:
+        kit = r["model"].split("/")[2]
+        r["status"], r["statusLabel"], r["statusText"] = status(kit, r["name"])
     order = {g[0]: i for i, g in enumerate(GROUPS)}
     recs.sort(key=lambda r: order[r["group"]])   # stable: the lists' own order within a group
     for i, r in enumerate(recs, 1):
@@ -1257,6 +1323,10 @@ def markdown(recs, t):
               f"{count['zombies']} zombies, {count['optional']} optional story characters), and {sheets} 2 by 2 "
               f"sheets ({count['vehicles']} vehicles, {count['route66']} props and buildings, {count['upgrades']} "
               "upgrades). Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).", "",
+              "Where they stand: " + ", ".join(f"{sum(1 for r in recs if r['status'] == k)} {w}" for k, w in (
+                  ("meshy", "in the game from your Meshy models"), ("parts", "built from parts after their sheets"),
+                  ("scripted", "scripted stand-ins"), ("wanted", "not made yet"))) + ". Each asset says which below; "
+              "the prompts of the ones in the game from Meshy describe them as delivered.", "",
               "Kept scripted, with no sheet (Meshy won't do them better): " + ", ".join(f"`{n}`" for n in KEEP_SCRIPTED)
               + ", and the upgrades " + ", ".join(f"`{n}`" for n in scripted_upgrades()) + ".", ""]
     lines += ["## Meshy settings", "",
@@ -1269,7 +1339,7 @@ def markdown(recs, t):
     for gkey, gtitle, blurb in GROUPS:
         lines += [f"## {gtitle}", "", blurb, ""]
         for r in [r for r in recs if r["group"] == gkey]:
-            lines += [f"### {r['num']}. {r['title']} · `{r['name']}`", ""]
+            lines += [f"### {r['num']}. {r['title']} · `{r['name']}`", "", f"**{r['statusLabel']}.** {r['statusText']}", ""]
             flag = "**Start here** · " if r["start"] else ("**Optional** · " if r["optional"] else "")
             if r["kind"] == "character":
                 lines += [r["intro"], ""]
@@ -1305,6 +1375,8 @@ def site_data(recs):
             steps = r.pop("steps")
             r["stepsHtml"] = {t: [md_html(s) for s in steps[t]] for t in TOOLS}
             r["noteHtml"] = md_html(r["note"]) if r["note"] else ""
+        if "statusText" in r:
+            r["statusHtml"] = md_html(r["statusText"])
     return {
         "groups": [{"key": "look", "title": "Look images: make these first",
                     "blurb": md_html("Cinematic, realistic Route 66 scenes that set the look for everything: the "

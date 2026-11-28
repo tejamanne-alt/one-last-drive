@@ -245,6 +245,21 @@ worn white work shoes. Standing in a relaxed A-pose: feet apart, arms hanging lo
 the thighs, the fingers gently curled. No blood, no wounds, no text. Plain light grey background.
 ```
 
+### Shambler, the gas station attendant (`zombie_attendant`, 1.75 m)
+
+Delivered from Meshy (with walk, slow walk, run, thrown and scream; his hit and fall are the shambler's).
+
+```
+Full-body front view of a realistic infected man for a serious game, not gory: a roadside gas
+station attendant of about 40 with sickly, desaturated grey-green skin, pale clouded eyes with a
+faint yellow-green glow and short dark hair under a faded red work cap. A red short-sleeved work
+shirt with a white chest stripe and a blank name patch, torn at the hem and half untucked, faded
+jeans worn through at one knee, a plain belt, scuffed work boots; a fuel-pump nozzle with a short
+torn hose in his right hand. Standing in a relaxed A-pose: feet apart, arms hanging loosely, angled
+about 40 degrees down and away from the body, elbows slightly bent. No blood, no wounds, no text.
+Plain light grey background.
+```
+
 ## 5. Vehicles
 
 **Vehicles are now realistic.** Make vehicles and upgrades as realistic, film-quality models with true-to-life proportions and materials (the game adds its comic-book shading on top), using the four-view sheets in [art/prompt-sheet-3d.md](art/prompt-sheet-3d.md) or the web page; they supersede the stylised vehicle prompts below, which are kept for reference. People, zombies and props stay stylised.
@@ -498,6 +513,25 @@ gone, bare dark wheel rims without tyres, sagging on its suspension, dented pane
 smoke, no people, no lettering. Plain light grey background.
 ```
 
+### Rusted van (`wreck_van`, roadside wreck) and abandoned taxi (`wreck_taxi`)
+
+Both delivered from Meshy; the level kit strews them among the burnt-out sedans.
+
+```
+3/4 front view from the front-left, camera slightly above, of an abandoned 1960s-style passenger
+van left to rust by a highway: a boxy body with a rounded flat nose and round headlamps, a split
+windscreen with its glass gone, empty side windows, faded pale-blue paint under a cream roof, rust
+in patches and along every seam, sagging on rusty rims. No fire, no smoke, no people, no lettering.
+Plain light grey background.
+```
+
+```
+3/4 front view from the front-left, camera slightly above, of an abandoned 1980s full-size taxi
+sedan on the roadside: a long square-cut body in faded yellow with a dark stripe along the doors, a
+rust-brown bonnet and boot lid, a box-shaped roof light, dull chrome bumpers and grille, grimy but
+whole windows, flat dusty tyres. No people, no lettering. Plain light grey background.
+```
+
 ## 6. Props and buildings
 
 Keep these **scripted** (they're simple geometry, thin, or need exact sizes; Meshy won't do them
@@ -505,7 +539,9 @@ better): `fence_segment`, `jersey_barrier`, `street_light`, `telephone_pole`, `r
 `oil_slick_decal`, `caltrops`, `radio_tower`, `corn_patch`, and all the upgrades except the four
 listed below.
 
-For the rest, use this template, filling in the subject line from the table:
+For the rest, use this template, filling in the subject line from the table. Rows marked "delivered from Meshy" are
+in the game from your models and describe them as delivered; the four-view sheets in
+[art/prompt-sheet-3d.md](art/prompt-sheet-3d.md) mark every asset the same way.
 
 ```
 3/4 view from the front-left, camera slightly above, of <SUBJECT>. Whole object in frame, plain
@@ -514,26 +550,26 @@ light grey background, no ground, no people, no lettering, no logos.
 
 | Model | Size (w x h x d, m) | Subject |
 | --- | --- | --- |
-| `roadside_giant` | 3 x 9 x 2 | an original roadside fibreglass statue of a cheerful mechanic: a cap, a huge grin, sky-blue coveralls, holding a giant wrench across his waist with both hands, standing on a short concrete plinth, sun-faded paint |
-| `diner` | 17 x 5 x 9 | a long 1950s chrome roadside diner: rounded corners, stainless-steel and red horizontal bands, a row of big windows, a glass entrance vestibule, a flat roof with a parapet |
+| `roadside_giant` | 4.4 x 9 x 2.2 | delivered from Meshy: an original roadside fibreglass statue of a cheerful mechanic: a cap, a huge grin, blue denim bib overalls over a cream short-sleeved shirt, holding a giant wrench across his waist with both hands, standing on a short concrete plinth, sun-faded paint |
+| `diner` | 16.7 x 5.8 x 14.2 | delivered from Meshy: a long 1950s chrome roadside diner: rounded ends, stainless-steel and red horizontal bands, big windows all round, a glass entrance vestibule with steps and handrails, a rounded stainless roof with a raised red panel and mushroom vents, a cream kitchen block at the back |
 | `diner_sign` | 4 x 7 x 0.5 | a tall roadside diner sign on two poles: a round board ringed with light bulbs over a smaller rectangular panel, red, cream and teal, the panels blank |
-| `motel_block` | 25 x 5 x 10 | a one-storey 1950s roadside motel wing: a row of eight doors and windows under a long flat canopy on thin posts, a concrete walkway, pastel salmon and cream walls |
+| `motel_block` | 24.9 x 4.7 x 6.4 | delivered from Meshy: a one-storey 1950s roadside motel wing: eight teal doors with curtained windows and lamps, a long flat canopy on thin teal posts, a concrete walkway, cream walls over a coral-pink base band, turbine vents and an AC box on the roof |
 | `motel_sign` | 3 x 8.4 x 0.6 | a tall vertical neon motel sign on two poles: a long upright board with a coloured border and an arrow at the top, the board blank |
-| `gas_station` | 12 x 5 x 8 | a small 1950s roadside gas station: a boxy white building with a red band and a garage bay, a flat canopy over a pump island with two vintage pumps |
+| `gas_station` | 12.5 x 4.7 x 5.9 | delivered from Meshy: a small 1950s roadside gas station: a boxy cream building with a red band, a door, a window and a garage bay, a turbine vent and AC box on the roof, a flat red-and-white canopy over a pump island with two vintage pumps |
 | `gas_pump` | 0.85 x 1.8 x 0.55 | a single vintage 1950s gas pump with a rounded top, a round glass globe, a hose and nozzle on the side, faded red and cream paint, the dial face blank |
-| `garage` | 10 x 6 x 12 | a small-town auto repair garage: brick walls, a stepped false front, a big roll-up door, an oil-stained concrete apron, a tyre leaning by the door |
+| `garage` | 11.8 x 6.6 x 6 | delivered from Meshy: a small-town brick repair garage: one long brick workshop under a rusty corrugated pitched roof, a chimney and a turbine vent, a roll-up door with small windows, a door and a multi-pane window under gooseneck lamps, drums and a tyre by the walls |
 | `farmhouse` | 10 x 7.5 x 8 | a two-storey Midwestern farmhouse: white clapboard siding, a covered front porch, a steep grey roof, a brick chimney |
 | `barn` | 13 x 9 x 17 | a big red Midwestern barn with a gambrel roof, white trim, large double doors and a hayloft door |
-| `grain_elevator` | 8.5 x 30 x 8 | a tall concrete grain elevator: a cluster of round silos with a taller head house on top, weathered grey |
-| `water_tower` | 6.5 x 18 x 6.5 | a small-town water tower: a round tank with a cone roof on four splayed steel legs with cross-bracing and a ladder, pale blue paint, the tank blank |
-| `windmill` | 3 x 12.5 x 3 | a classic American farm windmill: a lattice steel tower, a many-bladed metal fan wheel and a tail vane on top, weathered galvanised steel |
+| `grain_elevator` | 14.2 x 24.2 x 5.3 | delivered from Meshy: a tall concrete grain elevator: three round silos side by side, a corrugated head house with a railed deck and stair, a loading door, a hopper bin on legs beside it, weathered grey |
+| `water_tower` | 7.7 x 17.5 x 7.6 | delivered from Meshy: a small-town water tower: a riveted round tank with a cone roof on four splayed steel legs with cross-bracing, a catwalk and a ladder, pale blue paint with rust, the tank blank |
+| `windmill` | 3 x 9.5 x 3.4 | delivered from Meshy: a classic American farm windmill: a lattice steel tower, a many-bladed metal fan wheel and a tail vane on top, weathered galvanised steel |
 | `billboard` | 10 x 7 x 0.5 | a weathered roadside billboard on wooden posts with a catwalk: the face painted with a faded seaside sunset (a sea band and a big sun), no words |
 | `overlook_sign` | 1.5 x 2 x 0.15 | a wooden scenic-overlook sign on two posts: a routed brown board with a pale border, blank |
 | `roadblock_junk` | 8 x 2 x 1.8 | a makeshift road barricade: two tilted concrete barriers, rusty oil drums, stacked tyres and crossed wooden planks |
 | `tire_pile` | 1.5 x 1 x 1.4 | a loose pile of six old car tyres |
 | `oil_drum` | 0.6 x 0.9 x 0.6 | a dented, rusty 55-gallon steel oil drum, faded blue |
-| `pickup_fuel_can` | 0.4 x 0.45 x 0.22 | a red steel jerry can, slightly scuffed |
-| `pickup_part_battery` | 0.35 x 0.27 x 0.2 | a chunky car battery: black case, red and black terminals, a carry handle |
+| `pickup_fuel_can` | 0.37 x 0.5 x 0.17 | delivered from Meshy: a red steel jerry can, slightly scuffed |
+| `pickup_part_battery` | 0.33 x 0.28 x 0.18 | delivered from Meshy: a chunky car battery: black case, red and black terminals, a carry handle |
 | `pickup_scrap` | 0.9 x 0.4 x 0.7 | a small heap of salvage scrap: bent steel plates, a gear, a spring, bolts and a short pipe |
 | `tree_cottonwood` | 6.5 x 9.4 x 6 | a big Midwestern cottonwood tree: a thick grey trunk and a broad, rounded canopy of chunky leaf clumps |
 | `tree_dead` | 3 x 6 x 2.8 | a dead, leafless desert tree with twisted grey branches |
