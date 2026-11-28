@@ -104,7 +104,7 @@ Reply only with the image.
 ## 3. People
 
 *Superseded: use the realistic view prompts in [art/prompt-sheet-3d.md](art/prompt-sheet-3d.md).*
-Real-world proportions and anatomy, realistic faces, skin and clothing. Front view, A-pose, full body.
+Real-world proportions and anatomy, realistic faces, skin and clothing. Front view, relaxed A-pose, full body.
 
 ### Cal "Wheels" Navarro (`cal`, 1.80 m)
 
@@ -137,7 +137,7 @@ broad-shouldered man with pale skin, dark stubble on shaved sides and a short sp
 mohawk, aviator goggles pushed
 up on his forehead, and a rust-orange bandana tied over his nose and mouth. Dark brown leather vest over
 a dark grey T-shirt, blue jeans, black boots, a black belt. A riveted steel shoulder pad with three
-short blunt spikes on his left shoulder only. Rust-orange paint smears on the vest. Standing in an
+short blunt spikes on his left shoulder only. Rust-orange paint smears on the vest. Standing in a relaxed
 A-pose: feet slightly apart, arms hanging loosely, angled about 40 degrees down and away from the body, elbows slightly bent, hands relaxed, palms turned in towards the thighs, the fingers gently curled. Plain light grey background.
 ```
 
@@ -152,21 +152,21 @@ These people are named in the story but aren't modelled. Make them only if you w
 Full-body front view of "Saint Christopher", leader of the Rust Saints road gang: a huge, barrel-
 chested man in his fifties with a thick grey beard and a bald head, welding goggles on a strap
 round his neck, a long rust-brown leather duster coat over oil-stained mechanic's coveralls, a
-heavy tow chain worn across his chest like a sash, big steel-toed boots, thick work gloves. A-pose,
+heavy tow chain worn across his chest like a sash, big steel-toed boots, thick work gloves. relaxed A-pose,
 feet slightly apart, arms hanging loosely, angled about 40 degrees down and away from the body, elbows slightly bent, hands relaxed, palms turned in towards the thighs, the fingers gently curled. Plain light
 grey background.
 ```
 ```
 Full-body front view of Dr. Amara Kessler, a virologist in her late forties, tired but steady, with
 dark skin and short grey-streaked natural hair, round glasses, a rumpled white lab coat over a teal
-sweater, grey trousers, sensible black shoes, a radio headset round her neck. A-pose, feet slightly
+sweater, grey trousers, sensible black shoes, a radio headset round her neck. relaxed A-pose, feet slightly
 apart, arms hanging loosely, angled about 40 degrees down and away from the body, elbows slightly bent, hands relaxed, palms turned in towards the thighs, the fingers gently curled. Plain light grey background.
 ```
 ```
 Full-body front view of "Bishop" Varga, a charismatic desert warlord in his forties: tall and lean,
 olive skin, a neat black beard, slicked-back hair, a long sand-coloured coat with turquoise
 stitching over a black shirt, a bandolier of old radio valves and keys, polished tan boots, a
-sun-faded red scarf. A-pose, feet slightly apart, arms hanging loosely, angled about 40 degrees down and away from the body, elbows slightly bent, hands relaxed, palms turned in towards the thighs, the fingers gently curled. Plain light grey background.
+sun-faded red scarf. relaxed A-pose, feet slightly apart, arms hanging loosely, angled about 40 degrees down and away from the body, elbows slightly bent, hands relaxed, palms turned in towards the thighs, the fingers gently curled. Plain light grey background.
 ```
 
 ## 4. Zombies
