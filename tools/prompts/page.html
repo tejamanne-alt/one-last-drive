@@ -640,6 +640,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       el('div', {}, el('dt', { text: 'Shape' }), shape),
       el('div', {}, attachLabel, attachList),
       metaRow('Used for', a.used),
+      a.carfix ? metaRow('Car part different?', 'Send: “' + a.carfix + '”') : null,
       a.grille ? metaRow('Grille see-through?', 'Send: “' + a.grille + '”') : null,
       a.glass ? metaRow('Glass missing?', 'Send: “' + a.glass + '”') : null,
       a.blocked ? metaRow('If blocked', 'Send the prompt once more. Blocked again? Send: “' + a.blocked + '”') : null);

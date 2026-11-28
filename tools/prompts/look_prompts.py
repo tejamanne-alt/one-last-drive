@@ -14,6 +14,8 @@ facing backwards, a bright night, real-make badges, doubled parts).
 """
 import pathlib
 
+import stallion
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs" / "art"
 FOLDER = "art/references/look/"
@@ -92,14 +94,10 @@ CAL = ("Cal, a lean, wiry man of 41 with tan skin, short dark hair swept back an
 JUNE = ("June, a ten-year-old girl, tall for her age with an older child's face (not a little child), brown skin and a "
         "big puff of dark curly hair held with a yellow hair tie, in a sunflower-yellow raincoat to her knees with "
         "wooden toggle buttons, plum-purple leggings and white sneakers with a red stripe")
-CAR = ("their car, the Vance Stallion GT: a classic late-1960s American muscle coupe from a fictional make with no "
-       "badge, emblem or logo anywhere (two doors, a long hood with a raised scoop, a fastback roof, a split black "
-       "grille with four round headlights, chrome bumpers), in plain sun-faded cherry red with no stripes or decals, "
-       "chipped, dusty and rusting at the bottoms of the doors, and armoured by hand in dull "
-       "dark-grey welded steel: window grilles on all four sides (solid, opaque flat steel bars about as wide as a thumb, welded "
-       "in a square grid and bolted over the windscreen, both side windows and the fastback rear window, the "
-       "windscreen's squares about a hand and a half wide so the driver can see out, the windows' glass closed and intact a hand's width behind them), a welded tube push bar, wire cages over the headlights, "
-       "and a roof rack carrying exactly two yellow diesel jerry cans side by side under a black strap")
+# The car itself comes from stallion.py, the one parts list every prompt shares; the scenes that show it list the
+# parts under Must, so the lead only names it.
+CAR = (f"their car, the Vance Stallion GT: {stallion.BODY}. Cal has armoured it by hand in dull dark-grey welded steel, "
+       f"with exactly the parts listed under Must")
 INFECTED = ("the infected, people the virus has turned, with sallow, mottled grey-green skin, sunken cheeks and eyes "
             "clouded pale with a faint yellow-green glow, in torn, grimy clothes")
 SAINTS = ("the Rust Saints, a road gang in leather vests with a rust-orange back patch of two crossed white wrenches, "
@@ -117,7 +115,7 @@ CONVERTIBLE = ("an original sky-blue late-1940s convertible, top down, with no b
 # ------------------------------------------------------------------ the look images
 # id, file stem, title, attach ids, used for, lead, shot, blocking, light, must (extra hard rules), in_car
 LOOKS = [
-    dict(id="L1", stem="key_art", title="Key art", attach=[], in_car=True,
+    dict(id="L1", stem="key_art", title="Key art", attach=[], in_car=True, car=True,
          used="Sets the look every other image and every asset matches: realism, materials, light and grade, and the "
               "designs of the car and the two heroes.",
          lead=f"Key art for the game: the two heroes driving Route 66 through Illinois, the danger closing in. The car "
@@ -143,7 +141,8 @@ LOOKS = [
               "game.",
          lead="A colour script for the whole journey: nine small film frames in a 3 by 3 grid, read left to right and "
               "top to bottom, separated by thin dark gutters.",
-         shot="Every frame is a wide, simple shot of the same red muscle car small on the road, from a different place "
+         shot="Every frame is a wide, simple shot of the same plain red muscle car, with no stripes and its two "
+              "yellow cans upright on the roof rack, small on the road, from a different place "
               "on the route, composed for light and colour.",
          blocking="1: leaving Chicago at dawn, an empty overpass and smoke on the skyline. 2: Illinois cornfields in a "
                   "golden afternoon. 3: a Missouri river bridge in grey rain. 4: Oklahoma plains under storm-green "
@@ -153,7 +152,7 @@ LOOKS = [
          light="Each frame has the real exposure of its time of day: the rain frame grey and soft, the night frame dark "
                "with the land almost black under the stars, the noon frame bleached and hard.",
          must="No words or numbers in the gutters or frames."),
-    dict(id="L3", stem="cast", title="The heroes and their car", attach=["L1"], in_car=False,
+    dict(id="L3", stem="cast", title="The heroes and their car", attach=["L1"], in_car=False, car=True,
          used="The faces, build and costumes for Cal and June, and the car, for their view sheets and Meshy models.",
          lead=f"A portrait of the two heroes with their car, parked on the cracked shoulder of Route 66 in open "
               f"prairie. The car is {CAR}.",
@@ -166,7 +165,7 @@ LOOKS = [
          light="Late afternoon: the low sun to the right of the picture gives a warm key light on their faces and the "
                "car, with soft fill from the sky; a far-off water tower and a lone fence line in the haze behind.",
          must="Nothing written on the car, no badge on the grille."),
-    dict(id="L4", stem="springfield_battle", title="Springfield: the battle", attach=["L1", "L3"], in_car=True,
+    dict(id="L4", stem="springfield_battle", title="Springfield: the battle", attach=["L1", "L3"], in_car=True, car=True,
          used="The action look for Level 3: speed, dust, the infected and the Rust Saints in daylight.",
          lead="Afternoon on the outskirts of Springfield, Illinois, a high-speed escape: the heroes' red muscle car "
               "swerves across the forecourt of a dead truck stop in a sweeping arc of dust, slipping past a scattered "
@@ -187,7 +186,7 @@ LOOKS = [
               "Exactly one raider car and two choppers.",
          blocked="Make it a near miss: the car passes the infected with clear ground between them, all of them on "
                  "their feet and nobody touched, and keep everything else the same."),
-    dict(id="L5", stem="the_tow_rig", title="The Tow-Rig", attach=["L1", "L3"], in_car=True,
+    dict(id="L5", stem="the_tow_rig", title="The Tow-Rig", attach=["L1", "L3"], in_car=True, car=True,
          used="The boss: its scale, menace and weak points (the side fuel tanks and the rear winch).",
          lead=f"A pursuit on an empty highway: the gang's war rig closes in behind the heroes. It is {TOWRIG}.",
          shot="A very low shot from the road surface about twenty metres ahead of both vehicles, looking back down "
@@ -204,7 +203,7 @@ LOOKS = [
          must="Both vehicles and both people face the camera. The Tow-Rig has exactly one crane boom.",
          blocked="Put more road between the two vehicles, with the hook hanging still from the boom, and keep "
                  "everything else the same."),
-    dict(id="L6", stem="mother_road_garage", title="Mother Road Garage", attach=["L1", "L3"], in_car=False,
+    dict(id="L6", stem="mother_road_garage", title="Mother Road Garage", attach=["L1", "L3"], in_car=False, car=True,
          used="The safe stop: repairs, upgrades and the salvage lot, warm light against blue dusk.",
          lead="A safe stop at dusk: a small-town brick garage with a big painted GARAGE sign and one flickering neon "
               "tube, its roll-up door open on warm work lights.",
@@ -339,6 +338,8 @@ def compose(look, gemini):
     hard = [look["must"]] if look["must"] else []
     if look["in_car"]:
         hard[:0] = [G_IN_CAR, G_GRILLE] if gemini else [IN_CAR, GRILLE]
+    if look.get("car"):
+        hard.append(stallion.same(bool(look["attach"]), gemini))
     if hard:
         parts.append(("Keep to these: " if gemini else "Must: ") + " ".join(hard))
     parts += [G_SETTING if gemini else SETTING, G_RULES if gemini else RULES, G_STYLE if gemini else STYLE]
@@ -353,8 +354,8 @@ def records():
                          file=file_of(lid), shape="Landscape 3:2", gshape="16:9 landscape",
                          attach=[file_of(a) for a in look["attach"]], used=look["used"], start=lid in START,
                          optional=False, chatgpt=compose(look, False), gemini=compose(look, True),
-                         blocked=look.get("blocked", ""), grille=FIXES[1][1] if look["in_car"] else "",
-                         glass=FIXES[0][1] if look["in_car"] else ""))
+                         blocked=look.get("blocked", ""), grille=FIX["grille"] if look["in_car"] else "", glass=FIX["glass"] if look["in_car"] else "",
+                         carfix=FIX["car"] if look.get("car") else ""))
     return recs
 
 
@@ -363,7 +364,8 @@ HOW = [
     "sets the look for everything after it.",
     "Stay in that chat for the rest and attach what each one lists (L1, and L3 for the scenes with Cal and June).",
     "Check each image against its *Blocking* and *Must* lines before keeping it: who is inside the car, which way "
-    "everyone faces, the grille bars solid across their faces with glass behind them, no badges, nights dark. Ask for just the fix in the same chat if one is off.",
+    "everyone faces, the grille bars solid across their faces with glass behind them, the car's parts the same as "
+    "in L1 and L3 (count the cans: two), no badges, nights dark. Ask for just the fix in the same chat if one is off.",
     "If ChatGPT says an image may break its rules on violence, send the same prompt once more (the check runs on "
     "the finished picture, so a retry often passes). If it is blocked again, send the near-miss fix below, or make "
     "that one in Gemini.",
@@ -373,6 +375,7 @@ HOW = [
     "to match L1 and L11.",
 ]
 FIXES = [
+    ("A car part different", stallion.FIX),
     ("Glass missing behind the grille", "Put clear, closed windscreen glass back a hand's width behind the grille, "
                                         "with a faint reflection of the sky, a soft glint along its top edge and a "
                                         "thin film of dust round its edges, keeping Cal and June clearly visible "
@@ -396,6 +399,9 @@ FIXES = [
     ("Something doubled", "Keep exactly one of it (one crane boom, one of each person), and keep everything else the "
                           "same."),
 ]
+
+
+FIX = {"car": FIXES[0][1], "glass": FIXES[1][1], "grille": FIXES[2][1]}
 
 
 def markdown(t):

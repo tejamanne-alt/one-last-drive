@@ -256,17 +256,35 @@ windows, four round separate wheels, no lettering, no logos, no badges. Plain li
 
 ### Vance Stallion GT (`vance_stallion_gt`, Cal's car, muscle coupe)
 
+The parts come from [tools/prompts/stallion.py](../tools/prompts/stallion.py), the one list every prompt that shows the car uses, so it is the same car, part for part, in every image.
+
 ```
 3/4 front view from the front-left, camera slightly above, of an original late-1960s American
-muscle coupe: long flat hood with a raised scoop, fastback roofline sweeping down to a short deck
-with a small ducktail spoiler, chrome front and rear bumpers, a split black grille with four round
-headlights set deep in it. Plain sun-faded cherry-red paint all over with no stripes or decals,
-chipped and dusty, rust starting along the bottoms of the doors. Armoured by hand in dull dark-grey
-welded steel: grilles of solid, opaque flat steel bars in squares over the glass on all four sides (windscreen,
-side windows and the fastback rear window), a tube push bar in front of the chrome front bumper,
-square wire cages over the four headlights, a black roof rack carrying two yellow diesel jerry cans
-side by side under a black strap. Wide rear tyres, five-spoke steel wheels. No driver, empty dark-
-tinted windows, four round separate wheels, no lettering, no logos, no badges. Plain light grey
+muscle coupe from a fictional make: two doors, a long flat hood, a fastback roof sweeping down to a
+short rear deck, and a sculpted crease along each flank from the front wheel to the tail. Plain
+sun-faded cherry-red paint all over, chipped and dusty, with rust along the bottoms of the doors
+and round the wheel arches; no stripes, decals, badges, emblems or lettering anywhere. Cal has
+armoured it by hand, all in dull dark-grey welded steel showing weld beads, bolt heads and scrapes.
+Its parts, exactly: 1) one black steel tube push bar bolted in front of the front bumper: two
+upright tubes joined by one curved top tube, with one straight crossbar halfway down; 2) one chrome
+front bumper with a blank, sun-bleached licence plate; 3) a split black grille with four round
+headlights, two on each side, all four behind one welded steel grid guard that covers the whole
+grille; 4) on the hood, one raised scoop in the middle with two openings at its front, and two
+riveted steel straps running from the front of the hood to the windscreen, one on each side of the
+scoop; 5) six window grilles of solid, opaque flat steel bars welded in a square grid, each fitted
+inside its window frame a hand's width in front of the closed glass: one over the windscreen (the
+biggest squares, so the driver can see out), one over each door window, one over each small rear
+quarter window, and one over the fastback rear window; 6) two chrome side mirrors, one on each
+door; 7) one black steel tube roof rack, a low rectangular rail on four feet over the middle of the
+roof; 8) on the rack, exactly two yellow steel diesel jerry cans (the standard flat, rectangular
+kind with three handles across the top and a spout cap at one corner), standing upright side by
+side across the rack with their broad faces to the front, each held by one brown strap over its
+top; nothing else on the roof; 9) at the back, a small ducktail spoiler on the deck, wide red tail
+lights in a recessed black panel, one chrome rear bumper with a blank, sun-bleached licence plate,
+and two chrome exhaust tips under it; 10) four wide black tyres on plain five-spoke steel wheels,
+the rear tyres wider than the front. Nothing else is on it: no spikes, no extra lights, no spare
+tyre, no extra plates, panels or side armour, no third can, no tarp, no stripes, no badges and no
+writing. No driver, empty seats behind the glass, four round separate wheels. Plain light grey
 background.
 ```
 

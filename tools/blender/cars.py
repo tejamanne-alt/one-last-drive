@@ -599,8 +599,9 @@ def mirrors(body, x, y, z, color=None):
 def build_vance_stallion_gt():
     """Cal's own car: a classic late-60s muscle coupe in plain cherry red with no stripes, armoured by
     hand: welded steel window grilles on all four sides (windscreen, both side windows, the fastback
-    rear glass), a tube push bar, cages over the quad headlights, and a roof rack carrying two yellow
-    diesel cans."""
+    rear glass), a tube push bar, one guard over the whole grille, two riveted straps on the hood, and a
+    roof rack carrying two yellow diesel cans standing upright. The parts follow tools/prompts/stallion.py,
+    the list every image prompt of this car uses."""
     fy, ry = -2.35, 2.35
     axle = 0.36
     lower = outline(0.2, -2.28, 2.28, [(-1.4, 0.45, axle), (1.4, 0.47, axle)], [
@@ -613,6 +614,14 @@ def build_vance_stallion_gt():
         z = top_z(lower, y) + 0.055
         b.box((0, y, z + 0.06), (0.56, 0.75, 0.12), taper=(0.85, 0.9), color=PAL["paint_base"], part=PAINT)
         b.box((0, y - 0.38, z + 0.06), (0.42, 0.02, 0.07), color=PAL["black"])
+        b.box((0, y - 0.38, z + 0.06), (0.03, 0.025, 0.08), color=PAL["paint_base"], part=PAINT)  # two openings
+        # two riveted steel straps from the front of the hood to the windscreen, one each side of the scoop
+        strap = dict(color="#3A3C40", part=BASE)
+        ys = [-2.2 + 1.5 * k / 8 for k in range(9)]
+        for x in (0.44, -0.44):
+            b.ribbon([(yy, top_z(lower, yy) + 0.055) for yy in ys], x - 0.05, x + 0.05, lift=0.008, **strap)
+            for yy in ys[1:-1:2]:
+                b.cylinder((x, yy, top_z(lower, yy) + 0.068), 0.014, 0.012, "z", 6, **strap)
 
     def body_extra(b, ctx):
         # side scoop on the rear fender, black rocker trim, dual exhaust
@@ -674,33 +683,40 @@ def build_vance_stallion_gt():
             b.beam((w, ra[0] + dy * t + off[0], z + off[1]), (-w, ra[0] + dy * t + off[0], z + off[1]), 0.018, **weld)
         for x in (-0.4, 0.0, 0.4):
             b.beam((x, ra[0] + off[0], ra[1] + off[1]), (x, rb[0] + off[0], rb[1] + off[1]), 0.018, **weld)
-        # cages over the quad headlights
-        for s in (1, -1):
-            for z in (0.58, 0.66):
-                b.beam((s * 0.42, -2.48, z), (s * 0.82, -2.48, z), 0.014, **weld)
-            for x in (0.52, 0.72):
-                b.beam((s * x, -2.48, 0.52), (s * x, -2.48, 0.72), 0.014, **weld)
-        # roof rack with two yellow diesel cans lying side by side under a strap
+        # one welded grid guard over the whole grille, all four headlights behind it
+        for z in (0.5, 0.58, 0.66, 0.74):
+            b.beam((0.84, -2.48, z), (-0.84, -2.48, z), 0.014, **weld)
+        for x in (0.84, 0.62, 0.4, 0.18, -0.18, -0.4, -0.62, -0.84):
+            b.beam((x, -2.48, 0.5), (x, -2.48, 0.74), 0.014, **weld)
+        # roof rack: a low rectangular rail on four feet
         for s in (1, -1):
             b.beam((s * 0.5, -0.08, 1.35), (s * 0.5, 0.46, 1.35), 0.03, color=PAL["black"])
             for y in (-0.06, 0.44):
                 b.beam((s * 0.5, y, 1.3), (s * 0.5, y, 1.35), 0.025, color=PAL["black"])
-        for y in (0.02, 0.38):
+        for y in (0.02, 0.19, 0.38):
             b.beam((0.52, y, 1.36), (-0.52, y, 1.36), 0.025, color=PAL["black"])
-        diesel = "#D9A520"
-        for x in (0.2, -0.2):
-            b.box((x, 0.19, 1.46), (0.32, 0.46, 0.17), bevel=0.02, color=diesel)
-            for y in (0.06, 0.19, 0.32):  # the three handles along the top
-                b.box((x, y, 1.56), (0.04, 0.07, 0.03), color=diesel)
-            b.cylinder((x + 0.11, 0.39, 1.56), 0.026, 0.04, "z", 8, color=PAL["black"])  # spout cap
-        b.beam((0.42, 0.24, 1.555), (-0.42, 0.24, 1.555), 0.012, color=PAL["black"])  # ratchet strap
+        # exactly two yellow diesel cans standing upright side by side, broad faces to the front,
+        # each under one brown strap over its top
+        diesel, leather = "#D9A520", "#6B4A2B"
+        for s in (1, -1):
+            x = s * 0.19
+            b.box((x, 0.19, 1.61), (0.34, 0.165, 0.47), bevel=0.02, color=diesel)
+            for dx in (-0.1, 0.0, 0.1):  # three handles across the top
+                b.box((x + dx, 0.19, 1.858), (0.05, 0.06, 0.03), color=diesel)
+            b.cylinder((x + s * 0.13, 0.19, 1.86), 0.026, 0.04, "z", 8, color=PAL["black"])  # spout cap
+            for y in (0.19 - 0.087, 0.19 + 0.087):
+                b.box((x, y, 1.61), (0.04, 0.008, 0.47), color=leather)
+            b.box((x, 0.19, 1.849), (0.04, 0.182, 0.008), color=leather)
 
     def push_bar(bb):
         # welded tube push bar across the nose, in front of the chrome bumper
         for s in (1, -1):
             bb.beam((s * 0.4, -2.52, 0.26), (s * 0.4, -2.52, 0.8), 0.06, color=PAL["black"])
             bb.beam((s * 0.4, -2.52, 0.32), (s * 0.4, -2.38, 0.32), 0.05, color=PAL["black"])
-        bb.beam((0.46, -2.52, 0.8), (-0.46, -2.52, 0.8), 0.06, color=PAL["black"])
+        # one curved top tube joining the uprights, and one straight crossbar halfway down
+        hoop = [(0.4, 0.8), (0.3, 0.86), (0.12, 0.89), (-0.12, 0.89), (-0.3, 0.86), (-0.4, 0.8)]
+        for (x0, z0), (x1, z1) in zip(hoop, hoop[1:]):
+            bb.beam((x0, -2.52, z0), (x1, -2.52, z1), 0.06, color=PAL["black"])
         bb.beam((0.46, -2.52, 0.56), (-0.46, -2.52, 0.56), 0.05, color=PAL["black"])
 
     return build_car(dict(

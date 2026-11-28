@@ -23,6 +23,8 @@ import pathlib
 import re
 import sys
 
+import stallion   # same folder: Cal's car, part for part
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MODELS = ROOT / "Assets" / "OneLastDrive" / "Resources" / "Models"
 DOCS = ROOT / "docs" / "art"
@@ -445,32 +447,18 @@ VEHICLES = [
      "the rear-window grille, the tail lights, the lip spoiler, the dented exhaust and the blank plate. The grilles, "
      "push bar and cages are exactly the same in every view."),
     ("vance_stallion_gt", "car", "Vance Stallion GT (Cal's car, a classic muscle coupe)",
-     "an original late-1960s American muscle coupe from a fictional make, with no badge, emblem or logo anywhere: two "
-     "doors, a long flat hood with a raised scoop, a fastback roofline sweeping down to a short rear deck with a small "
-     "ducktail spoiler, chrome front and rear bumpers, a split black grille with four round headlights set deep in it, "
-     "a sculpted crease along each flank from the front wheel to the tail, wide horizontal tail lights in a recessed "
-     "black panel, wide rear tyres and five-spoke steel wheels. Sun-faded cherry-red paint all over, in one plain "
-     "colour with no racing stripes, no stripes of any kind and no decals, chipped and dusty, with rust starting along "
-     "the bottoms of the doors and round the arches. Cal has armoured it by hand, all in dull dark-grey steel showing weld beads, bolt "
-     "heads and scrapes. Window grilles on all four sides: each is a grid of solid, opaque flat steel bars welded in "
-     "squares inside "
-     "a frame of steel angle, bolted to the body round the window opening and standing about two fingers' width off "
-     "the glass, with the glass intact behind it. One grille covers the windscreen (a wider grid, squares about "
-     "15 cm, so the driver can see out), one covers each side's windows (the door window and the small rear quarter "
-     "window behind it, squares about 10 cm), and one covers the sloping fastback rear window (squares about 10 cm). "
-     "Also a welded steel tube push bar bolted in front of the chrome front bumper, square wire cages over the four "
-     "headlights, and a black roof rack carrying exactly two yellow diesel jerry cans (the standard flat, rectangular "
-     "steel kind with three handles along the top and a spout cap at one corner), lying side by side on the rack, "
-     "pointing front to back, held down with a black ratchet strap across both. A blank, sun-bleached licence plate "
-     "front and back",
-     "What each view shows: the front view shows the windscreen grille (the widest grid) across the whole "
-     "windscreen, the push bar in front of the chrome bumper, the four caged headlights in the split grille, the hood "
-     "scoop, and the two yellow diesel cans on the roof rack above the windscreen. Each side view shows the long hood, the grilles over "
-     "the door window and the quarter window, the windscreen grille seen at an angle at the front of the cabin, the "
-     "fastback's rear-window grille sloping down to the tail, the crease along the flank and the two yellow diesel cans "
-     "lying on the roof rack, one behind the other's shoulder. The back view shows the rear-window grille, the plain "
-     "red trunk, the two yellow cans side by side on the roof, the wide tail lights in their black panel, the ducktail spoiler and the blank plate. The grilles, "
-     "push bar, cages and the two cans are exactly the same in every view, and the paint has no stripes in any view."),
+     stallion.DESCRIPTION,
+     "What each view shows: the front view shows the push bar in front of the chrome bumper, the one grid guard over "
+     "the whole grille with the four round headlights behind it, the scoop and the two riveted straps on the hood, "
+     "the windscreen grille (the biggest squares) with the glass behind it, the two side mirrors, and the two yellow "
+     "cans standing side by side on the roof rack, their broad faces toward us. Each side view shows the long hood "
+     "with its scoop and strap, the grilles over the door window and the quarter window, the windscreen grille seen "
+     "at an angle at the front of the cabin, the fastback's rear-window grille sloping down to the tail, the crease "
+     "along the flank, one side mirror, and the roof rack with the nearer can's narrow side toward us and the other "
+     "can behind it. The back view shows the rear-window grille, the plain red deck and ducktail spoiler, the wide "
+     "tail lights in their black panel, the chrome bumper, the blank plate, the two exhaust tips, and the two cans "
+     "side by side on the roof. Every part is the same in every view, with the same number of each, and the paint has "
+     "no stripes in any view."),
     ("stratos_r9", "car", "Stratos R9 (the supercar, a rare find)",
      "an original modern mid-engine V12 supercar from a fictional make, with no badge, emblem or logo anywhere: very "
      "low and very wide, a sharp angular wedge body, a short nose with slim horizontal light blades, a steeply raked "
@@ -862,10 +850,17 @@ SIZE_OVERRIDE = {
 }
 
 
+# Roof heights for cars whose manifest height includes cargo on the roof.
+ROOF = {"vance_stallion_gt": 1.3}
+
+
 def size_sentence(kit, name):
     size = SIZE_OVERRIDE.get(name) or manifest(kit, name).get("size")
     assert size, f"no size in the manifest for {kit}/{name}"
     w, h, d = size
+    if kit == "cars" and name in ROOF:
+        return (f"It is about {num(d)} m long, {num(w)} m wide, {num(ROOF[name])} m tall to its roof and {num(h)} m to "
+                f"the top of what it carries on the roof: keep those proportions.")
     if kit == "cars":
         return f"It is about {num(d)} m long, {num(w)} m wide and {num(h)} m tall: keep those proportions."
     if max(size) < 1:
