@@ -404,6 +404,275 @@ def import_car(name, length, display, extra):
     return K.export_model(name, "cars", display_name=display, extra=e, smooth=True)
 
 
+# ------------------------------------------------------------------ the Rust Saints' vehicles
+
+def fit_circle(points, hub_x, band, ground, r_guess):
+    """
+    Places the tyre near ``hub_x`` (Meshy space), among the points within the lateral ``band`` (|y| range). The radius
+    and hub were measured by eye on a gridded render (fitting circles to Meshy's tyres latches onto rims, fenders and
+    swing arms); the hub is nudged to the middle of the contact patch when that is close by, and sits its radius
+    above the tyre's lowest point. Returns (radius, hub x, hub z).
+    """
+    lo_y, hi_y = band
+    near = [p for p in points if lo_y <= abs(p.y) <= hi_y and abs(p.x - hub_x) < r_guess * 0.6]
+    bottom = min(p.z for p in near)
+    patch = [p.x for p in near if p.z < bottom + 0.03 * r_guess]
+    cx = (min(patch) + max(patch)) / 2 if patch else hub_x
+    if abs(cx - hub_x) > 0.1 * r_guess:
+        cx = hub_x
+    return r_guess, cx, bottom + r_guess
+
+
+def import_gang(name, length, display, extra, cfg):
+    """
+    A Rust Saints vehicle from Meshy. Same steps as ``import_car`` (turned to face -Y, scaled to ``length``, origin
+    between the axles on the ground, wheels cut at their hubs, damage swaps, lamp glow, attach nodes), but every
+    landmark comes from ``cfg``, measured on the model in Meshy space (length along X, front at -X, Z up; Y across,
+    +Y being the vehicle's right). The tow rig adds its crane (``Hook``), fuel tanks and winch as separate parts.
+    """
+    src = source("cars", name)
+    K.reset_scene()
+    bpy.ops.import_scene.gltf(filepath=src)
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    for o in list(bpy.context.scene.objects):
+        if o.type != "MESH":
+            bpy.data.objects.remove(o)
+    if len(meshes) > 1:
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in meshes:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = meshes[0]
+        bpy.ops.object.join()
+    body = meshes[0]
+    body.data.transform(body.matrix_world)
+    body.matrix_world = Matrix.Identity(4)
+    image = base_color_image(body)
+
+    pts = [v.co.copy() for v in body.data.vertices]
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    ground = lo.z
+    fits = {}
+    for nm, hub_x, band, r_guess in cfg["wheels"]:
+        fits[nm] = fit_circle(pts, hub_x, band, ground, r_guess)
+    # Both wheels of an axle share one hub height and radius; the hub sits its radius above the ground.
+    front = [f for n, f in fits.items() if n.startswith("Wheel.F")]
+    rear = [f for n, f in fits.items() if n.startswith("Wheel.R")]
+    hub_f = sum(f[1] for f in front) / len(front)
+    hub_r = sum(f[1] for f in rear) / len(rear)
+    r_front = sum(f[0] for f in front) / len(front)
+    r_rear = sum(f[0] for f in rear) / len(rear)
+
+    s = length / (hi.x - lo.x)
+    mid = (hub_f + hub_r) / 2
+
+    def C(x, y, z):
+        """Meshy space to the contract's (Blender, -Y forward, +X the vehicle's left)."""
+        return Vector((-y * s, (x - mid) * s, (z - ground) * s))
+
+    def meshy(c):
+        return Vector((c.y / s + mid, -c.x / s, c.z / s + ground))
+
+    def where(test):
+        """Faces whose centre (and normal) pass ``test`` in Meshy space."""
+        return lambda c, n: test(meshy(c), Vector((n.y, -n.x, n.z)))
+
+    M = Matrix.Scale(s, 4) @ Matrix.Rotation(math.radians(90), 4, "Z") @ Matrix.Translation((-mid, 0, -ground))
+    body.data.transform(M)
+    body.name = body.data.name = "Body"
+    decimate(body, cfg["tris"])
+    textured(body)
+    smooth(body)
+
+    # Wheels: the tyre, rim and hub inside the tyre's radius, within its lateral band (so a fork, a sissy bar or an
+    # exhaust passing the wheel stays put; the tyre's outer edge and sidewall bulge are round, so leaving them still
+    # does not show).
+    track = 0.0
+    hubs = {}
+    for nm, hub_x, band, r_guess in cfg["wheels"]:
+        r, cx, _ = fits[nm]
+        side = 0 if band[0] <= 0.0 else (1 if nm.endswith("L") or nm.endswith("L2") else -1)
+        hub = C(cx, 0, ground + r)
+        lat = (band[0] + band[1]) / 2 * s
+        hub.x = side * lat
+        track = max(track, 2 * lat if side else 0.0)
+        cut = cfg.get("wheel_cut", 0.99)
+        sel = faces_where(body, where(lambda m, n, cx=cx, r=r, band=band, side=side:
+                                      band[0] <= abs(m.y) <= band[1] and (side == 0 or -side * m.y > 0)
+                                      and math.hypot(m.x - cx, m.z - (ground + r)) < r * cut))
+        w = split(body, sel, nm)
+        # Centre the hub between the wheel's front and back edges when both came away whole (a swing arm or an
+        # exhaust in the way leaves one edge short, and the measured hub stands).
+        ys = [v.co.y for v in w.data.vertices]
+        rm = r * s
+        if ys and 0.97 * rm < hub.y - min(ys) < 1.08 * rm and 0.97 * rm < max(ys) - hub.y < 1.08 * rm:
+            hub.y = (min(ys) + max(ys)) / 2
+        hubs[nm] = hub.copy()
+        set_origin(w, hub)
+
+    # Moving and damageable parts (the tow rig's crane, tanks and winch).
+    for nm, test, pivot in cfg.get("parts", []):
+        part = split(body, faces_where(body, where(test)), nm)
+        set_origin(part, C(*pivot))
+
+    # Damage swaps.
+    hood = split(body, faces_where(body, where(cfg["hood"])), "Hood")
+    bumper = split(body, faces_where(body, where(cfg["bumper"])), "Bumper.F")
+    doors = {nm: split(body, faces_where(body, where(lambda m, n, sx=sx: cfg["door"](m, n) and -sx * m.y > 0)), nm)
+             for nm, sx in (("Door.L", 1), ("Door.R", -1))}
+    front_y = C(lo.x, 0, 0).y
+    dented_copy(hood, "Hood.Damaged", 21, 0.05 * length / 4.8)
+    dented_copy(bumper, "Bumper.F.Damaged", 22, 0.03 * length / 4.8, push=Vector((0, 0.05, -0.02)),
+                tilt=(Vector((1, 0, 0)), math.radians(-5), Vector((0, front_y + 0.3, 0.3))))
+    dented_copy(doors["Door.L"], "Door.L.Damaged", 23, 0.06 * length / 4.8, push=Vector((-0.02, 0, 0)))
+    dented_copy(doors["Door.R"], "Door.R.Damaged", 24, 0.06 * length / 4.8, push=Vector((0.02, 0, 0)))
+
+    # Lamp glow, found by casting at the whole vehicle from in front and behind.
+    bpy.context.view_layer.update()
+    bm = bmesh.new()
+    for o in [o for o in bpy.context.scene.objects if o.type == "MESH" and not o.name.endswith(".Damaged")]:
+        tmp = bmesh.new()
+        tmp.from_mesh(o.data)
+        tmp.transform(o.matrix_world)
+        me = bpy.data.meshes.new("tmp")
+        tmp.to_mesh(me)
+        bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
+        tmp.free()
+    bvh = BVHTree.FromBMesh(bm)
+    rear_y = C(hi.x, 0, 0).y
+
+    def face_y(c, direction):
+        start = Vector((c.x, front_y - 1.0 if direction > 0 else rear_y + 1.0, c.z))
+        h = ray(bvh, start, (0, direction, 0))
+        return h.y if h else c.y
+
+    heads = []
+    for (y, z, rad) in cfg["head"]:
+        c = C(0, y, z)
+        heads.append(((c.x, face_y(c, 1) - 0.004, c.z), rad * s, None))
+    glow("Light.Head", heads, "head")
+    tails = []
+    for (y, z, w, h) in cfg["tail"]:
+        c = C(0, y, z)
+        tails.append(((c.x, face_y(c, -1) + 0.004, c.z), (w * s, h * s), None))
+    glow("Light.Tail", tails, "tail")
+
+    def top(x, y=0.0):
+        c = C(x, y, 0)
+        h = ray(bvh, (c.x, c.y, 50), (0, 0, -1))
+        return h.z if h else c.z
+
+    n = cfg["nodes"]
+    lamp = C(0, cfg["head"][0][0], cfg["head"][0][1])
+    grille = C(lo.x, 0, n["grille_z"])
+    nodes = {
+        "Front": (0, front_y, C(0, 0, n["front_z"]).z),
+        "Attach.Ram": (0, front_y + 0.05, C(0, 0, n["front_z"]).z),
+        "Attach.Grille": (0, face_y(grille, 1), grille.z),
+        "Attach.Hood": tuple(C(n["hood_x"], 0, 0).xy) + (top(n["hood_x"]),),
+        "Attach.Roof": tuple(C(n["roof_x"], 0, 0).xy) + (top(n["roof_x"]),),
+        "Attach.Cabin": tuple(C(n["roof_x"], 0, n["cabin_z"])),
+        "Attach.ArmorL": tuple(C(n["door_x"], -n["side_y"], n["door_z"])),
+        "Attach.ArmorR": tuple(C(n["door_x"], n["side_y"], n["door_z"])),
+        "Attach.Rear": (0, rear_y - 0.04, C(0, 0, n["rear_z"]).z),
+        "Attach.Seat.Driver": tuple(C(*n["seat"])),
+        "Attach.Seat.Passenger": tuple(C(*n["seat2"])),
+        "Attach.Headlight.L": (abs(lamp.x), face_y(lamp, 1) - 0.03, lamp.z),
+        "Attach.Headlight.R": (-abs(lamp.x), face_y(lamp, 1) - 0.03, lamp.z),
+        "Attach.Exhaust": tuple(C(*n["exhaust"])),
+    }
+    for nm, p in nodes.items():
+        K.add_empty(nm, p)
+    bm.free()
+
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH" and o.name not in ("Light.Head", "Light.Tail"):
+            smooth(o)
+    tex = name + "_color"
+    save_base_color(image, os.path.join(K.MODELS_DIR, "cars", tex + ".jpg"), cfg.get("texture_px", 2048))
+    e = dict(extra)
+    e.update({
+        "wheel_radius": round(r_front * s, 3), "wheel_radius_rear": round(r_rear * s, 3),
+        "wheelbase": round(sum(h.y for n, h in hubs.items() if n.startswith("Wheel.R")) / len(rear)
+                           - sum(h.y for n, h in hubs.items() if n.startswith("Wheel.F")) / len(front), 3),
+        "track": round(track, 3), "wheels": len(cfg["wheels"]),
+        "texture": tex, "source": os.path.relpath(src, ROOT),
+    })
+    return K.export_model(name, "cars", display_name=display, extra=e, smooth=True)
+
+
+def _box(x0, x1, z0, z1, y0=0.0, y1=9.0):
+    """A Meshy-space box test on a face centre: x and z ranges, |y| range."""
+    return lambda m, n: x0 <= m.x <= x1 and z0 <= m.z <= z1 and y0 <= abs(m.y) <= y1
+
+
+# Landmarks measured on each model in Meshy space (ortho views with a coordinate grid).
+BIKE = {
+    "tris": 7000, "texture_px": 1024, "wheel_cut": 0.97,
+    "wheels": [("Wheel.FL", -0.683, (0.0, 0.05), 0.262), ("Wheel.RL", 0.572, (0.0, 0.06), 0.231)],
+    # The fuel tank stands in for the hood, the front crash bars for the bumper, the engine's side covers for doors.
+    "hood": lambda m, n: _box(-0.26, 0.11, 0.02, 0.24, 0.0, 0.10)(m, n) and n.z > 0.2,
+    "bumper": _box(-0.36, -0.10, -0.36, -0.04, 0.10, 0.30),
+    "door": lambda m, n: _box(-0.15, 0.25, -0.40, 0.0, 0.06, 0.20)(m, n) and abs(n.y) > 0.5,
+    "head": [(0.0, 0.226, 0.034)],
+    "tail": [(0.0, -0.02, 0.08, 0.035)],
+    "nodes": {"front_z": -0.25, "grille_z": 0.226, "hood_x": -0.08, "roof_x": 0.42, "cabin_z": 0.35, "door_x": 0.05,
+              "side_y": 0.16, "door_z": -0.15, "rear_z": -0.1, "seat": (0.42, 0.0, 0.08), "seat2": (0.62, 0.0, 0.12),
+              "exhaust": (0.66, 0.15, -0.27)},
+}
+RAIDER = {
+    "tris": 7000,
+    "wheels": [("Wheel.FL", -0.529, (0.22, 0.36), 0.127), ("Wheel.FR", -0.529, (0.22, 0.36), 0.127),
+               ("Wheel.RL", 0.493, (0.22, 0.36), 0.127), ("Wheel.RR", 0.493, (0.22, 0.36), 0.127)],
+    "hood": lambda m, n: _box(-0.85, -0.32, -0.03, 0.12, 0.0, 0.33)(m, n) and n.z > 0.55,
+    "bumper": _box(-0.96, -0.80, -0.34, -0.03),
+    "door": lambda m, n: _box(-0.29, 0.41, -0.23, 0.03, 0.30, 0.40)(m, n) and abs(n.y) > 0.55,
+    "head": [(0.20, -0.078, 0.029), (-0.20, -0.078, 0.029), (0.265, -0.078, 0.029), (-0.265, -0.078, 0.029)],
+    "tail": [(0.22, -0.066, 0.175, 0.022), (-0.22, -0.066, 0.175, 0.022)],
+    "nodes": {"front_z": -0.12, "grille_z": -0.08, "hood_x": -0.6, "roof_x": 0.06, "cabin_z": 0.08, "door_x": 0.06,
+              "side_y": 0.36, "door_z": -0.1, "rear_z": -0.12, "seat": (-0.11, -0.15, -0.10),
+              "seat2": (-0.11, 0.15, -0.10), "exhaust": (0.93, -0.2, -0.24)},
+}
+TOWRIG = {
+    "tris": 12000,
+    "wheels": [("Wheel.FL", -0.541, (0.18, 0.32), 0.144), ("Wheel.FR", -0.541, (0.18, 0.32), 0.144),
+               ("Wheel.RL", 0.59, (0.18, 0.32), 0.144), ("Wheel.RR", 0.59, (0.18, 0.32), 0.144)],
+    # The crane (boom, cable and hook) swings about its foot behind the winch; one yellow fuel tank under each door;
+    # the big winch drum behind the cab.
+    "parts": [
+        ("Hook", _box(0.33, 1.0, 0.02, 0.5, 0.0, 0.07), (0.36, 0.0, 0.05)),
+        ("WeakPoint.TankL", lambda m, n: _box(-0.31, 0.05, -0.33, -0.16, 0.14, 0.33)(m, n) and m.y < 0, (-0.13, -0.24, -0.245)),
+        ("WeakPoint.TankR", lambda m, n: _box(-0.31, 0.05, -0.33, -0.16, 0.14, 0.33)(m, n) and m.y > 0, (-0.13, 0.24, -0.245)),
+        ("WeakPoint.Winch", _box(0.17, 0.31, 0.01, 0.16, 0.0, 0.26), (0.24, 0.0, 0.085)),
+    ],
+    "hood": lambda m, n: _box(-0.85, -0.36, -0.02, 0.15, 0.0, 0.30)(m, n) and n.z > 0.5,
+    "bumper": _box(-0.96, -0.78, -0.41, -0.05),
+    "door": lambda m, n: _box(-0.30, -0.06, -0.15, 0.20, 0.15, 0.30)(m, n) and abs(n.y) > 0.6,
+    "head": [(0.20, -0.111, 0.043), (-0.193, -0.111, 0.043)],
+    "tail": [(0.226, -0.13, 0.09, 0.03), (-0.226, -0.13, 0.09, 0.03)],
+    "nodes": {"front_z": -0.2, "grille_z": -0.05, "hood_x": -0.6, "roof_x": -0.18, "cabin_z": 0.15, "door_x": -0.18,
+              "side_y": 0.25, "door_z": 0.0, "rear_z": -0.2, "seat": (-0.18, -0.10, 0.02), "seat2": (-0.18, 0.10, 0.02),
+              "exhaust": (0.035, -0.222, 0.41)},
+}
+
+
+def gang_bike():
+    return import_gang("rust_saints_bike", 2.3, "Rust Saints Chopper",
+                       {"kind": "gang", "brand": "Rust Saints", "paint": "#C25A26"}, BIKE)
+
+
+def gang_raider():
+    return import_gang("rust_saints_raider", 5.0, "Rust Saints Raider",
+                       {"kind": "gang", "brand": "Rust Saints", "paint": "#B4532A"}, RAIDER)
+
+
+def gang_towrig():
+    return import_gang("rust_saints_towrig", 8.8, "Rust Saints Tow Rig",
+                       {"kind": "boss", "brand": "Rust Saints", "paint": "#7A3B1E", "hook_pivot_axis": "x",
+                        "weak_points": ["WeakPoint.TankL", "WeakPoint.TankR", "WeakPoint.Winch"]}, TOWRIG)
+
+
 # ------------------------------------------------------------------ characters
 
 HUMAN_BONES = ["Hips", "Spine", "Chest", "Neck", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm",
@@ -516,6 +785,9 @@ def zombie(name, height, display, max_tris, arm_clear=7.0):
 
 OVERRIDES = {
     ("cars", "vance_stallion_gt"): car_stallion,
+    ("cars", "rust_saints_bike"): gang_bike,
+    ("cars", "rust_saints_raider"): gang_raider,
+    ("cars", "rust_saints_towrig"): gang_towrig,
     ("characters", "cal"): char_cal,
     ("characters", "june"): char_june,
     ("characters", "gang_rider"): char_rider,

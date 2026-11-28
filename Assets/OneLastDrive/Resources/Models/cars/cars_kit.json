@@ -75,23 +75,26 @@
     {
       "name": "rust_saints_raider",
       "display_name": "Rust Saints Raider",
-      "size": [1.989, 1.6, 5.403],
+      "size": [1.978, 1.743, 5.0],
       "kind": "gang",
-      "brand": "Rust Saints"
+      "brand": "Rust Saints",
+      "texture": "rust_saints_raider_color"
     },
     {
       "name": "rust_saints_towrig",
       "display_name": "Rust Saints Tow Rig",
-      "size": [2.91, 3.6, 9.415],
+      "size": [2.924, 3.774, 8.8],
       "kind": "boss",
-      "brand": "Rust Saints"
+      "brand": "Rust Saints",
+      "texture": "rust_saints_towrig_color"
     },
     {
       "name": "rust_saints_bike",
       "display_name": "Rust Saints Chopper",
-      "size": [0.84, 1.37, 2.4],
+      "size": [0.892, 1.245, 2.294],
       "kind": "gang",
-      "brand": "Rust Saints"
+      "brand": "Rust Saints",
+      "texture": "rust_saints_bike_color"
     },
     {
       "name": "wreck_sedan",

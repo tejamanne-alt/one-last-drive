@@ -3,7 +3,8 @@
 The models made in Meshy from the prompt sheets (`docs/art/prompt-sheet-3d.md`), named as the sheets ask. They
 are the sources the Blender import fits to the game; nothing here is loaded by Unity directly.
 `tools/blender/meshy_import.py` turns each into its game model under `Assets/OneLastDrive/Resources/Models/`
-(`python tools/blender/build_all.py --kit characters`, or `--kit cars --only vance_stallion_gt`); see "Meshy models" in `docs/ASSET_CONTRACT.md`. The animation files aren't used yet: the
+(`python tools/blender/build_all.py --kit characters`, or `--kit cars --only vance_stallion_gt rust_saints_bike
+rust_saints_raider rust_saints_towrig`); see "Meshy models" in `docs/ASSET_CONTRACT.md`. The animation files aren't used yet: the
 game poses the characters by code.
 
 ![The four models](../../docs/previews/meshy_imports.png)
@@ -30,6 +31,9 @@ bloater, brute. In a horde, odd outfit variants of shamblers and runners are the
 | `characters/zombie_bloater.fbx` | Bloater, rigged (66 bones); 1.75 in game | 5,348 | the same |
 | `characters/zombie_brute.fbx` | Brute, rigged (66 bones); 2.60 in game | 6,730 | the same |
 | `cars/vance_stallion_gt.glb` | Cal's car, textured, not rigged (converted from Meshy's FBX with `tools/blender/meshy_fbx_to_glb.py`) | 29,554 | colour, normal, metallic-roughness at 2048, inside the GLB |
+| `cars/rust_saints_bike.glb` | The Rust Saints' chopper, textured, not rigged (converted the same way) | 10,284 | the same |
+| `cars/rust_saints_raider.glb` | The Rust Saints' raider car | 6,570 | the same |
+| `cars/rust_saints_towrig.glb` | The Rust Saints' tow rig, the Level 3 boss | 13,030 | the same |
 
 Animation clips:
 
@@ -41,6 +45,10 @@ Animation clips:
   - waitress: Crouch_Charge_and_Throw, Hit_Reaction_1
   - runner and student: Crouch_Charge_and_Throw, falling_down, Hit_Reaction_to_Waist
   - bloater and brute: Hit_Reaction_1
+
+The Rust Saints' vehicles in the game, a rider at each wheel (chopper, raider, tow rig):
+
+![The Rust Saints' vehicles](../../docs/previews/meshy_gang.png)
 
 Left out: Meshy's rigged export of the car (a car takes no skeleton; its wheels are split off in Blender) and the
 loose texture PNGs, which are already inside the model files.

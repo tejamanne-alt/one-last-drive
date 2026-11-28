@@ -21,6 +21,7 @@ namespace OneLastDrive.Game.Rendering
         public static readonly int ClothId = Shader.PropertyToID("_ClothColor");
         public static readonly int EmissionId = Shader.PropertyToID("_EmissionBoost");
         public static readonly int OutlineWidthId = Shader.PropertyToID("_OutlineWidth");
+        public static readonly int TextureTintId = Shader.PropertyToID("_TextureTint");
 
         private static readonly int InkId = Shader.PropertyToID("_OLD_InkColor");
         private static readonly int ShadowTintId = Shader.PropertyToID("_OLD_ShadowTint");
@@ -148,6 +149,15 @@ namespace OneLastDrive.Game.Rendering
         /// <summary>As <see cref="Apply(Renderer, Color, Color, Color, float)"/>, with a per-object outline width (1 = default).</summary>
         public static void Apply(Renderer r, Color paint, Color skin, Color cloth, float emission, float outlineWidth)
         {
+            Apply(r, paint, skin, cloth, emission, outlineWidth, Color.white);
+        }
+
+        /// <summary>
+        /// As above, with a tint for a textured model's own faces (the Meshy models: their colour is painted into
+        /// their texture, so paint, skin and cloth leave them alone). White leaves them as painted.
+        /// </summary>
+        public static void Apply(Renderer r, Color paint, Color skin, Color cloth, float emission, float outlineWidth, Color textureTint)
+        {
             if (r == null) return;
             var toon = Toon;
             var mats = r.sharedMaterials;
@@ -171,6 +181,7 @@ namespace OneLastDrive.Game.Rendering
             _mpb.SetColor(ClothId, cloth);
             _mpb.SetFloat(EmissionId, emission);
             _mpb.SetFloat(OutlineWidthId, outlineWidth);
+            _mpb.SetColor(TextureTintId, textureTint);
             // Textured models (the Meshy ones) carry their own colour map; it rides in the block, so those
             // renderers don't instance with others, which they never could anyway (each map is its own).
             if (r.TryGetComponent(out ModelTexture mt) && mt.Texture != null) _mpb.SetTexture(BaseMapId, mt.Texture);

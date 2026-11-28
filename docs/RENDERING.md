@@ -21,9 +21,10 @@ needed. Everything lives in four shaders and four C# files:
    is multiplied by the greyscale detail in `shared_atlas.png`. UV2.x picks a part:
    0 base, 1 paint (`_PaintColor`), 2 emissive glow, 3 glass, 4 skin (`_SkinColor`), 5 cloth (`_ClothColor`).
    Cars get their paint from `_PaintColor` (and the scripted zombies got their sick green from `_SkinColor`).
-   The Meshy models (Cal, June, the Rust Saints rider, the Stallion and the six infected) bring their own painted texture
-   instead: faces with UV2.y = 1 read `_BaseMap` (the model's `<name>_color.jpg`, bound per renderer
-   by `ComicMaterials` from its `ModelTexture`) through UV0 in place of the atlas. Everything after
+   The Meshy models (Cal, June, the Rust Saints rider and their vehicles, the Stallion and the six infected) bring their
+   own painted texture instead: faces with UV2.y = 1 read `_BaseMap` (the model's `<name>_color.jpg`, bound per renderer
+   by `ComicMaterials` from its `ModelTexture`) through UV0 in place of the atlas. Part tints don't reach those faces;
+   `_TextureTint` does (wrecks darken, the boss's weak points redden). Everything after
    this step (bands, dots, hatching, ink, fog) is the same for both.
 2. **Cel bands.** Light (sun or moon, with shadows) is cut into three steps: lit, a middle band and
    shadow. Shadows are tinted by the state's `ShadowTint` (blue and violet, like a postcard print).

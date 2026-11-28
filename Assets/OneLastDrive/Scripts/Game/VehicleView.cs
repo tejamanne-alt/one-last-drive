@@ -343,7 +343,9 @@ namespace OneLastDrive.Game
         public void ShowWrecked(float t)
         {
             _wreckDarken = Mathf.Clamp01(t);
-            ModelLibrary.Paint(Body.gameObject, Color.Lerp(_paint, new Color(0.12f, 0.1f, 0.1f), _wreckDarken * 0.8f), Color.white, Color.white, 1f - _wreckDarken);
+            // Painted parts darken through the paint; textured (Meshy) bodies through their texture tint.
+            ModelLibrary.Paint(Body.gameObject, Color.Lerp(_paint, new Color(0.12f, 0.1f, 0.1f), _wreckDarken * 0.8f), Color.white, Color.white,
+                               1f - _wreckDarken, Color.Lerp(Color.white, new Color(0.16f, 0.13f, 0.12f), _wreckDarken * 0.85f));
             EnsureFx();
             SetEmit(_smoke, 20f);
             SetEmit(_fire, 10f * (1f - _wreckDarken * 0.5f));
@@ -364,7 +366,9 @@ namespace OneLastDrive.Game
             if (t == null) return;
             var r = t.GetComponentInChildren<Renderer>();
             float k = Mathf.Clamp01(hp / max);
-            if (r != null) ComicMaterials.Apply(r, Color.Lerp(new Color(0.15f, 0.12f, 0.1f), new Color(0.95f, 0.75f, 0.2f), k), Color.white, Color.white, 1f);
+            // Atlas-coloured weak points go from yellow to burnt; textured ones keep their paint job and redden.
+            if (r != null) ComicMaterials.Apply(r, Color.Lerp(new Color(0.15f, 0.12f, 0.1f), new Color(0.95f, 0.75f, 0.2f), k), Color.white, Color.white, 1f, 1f,
+                                                Color.Lerp(new Color(0.35f, 0.12f, 0.08f), Color.white, k));
             if (hp <= 0f && !_weakFire.ContainsKey(t))
             {
                 var fire = MakeParticles("WeakFire", t, ComicMaterials.FXAdditive, new Color(1f, 0.5f, 0.1f, 0.9f), 0.7f, 0.6f, 3f);

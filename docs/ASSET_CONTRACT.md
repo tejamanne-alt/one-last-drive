@@ -148,21 +148,30 @@ point they bolt onto and face forward like the car.
 
 ## Meshy models
 
-Cal, June, the Rust Saints rider, the Vance Stallion GT and the six infected (shambler, runner, bloater,
-brute, and the two women: the waitress, a shambler, and the student, a runner) come from Meshy
+Cal, June, the Rust Saints rider, the Vance Stallion GT, the Rust Saints' chopper, raider and tow rig, and
+the six infected (shambler, runner, bloater, brute, and the two women: the waitress, a shambler, and the
+student, a runner) come from Meshy
 (`art/meshy/`) and replace their scripted stand-ins. They follow the rules above, with these differences:
 
 - **Their own texture.** The colour map is saved beside the model as `<name>_color.jpg` (2048 px;
   the rider and the infected 1024) and named in the manifest (`"texture"`). Their faces have UV2 = (0, 1): UV0 is
   Meshy's own unwrap into that map, the vertex colour is white, and ComicToon reads the map instead
-  of the atlas. Parts added in Blender (lamp glow, June's sketchbook) use the atlas as usual.
+  of the atlas. Parts added in Blender (lamp glow, June's sketchbook) use the atlas as usual. Paint,
+  skin and cloth tints don't reach textured faces; `_TextureTint` does (a wrecked gang car darkens, the
+  tow rig's weak points redden as they take damage).
 - **Smooth shading**, with edges sharper than 40 degrees (60 on people) kept hard.
 - **Budgets.** The car is about 18,000 triangles (Meshy's 29,554 decimated to 16,000, plus the
-  damage swaps and lamps); Cal 10,000, June and the rider about 5,500; the infected 3,500 (the
+  damage swaps and lamps); the chopper and the raider about 8,000, the tow rig about 12,500 (the
+  chopper's colour map at 1024); Cal 10,000, June and the rider about 5,500; the infected 3,500 (the
   bloater 4,000, the brute 4,500), since dozens share the screen.
 - **Cars** have every node in the table above except `Windshield` and `Windshield.Cracked` (the
   glass and its grille are in the texture). The hood, doors and front end are cut out of the body,
-  and their `.Damaged` twins are the same faces dented by smooth noise.
+  and their `.Damaged` twins are the same faces dented by smooth noise. The chopper has two wheels
+  (`Wheel.FL`, `Wheel.RL`); its fuel tank is its `Hood`, its crash bars its `Bumper.F` and its engine
+  covers its doors. The tow rig has four wheels, not six, and its crane (`Hook`, pivoting at the
+  boom's foot), fuel tanks (`WeakPoint.TankL`, `WeakPoint.TankR`) and winch drum (`WeakPoint.Winch`)
+  are cut out of the body. A wheel can't always come away whole (a fender over its top, a swing arm
+  across its front); what stays behind is round, so it doesn't show while the wheel turns.
 - **Characters are skinned humanoids**, not puppets: one mesh, `Body`, on an armature with Meshy's
   Unity humanoid bone names (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftUpperArm`,
   `LeftLowerArm`, `LeftHand`, `LeftUpperLeg`, `LeftLowerLeg`, `LeftFoot`, and the `Right` ones).

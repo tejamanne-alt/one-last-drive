@@ -49,9 +49,10 @@ REQUIRED = {
     "windmill": ["Body", "Rotor"],
 }
 KIT_DEFAULT = {"cars": CAR_NODES, "characters": CHAR_NODES, "route66": ["Body"], "upgrades": ["Body"]}
-# Models fitted from Meshy (manifest "source"): cars have no windscreen swap (its glass is in the texture);
-# characters are skinned humanoids, checked by bone instead of puppet part.
-MESHY_CAR_NODES = [n for n in CAR_NODES if not n.startswith("Windshield")]
+# Models fitted from Meshy (manifest "source"): cars have no windscreen swap (its glass is in the texture) and the
+# wheels Meshy gave them (the tow rig has four, not six); characters are skinned humanoids, checked by bone instead
+# of puppet part.
+MESHY_SKIP = ("Windshield", "Windshield.Cracked", "Wheel.RL2", "Wheel.RR2")
 HUMAN_BONES = ["Hips", "Spine", "Chest", "Neck", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm",
                "RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg"]
 MANIFEST_KEYS = {"name", "kit", "display_name", "size", "nodes", "triangles"}
@@ -82,7 +83,7 @@ def check_model(kit, name):
             if b not in bones:
                 errors.append("missing bone %s" % b)
     elif "source" in man and kit == "cars":
-        required = MESHY_CAR_NODES
+        required = [n for n in REQUIRED.get(name, CAR_NODES) if n not in MESHY_SKIP]
     else:
         required = REQUIRED.get(name, KIT_DEFAULT[kit])
     for n in required:
@@ -161,9 +162,17 @@ def check_model(kit, name):
         c = (Vector((min(w.x for w in ws), min(w.y for w in ws), min(w.z for w in ws))) +
              Vector((max(w.x for w in ws), max(w.y for w in ws), max(w.z for w in ws)))) / 2
         org = o.matrix_world.translation
-        if abs(c.y - org.y) > 0.02 or abs(c.z - org.z) > 0.02:
-            errors.append("%s origin %s is not at the hub %s" % (n, tuple(round(x, 3) for x in org), tuple(round(x, 3) for x in c)))
         r = man.get("wheel_radius") if n.startswith("Wheel.F") else man.get("wheel_radius_rear", man.get("wheel_radius"))
+        if "source" in man and r:
+            # A Meshy wheel can't always be cut out whole (a fender over its top, a swing arm across its front): its
+            # bottom must touch the ground and at least one of its front and back edges sit a radius from the hub.
+            y0, y1 = min(w.y for w in ws), max(w.y for w in ws)
+            edge = min(abs(org.y - y0 - r), abs(y1 - org.y - r))
+            if min(w.z for w in ws) > 0.03 or edge > 0.02 + 0.06 * r:
+                errors.append("%s hub %s does not fit its tyre (edges %.3f..%.3f, radius %.3f)" % (
+                    n, tuple(round(x, 3) for x in org), y0, y1, r))
+        elif abs(c.y - org.y) > 0.02 or abs(c.z - org.z) > 0.02:
+            errors.append("%s origin %s is not at the hub %s" % (n, tuple(round(x, 3) for x in org), tuple(round(x, 3) for x in c)))
         if r and abs(org.z - r) > 0.03:
             errors.append("%s hub height %.3f != radius %.3f" % (n, org.z, r))
     return errors, man

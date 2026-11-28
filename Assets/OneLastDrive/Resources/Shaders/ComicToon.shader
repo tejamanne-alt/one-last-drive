@@ -3,7 +3,9 @@
 // Colour = vertex colour (sRGB, linearised here) x shared atlas (UV0). UV2.x is the part index:
 //   0 base, 1 paint (_PaintColor), 2 emissive (unlit glow), 3 glass, 4 skin (_SkinColor), 5 cloth (_ClothColor).
 // UV2.y = 1 marks a textured face (the Meshy models): it reads the model's own colour map, _BaseMap, through UV0
-// instead of the atlas. ComicMaterials binds _BaseMap per renderer from its ModelTexture.
+// instead of the atlas. ComicMaterials binds _BaseMap per renderer from its ModelTexture. _TextureTint multiplies
+// textured faces only (a wrecked Meshy car darkens, a boss's weak point reddens as it takes damage); paint, skin
+// and cloth don't reach them, since their colour is already painted in.
 // Lighting is cel-banded into three steps. The middle band is a 45-degree Ben-Day halftone dot screen,
 // the darkest band gets hatching on the High tier, and an inverted-hull pass draws the ink outline.
 // Emissive parts write 1 into alpha: ComicPostFX uses that as its glow mask.
@@ -24,6 +26,7 @@ Shader "OneLastDrive/ComicToon"
         _ClothColor ("Cloth (part 5)", Color) = (1,1,1,1)
         _EmissionBoost ("Emission boost (part 2)", Float) = 1
         _OutlineWidth ("Outline width", Float) = 1
+        _TextureTint ("Tint on textured faces", Color) = (1,1,1,1)
     }
 
     CGINCLUDE
@@ -61,6 +64,7 @@ Shader "OneLastDrive/ComicToon"
         UNITY_DEFINE_INSTANCED_PROP(float4, _ClothColor)
         UNITY_DEFINE_INSTANCED_PROP(float, _EmissionBoost)
         UNITY_DEFINE_INSTANCED_PROP(float, _OutlineWidth)
+        UNITY_DEFINE_INSTANCED_PROP(float4, _TextureTint)
     UNITY_INSTANCING_BUFFER_END(OLDProps)
 
     float4 _OLD_InkColor;
@@ -158,6 +162,7 @@ Shader "OneLastDrive/ComicToon"
             vc.rgb = GammaToLinearSpace(vc.rgb);
         #endif
         vc.rgb *= OLD_PartTint(part);
+        if (v.uv1.y > 0.5) vc.rgb *= UNITY_ACCESS_INSTANCED_PROP(OLDProps, _TextureTint).rgb;
         vc.a = v.uv1.y;   // 1 on textured faces
         o.color = vc;
         o.uvPart = float4(TRANSFORM_TEX(v.uv0, _MainTex), part, OLD_FogAmount(wp));
