@@ -255,58 +255,45 @@ The design is the car in the key art (`L1_key_art.png`), and the parts and detai
 coupe of about 1970, from a fictional make: two long doors, a long flat hood, a fastback roof
 sloping in one smooth line down to a short rear deck, a long triangular rear side window behind
 each door, and a gentle crease along the top of each front fender. It is about 4.9 m long including
-its bull bar, 1.9 m wide (2.1 m across the mirrors) and 1.35 m tall to its roof (1.9 m to the top
-of the cans), on a 2.8 m wheelbase. Seen side-on, the distance between the wheel centres is four
-tyre-heights, there is about one and a third tyre-heights of car ahead of the front wheel's centre
-and about one and a half behind the rear wheel's centre, and the roof is two tyre-heights above the
-road: a long, low car, never stretched and never stubby. Deep cherry-red paint, sun-faded to a
-matte, chalky finish on the roof, hood and tops of the fenders and deeper red down the sides,
-covered in fine scratches and small chips showing grey primer. Rust: a ragged band of orange-brown
-rust along the bottom of both doors and the sills, rust flaking round the edges of all four wheel
-arches, and rust spots on the lower front corners behind the bumper. A thin film of road dust over
-everything, heavier low down. No stripes, decals, badges, emblems or lettering anywhere. Cal has
-armoured it by hand, all in dull dark-grey steel with an orange-brown rust bloom, showing weld
-beads, bolt heads and scrapes. Its parts, exactly: 1) a black steel tube bull bar, scuffed to bare
-metal on its edges: two upright tubes at the outer corners of the grille, rising from under the
-bumper (where they bend back to bolt to the chassis) to just above the grille, joined across the
-top of the grille by one straight tube, and from the top of each upright a short tube curving back
-along the top of the fender; 2) four round headlights in one row across the full width of the
-grille, all four behind one welded steel guard of small square mesh that covers the whole grille;
-3) a chrome front bumper, pitted and slightly dented, with a blank, sun-bleached licence plate in
-its middle; under it, a rusty lower panel with one small amber parking lamp at each end; 4) on the
-hood, one raised scoop near the back of the hood with one wide rectangular opening at its front,
-and two flat steel straps running along the hood's two side edges from the windscreen to the nose,
-each with round rivet heads a hand's width apart; 5) six window grilles, each a square grid of flat
-dark steel bars (squares about 10 cm, a bar crossing every face behind it) welded at every crossing
-and set in a frame of flat steel strip with round rivet heads every hand's width all round, fitted
-inside its window frame a hand's width in front of the closed glass: one over the windscreen (the
-same square grid, never slats or louvres), one over each door window (its front edge slanted along
-the windscreen pillar), one over each long triangular rear side window, and one over the fastback
-rear window; 6) on each door, a chrome pull handle near its rear edge with a small round chrome key
-lock below it, and a chrome side mirror with a rounded rectangular head on a short stalk at the
-front corner, below the window; 7) one black steel tube roof rack: a basket of a lower and an upper
-rail joined by short posts, with rounded corners, on four flat steel feet bolted to the roof's
-edges with two bolts each, covering most of the roof; 8) on the rack, exactly two yellow pressed-
-steel diesel jerry cans, scuffed, dented and spotted with rust, each with the raised X pressed into
-its broad faces, three handles across its top and a black screw cap on a short spout at its top
-rear corner, standing upright one behind the other along the middle of the rack with their broad
-faces to the sides, each held by one brown leather strap with a steel buckle running over its top
-and down both broad faces to the rack; 9) beside the cans on the rack, Cal's luggage, lashed down
-with the same buckled brown leather straps: on the passenger side of the cans, a rolled olive-drab
-canvas tent tied in a long bundle (about 0.9 m long and as thick as a man's thigh) by two buckled
-straps, the ends of two grey tent poles poking out of its front end, lying front to back; on the
-driver's side of the cans, a weathered tan canvas duffel bag with brown leather handles and end
-patches (about 0.7 m long), lying front to back. So the roof load is three in a row across the
-car's width, all on the same stretch of the rack: the tent roll, the two cans, the duffel bag. The
-tent and the duffel lie alongside the cans, level with them, never in front of or behind them, and
-the cans stand taller than both; nothing else is on the roof; 10) at the back, a small ducktail lip
-on the deck, a wide red tail light on each side in a recessed black panel, a pitted chrome rear
-bumper with a blank, sun-bleached licence plate, and two chrome exhaust tips under it; 11) four
-plain dark-grey steel wheels, each with a small domed chrome centre cap and five wheel nuts, on
-wide black tyres, worn and dusty. Nothing else is on it: no spikes, no extra lights, no spare tyre,
-no extra plates, panels or side armour, no third can, no other bags or boxes, no stripes, no badges
-and no writing. No driver, empty seats behind the glass, four round separate wheels. Plain light
-grey background.
+its bull bar, 1.9 m wide (2.1 m across the mirrors) and 1.35 m tall to its roof, on a 2.8 m
+wheelbase. Seen side-on, the distance between the wheel centres is four tyre-heights, there is
+about one and a third tyre-heights of car ahead of the front wheel's centre and about one and a
+half behind the rear wheel's centre, and the roof is two tyre-heights above the road: a long, low
+car, never stretched and never stubby. Deep cherry-red paint, sun-faded to a matte, chalky finish
+on the roof, hood and tops of the fenders and deeper red down the sides, covered in fine scratches
+and small chips showing grey primer. Rust: a ragged band of orange-brown rust along the bottom of
+both doors and the sills, rust flaking round the edges of all four wheel arches, and rust spots on
+the lower front corners behind the bumper. A thin film of road dust over everything, heavier low
+down. No stripes, decals, badges, emblems or lettering anywhere. Cal has armoured it by hand, all
+in dull dark-grey steel with an orange-brown rust bloom, showing weld beads, bolt heads and
+scrapes. Its parts, exactly: 1) a black steel tube bull bar, scuffed to bare metal on its edges:
+two upright tubes at the outer corners of the grille, rising from under the bumper (where they bend
+back to bolt to the chassis) to just above the grille, joined across the top of the grille by one
+straight tube, and from the top of each upright a short tube curving back along the top of the
+fender; 2) four round headlights in one row across the full width of the grille, all four behind
+one welded steel guard of small square mesh that covers the whole grille; 3) a chrome front bumper,
+pitted and slightly dented, with a blank, sun-bleached licence plate in its middle; under it, a
+rusty lower panel with one small amber parking lamp at each end; 4) on the hood, one raised scoop
+near the back of the hood with one wide rectangular opening at its front, and two flat steel straps
+running along the hood's two side edges from the windscreen to the nose, each with round rivet
+heads a hand's width apart; 5) six window grilles, each a square grid of flat dark steel bars
+(squares about 10 cm, a bar crossing every face behind it) welded at every crossing and set in a
+frame of flat steel strip with round rivet heads every hand's width all round, fitted inside its
+window frame a hand's width in front of the closed glass: one over the windscreen (the same square
+grid, never slats or louvres), one over each door window (its front edge slanted along the
+windscreen pillar), one over each long triangular rear side window, and one over the fastback rear
+window; 6) on each door, a chrome pull handle near its rear edge with a small round chrome key lock
+below it, and a chrome side mirror with a rounded rectangular head on a short stalk at the front
+corner, below the window; 7) a bare roof: smooth sun-faded red paint with nothing on it, no roof
+rack, rails, bars, luggage or cans. Everything Cal carries is stowed in the closed trunk, out of
+sight; 8) at the back, a small ducktail lip on the deck, a wide red tail light on each side in a
+recessed black panel, a pitted chrome rear bumper with a blank, sun-bleached licence plate, and two
+chrome exhaust tips under it; 9) four plain dark-grey steel wheels, each with a small domed chrome
+centre cap and five wheel nuts, on wide black tyres, worn and dusty. Nothing else is on it: no roof
+rack and nothing on the roof, no cans, bags or luggage anywhere outside the car, no spikes, no
+extra lights, no spare tyre, no extra plates, panels or side armour, no stripes, no badges and no
+writing. No driver, empty seats behind the glass, four round separate wheels. Plain light grey
+background.
 ```
 
 ### Dominion Brigand (`dominion_brigand`, a 1970-style muscle coupe, a find)

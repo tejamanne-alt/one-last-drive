@@ -461,7 +461,7 @@ VEHICLES = [
      "What each view shows. The front view: the bull bar with its uprights at the grille's corners, the one mesh guard "
      "over the whole grille with the four round headlights in a row behind it, the chrome bumper with its blank plate "
      "and the amber parking lamps below it, the scoop's wide opening, the two riveted straps along the hood's edges, "
-     "the windscreen grille (a square grid) with the glass behind it, both mirrors, the roof rack, and "
+     "the windscreen grille (a square grid) with the glass behind it, both mirrors, and "
      f"{stallion.VIEWS['front']}. The left side view (the driver's side, the nose to the left): the whole car from bull "
      "bar to rear bumper at its true length, the long hood with its strap along the edge and the scoop, the door with "
      "its handle, key lock and mirror, the door-window grille and the long triangular rear-window grille in their "
@@ -720,10 +720,9 @@ NOTES = {
     "coronet_skyliner": "The folding roof is added by script, so the image shows the car open.",
     "vance_stallion_gt": "Meshy can melt thin grille bars into the glass, so I rebuild the grilles as real bars after "
                          "import, following your images: check that every grille is clear, evenly gridded and the same "
-                         "in all four views before you send them. Check the roof load too: three in a row across the "
-                         "roof in the front and back views (the tent on the left of the picture from the front, on the "
-                         "right from behind), and in each side view the near bag lying along the cans, hiding their "
-                         "lower halves. If it moves between views, send: \u201c" + stallion.SHEET_FIX + "\u201d",
+                         "in all four views before you send them. Check the roof too: bare in all four views, with no "
+                         "rack, bags or cans (they ride in the trunk). If anything shows on the roof, send: "
+                         "\u201c" + stallion.SHEET_FIX + "\u201d",
     "hoshi_kite": "Meshy can melt thin grille bars into the glass, so I rebuild the grilles as real bars after import, "
                   "following your images: check that every grille is clear, evenly gridded and the same in all four "
                   "views before you send them.",

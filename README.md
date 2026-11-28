@@ -12,7 +12,7 @@ living-comic-book look.
 
 | | |
 | --- | --- |
-| **The car** | Cal's Vance Stallion GT: a classic late-60s muscle coupe (fictional brand) in plain sun-faded cherry red, armoured by hand with welded window grilles on all four sides and two diesel cans on the roof rack. Fast and hard-ramming, thirsty on fuel. |
+| **The car** | Cal's Vance Stallion GT: a classic late-60s muscle coupe (fictional brand) in plain sun-faded cherry red, armoured by hand with welded window grilles on all four sides and a bare roof, with his tent, duffel bag and two diesel cans in the trunk. Fast and hard-ramming, thirsty on fuel. |
 | **Level 3, Springfield** (battle, afternoon) | Cornfield outskirts full of shamblers, a dead truck stop detour (fuel, scrap, a battery, a pickup truck to salvage), the Rust Saints' first bike-and-raider attacks, their barricade (boost through it or swing through the motel lot), a brute, a bloater you can pop by shoving a wreck into it, and the boss: Saint Christopher's tow-truck war-rig. Ends at the Mother Road Garage. |
 | **The safe stop** | Repair the five parts with scrap, buy upgrades from the four trees (Ram, Armor, Engine, Gear), buy fuel and parts, and walk the salvage lot: pop the hood on a Coronet Skyliner, a Stratos R9 and a Ridgeback. |
 | **Level 8, Under the Stars** (leisure, night) | Roof down in the Coronet across western Oklahoma. No fail state, minimal HUD. Photograph five landmarks, find hidden fuel caches, let June pick the radio station, answer her questions, and pull over at the scenic overlook where she names the constellations. Ends with the "Constellations" comic page. |

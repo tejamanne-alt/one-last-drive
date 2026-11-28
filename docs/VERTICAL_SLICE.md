@@ -16,8 +16,8 @@ Both levels are also playable on their own from **Choose a Road**.
 Cal's own car, and the one every run starts in: a classic late-60s muscle coupe (fictional brand,
 Vance Motor Co.) in plain sun-faded cherry red, with no stripes. The
 armour is home-welded: steel window grilles on all four sides (windscreen, both side windows and the
-fastback rear glass), a tube push bar, cages over the quad headlights, and a roof rack carrying two
-yellow diesel cans.
+fastback rear glass), a tube bull bar, one mesh guard over the grille and its four headlights, and a bare roof. Cal's
+rolled tent, duffel bag and two yellow diesel cans ride in the trunk.
 
 | | Stallion | Kite (a find on the road) |
 | --- | --- | --- |

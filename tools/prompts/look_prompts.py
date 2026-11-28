@@ -142,8 +142,8 @@ LOOKS = [
               "game.",
          lead="A colour script for the whole journey: nine small film frames in a 3 by 3 grid, read left to right and "
               "top to bottom, separated by thin dark gutters.",
-         shot="Every frame is a wide, simple shot of the same plain red muscle car, with no stripes and its two "
-              "yellow cans upright on the roof rack, small on the road, from a different place "
+         shot="Every frame is a wide, simple shot of the same plain red muscle car, with no stripes and a bare "
+              "roof, small on the road, from a different place "
               "on the route, composed for light and colour.",
          blocking="1: leaving Chicago at dawn, an empty overpass and smoke on the skyline. 2: Illinois cornfields in a "
                   "golden afternoon. 3: a Missouri river bridge in grey rain. 4: Oklahoma plains under storm-green "
@@ -383,7 +383,7 @@ HOW = [
     "car sheet for the scenes with the car).",
     "Check each image against its *Blocking* and *Must* lines before keeping it: who is inside the car, which way "
     "everyone faces, the grille bars solid across their faces with glass behind them, the car's parts the same as "
-    "in L1 and L3 (count the cans: two), no badges, nights dark. Ask for just the fix in the same chat if one is off.",
+    "in L1 and L3 (a bare roof: no rack, bags or cans), no badges, nights dark. Ask for just the fix in the same chat if one is off.",
     "If ChatGPT says an image may break its rules on violence, send the same prompt once more (the check runs on "
     "the finished picture, so a retry often passes). If it is blocked again, send the near-miss fix below, or make "
     "that one in Gemini.",
@@ -393,14 +393,10 @@ HOW = [
     "to match L1 and L11.",
 ]
 # Adding the luggage to a key art made before the car carried any: send in the same chat with L1 attached.
-LUGGAGE = ("Add Cal's luggage to the car's roof rack, beside the two yellow cans, and keep everything else exactly the "
-           "same, including the cans, the grilles and the people: on the passenger side of the cans (the side nearest "
-           "us), a rolled olive-drab canvas tent tied in a long bundle by two buckled brown leather straps, the ends of "
-           "two grey tent poles poking out of its front end toward the car's nose, lying front to back alongside the "
-           "cans, level with them and hiding their lower halves, never in front of or behind them; and on the far "
-           "side of the cans, a weathered tan canvas duffel bag with brown leather handles, lying alongside them the "
-           "same way, hidden behind them. So the roof load is three in a row across the roof: tent, cans, duffel. "
-           "Both are lashed to the rack with buckled brown leather straps, and the cans stand taller than both.")
+LUGGAGE = ("Remove the roof rack and everything on it from the car, leaving its roof bare: smooth sun-faded red "
+           "paint with the same chalky fade and scratches as the rest of the car, with no rack, rails, bags or cans "
+           "(they ride in the trunk now, out of sight). Keep everything else exactly the same, including the grilles "
+           "and the people.")
 
 FIXES = [
     ("A car part different", stallion.FIX),
@@ -458,7 +454,7 @@ def markdown(t):
                   f"{flag}Save as `{r['file']}` · {shape} · {att}: {files}  ",
                   f"Used for: {r['used']}", ""]
         if r["luggage"]:
-            lines += [f"Already made this one before the luggage? Send with it attached: *{r['luggage']}*", ""]
+            lines += [f"Made with a roof rack on the car? Send with it attached: *{r['luggage']}*", ""]
         if r["blocked"]:
             lines += [f"If it is blocked twice, send: *{r['blocked']}*", ""]
         lines += ["```text", r[key], "```", ""]

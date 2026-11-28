@@ -97,8 +97,8 @@ namespace OneLastDrive.Core
                 Weaknesses = "Light for ramming: brutes and big rigs shove it around",
             });
             // Cal's own car and the one every run starts in: a classic late-60s muscle coupe, sun-faded
-            // cherry red with no stripes, steel window grilles on all four sides, two diesel cans on the
-            // roof rack and the rest of the armour he welded on himself.
+            // cherry red with no stripes, steel window grilles on all four sides and the rest of the armour he
+            // welded on himself. The roof is bare: his tent, duffel bag and two diesel cans ride in the trunk.
             AddPlayer(new VehicleSpec
             {
                 Id = Stallion, DisplayName = "Vance Stallion GT", Brand = "Vance Motor Co.", Class = VehicleClass.Muscle,

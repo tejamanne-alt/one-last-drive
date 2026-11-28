@@ -600,7 +600,7 @@ def build_vance_stallion_gt():
     """Cal's own car: a classic late-60s muscle coupe in plain cherry red with no stripes, armoured by
     hand: welded steel window grilles on all four sides (windscreen, both side windows, the fastback
     rear glass), a tube push bar, one guard over the whole grille, two riveted straps on the hood, and a
-    roof rack carrying two yellow diesel cans standing upright, a rolled tent and a duffel bag. The parts follow tools/prompts/stallion.py,
+    bare roof (his tent, duffel bag and diesel cans ride in the trunk). The parts follow tools/prompts/stallion.py,
     the list every image prompt of this car uses."""
     fy, ry = -2.35, 2.35
     axle = 0.36
@@ -687,43 +687,7 @@ def build_vance_stallion_gt():
             b.beam((0.84, -2.48, z), (-0.84, -2.48, z), 0.014, **weld)
         for x in (0.84, 0.62, 0.4, 0.18, -0.18, -0.4, -0.62, -0.84):
             b.beam((x, -2.48, 0.5), (x, -2.48, 0.74), 0.014, **weld)
-        # roof rack: a basket of a lower and an upper rail on four bolted feet, over most of the roof
-        for sx in (1, -1):
-            for z in (1.35, 1.44):
-                b.beam((sx * 0.5, -0.2, z), (sx * 0.5, 0.62, z), 0.025, color=PAL["black"])
-            for y in (-0.2, 0.21, 0.62):
-                b.beam((sx * 0.5, y, 1.35), (sx * 0.5, y, 1.44), 0.02, color=PAL["black"])
-            for y, zr in ((-0.16, 1.27), (0.58, 1.26)):
-                b.beam((sx * 0.5, y, zr), (sx * 0.5, y, 1.35), 0.025, color=PAL["black"])
-        for y in (-0.2, 0.62):
-            for z in (1.35, 1.44):
-                b.beam((0.5, y, z), (-0.5, y, z), 0.025, color=PAL["black"])
-        for y in (0.03, 0.21, 0.39):
-            b.beam((0.5, y, 1.35), (-0.5, y, 1.35), 0.025, color=PAL["black"])
-        # exactly two yellow diesel cans standing upright one behind the other, broad faces to the sides,
-        # each under one brown strap over its top and down both broad faces
-        diesel, leather = "#D9A520", "#6B4A2B"
-        for y in (0.03, 0.39):
-            b.box((0, y, 1.6), (0.165, 0.34, 0.47), bevel=0.02, color=diesel)
-            for dy in (-0.1, 0.0, 0.1):  # three handles across the top
-                b.box((0, y + dy, 1.848), (0.06, 0.05, 0.03), color=diesel)
-            b.cylinder((0, y + 0.13, 1.85), 0.026, 0.05, "z", 8, color=PAL["black"])  # spout cap, top rear corner
-            for sx in (1, -1):
-                b.box((sx * 0.087, y, 1.6), (0.008, 0.04, 0.47), color=leather)
-                b.box((sx * 0.089, y, 1.62), (0.006, 0.05, 0.04), color=PAL["chrome"])  # buckle
-            b.box((0, y, 1.838), (0.182, 0.04, 0.008), color=leather)
-        # Cal's luggage beside the cans (the model's left, +X, is the driver's side):
-        # a rolled olive tent with two pole ends on the passenger side, a tan duffel bag on the driver's side
-        b.cylinder((-0.3, 0.21, 1.485), 0.11, 0.86, "y", 12, color="#5E6343", cell="fabric")
-        for y in (0.0, 0.42):
-            b.cylinder((-0.3, y, 1.485), 0.116, 0.04, "y", 12, color=leather)
-        for dx, dz in ((0.03, 0.02), (-0.025, -0.01)):
-            b.cylinder((-0.3 + dx, -0.25, 1.485 + dz), 0.012, 0.1, "y", 6, color="#8A8C8E")  # tent pole ends
-        b.box((0.3, 0.21, 1.49), (0.26, 0.7, 0.24), bevel=0.06, color="#A88B62", cell="fabric")
-        for y in (-0.12, 0.54):
-            b.box((0.3, y, 1.49), (0.27, 0.06, 0.25), bevel=0.05, color=leather)  # end patches
-        b.box((0.3, 0.21, 1.618), (0.08, 0.2, 0.02), color=leather)  # handles
-        b.box((0.3, 0.21, 1.49), (0.272, 0.04, 0.252), color=leather)  # lashing strap
+        # The roof is bare: Cal's tent, duffel bag and two diesel cans ride in the trunk.
 
     def push_bar(bb):
         # welded tube push bar across the nose, in front of the chrome bumper
