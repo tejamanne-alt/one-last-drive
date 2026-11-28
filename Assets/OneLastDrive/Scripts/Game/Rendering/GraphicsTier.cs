@@ -24,9 +24,18 @@ namespace OneLastDrive.Game.Rendering
             int mem = SystemInfo.systemMemorySize;
             int cores = SystemInfo.processorCount;
             int shaderLevel = SystemInfo.graphicsShaderLevel;
-            if (mem >= 7000 && cores >= 8 && shaderLevel >= 50) return High;
+            // Recent iPhones have six cores (two performance, four efficiency) and plenty of GPU;
+            // the FramePacer still steps down if a phone can't hold 60 fps.
+            if (mem >= 6000 && cores >= 6 && shaderLevel >= 50) return High;
             if (mem >= 3500 && shaderLevel >= 35) return Medium;
             return Low;
+        }
+
+        /// <summary>1 up to about 220 dpi (desktop monitors, laptops), rising to 2 at 440 dpi and up (phones).</summary>
+        public static float PrintScaleFor(float dpi)
+        {
+            if (dpi <= 1f) dpi = 96f; // unknown
+            return Mathf.Clamp(dpi / 220f, 1f, 2f);
         }
 
         public static void Apply(int tier)
@@ -57,8 +66,11 @@ namespace OneLastDrive.Game.Rendering
                 Application.targetFrameRate = -1;
             }
 
-            ComicMaterials.OutlineScale = tier == Low ? 0f : 1f;
-            ComicMaterials.SetHatching(tier == High);
+            // Print details grow with the screen's density so they read at arm's length on a phone.
+            float print = PrintScaleFor(Screen.dpi);
+            ComicMaterials.PrintScale = print;
+            ComicMaterials.OutlineScale = tier == Low ? 0f : print;
+            ComicMaterials.SetHatching(tier >= Medium);
             if (SkyRig.Instance != null) SkyRig.Instance.ApplyTier(tier);
             for (int i = 0; i < ComicPostFX.Active.Count; i++)
                 if (ComicPostFX.Active[i] != null) ComicPostFX.Active[i].Tier = tier;

@@ -2,12 +2,14 @@
   "name": "water_tower",
   "kit": "route66",
   "display_name": "Water Tower",
-  "size": [6.56, 18.067, 6.56],
+  "size": [7.692, 17.5, 7.639],
   "nodes": {
     "Body": [0.0, 0.0, 0.0]
   },
-  "triangles": 836,
-  "footprint": [6.0, 6.0],
+  "triangles": 6486,
+  "footprint": [7.69, 7.64],
   "category": "landmark",
-  "solid": true
+  "solid": true,
+  "texture": "water_tower_color",
+  "source": "art/meshy/route66/water_tower.glb"
 }

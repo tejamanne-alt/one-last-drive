@@ -30,9 +30,9 @@ namespace OneLastDrive.Game.Rendering
         [Tooltip("Strength of the emissive glow on Medium and High.")]
         public float Glow = 0.9f;
         [Tooltip("Normal difference that starts an ink line.")]
-        public float EdgeNormal = 0.45f;
-        [Tooltip("Relative depth jump that starts an ink line.")]
-        public float EdgeDepth = 0.06f;
+        public float EdgeNormal = 0.55f;
+        [Tooltip("Bend in inverse depth that starts an ink line (0 on flat surfaces, about 1 across a silhouette).")]
+        public float EdgeDepth = 0.12f;
 
         private static readonly int InkColorId = Shader.PropertyToID("_InkColor");
         private static readonly int PaperId = Shader.PropertyToID("_PaperColor");
@@ -52,6 +52,7 @@ namespace OneLastDrive.Game.Rendering
         private static readonly int TimeId = Shader.PropertyToID("_TimeX");
         private static readonly int EdgeNormalId = Shader.PropertyToID("_EdgeNormal");
         private static readonly int EdgeDepthId = Shader.PropertyToID("_EdgeDepth");
+        private static readonly int CamFarId = Shader.PropertyToID("_CamFar");
 
         private Camera _cam;
         private Material _mat;
@@ -171,6 +172,7 @@ namespace OneLastDrive.Game.Rendering
             _mat.SetFloat(TimeId, Time.time);
             _mat.SetFloat(EdgeNormalId, EdgeNormal);
             _mat.SetFloat(EdgeDepthId, EdgeDepth);
+            _mat.SetFloat(CamFarId, _cam != null ? _cam.farClipPlane : 1000f);
 
             RenderTexture glowA = null, glowB = null;
             bool glow = Tier >= 1 && Glow > 0f && HasAlpha(src.format);

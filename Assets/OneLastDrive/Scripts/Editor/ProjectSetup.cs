@@ -8,32 +8,65 @@ using UnityEngine;
 namespace OneLastDrive.EditorTools
 {
     /// <summary>
-    /// One-click project setup (runs once automatically the first time the project is opened):
-    /// player settings for iOS, Android, Mac and Windows, linear colour, the legacy input manager
-    /// enabled, and the boot scene in the build list. The game builds its whole world at runtime,
-    /// so the scene itself is empty.
+    /// Project setup. On every editor load it makes sure the boot scene is first in the build scene
+    /// list (so Unity's Build button never asks to save an Untitled scene), that Active Input
+    /// Handling matches the installed input package, and opens the boot scene when the editor starts
+    /// on an empty Untitled scene. The first time, it also applies player settings for iOS, Android,
+    /// Mac and Windows. The game builds its whole world at runtime, so the boot scene itself is empty.
     /// </summary>
     [InitializeOnLoad]
     public static class ProjectSetup
     {
-        public const string MainScene = "Assets/OneLastDrive/Scenes/Main.unity";
+        public const string MainScene = "Assets/OneLastDrive/Scenes/Boot.unity";
         private const string Marker = "Library/OneLastDrive.setup";
+
+        // Project identity and signing. These are enforced: re-applied on every editor load and
+        // before every build, and written into the generated Xcode project, so a Build Profile
+        // override or an appended Xcode project can't lose them. Change them here.
+        // SetupVersion only re-runs the one-time defaults in Run (orientation, backends, ...).
+        public const string SetupVersion = "2";
+        public const string CompanyName = "Astradite";
+        public const string ProductName = "One Last Drive";
+        public const string BundleId = "com.astradite.onelastdrive";
+        public const string AppleTeamId = "JYC5MKYDS7";
+        public const string Version = "0.1.0";
+
+        private static bool SetUpCurrent => File.Exists(Marker) && File.ReadAllText(Marker).Trim() == "v" + SetupVersion;
+
+        /// <summary>Applies the project defaults if this checkout hasn't had the current version yet.</summary>
+        public static void EnsureSetUp()
+        {
+            if (!SetUpCurrent) Run(true);
+        }
 
         static ProjectSetup()
         {
             EditorApplication.delayCall += () =>
             {
-                if (!File.Exists(Marker)) Run(false);
+                if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+                EnsureBuildScenes();
+                if (!SetUpCurrent) Run(false);
+                EnsureIdentity();
+                CheckInputHandling(true);
+                OpenBootSceneIfUntitled();
             };
         }
 
         [MenuItem("One Last Drive/Set Up Project")]
         public static void RunFromMenu() => Run(false);
 
+        [MenuItem("One Last Drive/Open Boot Scene")]
+        public static void OpenBootScene()
+        {
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(MainScene);
+        }
+
         public static void Run(bool quiet)
         {
-            PlayerSettings.companyName = "One Last Drive";
-            PlayerSettings.productName = "One Last Drive";
+            ApplyIdentity();
+            PlayerSettings.bundleVersion = Version;
+            PlayerSettings.iOS.buildNumber = "1";
+            PlayerSettings.Android.bundleVersionCode = 1;
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
@@ -42,17 +75,10 @@ namespace OneLastDrive.EditorTools
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.runInBackground = false;
 
-            const string id = "com.onelastdrive.game";
 #if UNITY_2021_2_OR_NEWER
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, id);
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, id);
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, id);
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
 #else
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, id);
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.iOS, id);
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, id);
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.iOS, ScriptingImplementation.IL2CPP);
 #endif
@@ -60,41 +86,146 @@ namespace OneLastDrive.EditorTools
             PlayerSettings.iOS.targetOSVersionString = "15.0";
             PlayerSettings.macOS.buildNumber = "1";
 
-            EnableLegacyInput();
-            EnsureScene();
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(MainScene, true) };
+            CheckInputHandling(false);
+            EnsureBuildScenes();
             AssetDatabase.SaveAssets();
             Directory.CreateDirectory("Library");
-            File.WriteAllText(Marker, "done");
-            if (!quiet) Debug.Log("[OneLastDrive] Project set up. Press Play in any scene: the game boots itself.");
+            File.WriteAllText(Marker, "v" + SetupVersion);
+            if (!quiet) Debug.Log("[OneLastDrive] Project set up (" + BundleId + ", team " + AppleTeamId + "). Press Play in the Boot scene: the game boots itself.");
+        }
+
+#if UNITY_2021_2_OR_NEWER
+        private static string GetId(NamedBuildTarget t) => PlayerSettings.GetApplicationIdentifier(t);
+        private static void SetId(NamedBuildTarget t) => PlayerSettings.SetApplicationIdentifier(t, BundleId);
+        private static readonly NamedBuildTarget[] IdTargets = { NamedBuildTarget.Android, NamedBuildTarget.iOS, NamedBuildTarget.Standalone };
+#else
+        private static string GetId(BuildTargetGroup t) => PlayerSettings.GetApplicationIdentifier(t);
+        private static void SetId(BuildTargetGroup t) => PlayerSettings.SetApplicationIdentifier(t, BundleId);
+        private static readonly BuildTargetGroup[] IdTargets = { BuildTargetGroup.Android, BuildTargetGroup.iOS, BuildTargetGroup.Standalone };
+#endif
+
+        /// <summary>True when the names, the package name / bundle identifier and iOS signing match the constants.</summary>
+        public static bool IdentityCurrent()
+        {
+            if (PlayerSettings.companyName != CompanyName || PlayerSettings.productName != ProductName) return false;
+            foreach (var t in IdTargets) if (GetId(t) != BundleId) return false;
+            return PlayerSettings.iOS.appleDeveloperTeamID == AppleTeamId && PlayerSettings.iOS.appleEnableAutomaticSigning;
         }
 
         /// <summary>
-        /// The game reads input through UnityEngine.Input. Unity 6 templates sometimes ship with only
-        /// the new Input System enabled, which makes that API throw, so switch to "Both".
+        /// Sets the company and product names, the package name / bundle identifier on Android,
+        /// iOS and Mac/Windows, and iOS automatic signing with the Apple team.
         /// </summary>
-        private static void EnableLegacyInput()
+        public static void ApplyIdentity()
+        {
+            PlayerSettings.companyName = CompanyName;
+            PlayerSettings.productName = ProductName;
+            foreach (var t in IdTargets) SetId(t);
+            PlayerSettings.iOS.appleDeveloperTeamID = AppleTeamId;
+            PlayerSettings.iOS.appleEnableAutomaticSigning = true;
+            TickOverrideIdentifierBoxes();
+        }
+
+        /// <summary>Applies the identity if anything differs; true if it changed something.</summary>
+        public static bool EnsureIdentity()
+        {
+            if (IdentityCurrent()) return false;
+            ApplyIdentity();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[OneLastDrive] Package name / bundle identifier set to " + BundleId + ", iOS automatic signing with team " + AppleTeamId + ".");
+            return true;
+        }
+
+        /// <summary>
+        /// Newer Unity versions have "Override Default Package Name / Bundle Identifier" boxes that,
+        /// left unticked, build with a name made from the company and product names instead. Tick
+        /// any such box so the identifier above is the one used. Matched by name, since the
+        /// serialized names aren't documented; does nothing on versions without them.
+        /// </summary>
+        private static void TickOverrideIdentifierBoxes()
         {
             var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
             if (assets == null || assets.Length == 0) return;
             var so = new SerializedObject(assets[0]);
-            var prop = so.FindProperty("activeInputHandler");
-            if (prop == null || prop.intValue == 0 || prop.intValue == 2) return;
-            prop.intValue = 2;
-            so.ApplyModifiedProperties();
-            Debug.LogWarning("[OneLastDrive] Active Input Handling set to 'Both'. Restart the editor for it to take effect.");
+            var it = so.GetIterator();
+            bool changed = false;
+            while (it.Next(true))
+            {
+                if (it.propertyType != SerializedPropertyType.Boolean) continue;
+                string n = it.name;
+                if (n.IndexOf("override", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (n.IndexOf("Identifier", System.StringComparison.OrdinalIgnoreCase) < 0 && n.IndexOf("PackageName", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (!it.boolValue) { it.boolValue = true; changed = true; }
+            }
+            if (changed) so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void EnsureScene()
+        // Player Settings > Active Input Handling, as stored in ProjectSettings.asset.
+        private const int InputManagerOnly = 0, InputSystemOnly = 1;
+
+        /// <summary>
+        /// The game reads every device, and every click and tap on its buttons, through RawInput.
+        /// With the Input System package installed (it's in Packages/manifest.json) Active Input
+        /// Handling should be "Input System Package (New)": the old Input Manager is deprecated in
+        /// Unity 6.3, and with it switched off the package stops asking to enable its backends.
+        /// Without the package, fall back to the Input Manager. Unity applies the change on restart.
+        /// </summary>
+        private static void CheckInputHandling(bool offerRestart)
         {
-            if (File.Exists(MainScene)) return;
-            Directory.CreateDirectory(Path.GetDirectoryName(MainScene));
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            EditorSceneManager.SaveScene(scene, MainScene);
+#if OLD_INPUTSYSTEM_PACKAGE
+            const int want = InputSystemOnly;
+            const string label = "Input System Package (New)";
+#else
+            const int want = InputManagerOnly;
+            const string label = "Input Manager (Old)";
+#endif
+            var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if (assets == null || assets.Length == 0) return;
+            var so = new SerializedObject(assets[0]);
+            var prop = so.FindProperty("activeInputHandler");
+            if (prop == null || prop.intValue == want) return;
+            prop.intValue = want;
+            so.ApplyModifiedProperties();
+            AssetDatabase.SaveAssets();
+            const string msg = "Active Input Handling is now \"" + label + "\". Unity applies it after a restart.";
+            if (offerRestart && !Application.isBatchMode && EditorUtility.DisplayDialog("One Last Drive", msg, "Restart now", "Later"))
+                EditorApplication.OpenProject(Directory.GetCurrentDirectory());
+            else
+                Debug.LogWarning("[OneLastDrive] " + msg);
+        }
+
+        /// <summary>Puts the boot scene first and enabled in the build scene list; keeps any others.</summary>
+        public static void EnsureBuildScenes()
+        {
+            if (!File.Exists(MainScene))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(MainScene));
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                EditorSceneManager.SaveScene(scene, MainScene);
+            }
+            var current = EditorBuildSettings.scenes;
+            if (current.Length > 0 && current[0].path == MainScene && current[0].enabled) return;
+            var list = new System.Collections.Generic.List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(MainScene, true) };
+            // Keep the user's own scenes; drop the empty Main.unity an older setup created.
+            foreach (var s in current) if (s.path != MainScene && s.path != "Assets/OneLastDrive/Scenes/Main.unity") list.Add(s);
+            EditorBuildSettings.scenes = list.ToArray();
+            Debug.Log("[OneLastDrive] Added " + MainScene + " to the build scene list.");
+        }
+
+        /// <summary>Opens the boot scene when the editor starts on an empty, unsaved Untitled scene.</summary>
+        private static void OpenBootSceneIfUntitled()
+        {
+            if (EditorSceneManager.sceneCount != 1) return;
+            var active = EditorSceneManager.GetActiveScene();
+            if (!string.IsNullOrEmpty(active.path) || active.isDirty) return;
+            EditorSceneManager.OpenScene(MainScene);
         }
     }
 
-    /// <summary>Import rules for the Blender-built models and the shared atlas (docs/ASSET_CONTRACT.md).</summary>
+    /// <summary>
+    /// Import rules for the Blender-built models, the textured models' colour maps and the shared atlas
+    /// (docs/ASSET_CONTRACT.md). Skinned characters import with no rig type: the game poses their bones itself.
+    /// </summary>
     public sealed class OneLastDriveImport : AssetPostprocessor
     {
         private void OnPreprocessModel()
@@ -117,11 +248,35 @@ namespace OneLastDrive.EditorTools
             mi.useFileScale = true;
             mi.preserveHierarchy = true;   // keep named nodes (Wheel.FL, Attach.*) even on single-mesh props
             mi.addCollider = false;
+            // The infected carry their clips (WalkSlow, Walk, Run, Hit, Thrown, Fall, Attack; manifest "clips"):
+            // legacy animation, so the game plays them by name on the model's Animation component with no
+            // controller asset (CharacterPuppet steps them on twos).
+            if (p.Contains("/Models/characters/zombie_"))
+            {
+                mi.importAnimation = true;
+                mi.animationType = ModelImporterAnimationType.Legacy;
+                mi.animationCompression = ModelImporterAnimationCompression.KeyframeReduction;
+                mi.resampleCurves = true;
+            }
         }
 
         private void OnPreprocessTexture()
         {
             string p = assetPath.Replace('\\', '/');
+            if (p.Contains("OneLastDrive/Resources/Models/"))
+            {
+                // A textured model's colour map (<name>_color, the Meshy models): mipmapped, clamped, at most 2048.
+                var mt = (TextureImporter)assetImporter;
+                mt.textureType = TextureImporterType.Default;
+                mt.sRGBTexture = true;
+                mt.mipmapEnabled = true;
+                mt.wrapMode = TextureWrapMode.Clamp;
+                mt.filterMode = FilterMode.Bilinear;
+                mt.anisoLevel = 2;
+                mt.maxTextureSize = 2048;
+                mt.textureCompression = TextureImporterCompression.Compressed;
+                return;
+            }
             if (!p.Contains("OneLastDrive/Resources/Atlases/")) return;
             var ti = (TextureImporter)assetImporter;
             ti.mipmapEnabled = false;        // cells are tiny; mips would bleed neighbours together
@@ -147,7 +302,10 @@ namespace OneLastDrive.EditorTools
 
         private static void Build(BuildTarget target, string path)
         {
-            ProjectSetup.Run(true);
+            // The one-time defaults if this checkout hasn't had them; identity and signing are
+            // applied again by IdentityBuildStep.
+            ProjectSetup.EnsureSetUp();
+            ProjectSetup.EnsureBuildScenes();
             var options = new BuildPlayerOptions
             {
                 scenes = new[] { ProjectSetup.MainScene },
@@ -159,6 +317,25 @@ namespace OneLastDrive.EditorTools
             var s = report.summary;
             Debug.Log("[OneLastDrive] " + target + ": " + s.result + " (" + s.totalSize / (1024 * 1024) + " MB, " + s.totalErrors + " errors)");
             if (Application.isBatchMode && s.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+        }
+    }
+
+    /// <summary>
+    /// Every build, from any menu or Build Profile: re-applies the package name / bundle identifier
+    /// and signing before it starts, and for iOS writes the bundle identifier, team and automatic
+    /// signing into the generated Xcode project, including one Unity appended to rather than replaced.
+    /// </summary>
+    public sealed class IdentityBuildStep : IPreprocessBuildWithReport, IPostprocessBuildWithReport
+    {
+        public int callbackOrder => 0;
+
+        public void OnPreprocessBuild(BuildReport report) => ProjectSetup.EnsureIdentity();
+
+        public void OnPostprocessBuild(BuildReport report)
+        {
+#if UNITY_IOS
+            if (report.summary.platform == BuildTarget.iOS) XcodeSigning.Apply(report.summary.outputPath);
+#endif
         }
     }
 }

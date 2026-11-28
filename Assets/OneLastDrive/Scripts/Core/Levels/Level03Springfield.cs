@@ -81,6 +81,16 @@ namespace OneLastDrive.Core.Levels
             k.Prop("windmill", 240, -30f, 20f);
             k.Building("farmhouse", 760, 42f);
             k.Prop("water_tower", 820, 60f, 0f);
+            // The farmyards, as people left them: drums and tyres by the barns, an old car rusting in the yard, a
+            // second barn and windmill on the right-hand farm. (All beyond the road's bounds: scenery only.)
+            k.Prop("oil_drum", 224, -48f, 10f);
+            k.Prop("oil_drum", 225.5f, -48.6f, 40f);
+            k.Prop("tire_pile", 196, -50f, 0f);
+            k.Prop("wreck_vintage", 262, -44f, 35f);
+            k.Building("barn", 720, 62f);
+            k.Prop("windmill", 792, 30f, -20f);
+            k.Prop("oil_drum", 735, 50f, 0f);
+            k.Prop("wreck_compact", 748, 30f, 100f);
             k.Trees(0, 1100, -14f, -30f, 18);
             k.Trees(0, 1100, 14f, 30f, 14);
             k.Prop("billboard", 340, 13.5f, -15f);
@@ -129,6 +139,10 @@ namespace OneLastDrive.Core.Levels
             k.Prop("tire_pile", 1590, 47f).Pushable = true;
             k.Prop("oil_drum", 1555, 46f).Pushable = true;
             k.Prop("oil_drum", 1556, 45f).Pushable = true;
+            // Left in the lot when the stop emptied: a compact by the station, the van round the diner's side.
+            k.Prop("wreck_compact", 1472, 62f, 80f);
+            k.Prop("wreck_van", 1702, 70f, -95f);
+            k.Prop("tire_pile", 1690, 72f, 0f);
 
             k.Horde(ZombieType.Shambler, 1420, 34f, 8, 7f, true, 0).OnRoad = false;
             k.Horde(ZombieType.Shambler, 1560, 45f, 10, 8f, false);
@@ -169,6 +183,17 @@ namespace OneLastDrive.Core.Levels
             k.Wrecks(2420, 2860, 10, 0.4f, 0.4f);
             k.Junk(2420, 2860, 8, 6f);
             k.Prop("wreck_sedan", 2648.5f, 2.3f, 90f, false);
+            // The rest of the strip: a filling station across from the motel, the town's water tower behind it,
+            // cars still parked nose-in at the motel and the diner, one waiting at the garage, its drums and tyres.
+            k.Building("gas_station", 2600, -32f);
+            k.Prop("water_tower", 2470, 52f, 0f);
+            k.Prop("wreck_taxi", 2546, 21f, 92f);
+            k.Prop("wreck_compact", 2578, 20.5f, 86f);
+            k.Prop("wreck_vintage", 2722, -21f, -88f);
+            k.Prop("wreck_van", 2780, 21f, 90f);
+            k.Prop("oil_drum", 2770, 23.5f, 0f);
+            k.Prop("oil_drum", 2771.2f, 24.4f, 30f);
+            k.Prop("tire_pile", 2800, 24f, 0f);
 
             // The barricade: junk wall across the road, barrier wings on both sides, a gap at the motel lot.
             var block = k.Prop("roadblock_junk", 3050, 0f, 0f);
@@ -210,6 +235,12 @@ namespace OneLastDrive.Core.Levels
             k.Trees(3500, 5600, -17f, -40f, 16);
             k.Building("farmhouse", 4600, -40f);
             k.Building("barn", 4640, -62f);
+            k.Prop("windmill", 4575, -27f, 30f);
+            k.Prop("wreck_vintage", 4625, -30f, -40f);
+            k.Building("farmhouse", 4300, 42f);
+            k.Building("barn", 4345, 62f);
+            k.Prop("water_tower", 4120, 56f, 0f);
+            k.Prop("tire_pile", 4320, 31f, 0f);
             k.Prop("grain_elevator", 5000, 60f, 0f);
             k.Prop("billboard", 4900, -14f, 12f);
             k.Prop("billboard", 3560, 14f, -10f);
@@ -235,6 +266,10 @@ namespace OneLastDrive.Core.Levels
             k.Building("diner", 5650, 30f);
             k.Prop("diner_sign", 5630, 12f, -90f);
             k.Prop("gas_pump", 5675, 13.5f, 90f);
+            // The Mother Road Garage at work: a van up on the apron, drums and tyres by the bay door.
+            k.Prop("wreck_van", 5712, 21f, 88f);
+            k.Prop("oil_drum", 5690, 20.5f, 0f);
+            k.Prop("tire_pile", 5722, 21f, 0f);
             k.Prop("route66_shield", 5620, -12f);
             for (float d = -16f; d <= 16.1f; d += 8f)
             {
@@ -300,7 +335,7 @@ namespace OneLastDrive.Core.Levels
             k.On(TriggerKind.Salvage, "l3_salvage_hint", "ts_ridgeback");
 
             k.Talk("l3_saints")
-                .Say(Speaker.Saint, "Afternoon, pilgrim! That's a mighty fine Stallion.")
+                .Say(Speaker.Saint, "Afternoon, pilgrim! Tidy little car you've armored there.")
                 .Say(Speaker.Saint, "The Saints'll take it off your hands. Blessings on you.")
                 .Say(Speaker.Cal, "Hold on to something.")
                 .Say(Speaker.June, "To WHAT?");
@@ -336,7 +371,10 @@ namespace OneLastDrive.Core.Levels
             k.On(TriggerKind.LevelEnd, "l3_end");
         }
 
-        /// <summary>The run a new player starts the slice with: Cal's own Stallion, a little scrap, the oil dropper.</summary>
+        /// <summary>
+        /// The run a new player starts the slice with: Cal's own Vance Stallion GT (a classic muscle coupe he
+        /// armoured himself, window grilles on all four sides), a little scrap and the oil dropper.
+        /// </summary>
         public static RunState FreshRun()
         {
             var r = new RunState
@@ -346,7 +384,6 @@ namespace OneLastDrive.Core.Levels
                 Scrap = 40,
                 Bond = 12f,
             };
-            r.Upgrades.Add("reinforced_grille");
             r.OwnedGear.Add("oil_dropper");
             return r;
         }

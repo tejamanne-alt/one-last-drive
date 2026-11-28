@@ -4,51 +4,72 @@
     {
       "name": "cal",
       "display_name": "Cal \"Wheels\" Navarro",
-      "size": [0.692, 1.857, 0.5],
+      "size": [0.778, 1.801, 0.361],
       "kind": "human",
       "height": 1.8
     },
     {
       "name": "june",
       "display_name": "June Okafor",
-      "size": [0.548, 1.459, 0.463],
+      "size": [0.58, 1.4, 0.337],
       "kind": "human",
       "height": 1.4
     },
     {
       "name": "zombie_shambler",
       "display_name": "Shambler",
-      "size": [0.744, 1.809, 0.489],
+      "size": [0.797, 1.75, 0.403],
       "kind": "zombie",
       "height": 1.75
     },
     {
       "name": "zombie_runner",
       "display_name": "Runner",
-      "size": [0.712, 1.76, 0.51],
+      "size": [0.869, 1.75, 0.325],
       "kind": "zombie",
       "height": 1.75
     },
     {
       "name": "zombie_bloater",
       "display_name": "Bloater",
-      "size": [1.344, 1.688, 0.92],
+      "size": [1.096, 1.749, 0.688],
       "kind": "zombie",
       "height": 1.75
     },
     {
       "name": "zombie_brute",
       "display_name": "Brute",
-      "size": [1.672, 2.592, 1.006],
+      "size": [1.763, 2.603, 0.752],
       "kind": "zombie",
       "height": 2.6
     },
     {
       "name": "gang_rider",
       "display_name": "Rust Saints Rider",
-      "size": [0.738, 1.89, 0.48],
-      "kind": "gang",
+      "size": [0.844, 1.8, 0.338],
+      "kind": "human",
       "height": 1.8
+    },
+    {
+      "name": "zombie_waitress",
+      "display_name": "Shambler (waitress)",
+      "size": [0.808, 1.679, 0.386],
+      "kind": "zombie",
+      "height": 1.68
+    },
+    {
+      "name": "zombie_student",
+      "display_name": "Runner (student)",
+      "size": [0.74, 1.65, 0.426],
+      "kind": "zombie",
+      "height": 1.65
+    },
+    {
+      "name": "zombie_attendant",
+      "display_name": "Shambler (attendant)",
+      "size": [1.016, 1.756, 1.072],
+      "kind": "zombie",
+      "height": 1.75
     }
   ]
 }

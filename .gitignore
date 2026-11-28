@@ -49,3 +49,11 @@ sim/**/obj/
 __pycache__/
 *.pyc
 .venv/
+
+# Written by the editor (BuildStamp.cs): the commit and build time shown in the game
+/Assets/OneLastDrive/Resources/BuildStamp.txt
+/Assets/OneLastDrive/Resources/BuildStamp.txt.meta
+
+# Built prompt page and its data (tools/prompts/build_page.py)
+tools/prompts/out/
+tools/review/out/

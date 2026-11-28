@@ -1,0 +1,1253 @@
+"""Fit the Meshy models in art/meshy/ to the asset contract (docs/ASSET_CONTRACT.md).
+
+    python tools/blender/build_all.py --kit cars --only vance_stallion_gt     (with the bpy venv)
+    python tools/blender/build_all.py --kit characters --only cal june gang_rider
+
+Importing this module registers an override for each model that has a Meshy source: build_all then builds that
+model from art/meshy/ instead of from its script, and falls back to the script when the file is missing.
+
+Meshy models keep their own texture. The colour map is saved beside the model as ``<name>_color.jpg`` and the
+manifest names it (``"texture"``); every textured face carries UV2 = (0, 1), which tells ComicToon to read that
+texture through UV0 instead of the shared atlas. Parts added here (lamp glow, June's sketchbook) use the atlas as
+usual, so one material still covers the whole model.
+
+Cars: turned to face -Y, scaled to their length in the catalog, origin centred between the axles on the ground;
+the four wheels are cut out at their hubs (found by fitting a circle to each tyre), the hood, doors and front end are
+cut out with dented copies for the damage swaps, glow discs go over the lamps, and the attach nodes are placed by
+casting rays at the body.
+
+Characters: rigged by Meshy with Unity humanoid bone names. Scaled to their height, kept skinned (the game poses the
+bones; see CharacterPuppet), and exported with the armature. Meshy exports everyone 1.70 m tall.
+"""
+
+from __future__ import annotations
+
+import math
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import bmesh  # noqa: E402
+import bpy  # noqa: E402
+from mathutils import Matrix, Quaternion, Vector  # noqa: E402
+from mathutils.bvhtree import BVHTree  # noqa: E402
+
+import kit_lib as K  # noqa: E402
+from kit_lib import MeshBuilder  # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+MESHY_DIR = os.path.join(ROOT, "art", "meshy")
+
+
+def source(kit, name):
+    for ext in (".glb", ".fbx"):
+        p = os.path.join(MESHY_DIR, kit, name + ext)
+        if os.path.exists(p):
+            return p
+    return None
+
+
+# ------------------------------------------------------------------ shared steps
+
+def textured(obj):
+    """UV0 stays Meshy's; UV2 = (0, 1) marks every face textured; vertex colour white."""
+    me = obj.data
+    while len(me.uv_layers) > 1:
+        me.uv_layers.remove(me.uv_layers[-1])
+    me.uv_layers[0].name = "UVMap"
+    part = me.uv_layers.new(name="UVPart")
+    part.data.foreach_set("uv", [0.0, 1.0] * len(me.loops))
+    for a in list(me.color_attributes):
+        me.color_attributes.remove(a)
+    col = me.color_attributes.new(name="Col", type="BYTE_COLOR", domain="CORNER")
+    col.data.foreach_set("color", [1.0, 1.0, 1.0, 1.0] * len(me.loops))
+    me.color_attributes.active_color = col
+    me.materials.clear()
+    me.materials.append(K.shared_material())
+
+
+def save_base_color(image, path, size):
+    """Writes the colour map as a JPEG of ``size`` pixels square."""
+    img = image.copy()
+    if img.size[0] != size:
+        img.scale(size, size)
+    img.filepath_raw = path
+    img.file_format = "JPEG"
+    try:
+        img.save(filepath=path, quality=90)
+    except TypeError:
+        img.save()
+    bpy.data.images.remove(img)
+
+
+def base_color_image(obj):
+    for slot in obj.material_slots:
+        m = slot.material
+        if m is None or not m.use_nodes:
+            continue
+        for link in m.node_tree.links:
+            if link.to_socket.name == "Base Color" and link.from_node.type == "TEX_IMAGE":
+                return link.from_node.image
+    raise RuntimeError("no base colour texture on %s" % obj.name)
+
+
+def decimate(obj, target_tris):
+    tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
+    if tris <= target_tris:
+        return tris
+    mod = obj.modifiers.new("Decimate", "DECIMATE")
+    mod.decimate_type = "COLLAPSE"
+    mod.ratio = target_tris / tris
+    mod.use_collapse_triangulate = True
+    bpy.context.view_layer.objects.active = obj
+    while obj.modifiers[0].name != "Decimate":
+        bpy.ops.object.modifier_move_up(modifier="Decimate")
+    bpy.ops.object.modifier_apply(modifier="Decimate")
+    return sum(len(p.vertices) - 2 for p in obj.data.polygons)
+
+
+def smooth(obj, angle_deg=40.0):
+    obj.data.shade_smooth()
+    if hasattr(obj.data, "set_sharp_from_angle"):
+        obj.data.set_sharp_from_angle(angle=math.radians(angle_deg))
+
+
+def tri_count(objs):
+    return K.triangle_count([o for o in objs if o.type == "MESH"])
+
+
+# ------------------------------------------------------------------ cars
+
+def fit_wheel(points, hub_x, side, ground):
+    """Fits a circle to the tyre's outer sidewall near ``hub_x`` (Meshy space, length along X)."""
+    best = None
+    slab = [p for p in points if side * p.y > 0.29 * SPAN and abs(p.x - hub_x) < 0.2 * SPAN and p.z < ground + 0.33 * SPAN]
+    for i in range(50):
+        r = (0.08 + i * 0.002) * SPAN
+        for j in range(11):
+            cx = hub_x + (-0.02 + j * 0.004) * SPAN
+            cz = ground + r
+            n = sum(1 for p in slab if abs(math.hypot(p.x - cx, p.z - cz) - r) < 0.004 * SPAN)
+            if best is None or n > best[0]:
+                best = (n, r, cx)
+    return best[1], best[2]
+
+
+SPAN = 1.0  # Meshy's car is about 1.9 units long; the fit's distances scale with it
+
+
+def faces_where(obj, test):
+    me = obj.data
+    out = []
+    for p in me.polygons:
+        if test(p.center, p.normal):
+            out.append(p.index)
+    return out
+
+
+def split(obj, face_ids, name):
+    """Moves the faces into a new object ``name`` (same mesh data layers)."""
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    me = obj.data
+    sel = set(face_ids)
+    for p in me.polygons:
+        p.select = p.index in sel
+    for e in me.edges:
+        e.select = False
+    for v in me.vertices:
+        v.select = False
+    for p in me.polygons:
+        if p.select:
+            for vi in p.vertices:
+                me.vertices[vi].select = True
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_mode(type="FACE")
+    bpy.ops.mesh.separate(type="SELECTED")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    new = [o for o in bpy.context.selected_objects if o != obj][0]
+    new.name = name
+    new.data.name = name
+    return new
+
+
+def set_origin(obj, origin):
+    obj.data.transform(Matrix.Translation(-Vector(origin)))
+    obj.location = Vector(origin)
+
+
+def dented_copy(obj, name, seed, amount, push=Vector((0, 0, 0)), crumple_axis=None, crumple_at=None, tilt=None):
+    """A damaged twin: the same faces pushed in by smooth noise, optionally tipped and shoved."""
+    me = obj.data.copy()
+    me.name = name
+    dup = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(dup)
+    dup.location = obj.location
+    rng = random.Random(seed)
+    bumps = [(Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))), rng.uniform(0.18, 0.4),
+              rng.uniform(0.5, 1.0)) for _ in range(7)]
+    lo = Vector([min(v.co[i] for v in me.vertices) for i in range(3)])
+    hi = Vector([max(v.co[i] for v in me.vertices) for i in range(3)])
+    ctr, half = (lo + hi) / 2, (hi - lo) / 2
+    for v in me.vertices:
+        rel = Vector([(v.co[i] - ctr[i]) / max(half[i], 1e-4) for i in range(3)])
+        d = 0.0
+        for c, r, w in bumps:
+            dist = (rel - c).length
+            if dist < r * 2.5:
+                d += w * math.exp(-(dist / r) ** 2)
+        n = v.normal
+        v.co -= n * (d * amount)
+        v.co += push
+        if crumple_axis is not None:
+            t = max(0.0, 1.0 - abs(v.co[crumple_axis] - crumple_at) / 0.35)
+            v.co.z += 0.05 * t * t
+    if tilt is not None:
+        axis, angle, pivot = tilt
+        me.transform(Matrix.Translation(pivot) @ Matrix.Rotation(angle, 4, axis) @ Matrix.Translation(-pivot))
+    return dup
+
+
+def ray(bvh, origin, direction):
+    hit = bvh.ray_cast(Vector(origin), Vector(direction).normalized(), 20.0)
+    return hit[0]
+
+
+def glow(builder_name, centres, kind):
+    """
+    Lamp glow: discs for round headlights, flat bars for tail lights and for light-bar headlights ("headbar", a
+    size pair); atlas white, emissive part. Each entry is (centre, size, kind override or None).
+    """
+    b = MeshBuilder()
+    for c, size, k in centres:
+        k = k or kind
+        if k == "head":
+            b.cylinder(c, size, 0.006, "y", 16, color="#FFF2C8", part=K.PART_EMISSIVE)
+        elif k == "headbar":
+            b.box(c, (size[0], 0.008, size[1]), color="#FFF2C8", part=K.PART_EMISSIVE)
+        else:
+            b.box(c, (size[0], 0.008, size[1]), color="#FF3020", part=K.PART_EMISSIVE)
+    return b.to_object(builder_name, origin=(0, 0, 0))
+
+
+def import_car(name, length, display, extra):
+    src = source("cars", name)
+    K.reset_scene()
+    bpy.ops.import_scene.gltf(filepath=src)
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    for o in list(bpy.context.scene.objects):
+        if o.type != "MESH":
+            bpy.data.objects.remove(o)
+    if len(meshes) > 1:
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in meshes:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = meshes[0]
+        bpy.ops.object.join()
+    body = meshes[0]
+    body.data.transform(body.matrix_world)
+    body.matrix_world = Matrix.Identity(4)
+    image = base_color_image(body)
+
+    # Meshy space: length along X, front at -X (the long low hood), Z up.
+    pts = [v.co.copy() for v in body.data.vertices]
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    global SPAN
+    SPAN = (hi.x - lo.x) / 1.903
+    tops = sorted(pts, key=lambda p: p.x)
+    front_top = max(p.z for p in tops[: len(tops) // 6])
+    rear_top = max(p.z for p in tops[-len(tops) // 6:])
+    flip = front_top > rear_top + 0.05 * (hi.z - lo.z)   # the hood is the lower end; turn round if it is at +X
+    if flip:
+        body.data.transform(Matrix.Rotation(math.pi, 4, "Z"))
+        pts = [v.co.copy() for v in body.data.vertices]
+        lo = Vector([min(p[i] for p in pts) for i in range(3)])
+        hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    ground = lo.z
+    low = [p for p in pts if p.z < ground + 0.015 * (hi.z - lo.z)]
+    fx = sum(p.x for p in low if p.x < 0) / max(1, sum(1 for p in low if p.x < 0))
+    rx = sum(p.x for p in low if p.x > 0) / max(1, sum(1 for p in low if p.x > 0))
+    fits = [fit_wheel(pts, hx, s, ground) for hx in (fx, rx) for s in (1, -1)]
+    r_front = (fits[0][0] + fits[1][0]) / 2
+    r_rear = (fits[2][0] + fits[3][0]) / 2
+    hub_f = (fits[0][1] + fits[1][1]) / 2
+    hub_r = (fits[2][1] + fits[3][1]) / 2
+
+    # To the contract: front to -Y (Meshy -X -> -Y), scale to length, origin between the axles on the ground.
+    s = length / (hi.x - lo.x)
+    mid = (hub_f + hub_r) / 2
+    M = Matrix.Scale(s, 4) @ Matrix.Rotation(math.radians(90), 4, "Z") @ Matrix.Translation((-mid, 0, -ground))
+    body.data.transform(M)
+    body.name = body.data.name = "Body"
+    rf, rr = r_front * s, r_rear * s
+    yf, yr = (hub_f - mid) * s, (hub_r - mid) * s
+    decimate(body, 16000)
+    textured(body)
+    smooth(body)
+
+    pts = [v.co for v in body.data.vertices]
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    half_w = max(abs(lo.x), abs(hi.x))
+    track_x = 0.0
+    tyre_pts = [p for p in pts if p.z < 0.03]
+    if tyre_pts:
+        track_x = sum(abs(p.x) for p in tyre_pts) / len(tyre_pts)
+
+    # Wheels: everything inside the tyre's cylinder, out past the inner sidewall.
+    inner = track_x - 0.17
+    wheels = {}
+    for nm, sx, yc, r in (("Wheel.FL", 1, yf, rf), ("Wheel.FR", -1, yf, rf), ("Wheel.RL", 1, yr, rr), ("Wheel.RR", -1, yr, rr)):
+        hub = Vector((sx * track_x, yc, r))
+        ids = faces_where(body, lambda c, n, hub=hub, sx=sx, r=r: sx * c.x > inner and math.hypot(c.y - hub.y, c.z - hub.z) < r * 1.02)
+        w = split(body, ids, nm)
+        set_origin(w, hub)
+        wheels[nm] = (w, hub)
+
+    # Damage swaps. Contract-space landmarks measured on this body.
+    bvh_body = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+    front_y, rear_y = lo.y, hi.y
+    ws_base = front_y + 0.335 * (hi.y - lo.y)       # where the hood meets the windscreen (measured on the sheet car)
+    hood_top = ray(bvh_body, (0, front_y + 0.6, 3), (0, 0, -1))
+    hood_ids = faces_where(body, lambda c, n: front_y + 0.12 < c.y < ws_base - 0.02 and n.z > 0.55
+                           and abs(c.x) < half_w * 0.86 and c.z > (hood_top.z - 0.2 if hood_top else 0.8))
+    hood = split(body, hood_ids, "Hood")
+    bumper_ids = faces_where(body, lambda c, n: c.y < front_y + 0.32 and c.z < (hood_top.z if hood_top else 1.0) - 0.05)
+    bumper = split(body, bumper_ids, "Bumper.F")
+    door_y0, door_y1 = ws_base + 0.13, ws_base + 1.39
+    doors = {}
+    for nm, sx in (("Door.L", 1), ("Door.R", -1)):
+        ids = faces_where(body, lambda c, n, sx=sx: sx * c.x > half_w * 0.82 and sx * n.x > 0.55
+                          and door_y0 < c.y < door_y1 and 0.33 < c.z < 0.97)
+        doors[nm] = split(body, ids, nm)
+    dented_copy(hood, "Hood.Damaged", 11, 0.07, crumple_axis=1, crumple_at=front_y + 0.45)
+    dented_copy(bumper, "Bumper.F.Damaged", 12, 0.035, push=Vector((0, 0.07, -0.02)),
+                tilt=(Vector((1, 0, 0)), math.radians(-5), Vector((0, front_y + 0.3, 0.3))))
+    dented_copy(doors["Door.L"], "Door.L.Damaged", 13, 0.08, push=Vector((-0.02, 0, 0)))
+    dented_copy(doors["Door.R"], "Door.R.Damaged", 14, 0.08, push=Vector((0.02, 0, 0)))
+
+    # Lamp glow and attach nodes, found by casting at the whole car.
+    bpy.context.view_layer.update()
+    whole = [o for o in bpy.context.scene.objects if o.type == "MESH" and not o.name.endswith(".Damaged")]
+    bm = bmesh.new()
+    for o in whole:
+        tmp = bmesh.new()
+        tmp.from_mesh(o.data)
+        tmp.transform(o.matrix_world)
+        me = bpy.data.meshes.new("tmp")
+        tmp.to_mesh(me)
+        bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
+        tmp.free()
+    bvh = BVHTree.FromBMesh(bm)
+    # Lamp and exhaust spots measured on this Meshy car (its Meshy space: ground at z -0.2947, 1.903 long).
+    lamp_z = (-0.005 - (-0.2947)) * s
+    heads = []
+    for lx in (0.095, 0.205):
+        for sx in (1, -1):
+            x = sx * lx * s
+            hit = ray(bvh, (x, front_y - 1.0, lamp_z), (0, 1, 0))
+            yy = (hit.y if hit else front_y + 0.12) - 0.004
+            heads.append(((x, yy, lamp_z), 0.034 * s, None))
+    glow("Light.Head", heads, "head")
+    tail_z = (0.03 - (-0.2947)) * s
+    tails = []
+    for sx in (1, -1):
+        x = sx * 0.1975 * s
+        hit = ray(bvh, (x, rear_y + 1.0, tail_z), (0, -1, 0))
+        yy = (hit.y if hit else rear_y - 0.12) + 0.004
+        tails.append(((x, yy, tail_z), (0.16 * s, 0.032 * s), None))
+    glow("Light.Tail", tails, "tail")
+
+    def top(y):
+        h = ray(bvh, (0, y, 4), (0, 0, -1))
+        return h.z if h else 1.0
+
+    def face(y_from, z, direction):
+        h = ray(bvh, (0, y_from, z), (0, direction, 0))
+        return h.y if h else y_from
+
+    grille_y = face(front_y - 1, lamp_z, 1)
+    roof_y = ws_base + 1.15
+    nodes = {
+        "Front": (0, front_y, 0.55),
+        "Attach.Ram": (0, front_y + 0.06, 0.45),
+        "Attach.Grille": (0, grille_y, lamp_z),
+        "Attach.Hood": (0, front_y + 0.75, top(front_y + 0.75)),
+        "Attach.Roof": (0, roof_y, top(roof_y)),
+        "Attach.ArmorL": (half_w * 0.96, (door_y0 + door_y1) / 2, 0.62),
+        "Attach.ArmorR": (-half_w * 0.96, (door_y0 + door_y1) / 2, 0.62),
+        "Attach.Rear": (0, rear_y - 0.04, 0.45),
+        "Attach.Cabin": (0, roof_y, 1.1),
+        # Hip points: high enough that a seated character's feet (shins angled into the footwell) stay above the
+        # floor, low enough that Cal's head clears the roof.
+        "Attach.Seat.Driver": (0.38, ws_base + 1.0, 0.60),
+        "Attach.Seat.Passenger": (-0.38, ws_base + 1.0, 0.60),
+        "Attach.Headlight.L": (0.205 * s, grille_y - 0.03, lamp_z),
+        "Attach.Headlight.R": (-0.205 * s, grille_y - 0.03, lamp_z),
+        "Attach.Exhaust": (0.17 * s, rear_y - 0.02, (-0.135 + 0.2947) * s),
+    }
+    for nm, p in nodes.items():
+        K.add_empty(nm, p)
+    bm.free()
+
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH" and o.name not in ("Light.Head", "Light.Tail"):
+            smooth(o)
+    tex = name + "_color"
+    save_base_color(image, os.path.join(K.MODELS_DIR, "cars", tex + ".jpg"), 2048)
+    e = dict(extra)
+    e.update({
+        "kind": "car", "wheel_radius": round(rf, 3), "wheel_radius_rear": round(rr, 3), "wheelbase": round(yr - yf, 3),
+        "track": round(2 * track_x, 3), "wheels": 4, "texture": tex, "source": os.path.relpath(src, ROOT),
+    })
+    return K.export_model(name, "cars", display_name=display, extra=e, smooth=True)
+
+
+# ------------------------------------------------------------------ the Rust Saints' vehicles
+
+def fit_circle(points, hub_x, band, ground, r_guess):
+    """
+    Places the tyre near ``hub_x`` (Meshy space), among the points within the lateral ``band`` (|y| range). The radius
+    and hub were measured by eye on a gridded render (fitting circles to Meshy's tyres latches onto rims, fenders and
+    swing arms); the hub is nudged to the middle of the contact patch when that is close by, and sits its radius
+    above the tyre's lowest point. Returns (radius, hub x, hub z).
+    """
+    lo_y, hi_y = band
+    near = [p for p in points if lo_y <= abs(p.y) <= hi_y and abs(p.x - hub_x) < r_guess * 0.6]
+    bottom = min(p.z for p in near)
+    patch = [p.x for p in near if p.z < bottom + 0.03 * r_guess]
+    cx = (min(patch) + max(patch)) / 2 if patch else hub_x
+    if abs(cx - hub_x) > 0.1 * r_guess:
+        cx = hub_x
+    return r_guess, cx, bottom + r_guess
+
+
+def import_vehicle(name, length, display, extra, cfg):
+    """
+    A vehicle from Meshy. Same steps as ``import_car`` (turned to face -Y, scaled to ``length``, origin between the
+    axles on the ground, wheels cut at their hubs, damage swaps, lamp glow, attach nodes), but every landmark comes
+    from ``cfg``, measured on the model in Meshy space (length along X, front at -X, Z up; Y across, +Y being the
+    vehicle's right). Optional in ``cfg``: ``origin`` "centre" (midway along the length, for long overhangs: trucks,
+    the RV, the trailer), ``parts`` cut out on their own (the tow rig's crane, tanks and winch), no ``hood`` /
+    ``bumper`` / ``door`` (the trailer has none), ``head_bars`` for light-bar headlights, and ``extra_nodes``
+    (a hitch). A vehicle with no front wheels (the trailer) gets a wheelbase of 0.
+    """
+    src = source("cars", name)
+    K.reset_scene()
+    bpy.ops.import_scene.gltf(filepath=src)
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    for o in list(bpy.context.scene.objects):
+        if o.type != "MESH":
+            bpy.data.objects.remove(o)
+    if len(meshes) > 1:
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in meshes:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = meshes[0]
+        bpy.ops.object.join()
+    body = meshes[0]
+    body.data.transform(body.matrix_world)
+    body.matrix_world = Matrix.Identity(4)
+    image = base_color_image(body)
+
+    pts = [v.co.copy() for v in body.data.vertices]
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    ground = lo.z
+    fits = {}
+    for nm, hub_x, band, r_guess in cfg["wheels"]:
+        fits[nm] = fit_circle(pts, hub_x, band, ground, r_guess)
+    # Both wheels of an axle share one hub height and radius; the hub sits its radius above the ground.
+    front = [f for n, f in fits.items() if n.startswith("Wheel.F")]
+    rear = [f for n, f in fits.items() if n.startswith("Wheel.R")]
+    r_rear = sum(f[0] for f in rear) / len(rear)
+    r_front = sum(f[0] for f in front) / len(front) if front else r_rear
+
+    s = length / (hi.x - lo.x)
+    if cfg.get("origin") == "centre" or not front:
+        mid = (lo.x + hi.x) / 2
+    else:
+        mid = (sum(f[1] for f in front) / len(front) + sum(f[1] for f in rear) / len(rear)) / 2
+
+    def C(x, y, z):
+        """Meshy space to the contract's (Blender, -Y forward, +X the vehicle's left)."""
+        return Vector((-y * s, (x - mid) * s, (z - ground) * s))
+
+    def meshy(c):
+        return Vector((c.y / s + mid, -c.x / s, c.z / s + ground))
+
+    def where(test):
+        """Faces whose centre (and normal) pass ``test`` in Meshy space."""
+        return lambda c, n: test(meshy(c), Vector((n.y, -n.x, n.z)))
+
+    M = Matrix.Scale(s, 4) @ Matrix.Rotation(math.radians(90), 4, "Z") @ Matrix.Translation((-mid, 0, -ground))
+    body.data.transform(M)
+    body.name = body.data.name = "Body"
+    decimate(body, cfg["tris"])
+    textured(body)
+    smooth(body)
+
+    # Wheels: the tyre, rim and hub inside the tyre's radius, within its lateral band (so a fork, a sissy bar or an
+    # exhaust passing the wheel stays put; the tyre's outer edge and sidewall bulge are round, so leaving them still
+    # does not show).
+    track = 0.0
+    hubs = {}
+    for nm, hub_x, band, r_guess in cfg["wheels"]:
+        r, cx, _ = fits[nm]
+        side = 0 if band[0] <= 0.0 else (1 if nm.endswith("L") or nm.endswith("L2") else -1)
+        hub = C(cx, 0, ground + r)
+        lat = (band[0] + band[1]) / 2 * s
+        hub.x = side * lat
+        track = max(track, 2 * lat if side else 0.0)
+        cut = cfg.get("wheel_cut", 0.99)
+        # Tandem axles: a wheel keeps to its own side of the gap to the next axle along.
+        reach = min([abs(cx - f[1]) / 2 for o, f in fits.items() if o != nm and abs(f[1] - cx) > 0.01] + [r * 2])
+        sel = faces_where(body, where(lambda m, n, cx=cx, r=r, band=band, side=side, reach=reach:
+                                      band[0] <= abs(m.y) <= band[1] and (side == 0 or -side * m.y > 0)
+                                      and abs(m.x - cx) < reach
+                                      and math.hypot(m.x - cx, m.z - (ground + r)) < r * cut))
+        w = split(body, sel, nm)
+        # Centre the hub between the wheel's front and back edges when both came away whole (a swing arm or an
+        # exhaust in the way leaves one edge short, and the measured hub stands).
+        ys = [v.co.y for v in w.data.vertices]
+        rm = r * s
+        if ys and 0.97 * rm < hub.y - min(ys) < 1.08 * rm and 0.97 * rm < max(ys) - hub.y < 1.08 * rm:
+            hub.y = (min(ys) + max(ys)) / 2
+        hubs[nm] = hub.copy()
+        set_origin(w, hub)
+
+    # Moving and damageable parts (the tow rig's crane, tanks and winch).
+    for nm, test, pivot in cfg.get("parts", []):
+        part = split(body, faces_where(body, where(test)), nm)
+        set_origin(part, C(*pivot))
+
+    # Damage swaps (dents scaled to a car's size: a truck's are no deeper than a car's).
+    front_y = C(lo.x, 0, 0).y
+    dent = min(length, 5.0) / 4.8
+    if "hood" in cfg:
+        hood = split(body, faces_where(body, where(cfg["hood"])), "Hood")
+        bumper = split(body, faces_where(body, where(cfg["bumper"])), "Bumper.F")
+        doors = {nm: split(body, faces_where(body, where(lambda m, n, sx=sx: cfg["door"](m, n) and -sx * m.y > 0)), nm)
+                 for nm, sx in (("Door.L", 1), ("Door.R", -1))}
+        dented_copy(hood, "Hood.Damaged", 21, 0.05 * dent)
+        dented_copy(bumper, "Bumper.F.Damaged", 22, 0.03 * dent, push=Vector((0, 0.05, -0.02)),
+                    tilt=(Vector((1, 0, 0)), math.radians(-5), Vector((0, front_y + 0.3, 0.3))))
+        dented_copy(doors["Door.L"], "Door.L.Damaged", 23, 0.06 * dent, push=Vector((-0.02, 0, 0)))
+        dented_copy(doors["Door.R"], "Door.R.Damaged", 24, 0.06 * dent, push=Vector((0.02, 0, 0)))
+
+    # Lamp glow, found by casting at the whole vehicle from in front and behind.
+    bpy.context.view_layer.update()
+    bm = bmesh.new()
+    for o in [o for o in bpy.context.scene.objects if o.type == "MESH" and not o.name.endswith(".Damaged")]:
+        tmp = bmesh.new()
+        tmp.from_mesh(o.data)
+        tmp.transform(o.matrix_world)
+        me = bpy.data.meshes.new("tmp")
+        tmp.to_mesh(me)
+        bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
+        tmp.free()
+    bvh = BVHTree.FromBMesh(bm)
+    rear_y = C(hi.x, 0, 0).y
+
+    def face_y(c, direction):
+        start = Vector((c.x, front_y - 1.0 if direction > 0 else rear_y + 1.0, c.z))
+        h = ray(bvh, start, (0, direction, 0))
+        return h.y if h else c.y
+
+    heads = []
+    for (y, z, rad) in cfg.get("head", []):
+        c = C(0, y, z)
+        heads.append(((c.x, face_y(c, 1) - 0.004, c.z), rad * s, "head"))
+    for (y, z, w, h) in cfg.get("head_bars", []):
+        c = C(0, y, z)
+        heads.append(((c.x, face_y(c, 1) - 0.004, c.z), (w * s, h * s), "headbar"))
+    if heads:
+        glow("Light.Head", heads, "head")
+    tails = []
+    for (y, z, w, h) in cfg.get("tail", []):
+        c = C(0, y, z)
+        tails.append(((c.x, face_y(c, -1) + 0.004, c.z), (w * s, h * s), None))
+    if tails:
+        glow("Light.Tail", tails, "tail")
+
+    def top(x, y=0.0):
+        c = C(x, y, 0)
+        h = ray(bvh, (c.x, c.y, 50), (0, 0, -1))
+        return h.z if h else c.z
+
+    n = cfg.get("nodes")
+    nodes = {
+        "Front": (0, front_y, C(0, 0, cfg.get("front_z", (lo.z + hi.z) / 2)).z),
+        "Attach.Rear": (0, rear_y - 0.04, C(0, 0, cfg.get("rear_z", lo.z + 0.3 * (hi.z - lo.z))).z),
+    }
+    for nm, p in cfg.get("extra_nodes", {}).items():
+        nodes[nm] = tuple(C(*p))
+    lamp = C(0, *(cfg["head"][0][:2] if cfg.get("head") else cfg["head_bars"][0][:2])) if n else None
+    grille = C(lo.x, 0, n["grille_z"]) if n else None
+    nodes.update({} if not n else {
+        "Front": (0, front_y, C(0, 0, n["front_z"]).z),
+        "Attach.Ram": (0, front_y + 0.05, C(0, 0, n["front_z"]).z),
+        "Attach.Grille": (0, face_y(grille, 1), grille.z),
+        "Attach.Hood": tuple(C(n["hood_x"], 0, 0).xy) + (top(n["hood_x"]),),
+        "Attach.Roof": tuple(C(n["roof_x"], 0, 0).xy) + (top(n["roof_x"]),),
+        "Attach.Cabin": tuple(C(n["roof_x"], 0, n["cabin_z"])),
+        "Attach.ArmorL": tuple(C(n["door_x"], -n["side_y"], n["door_z"])),
+        "Attach.ArmorR": tuple(C(n["door_x"], n["side_y"], n["door_z"])),
+        "Attach.Rear": (0, rear_y - 0.04, C(0, 0, n["rear_z"]).z),
+        "Attach.Seat.Driver": tuple(C(*n["seat"])),
+        "Attach.Seat.Passenger": tuple(C(*n["seat2"])),
+        "Attach.Headlight.L": (abs(lamp.x), face_y(lamp, 1) - 0.03, lamp.z),
+        "Attach.Headlight.R": (-abs(lamp.x), face_y(lamp, 1) - 0.03, lamp.z),
+        "Attach.Exhaust": tuple(C(*n["exhaust"])),
+    })
+    for nm, p in nodes.items():
+        K.add_empty(nm, p)
+    bm.free()
+
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH" and o.name not in ("Light.Head", "Light.Tail"):
+            smooth(o)
+    tex = name + "_color"
+    save_base_color(image, os.path.join(K.MODELS_DIR, "cars", tex + ".jpg"), cfg.get("texture_px", 2048))
+    e = dict(extra)
+    e.update({
+        "wheel_radius": round(r_front * s, 3), "wheel_radius_rear": round(r_rear * s, 3),
+        "wheelbase": round(sum(h.y for n, h in hubs.items() if n.startswith("Wheel.R")) / len(rear)
+                           - sum(h.y for n, h in hubs.items() if n.startswith("Wheel.F")) / len(front), 3) if front else 0.0,
+        "track": round(track, 3), "wheels": len(cfg["wheels"]),
+        "texture": tex, "source": os.path.relpath(src, ROOT),
+    })
+    return K.export_model(name, "cars", display_name=display, extra=e, smooth=True)
+
+
+def _box(x0, x1, z0, z1, y0=0.0, y1=9.0):
+    """A Meshy-space box test on a face centre: x and z ranges, |y| range."""
+    return lambda m, n: x0 <= m.x <= x1 and z0 <= m.z <= z1 and y0 <= abs(m.y) <= y1
+
+
+# Landmarks measured on each model in Meshy space (ortho views with a coordinate grid).
+BIKE = {
+    "tris": 7000, "texture_px": 1024, "wheel_cut": 0.97,
+    "wheels": [("Wheel.FL", -0.683, (0.0, 0.05), 0.262), ("Wheel.RL", 0.572, (0.0, 0.06), 0.231)],
+    # The fuel tank stands in for the hood, the front crash bars for the bumper, the engine's side covers for doors.
+    "hood": lambda m, n: _box(-0.26, 0.11, 0.02, 0.24, 0.0, 0.10)(m, n) and n.z > 0.2,
+    "bumper": _box(-0.36, -0.10, -0.36, -0.04, 0.10, 0.30),
+    "door": lambda m, n: _box(-0.15, 0.25, -0.40, 0.0, 0.06, 0.20)(m, n) and abs(n.y) > 0.5,
+    "head": [(0.0, 0.226, 0.034)],
+    "tail": [(0.0, -0.02, 0.08, 0.035)],
+    "nodes": {"front_z": -0.25, "grille_z": 0.226, "hood_x": -0.08, "roof_x": 0.42, "cabin_z": 0.35, "door_x": 0.05,
+              "side_y": 0.16, "door_z": -0.15, "rear_z": -0.1, "seat": (0.42, 0.0, 0.08), "seat2": (0.62, 0.0, 0.12),
+              "exhaust": (0.66, 0.15, -0.27)},
+}
+RAIDER = {
+    "tris": 7000,
+    "wheels": [("Wheel.FL", -0.529, (0.22, 0.36), 0.127), ("Wheel.FR", -0.529, (0.22, 0.36), 0.127),
+               ("Wheel.RL", 0.493, (0.22, 0.36), 0.127), ("Wheel.RR", 0.493, (0.22, 0.36), 0.127)],
+    "hood": lambda m, n: _box(-0.85, -0.32, -0.03, 0.12, 0.0, 0.33)(m, n) and n.z > 0.55,
+    "bumper": _box(-0.96, -0.80, -0.34, -0.03),
+    "door": lambda m, n: _box(-0.29, 0.41, -0.23, 0.03, 0.30, 0.40)(m, n) and abs(n.y) > 0.55,
+    "head": [(0.20, -0.078, 0.029), (-0.20, -0.078, 0.029), (0.265, -0.078, 0.029), (-0.265, -0.078, 0.029)],
+    "tail": [(0.22, -0.066, 0.175, 0.022), (-0.22, -0.066, 0.175, 0.022)],
+    "nodes": {"front_z": -0.12, "grille_z": -0.08, "hood_x": -0.6, "roof_x": 0.06, "cabin_z": 0.08, "door_x": 0.06,
+              "side_y": 0.36, "door_z": -0.1, "rear_z": -0.12, "seat": (-0.11, -0.15, -0.10),
+              "seat2": (-0.11, 0.15, -0.10), "exhaust": (0.93, -0.2, -0.24)},
+}
+TOWRIG = {
+    "tris": 12000,
+    "wheels": [("Wheel.FL", -0.541, (0.18, 0.32), 0.144), ("Wheel.FR", -0.541, (0.18, 0.32), 0.144),
+               ("Wheel.RL", 0.59, (0.18, 0.32), 0.144), ("Wheel.RR", 0.59, (0.18, 0.32), 0.144)],
+    # The crane (boom, cable and hook) swings about its foot behind the winch; one yellow fuel tank under each door;
+    # the big winch drum behind the cab.
+    "parts": [
+        ("Hook", _box(0.33, 1.0, 0.02, 0.5, 0.0, 0.07), (0.36, 0.0, 0.05)),
+        ("WeakPoint.TankL", lambda m, n: _box(-0.31, 0.05, -0.33, -0.16, 0.14, 0.33)(m, n) and m.y < 0, (-0.13, -0.24, -0.245)),
+        ("WeakPoint.TankR", lambda m, n: _box(-0.31, 0.05, -0.33, -0.16, 0.14, 0.33)(m, n) and m.y > 0, (-0.13, 0.24, -0.245)),
+        ("WeakPoint.Winch", _box(0.17, 0.31, 0.01, 0.16, 0.0, 0.26), (0.24, 0.0, 0.085)),
+    ],
+    "hood": lambda m, n: _box(-0.85, -0.36, -0.02, 0.15, 0.0, 0.30)(m, n) and n.z > 0.5,
+    "bumper": _box(-0.96, -0.78, -0.41, -0.05),
+    "door": lambda m, n: _box(-0.30, -0.06, -0.15, 0.20, 0.15, 0.30)(m, n) and abs(n.y) > 0.6,
+    "head": [(0.20, -0.111, 0.043), (-0.193, -0.111, 0.043)],
+    "tail": [(0.226, -0.13, 0.09, 0.03), (-0.226, -0.13, 0.09, 0.03)],
+    "nodes": {"front_z": -0.2, "grille_z": -0.05, "hood_x": -0.6, "roof_x": -0.18, "cabin_z": 0.15, "door_x": -0.18,
+              "side_y": 0.25, "door_z": 0.0, "rear_z": -0.2, "seat": (-0.18, -0.10, 0.02), "seat2": (-0.18, 0.10, 0.02),
+              "exhaust": (0.035, -0.222, 0.41)},
+}
+
+
+# Cal's later cars and the other vehicles on the road, each at its real-world length (the registrations below): the
+# Kestrel a 1969 pony coupe's 4.72 m, the Coronet a 1949 cruiser's 5.3 m, the Stratos a modern supercar's 4.78 m, the
+# Volta a compact EV's 4.26 m, the Ridgeback a lifted short-bed 4x4's 5.0 m, the Wanderer a 24-foot motorhome's
+# 7.4 m, the Titan a long-nose sleeper tractor's 8.6 m (4.1 m to its stacks), and the trailer 13 m, where its
+# Meshy proportions give a real trailer's 4.2 m height. The Rust Saints: chopper 2.5 m, a 1970s sedan 5.4 m, and the boss, a
+# 1950s heavy wrecker built up with a plough and armour, 8.5 m with its boom (the length its fight is tuned to). Wheels found by contact patch and tyre profile; lamps, hood,
+# doors and seats measured on gridded renders. Seats are hip points (Meshy space): a car's at 0.6 m, a pickup's
+# and an RV's higher, a semi's at 1.75 m; the driver on the left (Meshy -Y).
+def _car_wheels(fx, rx, band_f, band_r, rf, rr):
+    return [("Wheel.FL", fx, band_f, rf), ("Wheel.FR", fx, band_f, rf), ("Wheel.RL", rx, band_r, rr), ("Wheel.RR", rx, band_r, rr)]
+
+
+THOROUGHBRED = {
+    "tris": 12000,
+    "wheels": _car_wheels(-0.599, 0.525, (0.244, 0.351), (0.257, 0.371), 0.142, 0.136),
+    "hood": lambda m, n: _box(-0.88, -0.27, 0.05, 0.2, 0.0, 0.33)(m, n) and n.z > 0.55,
+    "bumper": _box(-0.96, -0.86, -0.28, 0.05),
+    "door": lambda m, n: _box(-0.18, 0.20, -0.16, 0.13, 0.31, 0.40)(m, n) and abs(n.y) > 0.55,
+    "head": [(0.243, -0.013, 0.041), (-0.243, -0.013, 0.041), (0.12, -0.013, 0.033), (-0.12, -0.013, 0.033)],
+    "tail": [(0.21, 0.03, 0.18, 0.035), (-0.21, 0.03, 0.18, 0.035)],
+    "nodes": {"front_z": -0.05, "grille_z": -0.01, "hood_x": -0.55, "roof_x": 0.1, "cabin_z": 0.18, "door_x": 0.0,
+              "side_y": 0.37, "door_z": -0.02, "rear_z": -0.05, "seat": (0.08, -0.152, -0.04),
+              "seat2": (0.08, 0.152, -0.04), "exhaust": (0.93, -0.19, -0.12)},
+}
+KESTREL = {
+    "tris": 12000,
+    "wheels": _car_wheels(-0.590, 0.551, (0.271, 0.385), (0.27, 0.388), 0.143, 0.144),
+    "hood": lambda m, n: _box(-0.88, -0.25, 0.04, 0.2, 0.0, 0.36)(m, n) and n.z > 0.55,
+    "bumper": _box(-0.96, -0.86, -0.3, 0.04),
+    "door": lambda m, n: _box(-0.16, 0.22, -0.18, 0.12, 0.33, 0.42)(m, n) and abs(n.y) > 0.55,
+    "head": [(0.291, -0.008, 0.041), (-0.293, -0.008, 0.041)],
+    "tail": [(0.268, 0.031, 0.1, 0.06), (-0.268, 0.031, 0.1, 0.06)],
+    "nodes": {"front_z": -0.06, "grille_z": -0.01, "hood_x": -0.55, "roof_x": 0.15, "cabin_z": 0.18, "door_x": 0.03,
+              "side_y": 0.39, "door_z": -0.03, "rear_z": -0.06, "seat": (0.08, -0.152, -0.056),
+              "seat2": (0.08, 0.152, -0.056), "exhaust": (0.93, -0.23, -0.13)},
+}
+CORONET = {
+    "tris": 12000,
+    "wheels": _car_wheels(-0.640, 0.523, (0.247, 0.332), (0.248, 0.326), 0.141, 0.137),
+    "hood": lambda m, n: _box(-0.88, -0.32, 0.05, 0.22, 0.0, 0.34)(m, n) and n.z > 0.55,
+    "bumper": _box(-0.96, -0.88, -0.3, 0.06),
+    "door": lambda m, n: _box(-0.12, 0.18, -0.2, 0.12, 0.30, 0.40)(m, n) and abs(n.y) > 0.55,
+    "head": [(0.25, 0.012, 0.041), (-0.248, 0.012, 0.041)],
+    "tail": [(0.264, -0.029, 0.03, 0.07), (-0.266, -0.029, 0.03, 0.07)],
+    # An open convertible as built (no top to cut out as "Roof"). Its bench cushions are modelled, 0.76 m up, so the
+    # hip points sit on them (0.85 m), not inside them: down at 0.57 m the cushions, the seat backs and the folded top
+    # hid Cal and June entirely.
+    "nodes": {"front_z": -0.08, "grille_z": -0.03, "hood_x": -0.6, "roof_x": 0.0, "cabin_z": 0.12, "door_x": 0.03,
+              "side_y": 0.37, "door_z": -0.04, "rear_z": -0.1, "seat": (-0.02, -0.13, 0.0),
+              "seat2": (-0.02, 0.13, 0.0), "exhaust": (0.9, -0.2, -0.24)},
+}
+STRATOS = {
+    "tris": 12000,
+    "wheels": _car_wheels(-0.504, 0.601, (0.261, 0.393), (0.259, 0.398), 0.14, 0.135),
+    "hood": lambda m, n: _box(-0.85, -0.38, -0.05, 0.2, 0.0, 0.36)(m, n) and n.z > 0.55,
+    "bumper": _box(-0.96, -0.82, -0.24, -0.02),
+    "door": lambda m, n: _box(-0.30, 0.12, -0.12, 0.12, 0.34, 0.45)(m, n) and abs(n.y) > 0.55,
+    "head_bars": [(0.272, -0.014, 0.19, 0.014), (-0.267, -0.014, 0.19, 0.014)],
+    "tail": [(0.24, 0.087, 0.19, 0.014), (-0.247, 0.087, 0.19, 0.014)],
+    "nodes": {"front_z": -0.1, "grille_z": -0.05, "hood_x": -0.6, "roof_x": 0.0, "cabin_z": 0.1, "door_x": -0.1,
+              "side_y": 0.42, "door_z": -0.03, "rear_z": -0.08, "seat": (-0.05, -0.15, -0.128),
+              "seat2": (-0.05, 0.15, -0.128), "exhaust": (0.93, -0.17, -0.11)},   # a supercar's low seat: hips 0.25 m up
+}
+VOLTA = {
+    "tris": 12000,
+    "wheels": _car_wheels(-0.595, 0.607, (0.309, 0.413), (0.289, 0.411), 0.144, 0.142),
+    "hood": lambda m, n: _box(-0.88, -0.42, 0.0, 0.2, 0.0, 0.4)(m, n) and n.z > 0.55,
+    "bumper": _box(-0.96, -0.86, -0.36, 0.0),
+    "door": lambda m, n: _box(-0.30, 0.45, -0.22, 0.15, 0.36, 0.48)(m, n) and abs(n.y) > 0.55,
+    "head_bars": [(0.25, 0.022, 0.2, 0.014), (0.0, 0.005, 0.3, 0.012), (-0.25, 0.022, 0.2, 0.014)],
+    "tail": [(0.0, 0.108, 0.68, 0.018)],
+    "nodes": {"front_z": -0.12, "grille_z": -0.1, "hood_x": -0.65, "roof_x": 0.2, "cabin_z": 0.15, "door_x": 0.05,
+              "side_y": 0.42, "door_z": -0.05, "rear_z": -0.12, "seat": (-0.08, -0.17, -0.093),
+              "seat2": (-0.08, 0.17, -0.093), "exhaust": (0.92, 0.0, -0.25)},
+}
+RIDGEBACK = {
+    "tris": 14000, "wheel_cut": 1.06,   # mud tyres: the tread blocks stand proud of the measured radius
+    # Radius to the tread tips (the median tyre profile falls between the blocks and set the hubs 5 cm low).
+    "wheels": _car_wheels(-0.596, 0.512, (0.24, 0.40), (0.24, 0.40), 0.175, 0.173),
+    "hood": lambda m, n: _box(-0.88, -0.42, 0.05, 0.25, 0.0, 0.36)(m, n) and n.z > 0.55,
+    "bumper": _box(-0.96, -0.86, -0.3, 0.05),
+    "door": lambda m, n: _box(-0.36, -0.02, -0.12, 0.2, 0.30, 0.40)(m, n) and abs(n.y) > 0.55,
+    "head": [(0.254, 0.028, 0.036), (-0.257, 0.028, 0.036)],
+    "tail": [(0.308, 0.035, 0.05, 0.09), (-0.315, 0.035, 0.05, 0.09)],
+    "nodes": {"front_z": -0.05, "grille_z": 0.03, "hood_x": -0.65, "roof_x": -0.1, "cabin_z": 0.25, "door_x": -0.19,
+              "side_y": 0.38, "door_z": 0.0, "rear_z": -0.08, "seat": (-0.12, -0.145, -0.11),
+              "seat2": (-0.12, 0.145, -0.11), "exhaust": (0.9, -0.25, -0.2)},
+}
+WANDERER = {
+    "tris": 12000, "origin": "centre",
+    "wheels": _car_wheels(-0.723, 0.297, (0.179, 0.253), (0.131, 0.27), 0.116, 0.115),
+    "hood": lambda m, n: _box(-0.96, -0.84, -0.12, 0.05, 0.0, 0.26)(m, n) and n.z > 0.45,
+    "bumper": _box(-0.97, -0.9, -0.4, -0.15),
+    "door": lambda m, n: _box(-0.80, -0.62, -0.2, 0.15, 0.24, 0.33)(m, n) and abs(n.y) > 0.55,
+    "head": [(0.171, -0.167, 0.028), (-0.171, -0.167, 0.028)],
+    "tail": [(0.226, -0.119, 0.035, 0.04), (-0.233, -0.119, 0.035, 0.04)],
+    "nodes": {"front_z": -0.2, "grille_z": -0.17, "hood_x": -0.9, "roof_x": -0.3, "cabin_z": 0.15, "door_x": -0.7,
+              "side_y": 0.3, "door_z": -0.05, "rear_z": -0.2, "seat": (-0.68, -0.11, -0.146),
+              "seat2": (-0.68, 0.11, -0.146), "exhaust": (0.9, -0.2, -0.33)},
+}
+TITAN = {
+    "tris": 14000, "origin": "centre",
+    "wheels": _car_wheels(-0.762, 0.465, (0.207, 0.289), (0.141, 0.302), 0.13, 0.129)
+              + [("Wheel.RL2", 0.755, (0.141, 0.302), 0.124), ("Wheel.RR2", 0.755, (0.141, 0.302), 0.124)],
+    "hood": lambda m, n: _box(-0.93, -0.52, -0.1, 0.1, 0.0, 0.3)(m, n) and n.z > 0.5,
+    "bumper": _box(-0.97, -0.9, -0.46, -0.25),
+    "door": lambda m, n: _box(-0.46, -0.30, -0.25, 0.15, 0.22, 0.32)(m, n) and abs(n.y) > 0.55,
+    "head": [(0.17, -0.174, 0.022), (0.23, -0.174, 0.022), (-0.17, -0.174, 0.022), (-0.23, -0.174, 0.022)],
+    "tail": [(0.212, -0.224, 0.09, 0.025), (-0.218, -0.224, 0.09, 0.025)],
+    "extra_nodes": {"Attach.Hitch": (0.61, 0.0, -0.12)},   # the fifth wheel, between the rear axles
+    "nodes": {"front_z": -0.25, "grille_z": -0.1, "hood_x": -0.7, "roof_x": -0.42, "cabin_z": 0.2, "door_x": -0.38,
+              "side_y": 0.3, "door_z": -0.05, "rear_z": -0.25, "seat": (-0.40, -0.146, 0.004),
+              "seat2": (-0.40, 0.146, 0.004), "exhaust": (-0.33, -0.27, 0.46)},
+}
+TRAILER = {
+    "tris": 6000, "origin": "centre", "texture_px": 1024,
+    "wheels": [("Wheel.RL", 0.565, (0.077, 0.186), 0.085), ("Wheel.RR", 0.565, (0.077, 0.186), 0.085),
+               ("Wheel.RL2", 0.736, (0.077, 0.186), 0.086), ("Wheel.RR2", 0.736, (0.077, 0.186), 0.086)],
+    "tail": [(0.14, -0.119, 0.065, 0.02), (-0.142, -0.119, 0.065, 0.02)],
+    "front_z": 0.0,
+    "extra_nodes": {"Attach.Hitch": (-0.85, 0.0, -0.135)},   # the kingpin under the front
+}
+
+
+def vehicle(name, length, display, extra, cfg):
+    def build():
+        return import_vehicle(name, length, display, extra, cfg)
+    return build
+
+
+def gang_bike():
+    return import_vehicle("rust_saints_bike", 2.5, "Rust Saints Chopper",
+                       {"kind": "gang", "brand": "Rust Saints", "paint": "#C25A26"}, BIKE)
+
+
+def gang_raider():
+    return import_vehicle("rust_saints_raider", 5.4, "Rust Saints Raider",
+                       {"kind": "gang", "brand": "Rust Saints", "paint": "#B4532A"}, RAIDER)
+
+
+def gang_towrig():
+    return import_vehicle("rust_saints_towrig", 8.5, "Rust Saints Tow Rig",
+                       {"kind": "boss", "brand": "Rust Saints", "paint": "#7A3B1E", "hook_pivot_axis": "x",
+                        "weak_points": ["WeakPoint.TankL", "WeakPoint.TankR", "WeakPoint.Winch"]}, TOWRIG)
+
+
+# ------------------------------------------------------------------ characters
+
+# The infected's clips: the game's name for each, the Meshy actions that can supply it (first found), whether to pin
+# it in place (the falls travel metres; the game moves the body itself), and whether to turn it to face forward
+# (Hit_Reaction_1 stands half turned away; the brute's fall starts side on).
+ZOMBIE_CLIPS = [
+    ("WalkSlow", ["Walk_Slowly_and_Look_Around"], False, False),
+    ("Walk", ["Walking"], False, False),
+    ("Run", ["Running"], False, False),
+    ("Hit", ["Hit_Reaction_to_Waist", "Hit_Reaction_1"], False, True),
+    ("Thrown", ["Shot_and_Blown_Back"], True, False),
+    ("Fall", ["Shot_in_the_Back_and_Fall", "falling_down"], True, True),
+    ("Attack", ["Zombie_Scream"], False, False),
+]
+CLIP_FPS = 15   # keys per second in the game's clips (the game steps them at 12, "on twos")
+
+
+def channelbag(action):
+    from bpy_extras import anim_utils
+    return anim_utils.action_get_channelbag_for_slot(action, action.slots[0])
+
+
+def _keys(action, path, index):
+    for fc in channelbag(action).fcurves:
+        if fc.data_path == path and fc.array_index == index:
+            return fc
+    return None
+
+
+def _hips_yaw(arm, action, fwd_local, start_only=False):
+    """Mean facing of the hips over a clip (or its first sixth), degrees (0: facing -Y, the way the model stands)."""
+    ad = arm.animation_data
+    ad.action = action
+    ad.action_slot = action.slots[0]
+    f0, f1 = int(action.frame_range[0]), int(action.frame_range[1])
+    if start_only:
+        f1 = f0 + max(1, (f1 - f0) // 6)
+    sx = sy = 0.0
+    for f in range(f0, f1 + 1, max(1, (f1 - f0) // 24)):
+        bpy.context.scene.frame_set(f)
+        v = arm.pose.bones["Hips"].matrix.to_3x3() @ fwd_local
+        a = math.atan2(v.x, -v.y)
+        sx += math.cos(a)
+        sy += math.sin(a)
+    return math.degrees(math.atan2(sy, sx))
+
+
+def _turn_hips(action, quat):
+    """Turns the whole clip about the vertical: every Hips rotation and offset key, in the bone's own frame."""
+    rot = [_keys(action, 'pose.bones["Hips"].rotation_quaternion', i) for i in range(4)]
+    if all(rot):
+        for j in range(len(rot[0].keyframe_points)):
+            q = quat @ Quaternion([rot[i].keyframe_points[j].co.y for i in range(4)])
+            for i in range(4):
+                rot[i].keyframe_points[j].co.y = q[i]
+    loc = [_keys(action, 'pose.bones["Hips"].location', i) for i in range(3)]
+    if all(loc):
+        for j in range(len(loc[0].keyframe_points)):
+            v = quat @ Vector([loc[i].keyframe_points[j].co.y for i in range(3)])
+            for i in range(3):
+                loc[i].keyframe_points[j].co.y = v[i]
+    for fc in channelbag(action).fcurves:
+        fc.update()
+
+
+def _pin_hips(action, rest):
+    """
+    Keeps a clip in place: the hips keep their rise and fall but not their travel across the ground. Hips offsets
+    are keyed in the bone's own frame, which needn't line up with the ground, so each key goes to the armature's
+    frame (Z up), loses its across-the-ground part (back to the first key's), and comes back.
+    """
+    loc = [_keys(action, 'pose.bones["Hips"].location', i) for i in range(3)]
+    if not all(loc):
+        return
+    inv = rest.inverted()
+    first = rest @ Vector([loc[i].keyframe_points[0].co.y for i in range(3)])
+    for j in range(len(loc[0].keyframe_points)):
+        v = rest @ Vector([loc[i].keyframe_points[j].co.y for i in range(3)])
+        v.x, v.y = first.x, first.y
+        w = inv @ v
+        for i in range(3):
+            kp = loc[i].keyframe_points[j]
+            kp.co.y = kp.handle_left.y = kp.handle_right.y = w[i]
+    for fc in loc:
+        fc.update()
+
+
+def bake_clips(arm, src, scale, clips, ref_walk=None):
+    """
+    Brings Meshy's animation clips onto ``arm`` (the game model's armature, scaled and with its transforms applied)
+    as actions named for the game. Meshy exports the animations as the same rig (same bones, same rest pose), so the
+    rotation keys carry over as they are; offset keys are scaled with the model. Returns {name: seconds}.
+    ``ref_walk``: the model's own Walk, when these clips are borrowed from another of the infected (same rig), so the
+    ones that must face the way the walk does are turned to it.
+    """
+    objs_before, acts_before = set(bpy.data.objects), set(bpy.data.actions)
+    bpy.ops.import_scene.fbx(filepath=src, use_anim=True, ignore_leaf_bones=False)
+    fps = bpy.context.scene.render.fps / bpy.context.scene.render.fps_base
+    new_objs = [o for o in bpy.data.objects if o not in objs_before]
+    src_arm = next(o for o in new_objs if o.type == "ARMATURE")
+    k = scale / src_arm.scale.x
+    imported = {}
+    for a in bpy.data.actions:
+        if a not in acts_before:
+            parts = a.name.split("|")
+            imported[parts[1] if len(parts) >= 3 else parts[-1]] = a
+    for o in new_objs:
+        bpy.data.objects.remove(o, do_unlink=True)
+
+    rest = arm.data.bones["Hips"].matrix_local.to_3x3()
+    up_local = (rest.inverted() @ Vector((0, 0, 1))).normalized()
+    fwd_local = (rest.inverted() @ Vector((0, -1, 0))).normalized()
+    arm.animation_data_create()
+    made, lengths = [], {}
+    walk_yaw = _hips_yaw(arm, ref_walk, fwd_local) if ref_walk is not None else None
+    for game, candidates, in_place, face in clips:
+        src_act = next((imported[c] for c in candidates if c in imported), None)
+        if src_act is None:
+            print("  no clip for", game)
+            continue
+        act = src_act.copy()
+        act.name = game
+        act.use_fake_user = True
+        for fc in channelbag(act).fcurves:
+            if fc.data_path.endswith(".location"):
+                for kp in fc.keyframe_points:
+                    kp.co.y *= k
+                    kp.handle_left.y *= k
+                    kp.handle_right.y *= k
+            fc.update()
+        if in_place:
+            _pin_hips(act, rest)
+        if game == "Walk":
+            walk_yaw = _hips_yaw(arm, act, fwd_local)
+        if face and walk_yaw is not None:
+            # Turn it to start facing the way the walk faces (a fall turns as it goes, so judge by its start).
+            off = _hips_yaw(arm, act, fwd_local, True) - walk_yaw
+            off = (off + 180.0) % 360.0 - 180.0
+            if abs(off) > 20.0:
+                turn = Quaternion(up_local, math.radians(-off))
+                _turn_hips(act, turn)
+                if abs(((_hips_yaw(arm, act, fwd_local, True) - walk_yaw) + 180.0) % 360.0 - 180.0) > abs(off):
+                    _turn_hips(act, Quaternion(up_local, math.radians(2 * off)))
+        lengths[game] = round((act.frame_range[1] - act.frame_range[0]) / fps, 3)
+        made.append(act)
+    for a in imported.values():
+        bpy.data.actions.remove(a)
+    if ref_walk is None:
+        arm.animation_data.action = made[0]
+        arm.animation_data.action_slot = made[0].slots[0]
+    bpy.context.scene.render.fps = int(round(fps))
+    bpy.context.scene.render.fps_base = 1.0
+    return lengths
+
+
+HUMAN_BONES = ["Hips", "Spine", "Chest", "Neck", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm",
+               "RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg",
+               "RightFoot"]
+
+
+def sketchbook(arm, hand_bone):
+    """June's red sketchbook, held at her right hand and riding on the hand bone."""
+    b = MeshBuilder()
+    b.box((0, 0, 0), (0.03, 0.22, 0.28), color="#B3302A", bevel=0.006)
+    b.box((0.0, 0.004, 0.0), (0.034, 0.2, 0.265), color=K.PAL["cream"])
+    b.box((0.0, 0.0, 0.0), (0.036, 0.22, 0.02), color="#B3302A")
+    b.box((-0.018, 0.0, 0.06), (0.004, 0.08, 0.08), color=K.PAL["mustard"])
+    bone = arm.data.bones[hand_bone]
+    hand = arm.matrix_world @ bone.head_local
+    obj = b.to_object("Prop.Sketchbook", origin=(0, 0, 0))
+    obj.location = hand + Vector((-0.04, -0.02, -0.1))
+    bpy.context.view_layer.update()
+    mw = obj.matrix_world.copy()
+    obj.parent = arm
+    obj.parent_type = "BONE"
+    obj.parent_bone = hand_bone
+    bpy.context.view_layer.update()
+    obj.matrix_world = mw
+    return obj
+
+
+def import_character(name, height, display, extra, texture_px=2048, max_tris=None, prop=False, arm_clear=7.0, clips=None,
+                     borrow=None):
+    """``arm_clear``: how far out from straight down (degrees) the game hangs the upper arms, so the hands clear the
+    body: a few degrees for most, wide for the bloater's belly and the brute's bulk (manifest ``arm_clear``).
+    ``borrow``: another of the infected whose clips fill the ones this model's own animation file lacks (the same
+    Meshy rig); the manifest names it (``clip_borrowed``)."""
+    src = source("characters", name)
+    K.reset_scene()
+    bpy.ops.import_scene.fbx(filepath=src, use_anim=False, ignore_leaf_bones=False)
+    arm = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+    mesh = next(o for o in bpy.context.scene.objects if o.type == "MESH")
+    for o in list(bpy.context.scene.objects):
+        if o not in (arm, mesh):
+            bpy.data.objects.remove(o)
+    arm.animation_data_clear()
+    for a in list(bpy.data.actions):
+        bpy.data.actions.remove(a)
+    image = base_color_image(mesh)
+
+    # Scale to height and bake every transform into the data, feet on the ground.
+    bpy.context.view_layer.update()
+    lo, hi = K.scene_bounds([mesh])
+    k = height / (hi.z - lo.z)
+    arm.scale = arm.scale * k
+    scale = arm.scale.x
+    bpy.ops.object.select_all(action="DESELECT")
+    arm.select_set(True)
+    mesh.select_set(True)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.context.view_layer.update()
+    lo, hi = K.scene_bounds([mesh])
+    for o in (arm,):
+        o.location.z -= lo.z
+    bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
+
+    if max_tris:
+        decimate(mesh, max_tris)
+    mesh.name = mesh.data.name = "Body"
+    textured(mesh)
+    smooth(mesh, 60.0)
+    arm.name = "Armature"
+    nodes = {}
+    W = arm.matrix_world
+    for b in HUMAN_BONES:
+        if b in arm.data.bones:
+            nodes[b] = K._round(K.to_unity(W @ arm.data.bones[b].head_local))
+    if prop:
+        sk = sketchbook(arm, "RightHand")
+        nodes["Prop.Sketchbook"] = K._round(K.to_unity(sk.matrix_world.translation))
+    tex = name + "_color"
+    save_base_color(image, os.path.join(K.MODELS_DIR, "characters", tex + ".jpg"), texture_px)
+    e = dict(extra)
+    e.update({"height": round(height, 3), "skinned": True, "arm_clear": arm_clear, "texture": tex,
+              "source": os.path.relpath(src, ROOT)})
+    anims = source("characters", name + "_animations") if clips else None
+    if anims:
+        e["clips"] = bake_clips(arm, anims, scale, clips)
+        e["clip_source"] = os.path.relpath(anims, ROOT)
+        missing = [c for c in clips if c[0] not in e["clips"]]
+        if borrow and missing:
+            other = source("characters", borrow + "_animations")
+            e["clips"].update(bake_clips(arm, other, scale, missing, ref_walk=bpy.data.actions.get("Walk")))
+            e["clip_borrowed"] = {"from": os.path.relpath(other, ROOT), "clips": [c[0] for c in missing]}
+    return K.export_skinned(name, "characters", display, e, nodes, clip_fps=CLIP_FPS if anims else None)
+
+
+# ------------------------------------------------------------------ static props
+
+def import_static(name, display, category, fit, max_tris, texture_px=2048, extra=None, rotor=None, kit="route66",
+                  turn=0.0, front=False):
+    """A textured Meshy model that stands still (a building, a tower, a statue): one mesh scaled so its ``fit``
+    ("width", metres) or ("height", metres) is right, its base on the ground and its footing (the lowest tenth of it)
+    centred on the origin, facing -Y as Meshy builds it, decimated to ``max_tris``; its colour map is saved beside
+    it and the footprint is the footing's.
+
+    ``rotor``: a part that turns (the windmill's wheel), as test(centre, normal) on each face in Meshy's own units
+    (before scaling): those faces become ``Rotor``, its origin at their middle, turning about its local Y axis.
+    ``kit``: where the source is (``art/meshy/<kit>/``) and the model goes; ``turn``: degrees about Z to bring its
+    front to -Y (a vehicle Meshy built nose to -X takes 90); ``fit`` may also be ("length", metres) along Y once
+    turned; ``front``: add the ``Front`` marker the cars kit's wrecks carry, at the nose, half a metre up."""
+    def build():
+        src = source(kit, name)
+        K.reset_scene()
+        bpy.ops.import_scene.gltf(filepath=src)
+        meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+        image = base_color_image(meshes[0])
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in meshes:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = meshes[0]
+        if len(meshes) > 1:
+            bpy.ops.object.join()
+        mesh = bpy.context.view_layer.objects.active
+        for o in list(bpy.context.scene.objects):
+            if o is not mesh:
+                bpy.data.objects.remove(o)
+        mesh.parent = None
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        wheel = faces_where(mesh, rotor) if rotor else []
+        if turn:
+            mesh.data.transform(Matrix.Rotation(math.radians(turn), 4, "Z"))
+        lo, hi = K.scene_bounds([mesh])
+        axis, metres = fit
+        k = metres / {"width": hi.x - lo.x, "length": hi.y - lo.y, "height": hi.z - lo.z}[axis]
+        mesh.data.transform(Matrix.Scale(k, 4))
+        lo, hi = K.scene_bounds([mesh])
+        foot = [v.co for v in mesh.data.vertices if v.co.z < lo.z + 0.1 * (hi.z - lo.z)]
+        fx0, fx1 = min(p.x for p in foot), max(p.x for p in foot)
+        fy0, fy1 = min(p.y for p in foot), max(p.y for p in foot)
+        mesh.data.transform(Matrix.Translation((-(fx0 + fx1) / 2, -(fy0 + fy1) / 2, -lo.z)))
+        decimate(mesh, max_tris) if not wheel else None    # (decimating would renumber the wheel's faces)
+        mesh.name = mesh.data.name = "Body"
+        textured(mesh)
+        smooth(mesh, 50.0)
+        if wheel:
+            rot = split(mesh, wheel, "Rotor")
+            vs = [v.co for v in rot.data.vertices]
+            hub = Vector(((min(v.x for v in vs) + max(v.x for v in vs)) / 2, sum(v.y for v in vs) / len(vs),
+                          (min(v.z for v in vs) + max(v.z for v in vs)) / 2))
+            set_origin(rot, hub)
+        if front:
+            lo, hi = K.scene_bounds([mesh])
+            K.add_empty("Front", (0.0, lo.y, 0.5))
+        tex = name + "_color"
+        save_base_color(image, os.path.join(K.MODELS_DIR, kit, tex + ".jpg"), texture_px)
+        e = {"category": category, "solid": True, "texture": tex, "source": os.path.relpath(src, ROOT)}
+        e.update(extra or {})
+        return K.export_model(name, kit, display_name=display,
+                              footprint=(round(fx1 - fx0, 2), round(fy1 - fy0, 2)), extra=e, smooth=True)
+    return build
+
+
+# ------------------------------------------------------------------ registration
+
+def car_stallion():
+    return import_car("vance_stallion_gt", 4.7, "Vance Stallion GT", {"brand": "Vance Motor Co.", "paint": "#8C1C13"})
+
+
+def char_cal():
+    return import_character("cal", 1.80, "Cal \"Wheels\" Navarro", {"kind": "human", "skin": "#FFFFFF", "cloth": "#FFFFFF"},
+                            max_tris=10000)
+
+
+def char_june():
+    return import_character("june", 1.40, "June Okafor", {"kind": "human", "skin": "#FFFFFF", "cloth": "#FFFFFF"}, prop=True)
+
+
+def char_rider():
+    return import_character("gang_rider", 1.80, "Rust Saints Rider", {"kind": "human", "skin": "#FFFFFF", "cloth": "#FFFFFF"},
+                            texture_px=1024)
+
+
+def zombie(name, height, display, max_tris, arm_clear=7.0, borrow=None):
+    """The infected: textures at 1024 and lean meshes, since dozens share the screen."""
+    def build():
+        return import_character(name, height, display, {"kind": "zombie", "skin": "#FFFFFF", "cloth": "#FFFFFF"},
+                                texture_px=1024, max_tris=max_tris, arm_clear=arm_clear, clips=ZOMBIE_CLIPS,
+                                borrow=borrow)
+    return build
+
+
+OVERRIDES = {
+    ("cars", "vance_stallion_gt"): car_stallion,
+    ("cars", "rust_saints_bike"): gang_bike,
+    ("cars", "rust_saints_raider"): gang_raider,
+    ("cars", "rust_saints_towrig"): gang_towrig,
+    ("cars", "vance_thoroughbred"): vehicle("vance_thoroughbred", 4.75, "Vance Thoroughbred",
+                                            {"kind": "car", "brand": "Vance Motor Co.", "paint": "#2F6DB5"}, THOROUGHBRED),
+    ("cars", "meridian_kestrel"): vehicle("meridian_kestrel", 4.72, "Meridian Kestrel",
+                                          {"kind": "car", "brand": "Meridian", "paint": "#E8641E"}, KESTREL),
+    ("cars", "coronet_skyliner"): vehicle("coronet_skyliner", 5.3, "Coronet Skyliner",
+                                          {"kind": "car", "brand": "Coronet", "paint": "#7FC8C0", "roof_removable": True}, CORONET),
+    ("cars", "stratos_r9"): vehicle("stratos_r9", 4.78, "Stratos R9",
+                                    {"kind": "car", "brand": "Stratos Racing", "paint": "#F2B705"}, STRATOS),
+    ("cars", "volta_arc"): vehicle("volta_arc", 4.26, "Volta Arc",
+                                   {"kind": "car", "brand": "Volta", "paint": "#DDE6EA", "electric": True}, VOLTA),
+    ("cars", "ridgeback_outlaw"): vehicle("ridgeback_outlaw", 5.0, "Ridgeback Outlaw 4x4",
+                                          {"kind": "car", "brand": "Ridgeback", "paint": "#6B7140"}, RIDGEBACK),
+    ("cars", "pioneer_wanderer"): vehicle("pioneer_wanderer", 7.4, "Pioneer Wanderer RV",
+                                          {"kind": "car", "brand": "Pioneer Coach", "paint": "#E9DFC4",
+                                           "mobile_safe_stop": True}, WANDERER),
+    ("cars", "halvorsen_titan18"): vehicle("halvorsen_titan18", 8.6, "Halvorsen Titan 18",
+                                           {"kind": "car", "brand": "Halvorsen Freight", "paint": "#1E3F66", "tow_hitch": True,
+                                            "extra_wheels": ["Wheel.RL2", "Wheel.RR2"]}, TITAN),
+    ("cars", "halvorsen_trailer"): vehicle("halvorsen_trailer", 13.0, "Halvorsen Freight Trailer",
+                                           {"kind": "trailer", "brand": "Halvorsen Freight", "paint": "#1E3F66",
+                                            "extra_wheels": ["Wheel.RL2", "Wheel.RR2"]}, TRAILER),
+    ("characters", "cal"): char_cal,
+    ("characters", "june"): char_june,
+    ("characters", "gang_rider"): char_rider,
+    ("characters", "zombie_shambler"): zombie("zombie_shambler", 1.75, "Shambler", 3500),
+    ("characters", "zombie_runner"): zombie("zombie_runner", 1.75, "Runner", 3500),
+    ("characters", "zombie_bloater"): zombie("zombie_bloater", 1.75, "Bloater", 4000, arm_clear=30.0),
+    ("characters", "zombie_brute"): zombie("zombie_brute", 2.60, "Brute", 4500, arm_clear=36.0),
+    # Women among the infected: a shambler and a runner (new models with no scripted stand-in).
+    ("characters", "zombie_waitress"): zombie("zombie_waitress", 1.68, "Shambler (waitress)", 3500),
+    ("characters", "zombie_student"): zombie("zombie_student", 1.65, "Runner (student)", 3500),
+    # The gas station attendant (a shambler); Meshy gave him only his walks and run, so his hit, thrown, fall and
+    # attack are the shambler's (the same rig).
+    ("characters", "zombie_attendant"): zombie("zombie_attendant", 1.75, "Shambler (attendant)", 3500,
+                                               borrow="zombie_shambler"),
+    # Abandoned vehicles beside the burnt-out sedan (Meshy built them nose to -X, and stubby: the van is fitted to a
+    # van's height and the taxi to a sedan's width, so neither comes out too wide)
+    ("cars", "wreck_van"): import_static("wreck_van", "Rusted Van", "wreck", ("height", 2.0), 9000, kit="cars", turn=90.0,
+                                         front=True, texture_px=2048, extra={"kind": "wreck", "paint": "#7FA3C4"}),
+    ("cars", "wreck_taxi"): import_static("wreck_taxi", "Abandoned Taxi", "wreck", ("width", 2.0), 9000, kit="cars",
+                                          turn=90.0, front=True, texture_px=2048, extra={"kind": "wreck", "paint": "#D9B65A"}),
+    # The burnt-out sedan itself (replacing its scripted stand-in), a rusting compact and a graffiti-tagged 1940s sedan
+    ("cars", "wreck_sedan"): import_static("wreck_sedan", "Burnt-out Sedan", "wreck", ("length", 4.6), 9000, kit="cars",
+                                           turn=90.0, front=True, texture_px=2048, extra={"kind": "wreck", "paint": "#3A2E28"}),
+    ("cars", "wreck_compact"): import_static("wreck_compact", "Rusted Compact", "wreck", ("width", 1.7), 9000, kit="cars",
+                                             front=True, texture_px=2048, extra={"kind": "wreck", "paint": "#C9C2B2"}),
+    ("cars", "wreck_vintage"): import_static("wreck_vintage", "Tagged 1940s Sedan", "wreck", ("length", 4.8), 9000,
+                                             kit="cars", front=True, texture_px=2048,
+                                             extra={"kind": "wreck", "paint": "#8A5A3A"}),
+    # The roadside structures Meshy made from their reference sheets (each replaces its part-built model in
+    # route66_structures.py; sizes are the part-built models' and the sheets' at a real scale).
+    ("route66", "roadside_giant"): import_static("roadside_giant", "Roadside Giant", "landmark", ("height", 9.0), 6000),
+    ("route66", "motel_block"): import_static("motel_block", "Motel Block", "building", ("width", 24.9), 12000),
+    ("route66", "garage"): import_static("garage", "Garage", "building", ("height", 6.6), 12000),
+    # The pickups: a car battery and a jerry can
+    ("route66", "pickup_part_battery"): import_static("pickup_part_battery", "Car Battery", "pickup", ("width", 0.33), 2000,
+                                                      texture_px=1024, extra={"solid": False, "pickup": "part_battery"}),
+    ("route66", "pickup_fuel_can"): import_static("pickup_fuel_can", "Fuel Can", "pickup", ("height", 0.5), 2000,
+                                                  texture_px=1024, extra={"solid": False, "pickup": "fuel"}),
+    ("route66", "gas_station"): import_static("gas_station", "Gas Station", "building", ("width", 12.5), 12000),
+    ("route66", "diner"): import_static("diner", "Diner", "building", ("width", 16.7), 12000),
+    ("route66", "grain_elevator"): import_static("grain_elevator", "Grain Elevator", "landmark", ("height", 24.2), 12000),
+    ("route66", "water_tower"): import_static("water_tower", "Water Tower", "landmark", ("height", 17.5), 12000),
+    # the windmill's wheel: the front slab of its head (Meshy units: y < -0.185 above the platform)
+    ("route66", "windmill"): import_static("windmill", "Farm Windmill", "landmark", ("height", 9.5), 12000,
+                                           rotor=lambda c, n: c.y < -0.185 and c.z > 0.36),
+}
+
+for (kit, nm), fn in OVERRIDES.items():
+    if not source(kit, nm):
+        continue
+    K.OVERRIDES[(kit, nm)] = fn
+    if not any(md.name == nm for md in K.REGISTRY.get(kit, [])):
+        K.REGISTRY.setdefault(kit, []).append(K.ModelDef(nm, kit, fn, "Meshy model"))

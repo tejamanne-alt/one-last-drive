@@ -35,6 +35,9 @@ def main(argv=None):
     summary = []
     for kit in kits:
         __import__(MODULES[kit])
+    import meshy_import  # noqa: F401  (the Meshy models replace their scripted stand-ins)
+    import route66_structures  # noqa: F401  (props and buildings modelled from parts after their reference sheets)
+    for kit in kits:
         print("[%s]" % kit)
         for m in K.build_kit(kit, only=args.only):
             summary.append(m)

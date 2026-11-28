@@ -1,14 +1,26 @@
 {
     "name": "OneLastDrive.Editor",
     "rootNamespace": "OneLastDrive.EditorTools",
-    "references": ["OneLastDrive.Core", "OneLastDrive.Game"],
-    "includePlatforms": ["Editor"],
+    "references": [
+        "OneLastDrive.Core",
+        "OneLastDrive.Game",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.0.0",
+            "define": "OLD_INPUTSYSTEM_PACKAGE"
+        }
+    ],
     "noEngineReferences": false
 }

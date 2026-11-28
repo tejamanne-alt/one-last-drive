@@ -2,12 +2,14 @@
   "name": "garage",
   "kit": "route66",
   "display_name": "Garage",
-  "size": [10.3, 6.0, 12.15],
+  "size": [11.804, 6.6, 5.959],
   "nodes": {
     "Body": [0.0, 0.0, 0.0]
   },
-  "triangles": 1560,
-  "footprint": [10.3, 12.15],
+  "triangles": 8134,
+  "footprint": [11.04, 5.96],
   "category": "building",
-  "solid": true
+  "solid": true,
+  "texture": "garage_color",
+  "source": "art/meshy/route66/garage.glb"
 }

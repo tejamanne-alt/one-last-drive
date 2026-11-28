@@ -2,12 +2,16 @@
   "name": "billboard",
   "kit": "route66",
   "display_name": "Billboard",
-  "size": [10.0, 7.0, 0.5],
+  "size": [10.1, 6.874, 1.54],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.77]
   },
-  "triangles": 1568,
+  "triangles": 3696,
   "footprint": [7.5, 0.5],
   "category": "sign",
-  "solid": true
+  "solid": true,
+  "texture": "billboard_color",
+  "source": "art/references/billboard_views.png",
+  "method": "parts"
 }

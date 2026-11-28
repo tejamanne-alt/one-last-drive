@@ -99,7 +99,20 @@ def preview_material(manifest, night=False):
         m.inputs[7].default_value = _hex_linear(hexcol)
         return m.outputs[2]
 
-    base = mul(attr.outputs["Color"], tex.outputs["Color"])
+    detail = tex.outputs["Color"]
+    if manifest.get("texture"):
+        # A textured model (Meshy): faces with UVPart.y = 1 read its own colour map, as ComicToon does.
+        mtex = n.new("ShaderNodeTexImage")
+        mtex.image = bpy.data.images.load(os.path.join(K.MODELS_DIR, manifest["kit"], manifest["texture"] + ".jpg"),
+                                          check_existing=True)
+        link(uv0.outputs["UV"], mtex.inputs["Vector"])
+        pick = n.new("ShaderNodeMix")
+        pick.data_type = "RGBA"
+        link(sep.outputs["Y"], pick.inputs["Factor"])
+        link(tex.outputs["Color"], pick.inputs[6])
+        link(mtex.outputs["Color"], pick.inputs[7])
+        detail = pick.outputs[2]
+    base = mul(attr.outputs["Color"], detail)
     base = tint(base, manifest.get("paint", "#FFFFFF"), mask(1))
     base = tint(base, manifest.get("skin", "#FFFFFF"), mask(4))
     base = tint(base, manifest.get("cloth", "#FFFFFF"), mask(5))

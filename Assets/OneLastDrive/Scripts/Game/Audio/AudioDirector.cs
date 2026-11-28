@@ -645,6 +645,7 @@ namespace OneLastDrive.Game.Audio
                 case SimEventType.BloaterExploded: SfxAt(SfxKind.BloaterPop, worldPos, 1f); Duck(0.3f, 0.6f); break;
                 case SimEventType.BruteStopped: Impact(0.9f, worldPos); Sfx(SfxKind.Landing, 0.8f, 0.8f); break;
                 case SimEventType.BruteSmashed: Impact(0.8f, worldPos); SfxAt(SfxKind.ZombieHit, worldPos, 1f); break;
+                case SimEventType.BruteSlam: Impact(0.55f, worldPos); Sfx(SfxKind.MetalClank, 0.9f, 0.7f); break;
                 case SimEventType.CarImpact: Impact(e.Value / 25f, worldPos); break;
                 case SimEventType.WallScrape: Sfx(SfxKind.Scrape, Mathf.Clamp01(e.Value / 20f)); break;
                 case SimEventType.Landed: if (e.Value > 3.5f) Sfx(SfxKind.Landing, Mathf.Clamp01(e.Value / 10f)); break;

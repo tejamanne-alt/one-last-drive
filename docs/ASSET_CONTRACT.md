@@ -2,7 +2,9 @@
 
 Every model in One Last Drive is built by a Python script in `tools/blender/` and
 exported with `kit_lib.export_model`. Nothing is modelled by hand, so any asset can
-be rebuilt or restyled in one run. This file is the contract between those scripts
+be rebuilt or restyled in one run. The exceptions are the models made in Meshy from the
+prompt sheets (`art/meshy/`): `meshy_import.py` fits them to this contract in the same run
+(see "Meshy models" below). This file is the contract between those scripts
 and the Unity code that loads the models. If you change one side, change the other.
 
 ## Toolchain
@@ -46,7 +48,7 @@ with **UV0**. Unity ignores the imported material and applies
 `OneLastDrive/ComicToon`.
 
 **UV2.x is the part index**, read by the shader to recolour or light a part.
-UV2.y is free (set to 0).
+UV2.y is 0, except on a textured model's faces, where it is 1 (see "Meshy models").
 
 | UV2.x | Part | Shader behaviour |
 | --- | --- | --- |
@@ -144,6 +146,104 @@ A single mesh (or a few) per model. Moving sub-parts get their own named meshes
 (for example `Rotor` on the windmill). Upgrades have their origin at the attach
 point they bolt onto and face forward like the car.
 
+## Props and buildings modelled from parts
+
+The roadside props and buildings with a reference sheet (`art/references/<name>_views.png`) are modelled from
+parts in Blender, the way the kick-off project builds its streets (`tools/blender/route66_structures.py` and its
+group modules `r66_motel.py`, `r66_farm.py`, `r66_props.py`; the kit code `bk_*.py` is ported from kick-off): the
+gas station and its pumps, the diner and its sign, the motel wing and its sign, the garage, the billboard, the
+farmhouse, barn and grain elevator, the scenic-view sign, the oil drum, the car battery and fuel can pickups, the
+water tower and the windmill.
+
+- **Real geometry.** Walls have their openings cut, with recessed windows (frames, mullions, sills) and doors
+  (linings, panels, glass), trims, bands, copings, roofs (shingled and corrugated slopes, flat roofs, the diner's
+  loaf roof), rails, posts, pipes, ladders, lamps and roof plant, each sized after the sheet.
+- **Colour.** Every face's material puts its base colour in the vertex colours; the model's own atlas
+  (`<name>_color.jpg`, named in the manifest's `"texture"`) multiplies it: weathering maps projected onto each wall
+  (peeling paint, rust runs, dirt at the base, streaks under sills), wear scaled to each small part, and
+  absolute-colour tiles where the vertex colour is white (glass with the room behind it, painted-metal skins, timber,
+  sign faces). All faces have UV2.y = 1, so ComicToon reads that atlas; UV2.x is 0, 2 for lamps and bulbs (they
+  glow) and 3 for glass.
+- **Meshy first.** The motel wing, gas station, diner, garage, grain elevator, water tower, windmill, car battery and fuel
+  can now come from Meshy
+  models of the same sheets (see "Meshy models"); their part-built versions stay in the scripts and build again if
+  the Meshy source (`art/meshy/route66/<name>.glb`) is removed. The other eight are built from parts.
+- **Materials from the Meshy models.** `tools/blender/meshy_swatches.py` photographs material swatches straight off
+  the Meshy structures (`art/meshy/swatches/`: the gas station's red paint, cream render and its pumps' faces, the
+  motel's teal and coral, the garage's brick, the water tower's blue paint), and the part-built props paint with
+  them at their real scale: the gas pump wears the station pumps' own faces, the diner and motel signs the same red,
+  cream and teal, the oil drum the tower's paint in its own blue, the farmhouse chimney the garage's brick, so the
+  two kinds of model sit together.
+- **Manifest.** `"source"` names the sheet and `"method": "parts"`; the windmill's wheel is its own `Rotor`,
+  spinning about its axle. Sizes follow the sheets' proportions at a realistic scale, and the collision footprints
+  in `World.cs` follow the models.
+
+`docs/previews/route66_vs_sheets.jpg` sets each model (from Meshy or from parts) beside its sheet's front view; `docs/previews/route66.png` is
+the whole kit in the game's shading.
+
+## Meshy models
+
+Cal, June, the Rust Saints rider, the Vance Stallion GT and Cal's later cars (the Coronet Skyliner, Stratos
+R9, Volta Arc, Ridgeback Outlaw, Pioneer Wanderer, Halvorsen Titan 18 and its trailer, and two with no level
+yet: the Meridian Kestrel and the Vance Thoroughbred), the Rust Saints' chopper, raider and tow rig, and the
+seven infected (shambler, runner, bloater, brute, the two women: the waitress, a shambler, and the
+student, a runner, and the gas station attendant, a shambler whose hit and fall clips are the shambler's), the Wrench
+Giant (`roadside_giant`, a statue), seven roadside structures (the motel wing, gas station, diner, garage, grain
+elevator, water tower and windmill, made in Meshy from their reference sheets), the car battery and fuel can pickups,
+and the roadside wrecks (the burnt-out sedan `wreck_sedan`, `wreck_van`, a rusted van, `wreck_taxi`, an abandoned
+taxi, `wreck_compact`, a rusting compact, and `wreck_vintage`, a graffiti-tagged 1940s sedan; the level kit strews
+them in turn) come from Meshy. The still ones are each one textured mesh scaled to a real width,
+length or height, the footing on the origin; the windmill's wheel is cut out as its `Rotor`, and the wrecks carry the
+cars kit's `Front` marker. They all come from Meshy
+(`art/meshy/`) and replace their scripted stand-ins. They follow the rules above, with these differences:
+
+- **Their own texture.** The colour map is saved beside the model as `<name>_color.jpg` (2048 px;
+  the rider and the infected 1024) and named in the manifest (`"texture"`). Their faces have UV2 = (0, 1): UV0 is
+  Meshy's own unwrap into that map, the vertex colour is white, and ComicToon reads the map instead
+  of the atlas. Parts added in Blender (lamp glow, June's sketchbook) use the atlas as usual. Paint,
+  skin and cloth tints don't reach textured faces; `_TextureTint` does (a wrecked gang car darkens, the
+  tow rig's weak points redden as they take damage).
+- **Real-world sizes.** Each vehicle is scaled to its real counterpart's length, and its catalog size
+  (`VehicleSpec` width, length, height and wheelbase) matches the model: the Stratos 4.78 m, the
+  Volta 4.26 m, the Kestrel 4.72 m, the Stallion 4.7 m, the Thoroughbred 4.75 m, the Coronet 5.3 m,
+  the Ridgeback 5.0 m (lifted, 2.3 m tall), the raider 5.4 m, the chopper 2.5 m, the Wanderer RV 7.4 m
+  (3.1 m tall), the Titan 18 8.6 m (4.1 m to its stacks) and its trailer 13 m (4.2 m tall). The Rust
+  Saints' tow rig stays 8.5 m, the size its boss fight is tuned to.
+- **Smooth shading**, with edges sharper than 40 degrees (60 on people) kept hard.
+- **Budgets.** The car is about 18,000 triangles (Meshy's 29,554 decimated to 16,000, plus the
+  damage swaps and lamps); the later cars 13,000 to 15,000 (the Volta 5,400, the trailer 3,200, its map at
+  1024); the chopper and the raider about 8,000, the tow rig about 12,500 (the chopper's colour map at 1024); Cal 10,000, June and the rider about 5,500; the infected 3,500 (the
+  bloater 4,000, the brute 4,500), since dozens share the screen.
+- **Cars** have every node in the table above except `Windshield` and `Windshield.Cracked` (the
+  glass and its grille are in the texture). The hood, doors and front end are cut out of the body,
+  and their `.Damaged` twins are the same faces dented by smooth noise. The chopper has two wheels
+  (`Wheel.FL`, `Wheel.RL`); its fuel tank is its `Hood`, its crash bars its `Bumper.F` and its engine
+  covers its doors. The tow rig has four wheels, not six, and its crane (`Hook`, pivoting at the
+  boom's foot), fuel tanks (`WeakPoint.TankL`, `WeakPoint.TankR`) and winch drum (`WeakPoint.Winch`)
+  are cut out of the body. The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
+  fifth wheel as `Attach.Hitch`; the trailer has its two rear axles, its kingpin as `Attach.Hitch` and no
+  hood, doors or headlights. Long vehicles (the Titan, the RV, the trailer) have their origin midway along
+  their length rather than between the axles. The Coronet was built open, so it has no `Roof` to fold.
+  A wheel can't always come away whole (a fender over its top, a swing arm
+  across its front); what stays behind is round, so it doesn't show while the wheel turns.
+- **Characters are skinned humanoids**, not puppets: one mesh, `Body`, on an armature with Meshy's
+  Unity humanoid bone names (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftUpperArm`,
+  `LeftLowerArm`, `LeftHand`, `LeftUpperLeg`, `LeftLowerLeg`, `LeftFoot`, and the `Right` ones).
+  Rest pose is Meshy's relaxed A-pose, facing -Y, feet on the ground. The game turns the bones with
+  the same poses it gives the puppets (`CharacterPuppet`). June's `Prop.Sketchbook` rides on her
+  `RightHand` bone. Their manifests list the main joints under `nodes` and add `"skinned": true`
+  and `"arm_clear"`: how far out from straight down, in degrees, the game hangs the upper arms so
+  the hands clear the body (7; the bloater 30, the brute 36). Heights: Cal and the rider 1.80, June
+  1.40, the shambler, runner and bloater 1.75, the waitress 1.68, the student 1.65, the brute 2.60.
+- **The infected carry clips** from their `*_animations.fbx`: `WalkSlow` (Walk_Slowly_and_Look_Around),
+  `Walk`, `Run`, `Hit` (Hit_Reaction_to_Waist or Hit_Reaction_1, turned to face forward), `Thrown`
+  (Shot_and_Blown_Back) and `Fall` (Shot_in_the_Back_and_Fall), both pinned in place since the game
+  moves the body, and `Attack` (Zombie_Scream). Each goes out as an FBX take, `Armature|<clip>`, keyed
+  15 times a second; Unity imports them as legacy animation and `CharacterPuppet` plays them by name,
+  stepped on twos. The manifest lists them with their length in seconds (`"clips"`) and adds
+  `"clip_source"`.
+- Every one adds `"source"`, the file in `art/meshy/` it came from.
+
 ## Manifests
 
 All positions and sizes in manifests are in **Unity space** (x right, y up,
@@ -169,7 +269,8 @@ Per model (`<name>.json`):
 ```
 
 `size` is the bounding box (width, height, length). `nodes` lists the origin of
-every named node. The last block is for cars only. Characters add `"height"`.
+every named node. The last block is for cars only. Characters add `"height"` (and the Meshy ones
+`"skinned"`, `"arm_clear"`, `"texture"` and `"source"`).
 Props add `"footprint": [width, length]` for collision.
 
 Per kit (`<kit>_kit.json`): `{ "kit": "route66", "models": [ { "name": ..., "size": ..., "footprint": ... } ] }`.

@@ -14,7 +14,7 @@ namespace OneLastDrive.Game
         private LevelSim _sim;
         private Transform _root;
         private readonly Dictionary<int, CharacterPuppet> _zombies = new Dictionary<int, CharacterPuppet>();
-        private readonly Dictionary<ZombieType, Stack<CharacterPuppet>> _pool = new Dictionary<ZombieType, Stack<CharacterPuppet>>();
+        private readonly Dictionary<string, Stack<CharacterPuppet>> _pool = new Dictionary<string, Stack<CharacterPuppet>>();
         private readonly Dictionary<int, VehicleView> _gangs = new Dictionary<int, VehicleView>();
         private readonly Dictionary<int, (VehicleBody prev, float wreck)> _gangPrev = new Dictionary<int, (VehicleBody, float)>();
         private readonly Dictionary<int, GameObject> _pickups = new Dictionary<int, GameObject>();
@@ -78,44 +78,42 @@ namespace OneLastDrive.Game
 
         // ------------------------------------------------------------ the dead
 
-        private static string ModelOf(ZombieType t)
+        /// <summary>
+        /// The model for one of the dead. Shamblers and runners come as men and women: odd outfit variants are the
+        /// waitress (a shambler) and the student (a runner); outfit 4 of the shamblers is the gas station attendant.
+        /// </summary>
+        private static string ModelOf(Zombie z)
         {
-            switch (t)
+            bool woman = (z.Variant & 1) == 1;
+            switch (z.Type)
             {
-                case ZombieType.Runner: return "zombie_runner";
+                case ZombieType.Runner: return woman ? "zombie_student" : "zombie_runner";
                 case ZombieType.Bloater: return "zombie_bloater";
                 case ZombieType.Brute: return "zombie_brute";
-                default: return "zombie_shambler";
+                default: return woman ? "zombie_waitress" : (z.Variant == 4 ? "zombie_attendant" : "zombie_shambler");
             }
         }
 
         private CharacterPuppet Acquire(Zombie z)
         {
-            if (_pool.TryGetValue(z.Type, out var stack) && stack.Count > 0)
+            string model = ModelOf(z);
+            if (_pool.TryGetValue(model, out var stack) && stack.Count > 0)
             {
                 var p = stack.Pop();
                 p.gameObject.SetActive(true);
+                p.ResetClips();
                 return p;
             }
-            var puppet = CharacterPuppet.Build(ModelOf(z.Type), _root);
-            return puppet;
+            return CharacterPuppet.Build(model, _root);
         }
 
+        /// <summary>Back to the pool for its model (a puppet's root is named after its model).</summary>
         private void Release(CharacterPuppet p)
         {
             if (p == null) return;
             p.gameObject.SetActive(false);
-            var t = ZombieTypeOf(p.name);
-            if (!_pool.TryGetValue(t, out var stack)) _pool[t] = stack = new Stack<CharacterPuppet>();
+            if (!_pool.TryGetValue(p.name, out var stack)) _pool[p.name] = stack = new Stack<CharacterPuppet>();
             stack.Push(p);
-        }
-
-        private static ZombieType ZombieTypeOf(string name)
-        {
-            if (name.Contains("runner")) return ZombieType.Runner;
-            if (name.Contains("bloater")) return ZombieType.Bloater;
-            if (name.Contains("brute")) return ZombieType.Brute;
-            return ZombieType.Shambler;
         }
 
         private void RenderZombies()
@@ -137,23 +135,33 @@ namespace OneLastDrive.Game
                 var tr = p.transform;
                 Vector3 pos = Conv.V(z.Position);
                 Quaternion rot = Quaternion.Euler(0f, z.Yaw * Mathf.Rad2Deg, 0f);
+                // Models with clips play them (the falls fall, the hit staggers); the rest are posed by code and
+                // turned here to fake the same.
+                SetClip(p, z);
+                bool clip = p.HasClip(p.Clip);
                 switch (z.State)
                 {
                     case ZombieState.Flung:
                         p.Pose = PuppetPose.Flung;
-                        rot *= Quaternion.Euler(Time.time * z.Spin * 40f, 0f, Time.time * z.Spin * 25f);
+                        if (!clip) rot *= Quaternion.Euler(Time.time * z.Spin * 40f, 0f, Time.time * z.Spin * 25f);
                         break;
                     case ZombieState.Down:
                         p.Pose = PuppetPose.Down;
-                        rot *= Quaternion.Euler(-90f, 0f, 0f);
-                        pos.y += 0.25f;
+                        if (!clip)
+                        {
+                            rot *= Quaternion.Euler(-90f, 0f, 0f);
+                            pos.y += 0.25f;
+                        }
                         break;
                     case ZombieState.Latched:
                         p.Pose = PuppetPose.Latched;
                         break;
                     case ZombieState.Staggered:
                         p.Pose = PuppetPose.Stand;
-                        rot *= Quaternion.Euler(-14f, 0f, Mathf.Sin(Time.time * 20f) * 6f);
+                        if (!clip) rot *= Quaternion.Euler(-14f, 0f, Mathf.Sin(Time.time * 20f) * 6f);
+                        break;
+                    case ZombieState.Attacking:
+                        p.Pose = PuppetPose.Latched;   // arms out at the car, if there's no clip
                         break;
                     default:
                         p.Pose = z.Type == ZombieType.Runner && z.Velocity.LengthSquared() > 4f ? PuppetPose.Run
@@ -168,6 +176,50 @@ namespace OneLastDrive.Game
             _scratch.Clear();
             foreach (var kv in _zombies) if (!_seen.Contains(kv.Key)) _scratch.Add(kv.Key);
             foreach (int id in _scratch) { Release(_zombies[id]); _zombies.Remove(id); }
+        }
+
+        /// <summary>
+        /// The clip for what one of the dead is doing: the slow walk for shamblers (and anyone dawdling), a walk for
+        /// bloaters and brutes, a run for runners on the chase and a charging brute, the hit while staggered, the
+        /// scream-and-lunge at the car while a brute attacks it, thrown through the air (and lying where it lands),
+        /// or a brute's fall where it stood. Latched riders keep their posed grip. The speed follows their pace.
+        /// </summary>
+        private static void SetClip(CharacterPuppet p, Zombie z)
+        {
+            float v = z.Velocity.Length();
+            float slow = z.Blinded ? 0.55f : 1f;
+            string clip;
+            float speed = 1f;
+            switch (z.State)
+            {
+                case ZombieState.Flung: clip = "Thrown"; break;
+                case ZombieState.Down: clip = z.Collapsed ? "Fall" : "Thrown"; break;
+                case ZombieState.Latched: clip = null; break;
+                case ZombieState.Staggered: clip = "Hit"; break;
+                case ZombieState.Attacking: clip = "Attack"; break;
+                default:
+                    switch (z.Type)
+                    {
+                        case ZombieType.Runner:
+                            if (v > 2f) { clip = "Run"; speed = Mathf.Clamp(v / 6.5f, 0.6f, 1.4f); }
+                            else { clip = "WalkSlow"; speed = Mathf.Clamp(v / 0.9f, 0.5f, 1.5f); }
+                            break;
+                        case ZombieType.Brute:
+                            if (v > 3.5f) { clip = "Run"; speed = Mathf.Clamp(v / 6f, 0.6f, 1.2f); }
+                            else { clip = "Walk"; speed = Mathf.Clamp(v / 2.3f, 0.45f, 1.2f); }
+                            break;
+                        case ZombieType.Bloater:
+                            clip = "Walk"; speed = Mathf.Clamp(v / 1.4f, 0.4f, 0.9f);
+                            break;
+                        default:
+                            clip = "WalkSlow"; speed = Mathf.Clamp(v / 0.9f, 0.5f, 1.6f);
+                            break;
+                    }
+                    speed *= slow;
+                    break;
+            }
+            p.Clip = clip;
+            p.ClipSpeed = speed;
         }
 
         // ------------------------------------------------------------ gangs and the boss

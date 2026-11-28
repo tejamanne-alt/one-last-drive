@@ -199,22 +199,101 @@ public class CoreTests
     }
 
     [Fact]
-    public void BruteStopsASlowCarButNotABoostedOne()
+    public void BruteStopsEvenABoostedCarAndIsNeverThrown()
     {
-        var def = MiniLevel(k => k.Horde(ZombieType.Brute, 200, 2.3f, 1, 0.1f));
-        var sim = new LevelSim(def, Level03Springfield.FreshRun());
-        sim.Player.Velocity = sim.Player.Forward * 20f;
+        var sim = new LevelSim(MiniLevel(k => k.Horde(ZombieType.Brute, 300, 2.3f, 1, 0.1f)), Level03Springfield.FreshRun());
+        sim.Rush = 1f;
+        sim.Player.Velocity = sim.Player.Forward * 38f;
         var events = new List<SimEvent>();
-        // Hold about 20 m/s: far too slow to break a brute.
-        Run(sim, 14f, s => { s.DrainEvents(events); return new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = s.Player.Speed < 20f ? 1f : 0f } }; });
-        Assert.Contains(events, e => e.Type == SimEventType.BruteStopped);
+        bool hit = false;
+        float speedAfter = 99f;
+        Run(sim, 8f, s =>
+        {
+            int before = events.Count;
+            s.DrainEvents(events);
+            for (int i = before; i < events.Count; i++)
+                if (events[i].Type == SimEventType.BruteStopped && !hit) { hit = true; speedAfter = s.Player.Speed; }
+            return hit ? new PlayerCommands { Choice = -1 } : Floor(0f, true);
+        });
+        var brute = sim.Zombies.All.Find(z => z.Type == ZombieType.Brute);
+        _out.WriteLine($"speed after the hit {speedAfter:0.0}, brute {brute.State} hp {brute.Hp}");
+        Assert.True(hit, "a boosted ram still stops against a brute");
+        Assert.True(speedAfter < 5f, "the car is stopped dead");
+        Assert.DoesNotContain(events, e => e.Type == SimEventType.ZombieKilled);
+        Assert.NotEqual(ZombieState.Flung, brute.State);
+        Assert.True(brute.Hp > 0f && brute.Hp < ZombieSystem.BruteHp);
+    }
 
-        var sim2 = new LevelSim(MiniLevel(k => k.Horde(ZombieType.Brute, 300, 2.3f, 1, 0.1f)), Level03Springfield.FreshRun());
-        sim2.Rush = 1f;
-        sim2.Player.Velocity = sim2.Player.Forward * 38f;
-        var ev2 = new List<SimEvent>();
-        Run(sim2, 8f, s => { s.DrainEvents(ev2); return Floor(0f, true); });
-        Assert.Contains(ev2, e => e.Type == SimEventType.BruteSmashed);
+    [Fact]
+    public void BruteAttacksAStoppedCarUntilItGetsAway()
+    {
+        var sim = new LevelSim(MiniLevel(k => k.Horde(ZombieType.Brute, 200, 2.3f, 1, 0.1f)), Level03Springfield.FreshRun());
+        sim.Player.Velocity = sim.Player.Forward * 18f;
+        var events = new List<SimEvent>();
+        bool hit = false;
+        // Ram it, then sit there.
+        Run(sim, 12f, s =>
+        {
+            s.DrainEvents(events);
+            hit |= events.Exists(e => e.Type == SimEventType.BruteStopped);
+            return hit ? new PlayerCommands { Choice = -1 } : Floor();
+        });
+        int slams = events.FindAll(e => e.Type == SimEventType.BruteSlam).Count;
+        float integrity = sim.Damage.Integrity;
+        _out.WriteLine($"slams {slams} integrity {integrity:0.00}");
+        Assert.True(slams >= 4, "a brute at a stopped car keeps pounding on it");
+
+        // Back off fast and turn away: the pounding stops.
+        events.Clear();
+        Run(sim, 2.5f, s => { s.DrainEvents(events); return new PlayerCommands { Choice = -1, Drive = new DriveInput { Brake = 1f, Steer = 0.6f } }; });
+        Run(sim, 4f, s => { s.DrainEvents(events); return Floor(-0.4f); });
+        events.Clear();
+        Run(sim, 3f, s => { s.DrainEvents(events); return Floor(); });
+        Assert.DoesNotContain(events, e => e.Type == SimEventType.BruteSlam);
+    }
+
+    [Fact]
+    public void RammingABruteAgainAndAgainDropsItWhereItStands()
+    {
+        var sim = new LevelSim(MiniLevel(k => k.Horde(ZombieType.Brute, 200, 2.3f, 1, 0.1f)), Level03Springfield.FreshRun());
+        var events = new List<SimEvent>();
+        var brute = (Zombie)null;
+        float backUntil = 0f;
+        bool flung = false;
+        // Ram; on each stop back up for a second and a half, then ram again.
+        Run(sim, 40f, s =>
+        {
+            int before = events.Count;
+            s.DrainEvents(events);
+            brute ??= s.Zombies.All.Find(z => z.Type == ZombieType.Brute);
+            flung |= brute != null && brute.State == ZombieState.Flung;
+            for (int i = before; i < events.Count; i++)
+                if (events[i].Type == SimEventType.BruteStopped) backUntil = s.Time + 1.5f;
+            if (events.Exists(e => e.Type == SimEventType.BruteSmashed)) return new PlayerCommands { Choice = -1 };
+            if (s.Time < backUntil) return new PlayerCommands { Choice = -1, Drive = new DriveInput { Brake = 1f } };
+            return Floor();
+        });
+        int rams = events.FindAll(e => e.Type == SimEventType.BruteStopped).Count;
+        _out.WriteLine($"rams before it fell {rams + 1}, state {brute?.State}, collapsed {brute?.Collapsed}");
+        Assert.Contains(events, e => e.Type == SimEventType.BruteSmashed);
+        Assert.True(rams >= 2, "it takes more than one ram");
+        Assert.False(flung, "a brute is never thrown");
+        Assert.True(brute.Collapsed && (brute.State == ZombieState.Down || brute.Removed));
+    }
+
+    [Fact]
+    public void ABumpTooSlowToThrowAShamblerStaggersIt()
+    {
+        var sim = new LevelSim(MiniLevel(k => k.Horde(ZombieType.Shambler, 120, 2.3f, 1, 0.1f)), Level03Springfield.FreshRun());
+        sim.Player.PlaceOnTrack(sim.Track, 0, 112f, 2.3f);
+        bool staggered = false;
+        Run(sim, 4f, s =>
+        {
+            staggered |= s.Zombies.All.Exists(z => z.State == ZombieState.Staggered);
+            return new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = s.Player.Speed < 3f ? 0.6f : 0f } };
+        });
+        Assert.True(staggered);
+        Assert.Equal(0, sim.Zombies.KillCount);
     }
 
     [Fact]
@@ -304,7 +383,7 @@ public class CoreTests
         Assert.Equal(VehicleCatalog.Coronet, run.VehicleId);
         Assert.Equal(0, run.Batteries);
         Assert.True(run.Fuel >= fuelBefore, "fuel is siphoned across");
-        // Stallion and Coronet share the Medium chassis: body upgrades carry over. Gear always does.
+        // The Kite and the Coronet share the Medium chassis: body upgrades carry over. Gear always does.
         Assert.Contains("turbo", run.Upgrades);
         Assert.Contains("oil_dropper", run.OwnedGear);
 
@@ -455,5 +534,74 @@ public class CoreTests
         foreach (var def in new[] { Level03Springfield.Build(), Level08UnderTheStars.Build() })
             foreach (var p in def.Props)
                 if (p.Collides) Assert.True(PropCatalog.TryGet(p.Model, out _), "no footprint for " + p.Model);
+    }
+
+    [Fact]
+    public void TruckStopPickupCanBeSalvagedMidLevel()
+    {
+        var def = Level03Springfield.Build();
+        var run = Level03Springfield.FreshRun();
+        var sim = new LevelSim(def, run, 1500f);
+        var spot = def.Salvage[0];
+        // Park next to the Ridgeback in the truck stop lot.
+        var w = def.Track.Main.WorldAt(spot.S - 9f, spot.D - 3f);
+        sim.Player.Position = w;
+        sim.Player.Loc = def.Track.Locate(new Vector2(w.X, w.Z), sim.Player.Loc);
+        sim.Player.Velocity = Vector2.Zero;
+        Run(sim, 0.2f, s => PlayerCommands.None);
+        Assert.NotNull(sim.NearbyFind);
+        var find = sim.PopHood(sim.NearbyFind);
+        Assert.Equal(SalvageCondition.NeedsFuel, find.Condition);
+        float fuel = sim.Run.Fuel;
+        Assert.True(sim.TakeFind(find));
+        Assert.Equal(VehicleCatalog.Ridgeback, sim.Player.Spec.Id);
+        Assert.Equal(VehicleCatalog.Ridgeback, sim.Run.VehicleId);
+        Assert.True(sim.Run.Fuel >= fuel, "the old tank is siphoned across");
+        Assert.Contains(sim.Obstacles, o => o.Tag == "parked" && o.Model == VehicleCatalog.Stallion);
+        // And it drives (turning back toward the road, away from the pumps).
+        var start = sim.Player.Pos2;
+        Run(sim, 3f, s => Floor(-0.6f));
+        _out.WriteLine($"moved {Vector2.Distance(start, sim.Player.Pos2):0.0} m, speed {sim.Player.Speed:0.0}");
+        Assert.True(Vector2.Distance(start, sim.Player.Pos2) > 8f);
+    }
+
+    [Fact]
+    public void EveryRunStartsInTheStallion()
+    {
+        var run = Level03Springfield.FreshRun();
+        Assert.Equal(VehicleCatalog.Stallion, run.VehicleId);
+        var stallion = VehicleCatalog.Get(VehicleCatalog.Stallion);
+        var kite = VehicleCatalog.Get(VehicleCatalog.Kite);
+        var stratos = VehicleCatalog.Get(VehicleCatalog.Stratos);
+        var bulwark = VehicleCatalog.Get(VehicleCatalog.Bulwark);
+        Assert.Equal("#8C1C13", stallion.PaintHex);
+        Assert.Equal(VehicleClass.Muscle, stallion.Class);
+        // Armoured by hand: well clear of the race car, nowhere near the armoured truck.
+        Assert.InRange(stallion.ArmorRating, stratos.ArmorRating + 0.2f, bulwark.ArmorRating - 0.2f);
+        // A muscle car: faster, heavier and harder-ramming than the compact, and thirstier.
+        Assert.True(stallion.TopSpeed > kite.TopSpeed);
+        Assert.True(stallion.Mass > kite.Mass);
+        Assert.True(stallion.RamPower > kite.RamPower);
+        Assert.True(stallion.FuelPerKm > kite.FuelPerKm);
+
+        var t = StraightTrack();
+        var car = Car(t, VehicleCatalog.Stallion);
+        float time = 0f, t100 = -1f;
+        while (time < 20f)
+        {
+            car.Step(LevelSim.FixedDt, new DriveInput { Throttle = 1f }, t);
+            time += LevelSim.FixedDt;
+            if (t100 < 0f && car.SpeedKmh >= 100f) t100 = time;
+        }
+        _out.WriteLine($"Stallion 0-100 km/h {t100:0.00}s, after 20s {car.SpeedKmh:0} km/h");
+        Assert.InRange(t100, 3f, 7f);
+        Assert.InRange(car.SpeedKmh, 180f, 220f);
+
+        // Its welded armour soaks more of a side-swipe than the race car's bare panels do.
+        var ds = new CarDamage();
+        var dr = new CarDamage();
+        DamageModel.Apply(ds, 0.2f, HitZone.Left, stallion.ArmorRating, VehicleMods.Default);
+        DamageModel.Apply(dr, 0.2f, HitZone.Left, stratos.ArmorRating, VehicleMods.Default);
+        Assert.True(ds.Tires > dr.Tires && ds.FuelTank > dr.FuelTank);
     }
 }

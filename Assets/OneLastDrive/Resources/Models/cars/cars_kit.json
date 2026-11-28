@@ -4,23 +4,33 @@
     {
       "name": "vance_stallion_gt",
       "display_name": "Vance Stallion GT",
-      "size": [2.12, 1.306, 4.95],
+      "size": [1.874, 1.454, 4.702],
       "kind": "car",
-      "brand": "Vance Motor Co."
+      "brand": "Vance Motor Co.",
+      "texture": "vance_stallion_gt_color"
+    },
+    {
+      "name": "hoshi_kite",
+      "display_name": "Hoshi Kite",
+      "size": [1.85, 1.785, 4.728],
+      "kind": "car",
+      "brand": "Hoshi Motors"
     },
     {
       "name": "stratos_r9",
       "display_name": "Stratos R9",
-      "size": [2.032, 1.11, 4.507],
+      "size": [2.274, 1.177, 4.784],
       "kind": "car",
-      "brand": "Stratos Racing"
+      "brand": "Stratos Racing",
+      "texture": "stratos_r9_color"
     },
     {
       "name": "ridgeback_outlaw",
       "display_name": "Ridgeback Outlaw 4x4",
-      "size": [2.12, 2.012, 5.701],
+      "size": [2.101, 2.345, 5.004],
       "kind": "car",
-      "brand": "Ridgeback"
+      "brand": "Ridgeback",
+      "texture": "ridgeback_outlaw_color"
     },
     {
       "name": "bulwark_m7",
@@ -32,64 +42,127 @@
     {
       "name": "coronet_skyliner",
       "display_name": "Coronet Skyliner",
-      "size": [2.14, 1.4, 5.759],
+      "size": [2.127, 1.695, 5.302],
       "kind": "car",
-      "brand": "Coronet"
+      "brand": "Coronet",
+      "texture": "coronet_skyliner_color"
     },
     {
       "name": "volta_arc",
       "display_name": "Volta Arc",
-      "size": [1.926, 1.44, 4.337],
+      "size": [2.119, 1.601, 4.26],
       "kind": "car",
-      "brand": "Volta"
+      "brand": "Volta",
+      "texture": "volta_arc_color"
     },
     {
       "name": "pioneer_wanderer",
       "display_name": "Pioneer Wanderer RV",
-      "size": [2.675, 3.5, 8.917],
+      "size": [2.52, 3.115, 7.399],
       "kind": "car",
-      "brand": "Pioneer Coach"
+      "brand": "Pioneer Coach",
+      "texture": "pioneer_wanderer_color"
     },
     {
       "name": "halvorsen_titan18",
       "display_name": "Halvorsen Titan 18",
-      "size": [2.82, 4.135, 7.217],
+      "size": [3.224, 4.134, 8.61],
       "kind": "car",
-      "brand": "Halvorsen Freight"
+      "brand": "Halvorsen Freight",
+      "texture": "halvorsen_titan18_color"
     },
     {
       "name": "halvorsen_trailer",
       "display_name": "Halvorsen Freight Trailer",
-      "size": [2.72, 4.12, 14.13],
+      "size": [2.605, 4.18, 13.0],
       "kind": "trailer",
-      "brand": "Halvorsen Freight"
+      "brand": "Halvorsen Freight",
+      "texture": "halvorsen_trailer_color"
     },
     {
       "name": "rust_saints_raider",
       "display_name": "Rust Saints Raider",
-      "size": [1.989, 1.6, 5.403],
+      "size": [2.137, 1.883, 5.4],
       "kind": "gang",
-      "brand": "Rust Saints"
+      "brand": "Rust Saints",
+      "texture": "rust_saints_raider_color"
     },
     {
       "name": "rust_saints_towrig",
       "display_name": "Rust Saints Tow Rig",
-      "size": [2.91, 3.6, 9.415],
+      "size": [2.824, 3.646, 8.5],
       "kind": "boss",
-      "brand": "Rust Saints"
+      "brand": "Rust Saints",
+      "texture": "rust_saints_towrig_color"
     },
     {
       "name": "rust_saints_bike",
       "display_name": "Rust Saints Chopper",
-      "size": [0.84, 1.37, 2.4],
+      "size": [0.969, 1.353, 2.494],
       "kind": "gang",
-      "brand": "Rust Saints"
+      "brand": "Rust Saints",
+      "texture": "rust_saints_bike_color"
     },
     {
       "name": "wreck_sedan",
       "display_name": "Burnt-out Sedan",
-      "size": [1.896, 1.575, 4.647],
-      "kind": "wreck"
+      "size": [1.79, 1.488, 4.606],
+      "footprint": [1.67, 3.37],
+      "category": "wreck",
+      "kind": "wreck",
+      "texture": "wreck_sedan_color"
+    },
+    {
+      "name": "wreck_van",
+      "display_name": "Rusted Van",
+      "size": [2.024, 2.0, 4.08],
+      "footprint": [1.76, 2.82],
+      "category": "wreck",
+      "kind": "wreck",
+      "texture": "wreck_van_color"
+    },
+    {
+      "name": "wreck_taxi",
+      "display_name": "Abandoned Taxi",
+      "size": [2.0, 1.63, 4.758],
+      "footprint": [1.68, 3.1],
+      "category": "wreck",
+      "kind": "wreck",
+      "texture": "wreck_taxi_color"
+    },
+    {
+      "name": "wreck_compact",
+      "display_name": "Rusted Compact",
+      "size": [1.7, 1.513, 3.213],
+      "footprint": [1.36, 2.5],
+      "category": "wreck",
+      "kind": "wreck",
+      "texture": "wreck_compact_color"
+    },
+    {
+      "name": "wreck_vintage",
+      "display_name": "Tagged 1940s Sedan",
+      "size": [1.811, 1.641, 4.8],
+      "footprint": [1.62, 3.25],
+      "category": "wreck",
+      "kind": "wreck",
+      "texture": "wreck_vintage_color"
+    },
+    {
+      "name": "vance_thoroughbred",
+      "display_name": "Vance Thoroughbred",
+      "size": [1.946, 1.394, 4.751],
+      "kind": "car",
+      "brand": "Vance Motor Co.",
+      "texture": "vance_thoroughbred_color"
+    },
+    {
+      "name": "meridian_kestrel",
+      "display_name": "Meridian Kestrel",
+      "size": [2.02, 1.471, 4.722],
+      "kind": "car",
+      "brand": "Meridian",
+      "texture": "meridian_kestrel_color"
     }
   ]
 }

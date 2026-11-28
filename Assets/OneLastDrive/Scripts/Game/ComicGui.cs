@@ -17,7 +17,7 @@ namespace OneLastDrive.Game
         public static readonly Color Teal = new Color(0.27f, 0.66f, 0.64f);
         public static readonly Color Green = new Color(0.45f, 0.72f, 0.32f);
 
-        private static Texture2D _white, _round, _circle, _ring, _tri, _paper, _dots;
+        private static Texture2D _white, _round, _circle, _ring, _thinRing, _tri, _paper, _dots;
         private static GUIStyle _box;
         private static readonly Dictionary<long, GUIStyle> _styles = new Dictionary<long, GUIStyle>();
 
@@ -30,6 +30,41 @@ namespace OneLastDrive.Game
         public static void Begin()
         {
             GUI.matrix = Matrix4x4.Scale(new Vector3(Scale, Scale, 1f));
+        }
+
+        /// <summary>Where a click or tap landed this frame (GUI space), until a button takes it.</summary>
+        public static Vector2? Tap;
+
+        /// <summary>The mouse in GUI space, for hover highlights; null on touch screens.</summary>
+        public static Vector2? Pointer;
+
+        public static Vector2 ScreenToGui(Vector2 screen) => new Vector2(screen.x, Screen.height - screen.y) / Scale;
+
+        /// <summary>
+        /// True once if this frame's click or tap landed in r (GUI space), which then uses it up.
+        /// The game's buttons go through this rather than GUI.Button: IMGUI gets no input events at
+        /// runtime when Unity runs the Input System package alone, and one source means one press.
+        /// </summary>
+        public static bool Hit(Rect r)
+        {
+            if (Tap == null || !r.Contains(Tap.Value)) return false;
+            Tap = null;
+            return true;
+        }
+
+        /// <summary>
+        /// The part of the screen clear of notches, the Dynamic Island and the home indicator, in
+        /// this GUI space. The whole screen on desktops.
+        /// </summary>
+        public static Rect SafeRect
+        {
+            get
+            {
+                Rect sa = Screen.safeArea;
+                float s = Scale;
+                if (sa.width < 1f || sa.height < 1f || s <= 0f) return new Rect(0f, 0f, Width, Height);
+                return new Rect(sa.x / s, (Screen.height - sa.yMax) / s, sa.width / s, sa.height / s);
+            }
         }
 
         // ------------------------------------------------------------ textures
@@ -216,6 +251,71 @@ namespace OneLastDrive.Game
             GUI.color = old;
         }
 
+        // ------------------------------------------------------------ see-through touch controls
+
+        // Touch controls are frosted glass over the road, so the game shows through them: a faint white wash, a thin
+        // white ring at a little over half strength, and lettering a little stronger than the ring.
+        /// <summary>The faint white wash inside a touch control.</summary>
+        public static readonly Color ControlWash = new Color(1f, 1f, 1f, 0.13f);
+        /// <summary>A touch control's thin outline.</summary>
+        public static readonly Color ControlLine = new Color(1f, 0.98f, 0.94f, 0.62f);
+        /// <summary>A touch control's lettering and chevrons.</summary>
+        public static readonly Color ControlText = new Color(1f, 0.98f, 0.94f, 0.78f);
+        /// <summary>A control that stands out at rest (BOOST, PHOTO): yellow, as see-through as the rest.</summary>
+        public static readonly Color ControlAccent = new Color(1f, 0.83f, 0.24f, 0.70f);
+        /// <summary>A held control lights yellow: its outline and lettering...</summary>
+        public static readonly Color ControlHeld = new Color(1f, 0.83f, 0.24f, 0.95f);
+        /// <summary>...and its wash, still see-through.</summary>
+        public static readonly Color ControlHeldWash = new Color(1f, 0.83f, 0.24f, 0.26f);
+
+        /// <summary>
+        /// Lettering for the see-through controls: the fill over one soft shadow, with no ink outline (eight
+        /// overlapping see-through outlines would build up into a dark smudge).
+        /// </summary>
+        public static void GhostLettering(Vector2 center, string text, int size, Color fill, float angle = 0f)
+        {
+            var m = GUI.matrix;
+            if (angle != 0f) Rotate(angle, center);
+            var r = new Rect(center.x - 800f, center.y - size, 1600f, size * 2f);
+            GUI.Label(new Rect(r.x + 1.5f, r.y + 2.5f, r.width, r.height), text, Style(true, size, new Color(Ink.r, Ink.g, Ink.b, fill.a * 0.35f), TextAnchor.MiddleCenter));
+            GUI.Label(r, text, Style(true, size, fill, TextAnchor.MiddleCenter));
+            GUI.matrix = m;
+        }
+
+        /// <summary>A thin ring hugging the edge of r (about 3 percent of its radius).</summary>
+        public static void ThinRing(Rect r, Color c)
+        {
+            if (_thinRing == null) _thinRing = Disc(256, 0.965f);
+            var old = GUI.color;
+            GUI.color = c;
+            GUI.DrawTexture(r, _thinRing);
+            GUI.color = old;
+        }
+
+        /// <summary>A sharp-cornered outline of width w just inside r.</summary>
+        public static void Outline(Rect r, Color c, float w)
+        {
+            Rect(new Rect(r.x, r.y, r.width, w), c);
+            Rect(new Rect(r.x, r.yMax - w, r.width, w), c);
+            Rect(new Rect(r.x, r.y + w, w, r.height - w * 2f), c);
+            Rect(new Rect(r.xMax - w, r.y + w, w, r.height - w * 2f), c);
+        }
+
+        /// <summary>A heavy chevron (a "&lt;" or "&gt;") filling r: two slanted bars meeting at the point.</summary>
+        public static void Chevron(Rect r, bool left, Color fill, float thickness, float shadow = 0.35f)
+        {
+            float tipX = left ? r.xMin : r.xMax, tailX = left ? r.xMax : r.xMin;
+            var tip = new Vector2(tipX, r.center.y);
+            var top = new Vector2(tailX, r.yMin);
+            var bottom = new Vector2(tailX, r.yMax);
+            // Each bar runs a little past the tip so the two meet in a clean point.
+            Vector2 Past(Vector2 from, Vector2 to) => to + (to - from).normalized * thickness * 0.35f;
+            Line(top, Past(top, tip), thickness, Ink * new Color(1f, 1f, 1f, shadow));
+            Line(bottom, Past(bottom, tip), thickness, Ink * new Color(1f, 1f, 1f, shadow));
+            Line(top + new Vector2(0f, -2f), Past(top, tip) + new Vector2(0f, -2f), thickness - 4f, fill);
+            Line(bottom + new Vector2(0f, -2f), Past(bottom, tip) + new Vector2(0f, -2f), thickness - 4f, fill);
+        }
+
         public static void Line(Vector2 a, Vector2 b, float width, Color c)
         {
             Vector2 d = b - a;
@@ -223,8 +323,37 @@ namespace OneLastDrive.Game
             if (len < 0.01f) return;
             float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
             var m = GUI.matrix;
-            GUIUtility.RotateAroundPivot(ang, a);
+            Rotate(ang, a);
             Rect(new Rect(a.x, a.y - width * 0.5f, len, width), c);
+            GUI.matrix = m;
+        }
+
+        /// <summary>
+        /// Rotates what's drawn next by angle degrees (clockwise) about pivot, both in this GUI space.
+        /// GUIUtility.RotateAroundPivot takes its pivot in unscaled screen pixels, so under the scaled
+        /// GUI matrix it swings things away from where they belong (by hundreds of pixels for a
+        /// 90-degree turn on a phone); this composes the rotation inside the scale instead.
+        /// </summary>
+        public static void Rotate(float angle, Vector2 pivot)
+        {
+            GUI.matrix = GUI.matrix
+                * Matrix4x4.TRS(new Vector3(pivot.x, pivot.y, 0f), Quaternion.Euler(0f, 0f, angle), Vector3.one)
+                * Matrix4x4.Translate(new Vector3(-pivot.x, -pivot.y, 0f));
+        }
+
+        /// <summary>A chunky inked arrowhead filling r, pointing left or right.</summary>
+        public static void Arrow(Rect r, bool left, Color fill)
+        {
+            if (_tri == null) _tri = Triangle(32);
+            var m = GUI.matrix;
+            // The triangle texture points down; a quarter turn points it left or right.
+            Rotate(left ? 90f : -90f, r.center);
+            var old = GUI.color;
+            GUI.color = Ink;
+            GUI.DrawTexture(new Rect(r.x - 9f, r.y - 4f, r.width + 18f, r.height + 14f), _tri);
+            GUI.color = fill;
+            GUI.DrawTexture(r, _tri);
+            GUI.color = old;
             GUI.matrix = m;
         }
 
@@ -234,7 +363,7 @@ namespace OneLastDrive.Game
         public static void Lettering(Vector2 center, string text, int size, Color fill, float angle = 0f, float outline = 4f, Color? ink = null)
         {
             var m = GUI.matrix;
-            if (angle != 0f) GUIUtility.RotateAroundPivot(angle, center);
+            if (angle != 0f) Rotate(angle, center);
             var r = new Rect(center.x - 800f, center.y - size, 1600f, size * 2f);
             var o = Style(true, size, ink ?? Ink, TextAnchor.MiddleCenter);
             for (int i = 0; i < 8; i++)
@@ -276,7 +405,7 @@ namespace OneLastDrive.Game
             if (len < 2f) return;
             float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f;
             var m = GUI.matrix;
-            GUIUtility.RotateAroundPivot(ang, from);
+            Rotate(ang, from);
             var old = GUI.color;
             GUI.color = c;
             GUI.DrawTexture(new Rect(from.x - width * 0.5f, from.y, width, len), _tri);
@@ -326,12 +455,67 @@ namespace OneLastDrive.Game
             Circle(new Rect(c.x - 12, c.y - 12, 24, 24), Ink);
         }
 
+        // Segments a-g as bits 0-6, for 0-9.
+        private static readonly int[] SegmentMasks = { 0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F };
+
+        /// <summary>
+        /// A seven-segment number, right-aligned in <paramref name="digits"/> cells across r and leaning
+        /// forward like a car's LCD. Unlit segments stay faintly visible; leading zeros are left dark.
+        /// </summary>
+        public static void SevenSegment(Rect r, int value, int digits, Color lit, Color unlit, float thickness = 12f, float lean = 0.14f)
+        {
+            float gap = thickness * 1.1f;
+            float w = (r.width - gap * (digits - 1)) / digits;
+            float h = r.height;
+            float t = thickness;
+            value = Mathf.Max(0, value);
+            for (int i = 0; i < digits; i++)
+            {
+                int place = digits - 1 - i;
+                int pow = 1;
+                for (int k = 0; k < place; k++) pow *= 10;
+                bool shown = place == 0 || value >= pow;
+                int mask = shown ? SegmentMasks[(value / pow) % 10] : 0;
+                float x0 = r.x + i * (w + gap);
+                Vector2 P(float x, float y) => new Vector2(x0 + x + (h - y) * lean, r.y + y);
+                float e = t * 0.75f, m = t * 0.35f;
+                Segment(P(e, t * 0.5f), P(w - e, t * 0.5f), t, (mask & 0x01) != 0, lit, unlit);              // a
+                Segment(P(w - t * 0.5f, e), P(w - t * 0.5f, h * 0.5f - m), t, (mask & 0x02) != 0, lit, unlit); // b
+                Segment(P(w - t * 0.5f, h * 0.5f + m), P(w - t * 0.5f, h - e), t, (mask & 0x04) != 0, lit, unlit); // c
+                Segment(P(e, h - t * 0.5f), P(w - e, h - t * 0.5f), t, (mask & 0x08) != 0, lit, unlit);       // d
+                Segment(P(t * 0.5f, h * 0.5f + m), P(t * 0.5f, h - e), t, (mask & 0x10) != 0, lit, unlit);     // e
+                Segment(P(t * 0.5f, e), P(t * 0.5f, h * 0.5f - m), t, (mask & 0x20) != 0, lit, unlit);         // f
+                Segment(P(e, h * 0.5f), P(w - e, h * 0.5f), t, (mask & 0x40) != 0, lit, unlit);               // g
+            }
+        }
+
+        private static void Segment(Vector2 a, Vector2 b, float t, bool on, Color lit, Color unlit)
+        {
+            if (!on) { Line(a, b, t, unlit); return; }
+            Line(a, b, t + 4f, Ink);
+            Line(a, b, t, lit);
+        }
+
+        /// <summary>A row of LCD blocks, lit up to value01; the last block lights partly.</summary>
+        public static void SegmentBar(Rect r, float value01, int count, Color lit, Color unlit, float gap = 4f)
+        {
+            float w = (r.width - gap * (count - 1)) / count;
+            float v = Mathf.Clamp01(value01) * count;
+            for (int i = 0; i < count; i++)
+            {
+                var cell = new Rect(r.x + i * (w + gap), r.y, w, r.height);
+                float f = Mathf.Clamp01(v - i);
+                Rect(cell, unlit);
+                if (f > 0.02f) Rect(cell, new Color(lit.r, lit.g, lit.b, lit.a * (f >= 1f ? 1f : 0.35f + 0.5f * f)));
+            }
+        }
+
         public static bool Button(Rect r, string text, bool selected, int size = 34)
         {
-            bool hover = r.Contains(Event.current.mousePosition);
+            bool hover = Pointer.HasValue && r.Contains(Pointer.Value);
             Panel(r, selected || hover ? Caption : Paper, selected ? 6f : 4f);
             GUI.Label(r, text, Style(true, size, Ink, TextAnchor.MiddleCenter));
-            return GUI.Button(r, GUIContent.none, GUIStyle.none);
+            return Hit(r);
         }
 
         /// <summary>Converts a world point to this virtual GUI space; false if behind the camera.</summary>

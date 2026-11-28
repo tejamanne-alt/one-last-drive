@@ -2,12 +2,16 @@
   "name": "diner_sign",
   "kit": "route66",
   "display_name": "Diner Sign",
-  "size": [3.7, 7.0, 0.51],
+  "size": [3.7, 5.35, 0.554],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.2771]
   },
-  "triangles": 1392,
-  "footprint": [0.4, 0.4],
+  "triangles": 2978,
+  "footprint": [1.9, 0.4],
   "category": "sign",
-  "solid": true
+  "solid": true,
+  "texture": "diner_sign_color",
+  "source": "art/references/diner_sign_views.png",
+  "method": "parts"
 }

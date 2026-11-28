@@ -12,6 +12,7 @@ living-comic-book look.
 
 | | |
 | --- | --- |
+| **The car** | Cal's Vance Stallion GT: a classic late-60s muscle coupe (fictional brand) in plain sun-faded cherry red, armoured by hand with welded window grilles on all four sides and a bare roof, with his tent, duffel bag and two diesel cans in the trunk. Fast and hard-ramming, thirsty on fuel. |
 | **Level 3, Springfield** (battle, afternoon) | Cornfield outskirts full of shamblers, a dead truck stop detour (fuel, scrap, a battery, a pickup truck to salvage), the Rust Saints' first bike-and-raider attacks, their barricade (boost through it or swing through the motel lot), a brute, a bloater you can pop by shoving a wreck into it, and the boss: Saint Christopher's tow-truck war-rig. Ends at the Mother Road Garage. |
 | **The safe stop** | Repair the five parts with scrap, buy upgrades from the four trees (Ram, Armor, Engine, Gear), buy fuel and parts, and walk the salvage lot: pop the hood on a Coronet Skyliner, a Stratos R9 and a Ridgeback. |
 | **Level 8, Under the Stars** (leisure, night) | Roof down in the Coronet across western Oklahoma. No fail state, minimal HUD. Photograph five landmarks, find hidden fuel caches, let June pick the radio station, answer her questions, and pull over at the scenic overlook where she names the constellations. Ends with the "Constellations" comic page. |
@@ -26,16 +27,25 @@ upgrade carry-over; save and continue.
 
 ## Open it
 
-1. Install **Unity 6** (6000.0 LTS or newer) with the iOS, Android, Mac and/or Windows build
+1. Install **Unity 6.3 LTS** (6000.3.28f1, the version in `ProjectSettings/ProjectVersion.txt`) with the iOS, Android, Mac and/or Windows build
    support you want.
 2. Unity Hub, **Add project from disk**, choose this folder. The first import takes a few minutes
-   (68 models, fonts, shaders).
-3. The project sets itself up on first open (menu **One Last Drive > Set Up Project** runs it again):
-   player settings, linear colour, the boot scene, and Active Input Handling. If it says it switched
-   input handling, restart the editor.
-4. Press **Play** in any scene. The game builds its whole world at runtime, so there is nothing to
-   place by hand.
+   (69 models, fonts, shaders).
+3. The project sets itself up on open: it installs the **Input System** package (listed in
+   `Packages/manifest.json`), puts `Assets/OneLastDrive/Scenes/Boot.unity` first in the build scene
+   list, opens it, and the first time applies the player settings (menu **One Last Drive > Set Up
+   Project** runs that again).
+4. Press **Play** in the Boot scene (any scene works). The game builds its whole world at runtime,
+   so the scene is empty on purpose and the Game view says "No cameras rendering" until you press Play.
 5. Commit the `.meta` files Unity generates on first import.
+
+Identity and signing: package name / bundle identifier `com.astradite.onelastdrive` on Android,
+iOS, Mac and Windows, company Astradite, product One Last Drive, and iOS **automatic signing** with
+Apple team `JYC5MKYDS7`. These are enforced: the editor re-applies them on every load and before
+every build, and writes them into the generated Xcode project (so a Build Profile override or an
+Xcode project built with "Append" can't lose them). Change them in
+`Assets/OneLastDrive/Scripts/Editor/ProjectSetup.cs`. Version 0.1.0 and the other player defaults
+are applied once per checkout (bump `SetupVersion` there to re-apply).
 
 Builds: **One Last Drive > Build > Windows / macOS / Android / iOS**, or in batch mode
 `-executeMethod OneLastDrive.EditorTools.Builds.All`.
@@ -55,8 +65,11 @@ Builds: **One Last Drive > Build > Windows / macOS / Android / iOS**, or in batc
 | Answer June | 1 / 2 / 3 | | tap a choice |
 | Pause | Esc | Start | II |
 
-Gamepad axes use the legacy Input Manager (`ProjectSettings/InputManager.asset`); trigger axes
-vary by platform and driver, so check yours. Moving to the Input System package is on the list.
+Input goes through the Input System package (keyboard, any gamepad, touch, tilt, and the clicks and
+taps on the game's own buttons). The editor setup sets **Active Input Handling** to "Input System
+Package (New)" whenever the package is installed and offers to restart Unity once to apply it. If
+the package is missing, the game falls back to the old Input Manager and the axes in
+`ProjectSettings/InputManager.asset`.
 
 ## How it's built
 
@@ -66,8 +79,11 @@ vary by platform and driver, so check yours. Moving to the Input System package 
 - **Unity view layer** (`Scripts/Game`): streamed world, cars, puppets animated on twos, chase
   camera, comic HUD, cutscenes, safe stop, procedural audio, comic rendering.
 - **Blender pipeline** (`tools/blender`): every model is a script; `build_all.py` rebuilds all
-  68 models, manifests and the shared atlas. See [docs/ASSET_CONTRACT.md](docs/ASSET_CONTRACT.md)
-  and the preview sheets in `docs/previews/`.
+  69 models, manifests and the shared atlas. See [docs/ASSET_CONTRACT.md](docs/ASSET_CONTRACT.md)
+  and the preview sheets in `docs/previews/`. To replace a model with one made in Meshy from an
+  AI-generated image, see [docs/MESHY_PROMPTS.md](docs/MESHY_PROMPTS.md); the front, side and back
+  view prompts for every asset are in [docs/art/prompt-sheet-3d.md](docs/art/prompt-sheet-3d.md)
+  (ChatGPT) and [docs/art/prompt-sheet-3d-gemini.md](docs/art/prompt-sheet-3d-gemini.md) (Gemini).
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/RENDERING.md](docs/RENDERING.md),
 [docs/AUDIO.md](docs/AUDIO.md) and [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md).
@@ -81,6 +97,7 @@ dotnet build sim/UnityCompileCheck/Game         # runtime scripts compile agains
 dotnet build sim/UnityCompileCheck/Editor       # editor scripts compile against UnityEditor
 python tools/blender/build_all.py               # rebuild models (needs pip install bpy==5.2.3)
 python tools/blender/verify_exports.py          # re-import every FBX and check the contract
+python3 tools/shadercheck/check.py Assets/OneLastDrive/Resources/Shaders/*.shader   # needs glslang
 ```
 
 The same checks run in GitHub Actions (`.github/workflows/sim.yml`).

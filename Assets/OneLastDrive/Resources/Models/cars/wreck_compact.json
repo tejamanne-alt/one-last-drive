@@ -1,0 +1,18 @@
+{
+  "name": "wreck_compact",
+  "kit": "cars",
+  "display_name": "Rusted Compact",
+  "size": [1.7, 1.513, 3.213],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.5, 1.5709]
+  },
+  "triangles": 9000,
+  "footprint": [1.36, 2.5],
+  "category": "wreck",
+  "solid": true,
+  "texture": "wreck_compact_color",
+  "source": "art/meshy/cars/wreck_compact.glb",
+  "kind": "wreck",
+  "paint": "#C9C2B2"
+}

@@ -68,7 +68,7 @@ namespace OneLastDrive.Core
                 Apply = m => { m[0].RamDealtMul *= 1.4f; m[0].ZombieKillSpeedMul *= 0.7f; m[0].RushGainMul *= 1.1f; } });
             Add(new UpgradeDef { Id = "plow_blade", Name = "Plow blade", Tree = UpgradeTree.Ram, Mount = UpgradeMount.Body, Cost = 90, Requires = "spiked_bumper",
                 Model = "plow_blade", AttachNode = "Attach.Ram",
-                Description = "Crowds barely slow you. Brutes and barricades break at lower speed. A little heavier.",
+                Description = "Crowds barely slow you. Barricades break at lower speed and every ram hits a brute harder. A little heavier.",
                 Apply = m => { m[0].CrowdResistBonus += 0.35f; m[0].BruteBreakMul *= 0.7f; m[0].TopSpeedMul *= 0.97f; m[0].FrontDamageMul *= 0.85f; m[0].GumMul *= 0.4f; } });
 
             // Armor tree

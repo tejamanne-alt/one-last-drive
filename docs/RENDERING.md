@@ -20,13 +20,20 @@ needed. Everything lives in four shaders and four C# files:
 1. **Colour.** Each vertex colour (authored in sRGB by the Blender scripts, linearised in the shader)
    is multiplied by the greyscale detail in `shared_atlas.png`. UV2.x picks a part:
    0 base, 1 paint (`_PaintColor`), 2 emissive glow, 3 glass, 4 skin (`_SkinColor`), 5 cloth (`_ClothColor`).
-   Zombies get their sick green from `_SkinColor`, cars their paint from `_PaintColor`.
+   Cars get their paint from `_PaintColor` (and the scripted zombies got their sick green from `_SkinColor`).
+   The Meshy models (Cal, June, the Rust Saints rider and their vehicles, the Stallion and the six infected) bring their
+   own painted texture instead: faces with UV2.y = 1 read `_BaseMap` (the model's `<name>_color.jpg`, bound per renderer
+   by `ComicMaterials` from its `ModelTexture`) through UV0 in place of the atlas. Part tints don't reach those faces;
+   `_TextureTint` does (wrecks darken, the boss's weak points redden). Everything after
+   this step (bands, dots, hatching, ink, fog) is the same for both.
 2. **Cel bands.** Light (sun or moon, with shadows) is cut into three steps: lit, a middle band and
    shadow. Shadows are tinted by the state's `ShadowTint` (blue and violet, like a postcard print).
 3. **Ben-Day dots.** The middle band is a 45-degree halftone dot screen in screen space that grows
-   denser toward the shadow. Dot size is a fixed fraction of screen height (about 5 px at 1080p), so it
-   reads the same on a phone and a monitor.
-4. **Hatching.** On High, faces turned well away from the light get diagonal hatching.
+   denser toward the shadow. Dot size is a fraction of screen height (about 4.5 px at 1080p) times the
+   **print scale**, which grows with the screen's density (1 on monitors, about 2 on a 460 ppi phone),
+   so the dots stay visible at arm's length. The print scale also widens the ink hull and the ink
+   lines, spreads the colour plates further out of register and coarsens the paper grain.
+4. **Hatching.** On Medium and High, faces turned well away from the light get diagonal hatching.
 5. **Highlights.** Paint and glass get one hard comic highlight. Glass is dark, reflects the sky when it
    faces up, and has a bright rim. A thin rim light separates silhouettes at night.
 6. **Ink outline.** An inverted-hull pass pushes back faces out along the normal in screen space, so
@@ -63,7 +70,7 @@ fog stripping can't remove it.
 | Sun shadows | off | hard, 50 m | soft, 80 m, cascades |
 | MSAA | off | 2x | 2x phone / 4x desktop |
 | Ink hull outline | off (ComicToon drops to its LOD 150 sub-shader) | on | on |
-| Hatching | off | off | on |
+| Hatching | off | on | on |
 | Depth-normals ink lines | off | on | on |
 | Misregistration | off | on | on |
 | Glow | off | 1 blur pass | 2 blur passes |
@@ -91,7 +98,14 @@ fog stripping can't remove it.
 ## Tweaking
 
 - **Ink colour, shadow tint, fog, neon strength:** per state and time of day in `Palette.cs`.
-- **Dot size:** `ComicMaterials.HalftoneDensity` (fraction of screen height).
+- **Dot size:** `ComicMaterials.BaseHalftoneDensity` (fraction of screen height), times
+  `ComicMaterials.PrintScale` (`GraphicsTier.PrintScaleFor(Screen.dpi)`).
+- **Print strength:** the composite pass adds vibrance and a gentle mid-tone curve, a fine stipple
+  through the shade and pen hatching in the deeper shade, like a printed comic illustration;
+  `ComicPostFX.Halftone` scales them, `Grain` the paper.
+- **Distance:** ink lines from depth and normals fade out between 35 and 140 m, the ink hull thins
+  to 30% by 120 m, and surfaces fade into the state's haze colour (`FogStart`/`FogEnd`, 60 to 800 m
+  by day, rising quickly past the start), so far fields read light and hazy, never as a dark band.
 - **Outline width:** globally `ComicMaterials.OutlineScale`; per object with the `outlineWidth`
   argument of `ComicMaterials.Apply` (cars 1.2, props 1, distant scenery 0.8 look good).
 - **Ink lines:** `ComicPostFX.EdgeNormal` and `EdgeDepth` thresholds, `Ink` strength.
@@ -101,6 +115,8 @@ fog stripping can't remove it.
 ## Import settings
 
 - FBX models: Materials = None, Normals = Import, Generate Lightmap UVs **off** (UV2 is the part index).
+  Skinned characters import with Rig = None: the game poses their bones itself.
+- Model colour maps (`Resources/Models/<kit>/<name>_color.jpg`): sRGB, mipmaps on, Wrap Clamp, max 2048.
 - `shared_atlas.png`: Wrap Clamp, Filter Bilinear, and ideally mipmaps off (cells are only inset 2 px,
   so low mip levels bleed between cells). `ComicMaterials` forces Clamp at runtime.
 

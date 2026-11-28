@@ -17,7 +17,7 @@ namespace OneLastDrive.Game.Rendering
 
         public static SkyRig Instance { get; private set; }
 
-        public static readonly string[] ConstellationNames = { "Big Dipper", "Cassiopeia", "Cygnus", "Lyra", "Scorpius", "Stallion" };
+        public static readonly string[] ConstellationNames = { "Big Dipper", "Cassiopeia", "Cygnus", "Lyra", "Scorpius", "Kite" };
 
         public Light Sun { get; private set; }
 
@@ -392,18 +392,16 @@ namespace OneLastDrive.Game.Rendering
                 (3, 1, 1f), (1, 2, 1f), (1, 0, 1f), (0, 4, 1f), (4, 5, 1f), (5, 6, 1f), (6, 7, 1f), (7, 8, 1f), (8, 9, 1f), (9, 10, 1f), (10, 11, 1f), (11, 12, 1f),
             }, null));
 
-            // The one Cal makes up: a horse, rearing a little, on the western side of the sky.
-            result.Add(MakeConstellation("Stallion", Dir(-78f, 30f), 1.3f, 0f, new[]
+            // The one Cal makes up on the spot: a kite with its cross-spar and a tail
+            // tumbling down the western sky.
+            result.Add(MakeConstellation("Kite", Dir(-78f, 30f), 1.3f, -12f, new[]
             {
-                new StarDef("Muzzle", 8f, 4f, 0.6f), new StarDef("Head", 6f, 6f, 0.75f), new StarDef("Ear", 5f, 8.5f, 0.55f),
-                new StarDef("Neck", 2f, 4f, 0.7f), new StarDef("Withers", 0f, 3f, 0.65f), new StarDef("Back", -4f, 3f, 0.7f),
-                new StarDef("Tail", -8f, 5.5f, 0.6f), new StarDef("Rump", -5f, 0.5f, 0.75f), new StarDef("Chest", 2f, 0f, 0.7f),
-                new StarDef("Front knee", 2.6f, -3.5f, 0.55f), new StarDef("Front hoof", 3.2f, -7f, 0.6f),
-                new StarDef("Hind knee", -4.6f, -3.2f, 0.55f), new StarDef("Hind hoof", -4.2f, -7f, 0.6f),
+                new StarDef("Nose", 0f, 7.5f, 0.8f), new StarDef("Left wing", -4.2f, 1.8f, 0.7f), new StarDef("Right wing", 4.2f, 1.8f, 0.7f),
+                new StarDef("Keel", 0f, -4f, 0.75f), new StarDef("Tail 1", 1.4f, -7.2f, 0.55f), new StarDef("Tail 2", -0.6f, -10.2f, 0.55f),
+                new StarDef("Tail 3", 1.2f, -13.2f, 0.6f),
             }, new List<(int, int, float)>
             {
-                (0, 1, 1f), (1, 2, 1f), (1, 3, 1f), (3, 4, 1f), (4, 5, 1f), (5, 6, 1f), (5, 7, 1f), (7, 11, 1f), (11, 12, 1f),
-                (3, 8, 1f), (8, 9, 1f), (9, 10, 1f), (8, 7, 1f),
+                (0, 1, 1f), (1, 3, 1f), (3, 2, 1f), (2, 0, 1f), (0, 3, 0.8f), (1, 2, 0.8f), (3, 4, 1f), (4, 5, 1f), (5, 6, 1f),
             }, null));
 
             // The Milky Way runs through Cygnus down to Scorpius, as it does in a real summer sky.

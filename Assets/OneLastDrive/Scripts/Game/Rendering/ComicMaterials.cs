@@ -14,12 +14,14 @@ namespace OneLastDrive.Game.Rendering
     public static class ComicMaterials
     {
         public static readonly int MainTexId = Shader.PropertyToID("_MainTex");
+        public static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
         public static readonly int ColorId = Shader.PropertyToID("_Color");
         public static readonly int PaintId = Shader.PropertyToID("_PaintColor");
         public static readonly int SkinId = Shader.PropertyToID("_SkinColor");
         public static readonly int ClothId = Shader.PropertyToID("_ClothColor");
         public static readonly int EmissionId = Shader.PropertyToID("_EmissionBoost");
         public static readonly int OutlineWidthId = Shader.PropertyToID("_OutlineWidth");
+        public static readonly int TextureTintId = Shader.PropertyToID("_TextureTint");
 
         private static readonly int InkId = Shader.PropertyToID("_OLD_InkColor");
         private static readonly int ShadowTintId = Shader.PropertyToID("_OLD_ShadowTint");
@@ -33,9 +35,34 @@ namespace OneLastDrive.Game.Rendering
         private static readonly int HalftoneDensityId = Shader.PropertyToID("_OLD_HalftoneDensity");
         private static readonly int HatchId = Shader.PropertyToID("_OLD_Hatch");
         private static readonly int PaperId = Shader.PropertyToID("_OLD_PaperColor");
+        private static readonly int PrintScaleId = Shader.PropertyToID("_OLD_PrintScale");
 
-        /// <summary>Dot cell size as a fraction of screen height (about 5 px at 1080p).</summary>
-        public const float HalftoneDensity = 1f / 210f;
+        /// <summary>
+        /// Dot cell size as a fraction of screen height at print scale 1 (about 4.5 px at 1080p,
+        /// about 9 px on a phone): a fine printed texture, like an illustration's stipple.
+        /// </summary>
+        public const float BaseHalftoneDensity = 1f / 240f;
+
+        /// <summary>The dot cell in use: the base grown by the print scale.</summary>
+        public static float HalftoneDensity => BaseHalftoneDensity * _printScale;
+
+        private static float _printScale = 1f;
+
+        /// <summary>
+        /// How much bigger the print details (halftone dots, ink lines, plates out of register,
+        /// paper grain) are drawn, so they keep a readable physical size on dense phone screens:
+        /// 1 on a desktop monitor, about 2 on a phone. Set by GraphicsTier from the screen's DPI.
+        /// </summary>
+        public static float PrintScale
+        {
+            get => _printScale;
+            set
+            {
+                _printScale = Mathf.Clamp(value, 1f, 2.5f);
+                Shader.SetGlobalFloat(PrintScaleId, _printScale);
+                Shader.SetGlobalFloat(HalftoneDensityId, HalftoneDensity);
+            }
+        }
 
         /// <summary>The ComicToon LOD with the ink hull pass; below this (Low tier) the hull is skipped.</summary>
         public const int OutlineLod = 300;
@@ -122,6 +149,15 @@ namespace OneLastDrive.Game.Rendering
         /// <summary>As <see cref="Apply(Renderer, Color, Color, Color, float)"/>, with a per-object outline width (1 = default).</summary>
         public static void Apply(Renderer r, Color paint, Color skin, Color cloth, float emission, float outlineWidth)
         {
+            Apply(r, paint, skin, cloth, emission, outlineWidth, Color.white);
+        }
+
+        /// <summary>
+        /// As above, with a tint for a textured model's own faces (the Meshy models: their colour is painted into
+        /// their texture, so paint, skin and cloth leave them alone). White leaves them as painted.
+        /// </summary>
+        public static void Apply(Renderer r, Color paint, Color skin, Color cloth, float emission, float outlineWidth, Color textureTint)
+        {
             if (r == null) return;
             var toon = Toon;
             var mats = r.sharedMaterials;
@@ -145,6 +181,10 @@ namespace OneLastDrive.Game.Rendering
             _mpb.SetColor(ClothId, cloth);
             _mpb.SetFloat(EmissionId, emission);
             _mpb.SetFloat(OutlineWidthId, outlineWidth);
+            _mpb.SetColor(TextureTintId, textureTint);
+            // Textured models (the Meshy ones) carry their own colour map; it rides in the block, so those
+            // renderers don't instance with others, which they never could anyway (each map is its own).
+            if (r.TryGetComponent(out ModelTexture mt) && mt.Texture != null) _mpb.SetTexture(BaseMapId, mt.Texture);
             r.SetPropertyBlock(_mpb);
         }
 
@@ -196,10 +236,11 @@ namespace OneLastDrive.Game.Rendering
             Shader.SetGlobalFloat(RimId, p.Stars > 0.5f ? 0.45f : 0.18f);
             Shader.SetGlobalColor(PaperId, p.Paper);
             Shader.SetGlobalFloat(HalftoneDensityId, HalftoneDensity);
+            Shader.SetGlobalFloat(PrintScaleId, _printScale);
             Shader.SetGlobalFloat(OutlineScaleId, _outlineScale);
         }
 
-        /// <summary>High tier draws hatching in the darkest band.</summary>
+        /// <summary>Hatching in the darkest band (Medium and High tiers).</summary>
         public static void SetHatching(bool on) => Shader.SetGlobalFloat(HatchId, on ? 1f : 0f);
 
         private static void EnsureGlobals()

@@ -19,6 +19,7 @@ namespace OneLastDrive.Game
     public sealed class SaveGame
     {
         public RunState Run;
+        public bool HasRun;       // JsonUtility never stores null objects, so track it explicitly
         public int NextLevel = 3;
         public bool InSlice = true;
         public GameSettings Settings = new GameSettings();
@@ -31,7 +32,7 @@ namespace OneLastDrive.Game
     /// </summary>
     public sealed class GameFlow : MonoBehaviour
     {
-        private enum State { Title, LevelSelect, Settings, Intro, Driving, Paused, Failed, Outro, SafeStop, SliceEnd }
+        private enum State { Title, LevelSelect, Settings, Intro, Driving, Paused, Failed, Outro, SafeStop, SliceEnd, Salvage }
 
         public static GameFlow Instance { get; private set; }
 
@@ -51,6 +52,7 @@ namespace OneLastDrive.Game
         private float _stateTime;
         private int _menuIndex;
         private string _failReason;
+        private SalvageFind _find;
 
         private static string SavePath => Path.Combine(Application.persistentDataPath, "one_last_drive_save.json");
 
@@ -122,6 +124,7 @@ namespace OneLastDrive.Game
             _state = s;
             _stateTime = 0f;
             _menuIndex = 0;
+            _input?.ClearMenuFlags();
         }
 
         private void EnterTitle()
@@ -207,6 +210,7 @@ namespace OneLastDrive.Game
         {
             int idx = Array.IndexOf(LevelRegistry.Slice, finished);
             _save.Run = _run.Clone();
+            _save.HasRun = true;
             _save.NextLevel = idx >= 0 && idx + 1 < LevelRegistry.Slice.Length ? LevelRegistry.Slice[idx + 1] : -1;
             _save.InSlice = _inSlice;
             WriteSave();
@@ -247,12 +251,13 @@ namespace OneLastDrive.Game
                 case State.Intro:
                 case State.Outro:
                     _cutscene.Update(Time.unscaledDeltaTime);
-                    if (_input.AdvancePressed) _cutscene.Advance();
+                    if (_input.AdvancePressed || _input.TapPressed) _cutscene.Advance();
                     if (_input.BackPressed) _cutscene.Skip();
                     if (_cutscene.Done) { if (_state == State.Intro) BeginDriving(); else AfterOutro(); }
                     break;
                 case State.Driving:
                     if (_input.PausePressed) { Pause(true); break; }
+                    if (_session.Sim.NearbyFind != null && _input.ConsumeGearPress()) { OpenSalvage(_session.Sim.NearbyFind); break; }
                     _session.Update(dt, false);
                     var sim = _session.Sim;
                     if (sim.Outcome == LevelOutcome.Failed && _stateTime > 0.1f) { _failReason = sim.FailReason; Time.timeScale = 1f; Go(State.Failed); AudioDirector.Instance?.StopEngine(); }
@@ -273,8 +278,64 @@ namespace OneLastDrive.Game
                     if (_safe.Done) { _safe.Dispose(); _safe = null; NextLevel(); }
                     break;
                 case State.SliceEnd:
-                    if (_input.AdvancePressed && _stateTime > 1.5f) EnterTitle();
+                    if ((_input.AdvancePressed || _input.TapPressed) && _stateTime > 1.5f) EnterTitle();
                     break;
+                case State.Salvage:
+                    MenuInput();
+                    if (_input.BackPressed) CloseSalvage();
+                    break;
+            }
+        }
+
+        // ------------------------------------------------------------ the Salvage Check on the road
+
+        private void OpenSalvage(SalvageFind f)
+        {
+            _find = _session.Sim.PopHood(f);
+            Time.timeScale = 0f;
+            var a = AudioDirector.Instance;
+            a?.Sfx(SfxKind.HoodPop);
+            if (f.Condition == SalvageCondition.Ready) a?.Sfx(SfxKind.EngineStart, 0.7f);
+            Go(State.Salvage);
+        }
+
+        private void CloseSalvage()
+        {
+            Time.timeScale = 1f;
+            _find = null;
+            Go(State.Driving);
+        }
+
+        private void DrawSalvage()
+        {
+            _session?.DrawHud();
+            if (_find == null) return;
+            ComicGui.Begin();
+            float W = ComicGui.Width, H = ComicGui.Height;
+            var sim = _session.Sim;
+            float t = Mathf.Clamp01(_stateTime / 0.45f);
+            float s = Mathf.Lerp(0.6f, 1f, 1f - Mathf.Pow(1f - t, 3f));
+            var r = new Rect(W * 0.5f - 460f * s, H * 0.5f - 300f * s, 920f * s, 600f * s);
+            bool big = _find.Condition == SalvageCondition.Ready && _find.Spec.Rarity >= 2;
+            ComicGui.PaperPanel(r, 8f);
+            if (big) ComicGui.Halftone(r, new Color(1f, 0.7f, 0.2f, 0.15f), 18f);
+            if (t < 1f) return;
+            GUI.Label(new Rect(r.x + 30, r.y + 20, r.width - 60, 50), "SALVAGE CHECK: " + _find.Spec.DisplayName.ToUpperInvariant(), ComicGui.Style(true, 38, ComicGui.Ink, TextAnchor.MiddleCenter));
+            ComicGui.Lettering(new Vector2(r.center.x, r.y + 140f), _find.Verdict().ToUpperInvariant(), 70,
+                _find.Condition == SalvageCondition.Dead ? ComicGui.Red : (_find.Condition == SalvageCondition.Ready ? new Color(1f, 0.85f, 0.25f) : Color.white), -4f, 5f);
+            GUI.Label(new Rect(r.x + 50, r.y + 210, r.width - 100, 90), _find.Spec.Strengths + ". " + _find.Spec.Weaknesses + ".", ComicGui.Style(false, 24, ComicGui.Ink, TextAnchor.UpperCenter, true));
+            string why = _find.CanTake(sim.Run);
+            var items = new System.Collections.Generic.List<string>();
+            if (why == null) items.Add("TAKE IT");
+            items.Add("STRIP IT  (+" + _find.ScrapValue + " SCRAP)");
+            items.Add("LEAVE IT");
+            if (why != null) GUI.Label(new Rect(r.x + 50, r.y + 290, r.width - 100, 40), why, ComicGui.Style(false, 24, ComicGui.Red, TextAnchor.MiddleCenter));
+            if (Menu(items.ToArray(), out int c, r.center.x - 300f, r.y + 340f, 600f))
+            {
+                string pick = items[c];
+                if (pick == "TAKE IT") { sim.TakeFind(_find); AudioDirector.Instance?.Sfx(SfxKind.EngineStart); }
+                else if (pick.StartsWith("STRIP")) sim.StripFind(_find);
+                CloseSalvage();
             }
         }
 
@@ -309,6 +370,7 @@ namespace OneLastDrive.Game
                 case State.Failed: DrawFailed(); break;
                 case State.SafeStop: _safe?.Draw(); break;
                 case State.SliceEnd: DrawSliceEnd(); break;
+                case State.Salvage: DrawSalvage(); break;
             }
         }
 
@@ -329,6 +391,8 @@ namespace OneLastDrive.Game
         {
             ComicGui.Begin();
             float W = ComicGui.Width, H = ComicGui.Height;
+            var safe = ComicGui.SafeRect;
+            BuildInfo.Draw(new Rect(safe.xMax - 520f, safe.yMax - 40f, 500f, 30f), TextAnchor.MiddleRight);
             // A vintage "Greetings from" postcard over the attract-mode drive.
             var card = new Rect(60f, 60f, Mathf.Min(980f, W * 0.55f), 560f);
             ComicGui.Panel(card, new Color(0.96f, 0.9f, 0.76f), 8f);
@@ -338,7 +402,7 @@ namespace OneLastDrive.Game
             ComicGui.Lettering(new Vector2(card.center.x + 30f, card.y + 330f), "DRIVE", 150, new Color(1f, 0.78f, 0.25f), -4f, 7f);
             GUI.Label(new Rect(card.x + 40f, card.yMax - 120f, card.width - 80f, 90f), "Chicago to Santa Monica. 2,400 miles of dead highway. One driver, one stubborn kid, and the cure riding shotgun.", ComicGui.Style(false, 24, ComicGui.Ink, TextAnchor.UpperLeft, true));
 
-            var items = _save.Run != null && _save.NextLevel > 0
+            var items = _save.HasRun && _save.Run != null && _save.NextLevel > 0
                 ? new[] { "CONTINUE", "NEW RUN", "CHOOSE A ROAD", "SETTINGS", "QUIT" }
                 : new[] { "PLAY", "CHOOSE A ROAD", "SETTINGS", "QUIT" };
             if (Menu(items, out int c, 80f, H - items.Length * 92f - 40f))
@@ -409,6 +473,7 @@ namespace OneLastDrive.Game
             float W = ComicGui.Width, H = ComicGui.Height;
             ComicGui.Rect(new Rect(0, 0, W, H), new Color(0f, 0f, 0f, 0.35f));
             ComicGui.Lettering(new Vector2(W * 0.5f, 200f), "PAUSED", 110, ComicGui.Caption, -3f, 6f);
+            BuildInfo.Draw(new Rect(W * 0.5f - 250f, 270f, 500f, 30f), TextAnchor.MiddleCenter);
             string[] items = { "KEEP DRIVING", "RESTART CHECKPOINT", "SETTINGS", "QUIT TO TITLE" };
             if (Menu(items, out int c, W * 0.5f - 260f, 340f))
             {

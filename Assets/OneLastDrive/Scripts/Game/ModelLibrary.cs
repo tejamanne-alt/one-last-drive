@@ -21,6 +21,7 @@ namespace OneLastDrive.Game
     public static class ModelLibrary
     {
         private static readonly Dictionary<string, GameObject> _prefabs = new Dictionary<string, GameObject>();
+        private static readonly Dictionary<string, Texture2D> _textures = new Dictionary<string, Texture2D>();
         private static readonly HashSet<string> _missing = new HashSet<string>();
 
         public static GameObject Prefab(string kit, string name)
@@ -33,14 +34,59 @@ namespace OneLastDrive.Game
             return p;
         }
 
+        /// <summary>
+        /// A textured model's colour map, saved beside it as &lt;name&gt;_color (the Meshy models; see
+        /// docs/ASSET_CONTRACT.md). Null for the atlas-coloured models.
+        /// </summary>
+        public static Texture2D TextureOf(string kit, string name)
+        {
+            string key = kit + "/" + name;
+            if (_textures.TryGetValue(key, out var t)) return t;
+            t = Resources.Load<Texture2D>("Models/" + key + "_color");
+            _textures[key] = t;
+            return t;
+        }
+
+        /// <summary>
+        /// The few manifest fields the game reads (&lt;name&gt;.json beside the model; see docs/ASSET_CONTRACT.md).
+        /// Defaults when a model has no manifest.
+        /// </summary>
+        [System.Serializable]
+        public sealed class Meta
+        {
+            public float height;
+            public bool skinned;
+            public float arm_clear;   // degrees out from straight down that a skinned model's arms hang
+        }
+
+        private static readonly Dictionary<string, Meta> _meta = new Dictionary<string, Meta>();
+
+        public static Meta MetaOf(string kit, string name)
+        {
+            string key = kit + "/" + name;
+            if (_meta.TryGetValue(key, out var m)) return m;
+            var text = Resources.Load<TextAsset>("Models/" + key);
+            m = null;
+            if (text != null)
+            {
+                try { m = JsonUtility.FromJson<Meta>(text.text); }
+                catch (System.ArgumentException) { m = null; }
+            }
+            m = m ?? new Meta();
+            if (m.arm_clear <= 0f) m.arm_clear = 7f;
+            _meta[key] = m;
+            return m;
+        }
+
         public static string KitOf(string model)
         {
             if (model == null) return "route66";
-            if (OneLastDrive.Core.VehicleCatalog.Exists(model) || model == "wreck_sedan" || model == "halvorsen_trailer") return "cars";
+            if (OneLastDrive.Core.VehicleCatalog.Exists(model) || model.StartsWith("wreck_") || model == "halvorsen_trailer") return "cars";
             switch (model)
             {
                 case "cal": case "june": case "gang_rider":
                 case "zombie_shambler": case "zombie_runner": case "zombie_bloater": case "zombie_brute":
+                case "zombie_waitress": case "zombie_student": case "zombie_attendant":
                     return "characters";
             }
             if (OneLastDrive.Core.UpgradeCatalog.Get(model) != null) return "upgrades";
@@ -72,9 +118,31 @@ namespace OneLastDrive.Game
             model.transform.localPosition = Vector3.zero;
             model.transform.localRotation = Quaternion.identity;
             Sanitize(model, fallbackSize);
-            foreach (var r in model.GetComponentsInChildren<Renderer>(true)) ComicMaterials.ApplyDefault(r);
+            var tex = TextureOf(kit, name);
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                if (tex != null) r.gameObject.AddComponent<ModelTexture>().Texture = tex;
+                if (r is SkinnedMeshRenderer smr) LooseBounds(smr);
+                ComicMaterials.ApplyDefault(r);
+            }
             HideSwaps(model.transform);
             return root;
+        }
+
+        /// <summary>
+        /// Skinned characters are posed by code, often far from their bind pose (seated, riding, flung, lying down).
+        /// Rather than recompute their bounds from the skinned mesh every frame (costly for a horde, and it skins the
+        /// ones behind the camera too), give each a fixed box big enough for any pose: a cube 1.6 times the model's
+        /// largest half-size round its centre. Measured in the mesh's own bounds space, so it holds whatever that is.
+        /// </summary>
+        private static void LooseBounds(SkinnedMeshRenderer smr)
+        {
+            smr.updateWhenOffscreen = false;
+            var b = smr.localBounds;
+            float r = Mathf.Max(b.extents.x, Mathf.Max(b.extents.y, b.extents.z)) * 1.6f;
+            if (r <= 0f) { smr.updateWhenOffscreen = true; return; }
+            b.extents = new Vector3(r, r, r);
+            smr.localBounds = b;
         }
 
         /// <summary>Facing and scale sanity: models face +Z and are metres. Fix them if not.</summary>
@@ -97,6 +165,30 @@ namespace OneLastDrive.Game
             var b = rs[0].bounds;
             for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
             b.center -= go.transform.position;
+            return b;
+        }
+
+        /// <summary>
+        /// Bounds of the meshes under <paramref name="t"/> (not skinned characters, particles or anything switched off),
+        /// in <paramref name="t"/>'s own space.
+        /// </summary>
+        public static Bounds MeshBounds(Transform t)
+        {
+            var b = new Bounds();
+            bool any = false;
+            foreach (var mf in t.GetComponentsInChildren<MeshFilter>(false))
+            {
+                if (mf.sharedMesh == null || mf.GetComponent<MeshRenderer>() == null) continue;
+                var mb = mf.sharedMesh.bounds;
+                var m = t.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                for (int i = 0; i < 8; i++)
+                {
+                    var c = mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
+                    var p = m.MultiplyPoint3x4(c);
+                    if (!any) { b = new Bounds(p, Vector3.zero); any = true; }
+                    else b.Encapsulate(p);
+                }
+            }
             return b;
         }
 
@@ -123,7 +215,13 @@ namespace OneLastDrive.Game
 
         public static void Paint(GameObject go, Color paint, Color skin, Color cloth, float emission = 1f)
         {
-            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) ComicMaterials.Apply(r, paint, skin, cloth, emission);
+            Paint(go, paint, skin, cloth, emission, Color.white);
+        }
+
+        /// <summary>As above, with a tint for textured (Meshy) faces, which paint, skin and cloth don't reach.</summary>
+        public static void Paint(GameObject go, Color paint, Color skin, Color cloth, float emission, Color textureTint)
+        {
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) ComicMaterials.Apply(r, paint, skin, cloth, emission, 1f, textureTint);
         }
 
         public static Vector3 FootprintSize(string model)

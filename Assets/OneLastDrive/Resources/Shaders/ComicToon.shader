@@ -2,6 +2,10 @@
 //
 // Colour = vertex colour (sRGB, linearised here) x shared atlas (UV0). UV2.x is the part index:
 //   0 base, 1 paint (_PaintColor), 2 emissive (unlit glow), 3 glass, 4 skin (_SkinColor), 5 cloth (_ClothColor).
+// UV2.y = 1 marks a textured face (the Meshy models): it reads the model's own colour map, _BaseMap, through UV0
+// instead of the atlas. ComicMaterials binds _BaseMap per renderer from its ModelTexture. _TextureTint multiplies
+// textured faces only (a wrecked Meshy car darkens, a boss's weak point reddens as it takes damage); paint, skin
+// and cloth don't reach them, since their colour is already painted in.
 // Lighting is cel-banded into three steps. The middle band is a 45-degree Ben-Day halftone dot screen,
 // the darkest band gets hatching on the High tier, and an inverted-hull pass draws the ink outline.
 // Emissive parts write 1 into alpha: ComicPostFX uses that as its glow mask.
@@ -16,11 +20,13 @@ Shader "OneLastDrive/ComicToon"
     Properties
     {
         _MainTex ("Atlas (greyscale detail)", 2D) = "white" {}
+        _BaseMap ("Model texture (faces with UV2.y = 1)", 2D) = "white" {}
         _PaintColor ("Paint (part 1)", Color) = (1,1,1,1)
         _SkinColor ("Skin (part 4)", Color) = (1,1,1,1)
         _ClothColor ("Cloth (part 5)", Color) = (1,1,1,1)
         _EmissionBoost ("Emission boost (part 2)", Float) = 1
         _OutlineWidth ("Outline width", Float) = 1
+        _TextureTint ("Tint on textured faces", Color) = (1,1,1,1)
     }
 
     CGINCLUDE
@@ -28,8 +34,29 @@ Shader "OneLastDrive/ComicToon"
     #include "Lighting.cginc"
     #include "AutoLight.cginc"
 
+    // CGINCLUDE is compiled into every pass, but AutoLight only defines the legacy shadow macros and
+    // UNITY_LIGHT_ATTENUATION in the lit passes' variants. The shadow caster (SHADOWS_DEPTH without
+    // SPOT) and the outline pass get neutral versions so the shared lit code still compiles there;
+    // the ForwardBase/ForwardAdd variants keep Unity's real definitions.
+    #ifndef SHADOW_COORDS
+        #define SHADOW_COORDS(idx1)
+    #endif
+    #ifndef TRANSFER_SHADOW
+        #define TRANSFER_SHADOW(a)
+    #endif
+    #ifndef UNITY_LIGHT_ATTENUATION
+        #define UNITY_LIGHT_ATTENUATION(destName, input, worldPos) float destName = 1.0;
+    #endif
+
     sampler2D _MainTex;
     float4 _MainTex_ST;
+    sampler2D _BaseMap;
+
+    // The face's colour detail: the model's own texture where UV2.y = 1 (carried in colour alpha), else the atlas.
+    float3 OLD_Detail(float2 uv, float textured)
+    {
+        return textured > 0.5 ? tex2D(_BaseMap, uv).rgb : tex2D(_MainTex, uv).rgb;
+    }
 
     UNITY_INSTANCING_BUFFER_START(OLDProps)
         UNITY_DEFINE_INSTANCED_PROP(float4, _PaintColor)
@@ -37,6 +64,7 @@ Shader "OneLastDrive/ComicToon"
         UNITY_DEFINE_INSTANCED_PROP(float4, _ClothColor)
         UNITY_DEFINE_INSTANCED_PROP(float, _EmissionBoost)
         UNITY_DEFINE_INSTANCED_PROP(float, _OutlineWidth)
+        UNITY_DEFINE_INSTANCED_PROP(float4, _TextureTint)
     UNITY_INSTANCING_BUFFER_END(OLDProps)
 
     float4 _OLD_InkColor;
@@ -78,7 +106,9 @@ Shader "OneLastDrive/ComicToon"
         float dist = distance(worldPos, _WorldSpaceCameraPos.xyz);
         float range = max(_OLD_FogParams.y - _OLD_FogParams.x, 0.001);
         float f = saturate((dist - _OLD_FogParams.x) / range);
-        return f * f * (3.0 - 2.0 * f) * _OLD_FogParams.z;
+        // Aerial perspective: rises quickly past the start, then eases toward the haze; never
+        // quite total, so far silhouettes stay faintly there.
+        return (1.0 - (1.0 - f) * (1.0 - f)) * 0.92 * _OLD_FogParams.z;
     }
 
     // 45-degree Ben-Day dot screen in screen pixels. coverage 0..1 -> fraction of the cell inked.
@@ -132,6 +162,8 @@ Shader "OneLastDrive/ComicToon"
             vc.rgb = GammaToLinearSpace(vc.rgb);
         #endif
         vc.rgb *= OLD_PartTint(part);
+        if (v.uv1.y > 0.5) vc.rgb *= UNITY_ACCESS_INSTANCED_PROP(OLDProps, _TextureTint).rgb;
+        vc.a = v.uv1.y;   // 1 on textured faces
         o.color = vc;
         o.uvPart = float4(TRANSFORM_TEX(v.uv0, _MainTex), part, OLD_FogAmount(wp));
         o.screenPos = ComputeScreenPos(o.pos);
@@ -144,7 +176,7 @@ Shader "OneLastDrive/ComicToon"
         UNITY_SETUP_INSTANCE_ID(i);
         float part = i.uvPart.z;
         float fog = i.uvPart.w;
-        float3 albedo = i.color.rgb * tex2D(_MainTex, i.uvPart.xy).rgb;
+        float3 albedo = i.color.rgb * OLD_Detail(i.uvPart.xy, i.color.a);
 
         // Neon, lamps, tail lights: unlit glow, marked in alpha for the post glow.
         if (part > 1.5 && part < 2.5)
@@ -176,12 +208,12 @@ Shader "OneLastDrive/ComicToon"
         float upper = smoothstep(t2 - aa, t2 + aa, lightAmt);
         float cover = 1.0 - saturate((lightAmt - t1) / (t2 - t1));
         float dots = OLD_Halftone(pixel, cover * 0.85);
-        float3 col = lerp(shadowCol, lerp(midCol, shadowCol, dots), lower);
+        float3 col = lerp(shadowCol, lerp(midCol, shadowCol * 0.85, dots), lower);
         col = lerp(col, litCol, upper);
 
         // Hatching on surfaces turned well away from the light (High tier only).
-        float hatch = OLD_Hatch(pixel, _OLD_Hatch * smoothstep(-0.15, -0.45, ndl));
-        col = lerp(col, col * 0.55, hatch);
+        float hatch = OLD_Hatch(pixel, _OLD_Hatch * smoothstep(-0.15, -0.45, ndl) * (1.0 - fog));
+        col = lerp(col, col * 0.72, hatch);
 
         // Glossy paint and glass: a hard comic highlight.
         float3 H = normalize(L + V);
@@ -213,7 +245,7 @@ Shader "OneLastDrive/ComicToon"
         UNITY_SETUP_INSTANCE_ID(i);
         float part = i.uvPart.z;
         if (part > 1.5 && part < 2.5) return float4(0, 0, 0, 0);
-        float3 albedo = i.color.rgb * tex2D(_MainTex, i.uvPart.xy).rgb;
+        float3 albedo = i.color.rgb * OLD_Detail(i.uvPart.xy, i.color.a);
         float2 pixel = (i.screenPos.xy / max(i.screenPos.w, 0.00001)) * _ScreenParams.xy;
         float3 N = normalize(i.worldNormal);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
@@ -261,7 +293,7 @@ Shader "OneLastDrive/ComicToon"
         float len = length(dir);
         dir = len > 0.00001 ? dir / len : float2(0.0, 0.0);
         float px = width * 2.2 * (_ScreenParams.y / 1080.0);
-        float farK = lerp(1.0, 0.45, saturate(clip.w / 140.0));
+        float farK = lerp(1.0, 0.3, saturate(clip.w / 120.0));
         clip.xy += dir * (px * farK * 2.0 / _ScreenParams.xy) * clip.w;
         o.pos = clip;
         o.fog = OLD_FogAmount(mul(unity_ObjectToWorld, v.vertex).xyz);

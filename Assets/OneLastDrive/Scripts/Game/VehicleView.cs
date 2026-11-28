@@ -22,7 +22,6 @@ namespace OneLastDrive.Game
         private float _wheelRadius = 0.36f;
         private float _spin;
         private Vector3 _prevPos;
-        private float _prevYaw;
         private Vector3 _accelSmooth;
         private float _pitch, _roll, _pitchVel, _rollVel;
 
@@ -89,17 +88,19 @@ namespace OneLastDrive.Game
             if (driverSeat != null)
             {
                 Driver = CharacterPuppet.Build("cal", driverSeat);
-                Seat(Driver.transform);
+                Seat(Driver);
                 Driver.Pose = PuppetPose.Drive;
             }
             if (passSeat != null)
             {
                 Passenger = CharacterPuppet.Build("june", passSeat);
-                Seat(Passenger.transform);
+                Seat(Passenger);
                 if (!juneFront)
                 {
-                    // The back seat: behind the passenger seat, nearer the middle.
-                    Passenger.transform.localPosition = new Vector3(-passSeat.localPosition.x * 0.35f, 0f, -0.95f);
+                    // The back seat: behind the passenger seat, nearer the middle, at the same hip
+                    // height Seat() set (dropping it put her feet on the seat and her head through the roof).
+                    float hipY = Passenger.transform.localPosition.y;
+                    Passenger.transform.localPosition = new Vector3(-passSeat.localPosition.x * 0.35f, hipY, -0.95f);
                 }
                 Passenger.Pose = PuppetPose.Passenger;
                 Passenger.ShowProp(false);
@@ -111,17 +112,17 @@ namespace OneLastDrive.Game
             var seat = Node("Attach.Seat.Driver");
             if (seat == null) return;
             Driver = CharacterPuppet.Build(model, seat);
-            Seat(Driver.transform);
+            Seat(Driver);
             Driver.Pose = Spec.Class == VehicleClass.GangBike ? PuppetPose.Ride : PuppetPose.Drive;
         }
 
-        private static void Seat(Transform puppet)
+        private static void Seat(CharacterPuppet puppet)
         {
-            // Seat nodes mark the hip point; puppets have their origin at the feet.
-            puppet.localPosition = Vector3.zero;
-            puppet.localRotation = Quaternion.identity;
-            var torso = ModelLibrary.Find(puppet, "Torso");
-            if (torso != null) puppet.localPosition = -new Vector3(0f, puppet.InverseTransformPoint(torso.position).y, 0f);
+            // Seat nodes mark the hip point; characters have their origin at the feet.
+            var t = puppet.transform;
+            t.localPosition = Vector3.zero;
+            t.localRotation = Quaternion.identity;
+            t.localPosition = -new Vector3(0f, puppet.HipHeight, 0f);
         }
 
         // ------------------------------------------------------------ upgrades
@@ -342,7 +343,9 @@ namespace OneLastDrive.Game
         public void ShowWrecked(float t)
         {
             _wreckDarken = Mathf.Clamp01(t);
-            ModelLibrary.Paint(Body.gameObject, Color.Lerp(_paint, new Color(0.12f, 0.1f, 0.1f), _wreckDarken * 0.8f), Color.white, Color.white, 1f - _wreckDarken);
+            // Painted parts darken through the paint; textured (Meshy) bodies through their texture tint.
+            ModelLibrary.Paint(Body.gameObject, Color.Lerp(_paint, new Color(0.12f, 0.1f, 0.1f), _wreckDarken * 0.8f), Color.white, Color.white,
+                               1f - _wreckDarken, Color.Lerp(Color.white, new Color(0.16f, 0.13f, 0.12f), _wreckDarken * 0.85f));
             EnsureFx();
             SetEmit(_smoke, 20f);
             SetEmit(_fire, 10f * (1f - _wreckDarken * 0.5f));
@@ -363,7 +366,9 @@ namespace OneLastDrive.Game
             if (t == null) return;
             var r = t.GetComponentInChildren<Renderer>();
             float k = Mathf.Clamp01(hp / max);
-            if (r != null) ComicMaterials.Apply(r, Color.Lerp(new Color(0.15f, 0.12f, 0.1f), new Color(0.95f, 0.75f, 0.2f), k), Color.white, Color.white, 1f);
+            // Atlas-coloured weak points go from yellow to burnt; textured ones keep their paint job and redden.
+            if (r != null) ComicMaterials.Apply(r, Color.Lerp(new Color(0.15f, 0.12f, 0.1f), new Color(0.95f, 0.75f, 0.2f), k), Color.white, Color.white, 1f, 1f,
+                                                Color.Lerp(new Color(0.35f, 0.12f, 0.08f), Color.white, k));
             if (hp <= 0f && !_weakFire.ContainsKey(t))
             {
                 var fire = MakeParticles("WeakFire", t, ComicMaterials.FXAdditive, new Color(1f, 0.5f, 0.1f, 0.9f), 0.7f, 0.6f, 3f);

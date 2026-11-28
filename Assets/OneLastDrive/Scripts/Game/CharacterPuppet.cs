@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace OneLastDrive.Game
@@ -9,9 +10,17 @@ namespace OneLastDrive.Game
     }
 
     /// <summary>
-    /// A segmented character (Torso, Head, Arm.L/R, Leg.L/R from the Blender puppet build) posed
-    /// procedurally. Poses update "on twos" (12 fps) for the hand-made look while the car and camera
-    /// run at full frame rate.
+    /// A character posed procedurally. Poses update "on twos" (12 fps) for the hand-made look while the car and
+    /// camera run at full frame rate. Two kinds of model take the same poses:
+    /// <list type="bullet">
+    /// <item>segmented puppets (Torso, Head, Arm.L/R, Leg.L/R from the Blender build): each part turns at its joint;</item>
+    /// <item>skinned humanoids (the Meshy models: Hips, Head, LeftUpperArm, LeftUpperLeg...): the same turns go to
+    /// the bones, measured from a rest pose with the arms hanging down like the puppet's, and the knees bend so a
+    /// raised thigh sits instead of sticking its leg out straight.</item>
+    /// </list>
+    /// Models that carry clips (the infected: WalkSlow, Walk, Run, Hit, Thrown, Fall, Attack, from Meshy) play
+    /// them instead while <see cref="Clip"/> names one, stepped on twos like the poses and cross-faded on a change;
+    /// with no clip named, the poses take the bones back.
     /// </summary>
     public sealed class CharacterPuppet : MonoBehaviour
     {
@@ -25,13 +34,38 @@ namespace OneLastDrive.Game
 
         private Transform _torso, _head, _armL, _armR, _legL, _legR, _prop;
         private Vector3 _torsoRest;
+
+        // Skinned humanoids: bones, and each one's rest rotation relative to this root (arms hanging down).
+        private bool _skinned;
+        private Transform _hips, _shinL, _shinR;
+        private Quaternion _rHips, _rHead, _rArmL, _rArmR, _rLegL, _rLegR, _rShinL, _rShinR;
+        private Vector3 _hipsRest;
+        // Seated in a low car: shins angled well forward into the footwell and the back reclined a little, so the feet
+        // stay above the floor and the head under the roof (a straight-down shin put the feet through the floor).
+        private const float ShinForward = 72f;   // seated shin angle off vertical, degrees
+        private const float SeatRecline = 14f;   // seated lean back, degrees
+        private const float SeatedThigh = 70f;   // a thigh this far forward means sitting
         private int _lastFrame = -1;
         private float _time;
 
+        /// <summary>The clip to play (see the class notes), or null to pose by code.</summary>
+        public string Clip;
+        public float ClipSpeed = 1f;
+        private Animation _anim;
+        private readonly Dictionary<string, AnimationState> _clips = new Dictionary<string, AnimationState>();
+        private string _clip, _prevClip;
+        private float _clipTime, _prevTime, _blend = 1f;
+        private const float ClipFade = 0.18f;   // seconds to cross-fade between clips
+
+        public float ArmClear = 7f;   // skinned: degrees out from straight down that the arms hang (manifest arm_clear)
+
         public static CharacterPuppet Build(string model, Transform parent)
         {
-            var go = ModelLibrary.Spawn("characters", model, parent, new Vector3(0.6f, model == "zombie_brute" ? 2.6f : (model == "june" ? 1.4f : 1.8f), 0.4f));
+            var meta = ModelLibrary.MetaOf("characters", model);
+            float h = meta.height > 0.1f ? meta.height : (model == "zombie_brute" ? 2.6f : (model == "june" ? 1.4f : 1.8f));
+            var go = ModelLibrary.Spawn("characters", model, parent, new Vector3(0.6f, h, 0.4f));
             var p = go.AddComponent<CharacterPuppet>();
+            p.ArmClear = meta.arm_clear;
             p.Bind();
             return p;
         }
@@ -46,6 +80,8 @@ namespace OneLastDrive.Game
             _legL = ModelLibrary.Find(t, "Leg.L");
             _legR = ModelLibrary.Find(t, "Leg.R");
             _prop = ModelLibrary.Find(t, "Prop.Sketchbook");
+            if (_torso == null) BindSkinned(t);
+            BindClips();
             if (_torso != null)
             {
                 // Parts arrive flat under the root; hang head and arms off the torso so a lean carries them.
@@ -58,6 +94,137 @@ namespace OneLastDrive.Game
             Seed = Random.value * 10f;
         }
 
+        private void BindSkinned(Transform t)
+        {
+            _hips = ModelLibrary.Find(t, "Hips");
+            if (_hips == null) return;
+            _skinned = true;
+            _head = ModelLibrary.Find(t, "Head");
+            _armL = ModelLibrary.Find(t, "LeftUpperArm");
+            _armR = ModelLibrary.Find(t, "RightUpperArm");
+            _legL = ModelLibrary.Find(t, "LeftUpperLeg");
+            _legR = ModelLibrary.Find(t, "RightUpperLeg");
+            _shinL = ModelLibrary.Find(t, "LeftLowerLeg");
+            _shinR = ModelLibrary.Find(t, "RightLowerLeg");
+            _rHips = Rest(_hips);
+            _rHead = Rest(_head);
+            _rLegL = Rest(_legL);
+            _rLegR = Rest(_legR);
+            _rShinL = Rest(_shinL);
+            _rShinR = Rest(_shinR);
+            _rArmL = HangDown(_armL, ModelLibrary.Find(t, "LeftLowerArm"));
+            _rArmR = HangDown(_armR, ModelLibrary.Find(t, "RightLowerArm"));
+            _hipsRest = _hips.localPosition;
+        }
+
+        /// <summary>The model's clips by their short name ("Armature|Walk" plays as "Walk"); none for most models.</summary>
+        private void BindClips()
+        {
+            _anim = GetComponentInChildren<Animation>();
+            if (_anim == null) return;
+            _anim.playAutomatically = false;
+            _anim.cullingType = AnimationCullingType.BasedOnRenderers;   // off screen, no work
+            foreach (AnimationState st in _anim)
+            {
+                string n = st.name;
+                int bar = n.LastIndexOf('|');
+                if (bar >= 0) n = n.Substring(bar + 1);
+                bool loop = n != "Hit" && n != "Thrown" && n != "Fall";
+                st.wrapMode = loop ? WrapMode.Loop : WrapMode.ClampForever;
+                st.speed = 0f;      // time is set here, on twos
+                st.weight = 0f;
+                st.enabled = false;
+                _clips[n] = st;
+            }
+            _anim.Stop();
+            if (_clips.Count == 0) _anim = null;
+        }
+
+        public bool HasClip(string name) => name != null && _clips.ContainsKey(name);
+
+        /// <summary>Forget the clip in play (a pooled character taking a new part starts clean, with no fade).</summary>
+        public void ResetClips()
+        {
+            if (_anim != null) _anim.Stop();
+            _clip = _prevClip = null;
+            Clip = null;
+            _lastFrame = -1;
+        }
+
+        /// <summary>
+        /// Runs the named clip, stepped on twos; returns false when the poses should have the bones instead.
+        /// Loops start at a point set by <see cref="Seed"/>, so a crowd doesn't walk in step.
+        /// </summary>
+        private bool UpdateClips(float dt)
+        {
+            if (_anim == null) return false;
+            string want = HasClip(Clip) ? Clip : null;
+            if (want == null)
+            {
+                if (_clip != null) ResetClips();
+                return false;
+            }
+            if (want != _clip)
+            {
+                _prevClip = _clip;
+                _prevTime = _clipTime;
+                _blend = _clip == null ? 1f : 0f;
+                _clip = want;
+                var st = _clips[want];
+                _clipTime = st.wrapMode == WrapMode.Loop ? Mathf.Repeat(Seed * 0.37f, 1f) * st.length : 0f;
+            }
+            _clipTime += dt * ClipSpeed;
+            _prevTime += dt * ClipSpeed;
+            _blend = Mathf.MoveTowards(_blend, 1f, dt / ClipFade);
+            if (_blend >= 1f) _prevClip = null;
+            float w = Mathf.Floor(_blend * 4f) / 4f;
+            foreach (var kv in _clips)
+            {
+                var st = kv.Value;
+                if (kv.Key == _clip) Step(st, _clipTime, _prevClip == null ? 1f : Mathf.Max(0.25f, w));
+                else if (kv.Key == _prevClip) Step(st, _prevTime, 1f - Mathf.Max(0.25f, w));
+                else if (st.enabled) { st.enabled = false; st.weight = 0f; }
+            }
+            return true;
+        }
+
+        private static void Step(AnimationState st, float t, float weight)
+        {
+            t = Mathf.Floor(t * OnTwos) / OnTwos;
+            st.enabled = true;
+            st.weight = weight;
+            st.time = st.wrapMode == WrapMode.Loop ? Mathf.Repeat(t, st.length) : Mathf.Min(t, st.length);
+        }
+
+        private Quaternion Rest(Transform bone) => bone == null ? Quaternion.identity : Quaternion.Inverse(transform.rotation) * bone.rotation;
+
+        /// <summary>
+        /// Meshy rigs stand in a relaxed A-pose; the poses assume arms hanging down, ArmClear degrees out so the
+        /// hands clear the body (a few degrees for most; wide round the bloater's belly and the brute's bulk).
+        /// The rest rotation that turns the upper arm that way.
+        /// </summary>
+        private Quaternion HangDown(Transform upper, Transform lower)
+        {
+            if (upper == null) return Quaternion.identity;
+            if (lower == null) return Rest(upper);
+            var inv = Quaternion.Inverse(transform.rotation);
+            Vector3 dir = inv * (lower.position - upper.position);
+            float side = Mathf.Sign(transform.InverseTransformPoint(upper.position).x);
+            float a = Mathf.Clamp(ArmClear, 0f, 60f) * Mathf.Deg2Rad;
+            Vector3 down = new Vector3(side * Mathf.Sin(a), -Mathf.Cos(a), 0f);
+            return Quaternion.FromToRotation(dir, down) * Rest(upper);
+        }
+
+        /// <summary>Hip height above the model's feet, at rest: where a seat node puts the character.</summary>
+        public float HipHeight
+        {
+            get
+            {
+                var hip = _skinned ? _hips : _torso;
+                return hip != null ? transform.InverseTransformPoint(hip.position).y : 0f;
+            }
+        }
+
         public bool HasProp => _prop != null;
 
         public void ShowProp(bool on)
@@ -68,6 +235,7 @@ namespace OneLastDrive.Game
         private void LateUpdate()
         {
             _time += Time.deltaTime * Speed;
+            if (UpdateClips(Time.deltaTime)) return;
             int frame = Mathf.FloorToInt(_time * OnTwos);
             if (frame == _lastFrame) return;
             _lastFrame = frame;
@@ -196,15 +364,55 @@ namespace OneLastDrive.Game
 
             if (HasLook && _head != null)
             {
-                Vector3 to = transform.InverseTransformPoint(LookTarget) - (_head.localPosition);
+                Vector3 to = transform.InverseTransformPoint(LookTarget) - transform.InverseTransformPoint(_head.position);
                 float yaw = Mathf.Clamp(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, -70f, 70f);
                 float pitch = Mathf.Clamp(-Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg, -50f, 30f);
                 head = Quaternion.Euler(pitch, yaw, 0f);
             }
 
+            if (_skinned)
+            {
+                ApplySkinned(torso, head, armL, armR, legL, legR, torsoOff);
+                return;
+            }
             Set(_torso, torso); Set(_head, head);
             Set(_armL, armL); Set(_armR, armR); Set(_legL, legL); Set(_legR, legR);
             if (_torso != null) _torso.localPosition = _torsoRest + torsoOff;
+        }
+
+        /// <summary>The puppet's turns on the bones: torso at the hips; head and arms ride the torso; legs from the root.</summary>
+        private void ApplySkinned(Quaternion torso, Quaternion head, Quaternion armL, Quaternion armR, Quaternion legL, Quaternion legR, Vector3 torsoOff)
+        {
+            Quaternion root = transform.rotation;
+            if (Forward(legL) > SeatedThigh && Forward(legR) > SeatedThigh) torso = torso * Quaternion.Euler(-SeatRecline, 0f, 0f);
+            _hips.rotation = root * torso * _rHips;
+            var parent = _hips.parent;
+            _hips.localPosition = _hipsRest + (parent != null ? parent.InverseTransformVector(transform.TransformVector(torsoOff)) : torsoOff);
+            if (_head != null) _head.rotation = root * torso * head * _rHead;
+            if (_armL != null) _armL.rotation = root * torso * armL * _rArmL;
+            if (_armR != null) _armR.rotation = root * torso * armR * _rArmR;
+            Leg(_legL, _shinL, legL, _rLegL, _rShinL, root);
+            Leg(_legR, _shinR, legR, _rLegR, _rShinR, root);
+        }
+
+        /// <summary>How far a pose swings a leg forward of hanging straight down, degrees.</summary>
+        private static float Forward(Quaternion q)
+        {
+            Vector3 v = q * Vector3.down;
+            return Mathf.Atan2(v.z, -v.y) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>
+        /// A thigh swung forward bends its knee so seated legs sit like a driver's: the shin angled forward and down into
+        /// the footwell, ShinForward degrees off vertical. Straight down would push the feet through the car's floor.
+        /// </summary>
+        private static void Leg(Transform thigh, Transform shin, Quaternion q, Quaternion restThigh, Quaternion restShin, Quaternion root)
+        {
+            if (thigh == null) return;
+            thigh.rotation = root * q * restThigh;
+            if (shin == null) return;
+            float bend = Mathf.Clamp(Forward(q) - ShinForward, 0f, 95f);
+            shin.rotation = root * q * Quaternion.Euler(bend, 0f, 0f) * restShin;
         }
     }
 }

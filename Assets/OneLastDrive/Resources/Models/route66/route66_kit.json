@@ -4,70 +4,70 @@
     {
       "name": "motel_block",
       "display_name": "Motel Block",
-      "size": [24.9, 4.9, 9.8],
-      "footprint": [24.9, 9.8],
+      "size": [24.9, 4.727, 6.357],
+      "footprint": [24.74, 5.94],
       "category": "building"
     },
     {
       "name": "motel_sign",
       "display_name": "Motel Sign",
-      "size": [3.0, 8.43, 0.58],
+      "size": [2.97, 8.8, 0.733],
       "footprint": [1.4, 0.3],
       "category": "sign"
     },
     {
       "name": "diner",
       "display_name": "Diner",
-      "size": [16.6, 5.0, 8.8],
-      "footprint": [16.6, 8.8],
+      "size": [16.7, 5.799, 14.215],
+      "footprint": [16.69, 14.07],
       "category": "building"
     },
     {
       "name": "diner_sign",
       "display_name": "Diner Sign",
-      "size": [3.7, 7.0, 0.51],
-      "footprint": [0.4, 0.4],
+      "size": [3.7, 5.35, 0.554],
+      "footprint": [1.9, 0.4],
       "category": "sign"
     },
     {
       "name": "gas_station",
       "display_name": "Gas Station",
-      "size": [12.22, 4.95, 8.25],
-      "footprint": [12.22, 8.25],
+      "size": [12.5, 4.706, 5.946],
+      "footprint": [12.18, 4.97],
       "category": "building"
     },
     {
       "name": "gas_pump",
       "display_name": "Gas Pump",
-      "size": [0.85, 1.79, 0.55],
+      "size": [0.89, 1.86, 0.6],
       "footprint": [0.8, 0.6],
       "category": "prop"
     },
     {
       "name": "garage",
       "display_name": "Garage",
-      "size": [10.3, 6.0, 12.15],
-      "footprint": [10.3, 12.15],
+      "size": [11.804, 6.6, 5.959],
+      "footprint": [11.04, 5.96],
       "category": "building"
     },
     {
       "name": "grain_elevator",
       "display_name": "Grain Elevator",
-      "size": [8.483, 30.0, 8.05],
-      "footprint": [8.483, 8.05],
+      "size": [14.15, 24.2, 5.251],
+      "footprint": [13.86, 5.23],
       "category": "landmark"
     },
     {
       "name": "water_tower",
       "display_name": "Water Tower",
-      "size": [6.56, 18.067, 6.56],
-      "footprint": [6.0, 6.0],
+      "size": [7.692, 17.5, 7.639],
+      "footprint": [7.69, 7.64],
       "category": "landmark"
     },
     {
       "name": "billboard",
       "display_name": "Billboard",
-      "size": [10.0, 7.0, 0.5],
+      "size": [10.1, 6.874, 1.54],
       "footprint": [7.5, 0.5],
       "category": "sign"
     },
@@ -116,15 +116,15 @@
     {
       "name": "oil_drum",
       "display_name": "Oil Drum",
-      "size": [0.624, 0.915, 0.624],
-      "footprint": [0.624, 0.624],
+      "size": [0.622, 0.984, 0.622],
+      "footprint": [0.6, 0.6],
       "category": "prop"
     },
     {
       "name": "pickup_fuel_can",
       "display_name": "Fuel Can",
-      "size": [0.389, 0.447, 0.222],
-      "footprint": [0.389, 0.222],
+      "size": [0.372, 0.5, 0.174],
+      "footprint": [0.36, 0.16],
       "category": "pickup"
     },
     {
@@ -137,8 +137,8 @@
     {
       "name": "pickup_part_battery",
       "display_name": "Car Battery",
-      "size": [0.35, 0.265, 0.203],
-      "footprint": [0.35, 0.203],
+      "size": [0.33, 0.279, 0.176],
+      "footprint": [0.3, 0.17],
       "category": "pickup"
     },
     {
@@ -186,36 +186,36 @@
     {
       "name": "windmill",
       "display_name": "Farm Windmill",
-      "size": [2.96, 12.544, 3.0],
-      "footprint": [3.0, 3.0],
+      "size": [2.959, 9.5, 3.371],
+      "footprint": [2.34, 2.3],
       "category": "landmark"
     },
     {
       "name": "farmhouse",
       "display_name": "Farmhouse",
-      "size": [9.8, 7.5, 7.7],
-      "footprint": [9.8, 7.7],
+      "size": [9.574, 9.28, 10.095],
+      "footprint": [9.2, 8.6],
       "category": "building"
     },
     {
       "name": "barn",
       "display_name": "Barn",
-      "size": [12.7, 9.351, 16.6],
-      "footprint": [12.7, 16.6],
+      "size": [13.706, 11.569, 19.611],
+      "footprint": [12.7, 18.0],
       "category": "building"
     },
     {
       "name": "overlook_sign",
       "display_name": "Scenic View Sign",
-      "size": [1.5, 2.0, 0.15],
+      "size": [1.46, 1.82, 0.26],
       "footprint": [1.4, 0.15],
       "category": "sign"
     },
     {
       "name": "roadside_giant",
       "display_name": "Roadside Giant",
-      "size": [3.097, 8.983, 2.143],
-      "footprint": [2.0, 1.8],
+      "size": [4.386, 9.0, 2.24],
+      "footprint": [3.35, 2.24],
       "category": "landmark"
     },
     {

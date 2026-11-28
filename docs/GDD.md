@@ -55,8 +55,12 @@ Fuel and scrap are the two currencies that tie the loop together: detours earn t
 - **Shamblers:** slow, in crowds; satisfying to plow through but they gum up the grille and slow you down.
 - **Runners:** sprint alongside and leap onto the car; shake them off with swerves.
 - **Bloaters:** explode on contact, damaging tires and engine. Steer around or hit them from range with a pushed wreck.
-- **Brutes:** huge, can stop a small car dead. Only heavy vehicles or a boosted ram break through.
+- **Brutes:** huge and too heavy to throw. Any ram, boosted or not, stops the car dead against one; it
+  staggers, then comes at the car and pounds on it. Drive away from it, or back off and ram it again: it
+  falls where it stands after a few rams (a boost or the ram plate hits harder).
 - **Night swarms:** after dark, zombies are faster and travel in packs. Headlights slow them.
+
+Shamblers and runners are men and women alike: a diner waitress shambles with the rest, a student in a maroon hoodie runs with the runners. The infected are all adults.
 
 **Fuel and detours.** Fuel is the clock of the game. The main road rarely has enough. Optional detours (a dead town, a truck stop, a farm, a refinery) offer fuel, scrap and parts at a risk: tighter roads, more zombies, sometimes a gang outpost. June can spot detour signs once Bond is high enough.
 
@@ -89,14 +93,30 @@ All brands are fictional, which avoids licensing costs and lets the art team exa
 
 | Brand | Class | Signature vehicle | Strengths | Weaknesses |
 | --- | --- | --- | --- | --- |
-| **Vance Motor Co.** | Muscle car | Vance Stallion GT (the starting car, Cal's own) | Balanced speed and ramming, many upgrade slots | Thirsty on fuel |
-| **Stratos Racing** | Race car | Stratos R9 | Top speed, best handling | Low armor, bottoms out on rough roads, crowds stop it cold |
+| **Hoshi Motors** | Compact | Hoshi Kite: a Civic-style compact four-door in washed-out burgundy, armored by a previous owner | Thrifty, nimble, better armored than it looks | Light for ramming; brutes and big rigs shove it around |
+| **Vance Motor Co.** | Muscle car | Vance Stallion GT (the starting car, Cal's own): a classic late-60s muscle coupe in plain sun-faded cherry red (no stripes), armored by hand with welded window grilles on all four sides and a bare roof, with his tent, duffel bag and two diesel cans in the trunk. Also the **Vance Thoroughbred**, a Mustang Boss-style 1969 fastback in bright blue with black louvres and stripes: the last car, into Santa Monica | Balanced speed and ramming, many upgrade slots | Thirsty on fuel |
+| **Dominion** | Muscle car | Dominion Brigand: a Challenger-style 1970 wide-body hardtop in deep plum purple with a black tail stripe | Heaviest ram of the muscle cars, big V8 shove | Wide and slow to turn |
+| **Meridian** | Pony car | Meridian Kestrel: a Camaro-style 1969 coupe in bright orange with black stripes | Quick off the line, nimble | Light armor |
+| **Stratos Racing** | Supercar | Stratos R9: an Aventador-style mid-engine V12 wedge in bright yellow with scissor doors, a rare find | Top speed, best handling | Low armor, bottoms out on rough roads, crowds stop it cold |
 | **Halvorsen Freight** | Semi truck | Halvorsen Titan 18 | Plows anything, huge fuel tank | Slow, wide turns, can't take narrow detours |
 | **Ridgeback** | Pickup / off-road | Ridgeback Outlaw 4x4 | Off-road detours, bed storage for extra fuel | Average at everything on asphalt |
 | **Bulwark Defense** | Armored truck | Bulwark M7 | Near-indestructible, beats brutes | Slowest vehicle, rarely runs when found |
-| **Coronet** | Vintage cruiser | Coronet Skyliner convertible | Best for leisure drives, open roof for the stars, Bond bonus | Fragile in combat |
+| **Coronet** | Vintage cruiser | Coronet Skyliner: a Buick Super-style 1949 convertible in sky blue with ivory seats and whitewalls | Best for leisure drives, open roof for the stars, Bond bonus | Fragile in combat |
 | **Pioneer Coach** | School bus / RV | Pioneer Wanderer RV | Mobile safe stop: repair on the move | Clumsy, a giant target |
 | **Volta** | Electric car | Volta Arc | Silent at night, no fuel needed | Needs charging stations that mostly don't work |
+
+**Cal's cars along the route.** These are the switches the story is built round, in order. The rest of the roster turns up as optional finds.
+
+| Car | Where Cal finds it | Why it matters |
+| --- | --- | --- |
+| Vance Stallion GT | His own car, from Chicago | Home-welded armor; it carries them through Illinois |
+| Dominion Brigand | Level 6, the Galena garage (the first switch choice, against a Ridgeback pickup) | The Stallion is worn out by the bridge and the Ozarks |
+| Meridian Kestrel | Level 7, a storm-chasers' garage outside Tulsa | A light, quick car to outrun the tornado |
+| Coronet Skyliner | Level 8, a barn on the plains | Roof down under the stars; the leisure Bond bonus |
+| Stratos R9 | Level 11, a locked motel garage in Tucumcari | The rare *Ready* find, with the slow-motion reveal panel |
+| Vance Thoroughbred | End of Level 17, a dead dealership in San Bernardino | The last car. Cal started in a Vance and finishes in one |
+
+The Halvorsen semi (Level 14) is a forced switch for one level, and Cal goes back to the car he stored.
 
 **How switching plays.** Each find rolls a condition: *Ready*, *Needs a part* (battery, tire, fuel line), *Needs fuel*, or *Dead*. A rare *Ready* find of a top-tier vehicle is a big moment, with its own slow-motion reveal panel. Your current car can be left behind or, at certain garages, stored for a later chapter.
 
@@ -115,14 +135,14 @@ Eighteen levels across eight states, in six chapters. Roughly one in three is a 
 |  | **Chapter 2: Missouri and Kansas** |  |  |  |
 | 4 | Chain of Rocks Bridge, St. Louis | Battle | Dusk | Cross the Mississippi on a crumbling bridge while a horde pours across behind you. |
 | 5 | Ozark hills, Devil's Elbow | Leisure | Morning | Winding forest roads, river mist. June starts drawing in her sketchbook. |
-| 6 | Galena, Kansas | Battle / detour | Night | A dead mining town hides a garage. First vehicle-switch choice: a Stratos race car or a Ridgeback pickup. |
+| 6 | Galena, Kansas | Battle / detour | Night | A dead mining town hides a garage. First vehicle-switch choice: the Dominion Brigand muscle coupe or a Ridgeback pickup. |
 |  | **Chapter 3: Oklahoma** |  |  |  |
-| 7 | Tulsa to Oklahoma City | Battle | Afternoon | Storm chase: outrun a tornado and a zombie stampede together. |
-| 8 | Western Oklahoma plains | Leisure | Night | **Under the stars.** Roof down in the Coronet convertible. June names constellations. First real conversation. |
+| 7 | Tulsa to Oklahoma City | Battle | Afternoon | Storm chase: outrun a tornado and a zombie stampede together, in a Meridian Kestrel found in a storm-chasers' garage. |
+| 8 | Western Oklahoma plains | Leisure | Night | **Under the stars.** Roof down in the sky-blue Coronet convertible, found in a barn. June names constellations. First real conversation. |
 |  | **Chapter 4: Texas and New Mexico** |  |  |  |
 | 9 | Shamrock to Amarillo | Battle | Midday | The **Dust Kings** convoy attack. Boss duel through a field of half-buried art-installation cars. |
 | 10 | Texas Panhandle | Leisure | Evening | Golden-hour drive past grain elevators. Cal tells June about his family. |
-| 11 | Tucumcari and Santa Rosa | Battle / detour | Night | Neon motel strip. Hunt fuel through a motel maze while night swarms hunt you. |
+| 11 | Tucumcari and Santa Rosa | Battle / detour | Night | Neon motel strip. Hunt fuel through a motel maze while night swarms hunt you. A yellow Stratos R9 waits in a locked motel garage. |
 | 12 | Albuquerque | Battle | Morning | Midpoint twist: Bishop's **Mojave Syndicate** learns about the cure. Dr. Kessler's radio goes silent. |
 |  | **Chapter 5: Arizona** |  |  |  |
 | 13 | Gallup to Petrified Forest and Painted Desert | Leisure | Dawn | Pastel desert, total silence. June asks if they'll make it. Bond peak scene. |
@@ -130,8 +150,8 @@ Eighteen levels across eight states, in six chapters. Roughly one in three is a 
 | 15 | Oatman and the Sitgreaves Pass | Battle | Night | Hairpin turns with no guardrails, the Syndicate on your tail. Wild burros on the road. |
 |  | **Chapter 6: California** |  |  |  |
 | 16 | Mojave Desert, Amboy | Leisure | Night to dawn | Longest, loneliest drive. A meteor shower. June sleeps; the player drives in silence. |
-| 17 | Barstow to San Bernardino | Battle | Afternoon | Full-scale war on the freeway. Boss: Bishop's armored train-car battering ram. |
-| 18 | Los Angeles to the Santa Monica Pier | Battle into finale | Sunrise | Final run through a dead LA, ending at the end of the pier, where Route 66 meets the Pacific. |
+| 17 | Barstow to San Bernardino | Battle | Afternoon | Full-scale war on the freeway. Boss: Bishop's armored train-car battering ram. Afterwards, in a dead dealership, Cal finds the Vance Thoroughbred. |
+| 18 | Los Angeles to the Santa Monica Pier | Battle into finale | Sunrise | Final run in the Thoroughbred through a dead LA, ending at the end of the pier, where Route 66 meets the Pacific. |
 
 **Leisure drive design.** No fail state, minimal HUD. The goals are optional: photograph landmarks with June's camera, find hidden fuel caches, pick radio stations, and trigger conversation stops at overlooks. These levels carry most of the story and Bond.
 
@@ -197,7 +217,7 @@ One Last Drive is built in **Unity 6** with every model made in **Blender**, fol
 | --- | --- | --- |
 | Blender setup | Blender 5.2.3 LTS run headless as the `bpy` Python module; every model is built by a script, not by hand ([tools/blender/README.md](https://github.com/tejamanne-alt/kick-off/blob/main/tools/blender/README.md)) | Same setup. One script per vehicle brand, kit and character, so any model can be rebuilt or restyled in one run |
 | Export contract | `kit_lib.export_model`: FBX, front faces -Y, origin on the ground, one material of vertex colours times a shared atlas, recolourable parts in UV2.x, `Attach.*` empties for attachment points, a JSON manifest per kit | Same contract for every One Last Drive asset |
-| Cars | `car.py`: one Body mesh, four wheels (`Wheel.FL/FR/RL/RR`, origin at the hub), a `Front` marker, paint as UV2 part 1 so the game can repaint it, a JSON with paint and wheel radius | Starting point for all eight fictional brands. Add new `Attach.*` points for upgrades (ram, roof light, armor plates, harpoon) and swap-in damaged panels for dents, a smoking hood and a cracked windshield |
+| Cars | `car.py`: one Body mesh, four wheels (`Wheel.FL/FR/RL/RR`, origin at the hub), a `Front` marker, paint as UV2 part 1 so the game can repaint it, a JSON with paint and wheel radius | Starting point for all nine fictional brands. Add new `Attach.*` points for upgrades (ram, roof light, armor plates, harpoon) and swap-in damaged panels for dents, a smoking hood and a cracked windshield |
 | Characters | Kids built by script or from a supplied rigged model (`meshy_rigged.py`), drawn with `ToonCharacter.shader` and an ink-hull outline | June uses the primary-school kid pipeline; Cal uses the adult build (`kid.py --adult`) or a supplied rigged model. Zombies and gang members reuse the adult body with new outfits |
 | Environment kits | Kits for buildings, street, terrain, plants (California fan palm and date palm included) and barriers, each with its own atlas | New Route 66 kits in the same shape: motels, diners, gas stations, neon signs, desert terrain and rock, grain elevators, wrecked cars |
 | Comic look | `PostFX.shader` already has a comic halftone filter: cel bands, a 45-degree dot screen, hatching, an ink line from depth and normals, colour plates out of register, paper grain. `ComicLettering.shader` draws sound-effect lettering | The base of the "living comic book" style. New work: characters animated on twos, per-state colour grades, comic-panel freeze frames |

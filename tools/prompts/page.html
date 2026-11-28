@@ -1,0 +1,815 @@
+<title>Asset View Prompts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* One reading column of asset cards under a sticky bar (tool switch, groups, progress), on sun-faded Route 66 paper. */
+:root {
+  --bg: #f3eee4;
+  --surface: #fffdf8;
+  --ink: #1d2126;          /* asphalt */
+  --muted: #5b5f66;
+  --line: #ddd4c4;
+  --chip: #ebe4d6;
+  --code-bg: #efe8da;
+  --accent: #b5481a;       /* rust orange */
+  --accent-ink: #ffffff;
+  --teal: #1b6f6c;         /* motel-sign teal */
+  --ok: #2c7a47;
+  --stripe: #d9a21b;       /* centre-line yellow */
+  --font-display: "Oswald", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171b; --surface: #1e2126; --ink: #ece6dc; --muted: #a7a39b; --line: #343840; --chip: #2a2e35;
+    --code-bg: #262a31; --accent: #f08a52; --accent-ink: #1b0c03; --teal: #5ec4bf; --ok: #6cc48c; --stripe: #e8b93a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171b; --surface: #1e2126; --ink: #ece6dc; --muted: #a7a39b; --line: #343840; --chip: #2a2e35;
+  --code-bg: #262a31; --accent: #f08a52; --accent-ink: #1b0c03; --teal: #5ec4bf; --ok: #6cc48c; --stripe: #e8b93a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 1rem/1.55 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  overflow-x: hidden;
+}
+.wrap { max-width: 880px; margin: 0 auto; min-width: 0; }
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; margin: 0; text-wrap: balance; font-weight: 600; }
+code, .mono { font-family: var(--font-mono); font-size: 0.84em; overflow-wrap: anywhere; }
+code { background: var(--code-bg); border-radius: 4px; padding: 0.02em 0.3em; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* Header */
+header.top { padding-block: 2.25rem 1.25rem; display: grid; gap: 0.9rem; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-size: clamp(2.2rem, 7vw, 3.4rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; }
+.lede { max-width: 64ch; color: var(--muted); font-size: 1.06rem; margin: 0; }
+.road { height: 4px; background: linear-gradient(90deg, var(--stripe) 0 44px, transparent 44px 72px) repeat-x; background-size: 72px 4px; border-radius: 2px; }
+
+/* How to, primer, settings */
+.howto { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-block: 1.25rem; }
+.howto > div { min-width: 0; }
+.howto h2, .panel h2 { font-size: 1.3rem; margin-bottom: 0.55rem; }
+.howto ol { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.45rem; }
+.howto p { margin: 0 0 0.6rem; color: var(--muted); }
+ul.fixes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+ul.fixes li { display: grid; gap: 0.3rem; padding: 0.55rem 0.7rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+ul.fixes .fix-label { font-weight: 600; font-size: 0.92rem; }
+ul.fixes .fix-text { margin: 0; font-style: italic; font-size: 0.95rem; overflow-wrap: anywhere; }
+ul.fixes .row { display: flex; gap: 0.6rem; align-items: start; justify-content: space-between; }
+.panels { display: grid; gap: 1rem; margin-block: 1.5rem; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; display: grid; gap: 0.6rem; min-width: 0; }
+.panel p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.panel details summary { cursor: pointer; font-weight: 600; }
+table.meshy { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.88rem; margin-top: 0.6rem; }
+table.meshy th, table.meshy td { text-align: left; vertical-align: top; padding: 0.4rem 0.45rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+table.meshy thead th { border-top: 0; color: var(--muted); font-weight: 600; }
+table.meshy tbody th { color: var(--muted); font-weight: 600; width: 22%; }
+
+/* Sticky bar */
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  border-bottom: 1px solid var(--line); padding-block: 0.65rem; display: grid; gap: 0.55rem;
+}
+.bar-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 0.9rem; min-width: 0; }
+.tool { display: flex; align-items: center; gap: 0.4rem; }
+.tool-label { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.seg {
+  border: 2px solid var(--ink); background: transparent; border-radius: 8px; padding: 0.1rem 0.8rem;
+  font-family: var(--font-display); font-weight: 600; font-size: 1rem; letter-spacing: 0.02em;
+}
+.seg[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.progress { flex: 1 1 220px; display: flex; align-items: center; gap: 0.6rem; min-width: 0; font-size: 0.9rem; color: var(--muted); }
+.meter { flex: 1 1 80px; height: 8px; background: var(--chip); border-radius: 999px; overflow: hidden; min-width: 60px; }
+.meter > span { display: block; height: 100%; width: 0; background: var(--ok); transition: width 0.3s ease; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; min-width: 0; }
+.chip {
+  border: 1px solid var(--line); background: var(--chip); border-radius: 999px; padding: 0.15rem 0.75rem;
+  font-size: 0.9rem; font-weight: 600; white-space: nowrap;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.toggle { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; font-size: 0.92rem; }
+.toggle input { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; margin: 0; }
+@media (max-width: 640px) {
+  /* Keep the sticky bar short on phones: the group chips scroll sideways in one row. */
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; }
+}
+
+/* Groups and cards */
+section.group { margin-block: 2rem; display: grid; gap: 1rem; min-width: 0; }
+section.group > header { display: grid; gap: 0.3rem; padding-bottom: 0.5rem; border-bottom: 3px solid var(--accent); }
+section.group h2 { font-size: 1.75rem; text-transform: uppercase; letter-spacing: 0.01em; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.8rem; }
+section.group h2 small { font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; color: var(--muted); text-transform: none; letter-spacing: 0; }
+section.group > header p { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem 1.1rem; display: grid; gap: 0.75rem; min-width: 0; }
+.card.done { border-color: var(--ok); }
+.card-head { display: flex; align-items: baseline; gap: 0.5rem 0.6rem; flex-wrap: wrap; }
+.card-head .num { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.2rem; }
+.card-head h3 { font-size: 1.35rem; flex: 1 1 12rem; min-width: 0; }
+.pill { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 0.08rem 0.55rem; border: 1px solid currentColor; white-space: nowrap; }
+.pill.start { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.pill.optional { color: var(--muted); }
+.pill.done { color: var(--ok); }
+.pill.st-meshy { color: var(--ok); }
+.pill.st-parts { color: var(--teal); }
+.pill.st-scripted { color: var(--muted); }
+.pill.st-wanted { color: var(--accent); }
+.status { margin: 0; font-size: 0.92rem; color: var(--muted); }
+.intro, .note { margin: 0; font-size: 0.97rem; }
+.note { color: var(--teal); }
+dl.meta { display: flex; flex-wrap: wrap; gap: 0.3rem 1.3rem; margin: 0; font-size: 0.92rem; }
+dl.meta div { display: flex; gap: 0.4rem; min-width: 0; align-items: baseline; flex-wrap: wrap; }
+dl.meta dt { color: var(--muted); }
+dl.meta dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.prompt {
+  margin: 0; padding: 0.8rem 0.9rem; border-radius: 8px; background: var(--bg); border: 1px solid var(--line);
+  white-space: pre-wrap; overflow-wrap: anywhere; font: 400 0.96rem/1.55 var(--font-body);
+}
+.actions { display: flex; align-items: center; gap: 0.6rem 0.9rem; flex-wrap: wrap; }
+.btn {
+  background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 0.42rem 0.95rem;
+  font-weight: 700;
+}
+.btn:hover { filter: brightness(1.06); }
+.btn.quiet { background: var(--chip); color: var(--ink); border: 1px solid var(--line); }
+.mini {
+  border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 6px;
+  padding: 0.02rem 0.5rem; font-size: 0.8rem; font-weight: 600; white-space: nowrap; flex: 0 0 auto;
+}
+.mini:hover { border-color: var(--ink); }
+.hint { font-size: 0.85rem; color: var(--muted); }
+.fallback { width: 100%; min-height: 8rem; font: 0.88rem/1.5 var(--font-mono); background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem; }
+
+/* View tabs (people and zombies) */
+.tabs { display: flex; gap: 0.35rem; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.tab {
+  border: 1px solid var(--line); border-bottom: 0; background: var(--chip); border-radius: 8px 8px 0 0;
+  padding: 0.25rem 0.85rem; font-weight: 700; margin-bottom: -1px;
+}
+.tab[aria-selected="true"] { background: var(--surface); border-color: var(--line); color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
+.view-panel { display: grid; gap: 0.7rem; min-width: 0; }
+details.more { border-top: 1px solid var(--line); padding-top: 0.6rem; }
+details.more > summary { cursor: pointer; font-weight: 700; }
+details.more[open] > summary { margin-bottom: 0.6rem; }
+ol.steps { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.55rem; font-size: 0.96rem; }
+ol.steps ul.checks { margin: 0.3rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.15rem; }
+ol.steps ul.fixes { margin-top: 0.4rem; }
+.texture { display: grid; gap: 0.5rem; }
+.texture h4 { font-size: 1.05rem; }
+
+/* Checklist */
+.checklist { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; border-top: 1px dashed var(--line); padding-top: 0.7rem; }
+.checklist .count { font-size: 0.85rem; color: var(--muted); margin-right: 0.2rem; }
+.step { display: inline-flex; align-items: center; gap: 0.35rem; border: 1px solid var(--line); border-radius: 999px; padding: 0.12rem 0.65rem 0.12rem 0.45rem; font-size: 0.88rem; cursor: pointer; background: var(--bg); }
+.step input { accent-color: var(--ok); margin: 0; width: 1rem; height: 1rem; }
+.step:has(input:checked) { border-color: var(--ok); color: var(--ok); font-weight: 600; }
+
+/* Cutter */
+.cutter { display: grid; gap: 0.6rem; background: var(--bg); border: 1px dashed var(--line); border-radius: 8px; padding: 0.7rem 0.8rem; min-width: 0; }
+.cutter-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.file-btn { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; background: var(--teal); color: var(--surface); border-radius: 8px; padding: 0.4rem 0.9rem; font-weight: 700; cursor: pointer; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.file-btn:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pieces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.pieces figure { margin: 0; display: grid; gap: 0.35rem; min-width: 0; }
+.pieces canvas { width: 100%; height: auto; max-height: 220px; object-fit: contain; background: repeating-conic-gradient(var(--chip) 0 25%, var(--surface) 0 50%) 0 0 / 14px 14px; border: 1px solid var(--line); border-radius: 6px; }
+.pieces figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; font-size: 0.85rem; min-width: 0; }
+.pieces figcaption .view { font-weight: 700; }
+.pieces figcaption .fname { overflow-wrap: normal; word-break: normal; font-size: 0.78rem; }
+
+/* Footer */
+footer.end { margin-block: 2.5rem 3rem; color: var(--muted); font-size: 0.9rem; display: grid; gap: 0.4rem; }
+.empty { color: var(--muted); padding-block: 0.5rem; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Paint the strip above the sticky bar on phones, so cards never scroll into view under the host bar. */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">One Last Drive · ChatGPT or Gemini → Meshy → Blender → Unity</div>
+    <h1>Asset View Prompts</h1>
+    <p class="lede">Cinematic, realistic Route 66 look images first, then four views of every asset worth a Meshy model, as prompts for ChatGPT and for Gemini. The game renders this realistic world and lays its comic filter on top. People and zombies get one image per view, the front first in an A-pose; everything else gets one 2 by 2 sheet, which the cutter on its card slices into the four PNGs Meshy’s multi-image to 3D wants.</p>
+    <div class="road" aria-hidden="true"></div>
+  </header>
+
+  <section class="howto" aria-label="How to use these prompts">
+    <div>
+      <h2 id="howto-title">How to use it</h2>
+      <ol id="howto"></ol>
+    </div>
+    <div>
+      <h2>Fixing an image</h2>
+      <p id="fix-note"></p>
+      <ul class="fixes" id="sheet-fixes"></ul>
+    </div>
+  </section>
+
+  <div class="panels">
+    <div class="panel">
+      <h2>Style primer</h2>
+      <p id="primer-text"></p>
+      <div class="actions"><button class="btn" type="button" id="copy-primer">Copy style primer</button><span class="hint">Paste once at the start of each chat (optional: every prompt carries the style rules).</span></div>
+    </div>
+    <div class="panel">
+      <details>
+        <summary>Meshy settings</summary>
+        <p>Meshy renames options between versions; if a name on your screen differs, pick the closest one.</p>
+        <table class="meshy" id="meshy-table"></table>
+      </details>
+    </div>
+  </div>
+
+  <div class="bar" role="region" aria-label="Tool, groups and progress">
+    <div class="bar-row">
+      <div class="tool" role="group" aria-label="Prompts written for">
+        <span class="tool-label">Prompts for</span>
+        <button type="button" class="seg" data-tool="chatgpt" aria-pressed="true">ChatGPT</button>
+        <button type="button" class="seg" data-tool="gemini" aria-pressed="false">Gemini</button>
+      </div>
+      <div class="progress">
+        <span id="progress-label" aria-live="polite"></span>
+        <div class="meter" aria-hidden="true"><span id="meter"></span></div>
+      </div>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Show group"></div>
+    <div class="bar-row">
+      <label class="toggle" for="start-only"><input type="checkbox" id="start-only"> Start here only</label>
+      <label class="toggle" for="todo-only"><input type="checkbox" id="todo-only"> Still to do</label>
+      <label class="toggle" for="wanted-only"><input type="checkbox" id="wanted-only"> Not from Meshy yet</label>
+    </div>
+  </div>
+
+  <main id="groups"></main>
+
+  <footer class="end">
+    <p id="scripted" style="margin:0"></p>
+    <p id="generated" style="margin:0"></p>
+  </footer>
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(function () {
+  'use strict';
+  const data = JSON.parse(document.getElementById('data').textContent);
+  const KEY = 'one-last-drive-view-prompts';
+  const VIEWS = ['front', 'left', 'right', 'back'];
+  const VIEW_NAME = { front: 'Front', left: 'Left', right: 'Right', back: 'Back' };
+  const STEPS = {
+    look: [['made', 'Image made'], ['picked', 'Picked as the reference']],
+    sheet: [['sheet', 'Sheet made'], ['cut', 'Cut into four'], ['meshy', 'Meshy model'], ['shared', 'Exported and shared']],
+    character: [['front', 'Front'], ['left', 'Left'], ['right', 'Right'], ['back', 'Back'], ['meshy', 'Meshy model'], ['rig', 'Rigged'], ['shared', 'Exported and shared']],
+  };
+
+  // Per-viewer state: the chosen tool, filters, tabs and ticks. The page works the same without storage.
+  let saved = { tool: 'chatgpt', group: 'all', startOnly: false, todoOnly: false, wantedOnly: false, done: {}, tabs: {} };
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (raw) saved = Object.assign(saved, JSON.parse(raw));
+  } catch (e) { /* storage unavailable */ }
+  if (!saved.done || typeof saved.done !== 'object') saved.done = {};
+  if (!saved.tabs || typeof saved.tabs !== 'object') saved.tabs = {};
+  if (saved.tool !== 'gemini') saved.tool = 'chatgpt';
+  const save = () => { try { window.localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* ignore */ } };
+
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k === 'html') n.innerHTML = v;   // author-written HTML from view_prompts.py only
+      else n.setAttribute(k, v);
+    }
+    kids.forEach(k => { if (k !== null && k !== undefined) n.append(k); });
+    return n;
+  };
+  const gem = () => saved.tool === 'gemini';
+  const isDone = (name, step) => !!(saved.done[name] && saved.done[name][step]);
+  const setDone = (name, step, on) => {
+    saved.done[name] = saved.done[name] || {};
+    if (on) saved.done[name][step] = true; else delete saved.done[name][step];
+    save();
+  };
+  const stepsOf = a => STEPS[a.kind === 'character' ? 'character' : (a.kind === 'look' ? 'look' : 'sheet')];
+  const finished = a => stepsOf(a).every(([k]) => isDone(a.name, k));
+
+  // ---------------------------------------------------------------- copy
+  function flash(button, text, label, ms) {
+    button.textContent = text;
+    setTimeout(() => { button.textContent = label; }, ms || 1400);
+  }
+  async function copyText(text, button, host) {
+    const label = button.dataset.label || button.textContent;
+    button.dataset.label = label;
+    try {
+      await navigator.clipboard.writeText(text);
+      flash(button, 'Copied', label);
+      return;
+    } catch (e) { /* fall through to the textarea */ }
+    let ok = false;
+    const ta = el('textarea', { readonly: '', 'aria-hidden': 'true', style: 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0' });
+    ta.value = text;
+    document.body.append(ta);
+    try { ta.select(); ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    if (ok) { flash(button, 'Copied', label); return; }
+    // Clipboard refused: show the text selected so it can be copied by hand.
+    const box = (host || button.parentElement).querySelector(':scope > .fallback') || el('textarea', { class: 'fallback', readonly: '', 'aria-label': 'Text to copy' });
+    if (!box.parentElement) (host || button.parentElement).append(box);
+    box.value = text; box.focus(); box.select();
+    flash(button, 'Press Ctrl+C or Cmd+C', label, 2600);
+  }
+
+  // ---------------------------------------------------------------- downloads
+  // In claude.ai the page saves files through the downloads capability; anywhere else, a plain download link.
+  let dlPromise = null;
+  function downloadsCap() {
+    if (!dlPromise) {
+      const c = window.claude;
+      dlPromise = (c && typeof c.use === 'function') ? Promise.resolve(c.use('downloads')).catch(() => null) : Promise.resolve(null);
+    }
+    return dlPromise;
+  }
+  downloadsCap();
+  async function saveBlob(blob, filename) {
+    const dl = await downloadsCap();
+    if (dl) {
+      try { await dl.save({ filename, data: blob }); return 'saved'; }
+      catch (e) {
+        const code = e && e.code;
+        if (code === 'declined') return 'declined';
+        if (code === 'rate_limited') return 'busy';
+        if (code === 'host_unavailable') return 'host';
+        if (!['unavailable', 'not_granted', 'capability_disabled', 'capability_removed'].includes(code)) return 'error';
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = el('a', { href: url, download: filename, style: 'display:none' });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    return 'saved';
+  }
+  const SAVE_MSG = { declined: 'Not saved.', busy: 'Another save is waiting: try again in a moment.', host: 'This app cannot save files: open the page in a browser.', error: 'Could not save that file.' };
+
+  // ---------------------------------------------------------------- the 2 by 2 cutter
+  const ORDER = [  // quarter of the sheet -> view
+    { view: 'front', col: 0, row: 0 }, { view: 'left', col: 1, row: 0 },
+    { view: 'right', col: 0, row: 1 }, { view: 'back', col: 1, row: 1 },
+  ];
+  function quarters(w, h) {
+    const qw = Math.floor(w / 2), qh = Math.floor(h / 2);
+    return ORDER.map(o => ({ view: o.view, x: o.col ? qw : 0, y: o.row ? qh : 0, w: o.col ? w - qw : qw, h: o.row ? h - qh : qh }));
+  }
+  function median4(vals) { const s = vals.slice().sort((a, b) => a - b); return (s[1] + s[2]) / 2; }
+  function backgroundOf(px, W, q) {
+    // The median of the four corner patches, so one odd corner (a watermark) does not decide it.
+    const n = Math.max(2, Math.round(Math.min(q.w, q.h) * 0.02));
+    const corners = [[q.x, q.y], [q.x + q.w - n, q.y], [q.x, q.y + q.h - n], [q.x + q.w - n, q.y + q.h - n]].map(([cx, cy]) => {
+      const sum = [0, 0, 0, 0]; let k = 0;
+      for (let y = cy; y < cy + n; y++) for (let x = cx; x < cx + n; x++) { const i = (y * W + x) * 4; for (let c = 0; c < 4; c++) sum[c] += px[i + c]; k++; }
+      return sum.map(v => v / k);
+    });
+    return [0, 1, 2, 3].map(c => median4(corners.map(v => v[c])));
+  }
+  function contentBox(px, W, H, q, bg) {
+    const band = Math.round(Math.min(W, H) * 0.04);   // the outer edge of the sheet, where a watermark sits
+    const rows = new Uint32Array(q.h), cols = new Uint32Array(q.w);
+    const clearBg = bg[3] < 20;
+    for (let y = 0; y < q.h; y++) {
+      const gy = q.y + y;
+      if (gy < band || gy >= H - band) continue;
+      for (let x = 0; x < q.w; x++) {
+        const gx = q.x + x;
+        if (gx < band || gx >= W - band) continue;
+        const i = (gy * W + gx) * 4;
+        const a = px[i + 3];
+        let fg;
+        if (clearBg) fg = a > 40;
+        else fg = a > 20 && Math.max(Math.abs(px[i] - bg[0]), Math.abs(px[i + 1] - bg[1]), Math.abs(px[i + 2] - bg[2])) > 30;
+        if (fg) { rows[y]++; cols[x]++; }
+      }
+    }
+    const first = arr => { for (let i = 0; i < arr.length; i++) if (arr[i] >= 2) return i; return -1; };
+    const last = arr => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] >= 2) return i; return -1; };
+    const top = first(rows), bottom = last(rows), left = first(cols), right = last(cols);
+    if (top < 0 || left < 0) return null;
+    return { top, bottom, left, right };
+  }
+  // One crop size for all four, each centred on its own drawing and sharing one top and bottom, so the views keep
+  // the same scale and stand on the same level.
+  function trimmed(px, W, H, qs) {
+    const bgs = qs.map(q => backgroundOf(px, W, q));
+    const boxes = qs.map((q, i) => contentBox(px, W, H, q, bgs[i]));
+    if (boxes.some(b => !b)) return qs.map((q, i) => ({ q, crop: { x: 0, y: 0, w: q.w, h: q.h }, bg: bgs[i] }));
+    const maxW = Math.max(...boxes.map(b => b.right - b.left + 1));
+    const top = Math.min(...boxes.map(b => b.top)), bottom = Math.max(...boxes.map(b => b.bottom));
+    const pad = Math.round(0.06 * Math.max(maxW, bottom - top + 1));
+    const cw = maxW + 2 * pad, ch = bottom - top + 1 + 2 * pad;
+    return qs.map((q, i) => {
+      const cx = (boxes[i].left + boxes[i].right) / 2;
+      return { q, crop: { x: Math.round(cx - cw / 2), y: top - pad, w: cw, h: ch }, bg: bgs[i] };
+    });
+  }
+  function drawPiece(canvas, img, piece, flip) {
+    const { q, crop, bg } = piece;
+    canvas.width = crop.w; canvas.height = crop.h;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, crop.w, crop.h);
+    if (bg && bg[3] >= 20) { ctx.fillStyle = 'rgb(' + bg.slice(0, 3).map(Math.round).join(',') + ')'; ctx.fillRect(0, 0, crop.w, crop.h); }
+    // Only the part of the crop inside this quarter, so nothing of the next view bleeds in.
+    const sx = Math.max(0, crop.x), sy = Math.max(0, crop.y);
+    const ex = Math.min(q.w, crop.x + crop.w), ey = Math.min(q.h, crop.y + crop.h);
+    if (ex <= sx || ey <= sy) return;
+    ctx.save();
+    if (flip) { ctx.translate(crop.w, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(img, q.x + sx, q.y + sy, ex - sx, ey - sy, sx - crop.x, sy - crop.y, ex - sx, ey - sy);
+    ctx.restore();
+  }
+  // A file name that may wrap after its underscores, never inside "png".
+  function breakable(file) {
+    const code = el('code', { class: 'fname' });
+    file.split('_').forEach((part, i) => { if (i) code.append('_', document.createElement('wbr')); code.append(part); });
+    return code;
+  }
+  const toBlob = canvas => new Promise((res, rej) => canvas.toBlob(b => (b ? res(b) : rej(new Error('empty'))), 'image/png'));
+
+  function makeCutter(a, onAllSaved) {
+    const input = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/*', 'aria-label': 'Choose the finished sheet ' + a.file });
+    const trim = el('input', { type: 'checkbox', class: 'trim' });
+    const status = el('span', { class: 'hint', 'aria-live': 'polite' });
+    const pieces = el('div', { class: 'pieces' });
+    const all = el('button', { class: 'btn', type: 'button', text: 'Download all four' });
+    const out = el('div', { class: 'cut-out', hidden: '' }, pieces, el('div', { class: 'actions' }, all, status));
+    const box = el('div', { class: 'cutter' },
+      el('div', { class: 'cutter-head' },
+        el('label', { class: 'file-btn' }, input, el('span', { text: 'Cut a finished sheet' })),
+        el('label', { class: 'toggle' }, trim, 'Trim the grey margin'),
+        el('span', { class: 'hint', text: 'Front top left, left top right, right bottom left, back bottom right.' })),
+      out);
+    const state = { img: null, px: null, w: 0, h: 0, flips: {}, canvases: {} };
+    ORDER.forEach(o => {
+      const canvas = el('canvas', { role: 'img', 'aria-label': VIEW_NAME[o.view] + ' view of ' + a.title });
+      const flip = el('input', { type: 'checkbox' });
+      const dlb = el('button', { class: 'mini', type: 'button', text: 'Download' });
+      const file = a.name + '_' + o.view + '.png';
+      flip.addEventListener('change', () => { state.flips[o.view] = flip.checked; render(); });
+      dlb.addEventListener('click', async () => {
+        const r = await saveBlob(await toBlob(canvas), file);
+        status.textContent = r === 'saved' ? 'Saved ' + file + '.' : SAVE_MSG[r];
+      });
+      state.canvases[o.view] = canvas;
+      pieces.append(el('figure', { 'data-view': o.view }, canvas,
+        el('figcaption', {}, el('span', { class: 'view', text: VIEW_NAME[o.view] }), breakable(file),
+          el('label', { class: 'toggle' }, flip, 'Flip'), dlb)));
+    });
+    function render() {
+      if (!state.img) return;
+      const qs = quarters(state.w, state.h);
+      let ps = qs.map(q => ({ q, crop: { x: 0, y: 0, w: q.w, h: q.h }, bg: null }));
+      if (trim.checked && state.px) ps = trimmed(state.px, state.w, state.h, qs);
+      ps.forEach(p => drawPiece(state.canvases[p.q.view], state.img, p, !!state.flips[p.q.view]));
+    }
+    trim.addEventListener('change', render);
+    input.addEventListener('change', () => {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      status.textContent = 'Reading ' + f.name + '…';
+      const url = URL.createObjectURL(f);
+      const img = new Image();
+      img.onload = () => {
+        state.img = img; state.w = img.naturalWidth; state.h = img.naturalHeight;
+        try {
+          const c = document.createElement('canvas'); c.width = state.w; c.height = state.h;
+          const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+          state.px = ctx.getImageData(0, 0, state.w, state.h).data;
+        } catch (e) { state.px = null; }
+        out.hidden = false;
+        render();
+        status.textContent = 'Cut ' + f.name + ' (' + state.w + ' × ' + state.h + ') into four.';
+      };
+      img.onerror = () => { status.textContent = 'That file is not an image this browser can read.'; out.hidden = false; };
+      img.src = url;
+    });
+    all.addEventListener('click', async () => {
+      let n = 0;
+      for (const o of ORDER) {
+        const file = a.name + '_' + o.view + '.png';
+        const r = await saveBlob(await toBlob(state.canvases[o.view]), file);
+        if (r !== 'saved') { status.textContent = SAVE_MSG[r] + ' Saved ' + n + ' of 4.'; return; }
+        n++;
+        await new Promise(res => setTimeout(res, 250));
+      }
+      status.textContent = 'Saved all four views.';
+      onAllSaved();
+    });
+    return box;
+  }
+
+  // ---------------------------------------------------------------- page chrome
+  const howto = document.getElementById('howto');
+  const fixList = document.getElementById('sheet-fixes');
+  function renderHowto() {
+    howto.replaceChildren(...data.howto[saved.tool].map(s => el('li', { html: s })));
+    document.getElementById('howto-title').textContent = 'How to use it with ' + (gem() ? 'Gemini' : 'ChatGPT');
+    document.getElementById('fix-note').innerHTML = data.fixNote[saved.tool];
+    fixList.replaceChildren(...data.fixes[saved.tool].map(fixItem));
+  }
+  function fixItem(f) {
+    const b = el('button', { class: 'mini', type: 'button', text: 'Copy', 'aria-label': 'Copy fix: ' + f.label });
+    const li = el('li', {}, el('div', { class: 'row' }, el('span', { class: 'fix-label', text: f.label }), b), el('p', { class: 'fix-text', text: f.text }));
+    b.addEventListener('click', () => copyText(f.text, b, li));
+    return li;
+  }
+  document.getElementById('primer-text').textContent = data.primer;
+  const primerBtn = document.getElementById('copy-primer');
+  primerBtn.addEventListener('click', () => copyText(data.primer, primerBtn, primerBtn.closest('.panel')));
+  (function meshyTable() {
+    const t = document.getElementById('meshy-table');
+    const [head, ...rows] = [['', 'People and zombies', 'Vehicles', 'Props, buildings, upgrades']].concat(data.meshy);
+    t.append(el('thead', {}, el('tr', {}, ...head.map(h => el('th', { scope: 'col', text: h })))));
+    t.append(el('tbody', {}, ...rows.map(r => el('tr', {}, el('th', { scope: 'row', html: r[0] }), ...r.slice(1).map(c => el('td', { html: c }))))));
+  })();
+  document.getElementById('scripted').append('Kept scripted, with no sheet: ', ...data.scripted.flatMap((n, i) => [i ? ', ' : '', el('code', { text: n })]), '.');
+  document.getElementById('generated').textContent = 'Written by tools/prompts/view_prompts.py on ' + data.generated + '. The same prompts are in docs/art/prompt-sheet-3d.md and prompt-sheet-3d-gemini.md.';
+
+  document.querySelectorAll('.seg').forEach(b => b.addEventListener('click', () => { saved.tool = b.dataset.tool; save(); renderTool(); }));
+  const chips = document.getElementById('chips');
+  const chipDefs = [{ key: 'all', title: 'All' }].concat(data.groups.map(g => ({ key: g.key, title: g.title.replace(/^Optional: .*/, 'Optional') })));
+  chipDefs.forEach(c => {
+    const b = el('button', { class: 'chip', type: 'button', 'aria-pressed': String(saved.group === c.key), text: c.title });
+    b.addEventListener('click', () => { saved.group = c.key; save(); render(); });
+    chips.append(b);
+  });
+  const startOnly = document.getElementById('start-only');
+  const todoOnly = document.getElementById('todo-only');
+  startOnly.checked = !!saved.startOnly; todoOnly.checked = !!saved.todoOnly;
+  startOnly.addEventListener('change', () => { saved.startOnly = startOnly.checked; save(); render(); });
+  todoOnly.addEventListener('change', () => { saved.todoOnly = todoOnly.checked; save(); render(); });
+  const wantedOnly = document.getElementById('wanted-only');
+  wantedOnly.checked = !!saved.wantedOnly;
+  wantedOnly.addEventListener('change', () => { saved.wantedOnly = wantedOnly.checked; save(); render(); });
+
+  // ---------------------------------------------------------------- cards
+  const cards = {};        // name -> { card, asset, toolBits: [fn], checklist: fn }
+  const groupsEl = document.getElementById('groups');
+  const groupCounts = {};
+
+  function metaRow(label, ...dd) { return el('div', {}, el('dt', { text: label }), el('dd', {}, ...dd)); }
+  function nameBtn(file, host) {
+    const b = el('button', { class: 'mini', type: 'button', text: 'Copy name', 'aria-label': 'Copy file name ' + file });
+    b.addEventListener('click', () => copyText(file, b, host));
+    return b;
+  }
+
+  // The same copy as the big button under the prompt, up beside the file name, so a long prompt needn't be scrolled.
+  function promptBtn(text, host) {
+    const b = el('button', { class: 'mini', type: 'button', text: 'Copy prompt', 'aria-label': 'Copy the prompt' });
+    b.addEventListener('click', () => copyText(text(), b, host));
+    return b;
+  }
+
+  function checklist(a, card) {
+    const box = el('div', { class: 'checklist', role: 'group', 'aria-label': 'Progress for ' + a.title });
+    const count = el('span', { class: 'count' });
+    box.append(count);
+    const inputs = {};
+    stepsOf(a).forEach(([k, label]) => {
+      const cb = el('input', { type: 'checkbox' });
+      cb.checked = isDone(a.name, k);
+      cb.addEventListener('change', () => { setDone(a.name, k, cb.checked); render(); });
+      inputs[k] = cb;
+      box.append(el('label', { class: 'step' }, cb, label));
+    });
+    const update = () => {
+      const steps = stepsOf(a);
+      const n = steps.filter(([k]) => isDone(a.name, k)).length;
+      Object.entries(inputs).forEach(([k, cb]) => { cb.checked = isDone(a.name, k); });
+      count.textContent = n + ' of ' + steps.length;
+      card.classList.toggle('done', n === steps.length);
+    };
+    return { box, update };
+  }
+
+  function attachList(files) {
+    const dd = el('dd');
+    if (files && files.length) files.forEach((f, i) => { if (i) dd.append(', '); dd.append(el('code', { text: f })); });
+    else dd.textContent = 'nothing';
+    return dd;
+  }
+
+  function sheetCard(a) {
+    const card = el('article', { class: 'card', id: 'a-' + a.name });
+    const shape = el('dd');
+    const attachLabel = el('dt');
+    const prompt = el('p', { class: 'prompt' });
+    const copy = el('button', { class: 'btn', type: 'button', text: 'Copy prompt' });
+    const hint = el('span', { class: 'hint' });
+    const head = el('div', { class: 'card-head' }, el('span', { class: 'num', text: String(a.num) }), el('h3', { text: a.title }), el('code', { text: a.name }));
+    if (a.start) head.append(el('span', { class: 'pill start', text: 'Start here' }));
+    if (a.status) head.append(el('span', { class: 'pill st-' + a.status, text: a.statusLabel }));
+    const meta = el('dl', { class: 'meta' },
+      metaRow('Save as', el('code', { text: a.file }), ' ', nameBtn(a.file, card), ' ',
+        promptBtn(() => gem() ? a.gemini : a.chatgpt, card)),
+      el('div', {}, el('dt', { text: 'Shape' }), shape),
+      el('div', {}, attachLabel, attachList(a.attach)),
+      metaRow('Meshy', a.polycount.toLocaleString('en-US') + ' triangles · texture ' + a.texres),
+      metaRow('Model', el('code', { text: a.model })));
+    const list = checklist(a, card);
+    const cutter = makeCutter(a, () => { setDone(a.name, 'cut', true); render(); });
+    card.append(...[head, a.statusHtml ? el('p', { class: 'status', html: a.statusHtml }) : null, meta,
+      a.note ? el('p', { class: 'note', text: a.note }) : null, prompt,
+      el('div', { class: 'actions' }, copy, hint), cutter, list.box].filter(Boolean));
+    copy.addEventListener('click', () => copyText(gem() ? a.gemini : a.chatgpt, copy, card));
+    const tool = () => {
+      shape.textContent = gem() ? a.gshape : a.shape;
+      attachLabel.textContent = gem() ? 'Upload' : 'Attach';
+      prompt.textContent = gem() ? a.gemini : a.chatgpt;
+      hint.textContent = (gem() ? 'Gemini' : 'ChatGPT') + ' wording';
+    };
+    return { card, asset: a, tool, update: list.update };
+  }
+
+  // A look image: one cinematic scene, no views to cut and no model.
+  function lookCard(a) {
+    const card = el('article', { class: 'card', id: 'a-' + a.name });
+    const shape = el('dd');
+    const attachLabel = el('dt');
+    const prompt = el('p', { class: 'prompt' });
+    const copy = el('button', { class: 'btn', type: 'button', text: 'Copy prompt' });
+    const hint = el('span', { class: 'hint' });
+    const head = el('div', { class: 'card-head' }, el('span', { class: 'num', text: String(a.num) }), el('h3', { text: a.title }), el('code', { text: a.file }));
+    if (a.start) head.append(el('span', { class: 'pill start', text: 'Start here' }));
+    const attachList = el('dd');
+    if (a.attach.length) a.attach.forEach((f, i) => { if (i) attachList.append(', '); attachList.append(el('code', { text: f })); });
+    else attachList.textContent = 'nothing';
+    const meta = el('dl', { class: 'meta' },
+      metaRow('Save as', el('code', { text: a.file }), ' ', nameBtn(a.file, card), ' ',
+        promptBtn(() => gem() ? a.gemini : a.chatgpt, card)),
+      el('div', {}, el('dt', { text: 'Shape' }), shape),
+      el('div', {}, attachLabel, attachList),
+      metaRow('Used for', a.used),
+      a.luggage ? metaRow('Car not like the car sheet?', 'Send it with this image and the car sheet attached: “' + a.luggage + '”') : null,
+      a.carfix ? metaRow('Car part different?', 'Send: “' + a.carfix + '”') : null,
+      a.grille ? metaRow('Grille see-through?', 'Send: “' + a.grille + '”') : null,
+      a.glass ? metaRow('Glass missing?', 'Send: “' + a.glass + '”') : null,
+      a.blocked ? metaRow('If blocked', 'Send the prompt once more. Blocked again? Send: “' + a.blocked + '”') : null);
+    const list = checklist(a, card);
+    card.append(head, meta, prompt, el('div', { class: 'actions' }, copy, hint), list.box);
+    copy.addEventListener('click', () => copyText(gem() ? a.gemini : a.chatgpt, copy, card));
+    const tool = () => {
+      shape.textContent = gem() ? a.gshape : a.shape;
+      attachLabel.textContent = gem() ? 'Upload' : 'Attach';
+      prompt.textContent = gem() ? a.gemini : a.chatgpt;
+      hint.textContent = (gem() ? 'Gemini' : 'ChatGPT') + ' wording';
+    };
+    return { card, asset: a, tool, update: list.update };
+  }
+
+  function characterCard(a) {
+    const card = el('article', { class: 'card', id: 'a-' + a.name });
+    const head = el('div', { class: 'card-head' }, el('span', { class: 'num', text: String(a.num) }), el('h3', { text: a.title }), el('code', { text: a.name }));
+    if (a.start) head.append(el('span', { class: 'pill start', text: 'Start here' }));
+    if (a.optional) head.append(el('span', { class: 'pill optional', text: 'Optional' }));
+    if (a.status) head.append(el('span', { class: 'pill st-' + a.status, text: a.statusLabel }));
+    const meta = el('dl', { class: 'meta' },
+      metaRow('Model', el('code', { text: a.model })),
+      metaRow('Height', a.height.toFixed(2) + ' m'),
+      metaRow('Meshy', a.polycount.toLocaleString('en-US') + ' triangles · symmetry ' + a.symmetry));
+
+    // One tab per view: its file, what to attach, and its prompt.
+    const tabs = el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Views of ' + a.title });
+    const panel = el('div', { class: 'view-panel', role: 'tabpanel', id: 'panel-' + a.name });
+    const fileCode = el('code');
+    const fileHost = el('dd', { class: 'file' });
+    const shape = el('dd');
+    const attachLabel = el('dt');
+    const attach = el('dd');
+    const prompt = el('p', { class: 'prompt' });
+    const copy = el('button', { class: 'btn', type: 'button', text: 'Copy prompt' });
+    const hint = el('span', { class: 'hint' });
+    panel.append(el('dl', { class: 'meta' },
+      el('div', {}, el('dt', { text: 'Save as' }), fileHost),
+      el('div', {}, el('dt', { text: 'Shape' }), shape),
+      el('div', {}, attachLabel, attach)), prompt, el('div', { class: 'actions' }, copy, hint));
+    const tabBtns = a.views.map((v, i) => {
+      const b = el('button', { class: 'tab', type: 'button', role: 'tab', id: 'tab-' + a.name + '-' + v.view, 'aria-controls': panel.id, text: (i + 1) + '. ' + VIEW_NAME[v.view] });
+      b.addEventListener('click', () => { saved.tabs[a.name] = v.view; save(); showView(); });
+      b.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const j = (i + (e.key === 'ArrowRight' ? 1 : a.views.length - 1)) % a.views.length;
+        saved.tabs[a.name] = a.views[j].view; save(); showView(); tabBtns[j].focus();
+      });
+      tabs.append(b);
+      return b;
+    });
+    const current = () => a.views.find(v => v.view === saved.tabs[a.name]) || a.views[0];
+    function showView() {
+      const v = current();
+      tabBtns.forEach((b, i) => { const on = a.views[i] === v; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+      panel.setAttribute('aria-labelledby', 'tab-' + a.name + '-' + v.view);
+      fileCode.textContent = v.file;
+      fileHost.replaceChildren(fileCode, ' ', nameBtn(v.file, panel), ' ',
+        promptBtn(() => gem() ? current().gemini : current().chatgpt, panel));
+      shape.textContent = gem() ? '1:1 square' : 'Square 1:1';
+      attachLabel.textContent = gem() ? 'Upload' : 'Attach';
+      attach.replaceChildren(...(v.attach.length ? v.attach.map(f => el('code', { text: f })) : ['nothing: the prompt describes ' + (a.views && a.him ? a.him : 'them')]));
+      prompt.textContent = gem() ? v.gemini : v.chatgpt;
+      hint.textContent = (gem() ? 'Gemini' : 'ChatGPT') + ' wording · ' + VIEW_NAME[v.view] + ' view';
+    }
+    copy.addEventListener('click', () => copyText(gem() ? current().gemini : current().chatgpt, copy, panel));
+
+    // Steps, with the check and the fixes as lists (the fixes copyable).
+    const steps = el('ol', { class: 'steps' });
+    const more = el('details', { class: 'more' }, el('summary', { text: 'Steps: check, fix, Meshy and rigging' }), steps);
+    const texCopy = el('button', { class: 'btn quiet', type: 'button', text: 'Copy texture prompt' });
+    const tex = el('div', { class: 'texture' }, el('h4', { text: 'Meshy texture prompt' }),
+      el('p', { class: 'prompt', text: a.meshy }), el('div', { class: 'actions' }, texCopy, el('span', { class: 'hint', text: 'For Image to 3D, or Retexture on the finished model.' })));
+    texCopy.addEventListener('click', () => copyText(a.meshy, texCopy, tex));
+    function renderSteps() {
+      const html = a.stepsHtml[saved.tool];
+      const items = html.map((s, i) => {
+        if (i === 1) return el('li', {}, 'Check each image:', el('ul', { class: 'checks' }, ...a.checks.map(c => el('li', { text: c }))));
+        if (i === 2) return el('li', {}, 'Fix a view by asking for just the change, in the same chat:',
+          el('ul', { class: 'fixes' }, ...a.fixes.map(f => fixItem({ label: f.label, text: f[saved.tool] }))));
+        return el('li', { html: s });
+      });
+      steps.replaceChildren(...items);
+    }
+    const list = checklist(a, card);
+    card.append(...[head, a.statusHtml ? el('p', { class: 'status', html: a.statusHtml }) : null,
+      el('p', { class: 'intro', text: a.intro }), a.noteHtml ? el('p', { class: 'note', html: a.noteHtml }) : null,
+      meta, tabs, panel, more, tex, list.box].filter(Boolean));
+    const tool = () => { showView(); renderSteps(); };
+    return { card, asset: a, tool, update: list.update };
+  }
+
+  data.groups.forEach(g => {
+    const items = data.assets.filter(a => a.group === g.key);
+    const count = el('small');
+    groupCounts[g.key] = count;
+    const h2 = el('h2', { id: 'h-' + g.key }, g.title, count);
+    const section = el('section', { class: 'group', 'data-key': g.key, 'aria-labelledby': 'h-' + g.key },
+      el('header', {}, h2, el('p', { html: g.blurb })));
+    items.forEach(a => {
+      const c = a.kind === 'character' ? characterCard(a) : (a.kind === 'look' ? lookCard(a) : sheetCard(a));
+      cards[a.name] = c;
+      section.append(c.card);
+    });
+    section.append(el('p', { class: 'empty', hidden: '', text: 'Nothing here with these filters.' }));
+    groupsEl.append(section);
+  });
+
+  function renderTool() {
+    document.querySelectorAll('.seg').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === saved.tool)));
+    renderHowto();
+    Object.values(cards).forEach(c => c.tool());
+  }
+
+  function render() {
+    chips.querySelectorAll('.chip').forEach((b, i) => b.setAttribute('aria-pressed', String(chipDefs[i].key === saved.group)));
+    let total = 0, done = 0, assets = 0, finishedN = 0;
+    document.querySelectorAll('section.group').forEach(sec => {
+      const key = sec.dataset.key;
+      sec.hidden = !(saved.group === 'all' || saved.group === key);
+      let visible = 0, gTotal = 0, gDone = 0;
+      data.assets.filter(a => a.group === key).forEach(a => {
+        const c = cards[a.name];
+        c.update();
+        const steps = stepsOf(a), n = steps.filter(([k]) => isDone(a.name, k)).length;
+        const inScope = !saved.startOnly || a.start;
+        const show = inScope && (!saved.todoOnly || n < steps.length) && (!saved.wantedOnly || a.status !== 'meshy');
+        c.card.hidden = !show;
+        if (show) visible++;
+        if (inScope) { gTotal += steps.length; gDone += n; }
+        if (inScope && !sec.hidden) { total += steps.length; done += n; assets++; if (n === steps.length) finishedN++; }
+      });
+      groupCounts[key].textContent = gDone + ' of ' + gTotal + ' steps';
+      sec.querySelector('.empty').hidden = visible > 0;
+    });
+    document.getElementById('progress-label').textContent = done + ' of ' + total + ' steps · ' + finishedN + ' of ' + assets + ' assets done';
+    document.getElementById('meter').style.width = (total ? (100 * done / total) : 0) + '%';
+  }
+
+  renderTool();
+  render();
+})();
+</script>

@@ -3,7 +3,11 @@ using System.Numerics;
 
 namespace OneLastDrive.Core
 {
-    public enum ZombieState { Idle, Wander, Chase, Latched, Flung, Down, Staggered }
+    /// <summary>
+    /// What one of the dead is doing. Attacking: a brute at the car, pounding on it. Down: dead on the road, thrown
+    /// there (Flung, then Down) or, for a brute, collapsed where it stood (<see cref="Zombie.Collapsed"/>).
+    /// </summary>
+    public enum ZombieState { Idle, Wander, Chase, Latched, Flung, Down, Staggered, Attacking }
 
     public sealed class Zombie
     {
@@ -27,18 +31,26 @@ namespace OneLastDrive.Core
         public bool Removed;
         public bool PounceRolled;
         public Vector2 WanderTarget;
+        public bool Collapsed;        // killed where it stood (a brute), not thrown
+        public float AttackTimer;     // brute: time to its next blow on the car
 
         public bool Alive => State != ZombieState.Flung && State != ZombieState.Down && !Removed;
         public Vector2 Pos2 => new Vector2(Position.X, Position.Z);
     }
 
     /// <summary>
-    /// Shamblers in crowds, runners that leap onto the car, bloaters that burst, brutes that can stop a
-    /// small car dead. Spawned in groups just ahead of the player and cleared once left behind.
+    /// Shamblers in crowds, runners that leap onto the car, bloaters that burst, and brutes: too heavy to throw,
+    /// a brute stops the car dead whatever hits it, staggers, then comes at the car and pounds on it. Drive away
+    /// or back off and ram it again; it falls after a few rams. Spawned in groups just ahead of the player and
+    /// cleared once left behind.
     /// </summary>
     public sealed class ZombieSystem
     {
         public const int MaxActive = 180;
+        public const float BruteHp = 3f;
+        public const float BruteReach = 0.9f;        // gap to the car within which a brute pounds on it
+        public const float BruteSlamEvery = 1.3f;    // seconds between blows
+        public const float BruteSlamDamage = 0.035f;
         public readonly List<Zombie> All = new List<Zombie>();
         private int _nextGroup;
         private int _nextId;
@@ -93,7 +105,7 @@ namespace OneLastDrive.Core
                 Variant = _rng.Range(0, 6),
                 AnimSeed = _rng.Value() * 10f,
                 Radius = type == ZombieType.Brute ? 0.95f : (type == ZombieType.Bloater ? 0.75f : 0.42f),
-                Hp = type == ZombieType.Brute ? 3f : 1f,
+                Hp = type == ZombieType.Brute ? BruteHp : 1f,
                 Timer = _rng.Range(0f, 2f),
             };
             z.Loc = _sim.Track.Locate(p, default);
@@ -173,7 +185,11 @@ namespace OneLastDrive.Core
                 }
 
                 float aggro = AggroOf(z.Type) * (night ? 1.4f : 1f) * (player.Spec.Silent && night ? 0.55f : 1f);
-                if (z.State == ZombieState.Staggered)
+                if (z.State == ZombieState.Attacking)
+                {
+                    if (UpdateAttacking(z, dt)) continue;
+                }
+                else if (z.State == ZombieState.Staggered)
                 {
                     z.Velocity = MathX.Damp(z.Velocity, Vector2.Zero, 4f, dt);
                     if (z.Timer <= 0f) z.State = ZombieState.Chase;
@@ -290,6 +306,47 @@ namespace OneLastDrive.Core
             if (z.ShakeTimer > 0.4f || _sim.ShakeAllLatched) ShakeOff(z);
         }
 
+        /// <summary>
+        /// A brute at the car: it stands its ground facing the car and brings its fists down on it every
+        /// <see cref="BruteSlamEvery"/> seconds, until the car gets away (then it gives chase) or rams it again.
+        /// Returns true when it's handled for this tick.
+        /// </summary>
+        private bool UpdateAttacking(Zombie z, float dt)
+        {
+            var player = _sim.Player;
+            Vector2 zp = z.Pos2;
+            Vector2 edge = player.Box.ClosestPoint(zp);
+            float gap = Vector2.Distance(zp, edge) - z.Radius;
+            if (gap > BruteReach + 0.8f)
+            {
+                z.State = ZombieState.Chase;   // the car got away: after it
+                return false;
+            }
+            // Lean in to stay at the car, facing it.
+            Vector2 toCar = MathX.SafeNormalize(edge - zp, Vector2.Zero);
+            z.Velocity = MathX.Damp(z.Velocity, gap > 0.15f ? toCar * 1.2f : Vector2.Zero, 6f, dt);
+            zp += z.Velocity * dt;
+            z.Yaw = MathX.YawOf(toCar);
+            z.Loc = _sim.Track.Locate(zp, z.Loc);
+            z.Position = new Vector3(zp.X, _sim.Track.GroundHeight(zp, z.Loc), zp.Y);
+            z.AttackTimer -= dt;
+            if (z.AttackTimer <= 0f)
+            {
+                z.AttackTimer = BruteSlamEvery;
+                if (gap < BruteReach)
+                {
+                    HitZone zone = player.ZoneOf(edge);
+                    _sim.DamagePlayer(BruteSlamDamage, zone, true, "brute_slam");
+                    _sim.ShakeAllLatched = true;
+                    // The blow rocks the car and checks any creep forward.
+                    player.Velocity *= 0.6f;
+                    _sim.Emit(new SimEvent(SimEventType.BruteSlam, z.Position, 1f, (int)zone, "BANG"));
+                }
+            }
+            CollideWithPlayer(z, dt);
+            return true;
+        }
+
         public void ShakeOff(Zombie z)
         {
             var player = _sim.Player;
@@ -323,39 +380,40 @@ namespace OneLastDrive.Core
 
             if (z.Type == ZombieType.Brute)
             {
-                float momentum = player.Mass * MathX.Max(0f, closing) * (player.Boosting ? 1.35f : 1f);
-                float needed = 52000f * mods.BruteBreakMul;
-                if (closing > 3f && momentum >= needed)
+                // The car driving into it, not the brute walking into the car.
+                float ram = Vector2.Dot(carVel, c.Normal);
+                if (ram > 3f)
                 {
-                    Fling(z, player, c.Normal, closing);
-                    Vector2 fwd = player.Forward;
-                    player.Velocity -= fwd * Vector2.Dot(player.Velocity, fwd) * 0.22f;
-                    _sim.DamagePlayer(0.05f, zone, true, "brute");
-                    _sim.AddRush(0.15f);
-                    _sim.Emit(new SimEvent(SimEventType.BruteSmashed, z.Position, closing, 0, "KRUNCH"));
-                    _sim.Moment(ComicMoment.BigRam, "KRUNCH!");
-                }
-                else if (closing > 3f)
-                {
-                    // Stopped dead.
-                    player.Velocity *= 0.08f;
+                    // Too heavy to throw, whatever hits it: the car stops dead and the brute takes the blow. A boost
+                    // or a ram plate hits harder.
+                    float blow = 1f + (player.Boosting ? 1f : 0f) + (mods.BruteBreakMul < 0.99f ? 1f : 0f);
+                    player.Velocity *= 0.06f;
                     player.YawRate *= 0.2f;
-                    player.StallTimer = 0.7f;
-                    _sim.DamagePlayer(0.07f + 0.004f * closing, zone, true, "brute");
+                    player.StallTimer = 0.9f;
+                    _sim.DamagePlayer(0.06f + 0.004f * ram, zone, true, "brute");
                     _sim.ShakeAllLatched = true;
-                    z.Hp -= 1f;
-                    z.State = ZombieState.Staggered;
-                    z.Timer = 1.3f;
-                    Vector2 push = c.Normal * 1.6f;
+                    z.Hp -= blow;
+                    Vector2 push = c.Normal * 1.4f;
                     z.Position += new Vector3(push.X, 0, push.Y);
-                    _sim.Emit(new SimEvent(SimEventType.BruteStopped, z.Position, closing, 0, "WHUMP"));
+                    z.Velocity = Vector2.Zero;
+                    if (z.Hp <= 0f)
+                    {
+                        Collapse(z, ram);
+                        return;
+                    }
+                    z.State = ZombieState.Staggered;
+                    z.Timer = 1.2f;
+                    _sim.Emit(new SimEvent(SimEventType.BruteStopped, z.Position, ram, (int)z.Hp, "WHUMP"));
                     _sim.Bark("brute_stopped", 8f);
-                    if (z.Hp <= 0f) Fling(z, player, c.Normal, 6f);
                 }
                 else
                 {
                     PushOut(z, c);
-                    _sim.DamagePlayer(0.03f * dt, zone, false, "brute");
+                    if (z.State != ZombieState.Staggered && z.State != ZombieState.Attacking)
+                    {
+                        z.State = ZombieState.Attacking;
+                        z.AttackTimer = 0.45f;   // the first blow comes quickly
+                    }
                 }
                 return;
             }
@@ -374,8 +432,32 @@ namespace OneLastDrive.Core
             else
             {
                 PushOut(z, c);
+                // A nudge too slow to throw them rocks them back on their heels.
+                if (closing > 1.5f && z.State != ZombieState.Staggered)
+                {
+                    z.State = ZombieState.Staggered;
+                    z.Timer = 0.7f;
+                    z.Velocity = c.Normal * MathX.Min(closing, 3f);
+                }
                 if (player.Speed < 4f) _sim.DamagePlayer(0.012f * dt, zone, false, "zombie_claws"); // clawing at a stopped car
             }
+        }
+
+        /// <summary>A brute's last ram: it drops where it stands (too heavy to throw).</summary>
+        private void Collapse(Zombie z, float speed)
+        {
+            z.State = ZombieState.Down;
+            z.Collapsed = true;
+            z.Timer = 8f;
+            z.Hp = 0f;
+            z.Velocity = Vector2.Zero;
+            KillCount++;
+            _sim.Run.ZombiesHit++;
+            _sim.OnZombieKilled(z);
+            _sim.AddRush(0.15f);
+            _sim.Emit(new SimEvent(SimEventType.ZombieKilled, z.Position, speed, (int)z.Type, "KRUNCH"));
+            _sim.Emit(new SimEvent(SimEventType.BruteSmashed, z.Position, speed, 0, "KRUNCH"));
+            _sim.Moment(ComicMoment.BigRam, "KRUNCH!");
         }
 
         private void PushOut(Zombie z, Contact c)
@@ -409,7 +491,9 @@ namespace OneLastDrive.Core
             {
                 if (z.Type == ZombieType.Bloater) { Explode(z); return; }
                 float closing = Vector2.Dot(boss.Body.PointVelocity(bc.Point) - z.Velocity, bc.Normal);
-                if (closing > 4f) Fling(z, boss.Body, bc.Normal, closing, false); else PushOut(z, bc);
+                if (closing > 4f && z.Type == ZombieType.Brute) { PushOut(z, bc); z.State = ZombieState.Staggered; z.Timer = 1f; }
+                else if (closing > 4f) Fling(z, boss.Body, bc.Normal, closing, false);
+                else PushOut(z, bc);
             }
         }
 

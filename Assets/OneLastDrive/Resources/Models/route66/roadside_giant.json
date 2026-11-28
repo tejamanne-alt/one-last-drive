@@ -2,12 +2,14 @@
   "name": "roadside_giant",
   "kit": "route66",
   "display_name": "Roadside Giant",
-  "size": [3.097, 8.983, 2.143],
+  "size": [4.386, 9.0, 2.24],
   "nodes": {
     "Body": [0.0, 0.0, 0.0]
   },
-  "triangles": 1572,
-  "footprint": [2.0, 1.8],
+  "triangles": 3406,
+  "footprint": [3.35, 2.24],
   "category": "landmark",
-  "solid": true
+  "solid": true,
+  "texture": "roadside_giant_color",
+  "source": "art/meshy/route66/roadside_giant.glb"
 }

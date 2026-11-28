@@ -49,10 +49,10 @@ namespace OneLastDrive.Game
             {
                 case "illinois":
                     // Brick red and steel blue.
-                    p.GradeTint = Hex("#F6E7DA");
-                    p.SkyTop = Color.Lerp(p.SkyTop, Hex("#4F78A6"), 0.5f);
-                    p.Grass = Hex("#8C9A4E");
-                    p.Dirt = Hex("#8A6A4C");
+                    p.GradeTint = Hex("#FFFAF6");
+                    p.SkyTop = Color.Lerp(p.SkyTop, Hex("#4F78A6"), 0.35f);
+                    p.Grass = Hex("#7DA244");
+                    p.Dirt = Hex("#9A7450");
                     p.Ink = Hex("#2A1A1C");
                     break;
                 case "oklahoma":
@@ -94,8 +94,9 @@ namespace OneLastDrive.Game
                 Dirt = Hex("#8B6E4E"),
                 GradeSaturation = 1f,
                 NeonBoost = Color.white,
-                FogStart = 120f,
-                FogEnd = 900f,
+                // Aerial perspective: distance fades into the horizon haze, like an illustration.
+                FogStart = 60f,
+                FogEnd = 800f,
             };
             switch (time)
             {
@@ -111,9 +112,10 @@ namespace OneLastDrive.Game
                     p.SunDirection = new Vector3(-0.45f, -0.55f, 0.7f); p.FogColor = Hex("#D3E3EE"); p.GradeTint = Color.white;
                     break;
                 case TimeOfDay.Afternoon:
-                    p.SkyTop = Hex("#3F7FC8"); p.SkyHorizon = Hex("#E8E6D2"); p.SkyGround = Hex("#A2927C");
-                    p.SunColor = Hex("#FFEBC8"); p.SunIntensity = 1.2f; p.AmbientColor = Hex("#9EA2AE"); p.ShadowTint = Hex("#5B5F86");
-                    p.SunDirection = new Vector3(0.5f, -0.62f, 0.6f); p.FogColor = Hex("#E6E2CF"); p.GradeTint = Color.white;
+                    // Warm late-afternoon light: a peach horizon haze, lilac ambient, violet-blue shade.
+                    p.SkyTop = Hex("#3A79C9"); p.SkyHorizon = Hex("#F7D6A6"); p.SkyGround = Hex("#B09574");
+                    p.SunColor = Hex("#FFE8C8"); p.SunIntensity = 1.25f; p.AmbientColor = Hex("#AEAACB"); p.ShadowTint = Hex("#5E5496");
+                    p.SunDirection = new Vector3(0.5f, -0.62f, 0.6f); p.FogColor = Hex("#E6DAD4"); p.GradeTint = Color.white;
                     break;
                 case TimeOfDay.GoldenHour:
                 case TimeOfDay.Dusk:

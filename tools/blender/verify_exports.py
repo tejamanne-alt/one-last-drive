@@ -45,10 +45,20 @@ REQUIRED = {
     "halvorsen_titan18": CAR_NODES + ["Wheel.RL2", "Wheel.RR2", "Attach.Hitch"],
     "halvorsen_trailer": ["Body", "Wheel.RL", "Wheel.RR", "Wheel.RL2", "Wheel.RR2", "Front", "Attach.Hitch"],
     "wreck_sedan": ["Body", "Front"],
+    "wreck_van": ["Body", "Front"],
+    "wreck_taxi": ["Body", "Front"],
+    "wreck_compact": ["Body", "Front"],
+    "wreck_vintage": ["Body", "Front"],
     "june": CHAR_NODES + ["Prop.Sketchbook"],
     "windmill": ["Body", "Rotor"],
 }
 KIT_DEFAULT = {"cars": CAR_NODES, "characters": CHAR_NODES, "route66": ["Body"], "upgrades": ["Body"]}
+# Models fitted from Meshy (manifest "source"): cars have no windscreen swap (its glass is in the texture) and the
+# wheels Meshy gave them (the tow rig has four, not six); characters are skinned humanoids, checked by bone instead
+# of puppet part.
+MESHY_SKIP = ("Windshield", "Windshield.Cracked", "Wheel.RL2", "Wheel.RR2", "Roof")
+HUMAN_BONES = ["Hips", "Spine", "Chest", "Neck", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm",
+               "RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg"]
 MANIFEST_KEYS = {"name", "kit", "display_name", "size", "nodes", "triangles"}
 CAR_KEYS = {"brand", "paint", "wheel_radius", "wheelbase", "track", "wheels"}
 
@@ -62,10 +72,34 @@ def check_model(kit, name):
     bpy.ops.import_scene.fbx(filepath=fbx, axis_forward="-Z", axis_up="Y")
     bpy.context.view_layer.update()
     objs = {o.name: o for o in bpy.context.scene.objects}
+    skinned = bool(man.get("skinned"))
+    textured = "texture" in man
+    arm = next((o for o in objs.values() if o.type == "ARMATURE"), None)
+    bones = {}
+    if arm is not None:
+        bones = {b.name: arm.matrix_world @ b.head_local for b in arm.data.bones}
 
-    for n in REQUIRED.get(name, KIT_DEFAULT[kit]):
+    if skinned:
+        required = [n for n in REQUIRED.get(name, []) if n not in CHAR_NODES]
+        if arm is None:
+            errors.append("skinned model has no armature")
+        for b in HUMAN_BONES:
+            if b not in bones:
+                errors.append("missing bone %s" % b)
+    elif "source" in man and kit == "cars":
+        required = [n for n in REQUIRED.get(name, CAR_NODES) if n not in MESHY_SKIP]
+    else:
+        required = REQUIRED.get(name, KIT_DEFAULT[kit])
+    for n in required:
         if n not in objs:
             errors.append("missing node %s" % n)
+    if textured and not os.path.exists(os.path.join(K.MODELS_DIR, kit, man["texture"] + ".jpg")):
+        errors.append("texture %s.jpg not beside the model" % man["texture"])
+    # Animated models (the infected): every clip the manifest lists goes out as a take ("Armature|<clip>").
+    takes = {act.name.split("|")[-1] for act in bpy.data.actions}
+    for clip in man.get("clips", {}):
+        if clip not in takes:
+            errors.append("clip %s missing from the FBX (takes: %s)" % (clip, sorted(takes)))
 
     missing = MANIFEST_KEYS - set(man)
     if kit == "cars" and man.get("kind") not in ("wreck", "trailer"):
@@ -89,10 +123,11 @@ def check_model(kit, name):
         else:
             vals = set()
             data = me.uv_layers[1].data
+            ys = (0.0, 1.0) if textured else (0.0,)   # UVPart.y = 1 marks a textured face
             for d in data:
                 vals.add(round(d.uv[0], 3))
-                if abs(d.uv[1]) > 1e-4:
-                    errors.append("%s: UVPart.y not 0" % o.name)
+                if min(abs(d.uv[1] - y) for y in ys) > 1e-4:
+                    errors.append("%s: UVPart.y %s" % (o.name, "not 0 or 1" if textured else "not 0"))
                     break
             bad = [v for v in vals if v not in (0.0, 1.0, 2.0, 3.0, 4.0, 5.0)]
             if bad:
@@ -119,10 +154,13 @@ def check_model(kit, name):
 
     for n, pos in man["nodes"].items():
         o = objs.get(n)
-        if o is None:
+        if o is None and n in bones:
+            u = K.to_unity(bones[n])
+        elif o is None:
             errors.append("manifest node %s not in FBX" % n)
             continue
-        u = K.to_unity(o.matrix_world.translation)
+        else:
+            u = K.to_unity(o.matrix_world.translation)
         if any(abs(a - b) > 0.002 for a, b in zip(u, pos)):
             errors.append("node %s at %s, manifest says %s" % (n, [round(x, 3) for x in u], pos))
 
@@ -133,9 +171,17 @@ def check_model(kit, name):
         c = (Vector((min(w.x for w in ws), min(w.y for w in ws), min(w.z for w in ws))) +
              Vector((max(w.x for w in ws), max(w.y for w in ws), max(w.z for w in ws)))) / 2
         org = o.matrix_world.translation
-        if abs(c.y - org.y) > 0.02 or abs(c.z - org.z) > 0.02:
-            errors.append("%s origin %s is not at the hub %s" % (n, tuple(round(x, 3) for x in org), tuple(round(x, 3) for x in c)))
         r = man.get("wheel_radius") if n.startswith("Wheel.F") else man.get("wheel_radius_rear", man.get("wheel_radius"))
+        if "source" in man and r:
+            # A Meshy wheel can't always be cut out whole (a fender over its top, a swing arm across its front): its
+            # bottom must touch the ground and at least one of its front and back edges sit a radius from the hub.
+            y0, y1 = min(w.y for w in ws), max(w.y for w in ws)
+            edge = min(abs(org.y - y0 - r), abs(y1 - org.y - r))
+            if min(w.z for w in ws) > 0.03 + 0.06 * r or edge > 0.02 + 0.06 * r:
+                errors.append("%s hub %s does not fit its tyre (edges %.3f..%.3f, radius %.3f)" % (
+                    n, tuple(round(x, 3) for x in org), y0, y1, r))
+        elif abs(c.y - org.y) > 0.02 or abs(c.z - org.z) > 0.02:
+            errors.append("%s origin %s is not at the hub %s" % (n, tuple(round(x, 3) for x in org), tuple(round(x, 3) for x in c)))
         if r and abs(org.z - r) > 0.03:
             errors.append("%s hub height %.3f != radius %.3f" % (n, org.z, r))
     return errors, man
