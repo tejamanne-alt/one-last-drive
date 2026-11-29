@@ -16,7 +16,7 @@
 //   _OLD_LandLawn     rgb a farmyard's or a house's lawn
 //   _OLD_LandLot      rgb town ground: lots, yards, cinders
 //   _OLD_LandWild     rgb rough country: scrub and rock (the buttes)
-//   _OLD_LandDetail   x rows and furrows on (0 on the Low tier), y field edge ink, z rock strata, w unused
+//   _OLD_LandDetail   x rows, furrows and the close detail on (1 on every tier), y field edge ink, z rock strata, w unused
 
 #ifndef OLD_GROUND_PAINT_INCLUDED
 #define OLD_GROUND_PAINT_INCLUDED

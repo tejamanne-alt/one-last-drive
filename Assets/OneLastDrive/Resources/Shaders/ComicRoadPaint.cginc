@@ -35,6 +35,39 @@ float OLD_RoadNoise(float2 p)
     return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
 }
 
+// Stones in the mix, round: the nearest of a jittered grid's points (one hashed value per floor() cell came out as a
+// grid of flat squares, 6 cm across, on the phone's 2868-pixel screen; owner, 29 Nov 2026: "The grass, soil, and
+// buildings are not good. Their textures are very bad"). p in cells. x: distance to the stone's middle in cells,
+// y: the stone's own random value.
+float2 OLD_Stones(float2 p)
+{
+    float2 i = floor(p);
+    float2 f = p - i;
+    float best = 8.0, id = 0.0;
+    [unroll] for (int y = -1; y <= 1; y++)
+    {
+        [unroll] for (int x = -1; x <= 1; x++)
+        {
+            float2 o = float2(x, y);
+            float2 c = i + o;
+            float2 d = o + float2(OLD_RoadHash(c), OLD_RoadHash(c + 17.3)) * 0.8 + 0.1 - f;
+            float dd = dot(d, d);
+            if (dd < best) { best = dd; id = OLD_RoadHash(c + 41.7); }
+        }
+    }
+    return float2(sqrt(best), id);
+}
+
+// How much a stone field shows: its stones anti-aliased by the pixel's size in cells (aa), and the whole field fading
+// to its average where a stone would be under two pixels. Returns the tone to multiply by (1: no change).
+float OLD_StoneTone(float2 st, float aa, float radius, float contrast, float binder)
+{
+    float stone = 1.0 - smoothstep(radius - aa, radius + aa, st.x);
+    float tone = lerp(1.0 - binder, 1.0 + (st.y - 0.5) * contrast, stone);
+    float mean = lerp(1.0 - binder, 1.0, radius * radius * 3.1);
+    return lerp(tone, mean, smoothstep(0.25, 0.5, aa));
+}
+
 // A thin dark line where a noise field crosses its middle: a crack. width in noise units, anti-aliased.
 float OLD_Crack(float2 p, float width)
 {
@@ -48,16 +81,16 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth)
 {
     float across = uv.x, along = uv.y;
     float hw = abs(halfWidth);
-    float px = fwidth(along) + fwidth(across);          // metres a pixel covers here: detail fades with it
-    float near = 1.0 - smoothstep(0.05, 0.4, px);
+    float px = 0.5 * (fwidth(along) + fwidth(across));  // metres a pixel covers here: detail fades with it
 
     if (kind > 0.5)
     {
-        // The shoulder: gravel, mottled, with a wheel rut where cars have pulled over.
+        // The shoulder: gravel, mottled, with a wheel rut where cars have pulled over. Stones 3-4 cm, pale and dark,
+        // in a finer grit.
         float g = OLD_RoadNoise(uv * float2(2.5, 1.2)) * 0.6 + OLD_RoadNoise(uv * 9.0) * 0.4;
         float3 col = base * (0.82 + 0.32 * g);
-        float stone = step(0.86, OLD_RoadHash(floor(uv * 14.0))) * near;
-        col = lerp(col, base * 1.35, stone * 0.5);
+        col *= OLD_StoneTone(OLD_Stones(uv * 28.0), px * 28.0, 0.36, 0.7, 0.1);
+        col *= OLD_StoneTone(OLD_Stones(uv * 90.0 + 5.3), px * 90.0, 0.32, 0.4, 0.05);
         float rut = 1.0 - smoothstep(0.15, 0.45, abs(abs(across) - (hw + 1.1)));
         return col * (1.0 - 0.12 * rut);
     }
@@ -89,13 +122,13 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth)
     // Cracks: long ones down the joints, short ones across, thin as a hair.
     float cracks = OLD_Crack(float2(across * 0.9, along * 0.08), 0.012) * smoothstep(0.55, 0.7, OLD_RoadNoise(float2(along / 19.0, 1.3)));
     cracks = max(cracks, OLD_Crack(float2(along * 0.35, across * 0.12 + 5.0), 0.01) * smoothstep(0.6, 0.75, OLD_RoadNoise(float2(along / 13.0, 8.1))));
-    col *= 1.0 - 0.35 * cracks * saturate(1.5 - px * 4.0);
+    col *= 1.0 - 0.35 * cracks * saturate(1.5 - px * 8.0);
     // The edge crumbling into the shoulder.
     float edge = smoothstep(hw - 0.35, hw, abs(across)) * OLD_RoadNoise(uv * 4.0);
     col = lerp(col, base * 1.25, edge * 0.6);
-    // The stone in the asphalt, close to the camera.
-    float grain = OLD_RoadHash(floor(uv * 16.0)) - 0.5;
-    col *= 1.0 + grain * 0.14 * near;
+    // The stone in the asphalt, close to the camera: chips of aggregate about 1.5 cm across, worn pale on top, in the
+    // dark binder.
+    col *= OLD_StoneTone(OLD_Stones(uv * 60.0), px * 60.0, 0.34, 0.6, 0.08);
 
     // The lines: white at both edges, the yellow centre dashes, worn where the tyres cross them.
     float wear = smoothstep(0.25, 0.7, OLD_RoadNoise(uv * float2(3.0, 0.7))) * 0.55 + 0.3 * OLD_RoadNoise(uv * 11.0);

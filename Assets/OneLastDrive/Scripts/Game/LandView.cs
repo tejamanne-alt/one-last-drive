@@ -50,7 +50,10 @@ namespace OneLastDrive.Game
             Shader.SetGlobalColor(LawnId, c.Lawn);
             Shader.SetGlobalColor(LotId, c.Lot);
             Shader.SetGlobalColor(WildId, c.Wild);
-            Shader.SetGlobalVector(DetailId, new Vector4(tier >= GraphicsTier.Medium ? 1f : 0f, night ? 0.45f : 1f, 1f, 0f));
+            // The ground's close detail (rows, clods, grass) on every tier: the shader works it out either way, so off it
+            // saved nothing and left the phone's ground one flat colour (owner, 29 Nov 2026: "The grass, soil ... Their
+            // textures are very bad").
+            Shader.SetGlobalVector(DetailId, new Vector4(1f, night ? 0.45f : 1f, 1f, 0f));
         }
 
         private static Color WithA(Color c, float a) => new Color(c.r, c.g, c.b, a);

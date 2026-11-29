@@ -392,7 +392,7 @@ namespace OneLastDrive.Game
             ComicGui.Begin();
             float W = ComicGui.Width, H = ComicGui.Height;
             var safe = ComicGui.SafeRect;
-            BuildInfo.Draw(new Rect(safe.xMax - 520f, safe.yMax - 40f, 500f, 30f), TextAnchor.MiddleRight);
+            BuildInfo.Draw(new Rect(safe.xMax - 820f, safe.yMax - 40f, 800f, 30f), TextAnchor.MiddleRight);
             // A vintage "Greetings from" postcard over the attract-mode drive.
             var card = new Rect(60f, 60f, Mathf.Min(980f, W * 0.55f), 560f);
             ComicGui.Panel(card, new Color(0.96f, 0.9f, 0.76f), 8f);
@@ -473,7 +473,7 @@ namespace OneLastDrive.Game
             float W = ComicGui.Width, H = ComicGui.Height;
             ComicGui.Rect(new Rect(0, 0, W, H), new Color(0f, 0f, 0f, 0.35f));
             ComicGui.Lettering(new Vector2(W * 0.5f, 200f), "PAUSED", 110, ComicGui.Caption, -3f, 6f);
-            BuildInfo.Draw(new Rect(W * 0.5f - 250f, 270f, 500f, 30f), TextAnchor.MiddleCenter);
+            BuildInfo.Draw(new Rect(W * 0.5f - 400f, 270f, 800f, 30f), TextAnchor.MiddleCenter);
             string[] items = { "KEEP DRIVING", "RESTART CHECKPOINT", "SETTINGS", "QUIT TO TITLE" };
             if (Menu(items, out int c, W * 0.5f - 260f, 340f))
             {

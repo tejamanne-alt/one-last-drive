@@ -315,7 +315,7 @@ namespace OneLastDrive.Game
             if (Minimal) DrawLeisure(sim, W, H);
             DrawToasts(W, H);
             // Which build this is, faint, in the free space under the damage sketch.
-            BuildInfo.Draw(new Rect(_L, _sketch.yMax + 60f, 420f, 24f));
+            BuildInfo.Draw(new Rect(_L, _sketch.yMax + 60f, 700f, 24f));   // room for the graphics state
             if (_touch) DrawTouch(sim);
             else if (Input != null) Input.Buttons.Clear();
         }

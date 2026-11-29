@@ -171,8 +171,15 @@ dust, the road's wear at a distance), not the print.
 ## Tiers
 
 `GraphicsTier.Apply(tier)` sets Unity's quality settings and tells every enabled `ComicPostFX` and the
-`SkyRig`. Mac and Windows always run **High**; phones start from `GraphicsTier.AutoDetect()` and the
-`FramePacer` steps down (tier first, then resolution to 85% and 70%) if frames stay over budget for 4 s.
+`SkyRig`. Mac and Windows always run **High**; phones start from `GraphicsTier.AutoDetect()`. If frames stay over
+budget for 4 s, the `FramePacer` steps down, look last:
+1. resolution to 85%, then 72% (still sharp at a phone's 460 dpi);
+2. the frame rate from 60 to a steady 30;
+3. only then the tier.
+
+It used to drop the tier first: on the owner's iPhone 17 Pro Max (29 Nov 2026) the game fell to Low within seconds, with
+no shadows, flat ground and no corn. The ground's close detail is on at every tier now; the shader worked it out either
+way. The build stamp in the corner shows what the device is drawing at, e.g. `High 85% 58 fps`, so a screenshot says.
 
 | | Low | Medium | High |
 | --- | --- | --- | --- |

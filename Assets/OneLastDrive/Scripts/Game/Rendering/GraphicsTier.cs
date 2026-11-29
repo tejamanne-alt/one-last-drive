@@ -13,6 +13,14 @@ namespace OneLastDrive.Game.Rendering
 
         public static int Current { get; private set; } = -1;
         public static float ResolutionScale { get; private set; } = 1f;
+        /// <summary>The frame rate phones aim for: 60, or 30 once the FramePacer has given up on 60 to keep the look.</summary>
+        public static int FrameTarget { get; private set; } = 60;
+
+        public static void SetFrameTarget(int fps)
+        {
+            FrameTarget = fps;
+            if (Application.isMobilePlatform) Application.targetFrameRate = fps;
+        }
         public static event Action<int> Changed;
 
         public static string Name(int tier) => tier <= Low ? "Low" : (tier == Medium ? "Medium" : "High");
@@ -58,7 +66,7 @@ namespace OneLastDrive.Game.Rendering
             if (mobile)
             {
                 QualitySettings.vSyncCount = 0;
-                Application.targetFrameRate = 60;
+                Application.targetFrameRate = FrameTarget;
             }
             else
             {
@@ -97,24 +105,27 @@ namespace OneLastDrive.Game.Rendering
     }
 
     /// <summary>
-    /// Frame-pacing governor for phones: if frames stay over budget for a few seconds, step the tier
-    /// down, then the resolution. It never steps back up mid-session and never runs on desktop.
+    /// Frame-pacing governor for phones: if frames stay over budget for a few seconds, it gives up pixels first, then
+    /// frames, and the look last. Resolution goes to 85%, then 72% (still sharp at a phone's 460 dpi), then the frame
+    /// rate from 60 to a steady 30, and only then the tier. It used to drop the tier first: the iPhone 17 Pro Max went to
+    /// Low within seconds, with no shadows, flat ground and no corn (owner, 29 Nov 2026: "The grass, soil, and buildings
+    /// are not good. Their textures are very bad"). It never steps back up mid-session and never runs on desktop.
     /// </summary>
     public sealed class FramePacer : MonoBehaviour
     {
-        public float TargetFps = 60f;
         [Tooltip("Fraction of the target frame rate below which we count as over budget.")]
         public float Tolerance = 0.9f;
         public float SustainSeconds = 4f;
         public float CooldownSeconds = 6f;
         public bool AllowOnDesktop;
 
+        public static FramePacer Active { get; private set; }
         public float AverageFrameMs { get; private set; }
         public int StepsTaken { get; private set; }
 
         private float _avg;
         private float _over;
-        private float _cooldown = 5f;
+        private float _cooldown = 8f;   // the first seconds hitch while Metal builds its shaders
 
         public static FramePacer Ensure(GameObject host)
         {
@@ -122,34 +133,40 @@ namespace OneLastDrive.Game.Rendering
             return p != null ? p : host.AddComponent<FramePacer>();
         }
 
+        private void OnEnable() => Active = this;
+        private void OnDisable() { if (Active == this) Active = null; }
+
         private void Update()
         {
-            if (!Application.isMobilePlatform && !AllowOnDesktop) return;
             float dt = Time.unscaledDeltaTime;
             if (dt <= 0f || dt > 0.25f) return; // loading hitch or a pause: ignore
             _avg = _avg <= 0f ? dt : Mathf.Lerp(_avg, dt, 0.05f);
             AverageFrameMs = _avg * 1000f;
+            if (!Application.isMobilePlatform && !AllowOnDesktop) return;
             _cooldown -= dt;
-            float budget = 1f / Mathf.Max(1f, TargetFps * Tolerance);
+            float budget = 1f / Mathf.Max(1f, GraphicsTier.FrameTarget * Tolerance);
             if (_avg > budget) _over += dt;
             else _over = Mathf.Max(0f, _over - dt * 0.5f);
             if (_over > SustainSeconds && _cooldown <= 0f)
             {
                 StepDown();
                 _over = 0f;
+                _avg = 0f;
                 _cooldown = CooldownSeconds;
             }
         }
 
         private void StepDown()
         {
+            float scale = GraphicsTier.ResolutionScale;
             int tier = GraphicsTier.Current < 0 ? GraphicsTier.AutoDetect() : GraphicsTier.Current;
-            if (tier > GraphicsTier.Low) GraphicsTier.Apply(tier - 1);
-            else if (GraphicsTier.ResolutionScale > 0.71f) GraphicsTier.SetResolutionScale(GraphicsTier.ResolutionScale - 0.15f);
+            if (scale > 0.9f) GraphicsTier.SetResolutionScale(0.85f);
+            else if (scale > 0.75f) GraphicsTier.SetResolutionScale(0.72f);
+            else if (GraphicsTier.FrameTarget > 30) GraphicsTier.SetFrameTarget(30);
+            else if (tier > GraphicsTier.Low) GraphicsTier.Apply(tier - 1);
             else return;
             StepsTaken++;
-            Debug.Log("[OneLastDrive] FramePacer: " + AverageFrameMs.ToString("0.0") + " ms average, now " +
-                      GraphicsTier.Name(GraphicsTier.Current) + " at " + Mathf.RoundToInt(GraphicsTier.ResolutionScale * 100f) + "% resolution");
+            Debug.Log("[OneLastDrive] FramePacer: " + AverageFrameMs.ToString("0.0") + " ms average, now " + BuildInfo.Graphics);
         }
     }
 }
