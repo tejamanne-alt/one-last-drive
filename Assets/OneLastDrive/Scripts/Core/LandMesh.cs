@@ -249,7 +249,8 @@ namespace OneLastDrive.Core
 {
     /// <summary>
     /// The horizon's silhouettes, by style: three layers, each further and paler in the haze, as an illustrator would
-    /// stack them. Illinois: tree lines and woodlots, and here and there a town's grain elevator or water tower;
+    /// stack them. Illinois: tree lines and woodlots (the far towns' grain elevators and water towers are models, out
+    /// on the land: Scenery's landmarks; cut into a ring 2 km off they came out as sloped green humps);
     /// Oklahoma: long swells, then red buttes and mesas. Heights in metres above the land's base by azimuth.
     /// </summary>
     public static class HorizonPlan
@@ -279,8 +280,8 @@ namespace OneLastDrive.Core
             return new[]
             {
                 Make(5200f, 0.76f, 2, 1, az => 3f + 4f * Wave(az, seed + 3, 18f)),
-                Make(3200f, 0.6f, 1, 1, az => 5f + 6f * Wave(az, seed + 2, 14f) + Towers(az, seed + 5, 0.5f)),
-                Make(2000f, 0.42f, 0, 1, az => TreeLine(az, seed + 1) + Towers(az, seed + 4, 1f)),
+                Make(3200f, 0.6f, 1, 1, az => 5f + 6f * Wave(az, seed + 2, 14f)),
+                Make(2000f, 0.42f, 0, 1, az => TreeLine(az, seed + 1)),
             };
         }
 
@@ -306,18 +307,6 @@ namespace OneLastDrive.Core
             float w = Wave(az, seed, 40f);
             float clump = MathX.SmoothStep(0.55f, 0.7f, Wave(az, seed + 9, 22f));
             return 8f + 8f * w + 9f * clump;
-        }
-
-        /// <summary>Here and there a town: an elevator's headhouse and bins, or a water tower's tank (a silhouette is
-        /// filled to the ground, so its legs can't show apart).</summary>
-        private static float Towers(float az, int seed, float chance)
-        {
-            const float bin = MathX.TwoPi / 90f;   // four degrees
-            int b = (int)Math.Floor(az / bin);
-            if (Landscape.Hash12(b * 1.7f + seed, seed * 0.37f) > 0.06f * chance) return 0f;
-            float u = az / bin - b;
-            if (Landscape.Hash12(b * 3.1f, seed + 2f) < 0.6f) return u > 0.35f && u < 0.62f ? 38f : (u > 0.62f && u < 0.7f ? 26f : 0f);
-            return MathX.Abs(u - 0.5f) < 0.07f ? 33f : 0f;
         }
 
         /// <summary>Buttes and mesas: flat tops on cliffs over talus slopes, in two steps, between low swells; their

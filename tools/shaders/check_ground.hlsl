@@ -7,12 +7,13 @@ struct PSIn
     float4 pos : SV_POSITION;
     float3 wp : TEXCOORD0;
     float4 mask : TEXCOORD1;
-    float up : TEXCOORD2;
+    float3 n : TEXCOORD2;
 };
 
 float4 main(PSIn i) : SV_Target
 {
     float ink;
-    float3 c = OLD_PaintGround(i.wp, i.mask, i.up, ink);
-    return float4(c * (1.0 - ink), 1.0);
+    float3 N = normalize(i.n);
+    float3 c = OLD_PaintGround(i.wp, i.mask, N, ink);
+    return float4(c * (1.0 - ink) * N.y, 1.0);
 }

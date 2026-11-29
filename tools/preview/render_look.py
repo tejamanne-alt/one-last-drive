@@ -504,7 +504,10 @@ def main():
 
     inst = read_bin(os.path.join(a.src, "scenery.bin"), 7)
     models = []
+    hide = set(filter(None, os.environ.get("PREVIEW_HIDE", "").split(",")))      # models left out, to find one
     for mi, name in enumerate(view["models"]):
+        if name in hide:
+            continue
         sel = inst[inst[:, 0] == mi]
         m = load_model(name) if len(sel) else None
         if m is None:

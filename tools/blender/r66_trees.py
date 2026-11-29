@@ -907,11 +907,14 @@ def build_corn_patch():
                           extra={"category": "vegetation", "solid": False, "texture": "corn_patch_color", "method": "grown"})
 
 
-def render_grass(rng, flowers, size=(512, 512), samples=24):
+def render_grass(rng, flowers, size=(512, 512), samples=24, short=False):
     """A clump of the dry, overgrown grass along the verges in L1 and L10, modelled in 3D and rendered from the side:
     blades arching out from the root, green at the base and straw at the tips, many of them dried through; seed
     stalks standing above them with foxtail spikes and drooping brome heads; with `flowers`, a few Queen Anne's lace
-    umbels. RGBA, 1.2 m square, the clump's root at the bottom middle."""
+    umbels. RGBA, 1.2 m square, the clump's root at the bottom middle. ``short``: the low, dense grass that covers
+    the verge between the tall clumps (grass_tuft): more, shorter blades, greener, a few short seed stalks, in a
+    0.6 m square."""
+    span = 0.5 if short else 1.0
     bpy.ops.wm.read_factory_settings(use_empty=True)
     verts, faces, cols = [], [], []
 
@@ -925,27 +928,27 @@ def render_grass(rng, flowers, size=(512, 512), samples=24):
             faces.append((i, i + 1, i + 3, i + 2))
 
     base_g, dry, straw = np.array([0.40, 0.45, 0.20]), np.array([0.72, 0.62, 0.38]), np.array([0.84, 0.74, 0.50])
-    for n in range(110):
+    for n in range(170 if short else 110):
         a = rng.uniform(0, 2 * math.pi)
         out = np.array([math.cos(a), math.sin(a) * 0.35, 0.0])
-        root = out * rng.uniform(0, 0.08)
-        length = rng.uniform(0.3, 0.75)
+        root = out * rng.uniform(0, 0.08) * span
+        length = rng.uniform(0.3, 0.75) * span
         lean = rng.uniform(0.2, 0.9)
-        dried = rng.random() < 0.55
+        dried = rng.random() < (0.4 if short else 0.55)
         pts, ws, cs = [], [], []
         for k in range(9):
             t = k / 8
             pts.append(root + out * lean * length * t * t + np.array([0, 0, length * (t - 0.35 * lean * t * t)]))
-            ws.append(0.007 * (1 - t) ** 0.7 + 0.0008)
+            ws.append((0.007 * (1 - t) ** 0.7 + 0.0008) * (0.8 if short else 1.0))
             c = (dry if dried else base_g * (1 - t) + straw * t) * rng.uniform(0.85, 1.12)
             cs.append(tuple(np.clip(c * (0.75 + 0.25 * t), 0, 1)))
         side = np.array([-out[1], out[0], 0.0]) / (np.linalg.norm(out[:2]) + 1e-6)
         side = side + np.array([1.0, 0, 0]) * 0.6
         side /= np.linalg.norm(side)
         ribbon(np.array(pts), ws, cs, side)
-    for n in range(22):
+    for n in range(6 if short else 22):
         a = rng.uniform(0, 2 * math.pi)
-        top = np.array([math.cos(a) * rng.uniform(0.05, 0.3), math.sin(a) * 0.1, rng.uniform(0.6, 1.05)])
+        top = np.array([math.cos(a) * rng.uniform(0.05, 0.3), math.sin(a) * 0.1, rng.uniform(0.6, 1.05)]) * span
         pts = [top * (k / 8) + np.array([0, 0, 0]) * 0 for k in range(9)]
         pts = [np.array([top[0] * (k / 8) ** 1.6, top[1] * (k / 8), top[2] * k / 8]) for k in range(9)]
         c = tuple(np.clip(dry * rng.uniform(0.9, 1.1), 0, 1))
@@ -969,22 +972,22 @@ def render_grass(rng, flowers, size=(512, 512), samples=24):
                 t = rng.uniform(-1, 1)
                 q = [top + np.array([t * 0.02 * j, 0, -0.025 * j * j]) for j in range(4)]
                 ribbon(np.array(q), [0.008, 0.007, 0.006, 0.003], [tuple(np.clip(straw * 0.9, 0, 1))] * 4, np.array([1.0, 0, 0]))
-    return render_vcol(verts, faces, cols, 1.2, 0.6, size, samples, roughness=0.7)
+    return render_vcol(verts, faces, cols, 1.2 * span, 0.6 * span, size, samples, roughness=0.7)
 
 
-def build_verge_grass():
-    """A run of the verge's dry, overgrown grass, 3 m along the road and 1.2 m deep: eight clumps, each two crossed
-    cards carrying a rendered clump (two to choose from, one with Queen Anne's lace), shaded darker toward the ground.
-    Its middle version is one card a clump; its far version three crossed cards with a picture of the whole run."""
-    rng = np.random.default_rng(21)
+def grass_run(name, display, seed, short, clumps, place, card, impostor_wh, footprint):
+    """A run of grass: ``clumps`` clumps placed by ``place(rng, i)`` -> (x, y), each two crossed cards ``card``
+    metres high (half as wide either side) carrying a rendered clump (two to choose from), shaded darker toward the
+    ground. Its middle version is one card a clump; its far version three crossed cards with a picture of it all."""
+    rng = np.random.default_rng(seed)
     atlas = np.zeros((ATLAS, ATLAS, 4), "u1")
-    atlas[0:512, 0:512] = render_grass(rng, False)
-    atlas[0:512, 512:1024] = render_grass(rng, True)
+    atlas[0:512, 0:512] = render_grass(rng, False, short=short)
+    atlas[0:512, 512:1024] = render_grass(rng, not short, short=short)
     K.reset_scene()
     cells = [(0.002, 0.502, 0.498, 0.998), (0.502, 0.502, 0.998, 0.998)]
     near, mid = Mesh(), Mesh()
-    for i in range(8):
-        x, y = -1.3 + i * 0.37 + rng.uniform(-0.12, 0.12), rng.uniform(-0.45, 0.45)
+    for i in range(clumps):
+        x, y = place(rng, i)
         s = rng.uniform(0.75, 1.15)
         for mesh, crosses in ((near, 2), (mid, 1)):
             yaw = rng.uniform(0, math.pi)
@@ -996,7 +999,7 @@ def build_verge_grass():
                 d = np.array([math.cos(a), math.sin(a), 0.0])
                 idx = []
                 for cx, cz, u, v in ((-1, 0, u0, v0), (1, 0, u1, v0), (1, 1, u1, v1), (-1, 1, u0, v1)):
-                    q = np.array([x, y, 0.0]) + d * cx * 0.6 * s + np.array([0, 0, cz * 1.2 * s])
+                    q = np.array([x, y, 0.0]) + d * cx * card * 0.5 * s + np.array([0, 0, cz * card * s])
                     out = np.array([q[0], q[1], 0.0])
                     bent = out / (np.linalg.norm(out) + 1e-9) * 0.45 + np.array([0, 0, 0.9])
                     bent /= np.linalg.norm(bent)
@@ -1004,20 +1007,38 @@ def build_verge_grass():
                     idx.append(mesh.add(q, bent, (u, v), (shade, shade, shade)))
                 mesh.f.append(tuple(idx))
     leaves = to_object(near, "Leaves")
-    uv, side = render_impostor(atlas, [leaves], 3.2, 1.3, size=256, at=(0, 512))
+    uv, side = render_impostor(atlas, [leaves], impostor_wh[0], impostor_wh[1], size=256, at=(0, 512))
     far = Mesh()
-    impostor(far, (0.0, 0.0, 0.6), side, side, uv)
+    impostor(far, (0.0, 0.0, impostor_wh[1] * 0.46), side, side, uv)
     to_object(mid, "Leaves.LOD1")
     to_object(far, "Leaves.LOD2")
-    save_atlas("verge_grass", atlas)
-    return K.export_model("verge_grass", KIT, display_name="Verge Grass", footprint=(3.0, 1.2), smooth=True,
-                          extra={"category": "vegetation", "solid": False, "texture": "verge_grass_color", "method": "grown"})
+    save_atlas(name, atlas)
+    return K.export_model(name, KIT, display_name=display, footprint=footprint, smooth=True,
+                          extra={"category": "vegetation", "solid": False, "texture": name + "_color", "method": "grown"})
+
+
+def build_verge_grass():
+    """A run of the verge's dry, overgrown grass, 3 m along the road and 1.2 m deep: eight clumps, one of the two
+    clumps with Queen Anne's lace."""
+    return grass_run("verge_grass", "Verge Grass", 21, False, 8,
+                     lambda rng, i: (-1.3 + i * 0.37 + rng.uniform(-0.12, 0.12), rng.uniform(-0.45, 0.45)),
+                     1.2, (3.2, 1.3), (3.0, 1.2))
+
+
+def build_grass_tuft():
+    """The low grass that covers the verge between the tall clumps (owner, 29 Nov 2026: "Each and every tree, plant,
+    grass ... should be cinematic and realistic"): seen from a car the ground beside the road is grass standing up,
+    which no painting on flat ground can show. A patch 2 m by 1.6 m: fourteen short clumps, about half a metre."""
+    return grass_run("grass_tuft", "Grass Tuft", 37, True, 14,
+                     lambda rng, i: (rng.uniform(-1.0, 1.0), rng.uniform(-0.8, 0.8)),
+                     0.55, (2.4, 0.7), (2.0, 1.6))
 
 
 K.OVERRIDES[(KIT, "tree_cottonwood")] = build_cottonwood
 K.OVERRIDES[(KIT, "tree_dead")] = build_dead_tree
 K.OVERRIDES[(KIT, "bush")] = build_sagebrush
 K.OVERRIDES[(KIT, "corn_patch")] = build_corn_patch
-# New with the trees: the verges' grass (no scripted stand-in to replace, so it joins the kit itself).
-if not any(md.name == "verge_grass" for md in K.REGISTRY.get(KIT, [])):
-    K.REGISTRY.setdefault(KIT, []).append(K.ModelDef("verge_grass", KIT, build_verge_grass, "Verge Grass"))
+# New with the trees: the verges' grass, tall and short (no scripted stand-ins to replace, so they join the kit).
+for _name, _fn, _display in (("verge_grass", build_verge_grass, "Verge Grass"), ("grass_tuft", build_grass_tuft, "Grass Tuft")):
+    if not any(md.name == _name for md in K.REGISTRY.get(KIT, [])):
+        K.REGISTRY.setdefault(KIT, []).append(K.ModelDef(_name, KIT, _fn, _display))

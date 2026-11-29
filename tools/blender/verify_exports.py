@@ -53,6 +53,7 @@ REQUIRED = {
     "windmill": ["Body", "Rotor"],
     "corn_patch": ["Leaves", "Leaves.LOD1", "Leaves.LOD2"],          # all leaf cards, no wood (r66_trees.py)
     "verge_grass": ["Leaves", "Leaves.LOD1", "Leaves.LOD2"],
+    "grass_tuft": ["Leaves", "Leaves.LOD1", "Leaves.LOD2"],
     "tree_cottonwood": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],
     "tree_dead": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],
     "bush": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],

@@ -179,6 +179,7 @@ namespace OneLastDrive.Game
             {
                 case "bush": case "hay_bale": return 520f;
                 case "verge_grass": return 380f;
+                case "grass_tuft": return 70f;     // the verge's short grass: only near the car matters
                 case "street_light": return 700f;
                 case "telephone_pole": return 950f;
                 case "tree_cottonwood": case "tree_dead": return 1300f;
@@ -188,7 +189,7 @@ namespace OneLastDrive.Game
             }
         }
 
-        private static bool CastsShadow(string model) => model != "bush" && model != "hay_bale" && model != "telephone_pole" && model != "verge_grass";
+        private static bool CastsShadow(string model) => model != "bush" && model != "hay_bale" && model != "telephone_pole" && model != "verge_grass" && model != "grass_tuft";
 
         /// <summary>Draws what's in reach of the camera this frame.</summary>
         public void Render(Vector3 cam, float time)

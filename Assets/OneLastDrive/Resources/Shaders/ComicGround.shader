@@ -63,7 +63,7 @@ Shader "OneLastDrive/ComicGround"
     {
         float3 N = normalize(i.worldNormal);
         float ink;
-        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, N.y, ink);
+        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, N, ink);
         float fog = i.fog;
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
@@ -79,7 +79,7 @@ Shader "OneLastDrive/ComicGround"
     {
         float3 N = normalize(i.worldNormal);
         float ink;
-        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, N.y, ink);
+        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, N, ink);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);

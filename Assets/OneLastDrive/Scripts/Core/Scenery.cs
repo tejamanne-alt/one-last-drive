@@ -75,6 +75,7 @@ namespace OneLastDrive.Core
             if (_def.WindFarm) foreach (var (cu, cv) in cells) Turbines(cu, cv);
             if (_def.Style == LandStyle.RedPlains) Pumpjacks(cells);
             if (_def.Style == LandStyle.RedPlains) Outcrops(cells);
+            if (_def.Style == LandStyle.Cornbelt) Landmarks(cells);
         }
 
         // ------------------------------------------------------------------ where things may stand
@@ -292,6 +293,30 @@ namespace OneLastDrive.Core
                     if (off < 520f || off > 2500f || !Free(p.X, p.Y, 520f)) continue;
                     Pieces.Add(new ScenePiece("wind_turbine", p.X, p.Y, 225f + _rng.Range(-6f, 6f), 1f, _rng.Value()));
                 }
+        }
+
+        /// <summary>
+        /// The far towns' landmarks, as L1_key_art and L10 have them standing in the haze: a grain elevator, and often
+        /// a water tower beside it, a kilometre or more off the road (the route66 kit's Meshy models).
+        /// </summary>
+        private void Landmarks(List<(int cu, int cv)> cells)
+        {
+            float sec = Landscape.Section;
+            foreach (var (cu, cv) in cells)
+            {
+                if (H(cu, cv, 190) > 0.05f) continue;
+                var p = _land.FromGrid((cu + 0.3f + 0.4f * H(cu, cv, 191)) * sec, (cv + 0.3f + 0.4f * H(cu, cv, 192)) * sec);
+                float off = _land.OffRoad(p.X, p.Y);
+                if (off < 900f || off > 1650f || !Free(p.X, p.Y, 900f) || NearFarm(p.X, p.Y, 200f)) continue;
+                float yaw = _rng.Range(0f, 360f);
+                Pieces.Add(new ScenePiece("grain_elevator", p.X, p.Y, yaw));
+                if (_rng.Chance(0.6f))
+                {
+                    float a = (yaw + 90f + _rng.Range(-30f, 30f)) * MathX.Deg2Rad;
+                    float r = _rng.Range(45f, 80f);
+                    Pieces.Add(new ScenePiece("water_tower", p.X + MathF.Sin(a) * r, p.Y + MathF.Cos(a) * r, _rng.Range(0f, 360f)));
+                }
+            }
         }
 
         /// <summary>

@@ -26,6 +26,10 @@ is a pure function of position and the level's seed, so the game, the tests and 
   crowns lit on top, swells in patchy fields; lit or shaded by the way each faces the sun, rimmed when it's behind
   them, then hazed by distance.
 
+The ground has relief for the light to rake across (since 29 Nov 2026; flat colour under a low sun read as paint):
+rows and furrows are ridges as well as colour, the soil has clods and grit close by, grass (pasture, margins, verges,
+lawns) has blades and clumps, all fading out by their size on screen; the mottle is gentler, at more sizes.
+
 The shader is `ComicGround.shader`, painting from `ComicGroundPaint.cginc` with the same numbers as
 `Landscape.FieldAt` (keep the two in step). `tools/shaders/check_ground.sh` compiles its HLSL. If it can't run on a
 device, the land falls back to ComicToon with the fields' colours in its vertices.
@@ -44,7 +48,14 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
 
 - **The verges' grass** (`Core/Verges.cs`): runs of tall, dry grass and Queen Anne's lace (`verge_grass`) every
   2.4 m down both sides of the main road, 0.8 to 3 m past its shoulders, with a gap here and there; none in a town,
-  on a detour or cross street, or against the level's own props. It draws from its own random sequence.
+  on a detour or cross street, or against the level's own props. Under and round them, patches of short grass
+  (`grass_tuft`) out to 11 m, thinning outward, drawn only within 70 m of the camera: from a car the ground beside
+  the road is grass standing up, which no painting on flat ground can show. Both draw from their own random
+  sequences.
+  ![The verges before and with the short grass](previews/verge_grass.jpg)
+- **The far towns' landmarks** (Illinois): a grain elevator, often with a water tower beside it, a kilometre or more
+  off the road, standing in the haze as L1 and L10 have them (the Meshy models). They were cut into the horizon's
+  ring, where they came out as sloped green humps.
 - **The wires** (`Core/PowerLines.cs`): four on every pole line, the scenery's and the level's own
   (`telephone_pole` props, one line per road and side), from the crossarms' insulators, each span sagging 2.5% of
   its length; a gap in the line (over 75 m) leaves that span bare. `WireView` meshes them per 384 m cell and

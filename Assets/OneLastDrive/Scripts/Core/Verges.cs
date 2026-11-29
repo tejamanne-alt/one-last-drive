@@ -8,7 +8,10 @@ namespace OneLastDrive.Core
     /// The verges' overgrown grass (the route66 kit's verge_grass): in the owner's look references the road runs between
     /// tall, dry grass and weeds (L1_key_art, L10), where the game had bare ground. Runs of grass every 2.4 m down both
     /// sides of the main road, just beyond its shoulders, with a gap here and there; none in a town (lawns and
-    /// pavements there), on another road (a detour, a cross street) or against the level's own props.
+    /// pavements there), on another road (a detour, a cross street) or against the level's own props. Under and
+    /// round them, the short grass that covers the verge (grass_tuft) in patches out to 11 m: from a car the ground
+    /// beside the road is grass standing up, which no painting on the ground can show (owner, 29 Nov 2026: "Each
+    /// and every tree, plant, grass ... should be cinematic and realistic").
     /// </summary>
     public static class Verges
     {
@@ -25,6 +28,13 @@ namespace OneLastDrive.Core
                 props.Add(((int)MathF.Floor(w.X / 8f), (int)MathF.Floor(w.Z / 8f)));
             }
             float edge = main.HalfWidth + main.Shoulder;
+            bool Clear(Vector3 w)
+            {
+                if (land.TownAt(w.X, w.Z) > 0.05f) return false;
+                if (props.Contains(((int)MathF.Floor(w.X / 8f), (int)MathF.Floor(w.Z / 8f)))) return false;
+                var loc = def.Track.Locate(new Vector2(w.X, w.Z), default);
+                return !(loc.Valid && loc.Path != 0 && MathF.Abs(loc.D) < def.Track.Paths[loc.Path].HalfWidth + def.Track.Paths[loc.Path].Shoulder + 1f);
+            }
             for (float s = 2f; s < main.Length - 2f; s += 2.4f)
             {
                 var f = main.Sample(s);
@@ -33,14 +43,26 @@ namespace OneLastDrive.Core
                     if (rng.Chance(0.15f)) continue;                       // a gap
                     float d = side * (edge + 0.8f + rng.Range(0f, 2.2f));
                     var w = main.WorldAt(s, d);
-                    if (land.TownAt(w.X, w.Z) > 0.05f) continue;
-                    if (props.Contains(((int)MathF.Floor(w.X / 8f), (int)MathF.Floor(w.Z / 8f)))) continue;
-                    var loc = def.Track.Locate(new Vector2(w.X, w.Z), default);
-                    if (loc.Valid && loc.Path != 0 && MathF.Abs(loc.D) < def.Track.Paths[loc.Path].HalfWidth + def.Track.Paths[loc.Path].Shoulder + 1f)
-                        continue;                                           // a detour's own road
+                    if (!Clear(w)) continue;                                // a town, a prop, a detour's own road
                     float yaw = f.Yaw * MathX.Rad2Deg + rng.Range(-12f, 12f) + (rng.Chance(0.5f) ? 180f : 0f);
                     pieces.Add(new ScenePiece("verge_grass", w.X, w.Z, yaw, rng.Range(0.8f, 1.2f)));
                 }
+            }
+            // The short grass: patches 2 m by 1.6 m, about one every 1.8 m along and 1.5 m out, from the shoulder's
+            // edge to 11 m, thinning outward, from a sequence of its own (so the tall grass above stays where it was).
+            var rt = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 97);
+            for (float s = 1f; s < main.Length - 1f; s += 1.8f)
+            {
+                var f = main.Sample(s);
+                for (int side = -1; side <= 1; side += 2)
+                    for (float out_ = 0.3f; out_ < 11f; out_ += 1.5f)
+                    {
+                        if (rt.Chance(0.12f + out_ * 0.03f)) continue;      // gaps, more of them further out
+                        float d = side * (edge + out_ + rt.Range(-0.4f, 0.4f));
+                        var w = main.WorldAt(s + rt.Range(-0.7f, 0.7f), d);
+                        if (!Clear(w)) continue;
+                        pieces.Add(new ScenePiece("grass_tuft", w.X, w.Z, f.Yaw * MathX.Rad2Deg + rt.Range(0f, 360f), rt.Range(0.7f, 1.25f)));
+                    }
             }
             return pieces;
         }

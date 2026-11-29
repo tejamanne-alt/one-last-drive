@@ -217,17 +217,33 @@
     },
     {
       "name": "rock_large",
+      "kit": "route66",
       "display_name": "Large Rock",
-      "size": [4.224, 2.93, 4.059],
-      "footprint": [4.224, 4.059],
-      "category": "rock"
+      "size": [4.051, 2.364, 4.003],
+      "nodes": {
+        "Body": [0.0, 0.0, 0.0]
+      },
+      "triangles": 2400,
+      "footprint": [4.05, 4.0],
+      "category": "rock",
+      "solid": true,
+      "texture": "rock_large_color",
+      "method": "sculpted"
     },
     {
       "name": "rock_small",
+      "kit": "route66",
       "display_name": "Small Rock",
-      "size": [1.543, 0.929, 1.341],
-      "footprint": [1.543, 1.341],
-      "category": "rock"
+      "size": [1.559, 0.91, 1.236],
+      "nodes": {
+        "Body": [0.0, 0.0, 0.0]
+      },
+      "triangles": 900,
+      "footprint": [1.56, 1.24],
+      "category": "rock",
+      "solid": true,
+      "texture": "rock_small_color",
+      "method": "sculpted"
     },
     {
       "name": "windmill",
@@ -405,6 +421,23 @@
       "category": "vegetation",
       "solid": false,
       "texture": "verge_grass_color",
+      "method": "grown"
+    },
+    {
+      "name": "grass_tuft",
+      "kit": "route66",
+      "display_name": "Grass Tuft",
+      "size": [2.459, 2.4, 2.13],
+      "nodes": {
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 90,
+      "footprint": [2.0, 1.6],
+      "category": "vegetation",
+      "solid": false,
+      "texture": "grass_tuft_color",
       "method": "grown"
     }
   ]

@@ -9,7 +9,7 @@ float4 main(PSIn i) : SV_Target
 {
     float3 N = normalize(i.wn);
     float ink;
-    float3 albedo = OLD_PaintGround(i.wp, i.mask, N.y, ink);
+    float3 albedo = OLD_PaintGround(i.wp, i.mask, N, ink);
     float fog = OLD_FogAmountAt(i.wp, _CamPos.xyz);
     float3 V = normalize(_CamPos.xyz - i.wp);
     float3 col = OLD_Shade(albedo, N, V, normalize(_LightDir.xyz), _LightCol.rgb, OLD_PreviewShadow(i.wp), 6.0);

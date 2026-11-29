@@ -47,6 +47,22 @@ float OLD_LandH(float a, float b, float salt)
     return OLD_LandHash(float2(a + seed * 17.13 + salt * 3.7, b - seed * 7.71 + salt * 11.3));
 }
 
+// Smooth value noise with its slope: x the value 0..1, yz its derivatives along p.
+float3 OLD_ValueNoiseD(float2 p)
+{
+    float2 i = floor(p);
+    float2 f = p - i;
+    float2 u = f * f * (3.0 - 2.0 * f);
+    float2 du = 6.0 * f * (1.0 - f);
+    float a = OLD_LandHash(i);
+    float b = OLD_LandHash(i + float2(1.0, 0.0));
+    float c = OLD_LandHash(i + float2(0.0, 1.0));
+    float d = OLD_LandHash(i + float2(1.0, 1.0));
+    float k = a - b - c + d;
+    return float3(a + (b - a) * u.x + (c - a) * u.y + k * u.x * u.y,
+                  du.x * (b - a + k * u.y), du.y * (c - a + k * u.x));
+}
+
 // Smooth value noise, 0..1.
 float OLD_ValueNoise(float2 p)
 {
@@ -60,10 +76,37 @@ float OLD_ValueNoise(float2 p)
     return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
 }
 
-// The ground's colour at a world position. mask: x the highway verge, y a lawn (farmyard), z town ground, w rough
-// country. up: the surface normal's y (steep ground shows rock). ink: how much field-edge ink to lay over it.
-float3 OLD_PaintGround(float3 wp, float4 mask, float up, out float ink)
+// Grass as it is close by (owner, 29 Nov 2026: "Each and every ... grass ... should be cinematic and realistic"):
+// blades in clumps, each clump leaning its own way, dark gaps between them and paler, drier tips; gone where a
+// blade would be under a pixel or so. near: 1 close by, 0 far. Returns the colour; adds the clumps' relief to hg
+// (the height's slope along g, metres per metre).
+float3 OLD_GrassDetail(float3 base, float2 g, float near, inout float2 hg)
 {
+    // Blades: streaks a few centimetres wide and a hand long, each clump of them leaning its own way.
+    float lean = OLD_ValueNoise(g / 1.3) * 6.2831853;
+    float2 dir = float2(cos(lean), sin(lean));
+    float2 q = float2(dot(g, dir), dot(g, float2(-dir.y, dir.x)));
+    float bladeNear = saturate(1.5 - fwidth(q.y / 0.04) * 1.5) * near;
+    float blades = OLD_ValueNoise(float2(q.x / 0.22, q.y / 0.04)) * 0.6 + OLD_ValueNoise(float2(q.x / 0.14, q.y / 0.025) + 9.1) * 0.4;
+    // Clumps, small, and gentle shade between them (dark blotches a hand wide read as camouflage, 29 Nov 2026).
+    float3 clump = OLD_ValueNoiseD(g / 0.2);
+    float shade = lerp(1.0, 0.78 + 0.3 * clump.x, near);
+    // Patches drier and paler, others greener.
+    float dry = smoothstep(0.5, 0.85, OLD_ValueNoise(g / 2.3 + 3.3));
+    float3 hue = lerp(base, base * float3(1.16, 1.07, 0.8), dry);
+    float3 col = hue * shade * lerp(1.0, 0.8 + 0.42 * smoothstep(0.3, 0.8, blades), bladeNear);
+    hg += clump.yz / 0.2 * 0.012 * near;
+    return col;
+}
+
+// The ground's colour at a world position, and its normal bent by the ground's small relief (furrows and ridges,
+// clods, grass clumps) for the light to rake across: a flat colour under a low sun read as paint (29 Nov 2026).
+// mask: x the highway verge, y a lawn (farmyard), z town ground, w rough country. N: the surface's normal in, bent
+// out (its y also says how steep: steep ground shows rock). ink: how much field-edge ink to lay over it.
+float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
+{
+    float up = N.y;
+    float2 hg = float2(0.0, 0.0);           // the relief's slope along g (metres per metre)
     float c = _OLD_LandGrid.x;
     float s = _OLD_LandGrid.y;
     float sec = _OLD_LandGrid.z;
@@ -94,26 +137,42 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float up, out float ink)
         found = max(found, take);
     }
 
-    // Rows the long way of the strip, drawn 2.2 times their real spacing (true to scale they melt into one colour
-    // from a car's roof height: a comic draws them bolder), fading to their average where they'd be finer than a
-    // pixel or two.
-    float spacing = max(baseC.w, 0.05) * 2.2;
+    // Rows the long way of the strip, drawn 1.6 times their real spacing (true to scale they melt into one colour
+    // from a car's roof height), fading to their average where they'd be finer than a pixel or two. They are ridges
+    // as much as colour: the low sun lights one side of each and shades the other.
+    float spacing = max(baseC.w, 0.05) * 1.6;
     float phase = lerp(g.x, g.y, stackV) / spacing;
     float fw = fwidth(phase);
     float stripe = abs(frac(phase) - 0.5) * 2.0;
-    float rowMask = smoothstep(0.3, 0.7, stripe);
-    float rowAmp = baseC.w > 0.01 ? saturate(1.5 - fw * 1.3) * _OLD_LandDetail.x : 0.0;
-    float3 col = lerp(baseC.rgb, rowC.rgb, lerp(0.5, rowMask, rowAmp) * (baseC.w > 0.01 ? 1.0 : 0.0));
+    float rowMask = smoothstep(0.2, 0.8, stripe);
+    float rows = baseC.w > 0.01 ? 1.0 : 0.0;
+    float rowAmp = rows * saturate(1.5 - fw * 1.3) * _OLD_LandDetail.x;
+    float3 col = lerp(baseC.rgb, rowC.rgb, lerp(0.5, rowMask, rowAmp) * rows);
+    float ridge = -0.13 * baseC.w * 3.14159265 / spacing * sin(phase * 6.2831853) * rowAmp;    // d(height)/d(across)
+    hg += lerp(float2(ridge, 0.0), float2(0.0, ridge), stackV);
 
-    // Mottle: wet and dry patches, thin and thick growth.
-    float mot = OLD_ValueNoise(g / 23.0) * 0.6 + OLD_ValueNoise(g / 6.5) * 0.4;
-    col *= 1.0 + (mot - 0.5) * 0.35 * rowC.w;
-    if (baseC.w <= 0.01) col = lerp(col, rowC.rgb, smoothstep(0.55, 0.75, mot) * rowC.w);
-    col *= 0.93 + 0.12 * id;
+    // Mottle: wet and dry patches, thin and thick growth, at several sizes, gentler than before (at 35% in two
+    // sizes it read as camouflage).
+    float mot = OLD_ValueNoise(g / 60.0) * 0.45 + OLD_ValueNoise(g / 17.0) * 0.35 + OLD_ValueNoise(g / 5.0) * 0.2;
+    col *= 1.0 + (mot - 0.5) * 0.24 * rowC.w;
+    if (baseC.w <= 0.01) col = lerp(col, rowC.rgb, smoothstep(0.6, 0.8, mot) * rowC.w * 0.8);
+    col *= (0.95 + 0.08 * id) * (0.95 + 0.1 * OLD_ValueNoise(g / 190.0));
+
+    // Close by, the soil itself: clods and grit, in colour and in relief; grass where the field has no rows.
+    float near = saturate(1.6 - fwidth(g.x / 0.12) * 2.0) * _OLD_LandDetail.x;
+    float3 clod = OLD_ValueNoiseD(g / 0.3);
+    float grit = OLD_ValueNoise(g / 0.05);
+    col *= 1.0 + ((clod.x - 0.5) * 0.16 + (grit - 0.5) * 0.12) * near;
+    hg += clod.yz / 0.3 * 0.025 * near;
+    if (baseC.w <= 0.01) col = OLD_GrassDetail(col, g, near, hg);
 
     // A grass margin round every field and an ink line at its edge, gone in the distance.
     float ew = fwidth(edge);
-    col = lerp(col, _OLD_LandMargin.rgb * (0.9 + 0.2 * mot), 1.0 - smoothstep(1.8, 2.6, edge));
+    float2 hgM = hg;
+    float3 margin = OLD_GrassDetail(_OLD_LandMargin.rgb * (0.9 + 0.2 * mot), g, near, hgM);
+    float inMargin = 1.0 - smoothstep(1.8, 2.6, edge);
+    col = lerp(col, margin, inMargin);
+    hg = lerp(hg, hgM, inMargin);
     ink = (1.0 - smoothstep(0.0, ew * 1.5 + 0.04, edge)) * saturate(2.0 - ew * 0.6) * _OLD_LandDetail.y;
 
     // Gravel section roads on the mile lines, with their mown verges and two wheel tracks.
@@ -123,11 +182,14 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float up, out float ink)
     float gh = _OLD_LandGravel.w;
     float rw = fwidth(roadDist) + 0.02;
     float vergeBand = 1.0 - smoothstep(gh + 2.0, gh + 3.0, roadDist);
-    col = lerp(col, _OLD_LandVerge.rgb * (0.92 + 0.16 * mot), vergeBand);
+    float2 hgV = float2(0.0, 0.0);
+    col = lerp(col, OLD_GrassDetail(_OLD_LandVerge.rgb * (0.92 + 0.16 * mot), g, near, hgV), vergeBand);
+    hg = lerp(hg, hgV, vergeBand);
     float gravel = 1.0 - smoothstep(gh - rw, gh + rw, roadDist);
     float tracks = (1.0 - smoothstep(0.25, 0.45, abs(roadDist - 1.0))) * saturate(1.5 - rw * 2.0);
-    float3 grav = _OLD_LandGravel.rgb * (0.94 + 0.12 * mot) * (1.0 - 0.16 * tracks);
+    float3 grav = _OLD_LandGravel.rgb * (0.94 + 0.12 * mot) * (1.0 - 0.16 * tracks) * (1.0 + (grit - 0.5) * 0.3 * near);
     col = lerp(col, grav, gravel);
+    hg *= 1.0 - gravel * 0.7;
     ink *= 1.0 - vergeBand;
 
     // Rough country: scrub and rock, with strata on the steep sides.
@@ -144,19 +206,25 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float up, out float ink)
     // verge: mown grass gone to straw in patches out in the country, a concrete pavement in its slabs in a town.
     float town = saturate(mask.z);
     col = lerp(col, _OLD_LandLot.rgb * (0.85 + 0.3 * mot), town);
-    col = lerp(col, _OLD_LandLawn.rgb * (0.9 + 0.2 * mot), saturate(mask.y));
+    float2 hgL = float2(0.0, 0.0);
+    col = lerp(col, OLD_GrassDetail(_OLD_LandLawn.rgb * (0.9 + 0.2 * mot), g, near * 0.6, hgL), saturate(mask.y));
+    hg = lerp(hg, hgL, saturate(mask.y));
     float3 verge = _OLD_LandVerge.rgb * (1.0 + (mot - 0.5) * _OLD_LandVerge.w);
     verge = lerp(verge, verge * float3(1.2, 1.06, 0.72), smoothstep(0.5, 0.72, OLD_ValueNoise(g / 9.0)) * 0.7);
-    // Close by, the grass itself: tufts with dark gaps between and straw tips (L1's and L10's dry verges), gone
-    // where a tuft would be under a couple of pixels.
-    float tuft = OLD_ValueNoise(g / 0.42) * 0.6 + OLD_ValueNoise(g * float2(1.0 / 0.11, 1.0 / 0.3)) * 0.4;
-    float tuftAmp = saturate(1.6 - fwidth(g.x / 0.42) * 2.0) * _OLD_LandDetail.x;
-    verge *= lerp(1.0, 0.62 + 0.62 * smoothstep(0.25, 0.75, tuft), tuftAmp);
+    // Close by, the grass itself (L1's and L10's dry verges): blades, clumps, straw patches (OLD_GrassDetail).
+    float2 hgH = float2(0.0, 0.0);
+    verge = OLD_GrassDetail(verge, g, near, hgH);
     float2 slab = abs(frac(g / 1.6) - 0.5) * 1.6;
     float joint = 1.0 - smoothstep(0.0, fwidth(g.x / 1.6) * 1.6 + 0.03, min(slab.x, slab.y));
     float3 pave = min(_OLD_LandLot.rgb * 1.3, 1.0) * (0.95 + 0.08 * mot) * (1.0 - 0.18 * joint);
     col = lerp(col, lerp(verge, pave, town), saturate(mask.x));
+    hg = lerp(hg, hgH * (1.0 - town), saturate(mask.x));
+    hg *= 1.0 - town * (1.0 - saturate(mask.y));
     ink *= 1.0 - saturate(mask.x + mask.y + mask.z);
+
+    // The relief's slope, from the survey grid's axes back to the world's, bends the normal.
+    float2 hw = float2(hg.x * c + hg.y * s, -hg.x * s + hg.y * c);
+    N = normalize(N + float3(-hw.x, 0.0, -hw.y));
     return col;
 }
 

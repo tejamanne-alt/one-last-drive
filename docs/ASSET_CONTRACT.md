@@ -148,8 +148,9 @@ point they bolt onto and face forward like the car.
 
 ### Trees, shrubs and corn (grown, `tools/blender/r66_trees.py`)
 
-`tree_cottonwood`, `tree_dead`, `bush` (sagebrush), `corn_patch` and `verge_grass` (a 3 m run of the verges' dry
-grass, eight clumps, some with Queen Anne's lace) are grown, not built from parts: the trees'
+`tree_cottonwood`, `tree_dead`, `bush` (sagebrush), `corn_patch`, `verge_grass` (a 3 m run of the verges' dry
+grass, eight clumps, some with Queen Anne's lace) and `grass_tuft` (a 2 m patch of the short grass between them,
+fourteen clumps about half a metre high) are grown, not built from parts: the trees'
 wood by space colonisation, sized by the pipe model, their foliage as alpha-cut cards carrying leaf clusters (and
 the corn's plants) modelled in 3D and rendered in Cycles. The rules they add:
 
