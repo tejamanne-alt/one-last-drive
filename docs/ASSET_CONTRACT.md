@@ -258,6 +258,10 @@ cars kit's `Front` marker. They all come from Meshy
   imported linear. ComicToon bends a textured face's normal by the first (its frame from screen derivatives, so the
   meshes carry no tangents) and lights it by the second, so seams, rivets, brick and tread show, and chrome, bare
   steel, paint, rust and rubber each shine as they should. `wreck_compact` and `wreck_vintage` came with colour only.
+  The part-built buildings (stores, houses, farmhouse, barn, church, sheds, bins, silo) have a `_normal.jpg` derived
+  from their own colour map (`tools/blender/derived_normal.py`, written by `r66_common.build` on every rebuild). The
+  colour map's dark lines are the recesses (mortar, board edges, shingle rows, window gaps), so they shade under a
+  low sun instead of reading as paint (owner, 29 Nov 2026: "Their textures are very bad").
 - **Real-world sizes.** Each vehicle is scaled to its real counterpart's length, and its catalog size
   (`VehicleSpec` width, length, height and wheelbase) matches the model: the Stratos 4.78 m, the
   Volta 4.26 m, the Kestrel 4.72 m, the Stallion 4.7 m, the Thoroughbred 4.75 m, the Coronet 5.3 m,

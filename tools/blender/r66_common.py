@@ -22,6 +22,7 @@ from mathutils import Vector  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 
 import bk_atlas as ATL  # noqa: E402
+import derived_normal  # noqa: E402
 import bk_geo as G  # noqa: E402
 import kit_lib as K  # noqa: E402
 from bk_bits import *  # noqa: E402,F401,F403
@@ -514,6 +515,9 @@ def build(spec):
     tex_name = spec.name + "_color"
     Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").save(
         os.path.join(K.MODELS_DIR, "route66", tex_name + ".jpg"), quality=92)
+    # Its relief, from the same map (derived_normal.py): mortar, board edges, shingles and frames for the sun to rake.
+    Image.fromarray(derived_normal.normal_from_colour(np.clip(img, 0, 1)), "RGB").save(
+        os.path.join(K.MODELS_DIR, "route66", spec.name + "_normal.jpg"), quality=92)
     body = to_object(B)
     parts = [body]
     if rotor is not None:
