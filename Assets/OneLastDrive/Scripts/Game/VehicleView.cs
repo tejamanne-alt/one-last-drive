@@ -315,6 +315,7 @@ namespace OneLastDrive.Game
             main.startColor = color;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 120;
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);     // each puff its own way round
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;
             shape.angle = 12f;
@@ -330,6 +331,7 @@ namespace OneLastDrive.Game
             col.color = g;
             var r = ps.GetComponent<ParticleSystemRenderer>();
             if (mat != null) r.sharedMaterial = mat;
+            r.maxParticleSize = 0.25f;      // (of the screen: smoke trailing past the chase camera never fills it)
             return ps;
         }
 
