@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Numerics;
 using OneLastDrive.Core;
 using OneLastDrive.Core.Levels;
@@ -640,5 +641,32 @@ public class CoreTests
         DamageModel.Apply(ds, 0.2f, HitZone.Left, stallion.ArmorRating, VehicleMods.Default);
         DamageModel.Apply(dr, 0.2f, HitZone.Left, stratos.ArmorRating, VehicleMods.Default);
         Assert.True(ds.Tires > dr.Tires && ds.FuelTank > dr.FuelTank);
+    }
+
+    [Fact]
+    public void GroundPlanGivesEveryFieldAPhotoAndEveryPhotoItsTiles()
+    {
+        // The shaders' table holds 16 layers; each layer's tiles are baked (tools/textures/ground_tiles.py), or the game
+        // would leave the whole ground painted.
+        Assert.InRange(GroundPlan.Layers.Length, 1, 16);
+        string dir = Path.Combine(AppContext.BaseDirectory, "../../../../../Assets/OneLastDrive/Resources/Ground");
+        foreach (var t in GroundPlan.Layers)
+        {
+            Assert.True(t.Size > 0.2f && t.Size < 5f && t.Pull >= 0f && t.Pull <= 1f, t.Name);
+            foreach (var suffix in new[] { "_color.jpg", "_normal.jpg" })
+                Assert.True(File.Exists(Path.Combine(dir, t.Name + suffix)), t.Name + suffix + " isn't baked");
+        }
+        // Every crop a level grows has the ground under it, and the verges, lawns, lots, gravel and road theirs.
+        foreach (LandStyle style in Enum.GetValues(typeof(LandStyle)))
+        {
+            foreach (var entry in Landscape.CropTable(style))
+                Assert.True(GroundPlan.ForCrop(entry.crop, style) >= 0, style + " " + entry.crop);
+            Assert.True(GroundPlan.Verge(style) >= 0, style.ToString());
+        }
+        foreach (int layer in new[] { GroundPlan.Lawn, GroundPlan.TownLot, GroundPlan.Gravel, GroundPlan.Asphalt, GroundPlan.Shoulder })
+            Assert.True(layer >= 0);
+        // Oklahoma's plowed ground is red; Illinois's verge is mown grass, Oklahoma's shortgrass.
+        Assert.Equal("ground_red_plowed", GroundPlan.Layers[GroundPlan.ForCrop(Crop.Plowed, LandStyle.RedPlains)].Name);
+        Assert.NotEqual(GroundPlan.Verge(LandStyle.Cornbelt), GroundPlan.Verge(LandStyle.RedPlains));
     }
 }

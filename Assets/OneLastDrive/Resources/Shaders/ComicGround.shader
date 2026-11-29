@@ -126,7 +126,7 @@ Shader "OneLastDrive/ComicGround"
             Tags { "LightMode"="ForwardBase" }
             Offset [_ZOffset], [_ZOffset]
             CGPROGRAM
-            #pragma target 3.0
+            #pragma target 3.5     // texture arrays: the ground photos
             #pragma vertex vertGround
             #pragma fragment fragGround
             #pragma multi_compile_fwdbase nolightmap nodirlightmap nodynlightmap novertexlight
@@ -141,7 +141,7 @@ Shader "OneLastDrive/ComicGround"
             ZWrite Off
             Offset [_ZOffset], [_ZOffset]
             CGPROGRAM
-            #pragma target 3.0
+            #pragma target 3.5     // texture arrays: the ground photos
             #pragma vertex vertGround
             #pragma fragment fragGroundAdd
             #pragma multi_compile_fwdadd
@@ -156,7 +156,7 @@ Shader "OneLastDrive/ComicGround"
             ZTest LEqual
             Offset [_ZOffset], [_ZOffset]
             CGPROGRAM
-            #pragma target 3.0
+            #pragma target 3.5     // texture arrays: the ground photos
             #pragma vertex vertShadow
             #pragma fragment fragShadow
             #pragma multi_compile_shadowcaster

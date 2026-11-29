@@ -19,6 +19,8 @@ So the game draws a realistic picture (no dots, bands or hatching in the materia
 | `Resources/Shaders/ComicFoliage.shader` | Leaves and corn: alpha-cut cards, both faces, light through the leaves |
 | `Resources/Shaders/ComicGround.shader`, `ComicGroundPaint.cginc` | The land, painted per pixel from world position |
 | `Resources/Shaders/ComicRoad.shader`, `ComicRoadPaint.cginc` | The road in its own metres: blacktop, repairs, cracks, lines |
+| `Resources/Shaders/ComicGroundPhoto.cginc` | The owner's ground photographs laid over the land and road near the car |
+| `Scripts/Core/GroundPlan.cs`, `Scripts/Game/Rendering/GroundPhotos.cs` | Which photo lies where; the photos as texture arrays |
 | `Resources/Shaders/ComicSky.shader`, `ComicSkyPaint.cginc` | Sky dome (gradient, clouds, sun, moon, Milky Way), stars, constellations |
 | `Resources/Shaders/ComicPostFX.shader`, `ComicPrint.cginc` | The film (tone curve, grade) and the comic print |
 | `Resources/Shaders/ComicHorizon.shader`, `ComicHorizonPaint.cginc` | The far land's silhouettes, lit as buttes, tree lines and swells |
@@ -44,7 +46,8 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    surface sees the sky blurred toward the ambient light, and below the horizon the road and land, lit by the sun. Lamps and neon shine past white. Light strength is linear
    (`GraphicsSettings.lightsUseLinearIntensity`, set by SkyRig).
 3. **The land and the road** are painted per pixel: fields and their rows, verges of dry grass in tufts, the
-   blacktop's patches, repairs, tyre tracks, cracks and worn lines.
+   blacktop's patches, repairs, tyre tracks, cracks and worn lines. Close to the car, the owner's ground photographs
+   lie over the paint at their real size (below).
 4. **The sky**: lilac-grey overhead, rose through the middle, peach at the horizon and orange toward a low sun,
    streaks of altocumulus lit peach and pink, the land fading into a haze of the fog's colour. At night, as L7: a
    clear, dark navy sky, a Milky Way with a bright clumped core and a dark lane of dust down it, a dense star field,
@@ -221,11 +224,48 @@ way. The build stamp in the corner shows what the device is drawing at, e.g. `Hi
 - **The scene's ink edges:** `ComicPostFX.EdgeNormal` and `EdgeDepth`, `Ink`; they thin past 35 to 140 m.
 - **Outline width:** globally `ComicMaterials.OutlineScale`; per object with `ComicMaterials.Apply`'s `outlineWidth`.
 
+## The ground photos (29 Nov 2026)
+
+The owner photographed (with an image tool, from the prompt sheet's Ground cards) every ground the demo levels drive
+over: "added images for all items under Ground: soil, gravel and grass ... use them effectively in the demo levels".
+They replace the painted clods, pebbles, straw and asphalt chips, which read as noise on the phone.
+
+- **Tiles.** `tools/textures/ground_tiles.py` makes each photo in `art/references/ground/` seamless (blended with
+  itself moved half a tile), takes out its broad light and vignette, and writes a 1024 tile and a relief map to
+  `Resources/Ground/<name>_color.jpg` and `_normal.jpg`. 13 layers, 10 MB.
+- **The plan** (`Core/GroundPlan.cs`) gives each its size on the ground (2 m; the gravels and asphalt 1 m; the corn
+  stubble three 0.76 m rows) and the ground it lies on:
+
+  | Ground | Illinois (Level 3) | Oklahoma (Level 8) |
+  | --- | --- | --- |
+  | Corn, soy | `ground_soil_cornrows` | `ground_soil_cornrows` |
+  | Stubble | `ground_corn_stubble` | `ground_wheat_stubble` |
+  | Plowed | `ground_soil_disked` | `ground_red_plowed` |
+  | Wheat, red dirt | | `ground_wheat_stubble`, `ground_red_dirt` |
+  | Pasture, fallow, scrub, verges, field margins | `ground_verge_mown` | `ground_shortgrass` |
+  | Farmyard lawns, town lots, gravel roads | `ground_lawn_farmyard`, `ground_town_lot`, `ground_gravel_county` | the same |
+  | The highway: asphalt, shoulder | `ground_asphalt_old`, `ground_shoulder_gravel` | the same |
+
+- **In the shaders** (`ComicGroundPhoto.cginc`). The photo's texture multiplies the paint, its own variation about its
+  average, at every distance (its mipmaps average it away far off), so the level's palette, grade and night hold.
+  Close by (a pixel under 3 cm, fading by 9 cm: the first 10 to 15 m) its own colour shows too, at the paint's
+  brightness, and its relief bends the normal. Two samples of each, the second moved and turned, mixed by a slow
+  noise, so the repeat doesn't show. Rows in a stubble or plowed photo follow the field's rows. The road's mesh has no
+  tangents, so `OLD_RoadBend` finds the road's directions from the screen derivatives.
+- **Cost.** One to three photos a pixel (two colour and two relief samples each), sampled with explicit gradients
+  (inside a branch the GPU's own are undefined at mask edges). `#pragma target 3.5` (texture arrays) on the ground and
+  road. If the device can't copy textures, or a tile is missing, `_OLD_GroundOn` stays 0 and the ground stays painted.
+- **Preview.** `render_look.py` draws them as the game does; `--no-photos` draws the ground painted alone.
+  Before and after, Level 3 at 350 m and 178 m and Level 8 at 900 m: [ground_photos.jpg](previews/ground_photos.jpg).
+- Not yet seen in Unity or on the phone: the import settings (ASTC on iOS), the array copy, and the frame time.
+
 ## Import settings
 
 - FBX models: Materials = None, Normals = Import, Generate Lightmap UVs **off** (UV2 is the part index).
   Skinned characters import with Rig = None: the game poses their bones itself.
 - Model colour maps (`Resources/Models/<kit>/<name>_color.jpg`): sRGB, mipmaps on, Wrap Clamp, max 2048.
+- Ground photo tiles (`Resources/Ground/`): sRGB (the `_normal` maps linear), mipmaps, Wrap Repeat, Trilinear,
+  aniso 4, max 1024, compressed, not readable (`ProjectSetup`). Every tile must share one size and format.
 - `shared_atlas.png`: Wrap Clamp, Filter Bilinear, and ideally mipmaps off (cells are only inset 2 px,
   so low mip levels bleed between cells). `ComicMaterials` forces Clamp at runtime.
 

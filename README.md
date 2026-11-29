@@ -101,6 +101,7 @@ dotnet build sim/UnityCompileCheck/Editor       # editor scripts compile against
 python tools/blender/build_all.py               # rebuild models (needs pip install bpy==5.2.3)
 python tools/blender/verify_exports.py          # re-import every FBX and check the contract
 python3 tools/shadercheck/check.py Assets/OneLastDrive/Resources/Shaders/*.shader   # needs glslang
+python3 -I tools/textures/ground_tiles.py      # the ground photos as game tiles (art/references/ground)
 ```
 
 The same checks run in GitHub Actions (`.github/workflows/sim.yml`).

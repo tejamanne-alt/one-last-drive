@@ -28,6 +28,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHADERS = os.path.join(HERE, "..", "..", "Assets", "OneLastDrive", "Resources", "Shaders")
 ATLAS = os.path.join(SHADERS, "..", "Atlases", "shared_atlas.png")
+GROUND = os.path.join(SHADERS, "..", "Ground")          # the ground photo tiles (tools/textures/ground_tiles.py)
 W, H = 2868, 1320          # iPhone 17 Pro Max, held sideways
 CACHE = os.path.join(tempfile.gettempdir(), "old_look_cache")
 
@@ -376,6 +377,41 @@ def texture(ctx, path, srgb=True):
     return t
 
 
+def ground_photos(ctx, layers):
+    """The ground photo tiles as two texture arrays, colour (linear, half float) and relief, as GroundPhotos.Build makes
+    them; None if any tile is missing (the ground then stays painted, as in the game)."""
+    out = []
+    for suffix, srgb in (("_color", True), ("_normal", False)):
+        stack = []
+        for t in layers:
+            path = os.path.join(GROUND, t["name"] + suffix + ".jpg")
+            if not os.path.exists(path):
+                return None
+            a = np.asarray(Image.open(path).convert("RGB"), "f4")[::-1] / 255.0
+            stack.append(np.power(a, 2.2) if srgb else a)
+        h, w = stack[0].shape[:2]
+        data = np.ascontiguousarray(np.stack(stack))
+        arr = ctx.texture_array((w, h, len(stack)), 3, data.astype("f2" if srgb else "f4").tobytes(), dtype="f2" if srgb else "f4")
+        arr.build_mipmaps()
+        arr.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
+        arr.anisotropy = 4.0
+        out.append(arr)
+    return out
+
+
+def bind_photos(prog, arrays, units=(6, 7)):
+    """Points the program's samplers of _OLD_GroundTex and _OLD_GroundNrm (SPIRV-Cross names them after the texture and
+    its sampler) at the photo arrays."""
+    if arrays is None:
+        return
+    for key in prog:
+        for tex, unit in (("_OLD_GroundTex", units[0]), ("_OLD_GroundNrm", units[1])):
+            if tex + "sampler" in key.replace(".", "") or key.endswith(tex):
+                prog[key].value = unit
+    arrays[0].use(location=units[0])
+    arrays[1].use(location=units[1])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
@@ -386,6 +422,7 @@ def main():
     ap.add_argument("--colour-only", action="store_true", help="the Meshy models' colour maps alone, as before 29 Nov 2026")
     ap.add_argument("--speed", type=float, default=25.0, help="the car's speed, m/s, for the camera and motion blur")
     ap.add_argument("--set", action="append", default=[], help="override a print uniform, e.g. ComicA=1,0.5,1,0.0045")
+    ap.add_argument("--no-photos", action="store_true", help="the ground painted alone, without the ground photos (as before 29 Nov 2026)")
     a = ap.parse_args()
     if a.ink:
         POST["Ink"] = 1.0
@@ -480,6 +517,21 @@ def main():
         "_OLD_LandLot": tuple(lin(view["lot"]) + [1.0]), "_OLD_LandWild": tuple(lin(view["wild"]) + [1.0]),
         "_OLD_LandDetail": (1.0, 0.45 if night else 1.0, 1.0, 0.0),
     }
+    # The ground photos, as GroundPhotos.Bind sets them.
+    plan = view.get("photos")
+    photos = ground_photos(ctx, plan["layers"]) if plan and not a.no_photos else None
+    photo_globals = [("_OLD_GroundOn", (1.0 if photos else 0.0, 0.0, 0.0, 0.0))]
+    if photos:
+        photo_globals += [("_OLD_LandLayers", tuple(float(x) for x in plan["land"])),
+                          ("_OLD_RoadLayers", (float(plan["road"][0]), float(plan["road"][1]), 0.0, 0.0))]
+    photo_tiles = [(t["size"], t["pull"], float(t["rows"]), 0.0) for t in plan["layers"]] if plan else []
+    photo_tiles += [(1.0, 0.0, 0.0, 0.0)] * (16 - len(photo_tiles))
+    photo_crops = [(float(crops[min(i, len(crops) - 1)].get("photo", -1)), 0.0, 0.0, 0.0) for i in range(8)]
+
+    def write_array(prog, nm, arr):
+        for key in prog:
+            if key.endswith(nm) or key.endswith(nm + "[0]"):
+                prog[key].write(np.array(arr, "f4").tobytes())
 
     def bind(prog, extra=()):
         for k, v in lit_globals.items():
@@ -653,19 +705,22 @@ def main():
     # The land.
     gprog = ctx.program(vertex_shader=VS_GROUND, fragment_shader=frag("ground"))
     bind(gprog, list(land_globals.items()) + shadow_globals)
-    for nm, arr in (("_OLD_CropUpTo", up_to), ("_OLD_CropBase", bases), ("_OLD_CropRow", rows)):
-        for key in gprog:
-            if key.endswith(nm) or key.endswith(nm + "[0]"):
-                gprog[key].write(np.array(arr, "f4").tobytes())
+    bind(gprog, photo_globals)
+    for nm, arr in (("_OLD_CropUpTo", up_to), ("_OLD_CropBase", bases), ("_OLD_CropRow", rows), ("_OLD_CropLayer", photo_crops),
+                    ("_OLD_GroundTile", photo_tiles)):
+        write_array(gprog, nm, arr)
     setu(gprog, "_ShadowMap", 1)
+    bind_photos(gprog, photos)
     gbuf, gib = ctx.buffer(gverts.tobytes()), ctx.buffer(gidx.astype("i4").tobytes())
     gvao = ctx.vertex_array(gprog, [(gbuf, "3f 3f 4f", "in_pos", "in_nrm", "in_mask")], gib)
     gvao.render()
 
     # The road, pulled in front of the land as the game's offset does.
     rprog = ctx.program(vertex_shader=VS_ROAD, fragment_shader=frag("road"))
-    bind(rprog, shadow_globals)
+    bind(rprog, shadow_globals + photo_globals)
+    write_array(rprog, "_OLD_GroundTile", photo_tiles)
     setu(rprog, "_ShadowMap", 1)
+    bind_photos(rprog, photos)
     rbuf, rib = ctx.buffer(road.tobytes()), ctx.buffer(ridx.astype("i4").tobytes())
     ctx.polygon_offset = (-1, -1)
     rvao = ctx.vertex_array(rprog, [(rbuf, "3f 3f 4f 3f", "in_pos", "in_col", "in_road", "in_nrm")], rib)

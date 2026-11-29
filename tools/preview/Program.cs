@@ -169,9 +169,21 @@ static class LandPreview
             int k = (int)table[i].crop;
             if (i > 0) sb.Append(',');
             sb.Append("{\"upTo\":").Append(F(table[i].upTo)).Append(",\"base\":").Append(C(colors.CropBase[k])).Append(",\"row\":").Append(C(colors.CropRow[k]))
-              .Append(",\"spacing\":").Append(F(colors.RowSpacing[k])).Append(",\"mottle\":").Append(F(colors.Mottle[k])).Append('}');
+              .Append(",\"spacing\":").Append(F(colors.RowSpacing[k])).Append(",\"mottle\":").Append(F(colors.Mottle[k]))
+              .Append(",\"photo\":").Append(GroundPlan.ForCrop(table[i].crop, land.Def.Style)).Append('}');
         }
         sb.Append("],");
+        // The ground photos (GroundPlan, as GroundPhotos.Bind sets them).
+        sb.Append("\"photos\":{\"layers\":[");
+        for (int i = 0; i < GroundPlan.Layers.Length; i++)
+        {
+            var t = GroundPlan.Layers[i];
+            if (i > 0) sb.Append(',');
+            sb.Append("{\"name\":\"").Append(t.Name).Append("\",\"size\":").Append(F(t.Size)).Append(",\"pull\":").Append(F(t.Pull))
+              .Append(",\"rows\":").Append(t.Rows ? 1 : 0).Append('}');
+        }
+        sb.Append("],\"land\":[").Append(GroundPlan.Verge(land.Def.Style)).Append(',').Append(GroundPlan.Lawn).Append(',').Append(GroundPlan.TownLot)
+          .Append(',').Append(GroundPlan.Gravel).Append("],\"road\":[").Append(GroundPlan.Asphalt).Append(',').Append(GroundPlan.Shoulder).Append("]},");
         sb.Append("\"verge\":").Append(C(colors.Verge)).Append(",\"vergeMottle\":").Append(F(colors.VergeMottle)).Append(',');
         sb.Append("\"gravel\":").Append(C(colors.Gravel)).Append(",\"gravelHalf\":").Append(F(Landscape.FarmRoadHalf)).Append(',');
         sb.Append("\"margin\":").Append(C(colors.Margin)).Append(",\"lawn\":").Append(C(colors.Lawn)).Append(",\"lot\":").Append(C(colors.Lot)).Append(",\"wild\":").Append(C(colors.Wild)).Append(',');

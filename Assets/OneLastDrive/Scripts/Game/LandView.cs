@@ -31,6 +31,7 @@ namespace OneLastDrive.Game
             var upTo = new Vector4[8];
             var bases = new Vector4[8];
             var rows = new Vector4[8];
+            var photos = new Vector4[8];
             for (int i = 0; i < 8; i++)
             {
                 int t = Mathf.Min(i, table.Length - 1);
@@ -39,7 +40,9 @@ namespace OneLastDrive.Game
                 upTo[i] = new Vector4(i < table.Length - 1 ? table[i].upTo : (i == table.Length - 1 ? 1.5f : 2f), 0f, 0f, 0f);
                 bases[i] = Linear(c.CropBase[crop], c.RowSpacing[crop]);
                 rows[i] = Linear(c.CropRow[crop], c.Mottle[crop]);
+                photos[i] = new Vector4(GroundPlan.ForCrop(table[t].crop, land.Def.Style), 0f, 0f, 0f);
             }
+            GroundPhotos.Bind(land.Def.Style, photos);
             Shader.SetGlobalVectorArray(UpToId, upTo);
             Shader.SetGlobalVectorArray(BaseId, bases);
             Shader.SetGlobalVectorArray(RowId, rows);

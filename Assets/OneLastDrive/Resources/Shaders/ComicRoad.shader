@@ -67,8 +67,9 @@ Shader "OneLastDrive/ComicRoad"
 
     float4 fragRoad(v2f i) : SV_Target
     {
-        float3 albedo = OLD_PaintRoad(i.color, i.road.xy, i.road.z, i.road.w);
-        float3 N = normalize(i.worldNormal);
+        float2 slope = float2(0.0, 0.0);
+        float3 albedo = OLD_PaintRoad(i.color, i.road.xy, i.road.z, i.road.w, slope);
+        float3 N = OLD_RoadBend(normalize(i.worldNormal), i.worldPos, i.road.xy, slope);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
@@ -79,8 +80,9 @@ Shader "OneLastDrive/ComicRoad"
 
     float4 fragRoadAdd(v2f i) : SV_Target
     {
-        float3 albedo = OLD_PaintRoad(i.color, i.road.xy, i.road.z, i.road.w);
-        float3 N = normalize(i.worldNormal);
+        float2 slope = float2(0.0, 0.0);
+        float3 albedo = OLD_PaintRoad(i.color, i.road.xy, i.road.z, i.road.w, slope);
+        float3 N = OLD_RoadBend(normalize(i.worldNormal), i.worldPos, i.road.xy, slope);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
@@ -122,7 +124,7 @@ Shader "OneLastDrive/ComicRoad"
             Name "FORWARD"
             Tags { "LightMode"="ForwardBase" }
             CGPROGRAM
-            #pragma target 3.0
+            #pragma target 3.5     // texture arrays: the ground photos
             #pragma vertex vertRoad
             #pragma fragment fragRoad
             #pragma multi_compile_fwdbase nolightmap nodirlightmap nodynlightmap novertexlight
@@ -136,7 +138,7 @@ Shader "OneLastDrive/ComicRoad"
             Blend One One
             ZWrite Off
             CGPROGRAM
-            #pragma target 3.0
+            #pragma target 3.5     // texture arrays: the ground photos
             #pragma vertex vertRoad
             #pragma fragment fragRoadAdd
             #pragma multi_compile_fwdadd
@@ -150,7 +152,7 @@ Shader "OneLastDrive/ComicRoad"
             ZWrite On
             ZTest LEqual
             CGPROGRAM
-            #pragma target 3.0
+            #pragma target 3.5     // texture arrays: the ground photos
             #pragma vertex vertShadow
             #pragma fragment fragShadow
             #pragma multi_compile_shadowcaster

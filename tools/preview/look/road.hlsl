@@ -7,10 +7,12 @@ struct PSIn { float4 pos : SV_Position; float4 road : TEXCOORD0; float3 col : TE
 
 float4 main(PSIn i) : SV_Target
 {
-    float3 albedo = OLD_PaintRoad(i.col, i.road.xy, i.road.z, i.road.w);
+    float2 slope = float2(0.0, 0.0);
+    float3 albedo = OLD_PaintRoad(i.col, i.road.xy, i.road.z, i.road.w, slope);
+    float3 N = OLD_RoadBend(normalize(i.wn), i.wp, i.road.xy, slope);
     float fog = OLD_FogAmountAt(i.wp, _CamPos.xyz);
     float3 V = normalize(_CamPos.xyz - i.wp);
-    float3 col = OLD_Shade(albedo, normalize(i.wn), V, normalize(_LightDir.xyz), _LightCol.rgb, OLD_PreviewShadow(i.wp), 6.0);
+    float3 col = OLD_Shade(albedo, N, V, normalize(_LightDir.xyz), _LightCol.rgb, OLD_PreviewShadow(i.wp), 6.0);
     col = lerp(col, _OLD_FogColor.rgb, fog);
     return float4(col, 1.0);
 }

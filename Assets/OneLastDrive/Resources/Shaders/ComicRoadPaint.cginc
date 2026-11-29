@@ -5,16 +5,21 @@
 // "cinema realistic with a comic tone"). Real two-lane blacktop, as drive-2099's roads research measured it:
 //   - tone patches where it was resurfaced, and rectangular repairs sealed in fresher, darker tar;
 //   - two tyre-polished tracks down each lane and an oil band between them;
-//   - hairline cracks across and along it, a crumbling edge, and the stone's grain close to the camera;
+//   - hairline cracks across and along it, a crumbling edge, and the stone's grain close to the camera (the owner's
+//     photographs of old chip-seal and shoulder gravel, ComicGroundPhoto.cginc; 29 Nov 2026: "use them effectively");
 //   - white edge lines and the yellow centre dashes (3.5 m on, 5.5 m off), worn where the tyres cross them;
 //   - shoulders of mottled gravel with their own wheel ruts.
 // uv: x metres across from the centre line (right +), y metres along. kind: 0 asphalt, 1 shoulder.
-// halfWidth: the asphalt's half width, negative for a road with no centre line.
+// halfWidth: the asphalt's half width, negative for a road with no centre line. slope: the surface's relief, dh/duv,
+// for OLD_RoadBend.
 
 #ifndef OLD_ROAD_PAINT_INCLUDED
 #define OLD_ROAD_PAINT_INCLUDED
 
 float4 _OLD_LaneLineC;     // the centre line's yellow (linear)
+float4 _OLD_RoadLayers;    // the ground photos of x the asphalt, y the shoulder (GroundPhotos.cs)
+
+#include "ComicGroundPhoto.cginc"
 
 float OLD_RoadHash(float2 p)
 {
@@ -35,39 +40,6 @@ float OLD_RoadNoise(float2 p)
     return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
 }
 
-// Stones in the mix, round: the nearest of a jittered grid's points (one hashed value per floor() cell came out as a
-// grid of flat squares, 6 cm across, on the phone's 2868-pixel screen; owner, 29 Nov 2026: "The grass, soil, and
-// buildings are not good. Their textures are very bad"). p in cells. x: distance to the stone's middle in cells,
-// y: the stone's own random value.
-float2 OLD_Stones(float2 p)
-{
-    float2 i = floor(p);
-    float2 f = p - i;
-    float best = 8.0, id = 0.0;
-    [unroll] for (int y = -1; y <= 1; y++)
-    {
-        [unroll] for (int x = -1; x <= 1; x++)
-        {
-            float2 o = float2(x, y);
-            float2 c = i + o;
-            float2 d = o + float2(OLD_RoadHash(c), OLD_RoadHash(c + 17.3)) * 0.8 + 0.1 - f;
-            float dd = dot(d, d);
-            if (dd < best) { best = dd; id = OLD_RoadHash(c + 41.7); }
-        }
-    }
-    return float2(sqrt(best), id);
-}
-
-// How much a stone field shows: its stones anti-aliased by the pixel's size in cells (aa), and the whole field fading
-// to its average where a stone would be under two pixels. Returns the tone to multiply by (1: no change).
-float OLD_StoneTone(float2 st, float aa, float radius, float contrast, float binder)
-{
-    float stone = 1.0 - smoothstep(radius - aa, radius + aa, st.x);
-    float tone = lerp(1.0 - binder, 1.0 + (st.y - 0.5) * contrast, stone);
-    float mean = lerp(1.0 - binder, 1.0, radius * radius * 3.1);
-    return lerp(tone, mean, smoothstep(0.25, 0.5, aa));
-}
-
 // A thin dark line where a noise field crosses its middle: a crack. width in noise units, anti-aliased.
 float OLD_Crack(float2 p, float width)
 {
@@ -77,22 +49,23 @@ float OLD_Crack(float2 p, float width)
     return 1.0 - smoothstep(width, width + aa * 1.5, d);
 }
 
-float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth)
+float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth, inout float2 slope)
 {
     float across = uv.x, along = uv.y;
     float hw = abs(halfWidth);
-    float px = 0.5 * (fwidth(along) + fwidth(across));  // metres a pixel covers here: detail fades with it
+    float2 dx = ddx(uv), dy = ddy(uv);
+    float px = 0.5 * (abs(dx.x) + abs(dy.x) + abs(dx.y) + abs(dy.y));  // metres a pixel covers here: detail fades with it
+    float pnear = OLD_PhotoNear(px);
+    float seed = OLD_RoadNoise(uv / 4.3);
 
     if (kind > 0.5)
     {
-        // The shoulder: gravel, mottled, with a wheel rut where cars have pulled over. Stones 3-4 cm, pale and dark,
-        // in a finer grit.
+        // The shoulder: gravel, mottled, with a wheel rut where cars have pulled over; its stones the photo's.
         float g = OLD_RoadNoise(uv * float2(2.5, 1.2)) * 0.6 + OLD_RoadNoise(uv * 9.0) * 0.4;
         float3 col = base * (0.82 + 0.32 * g);
-        col *= OLD_StoneTone(OLD_Stones(uv * 28.0), px * 28.0, 0.36, 0.7, 0.1);
-        col *= OLD_StoneTone(OLD_Stones(uv * 90.0 + 5.3), px * 90.0, 0.32, 0.4, 0.05);
         float rut = 1.0 - smoothstep(0.15, 0.45, abs(abs(across) - (hw + 1.1)));
-        return col * (1.0 - 0.12 * rut);
+        col *= 1.0 - 0.12 * rut;
+        return OLD_GroundPhoto(col, _OLD_RoadLayers.y, uv, dx, dy, pnear, seed, slope);
     }
 
     float3 col = base;
@@ -126,9 +99,8 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth)
     // The edge crumbling into the shoulder.
     float edge = smoothstep(hw - 0.35, hw, abs(across)) * OLD_RoadNoise(uv * 4.0);
     col = lerp(col, base * 1.25, edge * 0.6);
-    // The stone in the asphalt, close to the camera: chips of aggregate about 1.5 cm across, worn pale on top, in the
-    // dark binder.
-    col *= OLD_StoneTone(OLD_Stones(uv * 60.0), px * 60.0, 0.34, 0.6, 0.08);
+    // The stone in the asphalt, close to the camera: the photo's chips of aggregate, worn pale on top, in the binder.
+    col = OLD_GroundPhoto(col, _OLD_RoadLayers.x, uv, dx, dy, pnear, seed, slope);
 
     // The lines: white at both edges, the yellow centre dashes, worn where the tyres cross them.
     float wear = smoothstep(0.25, 0.7, OLD_RoadNoise(uv * float2(3.0, 0.7))) * 0.55 + 0.3 * OLD_RoadNoise(uv * 11.0);
@@ -142,6 +114,21 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth)
         col = lerp(col, _OLD_LaneLineC.rgb, centre * (1.0 - wear * 0.5));
     }
     return col;
+}
+
+// The road's normal bent by its relief (slope: dh/duv, uv in metres). The road's mesh has no tangents, so the
+// directions of uv's x and y on the surface come from how wp and uv change across the pixel.
+float3 OLD_RoadBend(float3 N, float3 wp, float2 uv, float2 slope)
+{
+    float3 dp1 = ddx(wp), dp2 = ddy(wp);
+    float2 du1 = ddx(uv), du2 = ddy(uv);
+    float3 p2 = cross(dp2, N), p1 = cross(N, dp1);
+    float side = dot(dp1, p2) < 0.0 ? -1.0 : 1.0;
+    float3 tx = (p2 * du1.x + p1 * du2.x) * side;      // the way uv's x grows along the surface
+    float3 ty = (p2 * du1.y + p1 * du2.y) * side;
+    tx *= rsqrt(max(dot(tx, tx), 1e-12));
+    ty *= rsqrt(max(dot(ty, ty), 1e-12));
+    return normalize(N - slope.x * tx - slope.y * ty);
 }
 
 #endif

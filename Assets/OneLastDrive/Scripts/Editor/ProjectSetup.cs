@@ -308,6 +308,22 @@ namespace OneLastDrive.EditorTools
                 }
                 return;
             }
+            if (p.Contains("OneLastDrive/Resources/Ground/"))
+            {
+                // The ground's photo tiles (tools/textures/ground_tiles.py), built into texture arrays at run time
+                // (GroundPhotos): repeating, mipmapped, the relief maps as data; all of one size and format.
+                var gt = (TextureImporter)assetImporter;
+                gt.textureType = TextureImporterType.Default;
+                gt.sRGBTexture = !p.Contains("_normal.");
+                gt.mipmapEnabled = true;
+                gt.wrapMode = TextureWrapMode.Repeat;
+                gt.filterMode = FilterMode.Trilinear;
+                gt.anisoLevel = 4;
+                gt.maxTextureSize = 1024;
+                gt.textureCompression = TextureImporterCompression.Compressed;
+                gt.isReadable = false;
+                return;
+            }
             if (!p.Contains("OneLastDrive/Resources/Atlases/")) return;
             var ti = (TextureImporter)assetImporter;
             ti.mipmapEnabled = false;        // cells are tiny; mips would bleed neighbours together
