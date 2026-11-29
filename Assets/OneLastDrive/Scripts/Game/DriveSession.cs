@@ -52,6 +52,7 @@ namespace OneLastDrive.Game
             ComicMaterials.SetGlobalLook(Look);
             if (_sky != null) _sky.Configure(Look);
             if (_post != null) _post.ApplyLook(Look);
+            if (_cam != null) _cam.Height = Look.ChaseHeight > 0f ? Look.ChaseHeight : ChaseCamera.DefaultHeight;
 
             _world = _root.AddComponent<WorldView>();
             _world.Init(def, Look);

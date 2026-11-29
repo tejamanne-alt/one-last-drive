@@ -12,7 +12,9 @@ Cut-outs (the leaf, twig, corn and grass cards), from the sheets drawn on flat m
   - quarters() / columns(): the sheet's four pieces, each with its foot (where its stem or base meets the ground);
   - stand(): a piece in a card's cell, at the sheet's own scale, its foot on the cell's bottom middle;
   - cluster(): several sprays fanned from one twig into a cell, at their real size, the back ones in shade;
-  - row(): plants standing side by side, as a run of a corn row.
+  - row(): plants standing side by side, as a run of a corn row;
+  - tone(): a cut-out's leaves taken to a measured lightness and saturation (a sheet's leaves can be lit brighter and
+    yellower than a leaf is).
 Images here are float RGBA arrays, colour not premultiplied, 0..1, rows from the top.
 """
 import numpy as np
@@ -277,6 +279,25 @@ def row(pieces, width, height, scale, xs, rng):
         img = img.resize((max(1, round(w * s)), max(1, round(h * s))), Image.LANCZOS)
         _over(cell, img, round(x - fx * s), round(height - 1 - foot[1] * s), 0.84 + 0.16 * (k + 1) / len(xs))
     return _unpremul(cell)
+
+
+def _lin(c):
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def _srgb(c):
+    c = np.clip(c, 0, 1)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
+
+
+def tone(rgba, gain, sat):
+    """The cut-out's colour with its light scaled by `gain` and its colour's strength by `sat` about its own grey, in
+    linear light (so a leaf's shading keeps its proportions). Its clear pixels' colour goes the same way, so the mips
+    stay in step."""
+    lin = _lin(rgba[..., :3])
+    y = (lin @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
+    out = (y + (lin - y) * sat) * gain
+    return np.concatenate([_srgb(out), rgba[..., 3:]], -1).astype(np.float32)
 
 
 def to_u8(rgba):

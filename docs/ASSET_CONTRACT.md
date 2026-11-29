@@ -156,7 +156,8 @@ are grown, not built from parts: the trees' wood by space colonisation, sized by
 alpha-cut cards. Their leaves, twigs, bark, corn plants and grasses are the owner's photographs (29 Nov 2026,
 `art/references/nature/` and the ground group's tufts): keyed off their magenta, the part-magenta edges pulled to the
 plant's own colour and the image tool's pink cast taken back to straw and copper, the sprays fanned into clusters at
-their real size, the barks made seamless (`tools/textures/photo_lib.py`). The rules they add:
+their real size, the barks made seamless (`tools/textures/photo_lib.py`); the cottonwood's leaves toned to a summer
+cottonwood's mid green (the look test found them pale yellow-olive under the low sun). The rules they add:
 
 - **Parts.** `Body` is the wood (ComicToon, textured). `Leaves` are the cards (ComicFoliage: alpha cut at 0.5,
   both faces, light through the leaves; `ComicMaterials.For` picks it for any part named `Leaves...`). The corn

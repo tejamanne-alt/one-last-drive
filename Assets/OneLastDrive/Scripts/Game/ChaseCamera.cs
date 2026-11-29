@@ -22,7 +22,8 @@ namespace OneLastDrive.Game
         // A longer lens from lower down, as a film's car shots are framed (owner, 29 Nov 2026: "cinema realistic with
         // a comic tone"): the road ahead compresses and the car looks solid instead of stretched by a wide lens. The
         // car's size on screen is unchanged (the camera backs off to keep it); was 74 degrees from 2.2 m.
-        public float Height = 1.9f, LookAhead = 4f;
+        public const float DefaultHeight = 1.9f;
+        public float Height = DefaultHeight, LookAhead = 4f;
         public float BaseHFov = 64f;            // horizontal, degrees
         public float NearWheel = 1.4f;          // car origin to the axle nearest the camera (DriveSession sets it)
         public float FrameMin = 0.10f, FrameMax = 0.25f, FrameAim = 0.17f;   // car bottom, share of screen height

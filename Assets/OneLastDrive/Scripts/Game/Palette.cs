@@ -17,6 +17,8 @@ namespace OneLastDrive.Game
         public float SunIntensity;       // linear (SkyRig sets lights linear)
         public float Stars;              // 0..1 visibility
         public bool Moon;
+        public Vector3 SkyTurn;          // the night sky's stars, constellations and Milky Way turned (Euler degrees; NightSky)
+        public float ChaseHeight;        // the chase camera's height over the car, metres (0: its own, 1.9; lower: more sky)
         public Color Paper, Ink;         // the print's card and ink (sRGB), as L11_key_art_comic has them
         public Color GradeTint;          // multiplied over the frame
         public float GradeSaturation;
@@ -119,10 +121,10 @@ namespace OneLastDrive.Game
                     break;
                 case "oklahoma":
                 case "oklahoma_night":
-                    // Storm green by day; deep indigo plains at night.
-                    p.Grass = time == TimeOfDay.Night ? Hex("#2F3B3A") : Hex("#7C9A5A");
-                    p.Dirt = time == TimeOfDay.Night ? Hex("#3A3240") : Hex("#9A7A55");
-                    p.GradeTint = time == TimeOfDay.Night ? Hex("#E2E6F5") : Hex("#E8F2E0");
+                    // Storm green by day; dark grey-green plains and brown-grey dirt at night (L7's ground).
+                    p.Grass = time == TimeOfDay.Night ? Hex("#343B36") : Hex("#7C9A5A");
+                    p.Dirt = time == TimeOfDay.Night ? Hex("#463F38") : Hex("#9A7A55");
+                    if (time != TimeOfDay.Night) p.GradeTint = Hex("#E8F2E0");
                     break;
                 case "texas":
                     p.GradeTint = Hex("#FFE7B8");
@@ -211,21 +213,70 @@ namespace OneLastDrive.Game
                     break;
                 case TimeOfDay.Night:
                     // Under the Milky Way, as L7 and L2's Oklahoma frame have it: a dark navy sky (L7 #090B11 overhead
-                    // to #10141A at the horizon), the far land near black, moonlight cool and faint. Measured in the
-                    // game's own frame (29 Nov 2026): a brighter moon and film (0.55, 1.9) lit the land like a grey day
-                    // and washed the sky lilac; at 0.32 and 1.15 the sky reads navy, the verges and the car's paint
-                    // still show, and the headlights light the road ahead.
-                    p.SkyTop = Hex("#15171F"); p.SkyHorizon = Hex("#282D38"); p.SkyGround = Hex("#0A0B10");
-                    p.SunColor = Hex("#B4BCD6"); p.SunIntensity = 0.32f; p.AmbientColor = Hex("#2C3044"); p.ShadowTint = Hex("#1A1C30");
-                    p.SunDirection = new Vector3(-0.3f, -0.6f, -0.74f); p.FogColor = Hex("#171822"); p.GradeTint = Hex("#E2E6F5");
+                    // to #10141A at the horizon) over a dark warm-grey land, moonlight cool and faint. In the game's own
+                    // frame (29 Nov 2026) a brighter moon and film (0.55, 1.9) lit the land like a grey day and washed
+                    // the sky lilac; the look test then found the violet light and grade that followed (0.32, 1.15) too
+                    // dark (L* 6 at the middle against the references' 10), too blue and too magenta (b* -10 and a* 5
+                    // against -5 and 2). Neutral grey-blue light and grade, the moon at 0.36 and the film at 1.3.
+                    p.SkyTop = Hex("#13161D"); p.SkyHorizon = Hex("#2B3039"); p.SkyGround = Hex("#0A0B0E");
+                    p.SunColor = Hex("#BCC3D2"); p.SunIntensity = 0.36f; p.AmbientColor = Hex("#474A52"); p.ShadowTint = Hex("#1C1E25");
+                    p.SunDirection = new Vector3(-0.3f, -0.6f, -0.74f); p.FogColor = Hex("#1B1E24"); p.GradeTint = Hex("#ECEEF2");
                     p.Stars = 1f; p.Moon = true; p.Headlights = true;
+                    // The look test (owner, 29 Nov 2026: "Run a look test against the key art references and fix all the
+                    // issues"): L7 and L2's night frame fill their skies with the Milky Way rising diagonally across the
+                    // view; the game's ran up behind the car, and the chase camera sees only the lowest 12 degrees of sky
+                    // ahead. Turned so the band rises from the horizon 24 degrees left of the road at 36 degrees across the
+                    // view, every constellation still 17 degrees or more above the horizon (June's shots turn to them).
+                    p.SkyTurn = new Vector3(5f, -30f, -30f);
+                    // And lower behind the car, so the sky is a third of the frame, as the references' skies are (at
+                    // 1.9 m the horizon sat 15% down the screen; the night drive has no fight to frame for).
+                    p.ChaseHeight = 1.5f;
                     p.FogStart = 60f; p.FogEnd = 1100f;
-                    p.Exposure = 1.15f;
+                    p.Exposure = 1.3f;
                     p.PrintLut = "night";
                     p.NeonBoost = new Color(2.2f, 2.2f, 2.2f, 1f);
                     break;
             }
             return p;
+        }
+    }
+
+    /// <summary>
+    /// The night sky's fixed points, shared by SkyRig and the cloud preview: directions by azimuth (from +Z toward +X)
+    /// and elevation, the Milky Way's plane through Cygnus and Scorpius (as in a real summer sky), and a look's turn of
+    /// the whole sky (LookPreset.SkyTurn, Euler degrees in Unity's order: z, then x, then y). Plain float maths: the
+    /// preview compiles this file without Unity.
+    /// </summary>
+    public static class NightSky
+    {
+        public static Vector3 Dir(float azDeg, float elDeg)
+        {
+            float az = azDeg * (System.MathF.PI / 180f), el = elDeg * (System.MathF.PI / 180f);
+            return new Vector3(System.MathF.Sin(az) * System.MathF.Cos(el), System.MathF.Sin(el), System.MathF.Cos(az) * System.MathF.Cos(el));
+        }
+
+        public static readonly Vector3 Cygnus = Dir(64f, 63f);
+        public static readonly Vector3 Scorpius = Dir(170f, 20f);
+
+        /// <summary>The Milky Way's plane (its normal), turned as the look turns the sky.</summary>
+        public static Vector3 MilkyNormal(LookPreset p)
+        {
+            Vector3 a = Cygnus, b = Scorpius;
+            var n = new Vector3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+            float len = System.MathF.Sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
+            return Turn(p.SkyTurn, new Vector3(n.x / len, n.y / len, n.z / len));
+        }
+
+        /// <summary>v turned by Euler angles (degrees) as Unity's Quaternion.Euler turns it: about z, then x, then y.</summary>
+        public static Vector3 Turn(Vector3 euler, Vector3 v)
+        {
+            float d = System.MathF.PI / 180f;
+            float cz = System.MathF.Cos(euler.z * d), sz = System.MathF.Sin(euler.z * d);
+            float cx = System.MathF.Cos(euler.x * d), sx = System.MathF.Sin(euler.x * d);
+            float cy = System.MathF.Cos(euler.y * d), sy = System.MathF.Sin(euler.y * d);
+            var a = new Vector3(v.x * cz - v.y * sz, v.x * sz + v.y * cz, v.z);
+            var b = new Vector3(a.x, a.y * cx - a.z * sx, a.y * sx + a.z * cx);
+            return new Vector3(b.x * cy + b.z * sy, b.y, -b.x * sy + b.z * cy);
         }
     }
 }

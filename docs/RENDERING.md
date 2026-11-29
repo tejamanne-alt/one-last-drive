@@ -51,13 +51,16 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
 4. **The sky**: lilac-grey overhead, rose through the middle, peach at the horizon and orange toward a low sun,
    streaks of altocumulus lit peach and pink, the land fading into a haze of the fog's colour. At night, as L7: a
    clear, dark navy sky, a Milky Way with a bright clumped core and a dark lane of dust down it, a dense star field,
-   and a moon that lights only the sky right round it.
+   and a moon that lights only the sky right round it. The Milky Way is grey-white with a warm heart, clumped along
+   its length, and turned (`LookPreset.SkyTurn`) to rise across the view ahead of the car as it does in L7 and L2,
+   not behind it; the stars and constellations turn with it (`NightSky`, shared with the preview).
 5. **The palette** (`Palette.cs`) was measured off the references: Illinois' golden afternoon from L1, L2 and L10
    (sky #BBB6C1 to #FCC39E, warm brown shade, peach haze; the fill warmed so the road's shade is brown as L1's,
-   not purple); the Oklahoma night from L7 and L2 (a dark navy sky, the
-   far land near black, a faint cool moon at 0.32 and the film at 1.15; the land keeps its own colours and the moon
-   lights it, as it lights the grass and the cars).
+   not purple); the Oklahoma night from L7 and L2 (a dark navy sky over a dark warm-grey land, a faint grey-blue moon
+   at 0.36 and the film at 1.3; the land keeps its own colours and the moon lights it, as it lights the grass and the
+   cars). The night's light and grade were violet until the look test (below) found them too blue and too magenta.
 6. **The camera** is a longer lens from lower down (64 degrees across, 1.9 m up), as a film's car shots are framed.
+   At night it sits at 1.5 m (`LookPreset.ChaseHeight`), so the sky is a third of the frame, as in the references.
 
 ## Matching the key art (29 Nov 2026)
 
@@ -103,13 +106,38 @@ and its film contrast up (a look's own `Contrast`, 1.075 times the film's 1.06).
 | Level 3, 4200 m (open road) | 9 | 3 | 0 |
 | Level 8, 900 m and 2400 m (night) | 5 | 1 | 6 |
 
+By night the colour and bands matched but the tone was off: the frames' middle L* 4.6 against the references' 10.3.
+
+Second run (owner, 29 Nov 2026: "Run a look test against the key art references and fix all the issues"), the
+preview again. What was off, and what changed:
+
+- **The night was too dark, too blue and too magenta** (middle L* 6 against 10, b* -10 against -5, a* 5 against 2,
+  chroma 12 against 7): the moonlight, fill, shade and grade were violet, Oklahoma's night dirt purple. They are a
+  neutral grey-blue now, the dirt a dark brown-grey as L7's, the moon 0.36 and the film 1.3 (`Palette.cs`).
+- **The Milky Way ran up behind the car**, out of the chase camera's view, where both references fill their skies
+  with it. The whole night sky turns (`LookPreset.SkyTurn`) so it rises across the view ahead, and the camera sits
+  lower at night (1.5 m) so the sky is a third of the frame. The band was violet and its clumps, laid on the sky's
+  x and z, stood up near the horizon as vertical streaks: it is grey-white with a warm heart now, clumped along its
+  own length (`ComicSkyPaint.cginc`). The preview draws the game's river of stars along it too (it drew none).
+- **The cottonwoods were pale yellow-olive** (Level 3 at 700 m, b* off): their leaf photos are lit brighter and
+  yellower (L* 54, b* 40) than L2's trees (L* 40, b* 14). They are toned to a summer cottonwood's mid green at the
+  source (`photo_lib.tone`, `r66_trees.py`). A sun's glow spread up the sky is kept close to the horizon too.
+
+| Frame | Match | Close | Off |
+| --- | --- | --- | --- |
+| Level 3, 700 m (the corn) | 9 | 3 | 0 |
+| Level 3, 1600 m (the truck stop) | 11 | 1 | 0 |
+| Level 3, 4200 m (open road) | 9 | 3 | 0 |
+| Level 8, 900 m | 9 | 3 | 0 |
+| Level 8, 2400 m | 8 | 3 | 1 (the middle, L* 9.6 against 10.3: the road turns from the Milky Way here) |
+
 ![The day frames against L1, L10 and L2's Illinois frame](previews/look_test_day.jpg)
 
-By night the colour (cool, blue) and all three bands match, but the tone is off: the frames' middle is L* 4.6 against
-the references' 10.3 and their brightest twentieth L* 14 against 27. Both references fill half their frame with a
-bright Milky Way and lit people; the chase camera sees the road ahead, with the Milky Way behind it. That is content,
-not the grade: the two references are so alike in tone (under 1 L* apart) that any difference reads as off. Detail
-by day is close, not matched: the references are busier (props, cracks, debris, signs) at the coarser sizes.
+The two night references are under 1 L* apart in tone, so a frame a little brighter or darker reads as off; the two
+night frames pull opposite ways (900 m has the Milky Way in view, 2400 m little of it). Detail by day is close, not
+matched: the references are busier (props, cracks, debris, signs) at the coarser sizes. These are the preview's frames,
+not the game's: the game's own (`tools/look/look_test.sh`, Unity) are still to be measured, and the preview leaves out
+the stars' twinkle, headlights' pools and particles.
 
 ![The night frames against L7 and L2's night frame](previews/look_test_night.jpg)
 

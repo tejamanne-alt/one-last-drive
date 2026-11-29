@@ -62,6 +62,7 @@ namespace OneLastDrive.Game.Rendering
         private int _tier = GraphicsTier.High;
         private bool _moon;
         private Vector3 _milkyNormal = Vector3.forward;
+        private Quaternion _turn = Quaternion.identity;     // the look's turn of the stars (LookPreset.SkyTurn)
 
         // Gathered while building: every star the field draws (constellation stars included).
         private readonly List<Vector3> _starDirs = new List<Vector3>();
@@ -113,7 +114,12 @@ namespace OneLastDrive.Game.Rendering
             _domeMat.SetFloat("_DiscCos", Mathf.Cos(size * Mathf.Deg2Rad));
             _domeMat.SetFloat("_MoonMode", p.Moon ? 1f : 0f);
             _domeMat.SetFloat(StarsId, _stars);
-            _domeMat.SetVector("_MilkyNormal", new Vector4(_milkyNormal.x, _milkyNormal.y, _milkyNormal.z, 0f));
+            // The stars, constellations and Milky Way turn together as the look has them; the dome's gradient stays level.
+            _turn = Quaternion.Euler(p.SkyTurn);
+            _starRenderer.transform.localRotation = _turn;
+            foreach (var c in _constellations.Values) if (c.Renderer != null) c.Renderer.transform.localRotation = _turn;
+            Vector3 mn = NightSky.MilkyNormal(p);
+            _domeMat.SetVector("_MilkyNormal", new Vector4(mn.x, mn.y, mn.z, 0f));
             // A clear night, as L7 is: only a few thin streaks across the stars.
             _domeMat.SetFloat("_CloudCover", p.Moon ? 0.76f : 0.5f);
             _starMat.SetFloat(StarsId, _stars);
@@ -155,7 +161,7 @@ namespace OneLastDrive.Game.Rendering
         /// <summary>World direction to a constellation's centre, for aiming the camera at it.</summary>
         public Vector3 ConstellationDirection(string name)
         {
-            return name != null && _constellations.TryGetValue(name.Trim(), out var c) ? c.Center : new Vector3(0f, 0.7f, 0.7f).normalized;
+            return name != null && _constellations.TryGetValue(name.Trim(), out var c) ? _turn * c.Center : new Vector3(0f, 0.7f, 0.7f).normalized;
         }
 
         public bool IsConstellationShown(string name) =>
@@ -294,11 +300,7 @@ namespace OneLastDrive.Game.Rendering
             return m;
         }
 
-        private static Vector3 Dir(float azDeg, float elDeg)
-        {
-            float az = azDeg * Mathf.Deg2Rad, el = elDeg * Mathf.Deg2Rad;
-            return new Vector3(Mathf.Sin(az) * Mathf.Cos(el), Mathf.Sin(el), Mathf.Cos(az) * Mathf.Cos(el));
-        }
+        private static Vector3 Dir(float azDeg, float elDeg) => NightSky.Dir(azDeg, elDeg);
 
         private static void Basis(Vector3 f, out Vector3 right, out Vector3 up)
         {
@@ -367,7 +369,7 @@ namespace OneLastDrive.Game.Rendering
                 new StarDef("Ruchbah", 3f, 2f, 0.75f), new StarDef("Segin", 6.5f, 0f, 0.7f),
             }, new List<(int, int, float)> { (0, 1, 1f), (1, 2, 1f), (2, 3, 1f), (3, 4, 1f) }, null));
 
-            Vector3 cygnus = Dir(64f, 63f);
+            Vector3 cygnus = NightSky.Cygnus;
             result.Add(MakeConstellation("Cygnus", cygnus, 1.2f, 0f, new[]
             {
                 new StarDef("Deneb", 0f, 8f, 1f), new StarDef("Sadr", 0f, 2f, 0.85f), new StarDef("Eta", 0f, -3f, 0.55f),
@@ -381,7 +383,7 @@ namespace OneLastDrive.Game.Rendering
                 new StarDef("Delta", 2.6f, -1.6f, 0.5f), new StarDef("Gamma", 1f, -2.6f, 0.6f), new StarDef("Beta", -0.2f, -1.3f, 0.6f),
             }, new List<(int, int, float)> { (0, 1, 1f), (0, 2, 1f), (2, 3, 1f), (3, 4, 1f), (4, 5, 1f), (5, 2, 1f) }, null));
 
-            Vector3 scorpius = Dir(170f, 20f);
+            Vector3 scorpius = NightSky.Scorpius;
             result.Add(MakeConstellation("Scorpius", scorpius, 1.2f, 0f, new[]
             {
                 new StarDef("Antares", 0f, 0f, 1f), new StarDef("Dschubba", 4.5f, 1.5f, 0.75f), new StarDef("Pi", 4.8f, -0.8f, 0.6f),
