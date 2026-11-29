@@ -11,7 +11,7 @@ starts: the engines run live, everything else is rendered once into `AudioClip`s
 | `AudioTypes.cs` | `SfxKind`, `MusicMode`, `EngineVoice`, station names, `VoiceFor(VehicleClass)` | no |
 | `Dsp.cs` | Oscillators (PolyBLEP saw and pulse), envelopes, biquads, one-pole, Schroeder reverb, echo, Karplus-Strong pluck | no |
 | `Instruments.cs` | Note renderers: kick, snare, hats, crash, toms, brush, shaker, saw power chords, pad, bass, FM electric piano, brass, pulse lead, glockenspiel, pedal steel, twang guitar, acoustic strum | no |
-| `SfxLibrary.cs` | Renders all 33 one-shots | no |
+| `SfxLibrary.cs` | Renders all 36 one-shots | no |
 | `MusicLibrary.cs` | Composes the score cues, the four radio stations and the wind loop | no |
 | `VoiceLibrary.cs` | Formant-synthesized syllables per speaker, and `VoiceScript`, which turns a line of text into a rhythm of blips | no |
 | `EngineSynth.cs` | `EngineProfile` (one per voice), `EngineModel` (gearbox, on the main thread), `EngineSynth` (sample generator, on the audio thread) | no |
@@ -129,6 +129,17 @@ Every station is run through a car-speaker chain: band-pass, presence peak, satu
 - **Music:** each cue is one method in `MusicLibrary`. Notes are `(beat, midi, length)` lists, and
   rhythms are 16-step strings (`x` hit, `O` open chord, `.` rest). All melodies are original. Keep
   every layer of a cue the same tempo and bar count, or they drift apart.
+
+## The dead
+
+The zombies are heard (owner, 29 Nov 2026: "They are just moving silently"). `EntityViews` gives each one near the
+car (within 34 m) a voice:
+- a low groan (`ZombieGroan`) now and then;
+- a snarl (`ZombieSnarl`) from a runner on its way in, and from any of them at the car or on it.
+
+Both are synthesized by `SfxLibrary.Throat`: a buzz with a growl an octave down, unsteady pitch and breath, through vowel
+formants. Brutes and bloaters play lower, runners higher. One new voice starts every 0.3 s at most, so a crowd is a
+murmur. Every blow on the car is a dull `PanelBang`; a brute's is deeper and comes with a snarl.
 
 ## Wiring notes
 

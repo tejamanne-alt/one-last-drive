@@ -263,7 +263,8 @@ namespace OneLastDrive.Game
                     break;
                 case SimEventType.BruteStopped: a?.Sfx(SfxKind.BigCrash); _cam.Shake(0.9f); Flash(0.3f); break;
                 case SimEventType.BruteSmashed: a?.Sfx(SfxKind.BigCrash); _cam.Shake(0.6f); Flash(0.25f); break;
-                case SimEventType.BruteSlam: _cam.Shake(0.45f); break;
+                case SimEventType.BruteSlam: a?.SfxAt(SfxKind.PanelBang, pos, 1f, 0.7f); a?.SfxAt(SfxKind.ZombieSnarl, pos, 0.9f, 0.7f); _cam.Shake(0.45f); break;
+                case SimEventType.ZombieBlow: a?.SfxAt(SfxKind.PanelBang, pos, 0.8f); _cam.Shake(0.08f); break;
                 case SimEventType.CarImpact:
                     a?.Impact(Mathf.Clamp01(e.Value / 30f), pos);
                     _cam.Shake(Mathf.Clamp(e.Value / 30f, 0.05f, 0.8f));

@@ -52,8 +52,8 @@ Fuel and scrap are the two currencies that tie the loop together: detours earn t
 
 **Zombies.** Ramming is the main attack. Hits build a **Rush** meter that fills boost. Zombie types escalate along the route:
 
-- **Shamblers:** slow, in crowds; satisfying to plow through but they gum up the grille and slow you down.
-- **Runners:** sprint alongside and leap onto the car; shake them off with swerves.
+- **Shamblers:** slow, in crowds; satisfying to plow through but they gum up the grille and slow you down. Stop among them and they close in and beat on the car, and the ones that reach it stay at it until you drive off.
+- **Runners:** sprint alongside and leap onto the car, or beat on it if it's stopped; shake them off with swerves.
 - **Bloaters:** explode on contact, damaging tires and engine. Steer around or hit them from range with a pushed wreck.
 - **Brutes:** huge and too heavy to throw. Any ram, boosted or not, stops the car dead against one; it
   staggers, then comes at the car and pounds on it. Drive away from it, or back off and ram it again: it

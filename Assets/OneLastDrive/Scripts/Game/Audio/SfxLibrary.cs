@@ -26,6 +26,9 @@ namespace OneLastDrive.Game.Audio
                 case SfxKind.Horn: return 0.6f;
                 case SfxKind.RadioStatic: return 0.4f;
                 case SfxKind.Fence: return 0.5f;
+                case SfxKind.ZombieGroan: return 0.6f;
+                case SfxKind.ZombieSnarl: return 0.55f;
+                case SfxKind.PanelBang: return 0.6f;
                 case SfxKind.Explosion:
                 case SfxKind.BigCrash: return 0.95f;
                 default: return 0.75f;
@@ -44,6 +47,22 @@ namespace OneLastDrive.Game.Audio
                     Noise(b, ref r, 60f, 900f, 0.001f, 0.03f, 0.45f);
                     Chirp(b, 640f, 360f, 0.08f, 0.35f, 0.006f); // the cartoon "bonk"
                     Click(b, 0f, 0.4f);
+                    break;
+                // The dead are heard (owner, 29 Nov 2026: "They are just moving silently"): a low groan that sinks as
+                // it goes, a short rough snarl, and a fist on a car panel. Voices, not gore.
+                case SfxKind.ZombieGroan:
+                    b = Buf(1.7f);
+                    Throat(b, ref r, 96f, 72f, 1.45f, 0.18f, 0.6f, 0.22f, Uh);
+                    break;
+                case SfxKind.ZombieSnarl:
+                    b = Buf(0.75f);
+                    Throat(b, ref r, 150f, 112f, 0.55f, 0.03f, 0.9f, 0.5f, Ah);
+                    break;
+                case SfxKind.PanelBang:
+                    b = Buf(0.5f);
+                    Thud(b, 125f, 60f, 0.07f, 1f);
+                    Metal(b, 205f, new[] { 1f, 1.47f, 2.09f, 2.63f, 3.51f }, 0.07f, 0.26f, 0.003f);   // a dull panel, not a bell
+                    Noise(b, ref r, 250f, 2600f, 0.0008f, 0.018f, 0.3f);
                     break;
                 case SfxKind.ZombieSplat:
                     b = Buf(0.5f);
@@ -391,6 +410,44 @@ namespace OneLastDrive.Game.Audio
             {
                 float t = r.Range(from, to);
                 Metal(b, r.Range(1200f, 3200f), new[] { 1f, 1.9f }, 0.03f, gain * (1f - (t - from) / (to - from + 0.01f) * 0.6f), t);
+            }
+        }
+
+        // Formants (centre Hz, Q, gain) of an open, slack throat: "uh" for the groan, "ah" for the snarl, set lower than
+        // a living voice's.
+        private static readonly float[] Uh = { 520f, 5f, 1f, 940f, 6f, 0.55f, 2300f, 8f, 0.22f };
+        private static readonly float[] Ah = { 700f, 4.5f, 1f, 1100f, 5f, 0.6f, 2450f, 7f, 0.28f };
+
+        /// <summary>
+        /// A throat with no one behind it: a buzz at a pitch sliding from f0 to f1, with a growl an octave down (rough,
+        /// 0..1), unsteady pitch, and breath (0..1), through the vowel's formants. Swells, then dies away.
+        /// </summary>
+        private static void Throat(float[] b, ref AudioRand r, float f0, float f1, float dur, float attack, float rough, float breath, float[] vowel)
+        {
+            int bands = vowel.Length / 3;
+            var fs = new Biquad[bands];
+            for (int k = 0; k < bands; k++) fs[k] = Biquad.BandPass(Sr, vowel[k * 3], vowel[k * 3 + 1]);
+            var air = Biquad.LowPass(Sr, 3200f, 0.7f);
+            float p1 = r.Value() * 6.3f, p2 = r.Value() * 6.3f;
+            float phase = 0f, sub = 0f, jitter = 0f;
+            int step = (int)(0.03f * Sr);
+            int n = Math.Min(b.Length, (int)((dur + 0.2f) * Sr));
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / Sr;
+                float k01 = Dsp.Clamp01(t / dur);
+                // Unsteady: a slow wobble and a random drift, re-aimed every 30 ms.
+                if (i % step == 0) jitter = r.Signed();
+                float wobble = 0.05f * (float)(Math.Sin(Dsp.TwoPi * 4.7f * t + p1) * 0.6 + Math.Sin(Dsp.TwoPi * 7.9f * t + p2) * 0.4);
+                float f = (f0 + (f1 - f0) * k01) * (1f + (wobble + jitter * 0.03f) * (0.5f + rough));
+                phase += f / Sr; if (phase >= 1f) phase -= 1f;
+                sub += 0.5f * f / Sr; if (sub >= 1f) sub -= 1f;
+                float buzz = Dsp.Saw(phase, f / Sr) + rough * 0.7f * Dsp.Saw(sub, 0.5f * f / Sr);
+                float x = buzz * (1f - breath * 0.5f) + r.Signed() * breath * 1.4f;
+                float y = 0f;
+                for (int j = 0; j < bands; j++) y += fs[j].Process(x) * vowel[j * 3 + 2];
+                float env = Dsp.AHR(t, attack, dur - 0.22f, 0.22f) * (0.75f + 0.25f * (float)Math.Sin(Math.PI * k01));
+                b[i] += Dsp.SoftClip(air.Process(y) * 2.2f) * env;
             }
         }
 

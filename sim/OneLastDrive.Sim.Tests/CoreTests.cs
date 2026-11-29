@@ -253,6 +253,43 @@ public class CoreTests
     }
 
     [Fact]
+    public void ShamblersBeatOnAStoppedCarAndChaseItWhenItLeaves()
+    {
+        // Owner, 29 Nov 2026: "The zombies are not attacking the car. They are just moving silently."
+        // A few of them 25 m up the road from a parked car (groups nearer the start than 30 m aren't spawned).
+        var sim = new LevelSim(MiniLevel(k => k.Horde(ZombieType.Shambler, 31, 2.3f, 4, 2f)), Level03Springfield.FreshRun());
+        var events = new List<SimEvent>();
+        Run(sim, 28f, s => { s.DrainEvents(events); return new PlayerCommands { Choice = -1 }; });
+        int blows = events.FindAll(e => e.Type == SimEventType.ZombieBlow).Count;
+        int atCar = sim.Zombies.All.FindAll(z => z.State == ZombieState.Attacking).Count;
+        _out.WriteLine($"blows {blows}, at the car {atCar}, integrity {sim.Damage.Integrity:0.00}");
+        Assert.True(atCar >= 2, "the dead that reach a parked car stay at it");
+        Assert.True(blows >= 6, "and beat on it");
+        Assert.True(sim.Damage.Integrity < 1f);
+        Assert.DoesNotContain(events, e => e.Type == SimEventType.ZombieKilled);   // walking into a parked car throws no one
+
+        // Drive off: the blows stop, and they come after the car.
+        events.Clear();
+        Run(sim, 4f, s => { s.DrainEvents(events); return Floor(); });
+        events.Clear();
+        Run(sim, 2f, s => { s.DrainEvents(events); return Floor(); });
+        Assert.DoesNotContain(events, e => e.Type == SimEventType.ZombieBlow);
+        Assert.DoesNotContain(sim.Zombies.All, z => z.State == ZombieState.Attacking);
+    }
+
+    [Fact]
+    public void ARunnerSprintingAtAParkedCarGoesForItInsteadOfBouncingOff()
+    {
+        var sim = new LevelSim(MiniLevel(k => k.Horde(ZombieType.Runner, 45, 0f, 1, 0.1f)), Level03Springfield.FreshRun());
+        var events = new List<SimEvent>();
+        Run(sim, 10f, s => { s.DrainEvents(events); return new PlayerCommands { Choice = -1 }; });
+        var runner = sim.Zombies.All.Find(z => z.Type == ZombieType.Runner);
+        _out.WriteLine($"runner {runner.State}, blows {events.FindAll(e => e.Type == SimEventType.ZombieBlow).Count}");
+        Assert.DoesNotContain(events, e => e.Type == SimEventType.ZombieKilled);
+        Assert.True(runner.State == ZombieState.Attacking || runner.State == ZombieState.Latched, "on the car or at it");
+    }
+
+    [Fact]
     public void RammingABruteAgainAndAgainDropsItWhereItStands()
     {
         var sim = new LevelSim(MiniLevel(k => k.Horde(ZombieType.Brute, 200, 2.3f, 1, 0.1f)), Level03Springfield.FreshRun());

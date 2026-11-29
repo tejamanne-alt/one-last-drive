@@ -39,8 +39,15 @@ namespace OneLastDrive.Game
             public Quaternion Rot, FromRot;
             public bool Drawn;
             public float AirTime;             // flung: how long the flight lasts, so the thrown clip lands with it
+            public float VoiceAt;             // when it next makes a sound (0: not yet set)
         }
         private readonly Dictionary<int, ZView> _zv = new Dictionary<int, ZView>();
+
+        // The dead are heard (owner, 29 Nov 2026: "The zombies are not attacking the car. They are just moving silently"):
+        // each one near the car groans now and then, a runner snarls as it comes, and those at the car or on it snarl as
+        // they go at it. The voices take turns (one new one each VoiceGap at most), so a crowd is a murmur.
+        private const float VoiceRange = 34f, VoiceGap = 0.3f;
+        private float _voiceFree;
 
         public VehicleView BossView => _boss;
 
@@ -140,6 +147,24 @@ namespace OneLastDrive.Game
             stack.Push(p);
         }
 
+        private void Voice(Zombie z, ZView v, Vector3 pos)
+        {
+            var a = Audio.AudioDirector.Instance;
+            if (a == null || _car == null || !z.Alive) return;
+            float now = Time.time;
+            if (v.VoiceAt == 0f) v.VoiceAt = now + Random.Range(0.5f, 6f);
+            if (now < v.VoiceAt || now < _voiceFree) return;
+            bool at = z.State == ZombieState.Attacking || z.State == ZombieState.Latched;
+            bool coming = z.State == ZombieState.Chase;
+            v.VoiceAt = now + (at ? Random.Range(1.4f, 2.8f) : coming ? Random.Range(2.5f, 5.5f) : Random.Range(5f, 10f));
+            if (z.State == ZombieState.Staggered || (pos - _car.position).sqrMagnitude > VoiceRange * VoiceRange) return;
+            bool snarl = at || (coming && z.Type == ZombieType.Runner);
+            float pitch = z.Type == ZombieType.Brute ? 0.68f : z.Type == ZombieType.Bloater ? 0.82f
+                        : z.Type == ZombieType.Runner ? 1.12f : 0.9f + (z.AnimSeed % 1f) * 0.22f;
+            a.SfxAt(snarl ? Audio.SfxKind.ZombieSnarl : Audio.SfxKind.ZombieGroan, pos + Vector3.up * 1.5f, at ? 1f : 0.85f, pitch);
+            _voiceFree = now + VoiceGap;
+        }
+
         private void RenderZombies(float dt)
         {
             _seen.Clear();
@@ -229,6 +254,7 @@ namespace OneLastDrive.Game
                 v.Rot = rot;
                 v.Drawn = true;
                 tr.SetPositionAndRotation(pos, rot);
+                Voice(z, v, pos);
             }
             _scratch.Clear();
             foreach (var kv in _zombies) if (!_seen.Contains(kv.Key)) _scratch.Add(kv.Key);

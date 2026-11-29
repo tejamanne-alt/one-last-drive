@@ -4,7 +4,7 @@ using System.Numerics;
 namespace OneLastDrive.Core
 {
     /// <summary>
-    /// What one of the dead is doing. Attacking: a brute at the car, pounding on it. Down: dead on the road, thrown
+    /// What one of the dead is doing. Attacking: at the car, pounding on it (a brute, or any of them at a slow car). Down: dead on the road, thrown
     /// there (Flung, then Down) or, for a brute, collapsed where it stood (<see cref="Zombie.Collapsed"/>).
     /// </summary>
     public enum ZombieState { Idle, Wander, Chase, Latched, Flung, Down, Staggered, Attacking }
@@ -32,7 +32,7 @@ namespace OneLastDrive.Core
         public bool PounceRolled;
         public Vector2 WanderTarget;
         public bool Collapsed;        // killed where it stood (a brute), not thrown
-        public float AttackTimer;     // brute: time to its next blow on the car
+        public float AttackTimer;     // attacking: time to its next blow on the car
         public float Grip;            // latched: seconds of hold left before it slips off
 
         public bool Alive => State != ZombieState.Flung && State != ZombieState.Down && !Removed;
@@ -52,6 +52,16 @@ namespace OneLastDrive.Core
         public const float BruteReach = 0.9f;        // gap to the car within which a brute pounds on it
         public const float BruteSlamEvery = 1.3f;    // seconds between blows
         public const float BruteSlamDamage = 0.035f;
+        /// <summary>
+        /// The rest of the dead go for a slow or stopped car too (owner, 29 Nov 2026: "The zombies are not attacking the
+        /// car. They are just moving silently"): under <see cref="AttackSpeed"/> one that reaches the car stops at it and
+        /// beats on the panels and glass, a blow every second or so (a runner faster), until the car pulls away.
+        /// </summary>
+        public const float AttackSpeed = 4f;
+        public const float WalkerReach = 0.35f;
+        public const float WalkerBlowEvery = 1.05f;
+        public const float RunnerBlowEvery = 0.75f;
+        public const float WalkerBlowDamage = 0.011f;
         /// <summary>
         /// How long a rider holds on before it slips off by itself, at most (and less the faster the car goes). With no
         /// limit, one that got on rode the bonnet until the driver swerved it off, and on a straight it seemed stuck to
@@ -225,6 +235,7 @@ namespace OneLastDrive.Core
                     float lead = MathX.Clamp(dist / (speed + pSpeed + 1f), 0f, z.Type == ZombieType.Runner ? 1.4f : 0.6f);
                     Vector2 target = pPos + pVel * lead;
                     if (z.Type == ZombieType.Brute && dist < 18f) speed *= 2.6f; // the charge
+                    else if (z.Type == ZombieType.Shambler && dist < 4f) speed *= 1.7f; // the lunge at the car
                     desired = MathX.SafeNormalize(target - zp, Vector2.Zero) * speed;
                 }
                 else
@@ -326,24 +337,26 @@ namespace OneLastDrive.Core
         }
 
         /// <summary>
-        /// A brute at the car: it stands its ground facing the car and brings its fists down on it every
-        /// <see cref="BruteSlamEvery"/> seconds, until the car gets away (then it gives chase) or rams it again.
-        /// Returns true when it's handled for this tick.
+        /// One of the dead at the car: it stands its ground facing the car and beats on it, a brute every
+        /// <see cref="BruteSlamEvery"/> seconds (a blow that rocks the car), the rest faster and lighter, until the car
+        /// gets away (then it gives chase) or hits it. Returns true when it's handled for this tick.
         /// </summary>
         private bool UpdateAttacking(Zombie z, float dt)
         {
             var player = _sim.Player;
+            bool brute = z.Type == ZombieType.Brute;
+            float reach = brute ? BruteReach : WalkerReach;
             Vector2 zp = z.Pos2;
             Vector2 edge = player.Box.ClosestPoint(zp);
             float gap = Vector2.Distance(zp, edge) - z.Radius;
-            if (gap > BruteReach + 0.8f)
+            if (gap > reach + 0.8f || (!brute && player.Speed > AttackSpeed * 1.5f))
             {
                 z.State = ZombieState.Chase;   // the car got away: after it
                 return false;
             }
             // Lean in to stay at the car, facing it.
             Vector2 toCar = MathX.SafeNormalize(edge - zp, Vector2.Zero);
-            z.Velocity = MathX.Damp(z.Velocity, gap > 0.15f ? toCar * 1.2f : Vector2.Zero, 6f, dt);
+            z.Velocity = MathX.Damp(z.Velocity, gap > 0.12f ? toCar * (brute ? 1.2f : 1.6f) : Vector2.Zero, 6f, dt);
             zp += z.Velocity * dt;
             z.Yaw = MathX.YawOf(toCar);
             z.Loc = _sim.Track.Locate(zp, z.Loc);
@@ -351,15 +364,25 @@ namespace OneLastDrive.Core
             z.AttackTimer -= dt;
             if (z.AttackTimer <= 0f)
             {
-                z.AttackTimer = BruteSlamEvery;
-                if (gap < BruteReach)
+                // Out of step with each other: a crowd at the car drums on it rather than hitting as one.
+                z.AttackTimer = brute ? BruteSlamEvery : (z.Type == ZombieType.Runner ? RunnerBlowEvery : WalkerBlowEvery) * (0.9f + z.AnimSeed * 0.02f);
+                if (gap < reach)
                 {
                     HitZone zone = player.ZoneOf(edge);
-                    _sim.DamagePlayer(BruteSlamDamage, zone, true, "brute_slam");
-                    _sim.ShakeAllLatched = true;
-                    // The blow rocks the car and checks any creep forward.
-                    player.Velocity *= 0.6f;
-                    _sim.Emit(new SimEvent(SimEventType.BruteSlam, z.Position, 1f, (int)zone, "BANG"));
+                    if (brute)
+                    {
+                        _sim.DamagePlayer(BruteSlamDamage, zone, true, "brute_slam");
+                        _sim.ShakeAllLatched = true;
+                        // The blow rocks the car and checks any creep forward.
+                        player.Velocity *= 0.6f;
+                        _sim.Emit(new SimEvent(SimEventType.BruteSlam, z.Position, 1f, (int)zone, "BANG"));
+                    }
+                    else
+                    {
+                        // Fists and nails on the panels and glass; the window grilles take most of it.
+                        _sim.DamagePlayer(WalkerBlowDamage * (_sim.Mods.CageWindows ? 0.45f : 1f), zone, false, "zombie_blow");
+                        _sim.Emit(new SimEvent(SimEventType.ZombieBlow, z.Position, 0.4f, (int)zone, null));
+                    }
                 }
             }
             CollideWithPlayer(z, dt);
@@ -388,6 +411,9 @@ namespace OneLastDrive.Core
             if (!Collision2D.ObbCircle(player.Box, z.Pos2, z.Radius, out Contact c)) return;
             Vector2 carVel = player.PointVelocity(c.Point);
             float closing = Vector2.Dot(carVel - z.Velocity, c.Normal);
+            // The car driving into it, not it walking (or a runner sprinting) into the car: a parked car doesn't throw
+            // the dead that come at it, they get to beat on it.
+            float ram = Vector2.Dot(carVel, c.Normal);
             var mods = _sim.Mods;
             float crowdResist = MathX.Clamp01(player.Spec.CrowdResistance + mods.CrowdResistBonus);
             HitZone zone = player.ZoneOf(c.Point);
@@ -400,8 +426,6 @@ namespace OneLastDrive.Core
 
             if (z.Type == ZombieType.Brute)
             {
-                // The car driving into it, not the brute walking into the car.
-                float ram = Vector2.Dot(carVel, c.Normal);
                 if (ram > 3f)
                 {
                     // Too heavy to throw, whatever hits it: the car stops dead and the brute takes the blow. A boost
@@ -439,7 +463,7 @@ namespace OneLastDrive.Core
             }
 
             float killSpeed = 6.5f * mods.ZombieKillSpeedMul;
-            if (closing > killSpeed)
+            if (ram > killSpeed)
             {
                 Fling(z, player, c.Normal, closing);
                 float slow = closing * 0.055f * (1f - crowdResist);
@@ -453,13 +477,18 @@ namespace OneLastDrive.Core
             {
                 PushOut(z, c);
                 // A nudge too slow to throw them rocks them back on their heels.
-                if (closing > 1.5f && z.State != ZombieState.Staggered)
+                if (ram > 1.5f && z.State != ZombieState.Staggered)
                 {
                     z.State = ZombieState.Staggered;
                     z.Timer = 0.7f;
-                    z.Velocity = c.Normal * MathX.Min(closing, 3f);
+                    z.Velocity = c.Normal * MathX.Min(ram, 3f);
                 }
-                if (player.Speed < 4f) _sim.DamagePlayer(0.012f * dt, zone, false, "zombie_claws"); // clawing at a stopped car
+                // At a slow or stopped car they stop and beat on it (UpdateAttacking), the first blow soon.
+                else if (player.Speed < AttackSpeed && z.State != ZombieState.Staggered && z.State != ZombieState.Attacking)
+                {
+                    z.State = ZombieState.Attacking;
+                    z.AttackTimer = 0.3f + z.AnimSeed * 0.04f;
+                }
             }
         }
 
