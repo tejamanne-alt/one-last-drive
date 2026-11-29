@@ -174,7 +174,10 @@ dust, the road's wear at a distance), not the print.
 ## Tiers
 
 `GraphicsTier.Apply(tier)` sets Unity's quality settings and tells every enabled `ComicPostFX` and the
-`SkyRig`. Mac and Windows always run **High**; phones start from `GraphicsTier.AutoDetect()`. If frames stay over
+`SkyRig`. Mac and Windows always run **High**; phones start from `GraphicsTier.AutoDetect()`: High from about 6 GB of
+memory (every iPhone since the 13 Pro), Medium from 3.5 GB, else Low. The settings menu shows what AUTO chose
+("AUTO (HIGH)"). A tier chosen by hand is kept, except that saves from before 29 Nov 2026 go back to AUTO once: the
+owner's iPhone 17 Pro Max had LOW saved and played both demo levels without shadows. If frames stay over
 budget for 4 s, the `FramePacer` steps down, look last:
 1. resolution to 85%, then 72% (still sharp at a phone's 460 dpi);
 2. the frame rate from 60 to a steady 30;
