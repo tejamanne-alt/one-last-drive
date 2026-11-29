@@ -1096,7 +1096,9 @@ namespace OneLastDrive.Core
                 Vector3 w = Track.Paths[lm.Path].WorldAt(lm.S, lm.D);
                 Vector2 to = MathX.XZ(w) - Player.Pos2;
                 float dist = to.Length();
-                if (dist < 10f || dist > 170f) continue;
+                // From 260 m: at 170 a landmark was in view for under four seconds at the speeds the owner drove
+                // Level 8 (160 km/h; playtest, 29 Nov 2026).
+                if (dist < 10f || dist > 260f) continue;
                 float cos = Vector2.Dot(to / dist, Player.Forward);
                 if (cos < 0.5f) continue;
                 if (dist < best) { best = dist; LandmarkInView = lm; }
