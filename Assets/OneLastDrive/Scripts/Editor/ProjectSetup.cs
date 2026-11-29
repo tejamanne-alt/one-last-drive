@@ -20,10 +20,10 @@ namespace OneLastDrive.EditorTools
         public const string MainScene = "Assets/OneLastDrive/Scenes/Boot.unity";
         private const string Marker = "Library/OneLastDrive.setup";
 
-        // Project identity and signing. These are enforced: re-applied on every editor load and
-        // before every build, and written into the generated Xcode project, so a Build Profile
-        // override or an appended Xcode project can't lose them. Change them here.
-        // SetupVersion only re-runs the one-time defaults in Run (orientation, backends, ...).
+        // Project identity, signing and the landscape-only orientation. These are enforced: re-applied
+        // on every editor load and before every build, and written into the generated Xcode project,
+        // so a Build Profile override or an appended Xcode project can't lose them. Change them here.
+        // SetupVersion only re-runs the one-time defaults in Run (version, backends, ...).
         public const string SetupVersion = "2";
         public const string CompanyName = "Astradite";
         public const string ProductName = "One Last Drive";
@@ -46,7 +46,7 @@ namespace OneLastDrive.EditorTools
                 if (EditorApplication.isPlayingOrWillChangePlaymode) return;
                 EnsureBuildScenes();
                 if (!SetUpCurrent) Run(false);
-                EnsureIdentity();
+                EnsureEnforced();
                 CheckInputHandling(true);
                 OpenBootSceneIfUntitled();
             };
@@ -68,11 +68,6 @@ namespace OneLastDrive.EditorTools
             PlayerSettings.iOS.buildNumber = "1";
             PlayerSettings.Android.bundleVersionCode = 1;
             PlayerSettings.colorSpace = ColorSpace.Linear;
-            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
-            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
-            PlayerSettings.allowedAutorotateToLandscapeRight = true;
-            PlayerSettings.allowedAutorotateToPortrait = false;
-            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.runInBackground = false;
 
 #if UNITY_2021_2_OR_NEWER
@@ -126,13 +121,38 @@ namespace OneLastDrive.EditorTools
             TickOverrideIdentifierBoxes();
         }
 
-        /// <summary>Applies the identity if anything differs; true if it changed something.</summary>
-        public static bool EnsureIdentity()
+        /// <summary>
+        /// Landscape only, either way round (owner, 29 Nov 2026: "The game should always open in landscape mode when
+        /// phone orientation is locked in portrait mode"). A phone's rotation lock only holds apps that allow
+        /// portrait, so an app that declares no portrait orientation opens in landscape whatever the lock says.
+        /// iPad honours that list only for a full-screen app, so the game is full screen there too.
+        /// </summary>
+        public static bool LandscapeCurrent() =>
+            PlayerSettings.defaultInterfaceOrientation == UIOrientation.AutoRotation &&
+            PlayerSettings.allowedAutorotateToLandscapeLeft && PlayerSettings.allowedAutorotateToLandscapeRight &&
+            !PlayerSettings.allowedAutorotateToPortrait && !PlayerSettings.allowedAutorotateToPortraitUpsideDown &&
+            PlayerSettings.iOS.requiresFullScreen;
+
+        public static void ApplyLandscape()
         {
-            if (IdentityCurrent()) return false;
-            ApplyIdentity();
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.iOS.requiresFullScreen = true;
+        }
+
+        /// <summary>Applies the identity and the landscape-only orientation where they differ; true if it changed something.</summary>
+        public static bool EnsureEnforced()
+        {
+            bool identity = !IdentityCurrent(), landscape = !LandscapeCurrent();
+            if (!identity && !landscape) return false;
+            if (identity) ApplyIdentity();
+            if (landscape) ApplyLandscape();
             AssetDatabase.SaveAssets();
-            Debug.Log("[OneLastDrive] Package name / bundle identifier set to " + BundleId + ", iOS automatic signing with team " + AppleTeamId + ".");
+            if (identity) Debug.Log("[OneLastDrive] Package name / bundle identifier set to " + BundleId + ", iOS automatic signing with team " + AppleTeamId + ".");
+            if (landscape) Debug.Log("[OneLastDrive] Orientation set to landscape only, either way round (full screen on iPad).");
             return true;
         }
 
@@ -313,8 +333,8 @@ namespace OneLastDrive.EditorTools
 
         private static void Build(BuildTarget target, string path)
         {
-            // The one-time defaults if this checkout hasn't had them; identity and signing are
-            // applied again by IdentityBuildStep.
+            // The one-time defaults if this checkout hasn't had them; identity, signing and the
+            // orientation are applied again by IdentityBuildStep.
             ProjectSetup.EnsureSetUp();
             ProjectSetup.EnsureBuildScenes();
             var options = new BuildPlayerOptions
@@ -332,20 +352,20 @@ namespace OneLastDrive.EditorTools
     }
 
     /// <summary>
-    /// Every build, from any menu or Build Profile: re-applies the package name / bundle identifier
-    /// and signing before it starts, and for iOS writes the bundle identifier, team and automatic
-    /// signing into the generated Xcode project, including one Unity appended to rather than replaced.
+    /// Every build, from any menu or Build Profile: re-applies the package name / bundle identifier,
+    /// signing and the landscape-only orientation before it starts, and for iOS writes them into the
+    /// generated Xcode project, including one Unity appended to rather than replaced.
     /// </summary>
     public sealed class IdentityBuildStep : IPreprocessBuildWithReport, IPostprocessBuildWithReport
     {
         public int callbackOrder => 0;
 
-        public void OnPreprocessBuild(BuildReport report) => ProjectSetup.EnsureIdentity();
+        public void OnPreprocessBuild(BuildReport report) => ProjectSetup.EnsureEnforced();
 
         public void OnPostprocessBuild(BuildReport report)
         {
 #if UNITY_IOS
-            if (report.summary.platform == BuildTarget.iOS) XcodeSigning.Apply(report.summary.outputPath);
+            if (report.summary.platform == BuildTarget.iOS) XcodeProject.Apply(report.summary.outputPath);
 #endif
         }
     }

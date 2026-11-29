@@ -528,6 +528,16 @@ namespace OneLastDrive.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
         {
+            // Landscape only, either way round, whatever the phone's rotation lock says (owner, 29 Nov 2026: "The game
+            // should always open in landscape mode when phone orientation is locked in portrait mode"). The build
+            // declares no portrait orientation (ProjectSetup.ApplyLandscape), so the phone opens the game in landscape;
+            // this holds it there, and turns it to landscape if a build ever started in portrait.
+            if (Application.isMobilePlatform)
+            {
+                Screen.autorotateToPortrait = Screen.autorotateToPortraitUpsideDown = false;
+                Screen.autorotateToLandscapeLeft = Screen.autorotateToLandscapeRight = true;
+                Screen.orientation = Screen.width < Screen.height ? ScreenOrientation.LandscapeLeft : ScreenOrientation.AutoRotation;
+            }
             // Remove a default scene camera if one exists; the game brings its own.
             foreach (var cam in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
                 if (cam.GetComponentInParent<GameFlow>() == null && cam.gameObject.name == "Main Camera") UnityEngine.Object.Destroy(cam.gameObject);

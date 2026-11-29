@@ -41,9 +41,11 @@ upgrade carry-over; save and continue.
 
 Identity and signing: package name / bundle identifier `com.astradite.onelastdrive` on Android,
 iOS, Mac and Windows, company Astradite, product One Last Drive, and iOS **automatic signing** with
-Apple team `JYC5MKYDS7`. These are enforced: the editor re-applies them on every load and before
-every build, and writes them into the generated Xcode project (so a Build Profile override or an
-Xcode project built with "Append" can't lose them). Change them in
+Apple team `JYC5MKYDS7`. The game is **landscape only**, either way round, so a phone opens it in
+landscape even with its rotation lock on portrait (iPad: full screen, so the same holds). These are
+enforced: the editor re-applies them on every load and before every build, and writes them into the
+generated Xcode project, Info.plist included (so a Build Profile override or an Xcode project built
+with "Append" can't lose them); the game also holds landscape at boot. Change them in
 `Assets/OneLastDrive/Scripts/Editor/ProjectSetup.cs`. Version 0.1.0 and the other player defaults
 are applied once per checkout (bump `SetupVersion` there to re-apply).
 

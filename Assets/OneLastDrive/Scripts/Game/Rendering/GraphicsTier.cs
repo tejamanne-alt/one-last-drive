@@ -89,10 +89,8 @@ namespace OneLastDrive.Game.Rendering
             if (Mathf.Abs(scale - ResolutionScale) < 0.01f) return;
             int nativeW = Display.main.systemWidth, nativeH = Display.main.systemHeight;
             if (nativeW <= 0 || nativeH <= 0) return;
-            // Keep the orientation the app is currently in.
-            bool landscape = Screen.width >= Screen.height;
-            int w = landscape ? Mathf.Max(nativeW, nativeH) : Mathf.Min(nativeW, nativeH);
-            int h = landscape ? Mathf.Min(nativeW, nativeH) : Mathf.Max(nativeW, nativeH);
+            // The game is landscape only (ProjectSetup.ApplyLandscape), so the long side is the width.
+            int w = Mathf.Max(nativeW, nativeH), h = Mathf.Min(nativeW, nativeH);
             Screen.SetResolution(Mathf.RoundToInt(w * scale), Mathf.RoundToInt(h * scale), true);
             ResolutionScale = scale;
         }
