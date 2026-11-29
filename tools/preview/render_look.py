@@ -31,10 +31,12 @@ ATLAS = os.path.join(SHADERS, "..", "Atlases", "shared_atlas.png")
 W, H = 2868, 1320          # iPhone 17 Pro Max, held sideways
 CACHE = os.path.join(tempfile.gettempdir(), "old_look_cache")
 
-# ComicPostFX's settings (its defaults), and the print's (tuned on L1 against L11).
+# ComicPostFX's settings (its defaults), and the print's (fit_print.py's, which ComicPostFX's defaults also are).
 POST = dict(Exposure=1.25, Contrast=1.06, Bloom=0.55, BloomThreshold=1.1, Vignette=0.28, Grain=1.0, Ink=1.0,
             EdgeNormal=0.55, EdgeDepth=0.12)
-PRINT = dict(_ComicA=(1.0, 1.0, 1.8, 0.0038), _ComicB=(1.0, 2.2, 1.0, 0.05), _ComicC=(1.0, 0.007, 0.8, 1.0))
+sys.path.insert(0, HERE)
+from comic_still import DEFAULTS as PRINT_DEFAULTS, lut_path, read_lut  # noqa: E402
+PRINT = {k: v for k, v in PRINT_DEFAULTS.items() if k.startswith("_Comic")}
 
 
 def lin(c):
@@ -318,7 +320,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--film", action="store_true", help="the film alone, no print")
     ap.add_argument("--speed", type=float, default=25.0, help="the car's speed, m/s, for the camera and motion blur")
-    ap.add_argument("--set", action="append", default=[], help="override a print uniform, e.g. ComicA=1,1,1.8,0.0038")
+    ap.add_argument("--set", action="append", default=[], help="override a print uniform, e.g. ComicA=1,0.5,1,0.0045")
     a = ap.parse_args()
     for s in a.set:
         k, v = s.split("=")
@@ -677,6 +679,15 @@ def main():
         comic["_ComicA"] = (0.0,) + tuple(comic["_ComicA"][1:])
     for k, v in comic.items():
         setu(post, k, v)
+    # The look's print colour table, as ComicPostFX loads it.
+    lut = read_lut(lut_path("night" if night else "day"))
+    n = lut.shape[0]
+    lut_tex = ctx.texture((n * n, n), 3, (np.clip(lut, 0, 1) * 255 + 0.5).astype("u1").transpose(1, 0, 2, 3).tobytes())
+    lut_tex.filter = (moderngl.LINEAR, moderngl.LINEAR)
+    lut_tex.repeat_x = lut_tex.repeat_y = False
+    lut_tex.use(location=3)
+    setu(post, "_PrintLut", 3)
+    setu(post, "_PrintLutSize", (float(n), 0.0, 0.0, 0.0))
     setu(post, "_InkTone", tuple(lk["ink"][:3]) + (1.0,))
     setu(post, "_PaperTone", tuple(lk["paper"][:3]) + (1.0,))
     ctx.disable(moderngl.DEPTH_TEST)

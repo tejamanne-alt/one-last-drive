@@ -44,25 +44,35 @@ namespace OneLastDrive.Game.Rendering
         [Tooltip("The lens's darkening toward the corners.")]
         public float Vignette = 0.28f;
 
+        // The print's settings were fitted to the owner's references (tools/preview/fit_print.py: L1 printed against
+        // L11, L7 against its comic); the dot size, the dots' cool cast and the local contrast were set from L11.
         [Header("The print (L11)")]
         [Tooltip("0: the film alone (L1). 1: printed as a comic (L11).")]
         [Range(0f, 1f)] public float Comic = 1f;
-        [Tooltip("The print's tone curve: darks lifted, highlights pressed down, so the ink carries the dark.")]
-        public float PrintTone = 1f;
-        [Tooltip("How rich the print's colour is (1 as filmed); pale colours gain the most.")]
-        public float PrintColour = 1.8f;
-        [Tooltip("The dot screen's cell, as a share of the screen height.")]
-        public float DotSize = 0.0038f;
+        [Tooltip("Each tone pulled from the picture round it, so clouds stand off the sky.")]
+        public float LocalContrast = 0.5f;
+        [Tooltip("How much of the print's colour table (fitted from the references) to use: 0 the film's colour.")]
+        [Range(0f, 1f)] public float PrintColour = 1f;
+        [Tooltip("The dot screen's cell, as a share of the screen height (L11's: a 4.5 px period on 1024 lines).")]
+        public float DotSize = 0.0045f;
+        [Tooltip("How strongly the dots show.")]
+        public float Dots = 0.775f;
+        [Tooltip("How dark the dots are, against the tint between them.")]
+        public float DotDarkness = 0.535f;
+        [Tooltip("How blue-violet the dots go where the colour is pale (the sky).")]
+        public float DotCoolness = 1.5f;
         [Tooltip("Ink lines drawn from the picture's edges and streaks.")]
-        public float Lines = 1f;
+        public float Lines = 0.65f;
         [Tooltip("How faint an edge the lines still catch.")]
-        public float LineSensitivity = 2.2f;
+        public float LineSensitivity = 8f;
         [Tooltip("Hatching in the shadow.")]
-        public float Hatching = 1f;
+        public float Hatching = 2.5f;
         [Tooltip("Print-space lightness under which the picture prints as shadow wherever it is.")]
-        public float ShadowLevel = 0.05f;
+        public float ShadowLevel = 0.2f;
+        [Tooltip("How much darker than the picture round it a place must be to start printing as shadow (1 any darker).")]
+        public float ShadowStart = 0.87f;
         [Tooltip("The paper: its grain, its cream, its worn edge.")]
-        public float Paper = 1f;
+        public float Paper = 1.5f;
         [Tooltip("The worn edge's width, as a share of the screen's short side.")]
         public float PaperEdge = 0.007f;
         [Tooltip("How far the plates sit out of register, pixels on a 1080-line screen.")]
@@ -100,6 +110,9 @@ namespace OneLastDrive.Game.Rendering
         private static readonly int ComicAId = Shader.PropertyToID("_ComicA");
         private static readonly int ComicBId = Shader.PropertyToID("_ComicB");
         private static readonly int ComicCId = Shader.PropertyToID("_ComicC");
+        private static readonly int ComicEId = Shader.PropertyToID("_ComicE");
+        private static readonly int PrintLutId = Shader.PropertyToID("_PrintLut");
+        private static readonly int PrintLutSizeId = Shader.PropertyToID("_PrintLutSize");
         private static readonly int InkToneId = Shader.PropertyToID("_InkTone");
         private static readonly int PaperToneId = Shader.PropertyToID("_PaperTone");
 
@@ -110,6 +123,8 @@ namespace OneLastDrive.Game.Rendering
         private Color _paper = new Color(0.95f, 0.92f, 0.83f, 1f);
         private Color _grade = Color.white;
         private float _saturation = 1f, _lookExposure = 1f;
+        private Texture2D _lut;
+        private string _lutName;
         private Color _shadowTone = Color.white, _lightTone = Color.white;
 
         public Camera Camera => _cam;
@@ -124,6 +139,7 @@ namespace OneLastDrive.Game.Rendering
             _grade = p.GradeTint.maxColorComponent > 0.01f ? p.GradeTint : Color.white;
             _saturation = p.GradeSaturation > 0.01f ? p.GradeSaturation : 1f;
             _lookExposure = p.Exposure > 0.01f ? p.Exposure : 1f;
+            LoadLut(string.IsNullOrEmpty(p.PrintLut) ? "day" : p.PrintLut);
             // The cinema split: shadows lean to the state's shadow tint, the light to the sun's colour.
             _shadowTone = Tone(p.ShadowTint);
             _lightTone = Tone(p.SunColor);
@@ -158,6 +174,32 @@ namespace OneLastDrive.Game.Rendering
         private void OnDestroy()
         {
             if (_mat != null) Destroy(_mat);
+            if (_lut != null) Destroy(_lut);
+        }
+
+        /// <summary>
+        /// The look's print colour table, Resources/Looks/print_<paramref name="name"/>.bytes: one byte N, then an N*N x N
+        /// RGB image, N slices of red across by green up, one per step of blue (as fit_print.py writes it). Linear data,
+        /// not a picture: no sRGB conversion, no mipmaps, bilinear, clamped.
+        /// </summary>
+        private void LoadLut(string name)
+        {
+            if (name == _lutName && _lut != null) return;
+            var asset = Resources.Load<TextAsset>("Looks/print_" + name);
+            if (asset == null || asset.bytes.Length < 2) { Debug.LogWarning("ComicPostFX: no print colour table " + name); return; }
+            byte[] b = asset.bytes;
+            int n = b[0];
+            if (b.Length < 1 + n * n * n * 3) { Debug.LogWarning("ComicPostFX: print colour table " + name + " is short"); return; }
+            if (_lut != null) Destroy(_lut);
+            _lut = new Texture2D(n * n, n, TextureFormat.RGB24, false, true)
+            {
+                name = "PrintLut " + name, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave,
+            };
+            var data = new byte[n * n * n * 3];
+            System.Array.Copy(b, 1, data, 0, data.Length);
+            _lut.LoadRawTextureData(data);
+            _lut.Apply(false, true);
+            _lutName = name;
         }
 
         private void EnsureMaterial()
@@ -220,8 +262,11 @@ namespace OneLastDrive.Game.Rendering
             _mat.SetFloat(CamFarId, _cam != null ? _cam.farClipPlane : 1000f);
             _mat.SetFloat(ThresholdId, BloomThreshold);
             // The print works in print space (gamma-encoded): its ink and paper go in as their sRGB values, unconverted.
-            _mat.SetVector(ComicAId, new Vector4(Comic, PrintTone, PrintColour, DotSize));
+            bool lut = _lut != null;
+            _mat.SetVector(ComicAId, new Vector4(Comic, LocalContrast, lut ? PrintColour : 0f, DotSize));
             _mat.SetVector(ComicBId, new Vector4(Lines, LineSensitivity, Hatching, ShadowLevel));
+            _mat.SetVector(ComicEId, new Vector4(Dots, DotDarkness, DotCoolness, ShadowStart));
+            if (lut) { _mat.SetTexture(PrintLutId, _lut); _mat.SetVector(PrintLutSizeId, new Vector4(_lut.height, 0f, 0f, 0f)); }
             _mat.SetVector(ComicCId, new Vector4(Paper, PaperEdge, Misregister, Creases));
             _mat.SetVector(InkToneId, new Vector4(_ink.r, _ink.g, _ink.b, 1f));
             _mat.SetVector(PaperToneId, new Vector4(_paper.r, _paper.g, _paper.b, 1f));

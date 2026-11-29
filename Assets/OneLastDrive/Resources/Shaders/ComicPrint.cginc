@@ -24,10 +24,13 @@ float4 _ShadowTone; // rgb: where the shadows lean (cool)
 float4 _LightTone;  // rgb: where the light leans (warm)
 float4 _GradeTint;  // rgb: the state's tint
 
-float4 _ComicA;     // x amount (0 film, 1 print), y the print's tone curve (0..1), z colour, w dot size (of screen height)
+float4 _ComicA;     // x amount (0 film, 1 print), y local contrast, z the print's colour (its LUT, 0..1), w dot size
 float4 _ComicB;     // x line strength, y line sensitivity, z hatching, w shadow: the lightness hatching starts under
 float4 _ComicC;     // x paper, y worn edge width (fraction of the short side), z misregistration (px at 1080), w creases
+float4 _ComicE;     // the dots: x how strongly, y how dark, z how cool; w how much darker than round it starts shadow
 float4 _InkTone;    // rgb: the ink (print space)
+sampler2D _PrintLut; // the print's colour: a 3D table N^3 laid out as N slices of N x N (red across, green up, blue by slice)
+float4 _PrintLutSize; // x N
 float4 _PaperTone;  // rgb: the paper (print space)
 
 float OLD_Luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
@@ -130,8 +133,8 @@ float OLD_Dots(float2 pixel, float angle, float cell, float amount, float seed)
     float2 p = float2(c * pixel.x - s * pixel.y, s * pixel.x + c * pixel.y) / cell;
     float2 i = floor(p);
     float2 j = float2(OLD_FilmHash(i + seed * 13.1), OLD_FilmHash(i.yx + seed * 7.7)) - 0.5;
-    float2 f = p - i - 0.5 - j * 0.55;
-    float r = sqrt(saturate(amount)) * (0.5 + 0.2 * OLD_FilmHash(i * 1.3 + seed));
+    float2 f = p - i - 0.5 - j * 0.8;
+    float r = sqrt(saturate(amount)) * (0.42 + 0.32 * OLD_FilmHash(i * 1.3 + seed));
     float aa = 0.9 / cell;
     return 1.0 - smoothstep(r - aa, r + aa, length(f));
 }
@@ -148,7 +151,7 @@ float OLD_Shadow(float2 uv, float2 texel, float k, out float here, out float wid
                   OLD_PRINT_LUMA(uv + float2(r2.x, r2.y)) + OLD_PRINT_LUMA(uv - float2(r2.x, r2.y)) +
                   OLD_PRINT_LUMA(uv + float2(r2.x, -r2.y)) + OLD_PRINT_LUMA(uv + float2(-r2.x, r2.y))) * 0.125;
     float rel = here / max(wide, 0.02);
-    return 1.0 - smoothstep(0.35, 0.92, rel);
+    return 1.0 - smoothstep(0.35, _ComicE.w, rel);
 }
 
 #ifdef OLD_DEPTH_NORMAL
@@ -182,6 +185,20 @@ float OLD_SceneEdges(float2 uv, float2 texel, float k)
 }
 #endif
 
+// The print's colour for a colour (print space): its LUT, fitted from the look references so the print's colour is
+// theirs (tools/preview/fit_print.py fits it through the whole print, dots and ink included).
+float3 OLD_PrintColour(float3 c)
+{
+    float n = max(_PrintLutSize.x, 2.0);
+    c = saturate(c) * (n - 1.0);
+    float b0 = floor(c.b);
+    float b1 = min(b0 + 1.0, n - 1.0);
+    float2 uv = float2((c.r + 0.5) / (n * n), (c.g + 0.5) / n);
+    float3 x0 = tex2D(_PrintLut, uv + float2(b0 / n, 0.0)).rgb;
+    float3 x1 = tex2D(_PrintLut, uv + float2(b1 / n, 0.0)).rgb;
+    return lerp(x0, x1, c.b - b0);
+}
+
 // Prints a picture as the comic does. c: its colour at this pixel (print space); uv and pixel where; texel one
 // pixel in uv; screenH the screen's height in pixels; edge: ink from the scene's depth and normals (0 on stills).
 float3 OLD_Comic(float3 c, float2 uv, float2 pixel, float2 texel, float screenH, float aspect, float edge)
@@ -191,28 +208,27 @@ float3 OLD_Comic(float3 c, float2 uv, float2 pixel, float2 texel, float screenH,
     float k = max(1.0, screenH / 1080.0);                 // pixels per pixel of a 1080-line screen
     float l = OLD_Luma(c);
 
-    // The colour, as L11 prints L1's (measured patch by patch, 29 Nov 2026): the darks lifted (0.15 -> 0.22), the
-    // middle kept, the highlights pressed down (0.75 -> 0.55), so the colour sits in flat, printable tints and the ink
-    // carries the dark; and richer, the pale colours most (the pale sky prints rose, the peach clouds salmon).
-    // And clearer: each tone pulled away from the picture round it, so a cloud stands off its sky and the car off
-    // the field behind it.
+    // Clearer: each tone pulled away from the picture round it, so a cloud stands off its sky and the car off the field
+    // behind it (a lamp in the dark keeps its colour). Then the print's colour, L11's for L1's (the LUT): in the day's,
+    // the darks lift, the highlights press down so the ink carries the dark, the pale sky prints rose and violet, the
+    // peach clouds salmon and orange.
     float here, wide;
     float shadeRel = OLD_Shadow(uv, texel, k, here, wide);
-    float lt = lerp(l, 0.08 + 1.05 * l - 0.5 * l * l, _ComicA.y);
-    lt = saturate(lt + clamp((here - wide) * 0.9, -0.15, 0.15) * _ComicA.y);     // a lamp in the dark stays its colour
-    float3 chroma = c - l;
-    float boost = 1.0 + (_ComicA.z - 1.0) * (1.4 - saturate(length(chroma) * 2.5) * 0.8);
-    float3 col = saturate(lt + chroma * boost);
+    float3 cc = saturate(c + clamp((here - wide) * _ComicA.y, -0.15, 0.15));
+    float3 col = lerp(cc, OLD_PrintColour(cc), _ComicA.z);
+    float lt = OLD_Luma(col);
 
-    // The dots: one screen, the colour printed as darker, cooler dots on a lighter, warmer tint of itself, the dots
-    // growing as the tone darkens; so the sky prints blue-violet dots among orange, the door dark red among red.
-    // Strongest in the middle tones and the sky; the darks are the ink's.
+    // The dots: one rough screen (L11's, a 4.5 px period on 1024 lines), the colour printed as darker dots on a lighter
+    // tint of itself, the dots growing as the tone darkens; cooler where the colour is pale, so the sky prints
+    // blue-violet dots among orange while the door keeps dark red among red. Strongest in the middle tones and the
+    // sky; the darks are the ink's.
     float cell = max(2.0, screenH * _ComicA.w);
     float cover = 0.12 + 0.45 * (1.0 - lt);
     float dotMask = OLD_Dots(pixel, 0.785, cell, cover, 1.0);
-    float3 tintDark = col * float3(0.64, 0.68, 0.92);
+    float pale = 1.0 - saturate((max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b))) * 2.5);
+    float3 tintDark = col * _ComicE.y * lerp(float3(1.0, 1.0, 1.0), float3(1.0, 1.06, _ComicE.z), pale);
     float3 tintLight = saturate((col - cover * tintDark) / (1.0 - cover) * float3(1.03, 1.0, 0.95));   // the mean stays
-    col = lerp(col, lerp(tintLight, tintDark, dotMask), 0.75 * smoothstep(0.06, 0.25, lt));
+    col = lerp(col, lerp(tintLight, tintDark, dotMask), _ComicE.x * smoothstep(0.06, 0.25, lt));
 
     // The ink: lines wherever the picture has an edge or a streak, and the scene's own edges (depth and normals).
     float lines = max(OLD_InkLines(uv, texel, k) * _ComicB.x, edge);

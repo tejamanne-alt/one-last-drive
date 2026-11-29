@@ -51,14 +51,18 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
 `ComicPostFX` runs on the camera's HDR image: motion blur at speed, bloom past white, an exposure, ACES's tone curve
 and the state's grade, a lens vignette and grain (`OLD_Film`). That is the film, the L1 picture.
 
-Then `OLD_Comic` prints it, by `ComicPostFX.Comic` (0 the film, 1 the print). Each part was measured or tuned by
-printing L1 through it and comparing with L11, patch by patch (`tools/preview/comic_still.py`):
+Then `OLD_Comic` prints it, by `ComicPostFX.Comic` (0 the film, 1 the print). Its settings were **fitted** to the
+references by `tools/preview/fit_print.py`, which prints L1 and L7 (exposed up, as the night film is), scores each
+print against its comic patch by patch (colour as CIELAB delta E, detail at three sizes, ink coverage) and searches:
 
-- **Colour.** The darks lifted (0.15 to 0.22), the middle kept, the highlights pressed down (0.75 to 0.55), so the
-  colour sits in flat, printable tints and the ink carries the dark; richer, the pale colours most (L11's colour is
-  1.6 times L1's, 2 times in the pale sky); and each tone pulled from the picture round it, so clouds stand off the sky.
-- **Dots.** One screen of darker, cooler dots on a lighter, warmer tint, the dots growing with the tone: the sky
-  prints blue-violet dots among orange, the door dark red among red.
+- **Colour: a fitted colour table** per look (`Resources/Looks/print_day.bytes` from L1 to L11, `print_night.bytes`
+  from L7 to its comic; 17 x 17 x 17, `ComicPostFX` loads the look's `PrintLut`). It is the comic's own colour for each
+  of the film's colours, fitted through the whole print (dots and ink included): the darks lifted, the highlights
+  pressed down so the ink carries the dark, the pale sky rose and violet, the peach clouds salmon and orange. Before
+  it, each tone is pulled from the picture round it (`LocalContrast`), so clouds stand off the sky.
+- **Dots.** One rough screen at L11's own size (measured: a 4.5 px period on its 1024 lines), the colour printed as
+  darker dots on a lighter tint of itself, the dots blue-violet where the colour is pale (the sky) and its own darker
+  hue where it's rich (the red door).
 - **Ink.** Lines wherever the picture has an edge or a streak (a difference of two blurs of its lightness, XDoG) and
   the scene's own edges from depth and normals; pen hatching where the picture is darker than round it,
   cross-hatching deeper in, solid black at the heart of a shadow. Relative, so the night keeps its shadows apart too.
@@ -76,6 +80,20 @@ vignette, the impact flash, the faded print for pause and fail.
 
 These are from `tools/preview/render_look.py`, which draws the game's frames through the same shader code without
 Unity; nothing here has been seen in Unity or on the phone yet.
+
+**How near the print is** (`fit_print.py`'s score, lower is nearer; 29 Nov 2026):
+
+| | Score | Colour (delta E) | Detail | Ink (%) |
+| --- | --- | --- | --- | --- |
+| L1 itself against L11 (no print) | 33.2 | 17.1 | 11.4 | 15.8 |
+| L1 printed, against L11 | 14.8 | 8.4 | 3.6 | 8.9 |
+| L7 printed, against its comic | 13.5 | 6.6 | 3.5 | 11.5 |
+| The floor: L11 against itself moved 2% | 8.7 | 5.3 | 1.8 | 5.3 |
+
+The floor is as near as any print of L1 can come: the comics are hand redraws, moved a little from their sources, with
+some things drawn in that L1 doesn't have (the dust in puffs, scratches on the door, the corn sharpened). What's left
+between the game's frames and the references is mostly the world's own content against L1 (its trees, the corn, the
+dust, the road's wear at a distance), not the print.
 
 ## Tiers
 
@@ -116,9 +134,10 @@ Unity; nothing here has been seen in Unity or on the phone yet.
 
 - **Colours, light, fog, exposure:** per state and hour in `Palette.cs`.
 - **The film:** `ComicPostFX.Exposure`, `Contrast`, `Bloom`, `BloomThreshold`, `Vignette`, `Grain`.
-- **The print:** `ComicPostFX.Comic` (0 to 1), `PrintTone`, `PrintColour`, `DotSize`, `Lines`, `LineSensitivity`,
-  `Hatching`, `ShadowLevel`, `Paper`, `PaperEdge`, `Misregister`, `Creases`. Check a change with
-  `tools/preview/comic_still.py` on L1 against L11 before changing the defaults.
+- **The print:** `ComicPostFX.Comic` (0 to 1), `LocalContrast`, `PrintColour` (the colour table's share), `DotSize`,
+  `Dots`, `DotDarkness`, `DotCoolness`, `Lines`, `LineSensitivity`, `Hatching`, `ShadowLevel`, `ShadowStart`, `Paper`,
+  `PaperEdge`, `Misregister`, `Creases`. The defaults are `tools/preview/fit_print.py`'s; refit rather than hand-tune
+  (it rewrites the colour tables too), and check with `comic_still.py` on L1 against L11.
 - **The scene's ink edges:** `ComicPostFX.EdgeNormal` and `EdgeDepth`, `Ink`; they thin past 35 to 140 m.
 - **Outline width:** globally `ComicMaterials.OutlineScale`; per object with `ComicMaterials.Apply`'s `outlineWidth`.
 

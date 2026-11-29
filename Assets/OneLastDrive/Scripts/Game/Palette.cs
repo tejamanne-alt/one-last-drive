@@ -24,6 +24,7 @@ namespace OneLastDrive.Game
         public Color NeonBoost;          // emissive multiplier at night
         public bool Headlights;
         public float Exposure;           // the film's exposure, times ComicPostFX.Exposure (night prints bright, as L7's comic)
+        public string PrintLut;          // the print's colour table, Resources/Looks/print_<name>: "day" (L1 to L11), "night" (L7)
     }
 
     /// <summary>The colours of a level's land (ComicGround's globals, and the vertex colours its fallback shows).</summary>
@@ -156,6 +157,7 @@ namespace OneLastDrive.Game
                 GradeSaturation = 1f,
                 NeonBoost = Color.white,
                 Exposure = 1f,
+                PrintLut = "day",
                 // Aerial perspective: distance fades into the horizon haze, like an illustration. Far enough out that
                 // the land reads as country to the horizon (owner, 29 Nov 2026: "large world"), whose own layers
                 // carry on past it (Horizon).
@@ -203,6 +205,7 @@ namespace OneLastDrive.Game
                     p.Stars = 1f; p.Moon = true; p.Headlights = true;
                     p.FogStart = 60f; p.FogEnd = 1100f;
                     p.Exposure = 1.9f;
+                    p.PrintLut = "night";
                     p.Asphalt = Hex("#2A2B30"); p.Shoulder = Hex("#3A3740");
                     p.NeonBoost = new Color(2.2f, 2.2f, 2.2f, 1f);
                     break;

@@ -13,6 +13,8 @@ shader code, compiled HLSL to SPIR-V with glslang and to GLSL with SPIRV-Cross, 
   `ComicToon` draws them, with its ink hull), lit by `ComicLight.cginc` with the sun's shadow, in HDR; then the film and
   the comic print (`ComicPrint.cginc`) with the scene's ink edges, as `ComicPostFX` does. `--film` stops before the
   print. The camera sits where `ChaseCamera` puts it at `--speed` (m/s). The HLSL in `look/` wraps the game's files.
+- `fit_print.py` fits the print to the references: the colour tables (`Resources/Looks/print_*.bytes`) and the settings
+  `ComicPostFX` and `comic_still.py` default to (see docs/RENDERING.md for how it scores).
 - `comic_still.py` prints any picture through the game's comic print. The owner's look references are one picture
   twice, `L1_key_art` (the world) and `L11_key_art_comic` (the target print), so printing L1 and laying it beside L11
   shows how near the print is (`--ref`).
