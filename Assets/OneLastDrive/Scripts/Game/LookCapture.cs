@@ -114,11 +114,17 @@ namespace OneLastDrive.Game
                     yield return null;
                     if (Time.realtimeSinceStartup - started > timeout) break;
                 }
-                yield return new WaitForEndOfFrame();
+                // DIAG (diag-grass-capture): WaitForEndOfFrame never resumes in a batch-mode editor (Unity in Docker
+                // hung here for an hour); Render() draws the camera into its own target, so the next frame will do.
+                Debug.Log($"[LookCapture] {name}: settled after {Time.realtimeSinceStartup - started:F0} s; rendering");
+                yield return null;
                 string file = Path.Combine(outDir, name + ".png");
                 try
                 {
+                    SceneryView.DiagFrame = true;
+                    session.Update(Time.captureDeltaTime, false);   // DIAG: queue this frame's instanced scenery
                     File.WriteAllBytes(file, Render(cam.Cam, w, h));
+                    Debug.Log($"[SceneryDiag] {name} cam={cam.Cam.transform.position} drawn (kind: instances, within 40 m): {SceneryView.DiagReport()}");
                     bool night = session.Def.Time == TimeOfDay.Night;
                     if (done > 0) manifest.Append(",\n");
                     manifest.Append($"  {{\"path\": \"{name}.png\", \"group\": \"{(night ? "night" : "day")}\", \"level\": {level}, " +

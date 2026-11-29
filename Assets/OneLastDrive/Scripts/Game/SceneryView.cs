@@ -69,6 +69,18 @@ namespace OneLastDrive.Game
 
         public int PieceCount { get; private set; }
 
+        // DIAG (diag-grass-capture only): what each kind drew on the frame LookCapture saved.
+        public static bool DiagFrame;
+        private static readonly SortedDictionary<string, int[]> _diag = new SortedDictionary<string, int[]>();
+        public static string DiagReport()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var kv in _diag) sb.Append(kv.Key).Append(": ").Append(kv.Value[0]).Append(" (").Append(kv.Value[1]).Append(" near), ");
+            _diag.Clear();
+            DiagFrame = false;
+            return sb.ToString();
+        }
+
         public SceneryView(SceneryPlan plan, System.Func<float, float, float> ground, bool night)
         {
             _mat = ComicMaterials.Toon;
@@ -92,6 +104,21 @@ namespace OneLastDrive.Game
                 var b = new Bounds(new Vector3(piece.X, y + tall * 0.5f, piece.Z), new Vector3(wide, tall + 10f, wide) * piece.Scale);
                 if (bounds.TryGetValue(key, out var have)) { have.Encapsulate(b); bounds[key] = have; } else bounds[key] = b;
                 PieceCount++;
+            }
+            var perKind = new SortedDictionary<string, int>();
+            foreach (var piece in plan.Pieces) perKind[piece.Model] = (perKind.TryGetValue(piece.Model, out int c) ? c : 0) + 1;
+            var sbk = new System.Text.StringBuilder();
+            foreach (var kv in perKind)
+                sbk.Append(kv.Key).Append('=').Append(kv.Value).Append(_kinds.TryGetValue(kv.Key, out var kk) && kk == null ? " (NULL PREFAB)" : "").Append(", ");
+            Debug.Log("[SceneryDiag] plan pieces per kind: " + sbk);
+            foreach (var kv in _kinds)
+            {
+                if (kv.Value == null) { Debug.Log("[SceneryDiag] kind " + kv.Key + ": prefab null"); continue; }
+                var k = kv.Value;
+                var sbp = new System.Text.StringBuilder();
+                foreach (var p in k.Parts)
+                    sbp.Append($"[{p.Mesh.name} sm{p.Submesh} v{p.Mesh.vertexCount} lod{p.Lod} mat={(p.Material != null ? p.Material.name + "/" + p.Material.shader.name + " supported=" + p.Material.shader.isSupported + " inst=" + p.Material.enableInstancing : "null->Toon")} boundsY={p.Mesh.bounds.size.y:F2}] ");
+                Debug.Log($"[SceneryDiag] kind {k.Name}: reach {k.Reach} lods={k.Lods} near={k.LodNear:F0} mid={k.LodMid:F0} parts {k.Parts.Count}: {sbp}");
             }
             foreach (var kv in byCell)
             {
@@ -250,6 +277,13 @@ namespace OneLastDrive.Game
                                 if (lod == part.Lod) dst[count++] = arr[i];
                             }
                             arr = dst;
+                        }
+                        if (DiagFrame)
+                        {
+                            string key = k.Name + "/" + pi + "(lod" + part.Lod + ")";
+                            if (!_diag.TryGetValue(key, out var st)) _diag[key] = st = new int[2];
+                            st[0] += count;
+                            for (int i = 0; i < count; i++) if (Vector3.Distance(cam, new Vector3(arr[i].m03, arr[i].m13, arr[i].m23)) < 40f) st[1]++;
                         }
                         for (int start = 0; start < count; start += Batch)
                             Graphics.RenderMeshInstanced(rp, part.Mesh, part.Submesh, arr, Mathf.Min(Batch, count - start), start);
