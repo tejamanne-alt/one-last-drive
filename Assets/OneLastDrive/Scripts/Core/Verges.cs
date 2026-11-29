@@ -13,7 +13,9 @@ namespace OneLastDrive.Core
     /// beside the road is grass standing up, which no painting on the ground can show (owner, 29 Nov 2026: "Each
     /// and every tree, plant, grass ... should be cinematic and realistic"). Each state's own: Illinois's brome,
     /// foxtail, Queen Anne's lace and chicory; Oklahoma's little bluestem, sideoats grama, yucca and snakeweed over
-    /// buffalo grass (from the owner's photographs, 29 Nov 2026).
+    /// buffalo grass (from the owner's photographs, 29 Nov 2026). Past the grass, at the fence line where the drivable
+    /// corridor ends, what the owner's photographs bring to each state's roadside: in Illinois a pile of the granite
+    /// fieldstones the plough turns up, in Oklahoma a lone eastern red cedar ("use them effectively in the demo levels").
     /// </summary>
     public static class Verges
     {
@@ -72,6 +74,28 @@ namespace OneLastDrive.Core
                         if (!Clear(w)) continue;
                         pieces.Add(new ScenePiece(low, w.X, w.Z, f.Yaw * MathX.Rad2Deg + rt.Range(0f, 360f), rt.Range(0.7f, 1.25f)));
                     }
+            }
+            // At the fence line, every few hundred metres, from a sequence of its own (the grass stays where it was).
+            var rf = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 131);
+            bool corn = style == LandStyle.Cornbelt;
+            for (float s = 60f + rf.Range(0f, 200f); s < main.Length - 60f; s += corn ? rf.Range(180f, 420f) : rf.Range(220f, 520f))
+            {
+                int side = rf.Chance(0.5f) ? 1 : -1;
+                // Past the corridor's edge (a pile's stones lie up to 2.6 m round its middle, so that is 3.5 m out at least).
+                var w = main.WorldAt(s, side * (main.BoundsHalfWidth + (corn ? rf.Range(3.5f, 9f) : rf.Range(4f, 14f))));
+                if (!Clear(w)) continue;
+                if (!corn)
+                {
+                    pieces.Add(new ScenePiece("tree_cedar", w.X, w.Z, rf.Range(0f, 360f), rf.Range(0.6f, 1.15f)));
+                    continue;
+                }
+                int n = rf.Range(1, 4);
+                for (int i = 0; i < n; i++)
+                {
+                    float a = rf.Range(0f, MathX.Pi * 2f), r = i == 0 ? 0f : rf.Range(1.1f, 2.6f);
+                    pieces.Add(new ScenePiece("rock_granite", w.X + MathF.Cos(a) * r, w.Z + MathF.Sin(a) * r, rf.Range(0f, 360f),
+                        i == 0 ? rf.Range(0.7f, 1.2f) : rf.Range(0.4f, 0.8f)));
+                }
             }
             return pieces;
         }

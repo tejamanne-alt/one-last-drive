@@ -249,7 +249,13 @@ def cluster(pieces, size, scale, rng, n, fan=60.0, root=(0.5, 0.78), spread=0.12
         ax = size * (root[0] + rng.uniform(-spread, spread))
         ay = size * (root[1] + rng.uniform(-spread, spread) * 0.6)
         shade = 0.68 + 0.32 * (k + 1) / n
-        _over(cell, pad, round(ax - r), round(ay - r), shade)
+        # Kept inside the cell: a spray cut by the cell's edge shows as a straight line on the card.
+        x, y = round(ax - r), round(ay - r)
+        box = pad.getbbox()
+        if box:
+            x = min(max(x, -box[0]), size - box[2]) if box[2] - box[0] <= size else (size - box[0] - box[2]) // 2
+            y = min(max(y, -box[1]), size - box[3]) if box[3] - box[1] <= size else (size - box[1] - box[3]) // 2
+        _over(cell, pad, x, y, shade)
     return _unpremul(cell)
 
 

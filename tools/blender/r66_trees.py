@@ -442,6 +442,17 @@ def _ellipsoid(centre, radii, zmin, hollow=0.0):
     return sample
 
 
+def _cone(zmin, top, radius, hollow=0.2):
+    """Points through a cone standing on its base at zmin, `radius` there, to a point at `top`."""
+    def sample(rng, n):
+        z = rng.uniform(zmin, top, n)
+        rmax = radius * ((top - z) / (top - zmin)) ** 0.85
+        a = rng.uniform(0, 2 * math.pi, n)
+        r = rmax * np.sqrt(rng.uniform(hollow ** 2, 1.0, n))
+        return np.stack([np.cos(a) * r, np.sin(a) * r, z], 1)
+    return sample
+
+
 def _trunk(height, lean, steps):
     return [(lean[0] * (i / steps) ** 1.5 * height, lean[1] * (i / steps) ** 1.5 * height, i / steps * height) for i in range(steps + 1)]
 
@@ -483,6 +494,29 @@ def build_dead_tree():
     save_atlas("tree_dead", DEAD_ATLAS)
     return K.export_model("tree_dead", KIT, display_name="Dead Tree", footprint=(0.6, 0.6), smooth=True,
                           extra={"category": "vegetation", "solid": True, "texture": "tree_dead_color", "method": "grown"})
+
+
+def build_cedar():
+    """An eastern red cedar, about 8 m (art/references/tree_cedar_views.png): the evergreen that dots western Oklahoma's
+    pastures and fence lines, a dense, narrow cone from near the ground to a pointed top on one straight leader, its
+    scale-leaved sprays dark green with a bronze cast, its bark fibrous and red-brown in long strips
+    (tree_cedar_foliage, tree_cedar_bark)."""
+    rng = np.random.default_rng(31)
+    atlas = paint_atlas(rng, bark("tree_cedar_bark"),
+                        clusters("tree_cedar_foliage", rng, 1.2, 10, fan=120, root=(0.5, 0.7), spread=0.15))
+    K.reset_scene()
+    top = 8.0
+    crown_c, crown_r = (0.0, 0.0, 4.0), (2.1, 2.1, 3.8)
+    leader = _trunk(top - 0.6, (0.01, 0.01), 20)
+    nodes, parent = colonise(rng, leader, _cone(0.6, top, 2.1), n_points=1100, influence=1.5, kill=0.32, step=0.24,
+                             up=-0.08)
+    radius, kids = radii(parent, 0.012, 0.2)
+    spots = [nodes[i] for i in range(len(nodes)) if radius[i] < 0.05 and nodes[i][2] > 0.6 and (kids[i] == 0 or rng.random() < 0.5)]
+    lod_set(rng, nodes, radius, parent, kids, spots, crown_c, crown_r, 1.2, dict(min_r=0.03, flare=0.7, flare_h=0.5),
+            dict(ao=0.5, face_out=0.7), atlas, top + 0.6)
+    save_atlas("tree_cedar", atlas)
+    return K.export_model("tree_cedar", KIT, display_name="Eastern Red Cedar", footprint=(0.5, 0.5), smooth=True,
+                          extra={"category": "vegetation", "solid": True, "texture": "tree_cedar_color", "method": "grown"})
 
 
 def build_sagebrush():
@@ -660,6 +694,7 @@ K.OVERRIDES[(KIT, "corn_patch")] = build_corn_patch
 # New with the trees: the verges' grass, tall and short (no scripted stand-ins to replace, so they join the kit).
 for _name, _fn, _display in (("verge_grass", build_verge_grass, "Verge Grass"), ("grass_tuft", build_grass_tuft, "Grass Tuft"),
                              ("prairie_grass", build_prairie_grass, "Prairie Grass"),
-                             ("grass_tuft_prairie", build_grass_tuft_prairie, "Prairie Tuft")):
+                             ("grass_tuft_prairie", build_grass_tuft_prairie, "Prairie Tuft"),
+                             ("tree_cedar", build_cedar, "Eastern Red Cedar")):
     if not any(md.name == _name for md in K.REGISTRY.get(KIT, [])):
         K.REGISTRY.setdefault(KIT, []).append(K.ModelDef(_name, KIT, _fn, _display))

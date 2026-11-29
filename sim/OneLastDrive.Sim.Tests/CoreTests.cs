@@ -674,13 +674,33 @@ public class CoreTests
     public void EachStateGrowsItsOwnVergeGrass()
     {
         // Illinois's brome, foxtail and weeds; Oklahoma's bluestem, grama, yucca and buffalo grass (29 Nov 2026).
-        foreach (var (def, tall, low) in new[] { (Level03Springfield.Build(), "verge_grass", "grass_tuft"),
-                                                (Level08UnderTheStars.Build(), "prairie_grass", "grass_tuft_prairie") })
+        // At the fence line, Illinois's fieldstones and Oklahoma's cedars, just past the drivable corridor.
+        foreach (var (def, tall, low, fence) in new[] { (Level03Springfield.Build(), "verge_grass", "grass_tuft", "rock_granite"),
+                                                       (Level08UnderTheStars.Build(), "prairie_grass", "grass_tuft_prairie", "tree_cedar") })
         {
             var pieces = Verges.Plan(def, new Landscape(def));
             Assert.Contains(pieces, p => p.Model == tall);
             Assert.Contains(pieces, p => p.Model == low);
-            Assert.All(pieces, p => Assert.True(p.Model == tall || p.Model == low, p.Model));
+            Assert.Contains(pieces, p => p.Model == fence);
+            Assert.All(pieces, p => Assert.True(p.Model == tall || p.Model == low || p.Model == fence, p.Model));
+            foreach (var p in pieces.FindAll(q => q.Model == fence))
+            {
+                var loc = def.Track.Locate(new Vector2(p.X, p.Z), default);
+                Assert.True(!loc.Valid || loc.Path != 0 || MathF.Abs(loc.D) > def.Track.Main.BoundsHalfWidth, $"{fence} in the corridor");
+            }
         }
+    }
+
+    [Fact]
+    public void OklahomaGrowsCedarsAndIllinoisPilesFieldstones()
+    {
+        var l3 = new SceneryPlan(new Landscape(Level03Springfield.Build())).Pieces;
+        var l8 = new SceneryPlan(new Landscape(Level08UnderTheStars.Build())).Pieces;
+        int Count(List<ScenePiece> ps, string m) => ps.FindAll(p => p.Model == m).Count;
+        _out.WriteLine($"L3: {Count(l3, "rock_granite")} fieldstones; L8: {Count(l8, "tree_cedar")} cedars");
+        Assert.True(Count(l8, "tree_cedar") > 20);
+        Assert.True(Count(l3, "rock_granite") > 10);
+        Assert.Equal(0, Count(l3, "tree_cedar"));
+        Assert.Equal(0, Count(l8, "rock_granite"));
     }
 }

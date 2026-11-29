@@ -148,7 +148,8 @@ point they bolt onto and face forward like the car.
 
 ### Trees, shrubs and corn (grown, `tools/blender/r66_trees.py`)
 
-`tree_cottonwood`, `tree_dead`, `bush` (a roadside shrub), `corn_patch`, `verge_grass` (a 3 m run of an Illinois
+`tree_cottonwood`, `tree_dead`, `tree_cedar` (an eastern red cedar, Oklahoma's: a narrow cone on one leader),
+`bush` (a roadside shrub), `corn_patch`, `verge_grass` (a 3 m run of an Illinois
 verge's grass and weeds, eight plants) and `grass_tuft` (a 2 m patch of the short grass between them, fourteen tufts
 about half a metre high), and Oklahoma's `prairie_grass` and `grass_tuft_prairie` (the same, of its range grasses),
 are grown, not built from parts: the trees' wood by space colonisation, sized by the pipe model, their foliage as
@@ -179,12 +180,14 @@ their real size, the barks made seamless (`tools/textures/photo_lib.py`). The ru
 
 ### Rocks (sculpted and baked, `tools/blender/r66_rocks.py`)
 
-`rock_large` and `rock_small` are red sandstone, as `art/references/rock_large_views.png` has them. Each is sculpted
+`rock_granite` is an Illinois fieldstone (`art/references/rock_granite_views.png`): the same sculpt made a rounded
+dome with no strata, pink and grey with black and white crystals in its bake, lichen on top, rust down its sides,
+1,000 triangles. `rock_large` and `rock_small` are red sandstone, as `art/references/rock_large_views.png` has them. Each is sculpted
 at about 160,000 vertices (a block split by fracture planes, its faces broken into cells set at small tilts, strata
 grooves, fine grit), coloured (strata, one pale band, desert varnish down the steep faces, sand on top, soil at the
 foot) and baked onto a game mesh of 2,400 or 900 triangles as a textured model's three maps (`_color` darkened by
 the sculpt's own ambient occlusion, `_normal`, `_surface`), lit by ComicToon as the Meshy models are. They were
-faceted gems of 80 and 160 triangles until 29 Nov 2026. A Meshy model of either would replace it.
+faceted gems of 80 and 160 triangles until 29 Nov 2026. A Meshy model of any of them would replace its sculpt.
 
 ![The sheet, the large rock and the small one](previews/rocks.jpg)
 

@@ -1025,7 +1025,7 @@ START = {"cal", "june", "zombie_shambler", "vance_stallion_gt"}
 # ------------------------------------------------------------------ helpers
 MESHY = ROOT / "art" / "meshy"
 STATUS = {"meshy": "In the game from Meshy", "parts": "In the game, built from parts", "scripted": "Scripted stand-in",
-          "grown": "In the game, grown in Blender", "wanted": "Not made yet", "photo": "Image made",
+          "grown": "In the game, grown in Blender", "sculpted": "In the game, sculpted in Blender", "wanted": "Not made yet", "photo": "Image made",
           "used": "In the game"}
 
 
@@ -1039,6 +1039,9 @@ def status(kit, name):
     if m.get("method") == "grown":
         return ("grown", STATUS["grown"], "In the game, grown in Blender (`tools/blender/r66_trees.py`): its wood by "
                 "branching growth, its leaves on cut-out cards. The photo sheets here give it real leaves and bark.")
+    if m.get("method") == "sculpted":
+        return ("sculpted", STATUS["sculpted"], "In the game, sculpted and baked in Blender after its reference sheet "
+                "(`tools/blender/r66_rocks.py`); a Meshy model of it would replace that.")
     if m.get("method") == "parts":
         return ("parts", STATUS["parts"], "In the game, modelled from parts after its reference sheet "
                 f"(`art/references/{name}_views.png`); a Meshy model of it would replace that.")
@@ -1798,7 +1801,7 @@ def markdown(recs, t):
               "leaves, bark, crops, grasses and the ground. Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).", "",
               "Where they stand: " + ", ".join(f"{sum(1 for r in recs if r['status'] == k)} {w}" for k, w in (
                   ("meshy", "in the game from your Meshy models"), ("parts", "built from parts after their sheets"),
-                  ("grown", "grown in Blender"), ("scripted", "scripted stand-ins"),
+                  ("grown", "grown in Blender"), ("sculpted", "sculpted in Blender"), ("scripted", "scripted stand-ins"),
                   ("used", "photos in the game"), ("photo", "images made, waiting to be built in"),
                   ("wanted", "not made yet"))) + ". Each asset says which below; "
               "the prompts of the ones in the game from Meshy describe them as delivered.", "",

@@ -31,7 +31,7 @@ Each person and zombie has its own fixes under its steps.
 
 101 images: 13 people and zombies with four view prompts each (3 people, 7 zombies, 3 optional story characters), 54 2 by 2 sheets (21 vehicles, 21 props and buildings, 8 trees, plants and rocks, 4 upgrades), and 34 photo sheets of leaves, bark, crops, grasses and the ground. Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).
 
-Where they stand: 38 in the game from your Meshy models, 8 built from parts after their sheets, 3 grown in Blender, 12 scripted stand-ins, 24 photos in the game, 9 images made, waiting to be built in, 7 not made yet. Each asset says which below; the prompts of the ones in the game from Meshy describe them as delivered.
+Where they stand: 38 in the game from your Meshy models, 8 built from parts after their sheets, 4 grown in Blender, 3 sculpted in Blender, 10 scripted stand-ins, 26 photos in the game, 5 images made, waiting to be built in, 7 not made yet. Each asset says which below; the prompts of the ones in the game from Meshy describe them as delivered.
 
 Kept scripted, with no sheet (Meshy won't do them better): `fence_segment`, `jersey_barrier`, `street_light`, `telephone_pole`, `route66_shield`, `oil_slick_decal`, `caltrops`, `radio_tower`, `corn_patch`, and the upgrades `armor_plate_l`, `armor_plate_r`, `cage_windows`, `caltrop_dropper`, `nitrous_tanks`, `oil_dropper`, `reinforced_grille`, `smoke_canister`, `turbo_scoop`. Built from parts with no sheet (the towns' and farms' pieces): `grain_bin`, `stave_silo`, `machine_shed`, `yard_light`, `wind_turbine`, `pumpjack`, `store_brick`, `store_buff`, `store_corner`, `store_low`, `house_bungalow`, `house_foursquare`, `church`.
 
@@ -1773,7 +1773,7 @@ Style: a real photograph, like a botanical reference photo or a photogrammetry s
 
 ### 59. Eastern red cedar · `tree_cedar`
 
-**Image made.** Your sheet is in (`art/references/tree_cedar_views.png`); not in the game yet.
+**In the game, grown in Blender.** In the game, grown in Blender (`tools/blender/r66_trees.py`): its wood by branching growth, its leaves on cut-out cards. The photo sheets here give it real leaves and bark.
 
 Save as `tree_cedar_views.png` · Square 1:1 · Attach: nothing · For the tree builder's shape, not Meshy
 
@@ -1789,7 +1789,7 @@ Art style: cinematic realism, as a reference for building a 3D model for a serio
 
 ### 60. Cedar foliage · `tree_cedar_foliage`
 
-**Image made.** `art/references/nature/tree_cedar_foliage.png` is in the repo, not in the game yet.
+**In the game.** `art/references/nature/tree_cedar_foliage.png` is in the game: cut onto the models' cards and bark by `tools/blender/r66_trees.py`.
 
 Save as `art/references/nature/tree_cedar_foliage.png` · Square 1:1 · Attach: `tree_cedar_views.png` · Used for: The cedar's foliage cards (a new tree for the Oklahoma levels).
 
@@ -1803,7 +1803,7 @@ Style: a real photograph, like a botanical reference photo or a photogrammetry s
 
 ### 61. Cedar bark · `tree_cedar_bark`
 
-**Image made.** `art/references/nature/tree_cedar_bark.png` is in the repo, not in the game yet.
+**In the game.** `art/references/nature/tree_cedar_bark.png` is in the game: cut onto the models' cards and bark by `tools/blender/r66_trees.py`.
 
 Save as `art/references/nature/tree_cedar_bark.png` · Square 1:1 · Attach: nothing · Used for: The cedar's trunk.
 
@@ -1889,7 +1889,7 @@ Style: a real photograph, like a botanical reference photo or a photogrammetry s
 
 ### 67. Large rock · `rock_large`
 
-**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
+**In the game, sculpted in Blender.** In the game, sculpted and baked in Blender after its reference sheet (`tools/blender/r66_rocks.py`); a Meshy model of it would replace that.
 
 Save as `rock_large_views.png` · Square 1:1 · Attach: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/rock_large.glb`
 
@@ -1903,7 +1903,7 @@ Art style: cinematic realism, as a reference for building a 3D model for a serio
 
 ### 68. Small rock · `rock_small`
 
-**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
+**In the game, sculpted in Blender.** In the game, sculpted and baked in Blender after its reference sheet (`tools/blender/r66_rocks.py`); a Meshy model of it would replace that.
 
 Save as `rock_small_views.png` · Square 1:1 · Attach: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/rock_small.glb`
 
@@ -1917,7 +1917,7 @@ Art style: cinematic realism, as a reference for building a 3D model for a serio
 
 ### 69. Field boulder · `rock_granite`
 
-**Image made.** Your sheet is in (`art/references/rock_granite_views.png`); not in the game yet.
+**In the game, sculpted in Blender.** In the game, sculpted and baked in Blender after its reference sheet (`tools/blender/r66_rocks.py`); a Meshy model of it would replace that.
 
 Save as `rock_granite_views.png` · Square 1:1 · Attach: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/rock_granite.glb`
 

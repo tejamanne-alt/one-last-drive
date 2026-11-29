@@ -58,6 +58,7 @@ REQUIRED = {
     "grass_tuft_prairie": ["Leaves", "Leaves.LOD1", "Leaves.LOD2"],
     "tree_cottonwood": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],
     "tree_dead": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],
+    "tree_cedar": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],
     "bush": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],
 }
 KIT_DEFAULT = {"cars": CAR_NODES, "characters": CHAR_NODES, "route66": ["Body"], "upgrades": ["Body"]}

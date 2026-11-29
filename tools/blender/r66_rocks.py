@@ -1,4 +1,4 @@
-"""Route 66 kit: the rocks (rock_large, rock_small), sculpted and baked.
+"""Route 66 kit: the rocks (rock_large, rock_small, rock_granite), sculpted and baked.
 
 Owner, 29 Nov 2026: "Each and every tree, plant, grass, mountains, rocks, diners, farm, lighting everything should be
 cinematic and realistic." The rocks were faceted gems of 80 and 160 triangles. Each is now sculpted in detail as its
@@ -12,7 +12,12 @@ model's three maps, which ComicToon lights as it lights the Meshy models (docs/A
 - ``<name>_surface.jpg``: rough stone (green), no metal (blue), as glTF packs it.
 
 The sculpt: a convex block cut by fracture planes (a few near the six faces, more at random), its edges softened,
-then chipped by fractal noise at three sizes, grooved along its strata and flattened underneath. A Meshy model of the
+then chipped by fractal noise at three sizes, grooved along its strata and flattened underneath.
+
+rock_granite is an Illinois fieldstone (art/references/rock_granite_views.png; owner, 29 Nov 2026: "use them
+effectively in the demo levels"): a glacial erratic the plough turns up and the farmer piles at the field's edge, a
+rounded dome of pink and grey granite, weathered in shallow curved sheets rather than split, speckled with black and
+white crystals, grey-green lichen on its top, rust run down its sides, soil round its foot. A Meshy model of the
 same name (art/meshy/route66/) would replace it, as it does the part-built models.
 """
 
@@ -53,8 +58,9 @@ def _fractal(p, scale, octaves=4, seed=0.0):
                      for q in p], "f4")
 
 
-def sculpt(size, seed):
-    """The high-detail rock: an object of about 160,000 vertices, ``size`` (x, y, z) metres, its base on z = 0."""
+def sculpt(size, seed, granite=False):
+    """The high-detail rock: an object of about 160,000 vertices, ``size`` (x, y, z) metres, its base on z = 0.
+    ``granite``: rounded, as a glacier and the weather leave a granite boulder, and without strata."""
     rng = np.random.default_rng(seed)
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=7, radius=1.0)
     obj = bpy.context.active_object
@@ -73,19 +79,22 @@ def sculpt(size, seed):
     for axis in np.eye(3).tolist() + (-np.eye(3)).tolist():
         v = np.array(axis) + rng.normal(0.0, 0.2, 3)
         normals.append(v / np.linalg.norm(v))
-        heights.append(rng.uniform(0.8, 0.92) if axis[2] >= 0 else 0.62)
+        if granite:       # a dome: its sides and top all but round, its foot cut flat high up
+            heights.append(rng.uniform(0.95, 1.02) if axis[2] >= 0 else 0.5)
+        else:
+            heights.append(rng.uniform(0.8, 0.92) if axis[2] >= 0 else 0.62)
     # (Few: many planes at like depths round the block into a bun.)
-    for _ in range(14):
+    for _ in range(12 if granite else 14):
         v = rng.normal(0.0, 1.0, 3)
         v[2] = abs(v[2]) * 0.9 + 0.05                    # the chips are off its top and shoulders
         normals.append(v / np.linalg.norm(v))
-        heights.append(rng.uniform(0.9, 1.02))
+        heights.append(rng.uniform(0.97, 1.06) if granite else rng.uniform(0.9, 1.02))
     nrm = np.array(normals, "f4")
     h = np.array(heights, "f4")
     dots = d @ nrm.T
     r_i = np.where(dots > 1e-3, h[None, :] / np.maximum(dots, 1e-3), 1e3)
     rmin = r_i.min(axis=1, keepdims=True)
-    k = 0.008
+    k = 0.05 if granite else 0.008                       # granite's planes melt into one rounded dome
     r = rmin[:, 0] - k * np.log(np.exp(-(r_i - rmin) / k).sum(axis=1))
     half = np.array(size, "f4") * 0.5
     p = d * r[:, None] * half[None, :]
@@ -103,7 +112,8 @@ def sculpt(size, seed):
             + _fractal(p, 14.0 / scale, 3, seed + 2) * 0.005) * scale
     # Break faces: the surface split into cells (Voronoi, two sizes), each cell's face set at its own small tilt and
     # depth, with a step between them where the stone broke: the fractured look of the sheet's boulder.
-    for cells, depth, tilt in ((24, 0.022, 0.07), (90, 0.007, 0.05)):
+    # (Granite exfoliates in broad, shallow, curved sheets: fewer cells, gentler steps.)
+    for cells, depth, tilt in (((18, 0.012, 0.04),) if granite else ((24, 0.022, 0.07), (90, 0.007, 0.05))):
         feat = p[rng.choice(len(p), cells, replace=False)]
         dist = np.linalg.norm(p[:, None, :] - feat[None, :, :], axis=2)
         near = np.argsort(dist, axis=1)[:, :2]
@@ -121,7 +131,7 @@ def sculpt(size, seed):
     zb = (p[:, 2] + warp) / spacing
     groove = 1.0 - np.clip(np.abs(zb - np.round(zb)) / 0.18, 0.0, 1.0)
     irregular = np.clip(0.5 + 0.8 * _fractal(p, 2.0 / scale, 2, seed + 4), 0.0, 1.0)
-    disp -= groove ** 2 * irregular * 0.007 * scale
+    disp -= groove ** 2 * irregular * 0.007 * scale * (0.0 if granite else 1.0)
     p = p + vn * disp[:, None]
     # Flat underneath where it sits, sunk a little into the ground.
     zcut = p[:, 2].min() + 0.14 * (p[:, 2].max() - p[:, 2].min())
@@ -133,7 +143,7 @@ def sculpt(size, seed):
     return obj
 
 
-def stone_colours(obj, seed):
+def stone_colours(obj, seed, granite=False):
     """Each vertex's stone colour (linear), as the sheet paints it, on the sculpt's colour attribute "Col"."""
     me = obj.data
     n = len(me.vertices)
@@ -146,6 +156,11 @@ def stone_colours(obj, seed):
     rng = np.random.default_rng(seed + 100)
     height = p[:, 2].max() - p[:, 2].min()
     scale = height
+    if granite:
+        col = granite_colours(p, vn, seed, height)
+        attr = me.color_attributes.new(name="Col", type="FLOAT_COLOR", domain="POINT")
+        attr.data.foreach_set("color", np.concatenate([_srgb_to_lin(np.clip(col, 0.0, 1.0)), np.ones((n, 1), "f4")], 1).ravel())
+        return
     # Strata: fine layers of red shading into one another along a warped level, and a subtle pale band.
     warp = _fractal(p, 0.6 / scale, 2, seed + 11) * 0.06 * scale
     level = (p[:, 2] + warp) / scale
@@ -174,7 +189,26 @@ def stone_colours(obj, seed):
     attr.data.foreach_set("color", np.concatenate([col, np.ones((n, 1), "f4")], 1).ravel())
 
 
-def stone_material(seed):
+def granite_colours(p, vn, seed, height):
+    """The fieldstone's colours (sRGB) as its sheet has them: pink feldspar and grey in broad patches, grey-green lichen
+    on the top, rust run down the sides from the iron in it, soil round the foot. (Its crystals are the bake's.)"""
+    s = height
+    patch = np.clip(0.68 + 0.7 * _fractal(p, 1.6 / s, 3, seed + 21), 0.0, 1.0)
+    col = _hex("#B07E6C") * patch[:, None] + _hex("#857774") * (1.0 - patch)[:, None]
+    col *= (1.0 + 0.1 * _fractal(p, 5.0 / s, 2, seed + 22))[:, None]
+    top = np.clip((vn[:, 2] - 0.25) * 2.0, 0.0, 1.0)
+    lichen = np.clip((_fractal(p, 2.4 / s, 3, seed + 23) + 0.3) * 3.0, 0.0, 1.0) * top
+    pale = np.clip(0.5 + 0.8 * _fractal(p, 7.0 / s, 2, seed + 24), 0.0, 1.0)
+    lich = _hex("#A3A68A") * pale[:, None] + _hex("#7E836A") * (1.0 - pale)[:, None]
+    col = col * (1.0 - 0.85 * lichen[:, None]) + lich * 0.85 * lichen[:, None]
+    q = p * np.array([3.0, 3.0, 0.45], "f4") / s
+    rust = np.clip((_fractal(q, 1.0, 3, seed + 25) - 0.05) * 3.0, 0.0, 1.0) * np.clip(1.0 - np.abs(vn[:, 2]) * 1.2, 0.0, 1.0)
+    col = col * (1.0 - 0.6 * rust[:, None]) + _hex("#A0582A") * 0.6 * rust[:, None]
+    foot = np.clip(1.0 - (p[:, 2] - p[:, 2].min()) / (0.22 * height), 0.0, 1.0) ** 0.8
+    return col * (1.0 - 0.75 * foot[:, None]) + _hex("#4E3A2C") * 0.75 * foot[:, None]
+
+
+def stone_material(seed, granite=False):
     """The sculpt's material for the bake: its vertex colours, with fine grain in colour and in bump."""
     m = bpy.data.materials.new("Stone")
     m.use_nodes = True
@@ -199,7 +233,25 @@ def stone_material(seed):
     mul.inputs["Factor"].default_value = 1.0
     nt.links.new(attr.outputs["Color"], mul.inputs["A"])
     nt.links.new(ramp.outputs["Result"], mul.inputs["B"])
-    nt.links.new(mul.outputs["Result"], bsdf.inputs["Base Color"])
+    base = mul.outputs["Result"]
+    if granite:
+        # Its crystals: black mica and white quartz, a few millimetres each, through the pink and grey.
+        cry = nt.nodes.new("ShaderNodeTexNoise")
+        cry.inputs["Scale"].default_value = 260.0
+        cry.inputs["Detail"].default_value = 1.0
+        nt.links.new(coord.outputs["Object"], cry.inputs["Vector"])
+        for edge, colour, op in ((0.58, (0.05, 0.045, 0.045, 1.0), "GREATER_THAN"), (0.385, (0.72, 0.68, 0.64, 1.0), "LESS_THAN")):
+            cmp = nt.nodes.new("ShaderNodeMath")
+            cmp.operation = op
+            cmp.inputs[1].default_value = edge
+            nt.links.new(cry.outputs["Fac"], cmp.inputs[0])
+            mix = nt.nodes.new("ShaderNodeMix")
+            mix.data_type = "RGBA"
+            mix.inputs["B"].default_value = colour
+            nt.links.new(cmp.outputs["Value"], mix.inputs["Factor"])
+            nt.links.new(base, mix.inputs["A"])
+            base = mix.outputs["Result"]
+    nt.links.new(base, bsdf.inputs["Base Color"])
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.35
     bump.inputs["Distance"].default_value = 0.004
@@ -263,12 +315,12 @@ def save_jpeg(arr01, path, quality=92):
     Image.fromarray((np.clip(arr01, 0.0, 1.0) * 255.0 + 0.5).astype("u1"), "RGB").save(path, quality=quality)
 
 
-def build_rock(name, display, size, seed, tris, px):
+def build_rock(name, display, size, seed, tris, px, granite=False):
     def build():
         K.reset_scene()
-        high = sculpt(size, seed)
-        stone_colours(high, seed)
-        high.data.materials.append(stone_material(seed))
+        high = sculpt(size, seed, granite)
+        stone_colours(high, seed, granite)
+        high.data.materials.append(stone_material(seed, granite))
         # The game mesh: the sculpt decimated, smooth, unwrapped for the bake.
         low = high.copy()
         low.data = high.data.copy()
@@ -315,8 +367,12 @@ def build_rock(name, display, size, seed, tris, px):
 ROCKS = {
     "rock_large": build_rock("rock_large", "Large Rock", (4.2, 3.8, 2.9), 7, 2400, 1024),
     "rock_small": build_rock("rock_small", "Small Rock", (1.5, 1.3, 1.0), 11, 900, 512),
+    "rock_granite": build_rock("rock_granite", "Granite Fieldstone", (1.5, 1.35, 1.35), 23, 1000, 512, granite=True),
 }
 for _name, _fn in ROCKS.items():
     if MI.source(KIT, _name):          # a Meshy model of it would replace the sculpt
         continue
     K.OVERRIDES[(KIT, _name)] = _fn
+# New with the photos: the fieldstone (no scripted stand-in to replace, so it joins the kit).
+if not any(md.name == "rock_granite" for md in K.REGISTRY.get(KIT, [])):
+    K.REGISTRY.setdefault(KIT, []).append(K.ModelDef("rock_granite", KIT, ROCKS["rock_granite"], "Granite Fieldstone"))

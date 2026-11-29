@@ -481,6 +481,40 @@
       "solid": false,
       "texture": "grass_tuft_prairie_color",
       "method": "grown"
+    },
+    {
+      "name": "tree_cedar",
+      "kit": "route66",
+      "display_name": "Eastern Red Cedar",
+      "size": [8.6, 8.845, 7.448],
+      "nodes": {
+        "Body": [0.0, 0.0, 0.0],
+        "Body.LOD1": [0.0, 0.0, 0.0],
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 2736,
+      "footprint": [0.5, 0.5],
+      "category": "vegetation",
+      "solid": true,
+      "texture": "tree_cedar_color",
+      "method": "grown"
+    },
+    {
+      "name": "rock_granite",
+      "kit": "route66",
+      "display_name": "Granite Fieldstone",
+      "size": [1.494, 0.96, 1.509],
+      "nodes": {
+        "Body": [0.0, 0.0, 0.0]
+      },
+      "triangles": 1000,
+      "footprint": [1.49, 1.51],
+      "category": "rock",
+      "solid": true,
+      "texture": "rock_granite_color",
+      "method": "sculpted"
     }
   ]
 }

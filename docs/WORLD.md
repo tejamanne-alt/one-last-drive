@@ -48,9 +48,13 @@ are just placed randomly"):
 
 They stand on the gravel section roads, every kilometre or so along the highway itself (fewer out west), and where a
 level places them by hand (`LevelKit.Farmstead`: Level 3's two). Corn, verge grass and bushes don't grow on their lawns,
-drives or yards (`Landscape.Cleared`). The scenery also has hedgerows, woodlots, pole lines, round bales, and in Oklahoma a
-wind farm, pumpjacks and red sandstone outcrops (a boulder or two with smaller rocks round them, most on the rough
-ground). Nothing stands in the corridor, near a level's own roadside buildings, or in a town.
+drives or yards (`Landscape.Cleared`). The scenery also has hedgerows, woodlots, pole lines, round bales; in Illinois
+piles of granite fieldstones at a third of the fields' corners (`rock_granite`); and in Oklahoma a wind farm, pumpjacks,
+red sandstone outcrops (a boulder or two with smaller rocks round them, most on the rough ground), and eastern red
+cedars (`tree_cedar`), half of every hedgerow's trees and a few standing alone in each pasture. Nothing stands in the
+corridor, near a level's own roadside buildings, or in a town; just past it, at the fence line, `Core/Verges.cs` puts
+a fieldstone pile every few hundred metres in Illinois and a lone cedar in Oklahoma, so the photographs reach the
+roadside.
 `SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier; rotors turn, pumpjacks nod and
 the wind farm's lights blink at night. The trees, shrubs and corn are grown models with leaf cards and three
 levels of detail (see ASSET_CONTRACT.md, "Trees, shrubs and corn"); they were balls on sticks until 29 Nov 2026, and

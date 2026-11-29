@@ -79,6 +79,8 @@ namespace OneLastDrive.Core
             if (_def.Style == LandStyle.RedPlains) Pumpjacks(cells);
             if (_def.Style == LandStyle.RedPlains) Outcrops(cells);
             if (_def.Style == LandStyle.Cornbelt) Landmarks(cells);
+            if (_def.Style == LandStyle.RedPlains) Cedars(cells);
+            if (_def.Style == LandStyle.Cornbelt) Fieldstones(cells);
         }
 
         // ------------------------------------------------------------------ where things may stand
@@ -105,8 +107,12 @@ namespace OneLastDrive.Core
         private void Tree(float x, float z, bool dryland = false)
         {
             if (!Free(x, z, 70f) || _land.Cleared(x, z)) return;
-            bool dead = dryland ? _rng.Chance(0.55f) : _rng.Chance(0.12f);
-            Pieces.Add(new ScenePiece(dead ? "tree_dead" : "tree_cottonwood", x, z, _rng.Range(0f, 360f), _rng.Range(0.85f, 1.35f)));
+            // On dry ground (western Oklahoma) eastern red cedar most, as it takes every fence line and draw there, then
+            // dead trees and a cottonwood now and then (owner's photographs, 29 Nov 2026); in Illinois cottonwoods.
+            float u = _rng.Value();
+            string model = dryland ? (u < 0.3f ? "tree_dead" : u < 0.8f ? "tree_cedar" : "tree_cottonwood")
+                                   : (u < 0.12f ? "tree_dead" : "tree_cottonwood");
+            Pieces.Add(new ScenePiece(model, x, z, _rng.Range(0f, 360f), _rng.Range(0.85f, 1.35f)));
             if (_rng.Chance(0.45f))
                 Pieces.Add(new ScenePiece("bush", x + _rng.Range(-4f, 4f), z + _rng.Range(-4f, 4f), _rng.Range(0f, 360f), _rng.Range(0.8f, 1.5f)));
         }
@@ -360,6 +366,50 @@ namespace OneLastDrive.Core
                             _rng.Range(0f, 360f), large ? _rng.Range(0.6f, 1.3f) : _rng.Range(0.6f, 1.5f)));
                     }
                 }
+        }
+
+        /// <summary>
+        /// Lone eastern red cedars dotting western Oklahoma's pastures and scrub (owner, 29 Nov 2026: "use them
+        /// effectively in the demo levels"): a few a cell, never in a ploughed or sown field, a farmyard or a town.
+        /// </summary>
+        private void Cedars(List<(int cu, int cv)> cells)
+        {
+            float sec = Landscape.Section;
+            foreach (var (cu, cv) in cells)
+                for (int k = 0; k < 6; k++)
+                {
+                    if (H(cu, cv, 200 + k) > 0.35f) continue;
+                    var p = _land.FromGrid((cu + 0.06f + 0.88f * H(cu, cv, 210 + k)) * sec, (cv + 0.06f + 0.88f * H(cu, cv, 220 + k)) * sec);
+                    var crop = _land.FieldAt(p.X, p.Y).Crop;
+                    if (crop != Crop.Pasture && crop != Crop.Scrub && crop != Crop.Fallow) continue;
+                    if (!Free(p.X, p.Y, 80f) || _land.Cleared(p.X, p.Y) || NearFarm(p.X, p.Y, 100f)) continue;
+                    Pieces.Add(new ScenePiece("tree_cedar", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.6f, 1.25f)));
+                }
+        }
+
+        /// <summary>
+        /// Illinois fieldstones: the granite erratics the plough turns up, which the farmer rolls to the field's corner
+        /// (owner, 29 Nov 2026: "use them effectively in the demo levels"). A pile of one to four at about a third of
+        /// the cells' corners, in off the section road and its verge, clear of farmyards and the highway.
+        /// </summary>
+        private void Fieldstones(List<(int cu, int cv)> cells)
+        {
+            float sec = Landscape.Section;
+            foreach (var (cu, cv) in cells)
+            {
+                if (H(cu, cv, 230) > 0.35f) continue;
+                bool lowU = H(cu, cv, 231) < 0.5f, lowV = H(cu, cv, 232) < 0.5f;
+                float gu = (lowU ? cu : cu + 1) * sec + (lowU ? 9f : -9f), gv = (lowV ? cv : cv + 1) * sec + (lowV ? 9f : -9f);
+                var p = _land.FromGrid(gu, gv);
+                if (!Free(p.X, p.Y, 30f) || _land.Cleared(p.X, p.Y) || NearFarm(p.X, p.Y, 80f)) continue;
+                int n = _rng.Range(1, 5);
+                for (int i = 0; i < n; i++)
+                {
+                    float a = _rng.Range(0f, MathX.Pi * 2f), r = i == 0 ? 0f : _rng.Range(1.2f, 3.2f);
+                    Pieces.Add(new ScenePiece("rock_granite", p.X + MathF.Cos(a) * r, p.Y + MathF.Sin(a) * r, _rng.Range(0f, 360f),
+                        i == 0 ? _rng.Range(0.8f, 1.3f) : _rng.Range(0.45f, 0.9f)));
+                }
+            }
         }
 
         /// <summary>Pumpjacks scattered over the fields, each on its own gravel pad.</summary>
