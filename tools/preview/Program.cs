@@ -130,6 +130,7 @@ static class LandPreview
                 var fr = path.Sample(pp.S);
                 var wp = path.WorldAt(pp.S, pp.D);
                 if ((wp.X - eye.X) * (wp.X - eye.X) + (wp.Z - eye.Z) * (wp.Z - eye.Z) > 1600f * 1600f) continue;
+                if (!pp.Collides && (pp.Model == "corn_patch" || pp.Model == "bush") && land.Cleared(wp.X, wp.Z)) continue;   // as WorldView
                 near.Add(new ScenePiece(pp.Model, wp.X, wp.Z, fr.Yaw * 180f / MathF.PI + pp.YawDeg, pp.Scale));
             }
             w.Write(near.Count);

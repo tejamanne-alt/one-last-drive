@@ -99,6 +99,24 @@ namespace OneLastDrive.Core
         /// <summary>Gravel and cinder ground off the fields (a pumpjack's pad): x, z and radius, painted as town ground.</summary>
         public readonly List<Vector3> Lots = new List<Vector3>();
 
+        /// <summary>Where the level's own farms stand (LevelKit.Farmstead), so the scenery's farms keep away from them.</summary>
+        public readonly List<Vector2> LevelFarms = new List<Vector2>();
+        private readonly List<Vector2> _levelBuildings = new List<Vector2>();
+        private static readonly HashSet<string> Buildings = new HashSet<string>
+        {
+            "farmhouse", "barn", "machine_shed", "house_bungalow", "house_foursquare", "store_brick", "store_buff", "store_corner",
+            "store_low", "gas_station", "diner", "motel_block", "garage", "church", "grain_elevator", "water_tower",
+        };
+
+        public TrackNetwork Track => _track;
+
+        /// <summary>True within r metres of one of the level's own buildings.</summary>
+        public bool NearLevelBuilding(float x, float z, float r)
+        {
+            foreach (var b in _levelBuildings) if ((b.X - x) * (b.X - x) + (b.Y - z) * (b.Y - z) < r * r) return true;
+            return false;
+        }
+
         public Landscape(LevelDef level)
         {
             Def = level.Land ?? new LandDef();
@@ -120,7 +138,23 @@ namespace OneLastDrive.Core
                 }
                 _townLines.Add(line.ToArray());
             }
+            foreach (var p in level.Props)
+            {
+                if (!Buildings.Contains(p.Model)) continue;
+                var w = _track.Paths[p.Path].WorldAt(p.S, p.D);
+                _levelBuildings.Add(new Vector2(w.X, w.Z));
+            }
+            // The level's own farmyards: their lawns, drives and barnyards.
+            foreach (var y in level.Farmyards)
+            {
+                var w = _track.Paths[y.Path].WorldAt(y.S, y.D);
+                (y.Lawn ? Yards : Lots).Add(new Vector3(w.X, w.Z, y.Radius));
+                if (y.Lawn) LevelFarms.Add(new Vector2(w.X, w.Z));
+            }
         }
+
+        /// <summary>A farm's lawn, drive or yard: no crop, verge grass or bush grows there.</summary>
+        public bool Cleared(float x, float z) => YardAt(x, z) > 0.3f || LotAt(x, z) > 0.3f;
 
         // ------------------------------------------------------------------ the grid
 

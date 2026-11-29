@@ -22,8 +22,9 @@ namespace OneLastDrive.Core
     /// (owner, 29 Nov 2026: "Create and place the assets ... build the world for the two levels"; after drive-2099's
     /// island, whose verges, cover, crop fields and farms are laid by rule, never by hand):
     /// <list type="bullet">
-    /// <item>farmsteads on the section roads: the house near the road, the barn, a machine shed, grain bins (and in
-    /// Illinois a stave silo), a yard light, and a windbreak of trees on two sides; their yards are lawn;</item>
+    /// <item>farmsteads (Farmstead.Layout) on the section roads, and every kilometre or so along the highway itself,
+    /// facing their road: the house behind its lawn, a drive to the barnyard, the barn, shed and bins square round it,
+    /// a windbreak behind;</item>
     /// <item>hedgerows along some field edges, and in Illinois woodlots;</item>
     /// <item>pole lines down the section roads;</item>
     /// <item>round bales lying in some pasture and stubble near the road;</item>
@@ -67,6 +68,8 @@ namespace OneLastDrive.Core
                     if (land.OffRoad(mid.X, mid.Y) < Reach + sec * 0.7f) cells.Add((cu, cv));
                 }
 
+            Farmsteads.AddRange(land.LevelFarms);          // the level's own farms: the others keep away from them
+            HighwayFarms();
             foreach (var (cu, cv) in cells) Farmsteads_(cu, cv);
             foreach (var (cu, cv) in cells) Hedgerows(cu, cv);
             if (_def.Style == LandStyle.Cornbelt) foreach (var (cu, cv) in cells) Woodlot(cu, cv);
@@ -101,7 +104,7 @@ namespace OneLastDrive.Core
 
         private void Tree(float x, float z, bool dryland = false)
         {
-            if (!Free(x, z, 70f)) return;
+            if (!Free(x, z, 70f) || _land.Cleared(x, z)) return;
             bool dead = dryland ? _rng.Chance(0.55f) : _rng.Chance(0.12f);
             Pieces.Add(new ScenePiece(dead ? "tree_dead" : "tree_cottonwood", x, z, _rng.Range(0f, 360f), _rng.Range(0.85f, 1.35f)));
             if (_rng.Chance(0.45f))
@@ -111,12 +114,31 @@ namespace OneLastDrive.Core
         // ------------------------------------------------------------------ farmsteads
 
         /// <summary>
-        /// A farmstead on each mile-line side of the cell, now and then: its yard set back from the gravel road, the
-        /// house nearest it, the barn and the bins across the yard, the shed behind, and a windbreak on two sides.
+        /// Lays a farm's plan (Farmstead.Layout) where at(along, out) puts it, facing the road (face, degrees): its
+        /// lawns and gravel into the land, its buildings and trees onto it. Its trees keep clear of every road.
+        /// </summary>
+        private void Lay(Farmstead.Plan plan, System.Func<float, float, Vector2> at, float face)
+        {
+            foreach (var g in plan.Grounds)
+            {
+                var w = at(g.Along, g.Out);
+                (g.Lawn ? _land.Yards : _land.Lots).Add(new Vector3(w.X, w.Y, g.Radius));
+            }
+            foreach (var part in plan.Parts)
+            {
+                var w = at(part.Along, part.Out);
+                if (!part.Solid && part.Model.StartsWith("tree") && _land.OffRoad(w.X, w.Y) < 14f) continue;
+                Pieces.Add(new ScenePiece(part.Model, w.X, w.Y, face + part.Yaw, part.Scale, part.Phase));
+            }
+        }
+
+        /// <summary>
+        /// A farmstead on each mile-line side of the cell, now and then, facing its gravel section road.
         /// </summary>
         private void Farmsteads_(int cu, int cv)
         {
             float sec = Landscape.Section;
+            bool corn = _def.Style == LandStyle.Cornbelt;
             for (int side = 0; side < 4; side++)
             {
                 // The side's line and whether it's a mile line (a section road runs there).
@@ -132,51 +154,45 @@ namespace OneLastDrive.Core
                 Vector2 oG = edgeG + inG * 64f;
                 var o = _land.FromGrid(oG.X, oG.Y);
                 if (!Free(o.X, o.Y, 115f) || NearFarm(o.X, o.Y, 360f)) continue;
-                // The grid's axes in world xz.
+                // The grid's axes in world xz; the drive starts at the gravel road's edge, 4 m off its line.
                 var inW = _land.FromGrid(inG.X, inG.Y);
                 var alW = _land.FromGrid(alongG.X, alongG.Y);
-                Vector2 P(float a, float i) => o + alW * a + inW * i;
-                float face = Yaw(-inW);                        // facing the road
-                bool corn = _def.Style == LandStyle.Cornbelt;
-
+                var e = _land.FromGrid(edgeG.X, edgeG.Y);
                 Farmsteads.Add(o);
-                _land.Yards.Add(new Vector3(P(0f, 4f).X, P(0f, 4f).Y, 66f));
-                var house = P(-14f, -30f);
-                Pieces.Add(new ScenePiece("farmhouse", house.X, house.Y, face));
-                var barn = P(24f, 16f);
-                Pieces.Add(new ScenePiece("barn", barn.X, barn.Y, face + (_rng.Chance(0.5f) ? 0f : 90f)));
-                var shed = P(-34f, 30f);
-                Pieces.Add(new ScenePiece("machine_shed", shed.X, shed.Y, Yaw(alW)));
-                int bins = 1 + (int)(H(cu, cv, 40 + side) * (corn ? 3.99f : 2.5f));
-                for (int b = 0; b < bins; b++)
-                {
-                    var p = P(44f + b * 12f, -6f + (b % 2) * 3f);
-                    Pieces.Add(new ScenePiece("grain_bin", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.85f, 1.1f)));
-                }
-                if (corn && H(cu, cv, 50 + side) < 0.6f)
-                {
-                    var p = P(36f, 30f);
-                    Pieces.Add(new ScenePiece("stave_silo", p.X, p.Y, _rng.Range(0f, 360f)));
-                }
-                if (H(cu, cv, 55 + side) < (corn ? 0.3f : 0.7f))
-                {
-                    var p = P(-6f, 46f);
-                    Pieces.Add(new ScenePiece("windmill", p.X, p.Y, face, 1f, _rng.Value()));
-                }
-                var light = P(2f, -8f);
-                Pieces.Add(new ScenePiece("yard_light", light.X, light.Y, face));
-                // The windbreak: two staggered rows behind the yard and one down its far side.
-                for (float a = -64f; a <= 64f; a += corn ? 8f : 11f)
-                    for (int row = 0; row < 2; row++)
-                    {
-                        var p = P(a + row * 4f + _rng.Range(-1.5f, 1.5f), 66f + row * 7f + _rng.Range(-1f, 1f));
-                        Tree(p.X, p.Y, !corn);
-                    }
-                for (float i = -36f; i <= 60f; i += corn ? 9f : 12f)
-                {
-                    var p = P(-70f + _rng.Range(-1.5f, 1.5f), i);
-                    Tree(p.X, p.Y, !corn);
-                }
+                Lay(Farmstead.Layout(_rng, corn), (a, i) => e + alW * a + inW * (i + 4f), Yaw(-inW));
+            }
+        }
+
+        /// <summary>
+        /// Farms along the highway itself, as Route 66 has them: one every kilometre or so in the corn belt (fewer out
+        /// west), on either side, facing it, its drive off the highway's shoulder. Not in towns, rough country or
+        /// near the level's own farms and buildings, and only where the road runs straight enough for the farm to sit
+        /// square to it.
+        /// </summary>
+        private void HighwayFarms()
+        {
+            var main = _land.Track.Main;
+            bool corn = _def.Style == LandStyle.Cornbelt;
+            var rng = new Rng(_def.Seed * 7919 + 211);
+            float edge = main.HalfWidth + main.Shoulder + 2f;
+            float gap0 = corn ? 750f : 1300f, gap1 = corn ? 1300f : 2300f;
+            for (float s = rng.Range(200f, 600f); s < main.Length - 250f; s += rng.Range(gap0, gap1))
+            {
+                float sign = rng.Chance(0.5f) ? 1f : -1f;
+                var plan = Farmstead.Layout(rng, corn);
+                // Straight enough: the road turns under 12 degrees along the farm's front.
+                float yaw0 = main.Sample(s - plan.HalfAlong).Yaw, yaw1 = main.Sample(s + plan.HalfAlong).Yaw;
+                float turn = MathX.Abs(MathX.Atan2(MathX.Sin(yaw1 - yaw0), MathX.Cos(yaw1 - yaw0)));
+                if (turn > 0.21f) continue;
+                Vector2 At(float a, float o) { var w = main.WorldAt(s + a, sign * (edge + o)); return new Vector2(w.X, w.Z); }
+                var house = At(0f, 24f);
+                var back = At(0f, plan.Depth);
+                if (_land.TownAt(house.X, house.Y) > 0.02f || _land.TownAt(back.X, back.Y) > 0.02f) continue;
+                if (_land.Wild(house.X, house.Y) > 0.3f || NearFarm(house.X, house.Y, 420f) || _land.NearLevelBuilding(house.X, house.Y, 140f)) continue;
+                var f = main.Sample(s);
+                float face = f.Yaw * MathX.Rad2Deg + (sign > 0 ? -90f : 90f);
+                Farmsteads.Add(house);
+                Lay(plan, At, face);
             }
         }
 

@@ -50,7 +50,7 @@ namespace OneLastDrive.Core
                         var w = main.WorldAt(s, side * d);
                         if (land.TownAt(w.X, w.Z) > 0.05f) break;
                         var f = land.FieldAt(w.X, w.Z);
-                        if (f.Crop != Crop.Corn || f.EdgeDist < 2.8f || f.RoadDist < 8f || land.Wild(w.X, w.Z) > 0.3f || land.LotAt(w.X, w.Z) > 0.05f)
+                        if (f.Crop != Crop.Corn || f.EdgeDist < 2.8f || f.RoadDist < 8f || land.Wild(w.X, w.Z) > 0.3f || land.LotAt(w.X, w.Z) > 0.05f || land.YardAt(w.X, w.Z) > 0.05f)
                             continue;
                         if (Planted(w.X, w.Z)) break;
                         // The field's first rows, and a second patch behind them.

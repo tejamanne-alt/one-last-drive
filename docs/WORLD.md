@@ -38,8 +38,17 @@ device, the land falls back to ComicToon with the fields' colours in its vertice
 
 ## The scenery (Core/Scenery.cs)
 
-Farmsteads on the section roads (house, barn, machine shed, grain bins, a stave silo in Illinois, sometimes a
-windmill, a yard light, a windbreak and a lawn), hedgerows, woodlots, pole lines, round bales, and in Oklahoma a
+Farmsteads, all laid out one way (Core/Farmstead.cs), as real ones are (owner, 29 Nov 2026: "Even the farm houses
+are just placed randomly"):
+- the house faces its road, set back behind a front lawn with a shade tree or two;
+- a gravel drive runs from the road past the house into the barnyard, with a gap in the roadside fence where it comes out;
+- round the barnyard, square to the road, stand the barn, the machine shed and the grain bins in a row (in Illinois
+  often a stave silo), with a yard light and now and then a windmill;
+- a windbreak runs along the back and down one side.
+
+They stand on the gravel section roads, every kilometre or so along the highway itself (fewer out west), and where a
+level places them by hand (`LevelKit.Farmstead`: Level 3's two). Corn, verge grass and bushes don't grow on their lawns,
+drives or yards (`Landscape.Cleared`). The scenery also has hedgerows, woodlots, pole lines, round bales, and in Oklahoma a
 wind farm, pumpjacks and red sandstone outcrops (a boulder or two with smaller rocks round them, most on the rough
 ground). Nothing stands in the corridor, near a level's own roadside buildings, or in a town.
 `SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier; rotors turn, pumpjacks nod and

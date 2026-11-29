@@ -126,6 +126,14 @@ namespace OneLastDrive.Core
         public string Id;
     }
 
+    /// <summary>Ground a level's own farm lays round it (LevelKit.Farmstead): lawn, or gravel and cinders.</summary>
+    public struct FarmyardDef
+    {
+        public int Path;
+        public float S, D, Radius;
+        public bool Lawn;
+    }
+
     /// <summary>One level: the road, what is on it, and the story beats.</summary>
     public sealed class LevelDef
     {
@@ -143,6 +151,7 @@ namespace OneLastDrive.Core
         public TrackNetwork Track;
         public LandDef Land;                 // the country off the road, to the horizon (Land.cs)
         public List<PropPlacement> Props = new List<PropPlacement>();
+        public List<FarmyardDef> Farmyards = new List<FarmyardDef>();
         public List<ZombieGroup> Zombies = new List<ZombieGroup>();
         public List<GangWave> Gangs = new List<GangWave>();
         public BossDef Boss;

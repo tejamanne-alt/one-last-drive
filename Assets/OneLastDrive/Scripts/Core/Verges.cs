@@ -30,7 +30,7 @@ namespace OneLastDrive.Core
             float edge = main.HalfWidth + main.Shoulder;
             bool Clear(Vector3 w)
             {
-                if (land.TownAt(w.X, w.Z) > 0.05f) return false;
+                if (land.TownAt(w.X, w.Z) > 0.05f || land.Cleared(w.X, w.Z)) return false;   // (a farm's lawn, drive or yard)
                 if (props.Contains(((int)MathF.Floor(w.X / 8f), (int)MathF.Floor(w.Z / 8f)))) return false;
                 var loc = def.Track.Locate(new Vector2(w.X, w.Z), default);
                 return !(loc.Valid && loc.Path != 0 && MathF.Abs(loc.D) < def.Track.Paths[loc.Path].HalfWidth + def.Track.Paths[loc.Path].Shoulder + 1f);

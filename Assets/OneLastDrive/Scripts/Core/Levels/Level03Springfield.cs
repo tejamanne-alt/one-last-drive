@@ -91,21 +91,19 @@ namespace OneLastDrive.Core.Levels
             // Corn stands in walls by the road, as in the owner's key art (L1): planted thick between the patches.
             k.Crop("corn_patch", 60, 1150, -16f, -46f, 6f, 0.9f);
             k.Crop("corn_patch", 200, 1220, 16f, 40f, 6f, 0.9f);
-            k.Building("farmhouse", 180, -38f);
-            k.Building("barn", 210, -58f);
-            k.Prop("windmill", 240, -30f, 20f);
-            k.Building("farmhouse", 760, 42f);
-            k.Prop("water_tower", 820, 60f, 0f);
-            // The farmyards, as people left them: drums and tyres by the barns, an old car rusting in the yard, a
-            // second barn and windmill on the right-hand farm. (All beyond the road's bounds: scenery only.)
-            k.Prop("oil_drum", 224, -48f, 10f);
-            k.Prop("oil_drum", 225.5f, -48.6f, 40f);
-            k.Prop("tire_pile", 196, -50f, 0f);
-            k.Prop("wreck_vintage", 262, -44f, 35f);
-            k.Building("barn", 720, 62f);
-            k.Prop("windmill", 792, 30f, -20f);
-            k.Prop("oil_drum", 735, 50f, 0f);
-            k.Prop("wreck_compact", 748, 30f, 100f);
+            // The two farms by the road, laid out as real ones are (owner, 29 Nov 2026: "Even the farm houses are just
+            // placed randomly"): the house facing the road behind its lawn, the drive to the barnyard, the barn, shed and
+            // bins round it, the windbreak behind; the corn taken up off their ground. In the yards, what people left:
+            // drums and tyres by the barn, an old car rusting. (All beyond the road's bounds: scenery only.)
+            var farmA = k.Farmstead(200, -1);
+            k.Prop("oil_drum", farmA.S + 6f, farmA.D - 3f, 10f);
+            k.Prop("oil_drum", farmA.S + 7.5f, farmA.D - 3.6f, 40f);
+            k.Prop("tire_pile", farmA.S - 8f, farmA.D + 2f, 0f);
+            k.Prop("wreck_vintage", farmA.S + 14f, farmA.D + 7f, 35f);
+            var farmB = k.Farmstead(740, 1);
+            k.Prop("oil_drum", farmB.S - 5f, farmB.D + 2f, 0f);
+            k.Prop("wreck_compact", farmB.S + 10f, farmB.D - 6f, 100f);
+            k.Prop("water_tower", 830, 60f, 0f);
             k.Trees(0, 1100, -14f, -30f, 18);
             k.Trees(0, 1100, 14f, 30f, 14);
             k.Prop("billboard", 340, 13.5f, -15f);

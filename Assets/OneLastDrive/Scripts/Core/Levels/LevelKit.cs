@@ -53,7 +53,12 @@ namespace OneLastDrive.Core.Levels
             float a = System.Math.Abs(dNear), b = System.Math.Abs(dFar);
             for (float s = from; s < to; s += spacing)
                 for (float d = a; d < b; d += spacing)
-                    if (_rng.Chance(fill)) Prop(model, s + _rng.Range(-1f, 1f), sign * (d + _rng.Range(-0.8f, 0.8f)), _rng.Range(-6f, 6f), false);
+                    if (_rng.Chance(fill))
+                    {
+                        // (All drawn first, so a farmyard in the way changes nothing else in the level.)
+                        float ps = s + _rng.Range(-1f, 1f), pd = sign * (d + _rng.Range(-0.8f, 0.8f)), yaw = _rng.Range(-6f, 6f);
+                        if (!InFarmyard(ps, pd, 0)) Prop(model, ps, pd, yaw, false);
+                    }
         }
 
         /// <summary>
@@ -69,7 +74,49 @@ namespace OneLastDrive.Core.Levels
             float a = System.Math.Abs(dNear), b = System.Math.Abs(dFar);
             for (float s = from + spacing * 0.5f; s < to; s += spacing)
                 for (float d = a + spacing * 0.5f; d < b; d += spacing)
-                    if (rng.Chance(fill)) Prop(model, s + rng.Range(-1f, 1f), sign * (d + rng.Range(-0.8f, 0.8f)), rng.Range(-6f, 6f), false);
+                    if (rng.Chance(fill))
+                    {
+                        float ps = s + rng.Range(-1f, 1f), pd = sign * (d + rng.Range(-0.8f, 0.8f)), yaw = rng.Range(-6f, 6f);
+                        if (!InFarmyard(ps, pd, 0)) Prop(model, ps, pd, yaw, false);
+                    }
+        }
+
+        /// <summary>
+        /// A farm by the road (owner, 29 Nov 2026: "Even the farm houses are just placed randomly"), laid out as real ones
+        /// are (Core.Farmstead): the house facing the road behind its lawn, the drive past it to the barnyard, the barn,
+        /// shed and bins square round it, the windbreak behind. side: -1 left, 1 right. setback: from the road's edge to
+        /// where the drive starts (the house stands 24 m further). The crops and bushes already planted on its ground
+        /// are taken up, and none is planted there after. It draws from a random sequence of its own (seeded by where
+        /// it stands), so it moves nothing else in the level. Returns the barnyard's middle, for the junk left in it.
+        /// </summary>
+        public (float S, float D) Farmstead(float s, int side, float setback = 0f, int path = 0)
+        {
+            var road = _def.Track.Paths[path];
+            float edge = road.HalfWidth + road.Shoulder + setback;
+            float sign = side < 0 ? -1f : 1f;
+            var plan = Core.Farmstead.Layout(new Rng(_seed * 7919 + (int)s * 13 + side * 101), _def.Land == null || _def.Land.Style == LandStyle.Cornbelt);
+            float face = sign > 0 ? -90f : 90f;     // facing the road
+            foreach (var g in plan.Grounds)
+                _def.Farmyards.Add(new FarmyardDef { Path = path, S = s + g.Along, D = sign * (edge + g.Out), Radius = g.Radius, Lawn = g.Lawn });
+            _def.Props.RemoveAll(p => !p.Collides && p.Path == path && (p.Model == "corn_patch" || p.Model == "bush") && InFarmyard(p.S, p.D, path));
+            // A gap in the roadside fence where the drive comes out, as at a farm gate.
+            float driveS = s + plan.Grounds[plan.Grounds.Count - 2].Along;
+            _def.Props.RemoveAll(p => p.Model == "fence_segment" && p.Path == path && System.Math.Sign(p.D) == (int)sign && System.Math.Abs(p.S - driveS) < 5f);
+            foreach (var part in plan.Parts)
+                Prop(part.Model, s + part.Along, sign * (edge + part.Out), face + part.Yaw, part.Solid && PropCatalog.TryGet(part.Model, out _), part.Scale, path);   // (solid where the catalogue has its footprint)
+            var yard = plan.Grounds[plan.Grounds.Count - 1];
+            return (s + yard.Along, sign * (edge + yard.Out));
+        }
+
+        private bool InFarmyard(float s, float d, int path)
+        {
+            foreach (var y in _def.Farmyards)
+            {
+                if (y.Path != path) continue;
+                float ds = s - y.S, dd = d - y.D;
+                if (ds * ds + dd * dd < (y.Radius - 2f) * (y.Radius - 2f)) return true;
+            }
+            return false;
         }
 
         public void Trees(float from, float to, float dNear, float dFar, int count, bool dead = false)
@@ -80,8 +127,13 @@ namespace OneLastDrive.Core.Levels
                 float s = _rng.Range(from, to);
                 float d = sign * _rng.Range(System.Math.Abs(dNear), System.Math.Abs(dFar));
                 string m = dead || _rng.Chance(0.2f) ? "tree_dead" : "tree_cottonwood";
-                Prop(m, s, d, _rng.Range(0f, 360f), true, _rng.Range(0.8f, 1.25f));
-                if (_rng.Chance(0.5f)) Prop("bush", s + _rng.Range(-4f, 4f), d + _rng.Range(-3f, 3f), _rng.Range(0f, 360f), false, _rng.Range(0.7f, 1.3f));
+                float yaw = _rng.Range(0f, 360f), size = _rng.Range(0.8f, 1.25f);
+                if (!InFarmyard(s, d, 0)) Prop(m, s, d, yaw, true, size);
+                if (_rng.Chance(0.5f))
+                {
+                    float bs = s + _rng.Range(-4f, 4f), bd = d + _rng.Range(-3f, 3f), byaw = _rng.Range(0f, 360f), bsize = _rng.Range(0.7f, 1.3f);
+                    if (!InFarmyard(bs, bd, 0)) Prop("bush", bs, bd, byaw, false, bsize);
+                }
             }
         }
 

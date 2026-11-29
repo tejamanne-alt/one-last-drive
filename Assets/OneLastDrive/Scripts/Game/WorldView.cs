@@ -430,6 +430,8 @@ namespace OneLastDrive.Game
             var path = _def.Track.Paths[p.Path];
             var f = path.Sample(p.S);
             var w = path.WorldAt(p.S, p.D);
+            // No corn or bush on a farm's lawn, drive or yard (the scenery's farms by the highway, Farmstead).
+            if (!p.Collides && (p.Model == "corn_patch" || p.Model == "bush") && _land.Cleared(w.X, w.Z)) return;
             float y = _def.Track.PropGround(new N.Vector2(w.X, w.Z), _land.Height);
             string kit = ModelLibrary.KitOf(p.Model);
             var go = ModelLibrary.Spawn(kit, p.Model, parent, ModelLibrary.FootprintSize(p.Model));
