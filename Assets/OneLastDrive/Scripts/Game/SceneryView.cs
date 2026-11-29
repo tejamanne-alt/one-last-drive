@@ -69,7 +69,7 @@ namespace OneLastDrive.Game
 
         public int PieceCount { get; private set; }
 
-        public SceneryView(SceneryPlan plan, Landscape land, bool night)
+        public SceneryView(SceneryPlan plan, System.Func<float, float, float> ground, bool night)
         {
             _mat = ComicMaterials.Toon;
             _night = night;
@@ -79,7 +79,7 @@ namespace OneLastDrive.Game
             {
                 var kind = KindOf(piece.Model);
                 if (kind == null) continue;
-                float y = land.Height(piece.X, piece.Z);
+                float y = ground(piece.X, piece.Z);
                 var m = Matrix4x4.TRS(new Vector3(piece.X, y, piece.Z), Quaternion.Euler(0f, piece.Yaw, 0f), Vector3.one * piece.Scale);
                 int cx = Mathf.FloorToInt(piece.X / CellSize), cz = Mathf.FloorToInt(piece.Z / CellSize);
                 long key = ((long)cx << 32) ^ (uint)cz;
@@ -178,6 +178,7 @@ namespace OneLastDrive.Game
             switch (model)
             {
                 case "bush": case "hay_bale": return 520f;
+                case "verge_grass": return 380f;
                 case "street_light": return 700f;
                 case "telephone_pole": return 950f;
                 case "tree_cottonwood": case "tree_dead": return 1300f;
@@ -187,7 +188,7 @@ namespace OneLastDrive.Game
             }
         }
 
-        private static bool CastsShadow(string model) => model != "bush" && model != "hay_bale" && model != "telephone_pole";
+        private static bool CastsShadow(string model) => model != "bush" && model != "hay_bale" && model != "telephone_pole" && model != "verge_grass";
 
         /// <summary>Draws what's in reach of the camera this frame.</summary>
         public void Render(Vector3 cam, float time)

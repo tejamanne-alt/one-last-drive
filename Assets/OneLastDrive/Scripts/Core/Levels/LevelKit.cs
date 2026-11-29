@@ -8,8 +8,9 @@ namespace OneLastDrive.Core.Levels
     {
         private readonly LevelDef _def;
         private readonly Rng _rng;
+        private readonly int _seed;
 
-        public LevelKit(LevelDef def, int seed) { _def = def; _rng = new Rng(seed); }
+        public LevelKit(LevelDef def, int seed) { _def = def; _seed = seed; _rng = new Rng(seed); }
 
         public Rng Rng => _rng;
 
@@ -53,6 +54,22 @@ namespace OneLastDrive.Core.Levels
             for (float s = from; s < to; s += spacing)
                 for (float d = a; d < b; d += spacing)
                     if (_rng.Chance(fill)) Prop(model, s + _rng.Range(-1f, 1f), sign * (d + _rng.Range(-0.8f, 0.8f)), _rng.Range(-6f, 6f), false);
+        }
+
+        /// <summary>
+        /// More of a crop, planted thick (set dressing, nothing to hit), from a random sequence of its own seeded by
+        /// where it lies, so adding it never moves the level's wrecks, pickups or anything else drawn after it: the
+        /// bot playthroughs and the checkpoint tests are tuned to that layout. Added 29 Nov 2026 to stand the corn in
+        /// walls by the road, as in the owner's key art (L1).
+        /// </summary>
+        public void Crop(string model, float from, float to, float dNear, float dFar, float spacing, float fill)
+        {
+            var rng = new Rng(_seed * 7919 + (int)from * 31 + (int)(dNear * 10f));
+            float sign = dNear < 0 ? -1f : 1f;
+            float a = System.Math.Abs(dNear), b = System.Math.Abs(dFar);
+            for (float s = from + spacing * 0.5f; s < to; s += spacing)
+                for (float d = a + spacing * 0.5f; d < b; d += spacing)
+                    if (rng.Chance(fill)) Prop(model, s + rng.Range(-1f, 1f), sign * (d + rng.Range(-0.8f, 0.8f)), rng.Range(-6f, 6f), false);
         }
 
         public void Trees(float from, float to, float dNear, float dFar, int count, bool dead = false)

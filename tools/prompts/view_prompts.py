@@ -846,6 +846,8 @@ KEEP_SCRIPTED = ["fence_segment", "jersey_barrier", "street_light", "telephone_p
                  "oil_slick_decal", "caltrops", "radio_tower", "corn_patch"]
 # Built from parts in Blender with no sheet: the towns' buildings and the farmsteads' and oil field's pieces
 # (r66_town.py, r66_land.py), modelled from their real counterparts.
+# Grown in Blender with no sheet of its own: the verges' grass (its photo sheet, verge_weeds_illinois, will texture it).
+GROWN_NO_SHEET = ["verge_grass"]
 PARTS_NO_SHEET = ["grain_bin", "stave_silo", "machine_shed", "yard_light", "wind_turbine", "pumpjack", "store_brick",
                   "store_buff", "store_corner", "store_low", "house_bungalow", "house_foursquare", "church"]
 # Wide things get a landscape sheet; everything else is square (docs/MESHY_PROMPTS.md section 1).
@@ -1436,7 +1438,7 @@ def records():
     recs += [sheet("upgrades", *v) for v in UPGRADES]
     recs += nature_records()
     # Every model in the game has a sheet or is kept scripted (or is an upgrade that stays scripted).
-    have = {r["name"] for r in recs} | set(PARTS_NO_SHEET)
+    have = {r["name"] for r in recs} | set(PARTS_NO_SHEET) | set(GROWN_NO_SHEET)
     for kit in ("characters", "cars", "route66"):
         for p in sorted((MODELS / kit).glob("*.json")):
             if p.stem.endswith("_kit"):

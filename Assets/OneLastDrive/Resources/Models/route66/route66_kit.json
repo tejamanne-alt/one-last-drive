@@ -202,7 +202,7 @@
       "name": "corn_patch",
       "kit": "route66",
       "display_name": "Corn Patch",
-      "size": [6.404, 6.4, 6.509],
+      "size": [6.4, 6.4, 6.518],
       "nodes": {
         "Leaves": [0.0, 0.0, 0.0],
         "Leaves.LOD1": [0.0, 0.0, 0.0],
@@ -389,6 +389,23 @@
       "size": [9.69, 24.1, 23.98],
       "footprint": [9.0, 21.6],
       "category": "landmark"
+    },
+    {
+      "name": "verge_grass",
+      "kit": "route66",
+      "display_name": "Verge Grass",
+      "size": [3.735, 3.2, 2.771],
+      "nodes": {
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 54,
+      "footprint": [3.0, 1.2],
+      "category": "vegetation",
+      "solid": false,
+      "texture": "verge_grass_color",
+      "method": "grown"
     }
   ]
 }

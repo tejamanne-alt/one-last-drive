@@ -469,6 +469,19 @@ namespace OneLastDrive.Core
         }
 
         /// <summary>
+        /// The ground a prop stands on, as the game draws it: the road's surface on the road and its shoulders, the
+        /// simulation's terrain in the corridor beside it, and <paramref name="landHeight"/> (the land) beyond.
+        /// </summary>
+        public float PropGround(Vector2 p, Func<float, float, float> landHeight)
+        {
+            var loc = Locate(p, default);
+            if (!loc.Valid) return landHeight(p.X, p.Y);
+            var path = Paths[loc.Path];
+            if (Math.Abs(loc.D) <= path.HalfWidth + path.Shoulder) return GroundHeight(p, loc);
+            return Math.Abs(loc.D) <= path.BoundsHalfWidth + 6f ? TerrainHeight(p, loc) : landHeight(p.X, p.Y);
+        }
+
+        /// <summary>
         /// Scenery height for terrain far from the road (the car never drives there). Rises into
         /// low hills with distance so the horizon is not a flat plate.
         /// </summary>

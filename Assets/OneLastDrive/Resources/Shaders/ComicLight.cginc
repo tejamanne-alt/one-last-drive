@@ -11,7 +11,7 @@
 // Colours are linear and can go past 1: the camera renders HDR and ComicPostFX tone-maps it like film.
 //
 // Plain HLSL with no Unity includes, so tools/shaders/check_ground.sh and tools/preview compile it on its own.
-// Parts (UV2.x): 0 base, 1 paint, 2 emissive, 3 glass, 4 skin, 5 cloth.
+// Parts (UV2.x): 0 base, 1 paint, 2 emissive, 3 glass, 4 skin, 5 cloth; 6 the land and the road (their shaders pass it).
 
 #ifndef OLD_COMIC_LIGHT_INCLUDED
 #define OLD_COMIC_LIGHT_INCLUDED
@@ -52,6 +52,9 @@ float3 OLD_Material(float part)
     if (part > 2.5 && part < 3.5) return float3(0.06, 0.06, 1.0);     // glass
     if (part > 3.5 && part < 4.5) return float3(0.55, 0.028, 0.2);    // skin
     if (part > 4.5 && part < 5.5) return float3(0.92, 0.02, 0.0);     // cloth
+    // Asphalt, dirt and grass: rough, all but matte. With the base's sky mirror the road took the lilac sky's colour
+    // at grazing angles and read magenta-grey (L1's road is warm brown-grey, #5A4234).
+    if (part > 5.5) return float3(0.9, 0.03, 0.04);
     return float3(0.72, 0.04, 0.35);                                  // the rest: painted wood, brick, dirt, rubber
 }
 

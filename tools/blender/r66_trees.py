@@ -561,10 +561,11 @@ def render_impostor(atlas, objects, width, height, size=256, at=(ATLAS // 4, 0))
     out = os.path.join(bpy.app.tempdir or "/tmp", "old_tree_impostor.png")
     sc.render.filepath = out
     bpy.ops.render.render(write_still=True)
+    # Blender writes the PNG's colour unpremultiplied and PIL keeps it so through the resize: dividing by alpha
+    # again (as this did until 29 Nov 2026) blew every part-clear pixel toward white, and a far run of thin grass,
+    # nearly all part-clear, stood along the verges as a white band.
     pic = Image.open(out).convert("RGBA").resize((size, size), Image.LANCZOS)
     arr = np.asarray(pic).copy()
-    a = arr[..., 3:4].astype("f4") / 255
-    arr[..., :3] = np.clip(arr[..., :3] / np.maximum(a, 1 / 255), 0, 255).astype("u1")
     x0, y0 = at
     atlas[y0:y0 + size, x0:x0 + size] = arr
     bpy.data.objects.remove(cam)
@@ -743,7 +744,7 @@ def render_corn(rng, size=(384, 768), samples=24):
             fs.append((k, k2, sides + k2, sides + k))
         add(vs, fs, [col] * len(vs))
 
-    green = np.array([0.46, 0.60, 0.22])            # late-summer corn, gone yellow-green (L1's, L11's fields)
+    green = np.array([0.52, 0.56, 0.21])            # late-summer corn, gone golden-green (L1 #5A4520 lit, L10 #6D4D28)
     height = rng.uniform(2.05, 2.3)
     # The stalk, in joints.
     joints = np.linspace(0, height - 0.25, 11)
@@ -762,7 +763,7 @@ def render_corn(rng, size=(384, 768), samples=24):
         rise = rng.uniform(0.5, 0.9)
         droop = rng.uniform(1.1, 1.7)
         low = z < height * 0.3
-        col = np.array([0.70, 0.62, 0.30]) if (low and rng.random() < 0.6) else green * rng.uniform(0.88, 1.12) * (1 + 0.15 * z / height)
+        col = np.array([0.72, 0.60, 0.30]) if (low and rng.random() < 0.75) else green * rng.uniform(0.88, 1.12) * (1 + 0.15 * z / height)
         n = 14
         rows = []
         for k in range(n + 1):
@@ -799,23 +800,30 @@ def render_corn(rng, size=(384, 768), samples=24):
         a = k / 9 * 2 * math.pi + rng.normal(0, 0.2)
         p0 = top + np.array([0, 0, 0.08 + k * 0.02])
         tube(p0, p0 + np.array([math.cos(a) * 0.16, math.sin(a) * 0.05, 0.06 - rng.uniform(0, 0.1)]), 0.003, 0.0015, (0.7, 0.62, 0.36), 3)
-    me = bpy.data.meshes.new("corn")
+    return render_vcol(verts, faces, cols, 2.4, 1.2, size, samples)
+
+
+def render_vcol(verts, faces, cols, ortho, cam_z, size, samples=24, roughness=0.55):
+    """Renders a mesh coloured by its vertex colours (sRGB) from the front, orthographic, `ortho` metres high, the
+    camera at height `cam_z`, under an even white sky (Cycles): RGBA, un-premultiplied so its edges carry no halo."""
+    sc = bpy.context.scene
+    me = bpy.data.meshes.new("plant")
     me.from_pydata(verts, [], faces)
     me.update()
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
     ca = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
     lin = np.power(np.clip(np.array(cols, "f4"), 0, 1), 2.2)
     ca.data.foreach_set("color", np.concatenate([lin, np.ones((len(cols), 1), "f4")], 1).ravel())
-    ob = bpy.data.objects.new("corn", me)
+    ob = bpy.data.objects.new("plant", me)
     sc.collection.objects.link(ob)
-    mat = bpy.data.materials.new("corn")
+    mat = bpy.data.materials.new("plant")
     mat.use_nodes = True
     nt = mat.node_tree
     bsdf = nt.nodes["Principled BSDF"]
     vc = nt.nodes.new("ShaderNodeVertexColor")
     vc.layer_name = "Col"
     nt.links.new(vc.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.55
+    bsdf.inputs["Roughness"].default_value = roughness
     ob.data.materials.append(mat)
     w = bpy.data.worlds.new("sky")
     sc.world = w
@@ -826,8 +834,8 @@ def render_corn(rng, size=(384, 768), samples=24):
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     sc.collection.objects.link(cam)
     cam.data.type = "ORTHO"
-    cam.data.ortho_scale = 2.4
-    cam.location = (0, -5.0, 1.2)
+    cam.data.ortho_scale = ortho
+    cam.location = (0, -5.0, cam_z)
     cam.rotation_euler = (math.pi / 2, 0, 0)
     sc.camera = cam
     sc.render.engine = "CYCLES"
@@ -839,7 +847,7 @@ def render_corn(rng, size=(384, 768), samples=24):
     sc.render.resolution_x, sc.render.resolution_y = size
     sc.render.image_settings.file_format = "PNG"
     sc.render.image_settings.color_mode = "RGBA"
-    path = os.path.join(bpy.app.tempdir or "/tmp", "old_corn_%d.png" % rng.integers(1 << 30))
+    path = os.path.join(bpy.app.tempdir or "/tmp", "old_plant_%d.png" % np.random.randint(1 << 30))
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
     img = np.asarray(Image.open(path).convert("RGBA")).copy()
@@ -879,9 +887,11 @@ def build_corn_patch():
                     idx = []
                     for cx, cz, u, v in ((-1, 0, u0, v0), (1, 0, u1, v0), (1, 1, u1, v1), (-1, 1, u0, v1)):
                         q = np.array([x, y, 0.0]) + d * cx * 0.6 * s + np.array([0, 0, cz * 2.4 * s])
-                        out = q - np.array([x, y, q[2]])
-                        # Out from the plant and a little up, so a low sun lights the rows' sides as it does real corn.
-                        bent = out / (np.linalg.norm(out) + 1e-9) * 0.85 + np.array([0, 0, 0.45])
+                        # Up and out from the middle of the patch, as a field's canopy faces: the whole stand catches a
+                        # low sun on its tops and on its side toward the sun (along each card, the normal would light
+                        # half of it and leave the rest dark).
+                        out = np.array([q[0], q[1], 0.0])
+                        bent = out / (np.linalg.norm(out) + 1e-9) * 0.5 + np.array([0, 0, 0.87])
                         bent /= np.linalg.norm(bent)
                         shade = (0.85 + 0.15 * inner) * (0.72 + 0.28 * cz)
                         idx.append(mesh.add(q, bent, (u, v), (shade, shade, shade)))
@@ -897,7 +907,117 @@ def build_corn_patch():
                           extra={"category": "vegetation", "solid": False, "texture": "corn_patch_color", "method": "grown"})
 
 
+def render_grass(rng, flowers, size=(512, 512), samples=24):
+    """A clump of the dry, overgrown grass along the verges in L1 and L10, modelled in 3D and rendered from the side:
+    blades arching out from the root, green at the base and straw at the tips, many of them dried through; seed
+    stalks standing above them with foxtail spikes and drooping brome heads; with `flowers`, a few Queen Anne's lace
+    umbels. RGBA, 1.2 m square, the clump's root at the bottom middle."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    verts, faces, cols = [], [], []
+
+    def ribbon(points, widths, colours, side):
+        b = len(verts)
+        for p, w, c in zip(points, widths, colours):
+            verts.extend([tuple(p - side * w * 0.5), tuple(p + side * w * 0.5)])
+            cols.extend([c, c])
+        for k in range(len(points) - 1):
+            i = b + 2 * k
+            faces.append((i, i + 1, i + 3, i + 2))
+
+    base_g, dry, straw = np.array([0.40, 0.45, 0.20]), np.array([0.72, 0.62, 0.38]), np.array([0.84, 0.74, 0.50])
+    for n in range(110):
+        a = rng.uniform(0, 2 * math.pi)
+        out = np.array([math.cos(a), math.sin(a) * 0.35, 0.0])
+        root = out * rng.uniform(0, 0.08)
+        length = rng.uniform(0.3, 0.75)
+        lean = rng.uniform(0.2, 0.9)
+        dried = rng.random() < 0.55
+        pts, ws, cs = [], [], []
+        for k in range(9):
+            t = k / 8
+            pts.append(root + out * lean * length * t * t + np.array([0, 0, length * (t - 0.35 * lean * t * t)]))
+            ws.append(0.007 * (1 - t) ** 0.7 + 0.0008)
+            c = (dry if dried else base_g * (1 - t) + straw * t) * rng.uniform(0.85, 1.12)
+            cs.append(tuple(np.clip(c * (0.75 + 0.25 * t), 0, 1)))
+        side = np.array([-out[1], out[0], 0.0]) / (np.linalg.norm(out[:2]) + 1e-6)
+        side = side + np.array([1.0, 0, 0]) * 0.6
+        side /= np.linalg.norm(side)
+        ribbon(np.array(pts), ws, cs, side)
+    for n in range(22):
+        a = rng.uniform(0, 2 * math.pi)
+        top = np.array([math.cos(a) * rng.uniform(0.05, 0.3), math.sin(a) * 0.1, rng.uniform(0.6, 1.05)])
+        pts = [top * (k / 8) + np.array([0, 0, 0]) * 0 for k in range(9)]
+        pts = [np.array([top[0] * (k / 8) ** 1.6, top[1] * (k / 8), top[2] * k / 8]) for k in range(9)]
+        c = tuple(np.clip(dry * rng.uniform(0.9, 1.1), 0, 1))
+        ribbon(np.array(pts), [0.003] * 9, [c] * 9, np.array([1.0, 0, 0]))
+        kind = rng.random()
+        if flowers and kind < 0.25:
+            # Queen Anne's lace: a flat white umbel.
+            for f in range(28):
+                r, t = rng.uniform(0, 0.05), rng.uniform(0, 2 * math.pi)
+                q = top + np.array([math.cos(t) * r, math.sin(t) * r * 0.4, rng.uniform(-0.006, 0.006)])
+                ribbon(np.array([q, q + np.array([0, 0, 0.012])]), [0.012, 0.01], [(0.93, 0.92, 0.86)] * 2, np.array([1.0, 0, 0]))
+        elif kind < 0.65:
+            # A foxtail spike, nodding.
+            d = np.array([rng.uniform(-0.6, 0.6), 0.0, 1.0])
+            d /= np.linalg.norm(d)
+            spike = [top + d * 0.09 * k / 6 for k in range(7)]
+            ribbon(np.array(spike), [0.016, 0.02, 0.02, 0.019, 0.017, 0.013, 0.006], [tuple(np.clip(straw * 0.95, 0, 1))] * 7, np.array([1.0, 0, 0]))
+        else:
+            # A brome head: a few spikelets drooping off the stalk's tip.
+            for k in range(6):
+                t = rng.uniform(-1, 1)
+                q = [top + np.array([t * 0.02 * j, 0, -0.025 * j * j]) for j in range(4)]
+                ribbon(np.array(q), [0.008, 0.007, 0.006, 0.003], [tuple(np.clip(straw * 0.9, 0, 1))] * 4, np.array([1.0, 0, 0]))
+    return render_vcol(verts, faces, cols, 1.2, 0.6, size, samples, roughness=0.7)
+
+
+def build_verge_grass():
+    """A run of the verge's dry, overgrown grass, 3 m along the road and 1.2 m deep: eight clumps, each two crossed
+    cards carrying a rendered clump (two to choose from, one with Queen Anne's lace), shaded darker toward the ground.
+    Its middle version is one card a clump; its far version three crossed cards with a picture of the whole run."""
+    rng = np.random.default_rng(21)
+    atlas = np.zeros((ATLAS, ATLAS, 4), "u1")
+    atlas[0:512, 0:512] = render_grass(rng, False)
+    atlas[0:512, 512:1024] = render_grass(rng, True)
+    K.reset_scene()
+    cells = [(0.002, 0.502, 0.498, 0.998), (0.502, 0.502, 0.998, 0.998)]
+    near, mid = Mesh(), Mesh()
+    for i in range(8):
+        x, y = -1.3 + i * 0.37 + rng.uniform(-0.12, 0.12), rng.uniform(-0.45, 0.45)
+        s = rng.uniform(0.75, 1.15)
+        for mesh, crosses in ((near, 2), (mid, 1)):
+            yaw = rng.uniform(0, math.pi)
+            u0, v0, u1, v1 = cells[rng.integers(2)]
+            if rng.random() < 0.5:
+                u0, u1 = u1, u0
+            for c in range(crosses):
+                a = yaw + c * math.pi / 2
+                d = np.array([math.cos(a), math.sin(a), 0.0])
+                idx = []
+                for cx, cz, u, v in ((-1, 0, u0, v0), (1, 0, u1, v0), (1, 1, u1, v1), (-1, 1, u0, v1)):
+                    q = np.array([x, y, 0.0]) + d * cx * 0.6 * s + np.array([0, 0, cz * 1.2 * s])
+                    out = np.array([q[0], q[1], 0.0])
+                    bent = out / (np.linalg.norm(out) + 1e-9) * 0.45 + np.array([0, 0, 0.9])
+                    bent /= np.linalg.norm(bent)
+                    shade = 0.7 + 0.3 * cz
+                    idx.append(mesh.add(q, bent, (u, v), (shade, shade, shade)))
+                mesh.f.append(tuple(idx))
+    leaves = to_object(near, "Leaves")
+    uv, side = render_impostor(atlas, [leaves], 3.2, 1.3, size=256, at=(0, 512))
+    far = Mesh()
+    impostor(far, (0.0, 0.0, 0.6), side, side, uv)
+    to_object(mid, "Leaves.LOD1")
+    to_object(far, "Leaves.LOD2")
+    save_atlas("verge_grass", atlas)
+    return K.export_model("verge_grass", KIT, display_name="Verge Grass", footprint=(3.0, 1.2), smooth=True,
+                          extra={"category": "vegetation", "solid": False, "texture": "verge_grass_color", "method": "grown"})
+
+
 K.OVERRIDES[(KIT, "tree_cottonwood")] = build_cottonwood
 K.OVERRIDES[(KIT, "tree_dead")] = build_dead_tree
 K.OVERRIDES[(KIT, "bush")] = build_sagebrush
 K.OVERRIDES[(KIT, "corn_patch")] = build_corn_patch
+# New with the trees: the verges' grass (no scripted stand-in to replace, so it joins the kit itself).
+if not any(md.name == "verge_grass" for md in K.REGISTRY.get(KIT, [])):
+    K.REGISTRY.setdefault(KIT, []).append(K.ModelDef("verge_grass", KIT, build_verge_grass, "Verge Grass"))

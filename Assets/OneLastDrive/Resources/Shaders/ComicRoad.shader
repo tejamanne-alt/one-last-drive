@@ -72,7 +72,7 @@ Shader "OneLastDrive/ComicRoad"
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
-        float3 col = OLD_Shade(albedo, N, V, L, _LightColor0.rgb, atten, 0.0);
+        float3 col = OLD_Shade(albedo, N, V, L, _LightColor0.rgb, atten, 6.0);
         col = lerp(col, _OLD_FogColor.rgb, i.fog);
         return float4(col, 0.0);
     }
@@ -84,7 +84,7 @@ Shader "OneLastDrive/ComicRoad"
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
-        return float4(OLD_ShadeAdd(albedo, N, V, L, _LightColor0.rgb, atten, 0.0) * (1.0 - i.fog), 0.0);
+        return float4(OLD_ShadeAdd(albedo, N, V, L, _LightColor0.rgb, atten, 6.0) * (1.0 - i.fog), 0.0);
     }
 
     struct appdataShadow

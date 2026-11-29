@@ -35,6 +35,18 @@ wind farm and pumpjacks. Nothing stands in the corridor, near a level's own road
 the wind farm's lights blink at night. The trees, sagebrush and corn are grown models with leaf cards and three
 levels of detail (see ASSET_CONTRACT.md, "Trees, shrubs and corn"); they were balls on sticks until 29 Nov 2026.
 
+Two things match the owner's key art (L1, L2, L10), where the game had bare ground and bare poles:
+
+- **The verges' grass** (`Core/Verges.cs`): runs of tall, dry grass and Queen Anne's lace (`verge_grass`) every
+  2.4 m down both sides of the main road, 0.8 to 3 m past its shoulders, with a gap here and there; none in a town,
+  on a detour or cross street, or against the level's own props. It draws from its own random sequence.
+- **The wires** (`Core/PowerLines.cs`): four on every pole line, the scenery's and the level's own
+  (`telephone_pole` props, one line per road and side), from the crossarms' insulators, each span sagging 2.5% of
+  its length; a gap in the line (over 75 m) leaves that span bare. `WireView` meshes them per 384 m cell and
+  `ComicWire` draws each at its true width, never thinner than a pixel, fading where it would be.
+
+Props stand on `Track.PropGround`: the road's surface on the road, the simulation's terrain beside it, the land beyond.
+
 ![Before and after: the vegetation](previews/vegetation_before_after.jpg)
 
 ## The towns (Core/Towns.cs)

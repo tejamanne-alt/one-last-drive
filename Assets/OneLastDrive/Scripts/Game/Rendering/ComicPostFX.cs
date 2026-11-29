@@ -34,7 +34,10 @@ namespace OneLastDrive.Game.Rendering
         public float Motion;                    // 0..1: the car's speed, for the motion blur (DriveSession sets it)
         // Grain moves every frame; at full strength it fizzed over the whole phone screen (owner, 29 Nov 2026, on the
         // device: "The game has become even worse"). A trace of it is enough.
-        public float Ink = 1f, Grain = 0.3f;
+        // The scene's edge ink is off with the models' ink hull (ComicMaterials.InkOutlines) while the game is matched
+        // to the key art; off, the camera skips its depth-normals pass too. It also inked objects through the leaf
+        // cards, which aren't in that pass (a van's outline through the corn).
+        public float Ink = 0f, Grain = 0.3f;
         [Tooltip("Exposure before the filmic tone curve.")]
         public float Exposure = 1.25f;
         [Tooltip("Contrast round the middle, after the curve.")]
@@ -227,10 +230,10 @@ namespace OneLastDrive.Game.Rendering
             Tier = Mathf.Clamp(Tier, 0, 2);
             _appliedTier = Tier;
             if (_cam == null) _cam = GetComponent<Camera>();
-            if (Tier >= 1) _cam.depthTextureMode |= DepthTextureMode.DepthNormals;
+            if (Tier >= 1 && Ink > 0.001f) _cam.depthTextureMode |= DepthTextureMode.DepthNormals;
             else _cam.depthTextureMode &= ~DepthTextureMode.DepthNormals;
             if (_mat == null) return;
-            SetKeyword("OLD_EDGES", Tier >= 1);
+            SetKeyword("OLD_EDGES", Tier >= 1 && Ink > 0.001f);
             SetKeyword("OLD_BLOOM", Tier >= 1);
         }
 

@@ -10,7 +10,7 @@ float4 main(PSIn i) : SV_Target
     float3 albedo = OLD_PaintRoad(i.col, i.road.xy, i.road.z, i.road.w);
     float fog = OLD_FogAmountAt(i.wp, _CamPos.xyz);
     float3 V = normalize(_CamPos.xyz - i.wp);
-    float3 col = OLD_Shade(albedo, normalize(i.wn), V, normalize(_LightDir.xyz), _LightCol.rgb, OLD_PreviewShadow(i.wp), 0.0);
+    float3 col = OLD_Shade(albedo, normalize(i.wn), V, normalize(_LightDir.xyz), _LightCol.rgb, OLD_PreviewShadow(i.wp), 6.0);
     col = lerp(col, _OLD_FogColor.rgb, fog);
     return float4(col, 1.0);
 }

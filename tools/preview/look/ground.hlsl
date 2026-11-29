@@ -12,7 +12,7 @@ float4 main(PSIn i) : SV_Target
     float3 albedo = OLD_PaintGround(i.wp, i.mask, N.y, ink);
     float fog = OLD_FogAmountAt(i.wp, _CamPos.xyz);
     float3 V = normalize(_CamPos.xyz - i.wp);
-    float3 col = OLD_Shade(albedo, N, V, normalize(_LightDir.xyz), _LightCol.rgb, OLD_PreviewShadow(i.wp), 0.0);
+    float3 col = OLD_Shade(albedo, N, V, normalize(_LightDir.xyz), _LightCol.rgb, OLD_PreviewShadow(i.wp), 6.0);
     col = lerp(col, _OLD_InkColor.rgb, ink * 0.5 * (1.0 - fog));
     col = lerp(col, _OLD_FogColor.rgb, fog);
     return float4(col, 1.0);

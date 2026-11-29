@@ -21,6 +21,7 @@ So the game draws a realistic picture (no dots, bands or hatching in the materia
 | `Resources/Shaders/ComicRoad.shader`, `ComicRoadPaint.cginc` | The road in its own metres: blacktop, repairs, cracks, lines |
 | `Resources/Shaders/ComicSky.shader`, `ComicSkyPaint.cginc` | Sky dome (gradient, clouds, sun, moon, Milky Way), stars, constellations |
 | `Resources/Shaders/ComicPostFX.shader`, `ComicPrint.cginc` | The film (tone curve, grade) and the comic print |
+| `Resources/Shaders/ComicWire.shader` | The wires between telephone poles, never thinner than a pixel |
 | `Resources/Shaders/ComicUnlit.shader` | Decals, particles, additive glows |
 | `Scripts/Game/Rendering/ComicMaterials.cs` | Shared materials, per-object colours, the look's globals |
 | `Scripts/Game/Rendering/ComicPostFX.cs` | The camera's film and print, and their settings |
@@ -33,7 +34,8 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
 ## The world (as L1)
 
 1. **Colour.** Vertex colour (sRGB, linearised) times the shared atlas, or the model's own colour map on faces with
-   UV2.y = 1 (the Meshy models). UV2.x is the part: 0 base, 1 paint, 2 emissive, 3 glass, 4 skin, 5 cloth.
+   UV2.y = 1 (the Meshy models). UV2.x is the part: 0 base, 1 paint, 2 emissive, 3 glass, 4 skin, 5 cloth; the land
+   and the road light as part 6, rough and matte (with the base's sky reflection the road read magenta-grey).
 2. **Light** (`ComicLight.cginc`). The sun falls off across a form as on a real one; the shade is lit by the sky and the
    ground, leaning toward the state's shadow tint; paint and glass reflect the sky (Schlick Fresnel) and carry a GGX
    highlight, cloth and dirt don't. Lamps and neon shine past white. Light strength is linear
@@ -41,11 +43,32 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
 3. **The land and the road** are painted per pixel: fields and their rows, verges of dry grass in tufts, the
    blacktop's patches, repairs, tyre tracks, cracks and worn lines.
 4. **The sky**: lilac-grey overhead, rose through the middle, peach at the horizon and orange toward a low sun,
-   streaks of altocumulus lit peach and pink, the land fading into a haze of the fog's colour.
+   streaks of altocumulus lit peach and pink, the land fading into a haze of the fog's colour. At night, as L7: a
+   clear, dark navy sky, a Milky Way with a bright clumped core and a dark lane of dust down it, a dense star field,
+   and a moon that lights only the sky right round it.
 5. **The palette** (`Palette.cs`) was measured off the references: Illinois' golden afternoon from L1, L2 and L10
-   (sky #BBB6C1 to #FCC39E, warm brown shade, peach haze); the Oklahoma night from L7 and L2 (a navy sky, near-black
-   land, the film exposed up 1.9 times, as L7's comic lifts L7).
+   (sky #BBB6C1 to #FCC39E, warm brown shade, peach haze); the Oklahoma night from L7 and L2 (a dark navy sky, the
+   far land near black, a faint cool moon at 0.32 and the film at 1.15; the land keeps its own colours and the moon
+   lights it, as it lights the grass and the cars).
 6. **The camera** is a longer lens from lower down (64 degrees across, 1.9 m up), as a film's car shots are framed.
+
+## Matching the key art (29 Nov 2026)
+
+The owner: "Let's work on the comic filter later. Let's focus on the game visuals matching the key art", with L1, L2,
+L3, L7 and L10. The game's own frames against them, drawn by the preview (not yet seen in Unity or on the phone):
+
+![The game before and now against L1, L10 and L7](previews/look_keyart_match.jpg)
+
+- **Corn in walls by the road** (L1): Level 3's fields planted thick with `LevelKit.Crop`, which scatters from a random
+  sequence of its own so the level's tested layout (wrecks, pickups) doesn't move.
+- **Dry, overgrown verges** (L1, L10): runs of tall grass and Queen Anne's lace down both sides of the road
+  (`Core/Verges.cs`, the route66 kit's `verge_grass`), none in towns or on other roads.
+- **Wires on every pole line** (L1, L2, L10): sagging pole to pole (`Core/PowerLines.cs`, `WireView`, `ComicWire`).
+- **A warm, matte road**, a golden-hour sky, the amber haze, and no ink outlines (below).
+- **The night** (L7): the sky and moon above.
+
+What still differs is mostly content: L1's grain elevators, diner and zombies in the corn are the levels' own
+dressing to add, and the trees and crops will look better from the photo sheets (`tools/prompts`).
 
 ## The film and the print (as L11)
 
@@ -54,8 +77,9 @@ and the state's grade, a lens vignette and grain (`OLD_Film`). That is the film,
 
 **The print is off** (`ComicPostFX.Comic` = 0, since 29 Nov 2026). On the phone it covered the whole frame in
 coloured dot noise, cast it red-orange and framed it in a paper border (owner: "The game has become even worse and
-[un]viewable. Revert back the comic filter first and let's work on it again"). The game shows the film with its ink
-outlines (the hull on the models and the scene's edges); the film grain is down to 0.3. What follows describes the
+[un]viewable. Revert back the comic filter first and let's work on it again"). The game shows the plain film: the ink
+outlines are off too (`ComicMaterials.InkOutlines` false, `ComicPostFX.Ink` 0: the hull on the models and the scene's
+edges), and the film grain is down to 0.3. What follows describes the
 print as it stands, for working the comic look out again; `tools/preview/render_look.py --print` draws it.
 
 ![Left, on the phone with the print on; right, the print off (the preview)](previews/print_off.jpg)
@@ -115,9 +139,9 @@ dust, the road's wear at a distance), not the print.
 | Pixel lights (headlights, neon) | 1 | 2 | 4 |
 | Sun shadows | off | hard, 50 m | soft, 80 m, cascades |
 | MSAA | off | 2x | 2x phone / 4x desktop |
-| Ink hull outline | off (ComicToon drops to its LOD 150 sub-shader) | on | on |
-| The print (dots, picture's ink lines, hatching, paper) | on | on | on |
-| The scene's ink edges (depth and normals) | off | on | on |
+| Ink hull outline (off for now: `ComicMaterials.InkOutlines`) | off (ComicToon drops to its LOD 150 sub-shader) | on | on |
+| The print (off for now: `ComicPostFX.Comic`) | on | on | on |
+| The scene's ink edges (off for now: `ComicPostFX.Ink`) | off | on | on |
 | Bloom | off | 1 blur pass | 2 blur passes |
 | Frame rate | phones: 60 cap, no vSync | | desktop: vSync |
 

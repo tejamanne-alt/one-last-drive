@@ -41,13 +41,15 @@ float3 OLD_SkyDome(float3 d, float time)
     float y = d.y;
     float3 sd = normalize(_SunDir.xyz + float3(0.0, 0.00001, 0.0));
     float c = dot(d, sd);
-    float sunSide = 1.0 - _MoonMode * 0.85;
+    // The moon lights only a little of the sky round it: its glow spread over half the sky had washed L7's navy
+    // night to lilac.
+    float sunSide = 1.0 - _MoonMode * 0.97;
 
     // Overhead to the horizon: lilac-grey, through rose, to the horizon's peach (L1's sky, top to bottom).
     float up = saturate(y);
     float3 mid = lerp(_SkyHorizon.rgb, _SkyTop.rgb, 0.45);
     float3 col = y >= 0.0
-        ? lerp(lerp(_SkyHorizon.rgb, mid, smoothstep(0.0, 0.1, up)), _SkyTop.rgb, smoothstep(0.08, 0.5, up))
+        ? lerp(lerp(_SkyHorizon.rgb, mid, smoothstep(0.0, 0.06, up)), _SkyTop.rgb, smoothstep(0.05, 0.3, up))
         : lerp(_SkyHorizon.rgb, _SkyGround.rgb, saturate(-y * 5.0));
     // The horizon glows toward a low sun and the sky warms round it (L10: orange at the sun, peach away from it).
     float toward = saturate(dot(normalize(float2(d.x, d.z) + 0.00001), normalize(float2(sd.x, sd.z) + 0.00001)) * 0.5 + 0.5);
@@ -72,11 +74,20 @@ float3 OLD_SkyDome(float3 d, float time)
         col = lerp(col, cloud, cover * (0.9 - _Stars * 0.5));
     }
 
-    // The Milky Way: a soft band of light at night, clumped.
+    // The Milky Way, as L7 has it: a bright, clumped river of light with a dark lane of dust down it, rose-gold
+    // at its heart and violet at its edges, in a faint glow either side; the sky away from it stays dark navy (a
+    // broad, even band had washed the whole sky lilac).
     float3 mn = normalize(_MilkyNormal.xyz + float3(0.0, 0.0, 0.00001));
-    float milky = exp(-pow(dot(d, mn) / 0.17, 2.0));
-    float clump = OLD_SkyNoise(d.xz * 18.0 + d.y * 7.0);
-    col += milky * _Stars * 0.09 * (0.5 + 0.5 * clump) * float3(0.72, 0.62, 0.86) * smoothstep(-0.02, 0.25, y);
+    float across = dot(d, mn);
+    float wob = (OLD_SkyNoise(d.xz * 5.0 + d.y * 3.0) - 0.5) * 0.06;
+    float core = exp(-pow((across + wob) / 0.075, 2.0));
+    float halo = exp(-pow(across / 0.22, 2.0));
+    float clump = OLD_SkyNoise(d.xz * 16.0 + d.y * 9.0) * 0.6 + OLD_SkyNoise(d.xz * 47.0 + d.y * 29.0) * 0.4;
+    float lane = 1.0 - 0.8 * exp(-pow((across + wob * 1.6 - 0.012) / 0.02, 2.0));
+    float river = core * lane * smoothstep(0.25, 0.85, clump);
+    float3 milky = halo * 0.006 * float3(0.5, 0.52, 0.9)
+                 + river * 0.13 * lerp(float3(0.55, 0.42, 0.85), float3(1.0, 0.62, 0.5), smoothstep(0.55, 0.9, clump));
+    col += milky * _Stars * smoothstep(-0.02, 0.25, y);
 
     // The sun burns past white (the bloom spreads it); the moon is pale and mottled.
     float aa = 0.00012;

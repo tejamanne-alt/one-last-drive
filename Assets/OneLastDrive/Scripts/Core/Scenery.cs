@@ -37,6 +37,8 @@ namespace OneLastDrive.Core
         public const float Reach = 1700f;          // how far off the road the land is dressed; the horizon takes over
         public readonly List<ScenePiece> Pieces = new List<ScenePiece>();
         public readonly List<Vector2> Farmsteads = new List<Vector2>();
+        /// <summary>The wires along the pole lines (PowerLines), each a polyline.</summary>
+        public readonly List<Vector3[]> Wires = new List<Vector3[]>();
         private readonly Landscape _land;
         private readonly LandDef _def;
         private readonly Rng _rng;
@@ -229,13 +231,22 @@ namespace OneLastDrive.Core
                 int line = alongU ? cv : cu;
                 if (line % Landscape.MileCells != 0) continue;
                 var dir = _land.FromGrid(alongU ? 1f : 0f, alongU ? 0f : 1f);
+                var poles = new List<PowerLines.Pole>();
                 for (float t = 0f; t < sec; t += 55f)
                 {
                     Vector2 g = alongU ? new Vector2(cu * sec + t, line * sec + 8.5f) : new Vector2(line * sec + 8.5f, cv * sec + t);
                     var p = _land.FromGrid(g.X, g.Y);
-                    if (!Free(p.X, p.Y, 45f) || _land.OffRoad(p.X, p.Y) > 1400f) continue;
-                    Pieces.Add(new ScenePiece("telephone_pole", p.X, p.Y, Yaw(dir) + _rng.Range(-3f, 3f)));
+                    if (!Free(p.X, p.Y, 45f) || _land.OffRoad(p.X, p.Y) > 1400f)
+                    {
+                        PowerLines.AddLine(poles, Wires);     // a pole left out ends the run of wire
+                        poles.Clear();
+                        continue;
+                    }
+                    float yaw = Yaw(dir) + _rng.Range(-3f, 3f);
+                    Pieces.Add(new ScenePiece("telephone_pole", p.X, p.Y, yaw));
+                    poles.Add(new PowerLines.Pole(new Vector3(p.X, _land.Height(p.X, p.Y), p.Y), yaw));
                 }
+                PowerLines.AddLine(poles, Wires);
             }
         }
 

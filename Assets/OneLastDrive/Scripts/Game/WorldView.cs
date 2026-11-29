@@ -54,13 +54,19 @@ namespace OneLastDrive.Game
             var plan = new SceneryPlan(_land);
             var towns = new TownPlan(def, _land);
             plan.Pieces.AddRange(towns.Pieces);
-            _scenery = new SceneryView(plan, _land, def.Time == TimeOfDay.Night);
+            plan.Pieces.AddRange(Verges.Plan(def, _land));
+            // Stood on the ground as drawn: the road's corridor near the road, the land beyond (Track.PropGround).
+            _scenery = new SceneryView(plan, (x, z) => def.Track.PropGround(new N.Vector2(x, z), _land.Height), def.Time == TimeOfDay.Night);
             BuildStreets(towns);
             _landColors = Palette.Land(def.Land != null ? def.Land.Style : LandStyle.Cornbelt, def.Time);
             BindLand();
             // The land's tiles leave a hole along the highway where the strip beside the road is drawn finely.
             _terrain = new LandTerrain(_land, _landColors, _root, ComicMaterials.Ground(0f), def.Track.Main.BoundsHalfWidth + 44f);
             _horizon = new Horizon(_land, _landColors, look, _root);
+            // The wires on the pole lines: the scenery's, and the level's own along the road.
+            var wires = new List<N.Vector3[]>(plan.Wires);
+            PowerLines.AddLevelLines(def, (x, z) => def.Track.PropGround(new N.Vector2(x, z), _land.Height), wires);
+            WireView.Build(wires, _root);
             for (int i = 0; i < def.Props.Count; i++)
             {
                 var p = def.Props[i];
@@ -423,12 +429,7 @@ namespace OneLastDrive.Game
             var path = _def.Track.Paths[p.Path];
             var f = path.Sample(p.S);
             var w = path.WorldAt(p.S, p.D);
-            var p2 = new N.Vector2(w.X, w.Z);
-            var loc = _def.Track.Locate(p2, default);
-            // On the land as drawn: the simulation's ground in the corridor, the land's own beyond it.
-            float y = loc.Valid && Mathf.Abs(loc.D) <= _def.Track.Paths[loc.Path].BoundsHalfWidth + 6f
-                ? _def.Track.TerrainHeight(p2, loc) : _land.Height(w.X, w.Z);
-            if (loc.Valid && Mathf.Abs(loc.D) <= _def.Track.Paths[loc.Path].HalfWidth + _def.Track.Paths[loc.Path].Shoulder) y = _def.Track.GroundHeight(p2, loc);
+            float y = _def.Track.PropGround(new N.Vector2(w.X, w.Z), _land.Height);
             string kit = ModelLibrary.KitOf(p.Model);
             var go = ModelLibrary.Spawn(kit, p.Model, parent, ModelLibrary.FootprintSize(p.Model));
             go.transform.SetPositionAndRotation(new Vector3(w.X, y, w.Z), Quaternion.Euler(0f, (f.Yaw * Mathf.Rad2Deg) + p.YawDeg, 0f));

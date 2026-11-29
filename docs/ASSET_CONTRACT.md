@@ -148,7 +148,8 @@ point they bolt onto and face forward like the car.
 
 ### Trees, shrubs and corn (grown, `tools/blender/r66_trees.py`)
 
-`tree_cottonwood`, `tree_dead`, `bush` (sagebrush) and `corn_patch` are grown, not built from parts: the trees'
+`tree_cottonwood`, `tree_dead`, `bush` (sagebrush), `corn_patch` and `verge_grass` (a 3 m run of the verges' dry
+grass, eight clumps, some with Queen Anne's lace) are grown, not built from parts: the trees'
 wood by space colonisation, sized by the pipe model, their foliage as alpha-cut cards carrying leaf clusters (and
 the corn's plants) modelled in 3D and rendered in Cycles. The rules they add:
 
@@ -162,6 +163,9 @@ the corn's plants) modelled in 3D and rendered in Cycles. The rules they add:
 - **The colour map** is `<name>_color.png` (1024 px, with alpha). Its clear pixels carry the leaves' own colour,
   so mipmaps don't darken the edges, and the importer keeps each mip's alpha coverage. The manifest names it
   (`"texture"`), and every face carries UV2 = (0, 1).
+- **The far picture** (`LOD2`) is rendered flat (map times vertex colour, unshaded) with its colour left as Blender
+  writes it, unpremultiplied. Until 29 Nov 2026 it was divided by alpha a second time, which turned the part-clear
+  pixels white: thin grass far off stood along the verges as a white band.
 
 ## Props and buildings modelled from parts
 

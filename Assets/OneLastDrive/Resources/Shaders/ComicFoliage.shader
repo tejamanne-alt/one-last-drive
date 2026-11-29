@@ -147,7 +147,11 @@ Shader "OneLastDrive/ComicFoliage"
 
     SubShader
     {
-        Tags { "RenderType"="TransparentCutout" "Queue"="AlphaTest" }
+        // A RenderType of its own keeps leaves out of the camera's depth-normals pass: Unity's replacement shader there
+        // would cut "TransparentCutout" by _MainTex (white here), so every card would be a solid square, and the post
+        // pass's ink would outline each one; and even cut by its own map, every leaf's edge would ink, and a crown or a
+        // cornfield would turn to black scribble. Foliage has no ink hull either: it reads soft, as in L1.
+        Tags { "RenderType"="OLD_Foliage" "Queue"="AlphaTest" }
         LOD 100
         Cull Off
 

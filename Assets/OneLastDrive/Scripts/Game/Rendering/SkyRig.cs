@@ -114,7 +114,8 @@ namespace OneLastDrive.Game.Rendering
             _domeMat.SetFloat("_MoonMode", p.Moon ? 1f : 0f);
             _domeMat.SetFloat(StarsId, _stars);
             _domeMat.SetVector("_MilkyNormal", new Vector4(_milkyNormal.x, _milkyNormal.y, _milkyNormal.z, 0f));
-            _domeMat.SetFloat("_CloudCover", p.Moon ? 0.62f : 0.5f);
+            // A clear night, as L7 is: only a few thin streaks across the stars.
+            _domeMat.SetFloat("_CloudCover", p.Moon ? 0.76f : 0.5f);
             _starMat.SetFloat(StarsId, _stars);
             _highlightMat.SetFloat(StarsId, Mathf.Max(_stars, 0.6f));
             _starRenderer.enabled = _stars > 0.01f;
@@ -486,8 +487,8 @@ namespace OneLastDrive.Game.Rendering
         private void BuildMilkyWay()
         {
             var rng = new System.Random(1966);
-            // Background field over the upper sky.
-            for (int i = 0; i < 620; i++)
+            // Background field over the upper sky: dense, as L7's is, most of it faint.
+            for (int i = 0; i < 1500; i++)
             {
                 float y = (float)(rng.NextDouble() * 1.05 - 0.05);
                 float az = (float)(rng.NextDouble() * Mathf.PI * 2.0);
@@ -498,7 +499,7 @@ namespace OneLastDrive.Game.Rendering
             }
             // A denser, fainter river of stars along the Milky Way.
             Basis(_milkyNormal, out var e1, out var e2);
-            for (int i = 0; i < 380; i++)
+            for (int i = 0; i < 1200; i++)
             {
                 float t = (float)(rng.NextDouble() * Mathf.PI * 2.0);
                 float g = Gaussian(rng) * 0.08f;

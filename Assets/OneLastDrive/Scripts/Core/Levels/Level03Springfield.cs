@@ -88,6 +88,9 @@ namespace OneLastDrive.Core.Levels
             k.Fences(300, 1200, 12.5f, 0.35f);
             k.Field("corn_patch", 60, 1150, -16f, -46f, 10f, 0.7f);
             k.Field("corn_patch", 200, 1220, 16f, 40f, 10f, 0.6f);
+            // Corn stands in walls by the road, as in the owner's key art (L1): planted thick between the patches.
+            k.Crop("corn_patch", 60, 1150, -16f, -46f, 6f, 0.9f);
+            k.Crop("corn_patch", 200, 1220, 16f, 40f, 6f, 0.9f);
             k.Building("farmhouse", 180, -38f);
             k.Building("barn", 210, -58f);
             k.Prop("windmill", 240, -30f, 20f);
@@ -129,6 +132,7 @@ namespace OneLastDrive.Core.Levels
 
             // ---------------- section B: the dead truck stop (1100 - 2400)
             k.Field("corn_patch", 1950, 2400, -16f, -40f, 10f, 0.6f);
+            k.Crop("corn_patch", 1950, 2400, -16f, -40f, 6f, 0.9f);
             k.Trees(1100, 2400, -14f, -34f, 16);
             k.Trees(1900, 2400, 14f, 30f, 8);
             k.Fences(1250, 2400, -12.5f, 0.3f);
@@ -244,6 +248,8 @@ namespace OneLastDrive.Core.Levels
             // ---------------- section D: the war-rig (3500 - 5650), wide and open for the fight
             k.Field("corn_patch", 3550, 5600, 18f, 44f, 10f, 0.5f);
             k.Field("corn_patch", 3550, 5600, -18f, -44f, 10f, 0.5f);
+            k.Crop("corn_patch", 3550, 5600, 18f, 44f, 6f, 0.85f);
+            k.Crop("corn_patch", 3550, 5600, -18f, -44f, 6f, 0.85f);
             k.Trees(3500, 5600, -17f, -40f, 16);
             k.Building("farmhouse", 4600, -40f);
             k.Building("barn", 4640, -62f);

@@ -29,6 +29,7 @@ static class LandPreview
         var scenery = new SceneryPlan(land);     // first: it lays the farmyards' lawns and the pads into the land
         var towns = new TownPlan(def, land);
         scenery.Pieces.AddRange(towns.Pieces);
+        scenery.Pieces.AddRange(Verges.Plan(def, land));
         Console.WriteLine($"scenery: {scenery.Pieces.Count} pieces, {scenery.Farmsteads.Count} farmsteads, {(DateTime.Now - t0).TotalMilliseconds:0} ms");
         var counts = new SortedDictionary<string, int>();
         foreach (var p in scenery.Pieces) counts[p.Model] = counts.TryGetValue(p.Model, out int n) ? n + 1 : 1;
@@ -114,8 +115,20 @@ static class LandPreview
             {
                 int mi = models.IndexOf(p.Model);
                 if (mi < 0) { models.Add(p.Model); mi = models.Count - 1; }
-                w.Write((float)mi); w.Write(p.X); w.Write(land.Height(p.X, p.Z)); w.Write(p.Z); w.Write(p.Yaw); w.Write(p.Scale); w.Write(p.Phase);
+                // Stood as the game stands them (Track.PropGround: the road's ground near it, the land beyond).
+                float gy = def.Track.PropGround(new Vector2(p.X, p.Z), land.Height);
+                w.Write((float)mi); w.Write(p.X); w.Write(gy); w.Write(p.Z); w.Write(p.Yaw); w.Write(p.Scale); w.Write(p.Phase);
             }
+        }
+
+        // The pole lines' wires, as WorldView strings them (PowerLines).
+        var wires = new List<Vector3[]>(scenery.Wires);
+        PowerLines.AddLevelLines(def, (x, z) => def.Track.PropGround(new Vector2(x, z), land.Height), wires);
+        using (var w = new BinaryWriter(File.Create(Path.Combine(outDir, "wires.bin"))))
+        {
+            var near = wires.FindAll(x => (x[0].X - eye.X) * (x[0].X - eye.X) + (x[0].Z - eye.Z) * (x[0].Z - eye.Z) < 1800f * 1800f);
+            w.Write(near.Count); w.Write(PowerLines.Segments + 1);
+            foreach (var x in near) foreach (var q in x) { w.Write(q.X); w.Write(q.Y); w.Write(q.Z); }
         }
 
         var sb = new StringBuilder();

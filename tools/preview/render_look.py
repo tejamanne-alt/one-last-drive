@@ -32,7 +32,7 @@ W, H = 2868, 1320          # iPhone 17 Pro Max, held sideways
 CACHE = os.path.join(tempfile.gettempdir(), "old_look_cache")
 
 # ComicPostFX's settings (its defaults), and the print's (fit_print.py's, which ComicPostFX's defaults also are).
-POST = dict(Exposure=1.25, Contrast=1.06, Bloom=0.55, BloomThreshold=1.1, Vignette=0.28, Grain=0.3, Ink=1.0,
+POST = dict(Exposure=1.25, Contrast=1.06, Bloom=0.55, BloomThreshold=1.1, Vignette=0.28, Grain=0.3, Ink=0.0,
             EdgeNormal=0.55, EdgeDepth=0.12)
 sys.path.insert(0, HERE)
 from comic_still import DEFAULTS as PRINT_DEFAULTS, lut_path, read_lut  # noqa: E402
@@ -162,8 +162,6 @@ uniform mat3 viewRot; uniform vec3 cam; uniform vec3 camFwd; uniform float far;
 in vec3 i_wn; in vec3 i_wp; out vec4 o;
 void main() { o = vec4(normalize(viewRot * normalize(vec3(i_wn.xy, -i_wn.z))), dot(i_wp - cam, camFwd) / far); }
 """
-FS_DN_LEAF = FS_DN.replace("in vec3 i_wn;", "uniform sampler2D tex; in vec4 i_uvPart; in vec3 i_wn;").replace(
-    "void main() {", "void main() { if (texture(tex, i_uvPart.xy).a < 0.5) discard;")
 
 VS_DEPTH = """
 #version 330
@@ -190,6 +188,38 @@ void main() {
 }
 """
 FS_DEPTH_LEAF = "#version 330\nuniform sampler2D tex; in vec2 v_uv; void main() { if (texture(tex, v_uv).a < 0.5) discard; }\n"
+
+# ComicWire: each wire a strip opened in screen space to its width (2.5 cm), at least 1.2 px, fading by coverage.
+VS_WIRE = """
+#version 330
+uniform mat4 mvp; uniform vec2 screen; uniform float p11; uniform vec3 cam; uniform vec3 fogParams;
+in vec3 in_pos; in vec3 in_dir; in float in_side;
+out float v_cover; out float v_fog; out float v_side;
+void main() {
+    vec4 clip = mvp * vec4(in_pos.xy, -in_pos.z, 1.0);
+    vec4 clip2 = mvp * vec4(in_pos.xy + in_dir.xy, -(in_pos.z + in_dir.z), 1.0);
+    vec2 s1 = clip.xy / clip.w * screen, s2 = clip2.xy / clip2.w * screen;
+    vec2 d = s2 - s1; d = dot(d, d) > 1e-6 ? normalize(d) : vec2(1.0, 0.0);
+    vec2 perp = vec2(-d.y, d.x);
+    float px = 0.025 * screen.y * 0.5 * p11 / max(clip.w, 0.01);
+    clip.xy += perp * in_side * max(px, 1.2) * clip.w / screen;
+    gl_Position = clip;
+    v_cover = clamp(px / 1.2, 0.0, 1.0);
+    float f = clamp((distance(in_pos, cam) - fogParams.x) / max(fogParams.y - fogParams.x, 0.001), 0.0, 1.0);
+    v_fog = (1.0 - (1.0 - f) * (1.0 - f)) * 0.9;
+    v_side = in_side;
+}
+"""
+FS_WIRE = """
+#version 330
+uniform vec3 fogCol; uniform vec3 sun;
+in float v_cover; in float v_fog; in float v_side; out vec4 o;
+void main() {
+    vec3 col = mix(vec3(0.035, 0.03, 0.028) + sun * 0.02, fogCol, v_fog);
+    float edge = 1.0 - smoothstep(0.55, 1.0, abs(v_side));
+    o = vec4(col, v_cover * mix(0.55, 1.0, edge) * (1.0 - v_fog * 0.6));
+}
+"""
 
 VS_QUAD = """
 #version 330
@@ -337,9 +367,12 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--film", action="store_true", help="the film alone, no print (the game's default now)")
     ap.add_argument("--print", dest="printed", action="store_true", help="with the comic print (off in the game)")
+    ap.add_argument("--ink", action="store_true", help="with the ink hull and the scene's edge ink (off in the game)")
     ap.add_argument("--speed", type=float, default=25.0, help="the car's speed, m/s, for the camera and motion blur")
     ap.add_argument("--set", action="append", default=[], help="override a print uniform, e.g. ComicA=1,0.5,1,0.0045")
     a = ap.parse_args()
+    if a.ink:
+        POST["Ink"] = 1.0
     if a.printed:
         PRINT["_ComicA"] = (1.0,) + tuple(PRINT["_ComicA"][1:])
     for s in a.set:
@@ -535,7 +568,7 @@ def main():
     setu(sky, "_MoonMode", 1.0 if moon else 0.0)
     setu(sky, "_Stars", float(lk["stars"]))
     setu(sky, "_MilkyNormal", (0.42, 0.5, 0.76, 0.0))
-    setu(sky, "_CloudCover", 0.62 if moon else 0.5)
+    setu(sky, "_CloudCover", 0.76 if moon else 0.5)
     ctx.vertex_array(sky, [(quad, "2f", "in_xy")]).render()
     if lk["stars"] > 0.01:
         rng = np.random.default_rng(66)
@@ -656,12 +689,46 @@ def main():
     ctx.cull_face = "front"
     ctx.polygon_offset = (1, 1)
     for m in models:
-        if m.get("streets") or m.get("buf") is None:
+        if m.get("streets") or m.get("buf") is None or not a.ink:      # the hull is off in the game (InkOutlines)
             continue
         hprog["spin"].value = m["spin"]
         model_vao(hprog, m).render(instances=m["n"])
     ctx.cull_face = "back"
     ctx.polygon_offset = (0, 0)
+
+    # The wires (ComicWire), blended over everything drawn so far.
+    wpath = os.path.join(a.src, "wires.bin")
+    if os.path.exists(wpath):
+        raw = open(wpath, "rb").read()
+        nw, npts = np.frombuffer(raw[:8], "i4")
+        pts = np.frombuffer(raw[8:8 + nw * npts * 12], "f4").reshape(nw, npts, 3)
+        if nw:
+            d = np.gradient(pts, axis=1)
+            d /= np.maximum(np.linalg.norm(d, axis=2, keepdims=True), 1e-6)
+            verts, idx = [], []
+            for wi in range(nw):
+                for k in range(npts):
+                    for side in (-1.0, 1.0):
+                        verts.append([*pts[wi, k], *d[wi, k], side])
+                    if k:
+                        b = (wi * npts + k) * 2
+                        idx += [b - 2, b - 1, b + 1, b - 2, b + 1, b]
+            wprog = ctx.program(vertex_shader=VS_WIRE, fragment_shader=FS_WIRE)
+            wprog["mvp"].write(mvp)
+            wprog["screen"].value = (float(W), float(H))
+            wprog["p11"].value = float(proj[1, 1])
+            wprog["cam"].value = tuple(eye)
+            wprog["fogParams"].value = fog_params
+            wprog["fogCol"].value = tuple(fog)
+            wprog["sun"].value = tuple(light_col)
+            ctx.disable(moderngl.CULL_FACE)
+            ctx.enable(moderngl.BLEND)
+            ctx.blend_func = moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA
+            ctx.depth_mask = False
+            ctx.vertex_array(wprog, [(ctx.buffer(np.array(verts, "f4").tobytes()), "3f 3f 1f", "in_pos", "in_dir", "in_side")],
+                             ctx.buffer(np.array(idx, "i4").tobytes())).render()
+            ctx.depth_mask = True
+            ctx.disable(moderngl.BLEND)
 
     # ---- depth and normals, for the print's edges
     dnfbo.use()
@@ -684,17 +751,7 @@ def main():
         p["spin"].value = m["spin"]
         model_vao(p, m).render(instances=m["n"])
     ctx.disable(moderngl.CULL_FACE)
-    pl = ctx.program(vertex_shader=VS_MODEL, fragment_shader=FS_DN_LEAF)
-    pl["mvp"].write(mvp)
-    pl["viewRot"].write(view_rot)
-    pl["cam"].value, pl["camFwd"].value, pl["far"].value = tuple(eye), tuple(cam_fwd), far
-    pl["tex"].value = 3
-    for m in models:
-        if m.get("leaf") is None or m.get("tex") is None:
-            continue
-        m["tex"].use(location=3)
-        pl["spin"].value = m["spin"]
-        model_vao(pl, m, "leaf").render(instances=m["n"])
+    # Leaves stay out of it, as ComicFoliage's RenderType keeps them out of Unity's depth-normals pass.
 
     # ---- bloom, as ComicPostFX: what's past the threshold (soft knee), a quarter size, blurred twice (High tier)
     hdr = np.frombuffer(fbo.read(components=3, dtype="f4"), "f4").reshape(H, W, 3)

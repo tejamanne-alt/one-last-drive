@@ -68,7 +68,7 @@ Shader "OneLastDrive/ComicGround"
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
-        float3 col = OLD_Shade(albedo, N, V, L, _LightColor0.rgb, atten, 0.0);
+        float3 col = OLD_Shade(albedo, N, V, L, _LightColor0.rgb, atten, 6.0);
         // The fields' edges in ink, thinning into the haze.
         col = lerp(col, _OLD_InkColor.rgb, ink * 0.5 * (1.0 - fog));
         col = lerp(col, _OLD_FogColor.rgb, fog);
@@ -83,7 +83,7 @@ Shader "OneLastDrive/ComicGround"
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
-        float3 col = OLD_ShadeAdd(albedo, N, V, L, _LightColor0.rgb, atten, 0.0);
+        float3 col = OLD_ShadeAdd(albedo, N, V, L, _LightColor0.rgb, atten, 6.0);
         col *= 1.0 - i.fog;
         return float4(col, 0.0);
     }

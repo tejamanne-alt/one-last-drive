@@ -201,6 +201,20 @@ namespace OneLastDrive.Game.Rendering
 
         private static Material _foliage;
 
+        /// <summary>The pole lines' wires (WireView): ComicWire, opened to at least a pixel on screen. Null if it can't
+        /// run here (the wires are then left out).</summary>
+        public static Material Wire()
+        {
+            EnsureGlobals();
+            if (_wire != null) return _wire;
+            var shader = LoadShader("ComicWire", "OneLastDrive/ComicWire");
+            if (shader != null && shader.isSupported) _wire = new Material(shader) { name = "ComicWire" };
+            else Debug.LogWarning("[OneLastDrive] ComicWire is missing or unsupported here; the poles stand without wires.");
+            return _wire;
+        }
+
+        private static Material _wire;
+
         /// <summary>The material a model's part draws with: its leaves ("Leaves", "Leaves.LOD1"...) with Foliage, the rest Toon.</summary>
         public static Material For(string partName) => partName != null && partName.StartsWith("Leaves") ? Foliage : Toon;
 
@@ -304,6 +318,13 @@ namespace OneLastDrive.Game.Rendering
         /// Ink-outline width multiplier for every ComicToon object. 0 disables the hull pass entirely
         /// (drops ComicToon to its no-outline LOD), which is what the Low tier does.
         /// </summary>
+        /// <summary>
+        /// Whether models draw their ink hull. Off while the game is matched to the owner's key art, which is a
+        /// realistic picture with no ink (owner, 29 Nov 2026: "Let's work on the comic filter later. Let's focus on the
+        /// game visuals matching the key art"); GraphicsTier reads it. On again when the comic look is worked out.
+        /// </summary>
+        public static bool InkOutlines = false;
+
         public static float OutlineScale
         {
             get => _outlineScale;
