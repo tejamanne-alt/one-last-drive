@@ -161,7 +161,13 @@ the corn's plants) modelled in 3D and rendered in Cycles. The rules they add:
   `Leaves.LOD2` is three crossed cards with a picture of the whole model. `SceneryView` picks by distance (the
   whole model nearer than 10 of its heights, LOD1 to 35, LOD2 beyond). A model spawned on its own gets a
   `LODGroup` at the same screen sizes (`ModelLibrary.AddLods`).
-- **The colour map** is `<name>_color.png` (1024 px, with alpha). Its clear pixels carry the leaves' own colour,
+- **The corn** (`corn_patch`) is sown as a field is: eight rows 0.76 m apart, each card a rendered run of a row,
+  four or five plants 2.4 to 2.8 m tall with broad leaves (the lowest yellowed), ears and golden tassels. (One plant
+  a card, about one a square metre, left it see-through until 29 Nov 2026; a field has about seven.) Its cards'
+  normals lean up, each its own way, so patches side by side light alike.
+- **Bark** is a braided network of dark furrows between long pale plates (until 29 Nov 2026, black diamonds).
+- **The colour map** is `<name>_color.png` (1024 px, with alpha). Its pictures keep Blender's unpremultiplied colour
+  (a second division by alpha whitened every leaf's and blade's edge until 29 Nov 2026). Its clear pixels carry the leaves' own colour,
   so mipmaps don't darken the edges, and the importer keeps each mip's alpha coverage. The manifest names it
   (`"texture"`), and every face carries UV2 = (0, 1).
 - **The far picture** (`LOD2`) is rendered flat (map times vertex colour, unshaded) with its colour left as Blender

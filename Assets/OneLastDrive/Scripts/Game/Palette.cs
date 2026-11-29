@@ -58,8 +58,9 @@ namespace OneLastDrive.Game
             {
                 Crop(OneLastDrive.Core.Crop.Wheat, "#C9A85A", "#A8853F", 0.19f, 0.6f);
                 Crop(OneLastDrive.Core.Crop.Pasture, "#8E9E58", "#6E7E44", 0f, 0.8f);
-                Crop(OneLastDrive.Core.Crop.RedDirt, "#A65B3C", "#82432C", 1.0f, 0.5f);
-                Crop(OneLastDrive.Core.Crop.Plowed, "#8A4B33", "#6A3726", 0.9f, 0.5f);
+                // (A touch dustier, 29 Nov 2026: Oklahoma's red dirt as the references light it, dry and dusty.)
+                Crop(OneLastDrive.Core.Crop.RedDirt, "#A3654A", "#875140", 1.0f, 0.5f);
+                Crop(OneLastDrive.Core.Crop.Plowed, "#8A563F", "#6E4332", 0.9f, 0.5f);
                 Crop(OneLastDrive.Core.Crop.Scrub, "#8C8A5A", "#5E6A3E", 0f, 1f);
                 Crop(OneLastDrive.Core.Crop.Stubble, "#C8AE72", "#A58C58", 0.25f, 0.6f);
                 c.Verge = Hex("#8E9A5A"); c.Gravel = Hex("#B78B6A"); c.Margin = Hex("#8E9658");

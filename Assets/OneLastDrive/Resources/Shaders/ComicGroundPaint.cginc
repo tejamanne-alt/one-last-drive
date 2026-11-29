@@ -141,15 +141,23 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     // from a car's roof height), fading to their average where they'd be finer than a pixel or two. They are ridges
     // as much as colour: the low sun lights one side of each and shades the other.
     float spacing = max(baseC.w, 0.05) * 1.6;
-    float phase = lerp(g.x, g.y, stackV) / spacing;
+    // A plough's rows aren't ruled lines (29 Nov 2026, "even the soil ... real and cinematic"): they wander a little
+    // and rise and fall along their length.
+    float wander = (OLD_ValueNoise(g / 9.0) - 0.5) * 0.45 + (OLD_ValueNoise(g / 2.6 + 4.1) - 0.5) * 0.12;
+    float phase = lerp(g.x, g.y, stackV) / spacing + wander;
     float fw = fwidth(phase);
     float stripe = abs(frac(phase) - 0.5) * 2.0;
     float rowMask = smoothstep(0.2, 0.8, stripe);
     float rows = baseC.w > 0.01 ? 1.0 : 0.0;
     float rowAmp = rows * saturate(1.5 - fw * 1.3) * _OLD_LandDetail.x;
-    float3 col = lerp(baseC.rgb, rowC.rgb, lerp(0.5, rowMask, rowAmp) * rows);
+    float3 col = lerp(baseC.rgb, rowC.rgb, lerp(0.5, lerp(0.5, rowMask, 0.75), rowAmp) * rows);
     // (Ridges 6% of the spacing high: at 13% a sun 11 degrees up striped the fields like corduroy.)
-    float ridge = -0.06 * baseC.w * 3.14159265 / spacing * sin(phase * 6.2831853) * rowAmp;    // d(height)/d(across)
+    float rise = 0.6 + 0.8 * OLD_ValueNoise(g / 4.0 + 7.7);
+    float ridge = -0.06 * rise * baseC.w * 3.14159265 / spacing * sin(phase * 6.2831853) * rowAmp;    // d(height)/d(across)
+    // Dust settles pale on the crests, the furrows keep the darker soil.
+    float crest = (0.5 + 0.5 * cos(phase * 6.2831853)) * rowAmp;
+    float lum = dot(col, float3(0.3, 0.55, 0.15));
+    col = lerp(col, lerp(col, float3(lum, lum, lum), 0.5) * 1.18, crest * 0.28);
     hg += lerp(float2(ridge, 0.0), float2(0.0, ridge), stackV);
 
     // Mottle: wet and dry patches, thin and thick growth, at several sizes, gentler than before (at 35% in two
@@ -163,8 +171,14 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     float near = saturate(1.6 - fwidth(g.x / 0.12) * 2.0) * _OLD_LandDetail.x;
     float3 clod = OLD_ValueNoiseD(g / 0.3);
     float grit = OLD_ValueNoise(g / 0.05);
-    col *= 1.0 + ((clod.x - 0.5) * 0.16 + (grit - 0.5) * 0.12) * near;
-    hg += clod.yz / 0.3 * 0.025 * near;
+    col *= 1.0 + ((clod.x - 0.5) * 0.22 + (grit - 0.5) * 0.12) * near;
+    hg += clod.yz / 0.3 * 0.035 * near;
+    // Pebbles: pale and dark stones scattered through the soil.
+    float pebLight = smoothstep(0.86, 0.93, OLD_ValueNoise(g / 0.07 + 2.3));
+    float pebDark = smoothstep(0.88, 0.95, OLD_ValueNoise(g / 0.06 + 8.9));
+    float lumP = dot(col, float3(0.3, 0.55, 0.15));
+    col = lerp(col, float3(lumP, lumP, lumP) * 1.45, pebLight * 0.6 * near * rows);
+    col = lerp(col, col * 0.55, pebDark * 0.5 * near * rows);
     if (baseC.w <= 0.01) col = OLD_GrassDetail(col, g, near, hg);
 
     // A grass margin round every field and an ink line at its edge, gone in the distance.

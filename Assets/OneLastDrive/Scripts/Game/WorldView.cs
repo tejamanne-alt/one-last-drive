@@ -55,6 +55,7 @@ namespace OneLastDrive.Game
             var towns = new TownPlan(def, _land);
             plan.Pieces.AddRange(towns.Pieces);
             plan.Pieces.AddRange(Verges.Plan(def, _land));
+            plan.Pieces.AddRange(Crops.Plan(def, _land));
             // Stood on the ground as drawn: the road's corridor near the road, the land beyond (Track.PropGround).
             _scenery = new SceneryView(plan, (x, z) => def.Track.PropGround(new N.Vector2(x, z), _land.Height), def.Time == TimeOfDay.Night);
             BuildStreets(towns);

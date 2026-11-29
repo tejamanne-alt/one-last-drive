@@ -28,7 +28,9 @@ is a pure function of position and the level's seed, so the game, the tests and 
 
 The ground has relief for the light to rake across (since 29 Nov 2026; flat colour under a low sun read as paint):
 rows and furrows are ridges as well as colour, the soil has clods and grit close by, grass (pasture, margins, verges,
-lawns) has blades and clumps, all fading out by their size on screen; the mottle is gentler, at more sizes.
+lawns) has blades and clumps, all fading out by their size on screen; the mottle is gentler, at more sizes. Rows
+and furrows wander and rise and fall along their length as a plough leaves them, dust lies pale on their crests,
+and close by the soil has clods and pebbles.
 
 The shader is `ComicGround.shader`, painting from `ComicGroundPaint.cginc` with the same numbers as
 `Landscape.FieldAt` (keep the two in step). `tools/shaders/check_ground.sh` compiles its HLSL. If it can't run on a
@@ -53,6 +55,11 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
   the road is grass standing up, which no painting on flat ground can show. Both draw from their own random
   sequences.
   ![The verges before and with the short grass](previews/verge_grass.jpg)
+- **The cornfields** (`Core/Crops.cs`): in L1 and L10 the corn stands in walls taller than a man; the land's own
+  fields are painted on the ground, so along both sides of the main road the first cornfield out (to 600 m) is
+  planted with `corn_patch` two deep, turned to the field's rows (nothing beyond a field's first rows shows over
+  2.7 m corn from a car). None in towns, on rough ground or section roads, or where the level planted its own corn.
+  ![The corn, the trees and the plowed soil, before and now](previews/vegetation_soil.jpg)
 - **The far towns' landmarks** (Illinois): a grain elevator, often with a water tower beside it, a kilometre or more
   off the road, standing in the haze as L1 and L10 have them (the Meshy models). They were cut into the horizon's
   ring, where they came out as sloped green humps.

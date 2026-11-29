@@ -2,7 +2,7 @@
   "name": "tree_cottonwood",
   "kit": "route66",
   "display_name": "Cottonwood",
-  "size": [15.593, 15.109, 15.084],
+  "size": [15.657, 14.855, 15.058],
   "nodes": {
     "Body": [0.0, 0.0, 0.0],
     "Body.LOD1": [0.0, 0.0, 0.0],
@@ -10,7 +10,7 @@
     "Leaves.LOD1": [0.0, 0.0, 0.0],
     "Leaves.LOD2": [0.0, 0.0, 0.0]
   },
-  "triangles": 10182,
+  "triangles": 10424,
   "footprint": [1.0, 1.0],
   "category": "vegetation",
   "solid": true,

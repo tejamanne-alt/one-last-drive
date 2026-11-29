@@ -33,6 +33,7 @@ static class LandPreview
         var towns = new TownPlan(def, land);
         scenery.Pieces.AddRange(towns.Pieces);
         scenery.Pieces.AddRange(Verges.Plan(def, land));
+        scenery.Pieces.AddRange(Crops.Plan(def, land));
         Console.WriteLine($"scenery: {scenery.Pieces.Count} pieces, {scenery.Farmsteads.Count} farmsteads, {(DateTime.Now - t0).TotalMilliseconds:0} ms");
         var counts = new SortedDictionary<string, int>();
         foreach (var p in scenery.Pieces) counts[p.Model] = counts.TryGetValue(p.Model, out int n) ? n + 1 : 1;
