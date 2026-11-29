@@ -74,6 +74,37 @@ L3, L7 and L10. The game's own frames against them, drawn by the preview (not ye
 What still differs is mostly content: L1's grain elevators, diner and zombies in the corn are the levels' own
 dressing to add, and the trees and crops will look better from the photo sheets (`tools/prompts`).
 
+## The look test (`tools/preview/look_test.py`)
+
+Owner, 29 Nov 2026: "Run a look test against the look art references." The game's frames and the references are
+framed differently, so the test compares the look, not the pixels: the whole palette (the colour distribution's
+distance, in delta E), tone (L* at the 5th, 50th and 95th percentile, contrast), colour (chroma, b* warmth, a*), the
+sky, horizon and ground bands' colours, and detail at three sizes. The yardstick is how far the references are from
+each other for the same place and hour (L1, L10 and L2's Illinois frame by day; L7 and L2's night frame by night):
+as near as they are to each other is a **match**, within half again **close**, past that **off**.
+
+First run (29 Nov 2026, three Level 3 frames, two Level 8 frames, the preview's film): by day the palette, tone and
+bands already matched, but the frames were half again as saturated as the references (chroma 28 against 15 to 21),
+too yellow and too red, with the shadows a little lifted. The afternoon's grade saturation came down (1.12 to 0.78)
+and its film contrast up (a look's own `Contrast`, 1.075 times the film's 1.06). Now:
+
+| Frame | Match | Close | Off |
+| --- | --- | --- | --- |
+| Level 3, 700 m (the corn) | 9 | 2 | 1 (the deepest shadows, L* 3.6 off against the references' 1.7) |
+| Level 3, 1600 m (the truck stop) | 10 | 2 | 0 |
+| Level 3, 4200 m (open road) | 9 | 3 | 0 |
+| Level 8, 900 m and 2400 m (night) | 5 | 1 | 6 |
+
+![The day frames against L1, L10 and L2's Illinois frame](previews/look_test_day.jpg)
+
+By night the colour (cool, blue) and all three bands match, but the tone is off: the frames' middle is L* 4.6 against
+the references' 10.3 and their brightest twentieth L* 14 against 27. Both references fill half their frame with a
+bright Milky Way and lit people; the chase camera sees the road ahead, with the Milky Way behind it. That is content,
+not the grade: the two references are so alike in tone (under 1 L* apart) that any difference reads as off. Detail
+by day is close, not matched: the references are busier (props, cracks, debris, signs) at the coarser sizes.
+
+![The night frames against L7 and L2's night frame](previews/look_test_night.jpg)
+
 ## The film and the print (as L11)
 
 `ComicPostFX` runs on the camera's HDR image: motion blur at speed, bloom past white, an exposure, ACES's tone curve

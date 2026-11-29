@@ -131,7 +131,7 @@ namespace OneLastDrive.Game.Rendering
         private Color _ink = new Color(0.12f, 0.1f, 0.14f, 1f);
         private Color _paper = new Color(0.95f, 0.92f, 0.83f, 1f);
         private Color _grade = Color.white;
-        private float _saturation = 1f, _lookExposure = 1f;
+        private float _saturation = 1f, _lookExposure = 1f, _lookContrast = 1f;
         private Texture2D _lut;
         private string _lutName;
         private Color _shadowTone = Color.white, _lightTone = Color.white;
@@ -148,6 +148,7 @@ namespace OneLastDrive.Game.Rendering
             _grade = p.GradeTint.maxColorComponent > 0.01f ? p.GradeTint : Color.white;
             _saturation = p.GradeSaturation > 0.01f ? p.GradeSaturation : 1f;
             _lookExposure = p.Exposure > 0.01f ? p.Exposure : 1f;
+            _lookContrast = p.Contrast > 0.01f ? p.Contrast : 1f;
             LoadLut(string.IsNullOrEmpty(p.PrintLut) ? "day" : p.PrintLut);
             // The cinema split: shadows lean to the state's shadow tint, the light to the sun's colour.
             _shadowTone = Tone(p.ShadowTint);
@@ -255,7 +256,7 @@ namespace OneLastDrive.Game.Rendering
             _mat.SetColor(InkColorId, _ink);
             _mat.SetColor(PaperId, _paper);
             _mat.SetColor(GradeId, _grade);
-            _mat.SetVector(FilmAId, new Vector4(Exposure * _lookExposure, Contrast, _saturation, Grain));
+            _mat.SetVector(FilmAId, new Vector4(Exposure * _lookExposure, Contrast * _lookContrast, _saturation, Grain));
             _mat.SetVector(FilmBId, new Vector4(Vignette, Bloom, 0.35f, 0f));
             _mat.SetColor(ShadowToneId, _shadowTone);
             _mat.SetColor(LightToneId, _lightTone);

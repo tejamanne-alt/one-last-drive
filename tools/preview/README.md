@@ -24,7 +24,11 @@ dotnet run --project tools/preview -c Release -- 3 700 tools/preview/out/l3_700 
 <blender python> tools/preview/bake_models.py -- tools/preview/out/models vance_stallion_gt <the view's "models">
 python3 tools/preview/render_look.py tools/preview/out/l3_700 tools/preview/out/l3_700.png
 python3 tools/preview/comic_still.py art/references/look/L1_key_art.png out.png --ref art/references/look/L11_key_art_comic.png
+python3 tools/preview/look_test.py --day <Level 3 frames> --night <Level 8 frames> --out <dir>
 ```
+
+`look_test.py` is the look test: how near the game's frames come to the look references (palette, tone, colour,
+sky, horizon and ground bands, detail), against how near the references come to each other (docs/RENDERING.md).
 
 It needs `glslangValidator` and `spirv-cross` (apt: glslang-tools, spirv-cross) and Python's `moderngl`, `numpy` and
 `pillow`. What it leaves out: the zombies and other cars, particles, the headlights' pools, the HUD; its stars stand in

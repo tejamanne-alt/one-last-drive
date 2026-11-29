@@ -24,6 +24,7 @@ namespace OneLastDrive.Game
         public Color NeonBoost;          // emissive multiplier at night
         public bool Headlights;
         public float Exposure;           // the film's exposure, times ComicPostFX.Exposure (night prints bright, as L7's comic)
+        public float Contrast;           // the film's contrast, times ComicPostFX.Contrast (0 or 1: as it is)
         public string PrintLut;          // the print's colour table, Resources/Looks/print_<name>: "day" (L1 to L11), "night" (L7)
     }
 
@@ -157,6 +158,7 @@ namespace OneLastDrive.Game
                 GradeSaturation = 1f,
                 NeonBoost = Color.white,
                 Exposure = 1f,
+                Contrast = 1f,
                 PrintLut = "day",
                 // Aerial perspective: distance fades into the horizon haze, like an illustration. Far enough out that
                 // the land reads as country to the horizon (owner, 29 Nov 2026: "large world"), whose own layers
@@ -193,7 +195,11 @@ namespace OneLastDrive.Game
                     p.SunColor = Hex("#FFBC78"); p.SunIntensity = 2.6f; p.AmbientColor = Hex("#A88E80"); p.ShadowTint = Hex("#6C5446");
                     p.SunDirection = new Vector3(0.56f, -0.2f, 0.8f); p.FogColor = Hex("#D9A673"); p.GradeTint = Color.white;
                     p.FogStart = 60f; p.FogEnd = 1500f;
-                    p.Exposure = 0.86f; p.GradeSaturation = 1.12f;
+                    // The look test against L1, L10 and L2's Illinois frame (tools/preview/look_test.py, 29 Nov 2026):
+                    // the frame came out half again as saturated as they are (chroma 28 against 15 to 21), too yellow
+                    // and too red, and its shadows a little lifted. Saturation down, contrast up: every measure then
+                    // falls within the references' own spread of each other.
+                    p.Exposure = 0.86f; p.GradeSaturation = 0.78f; p.Contrast = 1.075f;
                     break;
                 case TimeOfDay.GoldenHour:
                 case TimeOfDay.Dusk:

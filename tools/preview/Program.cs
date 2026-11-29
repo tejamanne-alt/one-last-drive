@@ -182,7 +182,7 @@ static class LandPreview
           .Append(",\"skyGround\":").Append(C(look.SkyGround)).Append(",\"grass\":").Append(C(look.Grass)).Append(",\"asphalt\":").Append(C(look.Asphalt)).Append(",\"laneLine\":").Append(C(look.LaneLine))
           .Append(",\"paper\":").Append(C(look.Paper)).Append(",\"grade\":").Append(C(look.GradeTint)).Append(",\"saturation\":").Append(F(look.GradeSaturation))
           .Append(",\"neon\":").Append(F(look.NeonBoost.maxColorComponent)).Append(",\"stars\":").Append(F(look.Stars)).Append(",\"moon\":").Append(look.Moon ? "true" : "false")
-          .Append(",\"exposure\":").Append(F(look.Exposure)).Append("},");
+          .Append(",\"exposure\":").Append(F(look.Exposure)).Append(",\"contrast\":").Append(F(look.Contrast)).Append("},");
         sb.Append("\"horizon\":[");
         var layers = HorizonPlan.For(land.Def);
         for (int i = 0; i < layers.Length; i++)

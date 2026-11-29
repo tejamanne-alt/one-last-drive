@@ -842,7 +842,7 @@ def main():
     setu(post, "_EdgeDepth", POST["EdgeDepth"])
     setu(post, "_CamFar", far)
     sat = lk["saturation"] if lk["saturation"] > 0.01 else 1.0
-    setu(post, "_FilmA", (POST["Exposure"] * (lk["exposure"] or 1.0), POST["Contrast"], sat, POST["Grain"]))
+    setu(post, "_FilmA", (POST["Exposure"] * (lk["exposure"] or 1.0), POST["Contrast"] * (lk.get("contrast") or 1.0), sat, POST["Grain"]))
     setu(post, "_FilmB", (POST["Vignette"], POST["Bloom"], 0.35, 0.0))
 
     def tone(c):
