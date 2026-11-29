@@ -10,9 +10,10 @@ The same assets and file names as [the ChatGPT sheet](prompt-sheet-3d.md), worde
 4. **Everything else:** paste the prompt (upload nothing, unless its card names a file: Cal's car uploads L1) and save the image as `<name>_views.png` in `art/references/`. Regenerate it if a view is missing, mirrored wrongly (the left side view faces left, the right side view faces right), cropped, or has outlines, shadows, labels or a coloured background.
 5. If the shape comes out wrong, reply: *Make this same image in a 3:2 landscape shape* (or the shape shown).
 6. **Trees, plants, crops and rocks:** the rocks, the hay bale and the trees' shapes are view sheets like the props. The rest are photo sheets on magenta: paste the prompt (upload the sheet its card names, if any), check that the background is one flat magenta with sharp edges and no sunlight on the plant, and save it with the name shown in `art/references/nature/`. Commit them or upload them in the chat: I cut them out and build them into the trees, bushes, corn and verges.
-7. Cut each sheet into `<name>_front.png`, `<name>_left.png`, `<name>_right.png` and `<name>_back.png` (the web version does it) and keep them beside it in `art/references/`.
-8. In Meshy, **Image to 3D** with several images (multi-image to 3D): give it the four views, each in its slot (front, left, right, back), with the settings under *Meshy settings*. People and zombies are then rigged (**Animate** > **Rig**, Humanoid, with their height).
-9. Export GLB with the texture inside (rigged people and zombies: FBX), named after the model (`vance_stallion_gt.glb`, `june.fbx`), and commit it under `art/meshy/<kit>/` (`characters`, `cars`, `route66`, `upgrades`), not under `Assets/`, or upload it in the chat with the images you made it from. Start with one of each (Cal or June, the shambler, the Vance Stallion GT) so the whole path can be checked in the game first.
+7. **Ground (soil, gravel and grass):** the ground tiles are seen straight down and must repeat without a seam: before you save one, check that it has no horizon, no sun or cast shadows, no single thing that stands out, and edges that would meet if it were laid beside itself (regenerate it if not, or ask: *Make the edges continue into each other so it tiles seamlessly, and keep everything else the same*). Save each with the name shown in `art/references/ground/`. The grass tufts are photo sheets on magenta like the grasses above.
+8. Cut each sheet into `<name>_front.png`, `<name>_left.png`, `<name>_right.png` and `<name>_back.png` (the web version does it) and keep them beside it in `art/references/`.
+9. In Meshy, **Image to 3D** with several images (multi-image to 3D): give it the four views, each in its slot (front, left, right, back), with the settings under *Meshy settings*. People and zombies are then rigged (**Animate** > **Rig**, Humanoid, with their height).
+10. Export GLB with the texture inside (rigged people and zombies: FBX), named after the model (`vance_stallion_gt.glb`, `june.fbx`), and commit it under `art/meshy/<kit>/` (`characters`, `cars`, `route66`, `upgrades`), not under `Assets/`, or upload it in the chat with the images you made it from. Start with one of each (Cal or June, the shambler, the Vance Stallion GT) so the whole path can be checked in the game first.
 
 ## Fixing an image
 
@@ -29,9 +30,9 @@ Each person and zombie has its own fixes under its steps.
 
 ## Which assets
 
-77 images: 13 people and zombies with four view prompts each (3 people, 7 zombies, 3 optional story characters), 54 2 by 2 sheets (21 vehicles, 21 props and buildings, 8 trees, plants and rocks, 4 upgrades), and 10 photo sheets of leaves, bark, crops and grasses. Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).
+101 images: 13 people and zombies with four view prompts each (3 people, 7 zombies, 3 optional story characters), 54 2 by 2 sheets (21 vehicles, 21 props and buildings, 8 trees, plants and rocks, 4 upgrades), and 34 photo sheets of leaves, bark, crops, grasses and the ground. Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).
 
-Where they stand: 38 in the game from your Meshy models, 9 built from parts after their sheets, 3 grown in Blender, 11 scripted stand-ins, 16 not made yet. Each asset says which below; the prompts of the ones in the game from Meshy describe them as delivered.
+Where they stand: 38 in the game from your Meshy models, 8 built from parts after their sheets, 3 grown in Blender, 12 scripted stand-ins, 40 not made yet. Each asset says which below; the prompts of the ones in the game from Meshy describe them as delivered.
 
 Kept scripted, with no sheet (Meshy won't do them better): `fence_segment`, `jersey_barrier`, `street_light`, `telephone_pole`, `route66_shield`, `oil_slick_decal`, `caltrops`, `radio_tower`, `corn_patch`, and the upgrades `armor_plate_l`, `armor_plate_r`, `cage_windows`, `caltrop_dropper`, `nitrous_tanks`, `oil_dropper`, `reinforced_grille`, `smoke_canister`, `turbo_scoop`. Built from parts with no sheet (the towns' and farms' pieces): `grain_bin`, `stave_silo`, `machine_shed`, `yard_light`, `wind_turbine`, `pumpjack`, `store_brick`, `store_buff`, `store_corner`, `store_low`, `house_bungalow`, `house_foursquare`, `church`.
 
@@ -1738,7 +1739,7 @@ Note: Not for Meshy: the tree builder grows the tree and follows this sheet for 
 ```text
 Create a 1:1 square image.
 
-A model sheet for building a 3D model of a dead, leafless desert tree with a twisted grey trunk and gnarled bare branches. It is about 9.9 m wide, 11 m tall and 8.4 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. A tree looks much the same from every side: the same trunk, branches and crown, the crown about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+A model sheet for building a 3D model of a dead, leafless desert tree with a twisted grey trunk and gnarled bare branches. It is about 9.5 m wide, 10 m tall and 8.6 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. A tree looks much the same from every side: the same trunk, branches and crown, the crown about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
@@ -1826,7 +1827,7 @@ Note: Not for Meshy: the tree builder grows the bush and follows this sheet for 
 ```text
 Create a 1:1 square image.
 
-A model sheet for building a 3D model of a round, scrubby roadside bush of small, dense, dusty-green leaves. It is about 3 m wide, 2.9 m tall and 2.5 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It looks much the same from every side and is about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+A model sheet for building a 3D model of a round, scrubby roadside bush of small, dense, dusty-green leaves. It is about 3 m wide, 2.9 m tall and 2.7 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It looks much the same from every side and is about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
@@ -1896,7 +1897,7 @@ Save as `rock_large_views.png` · 1:1 square · Upload: nothing · Meshy target 
 ```text
 Create a 1:1 square image.
 
-A model sheet for building a 3D model of a big, weathered boulder of the red sandstone of western Oklahoma: rounded, wind-worn edges and shoulders, horizontal bedding layers in brick-red, rust and pale buff showing as fine bands round its sides, split by two deep vertical cracks into blocks, its faces pitted and sand-blasted, with pale chalky streaks of gypsum, patches of crusty orange and grey-green lichen, and red dust settled in its cracks; its flat underside sits down in the ground. It is about 4.2 m wide, 2.9 m tall and 4.1 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It is one boulder: its sides and back are the same rock continued, weathered all round, about as deep as it is wide. Not faceted: real weathered stone, its edges rounded by wind and rain. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+A model sheet for building a 3D model of a big, weathered boulder of the red sandstone of western Oklahoma: rounded, wind-worn edges and shoulders, horizontal bedding layers in brick-red, rust and pale buff showing as fine bands round its sides, split by two deep vertical cracks into blocks, its faces pitted and sand-blasted, with pale chalky streaks of gypsum, patches of crusty orange and grey-green lichen, and red dust settled in its cracks; its flat underside sits down in the ground. It is about 4.1 m wide, 2.4 m tall and 4 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It is one boulder: its sides and back are the same rock continued, weathered all round, about as deep as it is wide. Not faceted: real weathered stone, its edges rounded by wind and rain. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
@@ -1910,7 +1911,7 @@ Save as `rock_small_views.png` · 1:1 square · Upload: nothing · Meshy target 
 ```text
 Create a 1:1 square image.
 
-A model sheet for building a 3D model of a weathered chunk of the same red sandstone, broken from a ledge: rough, rounded edges, thin bedding bands in brick-red and buff, a crack across one face, a few spots of orange and grey-green lichen, and red dust in its hollows. It is about 1.5 m wide, 0.93 m tall and 1.3 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It is one boulder: its sides and back are the same rock continued, weathered all round, about as deep as it is wide. Not faceted: real weathered stone. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+A model sheet for building a 3D model of a weathered chunk of the same red sandstone, broken from a ledge: rough, rounded edges, thin bedding bands in brick-red and buff, a crack across one face, a few spots of orange and grey-green lichen, and red dust in its hollows. It is about 1.6 m wide, 0.91 m tall and 1.2 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It is one boulder: its sides and back are the same rock continued, weathered all round, about as deep as it is wide. Not faceted: real weathered stone. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
@@ -1933,23 +1934,363 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 70. Round hay bale · `hay_bale`
 
-**In the game, built from parts.** In the game, modelled from parts after its reference sheet (`art/references/hay_bale_views.png`); a Meshy model of it would replace that.
+**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
 
 Save as `hay_bale_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/hay_bale.glb`
 
 ```text
 Create a 1:1 square image.
 
-A model sheet for building a 3D model of a big round hay bale left in a field after harvest: a fat cylinder of rolled hay, sun-faded gold-brown, its two round ends showing the spiral of the roll with loose wisps sticking out, its curved side bound by a few strands of weathered twine, the outer layer bleached grey on top and darker and damp-looking where it rests on the ground. It is about 1.5 m wide, 1.5 m tall and 1.6 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It lies on its curved side: the front and back views show its round, spiral ends; the side views show its curved side, as wide as the bale, bound by the twine. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+A model sheet for building a 3D model of a big round hay bale left in a field after harvest: a fat cylinder of rolled hay, sun-faded gold-brown, its two round ends showing the spiral of the roll with loose wisps sticking out, its curved side bound by a few strands of weathered twine, the outer layer bleached grey on top and darker and damp-looking where it rests on the ground. It is about 1.6 m wide, 1.6 m tall and 1.6 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It lies on its curved side: the front and back views show its round, spiral ends; the side views show its curved side, as wide as the bale, bound by the twine. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
+```
+
+## Ground: soil, gravel and grass
+
+What the car drives past close up, all photographs lit flat with no sun (the game lights them itself). **Ground tiles**: the ground seen straight down, seamless, at a known size: the soils, the verges, lawns and stubble, the gravel and the old asphalt. The game paints its ground from rules today; these would give it real texture close to the car, blended over the painted ground, and set its colours. **Grass tufts** on magenta: the short grasses, cut out and put on the verges' grass cards. In order down the route: Illinois (Levels 1 to 3), Oklahoma (7 and 8), then the later levels.
+
+### 71. Soil between the corn rows (Illinois) · `ground_soil_cornrows`
+
+**Not made yet.** Save it as `art/references/ground/ground_soil_cornrows.png`.
+
+Save as `art/references/ground/ground_soil_cornrows.png` · 1:1 square · Upload: nothing · Used for: New: the soil under the corn walls and in the cornfields close by (Level 3).
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the bare soil between two rows of field corn in central Illinois in late September, seen straight down between the plants (no stalks in the square): dark brown-black prairie loam, dry and crusted on top, broken into crumbs and small clods 1 to 5 cm across with a few hairline cracks between them, pale grey-brown dust on their tops; dead corn leaves lying flat on it, straw-brown, curled and torn, a few fallen bits of tassel and silk, tiny green weed seedlings, and a few small pale pebbles of glacial gravel. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 72. Disked field (Illinois) · `ground_soil_disked`
+
+**Not made yet.** Save it as `art/references/ground/ground_soil_disked.png`.
+
+Save as `art/references/ground/ground_soil_disked.png` · 1:1 square · Upload: nothing · Used for: New: the ploughed fields beside the road (Level 3's plowed crop).
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of a freshly disked Illinois field in early autumn: loose, dark brown-black soil turned into rough clods 2 to 10 cm across with finer crumbs between them, the clods' tops dried a paler grey-brown, the gaps between them darker and slightly moist; bits of chopped corn stalk, husk and leaf worked in, straw-tan and grey; a few small stones. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 73. Harvested cornfield (Illinois) · `ground_corn_stubble`
+
+**Not made yet.** Save it as `art/references/ground/ground_corn_stubble.png`.
+
+Save as `art/references/ground/ground_corn_stubble.png` · 1:1 square · Upload: nothing · Used for: New: the stubble fields (Level 3's stubble crop; the harvest has begun).
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of a harvested Illinois cornfield in October: exactly three rows of cut corn stalk stubs running straight across the square from left to right, evenly spaced, each stub 10 to 20 cm tall, seen from above as pale tan, splintered rings; between and over them a thick tangle of chopped stalks, husks, cobs and dry leaves in straw-tan, bleached grey and pale gold, with dark soil showing through in places. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 74. Mown highway verge (Illinois) · `ground_verge_mown`
+
+**Not made yet.** Save it as `art/references/ground/ground_verge_mown.png`.
+
+Save as `art/references/ground/ground_verge_mown.png` · 1:1 square · Upload: nothing · Used for: New: the highway's verges close by, under the grass tufts (Levels 1 to 3).
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the mown grass verge of an Illinois highway in late September: a dense mat of short roadside grass cut 10 cm high a few weeks ago and grown back a little, tall fescue and smooth brome blades in mixed green, olive and straw-gold, many dry and bleached, with cut stems and old clippings lying flat among them; patches of white clover and broadleaf plantain, a few dandelion rosettes, a sprig of foxtail lying over, and here and there a small bare patch of grey-brown soil and pale road dust. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 75. Farmyard lawn (Illinois) · `ground_lawn_farmyard`
+
+**Not made yet.** Save it as `art/references/ground/ground_lawn_farmyard.png`.
+
+Save as `art/references/ground/ground_lawn_farmyard.png` · 1:1 square · Upload: nothing · Used for: New: the farms' lawns (Farmstead).
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the lawn in front of an Illinois farmhouse in late September: Kentucky bluegrass mown 6 cm high, mostly green, with straw-yellow patches where the summer burned it, white clover and creeping charlie through it, and a few fallen cottonwood leaves, yellow and brown, lying on it. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 76. County gravel road (Illinois) · `ground_gravel_county`
+
+**Not made yet.** Save it as `art/references/ground/ground_gravel_county.png`.
+
+Save as `art/references/ground/ground_gravel_county.png` · 1:1 square · Upload: nothing · Used for: New: the section roads and the farms' drives.
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of a county gravel road in Illinois, about 1 m across: crushed pale grey and off-white limestone, stones 1 to 3 cm packed into fine pale grit and dust, a few loose stones on top, faint darker grey where it is packed hardest; evenly spread, with no ruts, edges or grass in the square. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 77. Highway shoulder (Illinois) · `ground_shoulder_gravel`
+
+**Not made yet.** Save it as `art/references/ground/ground_shoulder_gravel.png`.
+
+Save as `art/references/ground/ground_shoulder_gravel.png` · 1:1 square · Upload: nothing · Used for: New: the road's shoulders close by (drawn from rules today: round stones in grit).
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the gravel shoulder of an old two-lane highway, about 1 m across: compacted dark grey crushed stone 1 to 4 cm, black crumbs of broken asphalt from the road's edge, tan grit and dust packed between, a few dry weed stems and grass blades lying flat. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 78. Old two-lane blacktop · `ground_asphalt_old`
+
+**Not made yet.** Save it as `art/references/ground/ground_asphalt_old.png`.
+
+Save as `art/references/ground/ground_asphalt_old.png` · 1:1 square · Upload: nothing · Used for: New: the road surface close to the car, under its painted lanes, cracks and patches.
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the asphalt of a two-lane highway laid decades ago, about 1 m across: grey to dark grey, the black binder worn off its top so the stone of the mix shows, small grey, tan and black chips 0.5 to 1.5 cm set close together; a few fine hairline cracks, a soft darker patch of newer sealing tar and a faint oil stain; no paint or lines. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 79. Town lot cinders (Illinois) · `ground_town_lot`
+
+**Not made yet.** Save it as `art/references/ground/ground_town_lot.png`.
+
+Save as `art/references/ground/ground_town_lot.png` · 1:1 square · Upload: nothing · Used for: New: the towns' lots and back yards (Springfield).
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the bare ground of a small-town lot behind a filling station: packed black and rust-brown cinders and grey gravel, fine dust over it, two or three old dark oil stains soaked in, and a few weeds (plantain, crabgrass) growing up through it. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 80. Red dirt (Oklahoma) · `ground_red_dirt`
+
+**Not made yet.** Save it as `art/references/ground/ground_red_dirt.png`.
+
+Save as `art/references/ground/ground_red_dirt.png` · 1:1 square · Upload: nothing · Used for: New: Oklahoma's red-dirt fields and bare verges (Level 8).
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the bare red dirt at the edge of a western Oklahoma field in early October: fine brick-red to rust-orange silty soil, dry and powdery, a thin crust broken into small plates by hairline cracks, low wind ripples of loose red dust in places, small chips of red sandstone and a few white flakes of gypsum, and dry grass stems lying flat. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 81. Ploughed red field (Oklahoma) · `ground_red_plowed`
+
+**Not made yet.** Save it as `art/references/ground/ground_red_plowed.png`.
+
+Save as `art/references/ground/ground_red_plowed.png` · 1:1 square · Upload: nothing · Used for: New: Oklahoma's ploughed fields (Level 8's plowed crop).
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of a ploughed field in western Oklahoma: exactly four low furrows of red-brown soil running straight across the square from left to right, evenly spaced, rough clods 2 to 8 cm, rust-red with darker brick-red in the shade between them, pale dusty tops, a few small red sandstone chips and old wheat straw worked in. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 82. Wheat stubble (Oklahoma) · `ground_wheat_stubble`
+
+**Not made yet.** Save it as `art/references/ground/ground_wheat_stubble.png`.
+
+Save as `art/references/ground/ground_wheat_stubble.png` · 1:1 square · Upload: nothing · Used for: New: Oklahoma's stubble fields (Level 8).
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of a winter wheat field in western Oklahoma months after harvest: exactly ten rows of stubble running straight across the square from left to right, evenly spaced, each stalk cut 15 to 20 cm high and seen from above as pale gold, sun-bleached stubs; loose straw lying between the rows and red soil showing beneath, with a few green volunteer wheat shoots. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 83. Shortgrass range (Oklahoma) · `ground_shortgrass`
+
+**Not made yet.** Save it as `art/references/ground/ground_shortgrass.png`.
+
+Save as `art/references/ground/ground_shortgrass.png` · 1:1 square · Upload: nothing · Used for: New: Oklahoma's pastures and grassy verges (Levels 7 and 8).
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the mixed-grass range of western Oklahoma in early October, seen straight down: low mats of short, curly, grey-green buffalo grass and blue grama gone part straw-brown, a few sideoats grama stems lying over, small patches of bare red soil between the mats, and a dry cow pie or two flattened and grey. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 84. Ozark forest floor (Missouri) · `ground_ozark_forest`
+
+**Not made yet.** Save it as `art/references/ground/ground_ozark_forest.png`.
+
+Save as `art/references/ground/ground_ozark_forest.png` · 1:1 square · Upload: nothing · Used for: Later: Level 5, the Ozarks' verges and woods.
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the floor of an Ozark oak and hickory wood in October: a layer of fallen oak leaves in brown, tan and rust, some still red, a few hickory nut husks and acorns, small grey chert stones, and red-brown clay showing between the leaves. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 85. Caliche and grama (Texas Panhandle) · `ground_caliche`
+
+**Not made yet.** Save it as `art/references/ground/ground_caliche.png`.
+
+Save as `art/references/ground/ground_caliche.png` · 1:1 square · Upload: nothing · Used for: Later: Levels 9 and 10, the Panhandle.
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the dry ground of the Texas Panhandle beside the road: pale, chalky tan caliche soil, hard and dusty, with white crumbs of lime, small pebbles, and low tufts of blue grama and buffalo grass gone straw-brown. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 86. Mesa country (New Mexico) · `ground_mesa_soil`
+
+**Not made yet.** Save it as `art/references/ground/ground_mesa_soil.png`.
+
+Save as `art/references/ground/ground_mesa_soil.png` · 1:1 square · Upload: nothing · Used for: Later: Level 11, Tucumcari and Santa Rosa.
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the dry soil of the mesa country round Tucumcari: red-orange sandy soil with scattered pale sandstone and dark basalt pebbles, a thin dark crust of desert moss in patches, and small tufts of blue grama and dry snakeweed stems. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 87. Badlands clay (Arizona) · `ground_badlands_clay`
+
+**Not made yet.** Save it as `art/references/ground/ground_badlands_clay.png`.
+
+Save as `art/references/ground/ground_badlands_clay.png` · 1:1 square · Upload: nothing · Used for: Later: Level 13, the Painted Desert (its hills' bands are coloured in the game).
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the bare clay of the Painted Desert's badlands, about 1 m across: swelling bentonite clay dried into a puffy, cracked "popcorn" crust of little rounded lumps, a soft pale lavender-grey, with fine dust between the lumps and a few small chips of red and white petrified wood. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 88. Desert pavement (California) · `ground_desert_pavement`
+
+**Not made yet.** Save it as `art/references/ground/ground_desert_pavement.png`.
+
+Save as `art/references/ground/ground_desert_pavement.png` · 1:1 square · Upload: nothing · Used for: Later: Level 18, Highway 78's flats.
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of a desert pavement in the Colorado Desert: pebbles 1 to 4 cm packed tightly side by side, varnished dark brown to black on top, a few paler pink and grey ones among them, set in pale tan silt that shows between them. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 89. Dry wash sand (California) · `ground_wash_sand`
+
+**Not made yet.** Save it as `art/references/ground/ground_wash_sand.png`.
+
+Save as `art/references/ground/ground_wash_sand.png` · 1:1 square · Upload: nothing · Used for: Later: Level 18, the Texas Dip's sand in San Felipe Wash.
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the bed of a dry desert wash in Anza-Borrego: coarse, loose tan and grey granite sand with small rounded pebbles and a few cobbles, swept into faint ripples by the last flash flood, with fine pale silt in the hollows. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 90. Dune sand (California) · `ground_dune_sand`
+
+**Not made yet.** Save it as `art/references/ground/ground_dune_sand.png`.
+
+Save as `art/references/ground/ground_dune_sand.png` · 1:1 square · Upload: nothing · Used for: Later: Level 18, the Glamis dunes and the drifts on the road.
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the fine, clean sand of the Algodones Dunes, pale honey-gold, combed by the wind into small, even ripples a few centimetres apart running across the square from left to right. Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, the square being about 2 m across in life unless the description gives another size. Let it fill the whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats: no single big stone, plant, patch or stain.
+
+Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, with only the soft shade down in the gaps between stones, clods and blades, and keep it free of direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.
+```
+
+### 91. Short verge grass (Illinois) · `grass_verge_tufts`
+
+**Not made yet.** Save it as `art/references/ground/grass_verge_tufts.png`.
+
+Save as `art/references/ground/grass_verge_tufts.png` · 1:1 square · Upload: nothing · Used for: New: the verge's short grass (grass_tuft), close to the car, in place of its grown blades.
+
+```text
+Create a 1:1 square image.
+
+A cut-out reference photograph of the short grass of a mown Illinois highway verge in late September, grown back 20 to 40 cm since its last mowing: fine blades, green at their base and turning olive and straw-gold above, a few stems with small nodding seed heads, and dry, bent, bleached blades among the green. Arrange four separate tufts in a 2 by 2 grid, one in each quarter, all at the same scale, each quarter being about 60 cm tall in life. Each grows up from the bottom middle of its quarter, its base cut off clean at the soil line with no soil showing, its blades spreading up and out to fill most of its quarter, with clear background all round it, touching neither another tuft nor the edge. Show them straight on from the side at their own height, flat and without perspective: the same grass, each tuft shaped differently. Set it on one flat, solid, pure magenta background (#FF00FF) that fills everything around the plant, plain with no gradient, texture, floor, pot or shadow, and keep any magenta tint off the plant itself; every leaf, stem and twig has a clean, sharp edge against it, with clear magenta showing in the gaps between the leaves.
+
+Make it a real photograph, like a botanical reference photo or a photogrammetry scan for a film's visual effects, with true-to-life colour, texture and detail, every leaf and twig its own and worn by late summer beside a dusty country road. Light it with soft, even, overcast daylight from all around, so each part shows its own colour with only the soft shade the parts cast on each other, and keep it free of direct sun, hard highlights, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, signatures, borders or watermarks.
+```
+
+### 92. Dry straw grass (Illinois and Texas) · `grass_dry_tufts`
+
+**Not made yet.** Save it as `art/references/ground/grass_dry_tufts.png`.
+
+Save as `art/references/ground/grass_dry_tufts.png` · 1:1 square · Upload: nothing · Used for: New: the dry patches of the verges (L10's dry roadsides), mixed in with the green tufts.
+
+```text
+Create a 1:1 square image.
+
+A cut-out reference photograph of the dead, dry grass of a roadside in a dry autumn: whole tufts gone straw, bleached pale gold and tan with grey tips, stiff and brittle, some blades broken and lying over, a few empty seed heads. Arrange four separate tufts in a 2 by 2 grid, one in each quarter, all at the same scale, each quarter being about 60 cm tall in life. Each grows up from the bottom middle of its quarter, its base cut off clean at the soil line with no soil showing, its blades spreading up and out to fill most of its quarter, with clear background all round it, touching neither another tuft nor the edge. Show them straight on from the side at their own height, flat and without perspective: the same grass, each tuft shaped differently. Set it on one flat, solid, pure magenta background (#FF00FF) that fills everything around the plant, plain with no gradient, texture, floor, pot or shadow, and keep any magenta tint off the plant itself; every leaf, stem and twig has a clean, sharp edge against it, with clear magenta showing in the gaps between the leaves.
+
+Make it a real photograph, like a botanical reference photo or a photogrammetry scan for a film's visual effects, with true-to-life colour, texture and detail, every leaf and twig its own and worn by late summer beside a dusty country road. Light it with soft, even, overcast daylight from all around, so each part shows its own colour with only the soft shade the parts cast on each other, and keep it free of direct sun, hard highlights, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, signatures, borders or watermarks.
+```
+
+### 93. Buffalo grass and blue grama (Oklahoma) · `grass_shortgrass_tufts`
+
+**Not made yet.** Save it as `art/references/ground/grass_shortgrass_tufts.png`.
+
+Save as `art/references/ground/grass_shortgrass_tufts.png` · 1:1 square · Upload: nothing · Used for: New: Oklahoma's verges close by (Levels 7 and 8).
+
+```text
+Create a 1:1 square image.
+
+A cut-out reference photograph of tufts of the shortgrass prairie of western Oklahoma in early October: low, curly, grey-green buffalo grass 10 to 15 cm high, and blue grama with fine thin stems about 30 cm tall each carrying one curved, eyelash-shaped seed head, the blades going straw-brown at their tips. Arrange four separate tufts in a 2 by 2 grid, one in each quarter, all at the same scale, each quarter being about 60 cm tall in life. Each grows up from the bottom middle of its quarter, its base cut off clean at the soil line with no soil showing, its blades spreading up and out to fill most of its quarter, with clear background all round it, touching neither another tuft nor the edge. Show them straight on from the side at their own height, flat and without perspective: the same grass, each tuft shaped differently. Set it on one flat, solid, pure magenta background (#FF00FF) that fills everything around the plant, plain with no gradient, texture, floor, pot or shadow, and keep any magenta tint off the plant itself; every leaf, stem and twig has a clean, sharp edge against it, with clear magenta showing in the gaps between the leaves.
+
+Make it a real photograph, like a botanical reference photo or a photogrammetry scan for a film's visual effects, with true-to-life colour, texture and detail, every leaf and twig its own and worn by late summer beside a dusty country road. Light it with soft, even, overcast daylight from all around, so each part shows its own colour with only the soft shade the parts cast on each other, and keep it free of direct sun, hard highlights, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, signatures, borders or watermarks.
+```
+
+### 94. Desert bunchgrass (Arizona and California) · `grass_desert_bunch`
+
+**Not made yet.** Save it as `art/references/ground/grass_desert_bunch.png`.
+
+Save as `art/references/ground/grass_desert_bunch.png` · 1:1 square · Upload: nothing · Used for: Later: Levels 13 to 18, the desert verges.
+
+```text
+Create a 1:1 square image.
+
+A cut-out reference photograph of bunchgrasses of the desert Southwest in October: big galleta, a dense clump of stiff, woody, grey-green to straw-coloured stems 50 to 70 cm tall, and desert needlegrass, a tuft of fine, wiry blades with long silvery awns, both dry and pale after the summer. Arrange four separate tufts in a 2 by 2 grid, one in each quarter, all at the same scale, each quarter being about 60 cm tall in life. Each grows up from the bottom middle of its quarter, its base cut off clean at the soil line with no soil showing, its blades spreading up and out to fill most of its quarter, with clear background all round it, touching neither another tuft nor the edge. Show them straight on from the side at their own height, flat and without perspective: the same grass, each tuft shaped differently. Set it on one flat, solid, pure magenta background (#FF00FF) that fills everything around the plant, plain with no gradient, texture, floor, pot or shadow, and keep any magenta tint off the plant itself; every leaf, stem and twig has a clean, sharp edge against it, with clear magenta showing in the gaps between the leaves.
+
+Make it a real photograph, like a botanical reference photo or a photogrammetry scan for a film's visual effects, with true-to-life colour, texture and detail, every leaf and twig its own and worn by late summer beside a dusty country road. Light it with soft, even, overcast daylight from all around, so each part shows its own colour with only the soft shade the parts cast on each other, and keep it free of direct sun, hard highlights, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, signatures, borders or watermarks.
 ```
 
 ## Upgrades
 
 The four car upgrades worth trying in Meshy, each shown on its own, not on a car, in the same realistic style as the vehicles. The rest stay scripted.
 
-### 71. Plough blade · `plow_blade`
+### 95. Plough blade · `plow_blade`
 
 **Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
 
@@ -1963,7 +2304,7 @@ A model sheet for building a 3D model of a welded steel snow-plough blade made t
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 72. Spiked bumper · `spiked_bumper`
+### 96. Spiked bumper · `spiked_bumper`
 
 **Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
 
@@ -1977,7 +2318,7 @@ A model sheet for building a 3D model of a heavy welded steel front bumper bar s
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 73. Roof spotlight · `roof_spotlight`
+### 97. Roof spotlight · `roof_spotlight`
 
 **Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
 
@@ -1991,7 +2332,7 @@ A model sheet for building a 3D model of a big round roof-mounted spotlight on a
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 74. Harpoon launcher · `harpoon_launcher`
+### 98. Harpoon launcher · `harpoon_launcher`
 
 **Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
 
@@ -2009,7 +2350,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 Named in the story but not modelled yet. Make them only if you want them on screen; the heights are my suggestion.
 
-### 75. "Saint Christopher", Rust Saints leader · `saint_christopher`
+### 99. "Saint Christopher", Rust Saints leader · `saint_christopher`
 
 **Not made yet.** Not in the game yet.
 
@@ -2100,7 +2441,7 @@ For Meshy's texture prompt in Image to 3D, or for Retexture on the finished mode
 Photorealistic film-quality character, true-to-life skin, fabric and leather, even light, no baked shadows, no outlines. Huge barrel-chested man in his fifties, bald head, thick grey beard, welding goggles round his neck, long rust-brown leather duster coat over oil-stained mechanic's coveralls, heavy steel tow chain across the chest from left shoulder to right hip, big steel-toed boots, thick work gloves. No text.
 ```
 
-### 76. Dr. Amara Kessler · `dr_kessler`
+### 100. Dr. Amara Kessler · `dr_kessler`
 
 **Not made yet.** Not in the game yet.
 
@@ -2191,7 +2532,7 @@ For Meshy's texture prompt in Image to 3D, or for Retexture on the finished mode
 Photorealistic film-quality character, true-to-life skin, fabric and leather, even light, no baked shadows, no outlines. Woman in her late forties, dark skin, short grey-streaked natural hair, round glasses, radio headset round her neck, rumpled white lab coat open over a teal sweater, grey trousers, sensible black shoes. No text, no badges.
 ```
 
-### 77. "Bishop" Varga · `bishop_varga`
+### 101. "Bishop" Varga · `bishop_varga`
 
 **Not made yet.** Not in the game yet.
 
