@@ -231,7 +231,7 @@ Palette picked from the frame: #243135 #3C3221 #2E3C41 #37494D #5A4A36.
 | --- | --- | --- |
 | 0-1,600 | Barn and windmill | The Coronet, and the first fuel cache at 1,600 m. |
 | 1,600-3,200 | The plains | The grain elevator at 2,400 m, then the overlook at 3,215 m. |
-| 3,200-4,600 | The pony bridge | Proposed addition: the river crossing. |
+| 3,200-4,600 | The pony bridge | Added on 29 Nov 2026, still to build: the river crossing. |
 | 4,600-6,250 | Wind farm and motel | The windmill row, then the motel and diner signs at the end. |
 
 **Cinematic moments**
@@ -260,7 +260,7 @@ Palette picked from the frame: #0D0E13 #0D1423 #141D2F #1C283C #28334A.
 
 | Time and weather | Car | Threat | Length |
 | --- | --- | --- | --- |
-| Midday, cloudless, hot and windy | Meridian Kestrel, stored at the Level 8 barn (proposed) | The Dust Kings convoy and outriders; boss duel in the buried-car field | 6,000 m |
+| Midday, cloudless, hot and windy | Meridian Kestrel, fetched from the Level 8 barn at dawn: light and quick, so this fight is about dodging and PITs | The Dust Kings convoy and outriders; boss duel in the buried-car field | 6,000 m |
 
 **Light.** The sun stands about 55 degrees up at noon, so shadows sit short and hard under the cars. The sky pales almost to white at the horizon, and heat shimmers on every straight.
 
@@ -352,7 +352,7 @@ Palette picked from the frame: #2C2013 #45352D #5B4442 #60697F #915A43.
 
 | Time and weather | Car | Threat | Length |
 | --- | --- | --- | --- |
-| Dawn, clear, cold, still | Stratos R9, slowly: it scrapes on the old road (proposed) | None. No fail state; photos and the overlook | 6,200 m |
+| Dawn, clear, cold, still | Stratos R9, taken slowly: it scrapes on the old road | None. No fail state; photos and the overlook | 6,200 m |
 
 **Light.** The sun rises behind the car. Ahead, the Earth's blue-grey shadow lies on the western horizon with the pink band of the Belt of Venus above it. When the sun clears the ridge, light rakes the badlands and their bands jump to colour.
 
@@ -378,6 +378,7 @@ Palette picked from the frame: #2C2013 #45352D #5B4442 #60697F #915A43.
 2. **Will we make it?** (2,400 m). At the overlook June asks. No music, only wind (GDD cutscene 7). _Camera: Still wide shot: the two of them on the hood, the Belt of Venus behind._
 3. **Following the poles** (3,400 m). The sun clears the ridge behind them. The car's shadow and the poles' shadows run 100 m ahead, and light sweeps across the badlands band by band. _Camera: Low rear shot, in real time, 20 s._
 4. **The old car** (4,200 m). June photographs the rusted car shell, and the photo becomes a page in her sketchbook. _Camera: June's camera frame, then the sketch._
+5. **Engine off** (5,200 m). On the long grade down to Blue Mesa, Cal switches the V12 off and they coast in silence, with only the tyres on grit and the wind. _Camera: In-car, the sound down to the wind, 15 s._
 
 **Cal and June.** The Bond peak. June asks if they'll make it, and Cal's answer depends on the Bond so far.
 
@@ -385,7 +386,7 @@ Palette picked from the frame: #2C2013 #45352D #5B4442 #60697F #915A43.
 
 **Assets to make:** Banded badland hills (ground colour banded by height); Petrified logs; A Pueblo Revival inn; Freight train: locomotives and a mile of cars; Saltbush, rabbitbrush, yucca and juniper; The Belt of Venus and the Earth's shadow in the dawn sky.
 
-**Realism check.** Drop the saguaro in colour-script frame 8. Saguaros grow only in the Sonoran Desert, far south of Route 66, and nothing here grows taller than a juniper.
+**Realism check.** The saguaro in colour-script frame 8 is left out: saguaros grow only in the Sonoran Desert, far south of Route 66, and nothing here grows taller than a juniper.
 
 **Look test shots:** 13:3400, against colour-script frame 8.
 Palette picked from the frame: #483122 #603F2C #875239 #8B6883 #F9936D.
@@ -398,9 +399,9 @@ Palette picked from the frame: #483122 #603F2C #875239 #8B6883 #F9936D.
 
 | Time and weather | Car | Threat | Length |
 | --- | --- | --- | --- |
-| Late afternoon in the desert, driving into the low sun; a night page over the mountains; sunrise at the pier | Vance Thoroughbred, the last car (our Mustang-style fastback) | Bishop and the Mojave Syndicate in pursuit (chase cars, outriders, Bishop's own car); a few dead in Santa Monica's gridlock | 8,600 m |
+| Late afternoon in the desert, driving into the low sun; a night page over the mountains; sunrise at the pier | Vance Thoroughbred, the last car (our Mustang-style fastback) | Bishop in his Dominion Prelate with the Mojave Syndicate's chase cars and outriders; a Bulwark at the dunes; a few dead in Santa Monica's gridlock | 8,600 m |
 
-**Light.** Westbound in the late afternoon, the sun is low and ahead. Every crest is backlit and every dip falls into shade, so the pursuers drop out of sight and into shadow at once. Heat shimmer turns the far crests to water. Next morning at the pier the sun rises behind the car, and the sea glows pink and gold under the lifting fog.
+**Light.** Westbound in the late afternoon, the sun is low and ahead. Every crest is backlit and every dip falls into shade, so the pursuers drop out of sight and into shadow at once. Heat shimmer turns the far crests to water, and the Texas Dip comes at sunset. Next morning at the pier the sun rises behind the car, and the sea glows pink and gold under the lifting fog.
 
 **The real place**
 
@@ -415,8 +416,8 @@ Palette picked from the frame: #483122 #603F2C #875239 #8B6883 #F9936D.
 | Metres | Section | What happens |
 | --- | --- | --- |
 | 0-1,200 | Palo Verde | Green alfalfa fields by the Colorado River and the town's last pump. Dust on the road behind: the Syndicate has found them. |
-| 1,200-3,200 | The River of Hills | Highway 78's dips, one after another. The pursuers vanish into each one and come back. |
-| 3,200-4,200 | Glamis dunes | The road crosses the dunes, and drifts of sand on the asphalt grab the wheels. |
+| 1,200-3,200 | The River of Hills | Highway 78's dips, one after another, played as a rhythm: boost down each slope, ease off at each crest, land straight. The pursuers vanish into each dip and come back. |
+| 3,200-4,200 | Glamis dunes | The road crosses the dunes. Drifts of sand on the asphalt grab the wheels, and a Syndicate Bulwark blocks the road, so the way round is over the sand. |
 | 4,200-6,400 | The Texas Dip | Borrego Springs Road north from 78, across the badlands, to San Felipe Wash and the big dip. Bishop's last run. |
 | comic page | Night page | Comic page, not driven: over the mountains at Julian, down to the sea where 78 ends at Oceanside, north up the coast in the dark. |
 | 6,400-7,300 | Lincoln Boulevard | North at first light to Olympic Boulevard, where Route 66 ended in 1936, then west for the last mile. |
@@ -428,20 +429,20 @@ Palette picked from the frame: #483122 #603F2C #875239 #8B6883 #F9936D.
 1. **The river of hills** (1,500 m). From a crest far ahead, the road rises and falls to the horizon like waves. The Thoroughbred appears and vanishes crest by crest, with dust plumes behind it. _Camera: Long lens, held 4 s, shimmering._
 2. **Only the sound** (2,400 m). The pursuers drop out of sight in the dips behind. The music cuts out, and their engines rise behind a crest before they appear. _Camera: Chase, music out. While hidden, the pursuers show only as sound and dust._
 3. **Weightless** (2,900 m). The Thoroughbred goes light over a crest, half a second in the air, and June's sketchbook floats off the seat. _Camera: In-car slow-mo._
-4. **The Texas Dip** (5,900 m). The road falls steeply into San Felipe Wash. Bishop's heavier car, faster downhill, lands in the soft sand at the bottom and digs in to the axles, while the Thoroughbred skims across and climbs out into the sun. _Camera: From the far rim, long lens, the whole dip in frame. Slow-mo, then a panel freeze._
+4. **The Texas Dip** (5,900 m). The road falls steeply into San Felipe Wash. Bishop's Prelate, heavier and faster downhill, lands in the soft sand at the bottom and digs in to the axles, while the Thoroughbred skims across and climbs out into the setting sun. _Camera: From the far rim, long lens, the whole dip in frame. Slow-mo, then a panel freeze._
 5. **Under the arch** (7,600 m). Through the pier's neon arch and off the top of the ramp. _Camera: Slow-mo jump, panel freeze VRRRM._
 6. **The long shadow** (8,100 m). The sun clears the hills behind them, and the Thoroughbred's shadow runs down the deck ahead of it to the end. _Camera: Low rear shot._
 7. **End of the road** (8,580 m). The car stops at the rail where the lab team waits. The final panel is June's sketchbook page of the whole route (GDD cutscene 9). _Camera: Crane up and out over the sea._
 
-**Cal and June.** June hears the sea before she sees it, at night, where 78 ends at Oceanside. At sunrise, at the end of the pier, she gives Cal the page with the whole route on it, Highway 78 drawn in at the bottom as a wiggle of hills.
+**Cal and June.** While the mirror is empty in the dips, June watches out of the back window and calls the pursuers: "One hill back!" She hears the sea before she sees it, at night, where 78 ends at Oceanside. At sunrise, at the end of the pier, she gives Cal the page with the whole route on it, Highway 78 drawn in at the bottom as a wiggle of hills.
 
 **Assets we have:** `vance_thoroughbred`, `bulwark_m7`, `wreck_sedan`, `wreck_compact`, `wreck_van`, `rock_large`, `rock_small`, `tree_dead`, `telephone_pole`, `street_light`, `jersey_barrier`, `route66_shield`.
 
-**Assets to make:** The dips, built from the real road's elevation profile (public USGS survey data), not by eye; Desert plants: creosote, ocotillo, palo verde, smoke tree, brittlebush; The Algodones Dunes, with sand drifting over the road; Syndicate chase cars and outriders, and Bishop's own car (our design); Sound for hidden pursuers: engines heard over a crest before they're seen; A chase camera that keeps the car in frame over crests; Night page: Julian's pines, Oceanside where 78 ends; Fan palms, the pier kit, Ferris wheel, roller coaster and carousel building, a neon arch with our lettering, the ocean, marine fog.
+**Assets to make:** The dips, built from the real road's elevation profile (public USGS survey data), not by eye; Desert plants: creosote, ocotillo, palo verde, smoke tree, brittlebush; The Algodones Dunes, with sand drifting over the road; Bishop's car, the Dominion Prelate: a black, armoured 1970s four-door of our own design, heavy, fast downhill and clumsy over crests; Syndicate chase cars and outriders; Sound for hidden pursuers: engines heard over a crest before they're seen; A chase camera that keeps the car in frame over crests; Night page: Julian's pines, Oceanside where 78 ends; Fan palms, the pier kit, Ferris wheel, roller coaster and carousel building, a neon arch with our lettering, the ocean, marine fog.
 
-**Realism check.** These roads aren't on Route 66: they lie about 200 km south of it. The level gets there honestly. With the Syndicate holding the passes into Los Angeles, Dr. Park sends them the long way: east on the 10 overnight to Blythe, then west on 78, which runs to the sea. Like every level, it compresses: about 250 km of desert become 6.4 km, keeping the dips, the dunes and the Texas Dip. The chase is ours: our cars, people, shots and ending on the real roads, not a copy of the film's scenes. Colour-script frame 9's sun on the water is a sunset; at sunrise it's behind you.
+**Realism check.** These roads aren't on Route 66: they lie about 200 km south of it. The level gets there honestly: an opening comic page, drawn as June's map. With the Syndicate holding the passes into Los Angeles, Dr. Park sends them the long way: east on the 10 overnight to Blythe, then west on 78, which runs to the sea. Like every level, it compresses: about 250 km of desert become 6.4 km, keeping the dips, the dunes and the Texas Dip. The chase is ours: our cars, people, shots and ending on the real roads, not a copy of the film's scenes. Colour-script frame 9's sun on the water is a sunset; at sunrise it's behind you.
 
-**Look test shots:** 18:1500, 18:5900, 18:8100, against colour-script frame 9.
+**Look test shots:** 18:1500, 18:5900 (against frame 6 until the desert has its own), 18:8100, against colour-script frame 9.
 Palette picked from the frame: #52433F #976950 #9FADC1 #DDBEA6 #FBB075.
 
 ## What these need that the game doesn't have yet
@@ -454,19 +455,20 @@ Palette picked from the frame: #52433F #976950 #9FADC1 #DDBEA6 #FBB075.
 - **City (Levels 1, 18).** High-rises, the elevated railway, a bascule bridge, palms and boulevards.
 - **The dips and the desert (Level 18).** The road's real elevation profile, desert plants, dunes, sound for pursuers hidden in the dips, and a camera that holds the car over crests.
 - **Trains (Levels 1, 13).** A stalled elevated train, and a freight train a mile long.
-- **New gang vehicles (Levels 9, 18).** The Dust Kings' vehicles and riders; the Syndicate's chase cars and Bishop's own car.
+- **New gang vehicles (Levels 9, 18).** The Dust Kings' vehicles and riders; the Syndicate's chase cars and Bishop's Dominion Prelate.
 
-## For the owner to decide
+## Decisions
 
-1. Level 1: the GDD says night, and colour-script frame 1 is a sunset. Proposed: open at sunset with the sun down Adams Street, and reach night by the river.
-2. Level 18 now takes the desert roads (owner, 29 Nov 2026). The detour east overnight to Blythe, then west on 78, is the honest way there. The other choice is to end Level 17 further south.
-3. Bishop's car for the desert chase: a new car of his own (proposed), or the Bulwark M7 armoured truck we already have.
-4. Level 18's desert act has no colour-script frame. A frame of the dips at late afternoon would let the look test check it.
-5. Level 18's pier: the GDD says sunrise, and frame 9 has the sun on the sea, which at Santa Monica happens only at sunset. Proposed: keep sunrise, with the sun behind the car and the sea pink.
-6. The GDD doesn't name the cars for Levels 9 and 13. Proposed: the Kestrel stored at the Level 8 barn, then the Stratos.
-7. Add the pony bridge to the built Level 8. It puts the Milky Way ahead of the camera, which the night look test lacks.
-8. The calendar: leave Chicago about 25 September and reach the pier in late October.
-9. Frame 8's saguaro: drop it, since saguaros don't grow on Route 66.
+Made for the best gameplay and the most cinematic experience (owner, 29 Nov 2026: "Take the best decision for a great gameplay and cinematic user experience").
+
+1. **Level 1 opens at sunset and reaches night at the river.** The tutorial teaches in good light, the escape plays in the dark, and the sun straight down Adams Street is the opening shot.
+2. **Level 18 keeps Level 17 as it is and opens on a comic page of the night run east to Blythe, drawn as June's map.** The level starts in the action, and the last chase gets the best road. The day runs from afternoon to sunrise, so the climax comes at sunset and the ending at dawn.
+3. **Bishop drives his own car, the Dominion Prelate (a new model).** The Bulwark M7 is too slow to chase anyone. A heavy, fast car that wallows over crests makes the dips a fair duel, which the lighter Thoroughbred wins on handling. The Bulwark blocks the road in the dunes instead.
+4. **Level 9 is driven in the Kestrel, fetched from the Level 8 barn at dawn; the Coronet stays in the barn.** A light car makes the convoy fight about dodging and PITs, which plays differently from Springfield's rams. Leaving the Coronet behind is a small goodbye for June.
+5. **Level 13 is driven in the Stratos, slowly, with the engine switched off on the long grade.** The GDD asks for total silence, and the V12 falling quiet is that moment.
+6. **The pony bridge goes into Level 8.** It's the level's best shot, and it puts the Milky Way in front of the camera, which the night look test lacks.
+7. **The calendar runs from about 25 September in Chicago to late October at the pier.** The sun, stars, crops and weather stay true from level to level.
+8. **No saguaros. Level 18's pier stays at sunrise. The desert act is measured against frame 6 until it has a frame of its own.** Saguaros don't grow on Route 66. At sunrise the sun is behind the car, and its long shadow runs down the pier. Frame 6 has the nearest desert light.
 
 ## Where it is
 

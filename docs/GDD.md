@@ -116,7 +116,9 @@ All brands are fictional, which avoids licensing costs and lets the art team exa
 | Stratos R9 | Level 11, a locked motel garage in Tucumcari | The rare *Ready* find, with the slow-motion reveal panel |
 | Vance Thoroughbred | End of Level 17, a dead dealership in San Bernardino | The last car. Cal started in a Vance and finishes in one |
 
-The Halvorsen semi (Level 14) is a forced switch for one level, and Cal goes back to the car he stored.
+The Halvorsen semi (Level 14) is a forced switch for one level, and Cal goes back to the car he stored. Between those finds Cal also goes back for a car he left: after the night in the Coronet he fetches the Kestrel from the barn for Level 9, and the Coronet stays behind.
+
+**Bishop's car.** Bishop drives the **Dominion Prelate**, a black, armoured 1970s four-door: heavy, fast downhill and clumsy over crests. It is his car for the last chase in Level 18 (see [LEVEL_SHEET.md](LEVEL_SHEET.md), Decisions).
 
 **How switching plays.** Each find rolls a condition: *Ready*, *Needs a part* (battery, tire, fuel line), *Needs fuel*, or *Dead*. A rare *Ready* find of a top-tier vehicle is a big moment, with its own slow-motion reveal panel. Your current car can be left behind or, at certain garages, stored for a later chapter.
 
@@ -129,7 +131,7 @@ Eighteen levels across eight states, in six chapters. Roughly one in three is a 
 | # | Location | Type | Time of day | Key moments |
 | --- | --- | --- | --- | --- |
 |  | **Chapter 1: Illinois** |  |  |  |
-| 1 | Chicago, Adams Street start sign | Battle (tutorial) | Night | Escape the burning city with June in the back seat. Learn ramming, boost, handbrake. |
+| 1 | Chicago, Adams Street start sign | Battle (tutorial) | Sunset into night | Escape the burning city with June in the back seat. Learn ramming, boost, handbrake. |
 | 2 | Joliet to Pontiac | Leisure | Dawn | First sunrise out of the city. June refuses to talk. Teaches fuel detours with a quiet farm stop. |
 | 3 | Springfield | Battle | Afternoon | First gang, the **Rust Saints**, try to take the car at a roadblock. Boss: a tow-truck war-rig. |
 |  | **Chapter 2: Missouri and Kansas** |  |  |  |
@@ -151,7 +153,7 @@ Eighteen levels across eight states, in six chapters. Roughly one in three is a 
 |  | **Chapter 6: California** |  |  |  |
 | 16 | Mojave Desert, Amboy | Leisure | Night to dawn | Longest, loneliest drive. A meteor shower. June sleeps; the player drives in silence. |
 | 17 | Barstow to San Bernardino | Battle | Afternoon | Full-scale war on the freeway. Boss: Bishop's armored train-car battering ram. Afterwards, in a dead dealership, Cal finds the Vance Thoroughbred. |
-| 18 | Highway 78 to the Santa Monica Pier | Battle into finale | Afternoon to sunrise | The Syndicate holds the passes into LA, so Cal takes the long way in the Thoroughbred: west on Highway 78 across the Colorado Desert, through the River of Hills dips and the Texas Dip near Borrego Springs, for Bishop's last chase. Then up the coast at night, rejoining Route 66 at its 1936 end (Lincoln and Olympic) and finishing at the end of the pier at sunrise. The owner chose this on 29 Nov 2026; the design is in [LEVEL_SHEET.md](LEVEL_SHEET.md). |
+| 18 | Highway 78 to the Santa Monica Pier | Battle into finale | Afternoon to sunrise | The Syndicate holds the passes into LA, so Cal takes the long way in the Thoroughbred: west on Highway 78 across the Colorado Desert, through the River of Hills dips and the Texas Dip near Borrego Springs, for Bishop's last chase in his Dominion Prelate. Then up the coast at night, rejoining Route 66 at its 1936 end (Lincoln and Olympic) and finishing at the end of the pier at sunrise. The owner chose this on 29 Nov 2026; the design is in [LEVEL_SHEET.md](LEVEL_SHEET.md). |
 
 **Leisure drive design.** No fail state, minimal HUD. The goals are optional: photograph landmarks with June's camera, find hidden fuel caches, pick radio stations, and trigger conversation stops at overlooks. These levels carry most of the story and Bond.
 
