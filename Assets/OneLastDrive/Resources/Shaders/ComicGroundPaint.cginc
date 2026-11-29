@@ -76,6 +76,73 @@ float OLD_ValueNoise(float2 p)
     return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
 }
 
+// The nearest of a jittered grid's points (p in cells): x the distance to it in cells, y its own value. Round stones
+// and crumbs come from it; one hashed value per floor() cell had made squares on the phone (29 Nov 2026).
+float2 OLD_LandStones(float2 p)
+{
+    float2 i = floor(p);
+    float2 f = p - i;
+    float best = 8.0, id = 0.0;
+    [unroll] for (int y = -1; y <= 1; y++)
+    {
+        [unroll] for (int x = -1; x <= 1; x++)
+        {
+            float2 o = float2(x, y);
+            float2 c = i + o;
+            float2 d = o + float2(OLD_LandHash(c), OLD_LandHash(c + 17.3)) * 0.8 + 0.1 - f;
+            float dd = dot(d, d);
+            if (dd < best) { best = dd; id = OLD_LandHash(c + 41.7); }
+        }
+    }
+    return float2(sqrt(best), id);
+}
+
+// The dry ground close by (owner, 29 Nov 2026: "The grass, soil ... Their textures are very bad"; on the phone's
+// 2868-pixel screen a centimetre is several pixels): crumbs of soil, small stones here and there, pale and dark, and
+// bits of dead straw lying on it. px: metres a pixel covers. straw: how much straw lies about (0..1). Returns the
+// colour; each part fades to nothing where it'd be under two pixels.
+float3 OLD_GroundLitter(float3 col, float2 g, float px, float straw)
+{
+    if (px > 0.03) return col;
+    // Crumbs, a centimetre across: the soil's own grain, lit on top and shaded under.
+    float2 cr = OLD_LandStones(g / 0.011);
+    float aaC = px / 0.011 * 0.5;
+    float crumb = 1.0 - smoothstep(0.42 - aaC, 0.42 + aaC, cr.x);
+    col *= lerp(1.0, lerp(0.86, 1.0 + (cr.y - 0.5) * 0.4, crumb), 1.0 - smoothstep(0.25, 0.5, aaC));
+    // Stones, 2-3 cm, in one cell in four.
+    float2 st = OLD_LandStones(g / 0.05 + 8.7);
+    float aaS = px / 0.05 * 0.5;
+    float stone = (1.0 - smoothstep(0.3 - aaS, 0.3 + aaS, st.x)) * step(0.75, frac(st.y * 7.13));
+    float lum = dot(col, float3(0.3, 0.55, 0.15));
+    float3 rock = st.y < 0.5 ? col * 0.55 : lerp(col, float3(lum, lum, lum), 0.6) * 1.5;
+    col = lerp(col, rock, stone * (1.0 - smoothstep(0.25, 0.5, aaS)));
+    // Straw: short dead stems lying every which way, a couple of millimetres thick.
+    if (straw > 0.01)
+    {
+        float2 p = g / 0.07;
+        float2 i = floor(p);
+        float2 f = p - i;
+        float best = 1.0;
+        [unroll] for (int y = -1; y <= 1; y++)
+        {
+            [unroll] for (int x = -1; x <= 1; x++)
+            {
+                float2 c = i + float2(x, y);
+                if (OLD_LandHash(c + 13.1) > 0.55) continue;
+                float a = OLD_LandHash(c + 9.3) * 6.2831853;
+                float2 dir = float2(cos(a), sin(a));
+                float2 d = f - (float2(x, y) + float2(OLD_LandHash(c), OLD_LandHash(c + 5.1)));
+                float t = clamp(dot(d, dir), -0.4, 0.4);
+                best = min(best, length(d - dir * t));
+            }
+        }
+        float aaW = px / 0.07 * 0.7;
+        float stem = (1.0 - smoothstep(0.025, 0.025 + aaW, best)) * (1.0 - smoothstep(0.04, 0.08, aaW));
+        col = lerp(col, float3(0.62, 0.52, 0.33) * (0.85 + 0.3 * lum), stem * straw * 0.85);
+    }
+    return col;
+}
+
 // Grass as it is close by (owner, 29 Nov 2026: "Each and every ... grass ... should be cinematic and realistic"):
 // blades in clumps, each clump leaning its own way, dark gaps between them and paler, drier tips; gone where a
 // blade would be under a pixel or so. near: 1 close by, 0 far. Returns the colour; adds the clumps' relief to hg
@@ -90,11 +157,14 @@ float3 OLD_GrassDetail(float3 base, float2 g, float near, inout float2 hg)
     float blades = OLD_ValueNoise(float2(q.x / 0.22, q.y / 0.04)) * 0.6 + OLD_ValueNoise(float2(q.x / 0.14, q.y / 0.025) + 9.1) * 0.4;
     // Clumps, small, and gentle shade between them (dark blotches a hand wide read as camouflage, 29 Nov 2026).
     float3 clump = OLD_ValueNoiseD(g / 0.2);
-    float shade = lerp(1.0, 0.78 + 0.3 * clump.x, near);
-    // Patches drier and paler, others greener.
-    float dry = smoothstep(0.5, 0.85, OLD_ValueNoise(g / 2.3 + 3.3));
+    float shade = lerp(1.0, 0.74 + 0.36 * clump.x, near);
+    // Patches drier and paler, others still green: a verge is never one colour (on the phone it read as one flat tan,
+    // 29 Nov 2026), but no hand-wide blotches either (camouflage, 29 Nov 2026).
+    float dry = smoothstep(0.45, 0.8, OLD_ValueNoise(g / 2.3 + 3.3));
+    float green = smoothstep(0.55, 0.82, OLD_ValueNoise(g / 0.9 + 1.7)) * (1.0 - dry);
     float3 hue = lerp(base, base * float3(1.16, 1.07, 0.8), dry);
-    float3 col = hue * shade * lerp(1.0, 0.8 + 0.42 * smoothstep(0.3, 0.8, blades), bladeNear);
+    hue = lerp(hue, hue * float3(0.82, 1.06, 0.74), green * 0.7);
+    float3 col = hue * shade * lerp(1.0, 0.76 + 0.5 * smoothstep(0.3, 0.8, blades), bladeNear);
     hg += clump.yz / 0.2 * 0.012 * near;
     return col;
 }
@@ -236,6 +306,11 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     hg = lerp(hg, hgH * (1.0 - town), saturate(mask.x));
     hg *= 1.0 - town * (1.0 - saturate(mask.y));
     ink *= 1.0 - saturate(mask.x + mask.y + mask.z);
+
+    // Close by, crumbs, stones and straw on the bare and grassy ground (not on town lots and pavement).
+    float pxm = max(fwidth(g.x), fwidth(g.y));
+    float strawAmt = saturate(saturate(mask.x) + inMargin * 0.6 + vergeBand * 0.6) * (1.0 - town);
+    col = lerp(col, OLD_GroundLitter(col, g, pxm, strawAmt), (1.0 - town) * (1.0 - gravel) * _OLD_LandDetail.x);
 
     // The relief's slope, from the survey grid's axes back to the world's, bends the normal.
     float2 hw = float2(hg.x * c + hg.y * s, -hg.x * s + hg.y * c);
