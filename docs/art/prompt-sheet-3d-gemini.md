@@ -32,7 +32,7 @@ Each person and zombie has its own fixes under its steps.
 
 101 images: 13 people and zombies with four view prompts each (3 people, 7 zombies, 3 optional story characters), 54 2 by 2 sheets (21 vehicles, 21 props and buildings, 8 trees, plants and rocks, 4 upgrades), and 34 photo sheets of leaves, bark, crops, grasses and the ground. Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).
 
-Where they stand: 38 in the game from your Meshy models, 8 built from parts after their sheets, 3 grown in Blender, 12 scripted stand-ins, 13 images made, waiting to be built in, 27 not made yet. Each asset says which below; the prompts of the ones in the game from Meshy describe them as delivered.
+Where they stand: 38 in the game from your Meshy models, 8 built from parts after their sheets, 3 grown in Blender, 12 scripted stand-ins, 33 images made, waiting to be built in, 7 not made yet. Each asset says which below; the prompts of the ones in the game from Meshy describe them as delivered.
 
 Kept scripted, with no sheet (Meshy won't do them better): `fence_segment`, `jersey_barrier`, `street_light`, `telephone_pole`, `route66_shield`, `oil_slick_decal`, `caltrops`, `radio_tower`, `corn_patch`, and the upgrades `armor_plate_l`, `armor_plate_r`, `cage_windows`, `caltrop_dropper`, `nitrous_tanks`, `oil_dropper`, `reinforced_grille`, `smoke_canister`, `turbo_scoop`. Built from parts with no sheet (the towns' and farms' pieces): `grain_bin`, `stave_silo`, `machine_shed`, `yard_light`, `wind_turbine`, `pumpjack`, `store_brick`, `store_buff`, `store_corner`, `store_low`, `house_bungalow`, `house_foursquare`, `church`.
 
@@ -1952,7 +1952,7 @@ What the car drives past close up, all photographs lit flat with no sun (the gam
 
 ### 71. Soil between the corn rows (Illinois) · `ground_soil_cornrows`
 
-**Not made yet.** Save it as `art/references/ground/ground_soil_cornrows.png`.
+**Image made.** `art/references/ground/ground_soil_cornrows.png` is in the repo.
 
 Save as `art/references/ground/ground_soil_cornrows.png` · 1:1 square · Upload: nothing · Used for: New: the soil under the corn walls and in the cornfields close by (Level 3).
 
@@ -1966,7 +1966,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 72. Disked field (Illinois) · `ground_soil_disked`
 
-**Not made yet.** Save it as `art/references/ground/ground_soil_disked.png`.
+**Image made.** `art/references/ground/ground_soil_disked.png` is in the repo.
 
 Save as `art/references/ground/ground_soil_disked.png` · 1:1 square · Upload: nothing · Used for: New: the ploughed fields beside the road (Level 3's plowed crop).
 
@@ -1980,7 +1980,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 73. Harvested cornfield (Illinois) · `ground_corn_stubble`
 
-**Not made yet.** Save it as `art/references/ground/ground_corn_stubble.png`.
+**Image made.** `art/references/ground/ground_corn_stubble.png` is in the repo.
 
 Save as `art/references/ground/ground_corn_stubble.png` · 1:1 square · Upload: nothing · Used for: New: the stubble fields (Level 3's stubble crop; the harvest has begun).
 
@@ -1994,7 +1994,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 74. Mown highway verge (Illinois) · `ground_verge_mown`
 
-**Not made yet.** Save it as `art/references/ground/ground_verge_mown.png`.
+**Image made.** `art/references/ground/ground_verge_mown.png` is in the repo.
 
 Save as `art/references/ground/ground_verge_mown.png` · 1:1 square · Upload: nothing · Used for: New: the highway's verges close by, under the grass tufts (Levels 1 to 3).
 
@@ -2008,7 +2008,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 75. Farmyard lawn (Illinois) · `ground_lawn_farmyard`
 
-**Not made yet.** Save it as `art/references/ground/ground_lawn_farmyard.png`.
+**Image made.** `art/references/ground/ground_lawn_farmyard.png` is in the repo.
 
 Save as `art/references/ground/ground_lawn_farmyard.png` · 1:1 square · Upload: nothing · Used for: New: the farms' lawns (Farmstead).
 
@@ -2022,7 +2022,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 76. County gravel road (Illinois) · `ground_gravel_county`
 
-**Not made yet.** Save it as `art/references/ground/ground_gravel_county.png`.
+**Image made.** `art/references/ground/ground_gravel_county.png` is in the repo.
 
 Save as `art/references/ground/ground_gravel_county.png` · 1:1 square · Upload: nothing · Used for: New: the section roads and the farms' drives.
 
@@ -2036,7 +2036,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 77. Highway shoulder (Illinois) · `ground_shoulder_gravel`
 
-**Not made yet.** Save it as `art/references/ground/ground_shoulder_gravel.png`.
+**Image made.** `art/references/ground/ground_shoulder_gravel.png` is in the repo.
 
 Save as `art/references/ground/ground_shoulder_gravel.png` · 1:1 square · Upload: nothing · Used for: New: the road's shoulders close by (drawn from rules today: round stones in grit).
 
@@ -2050,7 +2050,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 78. Old two-lane blacktop · `ground_asphalt_old`
 
-**Not made yet.** Save it as `art/references/ground/ground_asphalt_old.png`.
+**Image made.** `art/references/ground/ground_asphalt_old.png` is in the repo.
 
 Save as `art/references/ground/ground_asphalt_old.png` · 1:1 square · Upload: nothing · Used for: New: the road surface close to the car, under its painted lanes, cracks and patches.
 
@@ -2064,7 +2064,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 79. Town lot cinders (Illinois) · `ground_town_lot`
 
-**Not made yet.** Save it as `art/references/ground/ground_town_lot.png`.
+**Image made.** `art/references/ground/ground_town_lot.png` is in the repo.
 
 Save as `art/references/ground/ground_town_lot.png` · 1:1 square · Upload: nothing · Used for: New: the towns' lots and back yards (Springfield).
 
@@ -2078,7 +2078,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 80. Red dirt (Oklahoma) · `ground_red_dirt`
 
-**Not made yet.** Save it as `art/references/ground/ground_red_dirt.png`.
+**Image made.** `art/references/ground/ground_red_dirt.png` is in the repo.
 
 Save as `art/references/ground/ground_red_dirt.png` · 1:1 square · Upload: nothing · Used for: New: Oklahoma's red-dirt fields and bare verges (Level 8).
 
@@ -2092,7 +2092,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 81. Ploughed red field (Oklahoma) · `ground_red_plowed`
 
-**Not made yet.** Save it as `art/references/ground/ground_red_plowed.png`.
+**Image made.** `art/references/ground/ground_red_plowed.png` is in the repo.
 
 Save as `art/references/ground/ground_red_plowed.png` · 1:1 square · Upload: nothing · Used for: New: Oklahoma's ploughed fields (Level 8's plowed crop).
 
@@ -2106,7 +2106,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 82. Wheat stubble (Oklahoma) · `ground_wheat_stubble`
 
-**Not made yet.** Save it as `art/references/ground/ground_wheat_stubble.png`.
+**Image made.** `art/references/ground/ground_wheat_stubble.png` is in the repo.
 
 Save as `art/references/ground/ground_wheat_stubble.png` · 1:1 square · Upload: nothing · Used for: New: Oklahoma's stubble fields (Level 8).
 
@@ -2120,7 +2120,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 83. Shortgrass range (Oklahoma) · `ground_shortgrass`
 
-**Not made yet.** Save it as `art/references/ground/ground_shortgrass.png`.
+**Image made.** `art/references/ground/ground_shortgrass.png` is in the repo.
 
 Save as `art/references/ground/ground_shortgrass.png` · 1:1 square · Upload: nothing · Used for: New: Oklahoma's pastures and grassy verges (Levels 7 and 8).
 
@@ -2176,7 +2176,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 87. Badlands clay (Arizona) · `ground_badlands_clay`
 
-**Not made yet.** Save it as `art/references/ground/ground_badlands_clay.png`.
+**Image made.** `art/references/ground/ground_badlands_clay.png` is in the repo.
 
 Save as `art/references/ground/ground_badlands_clay.png` · 1:1 square · Upload: nothing · Used for: Later: Level 13, the Painted Desert (its hills' bands are coloured in the game).
 
@@ -2190,7 +2190,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 88. Desert pavement (California) · `ground_desert_pavement`
 
-**Not made yet.** Save it as `art/references/ground/ground_desert_pavement.png`.
+**Image made.** `art/references/ground/ground_desert_pavement.png` is in the repo.
 
 Save as `art/references/ground/ground_desert_pavement.png` · 1:1 square · Upload: nothing · Used for: Later: Level 18, Highway 78's flats.
 
@@ -2204,7 +2204,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 89. Dry wash sand (California) · `ground_wash_sand`
 
-**Not made yet.** Save it as `art/references/ground/ground_wash_sand.png`.
+**Image made.** `art/references/ground/ground_wash_sand.png` is in the repo.
 
 Save as `art/references/ground/ground_wash_sand.png` · 1:1 square · Upload: nothing · Used for: Later: Level 18, the Texas Dip's sand in San Felipe Wash.
 
@@ -2218,7 +2218,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 90. Dune sand (California) · `ground_dune_sand`
 
-**Not made yet.** Save it as `art/references/ground/ground_dune_sand.png`.
+**Image made.** `art/references/ground/ground_dune_sand.png` is in the repo.
 
 Save as `art/references/ground/ground_dune_sand.png` · 1:1 square · Upload: nothing · Used for: Later: Level 18, the Glamis dunes and the drifts on the road.
 
@@ -2232,7 +2232,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 91. Short verge grass (Illinois) · `grass_verge_tufts`
 
-**Not made yet.** Save it as `art/references/ground/grass_verge_tufts.png`.
+**Image made.** `art/references/ground/grass_verge_tufts.png` is in the repo.
 
 Save as `art/references/ground/grass_verge_tufts.png` · 1:1 square · Upload: nothing · Used for: New: the verge's short grass (grass_tuft), close to the car, in place of its grown blades.
 
@@ -2246,7 +2246,7 @@ Make it a real photograph, like a botanical reference photo or a photogrammetry 
 
 ### 92. Dry straw grass (Illinois and Texas) · `grass_dry_tufts`
 
-**Not made yet.** Save it as `art/references/ground/grass_dry_tufts.png`.
+**Image made.** `art/references/ground/grass_dry_tufts.png` is in the repo.
 
 Save as `art/references/ground/grass_dry_tufts.png` · 1:1 square · Upload: nothing · Used for: New: the dry patches of the verges (L10's dry roadsides), mixed in with the green tufts.
 
@@ -2260,7 +2260,7 @@ Make it a real photograph, like a botanical reference photo or a photogrammetry 
 
 ### 93. Buffalo grass and blue grama (Oklahoma) · `grass_shortgrass_tufts`
 
-**Not made yet.** Save it as `art/references/ground/grass_shortgrass_tufts.png`.
+**Image made.** `art/references/ground/grass_shortgrass_tufts.png` is in the repo.
 
 Save as `art/references/ground/grass_shortgrass_tufts.png` · 1:1 square · Upload: nothing · Used for: New: Oklahoma's verges close by (Levels 7 and 8).
 
