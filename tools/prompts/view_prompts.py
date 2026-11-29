@@ -848,7 +848,7 @@ KEEP_SCRIPTED = ["fence_segment", "jersey_barrier", "street_light", "telephone_p
 # (r66_town.py, r66_land.py), modelled from their real counterparts.
 # Grown in Blender with no sheet of its own: the verges' tall grass (its photo sheet, verge_weeds_illinois, will texture
 # it) and their short grass (grass_verge_tufts, in the ground group, will).
-GROWN_NO_SHEET = ["verge_grass", "grass_tuft"]
+GROWN_NO_SHEET = ["verge_grass", "grass_tuft", "prairie_grass", "grass_tuft_prairie"]
 PARTS_NO_SHEET = ["grain_bin", "stave_silo", "machine_shed", "yard_light", "wind_turbine", "pumpjack", "store_brick",
                   "store_buff", "store_corner", "store_low", "house_bungalow", "house_foursquare", "church"]
 # Wide things get a landscape sheet; everything else is square (docs/MESHY_PROMPTS.md section 1).
@@ -1025,7 +1025,8 @@ START = {"cal", "june", "zombie_shambler", "vance_stallion_gt"}
 # ------------------------------------------------------------------ helpers
 MESHY = ROOT / "art" / "meshy"
 STATUS = {"meshy": "In the game from Meshy", "parts": "In the game, built from parts", "scripted": "Scripted stand-in",
-          "grown": "In the game, grown in Blender", "wanted": "Not made yet", "photo": "Image made"}
+          "grown": "In the game, grown in Blender", "wanted": "Not made yet", "photo": "Image made",
+          "used": "In the game"}
 
 
 def status(kit, name):
@@ -1430,7 +1431,7 @@ PHOTOS = [
      "bottom left, Queen Anne's lace, wiry stems about 1 m tall holding flat, lacy white flower heads, a few curled "
      "into brown, dried \"bird's nests\"; bottom right, chicory, stiff and nearly leafless stems with sky-blue flowers "
      "along them, beside a scruffy green ragweed",
-     "", "New: verges, fence lines and field edges, as L1's overgrown verges (I'd add them to the scenery)."),
+     "", "Illinois's verges (verge_grass), as L1's overgrown verges."),
     ("prairie_grass_oklahoma", "prairie_grass_oklahoma.png", "Prairie grasses (Oklahoma)", "clumps", "",
      "the plants of the western Oklahoma range in late summer, one in each quarter: top left, a bunch of little "
      "bluestem, fine upright blades and stems turning from blue-green to copper and rust-red, with fluffy white seed "
@@ -1439,7 +1440,7 @@ PHOTOS = [
      "their edges and one tall, dry flower stalk of brown seed pods; bottom right, broom snakeweed, a low, rounded, "
      "twiggy mound of thin green-yellow stems with a few tiny yellow flowers, over short, curly, grey-green buffalo "
      "grass",
-     "", "New: verges and open range on the Oklahoma levels (I'd add them to the scenery)."),
+     "", "Oklahoma's verges (prairie_grass)."),
 ]
 
 
@@ -1558,16 +1559,16 @@ GROUND_PHOTOS = [
      "the short grass of a mown Illinois highway verge in late September, grown back 20 to 40 cm since its last "
      "mowing: fine blades, green at their base and turning olive and straw-gold above, a few stems with small nodding "
      "seed heads, and dry, bent, bleached blades among the green",
-     "New: the verge's short grass (grass_tuft), close to the car, in place of its grown blades."),
+     "The verge's short grass (grass_tuft), close to the car."),
     ("grass_dry_tufts", "Dry straw grass (Illinois and Texas)", "tufts",
      "the dead, dry grass of a roadside in a dry autumn: whole tufts gone straw, bleached pale gold and tan with grey "
      "tips, stiff and brittle, some blades broken and lying over, a few empty seed heads",
-     "New: the dry patches of the verges (L10's dry roadsides), mixed in with the green tufts."),
+     "The dry patches of the verges (grass_tuft), mixed in with the green tufts."),
     ("grass_shortgrass_tufts", "Buffalo grass and blue grama (Oklahoma)", "tufts",
      "tufts of the shortgrass prairie of western Oklahoma in early October: low, curly, grey-green buffalo grass 10 to "
      "15 cm high, and blue grama with fine thin stems about 30 cm tall each carrying one curved, eyelash-shaped seed "
      "head, the blades going straw-brown at their tips",
-     "New: Oklahoma's verges close by (Levels 7 and 8)."),
+     "Oklahoma's short grass close by (grass_tuft_prairie)."),
     ("grass_desert_bunch", "Desert bunchgrass (Arizona and California)", "tufts",
      "bunchgrasses of the desert Southwest in October: big galleta, a dense clump of stiff, woody, grey-green to "
      "straw-coloured stems 50 to 70 cm tall, and desert needlegrass, a tuft of fine, wiry blades with long silvery "
@@ -1593,11 +1594,24 @@ def photo(name, file, title, layout, after, what, attach, used, group="nature"):
         gemini = (f"Create a 1:1 square image.\n\n{lead_g}A cut-out reference photograph of {what}. {g_lay} {G_CUTOUT}"
                   f"\n\n{g_style}")
     made = (ROOT / path).exists()
+    where = in_game(name) if made else ""
     return dict(name=name, kind="photo", group=group, title=title, start=False, optional=False, file=path,
                 shape="Square 1:1", gshape="1:1 square", chatgpt=chatgpt, gemini=gemini, attach=[attach] if attach else [],
                 used=used, after=after, note="",
-                status="photo" if made else "wanted", statusLabel=STATUS["photo"] if made else STATUS["wanted"],
-                statusText=(f"`{path}` is in the repo." if made else f"Save it as `{path}`."))
+                status="used" if where else ("photo" if made else "wanted"),
+                statusLabel=STATUS["used" if where else ("photo" if made else "wanted")],
+                statusText=(f"`{path}` is in the game: {where}." if where else
+                            f"`{path}` is in the repo, not in the game yet." if made else f"Save it as `{path}`."))
+
+
+def in_game(name):
+    """Where a photo is used, read from the repo: a ground tile the shaders lay (tools/textures/ground_tiles.py), or a
+    sheet the tree builder cuts onto its cards and bark (tools/blender/r66_trees.py); "" if neither."""
+    if (ROOT / "Assets/OneLastDrive/Resources/Ground" / (name + "_color.jpg")).exists():
+        return f"a ground tile (`Resources/Ground/{name}_color.jpg`), laid by the ground and road shaders near the car"
+    if f'"{name}"' in (ROOT / "tools/blender/r66_trees.py").read_text():
+        return "cut onto the models' cards and bark by `tools/blender/r66_trees.py`"
+    return ""
 
 
 # The trees' sheets are shapes for the tree builder, not for Meshy.
@@ -1785,7 +1799,8 @@ def markdown(recs, t):
               "Where they stand: " + ", ".join(f"{sum(1 for r in recs if r['status'] == k)} {w}" for k, w in (
                   ("meshy", "in the game from your Meshy models"), ("parts", "built from parts after their sheets"),
                   ("grown", "grown in Blender"), ("scripted", "scripted stand-ins"),
-                  ("photo", "images made, waiting to be built in"), ("wanted", "not made yet"))) + ". Each asset says which below; "
+                  ("used", "photos in the game"), ("photo", "images made, waiting to be built in"),
+                  ("wanted", "not made yet"))) + ". Each asset says which below; "
               "the prompts of the ones in the game from Meshy describe them as delivered.", "",
               "Kept scripted, with no sheet (Meshy won't do them better): " + ", ".join(f"`{n}`" for n in KEEP_SCRIPTED)
               + ", and the upgrades " + ", ".join(f"`{n}`" for n in scripted_upgrades()) + ". Built from parts with "

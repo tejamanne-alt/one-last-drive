@@ -122,7 +122,7 @@ static class LandPreview
         using (var w = new BinaryWriter(File.Create(Path.Combine(outDir, "scenery.bin"))))
         {
             // (The verge's short grass only within its reach, 70 m, as SceneryView draws it.)
-            var near = scenery.Pieces.FindAll(p => (p.X - eye.X) * (p.X - eye.X) + (p.Z - eye.Z) * (p.Z - eye.Z) < (p.Model == "grass_tuft" ? 70f * 70f : 2600f * 2600f));
+            var near = scenery.Pieces.FindAll(p => (p.X - eye.X) * (p.X - eye.X) + (p.Z - eye.Z) * (p.Z - eye.Z) < (Verges.IsShort(p.Model) ? 70f * 70f : 2600f * 2600f));
             // The level's own props beside the road, stood as WorldView stands them.
             foreach (var pp in def.Props)
             {

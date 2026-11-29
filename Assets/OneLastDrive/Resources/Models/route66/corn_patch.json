@@ -2,7 +2,7 @@
   "name": "corn_patch",
   "kit": "route66",
   "display_name": "Corn Patch",
-  "size": [6.546, 6.4, 6.503],
+  "size": [6.619, 6.4, 6.402],
   "nodes": {
     "Leaves": [0.0, 0.0, 0.0],
     "Leaves.LOD1": [0.0, 0.0, 0.0],

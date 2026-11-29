@@ -10,8 +10,10 @@ Each is made the way real-time trees are:
   - the foliage is clusters of leaves (or, on the dead tree, of bare twigs) painted on alpha-cut cards at the twig
     ends, their normals bent out from the crown's middle so the crown lights as one soft mass and the cards' flatness
     never shows;
-  - one colour map per model (Resources/Models/route66/<name>_color.png): bark on its left half, the clusters on its
-    right, painted here procedurally (no generation service).
+  - one colour map per model (Resources/Models/route66/<name>_color.png): bark on its left quarter, the clusters on its
+    right half, from the owner's photographs (art/references/nature/; 29 Nov 2026: "use them effectively in the demo
+    levels"): the bark made seamless and wrapped round the limbs, the sprays of leaves or twigs keyed off their
+    magenta and fanned into clusters at their real size (tools/textures/photo_lib.py).
 The wood is the model's "Body" (ComicToon, textured faces); the clusters are its "Leaves" (ComicFoliage: alpha cut,
 two-sided, light through the leaves). Faces carry UV2 = (0, 1): base part, textured.
 
@@ -29,268 +31,47 @@ from __future__ import annotations
 
 import math
 import os
+import sys
 
 import bpy
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageFilter
 
 import kit_lib as K
 
+sys.path.insert(0, os.path.join(K.REPO_ROOT, "tools", "textures"))
+import photo_lib as P  # noqa: E402
+
 KIT = "route66"
 ATLAS = 1024
+NATURE = os.path.join(K.REPO_ROOT, "art", "references", "nature")
+GROUND = os.path.join(K.REPO_ROOT, "art", "references", "ground")
 
 
-# ---------------------------------------------------------------------------------------------------------- painting
+# ------------------------------------------------------------------------------------------------------------ photos
 
-def _noise(rng, w, h, cell, wrap_x=True):
-    """Smooth value noise, w x h, features about `cell` px, tiling across x."""
-    gw, gh = max(2, int(round(w / cell))), max(2, int(math.ceil(h / cell)) + 1)
-    g = rng.random((gh, gw + (1 if wrap_x else 0))).astype("f4")
-    if wrap_x:
-        g[:, -1] = g[:, 0]
-    img = Image.fromarray((g * 255).astype("u1")).resize((w + (int(w / gw) if wrap_x else 0), h), Image.BICUBIC)
-    a = np.asarray(img, "f4")[:, :w] / 255.0
-    return a
+_SHEETS = {}
 
 
-def _fbm(rng, w, h, cell, octaves=4):
-    a, amp, tot = np.zeros((h, w), "f4"), 1.0, 0.0
-    for o in range(octaves):
-        a += _noise(rng, w, h, max(2.0, cell / (2 ** o))) * amp
-        tot += amp
-        amp *= 0.5
-    return a / tot
+def sheet(name, folder=NATURE, row=False):
+    """A cut-out sheet's four pieces, (piece, foot) each: a 2 by 2 sheet's quarters, or a row's plants."""
+    if name not in _SHEETS:
+        cut = P.cutout(os.path.join(folder, name + ".png"))
+        _SHEETS[name] = (P.columns(cut) if row else P.quarters(cut)), cut.shape[0]
+    return _SHEETS[name]
 
 
-def _blur(a, r):
-    img = Image.fromarray(np.clip(a * 255, 0, 255).astype("u1"))
-    return np.asarray(img.filter(ImageFilter.GaussianBlur(r)), "f4") / 255.0
+def bark(name, across=2):
+    return P.bark_strip(os.path.join(NATURE, name + ".png"), ATLAS // 4, ATLAS, across)
 
 
-def paint_bark(rng, w, h, light, dark, furrows=11, braid=1.0, crack=0.5, peel=0.0, lichen=0.12):
-    """Bark from a height field, as bark maps are baked: ridges with flat tops running up the trunk, parted by deep
-    furrows that wander and braid; the ridges cracked across; then the colour (grey on the ridges, dark in the
-    furrows) shaded by the bark's own crevices. Tiles across (round the trunk).
-    Two families of near-vertical furrows meander and braid; the bark stands up wherever it is clear of both, so the
-    furrows run as one continuous dark network between long pale plates, as an old cottonwood's do. (Until 29 Nov
-    2026 the ridge was the higher of the two waves, so only where both dipped went dark: isolated black diamonds on
-    pale bark, like a snake's skin.)"""
-    x = np.arange(w, dtype="f4")[None, :] / w
+def clusters(name, rng, card, n, spray=0.6, grow=1.0, **kw):
+    """The two cluster pictures (512 px) for a `card`-metre card: n sprays from the sheet (each quarter `spray` metres
+    across, as its prompt asked; `grow` scales them, for twigs, which have no size of their own) fanned from a twig."""
+    pieces, px = sheet(name)
+    scale = 512 * spray / card / (px / 2) * grow
+    return [P.to_u8(P.cluster(pieces, 512, scale, rng, n, **kw)) for _ in range(2)]
 
-    def tall(cell, k):
-        # Noise stretched k times up the trunk (made at h / k, scaled up): the furrows wander slowly as they climb.
-        small = _fbm(rng, w, max(8, h // k), cell)
-        return np.asarray(Image.fromarray(small.astype("f4"), mode="F").resize((w, h), Image.BICUBIC), "f4")
-
-    warp1 = (tall(70, 4) - 0.5) * 1.8 * braid + (tall(22, 3) - 0.5) * 0.4 * braid
-    warp2 = (tall(70, 4) - 0.5) * 1.8 * braid + (tall(22, 3) - 0.5) * 0.4 * braid
-    p1 = x * furrows + warp1
-    p2 = x * (furrows + 2) - warp2 + 0.37
-    d1, d2 = np.abs(p1 - np.round(p1)), np.abs(p2 - np.round(p2))      # 0 in a furrow, 0.5 mid-plate
-
-    def plate(dd):
-        t = np.clip((dd - 0.018) / (0.11 - 0.018), 0, 1)
-        return t * t * (3 - 2 * t)
-
-    hgt = np.minimum(plate(d1), plate(d2))                                 # flat-topped plates, narrow deep furrows
-    hgt *= 0.78 + 0.22 * _fbm(rng, w, h, 25)
-    hgt *= 0.9 + 0.1 * tall(6, 6)                                          # the plates' own fibre, up the trunk
-    # Cracks across the ridges: short dark breaks.
-    cr = _fbm(rng, w, h, 6) * 0.6 + _fbm(rng, w, h, 14) * 0.4
-    cracks = np.clip((np.abs(np.sin(np.arange(h, dtype="f4")[:, None] / h * 2 * math.pi * 22 + cr * 5)) - 0.965) * 25, 0, 1)
-    cracks *= np.clip((_fbm(rng, w, h, 50) - 0.45) * 4, 0, 1)            # here and there, not in rows
-    hgt = np.clip(hgt - cracks * crack * 0.6 * hgt, 0, 1)
-    cavity = hgt - _blur(hgt, 6)
-    ao = np.clip(0.7 + 1.2 * cavity + 0.3 * hgt, 0.6, 1.08)
-    light, dark = np.array(light, "f4"), np.array(dark, "f4")
-    col = dark + (light - dark) * hgt[..., None]
-    col *= (0.88 + 0.24 * _fbm(rng, w, h, 160))[..., None]                 # broad colour wander
-    col *= (0.92 + 0.16 * rng.random((h, w)).astype("f4"))[..., None]      # the grain
-    if peel > 0:
-        pm = np.clip((_fbm(rng, w, h, 70) - 0.55) * 4, 0, 1) * peel
-        col = col * (1 - pm[..., None]) + np.array([196, 190, 178], "f4") * (0.8 + 0.2 * hgt[..., None]) * pm[..., None]
-    if lichen > 0:
-        lm = np.clip((_fbm(rng, w, h, 30) - 0.6) * 5, 0, 1) * (hgt > 0.6) * lichen * 4
-        col = col * (1 - lm[..., None] * 0.5) + np.array([150, 158, 120], "f4") * lm[..., None] * 0.5
-    col *= ao[..., None]
-    return np.clip(col, 0, 255).astype("u1")
-
-
-def _leaf_shape(kind, length):
-    """A leaf's outline as points (x along the leaf from its stalk, y across), `length` px long."""
-    pts = []
-    n = 14
-    for i in range(n + 1):
-        t = i / n
-        if kind == "cottonwood":
-            # Deltoid: broad, flat-based, tapering to a long point.
-            wdt = (math.sin(min(1.0, t * 1.6) * math.pi * 0.5) ** 0.7) * (1.0 - t) ** 0.85 * 0.62
-        else:
-            # Sage: narrow and blunt.
-            wdt = math.sin(t * math.pi) ** 0.8 * 0.22
-        pts.append((t * length, wdt * length))
-    upper = pts
-    lower = [(x, -y) for x, y in reversed(pts)]
-    return upper + lower
-
-
-def _leaf_mesh(kind, length, fold, curl):
-    """A leaf as geometry: its outline (as _leaf_shape), folded along the midrib and curled along its length.
-    Returns vertices (x along the leaf, y across, z up from the blade) and triangles, and each vertex's place
-    (0 at the midrib, 1 at the edge)."""
-    outline = _leaf_shape(kind, length)
-    half = outline[:len(outline) // 2]
-    verts, edge = [], []
-    rows = []
-    for (x, yw) in half:
-        row = []
-        for k in range(5):
-            t = -1 + k * 0.5
-            y = yw * t
-            z = abs(y) * fold + (x / length) ** 2 * curl * length
-            row.append(len(verts))
-            verts.append((x, y, z))
-            edge.append(abs(t))
-        rows.append(row)
-    tris = []
-    for a, b in zip(rows[:-1], rows[1:]):
-        for k in range(4):
-            tris.append((a[k], a[k + 1], b[k + 1]))
-            tris.append((a[k], b[k + 1], b[k]))
-    return verts, tris, edge
-
-
-def render_cluster(rng, kind, colours, size=512, n_leaves=140, leaf_len=0.075, spread=0.42, twig=(0.30, 0.24, 0.18), samples=24):
-    """A spray of leaves (or, for "twigs", bare forking twigs) modelled in 3D and rendered from the front with Cycles
-    under an even sky: RGBA, colour times the shade the leaves throw on each other. Card textures are made so, so the
-    runtime light lands on leaves that already have depth."""
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    sc = bpy.context.scene
-    verts, faces, cols = [], [], []
-
-    def add(vs, fs, cs):
-        b = len(verts)
-        verts.extend(vs)
-        faces.extend(tuple(i + b for i in f) for f in fs)
-        cols.extend(cs)
-
-    def tube(p, q, r0, r1, col, sides=5):
-        p, q = np.array(p), np.array(q)
-        t = q - p
-        t /= np.linalg.norm(t) + 1e-9
-        a = np.cross(t, [0, 1.0, 0]) if abs(t[1]) < 0.9 else np.cross(t, [1.0, 0, 0])
-        a /= np.linalg.norm(a)
-        bb = np.cross(t, a)
-        vs, fs = [], []
-        for c, r in ((p, r0), (q, r1)):
-            for k in range(sides):
-                ang = k / sides * 2 * math.pi
-                vs.append(tuple(c + (math.cos(ang) * a + math.sin(ang) * bb) * r))
-        for k in range(sides):
-            k2 = (k + 1) % sides
-            fs.append((k, k2, sides + k2, sides + k))
-        add(vs, fs, [col] * len(vs))
-
-    # The twig: a main stem up the card, side shoots off it; points along them carry the leaves.
-    spots = []
-
-    def shoot(p, d, length, r, depth):
-        steps = 6
-        pts = [np.array(p, "f8")]
-        dd = np.array(d, "f8")
-        for i in range(steps):
-            dd = dd + rng.normal(0, 0.18, 3) * np.array([1, 0.3, 1])
-            dd /= np.linalg.norm(dd)
-            pts.append(pts[-1] + dd * length / steps)
-        for i in range(steps):
-            rr0 = r * (1 - i / steps * 0.7)
-            tube(pts[i], pts[i + 1], rr0, rr0 * 0.88, twig)
-            spots.append((pts[i + 1], dd.copy()))
-        if depth > 0:
-            for i in range(1, steps, 2 if kind != "twigs" else 1):
-                side = np.cross(dd, [0, 1.0, 0])
-                side = side / (np.linalg.norm(side) + 1e-9) * (1 if (i // 2) % 2 else -1)
-                nd = dd * 0.45 + side * 0.9 + rng.normal(0, 0.15, 3) * np.array([1, 0.3, 1])
-                shoot(pts[i], nd / np.linalg.norm(nd), length * rng.uniform(0.38, 0.6), r * 0.6, depth - 1)
-
-    shoot((0, 0, -spread * 1.0), (rng.uniform(-0.15, 0.15), 0, 1), spread * 1.9, 0.011 if kind != "sage" else 0.006,
-          3 if kind == "twigs" else 2)
-    if kind != "twigs":
-        for i in range(n_leaves):
-            p, d = spots[rng.integers(len(spots))]
-            ln = leaf_len * rng.uniform(0.75, 1.2)
-            lv, lt, le = _leaf_mesh("sage" if kind == "sage" else "cottonwood", ln, rng.uniform(0.08, 0.3), rng.uniform(-0.25, 0.15))
-            # Turn it: its length out from the twig, its face mostly toward the camera (-y), with some tilt.
-            out = np.cross(d, [0, 1.0, 0])
-            out = out / (np.linalg.norm(out) + 1e-9) * rng.choice([-1, 1]) + d * rng.uniform(-0.2, 0.9)
-            out = out / np.linalg.norm(out)
-            face = np.array([0, -1.0, 0]) + rng.normal(0, 0.55, 3)
-            face -= out * np.dot(face, out)
-            face /= np.linalg.norm(face) + 1e-9
-            across = np.cross(face, out)
-            stalk = p + out * ln * 0.25
-            tube(p, stalk, 0.0025, 0.0018, twig, 3)
-            base = np.array(colours[rng.integers(len(colours))], "f4") / 255 * rng.uniform(0.85, 1.12)
-            vs = [tuple(stalk + out * x + across * y + face * z) for x, y, z in lv]
-            cs = [tuple(np.clip(base * (1.08 - 0.22 * e) * (0.9 + 0.1 * rng.random()), 0, 1)) for e in le]
-            add(vs, lt, cs)
-    me = bpy.data.meshes.new("cluster")
-    me.from_pydata(verts, [], faces)
-    me.update()
-    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
-    ca = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
-    lin = np.power(np.clip(np.array(cols, "f4"), 0, 1), 2.2)            # the colours are sRGB; the attribute is linear
-    ca.data.foreach_set("color", np.concatenate([lin, np.ones((len(cols), 1), "f4")], 1).ravel())
-    ob = bpy.data.objects.new("cluster", me)
-    sc.collection.objects.link(ob)
-    mat = bpy.data.materials.new("leaf")
-    mat.use_nodes = True
-    nt = mat.node_tree
-    bsdf = nt.nodes["Principled BSDF"]
-    attr = nt.nodes.new("ShaderNodeVertexColor")
-    attr.layer_name = "Col"
-    noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 180.0
-    mix = nt.nodes.new("ShaderNodeMix")
-    mix.data_type = "RGBA"
-    mix.blend_type = "MULTIPLY"
-    mix.inputs["Factor"].default_value = 0.18
-    nt.links.new(attr.outputs["Color"], mix.inputs["A"])
-    nt.links.new(noise.outputs["Color"], mix.inputs["B"])
-    nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.6
-    ob.data.materials.append(mat)
-    # An even, white sky: what's rendered is the colour times how much sky each point sees.
-    w = bpy.data.worlds.new("sky")
-    sc.world = w
-    w.use_nodes = True
-    bg = w.node_tree.nodes.get("Background")
-    bg.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
-    bg.inputs["Strength"].default_value = 1.0
-    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-    sc.collection.objects.link(cam)
-    cam.data.type = "ORTHO"
-    cam.data.ortho_scale = spread * 2.0
-    cam.location = (0, -3.0, 0)
-    cam.rotation_euler = (math.pi / 2, 0, 0)
-    sc.camera = cam
-    sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
-    sc.cycles.samples = samples
-    sc.cycles.use_denoising = True
-    sc.render.film_transparent = True
-    sc.view_settings.view_transform = "Standard"
-    sc.render.resolution_x = sc.render.resolution_y = size
-    sc.render.image_settings.file_format = "PNG"
-    sc.render.image_settings.color_mode = "RGBA"
-    path = os.path.join(bpy.app.tempdir or "/tmp", "old_cluster_%d.png" % rng.integers(1 << 30))
-    sc.render.filepath = path
-    bpy.ops.render.render(write_still=True)
-    img = np.asarray(Image.open(path).convert("RGBA")).copy()
-    os.remove(path)
-    # (Blender writes the PNG's colour unpremultiplied: leaf edges carry their own colour, no halo. Dividing by alpha
-    # again, as this did until 29 Nov 2026, whitened every part-clear edge.)
-    return img
 
 
 def paint_atlas(rng, bark, clusters):
@@ -669,10 +450,8 @@ def build_cottonwood():
     """A plains cottonwood, about 13 m: a short thick bole parting into a few great limbs, a broad, broken crown."""
     global COTTONWOOD_ATLAS
     rng = np.random.default_rng(66)
-    # Late-summer cottonwood leaves: glossy mid greens, a few yellowing (L1's tree lines).
-    greens = [(100, 138, 52), (116, 152, 56), (86, 120, 44), (134, 160, 62), (104, 130, 48), (150, 160, 66), (168, 164, 72)]
-    COTTONWOOD_ATLAS = paint_atlas(rng, paint_bark(rng, 256, 1024, (150, 141, 126), (92, 82, 70), furrows=7),
-                                   [render_cluster(rng, "cottonwood", greens, n_leaves=280, leaf_len=0.085) for _ in range(2)])
+    COTTONWOOD_ATLAS = paint_atlas(rng, bark("tree_cottonwood_bark"),
+                                   clusters("tree_cottonwood_leaves", rng, 1.9, 18, fan=150, root=(0.5, 0.62), spread=0.16))
     K.reset_scene()
     crown_c, crown_r = (0.0, 0.0, 8.2), (6.0, 5.6, 4.6)
     nodes, parent = colonise(rng, _trunk(3.0, (0.05, 0.02), 8), _ellipsoid(crown_c, crown_r, 3.6, hollow=0.25),
@@ -690,9 +469,8 @@ def build_dead_tree():
     """A dead tree, about 8 m: a twisted, bleached trunk forking into crooked limbs and a crown of bare twigs."""
     global DEAD_ATLAS
     rng = np.random.default_rng(13)
-    DEAD_ATLAS = paint_atlas(rng, paint_bark(rng, 256, 1024, (190, 182, 168), (88, 80, 72), furrows=7, braid=1.6, crack=0.8,
-                                             peel=0.5, lichen=0.05),
-                             [render_cluster(rng, "twigs", [], twig=(0.46, 0.42, 0.37)) for _ in range(2)])
+    DEAD_ATLAS = paint_atlas(rng, bark("tree_dead_bark"),
+                             clusters("tree_dead_twigs", rng, 1.5, 6, grow=1.6, fan=70, root=(0.5, 0.86), spread=0.1))
     K.reset_scene()
     crown_c, crown_r = (0.3, 0.0, 5.6), (3.4, 3.0, 2.8)
     trunk = [(0.35 * math.sin(i * 0.5) * (i / 7), 0.25 * math.cos(i * 0.6) * (i / 7), i * 0.42) for i in range(8)]
@@ -708,13 +486,12 @@ def build_dead_tree():
 
 
 def build_sagebrush():
-    """A sagebrush, about 1.2 m high and 1.8 m across: woody stems fanning from the ground, dense olive foliage."""
+    """A roadside shrub, about 1.2 m high and 1.8 m across: woody stems fanning from the ground, dense dusty-olive leaves
+    (bush_leaves: small oval leaves on wiry grey-brown stems)."""
     global SAGE_ATLAS
     rng = np.random.default_rng(7)
-    sage = [(128, 138, 86), (142, 150, 96), (112, 124, 76), (156, 160, 106), (120, 134, 82)]
-    SAGE_ATLAS = paint_atlas(rng, paint_bark(rng, 256, 1024, (124, 106, 88), (56, 46, 38), furrows=18, lichen=0.0),
-                             [render_cluster(rng, "sage", sage, n_leaves=220, leaf_len=0.045, spread=0.3, twig=(0.36, 0.3, 0.24))
-                              for _ in range(2)])
+    SAGE_ATLAS = paint_atlas(rng, bark("tree_dead_bark", across=1),
+                             clusters("bush_leaves", rng, 0.5, 3, grow=0.62, fan=45, root=(0.5, 0.93), spread=0.06))
     K.reset_scene()
     crown_c, crown_r = (0.0, 0.0, 0.75), (0.95, 0.9, 0.55)
     start = [(0.0, 0.0, 0.0), (0.0, 0.0, 0.12)]
@@ -725,182 +502,26 @@ def build_sagebrush():
     lod_set(rng, nodes, radius, parent, kids, spots, crown_c, crown_r, 0.5, dict(min_r=0.012), dict(ao=0.66), SAGE_ATLAS,
             float(nodes[:, 2].max()) + 0.3)
     save_atlas("bush", SAGE_ATLAS)
-    return K.export_model("bush", KIT, display_name="Sagebrush", footprint=(1.6, 1.6), smooth=True,
+    return K.export_model("bush", KIT, display_name="Roadside Shrub", footprint=(1.6, 1.6), smooth=True,
                           extra={"category": "vegetation", "solid": False, "texture": "bush_color", "method": "grown"})
 
 
 CORN_W, CORN_H = 1.06, 2.83      # the corn card's picture: a run of a row, metres across and up (384 x 1024 px)
 
 
-def render_corn(rng, size=(384, 1024), samples=24):
-    """A run of a late-summer corn row, modelled in 3D and rendered from the side (Cycles, the even white sky): four
-    or five plants 2.4 to 2.8 m tall, about 20 cm apart, as a field is sown (one plant a card, as until 29 Nov 2026,
-    left a field see-through: L1's corn is a wall of leaves). Each a jointed stalk, broad blades arching out and down
-    from it (the lowest yellowed and browning), an ear or two in its husk with its silk, and a golden tassel. RGBA,
-    CORN_W across by CORN_H up, the row's foot along the bottom."""
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    verts, faces, cols = [], [], []
-
-    def add(vs, fs, cs):
-        b = len(verts)
-        verts.extend(vs)
-        faces.extend(tuple(i + b for i in f) for f in fs)
-        cols.extend(cs)
-
-    def tube(p, q, r0, r1, col, sides=6):
-        p, q = np.array(p, "f8"), np.array(q, "f8")
-        t = q - p
-        t /= np.linalg.norm(t) + 1e-9
-        a = np.cross(t, [0, 1.0, 0]) if abs(t[1]) < 0.9 else np.cross(t, [1.0, 0, 0])
-        a /= np.linalg.norm(a)
-        bb = np.cross(t, a)
-        vs, fs = [], []
-        for c, r in ((p, r0), (q, r1)):
-            for k in range(sides):
-                ang = k / sides * 2 * math.pi
-                vs.append(tuple(c + (math.cos(ang) * a + math.sin(ang) * bb) * r))
-        for k in range(sides):
-            k2 = (k + 1) % sides
-            fs.append((k, k2, sides + k2, sides + k))
-        add(vs, fs, [col] * len(vs))
-
-    # Late-summer corn as L1 and L10 light it: olive-green blades going gold, the lowest yellowed and browning.
-    green = np.array([0.46, 0.52, 0.18])
-    yellow, brown = np.array([0.74, 0.64, 0.30]), np.array([0.56, 0.42, 0.24])
-
-    def plant(base, height):
-        joints = np.linspace(0, height - 0.32, 13)
-        lean = rng.normal(0, 0.035, 2)
-        def at(z):
-            return base + np.array([lean[0] * z, lean[1] * z * 0.3, z])
-        for z0, z1 in zip(joints[:-1], joints[1:]):
-            tube(at(z0), at(z1), 0.017 - z0 * 0.004, 0.016 - z1 * 0.004, tuple(green * 0.92), 6)
-        side = rng.choice([-1, 1])
-        for i, z in enumerate(joints[1:-1]):
-            side = -side
-            yaw = side * math.pi / 2 + rng.normal(0, 0.55)
-            hz = z / height
-            length = (0.8 + 0.4 * math.sin(min(1.0, hz * 1.5) * math.pi)) * rng.uniform(0.85, 1.12)
-            width = 0.095 * rng.uniform(0.85, 1.15)
-            rise = rng.uniform(0.5, 1.0)
-            droop = rng.uniform(1.0, 1.7)
-            if hz < 0.22 and rng.random() < 0.8:
-                col = brown if rng.random() < 0.4 else yellow
-            elif hz < 0.4 and rng.random() < 0.3:
-                col = yellow * rng.uniform(0.9, 1.05)
-            else:
-                col = green * rng.uniform(0.85, 1.12) * (1 + 0.18 * hz) + np.array([0.06, 0.04, 0.0]) * hz
-            n = 14
-            rows = []
-            for k in range(n + 1):
-                t = k / n
-                out = t * length
-                up = rise * out - droop * out * out
-                ang = yaw + 0.3 * t * side
-                c = at(z) + np.array([math.cos(ang) * out, math.sin(ang) * out * 0.4, up])
-                dirn = np.array([-math.sin(ang), math.cos(ang) * 0.4, 0.3 * math.sin(t * 3)])
-                dirn /= np.linalg.norm(dirn)
-                w = width * (1 - t) ** 0.6 * (0.6 + 0.4 * min(1.0, t * 5))
-                wav = 0.007 * math.sin(t * 38 + i)
-                rows.append([tuple(c - dirn * w * 0.5), tuple(c + np.array([0, 0, 0.005 + wav])), tuple(c + dirn * w * 0.5)])
-            vs, fs, cs = [], [], []
-            for k, r in enumerate(rows):
-                for j, q in enumerate(r):
-                    vs.append(q)
-                    cs.append(tuple(np.clip(col * (1.12 if j == 1 else 0.94) * (1.05 - 0.12 * k / n), 0, 1)))
-            for k in range(n):
-                for j in range(2):
-                    a0, a1 = k * 3 + j, (k + 1) * 3 + j
-                    fs.append((a0, a0 + 1, a1 + 1, a1))
-            add(vs, fs, cs)
-        # The ear (sometimes two), in its husk, with its silk going brown.
-        for e in range(1 if rng.random() < 0.7 else 2):
-            ez = height * rng.uniform(0.4, 0.5) - e * 0.25
-            sgn = 1 if rng.random() < 0.5 else -1
-            ed = np.array([0.07 * sgn, rng.uniform(-0.04, 0.04), 0.2])
-            e0 = at(ez)
-            tube(e0, e0 + ed, 0.034, 0.022, (0.54, 0.56, 0.26), 7)
-            tube(e0 + ed, e0 + ed * 1.28, 0.012, 0.002, (0.52, 0.34, 0.2), 4)
-        # The tassel: a spike and its drooping golden branches.
-        top = at(height - 0.32)
-        gold = np.array([0.80, 0.68, 0.38])
-        tube(top, top + np.array([0, 0, 0.34]), 0.006, 0.003, tuple(gold * 0.9), 4)
-        for k in range(11):
-            a = k / 11 * 2 * math.pi + rng.normal(0, 0.25)
-            p0 = top + np.array([0, 0, 0.08 + k * 0.018])
-            reach = rng.uniform(0.12, 0.2)
-            tube(p0, p0 + np.array([math.cos(a) * reach, math.sin(a) * reach * 0.4, 0.05 - rng.uniform(0, 0.14)]), 0.0035, 0.0015,
-                 tuple(np.clip(gold * rng.uniform(0.9, 1.08), 0, 1)), 3)
-
-    count = int(rng.integers(4, 6))
-    xs = np.linspace(-CORN_W * 0.38, CORN_W * 0.38, count) + rng.uniform(-0.05, 0.05, count)
-    for x in xs:
-        plant(np.array([x, rng.uniform(-0.07, 0.07), 0.0]), rng.uniform(2.4, 2.8))
-    return render_vcol(verts, faces, cols, CORN_H, CORN_H / 2, size, samples)
-
-
-def render_vcol(verts, faces, cols, ortho, cam_z, size, samples=24, roughness=0.55):
-    """Renders a mesh coloured by its vertex colours (sRGB) from the front, orthographic, `ortho` metres high, the
-    camera at height `cam_z`, under an even white sky (Cycles): RGBA, un-premultiplied so its edges carry no halo."""
-    sc = bpy.context.scene
-    me = bpy.data.meshes.new("plant")
-    me.from_pydata(verts, [], faces)
-    me.update()
-    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
-    ca = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
-    lin = np.power(np.clip(np.array(cols, "f4"), 0, 1), 2.2)
-    ca.data.foreach_set("color", np.concatenate([lin, np.ones((len(cols), 1), "f4")], 1).ravel())
-    ob = bpy.data.objects.new("plant", me)
-    sc.collection.objects.link(ob)
-    mat = bpy.data.materials.new("plant")
-    mat.use_nodes = True
-    nt = mat.node_tree
-    bsdf = nt.nodes["Principled BSDF"]
-    vc = nt.nodes.new("ShaderNodeVertexColor")
-    vc.layer_name = "Col"
-    nt.links.new(vc.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = roughness
-    ob.data.materials.append(mat)
-    w = bpy.data.worlds.new("sky")
-    sc.world = w
-    w.use_nodes = True
-    bg = w.node_tree.nodes.get("Background")
-    bg.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
-    bg.inputs["Strength"].default_value = 1.0
-    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-    sc.collection.objects.link(cam)
-    cam.data.type = "ORTHO"
-    cam.data.ortho_scale = ortho
-    cam.location = (0, -5.0, cam_z)
-    cam.rotation_euler = (math.pi / 2, 0, 0)
-    sc.camera = cam
-    sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
-    sc.cycles.samples = samples
-    sc.cycles.use_denoising = True
-    sc.render.film_transparent = True
-    sc.view_settings.view_transform = "Standard"
-    sc.render.resolution_x, sc.render.resolution_y = size
-    sc.render.image_settings.file_format = "PNG"
-    sc.render.image_settings.color_mode = "RGBA"
-    path = os.path.join(bpy.app.tempdir or "/tmp", "old_plant_%d.png" % np.random.randint(1 << 30))
-    sc.render.filepath = path
-    bpy.ops.render.render(write_still=True)
-    img = np.asarray(Image.open(path).convert("RGBA")).copy()
-    os.remove(path)
-    return img          # (unpremultiplied as Blender writes it: no second division by alpha, see render_cluster)
-
-
 def build_corn_patch():
     """A patch of standing corn, 6 m square, as a field is sown: eight rows 0.76 m apart, each of six runs of a row
-    (two crossed cards each, carrying a rendered run of four or five plants; two runs to choose from, either way
-    round), shaded darker toward the ground where the leaves close over. Its middle version is one card a run; its far
+    (two crossed cards each, carrying a run of five of the owner's photographed plants, 21 cm apart, as one row of a
+    field grows them; two runs to choose from, either way round), shaded darker toward the ground where the leaves
+    close over. Its middle version is one card a run; its far
     version three crossed cards with a picture of the whole patch."""
     rng = np.random.default_rng(9)
     # The colour map: two runs of a row (384 x 1024 each) side by side, the patch's far picture to their right.
     atlas = np.zeros((ATLAS, ATLAS, 4), "u1")
-    atlas[0:1024, 0:384] = render_corn(rng)
-    atlas[0:1024, 384:768] = render_corn(rng)
+    plants, px = sheet("corn_plants", row=True)
+    scale = 1024 / CORN_H * 2.6 / px                        # the sheet is 2.6 m tall
+    for x0 in (0, 384):
+        atlas[0:1024, x0:x0 + 384] = P.to_u8(P.row(plants, 384, 1024, scale, [47, 120, 192, 264, 337], rng))
     K.reset_scene()
     cells = [(0.002, 0.002, 0.373, 0.998), (0.377, 0.002, 0.748, 0.998)]
     near, mid = Mesh(), Mesh()
@@ -940,93 +561,34 @@ def build_corn_patch():
                           extra={"category": "vegetation", "solid": False, "texture": "corn_patch_color", "method": "grown"})
 
 
-def render_grass(rng, flowers, size=(512, 512), samples=24, short=False):
-    """A clump of the dry, overgrown grass along the verges in L1 and L10, modelled in 3D and rendered from the side:
-    blades arching out from the root, green at the base and straw at the tips, many of them dried through; seed
-    stalks standing above them with foxtail spikes and drooping brome heads; with `flowers`, a few Queen Anne's lace
-    umbels. RGBA, 1.2 m square, the clump's root at the bottom middle. ``short``: the low, dense grass that covers
-    the verge between the tall clumps (grass_tuft): more, shorter blades, greener, a few short seed stalks, in a
-    0.6 m square."""
-    span = 0.5 if short else 1.0
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    verts, faces, cols = [], [], []
-
-    def ribbon(points, widths, colours, side):
-        b = len(verts)
-        for p, w, c in zip(points, widths, colours):
-            verts.extend([tuple(p - side * w * 0.5), tuple(p + side * w * 0.5)])
-            cols.extend([c, c])
-        for k in range(len(points) - 1):
-            i = b + 2 * k
-            faces.append((i, i + 1, i + 3, i + 2))
-
-    base_g, dry, straw = np.array([0.40, 0.45, 0.20]), np.array([0.72, 0.62, 0.38]), np.array([0.84, 0.74, 0.50])
-    for n in range(170 if short else 110):
-        a = rng.uniform(0, 2 * math.pi)
-        out = np.array([math.cos(a), math.sin(a) * 0.35, 0.0])
-        root = out * rng.uniform(0, 0.08) * span
-        length = rng.uniform(0.3, 0.75) * span
-        lean = rng.uniform(0.2, 0.9)
-        dried = rng.random() < (0.4 if short else 0.55)
-        pts, ws, cs = [], [], []
-        for k in range(9):
-            t = k / 8
-            pts.append(root + out * lean * length * t * t + np.array([0, 0, length * (t - 0.35 * lean * t * t)]))
-            ws.append((0.007 * (1 - t) ** 0.7 + 0.0008) * (0.8 if short else 1.0))
-            c = (dry if dried else base_g * (1 - t) + straw * t) * rng.uniform(0.85, 1.12)
-            cs.append(tuple(np.clip(c * (0.75 + 0.25 * t), 0, 1)))
-        side = np.array([-out[1], out[0], 0.0]) / (np.linalg.norm(out[:2]) + 1e-6)
-        side = side + np.array([1.0, 0, 0]) * 0.6
-        side /= np.linalg.norm(side)
-        ribbon(np.array(pts), ws, cs, side)
-    for n in range(6 if short else 22):
-        a = rng.uniform(0, 2 * math.pi)
-        top = np.array([math.cos(a) * rng.uniform(0.05, 0.3), math.sin(a) * 0.1, rng.uniform(0.6, 1.05)]) * span
-        pts = [top * (k / 8) + np.array([0, 0, 0]) * 0 for k in range(9)]
-        pts = [np.array([top[0] * (k / 8) ** 1.6, top[1] * (k / 8), top[2] * k / 8]) for k in range(9)]
-        c = tuple(np.clip(dry * rng.uniform(0.9, 1.1), 0, 1))
-        ribbon(np.array(pts), [0.003] * 9, [c] * 9, np.array([1.0, 0, 0]))
-        kind = rng.random()
-        if flowers and kind < 0.25:
-            # Queen Anne's lace: a flat white umbel.
-            for f in range(28):
-                r, t = rng.uniform(0, 0.05), rng.uniform(0, 2 * math.pi)
-                q = top + np.array([math.cos(t) * r, math.sin(t) * r * 0.4, rng.uniform(-0.006, 0.006)])
-                ribbon(np.array([q, q + np.array([0, 0, 0.012])]), [0.012, 0.01], [(0.93, 0.92, 0.86)] * 2, np.array([1.0, 0, 0]))
-        elif kind < 0.65:
-            # A foxtail spike, nodding.
-            d = np.array([rng.uniform(-0.6, 0.6), 0.0, 1.0])
-            d /= np.linalg.norm(d)
-            spike = [top + d * 0.09 * k / 6 for k in range(7)]
-            ribbon(np.array(spike), [0.016, 0.02, 0.02, 0.019, 0.017, 0.013, 0.006], [tuple(np.clip(straw * 0.95, 0, 1))] * 7, np.array([1.0, 0, 0]))
-        else:
-            # A brome head: a few spikelets drooping off the stalk's tip.
-            for k in range(6):
-                t = rng.uniform(-1, 1)
-                q = [top + np.array([t * 0.02 * j, 0, -0.025 * j * j]) for j in range(4)]
-                ribbon(np.array(q), [0.008, 0.007, 0.006, 0.003], [tuple(np.clip(straw * 0.9, 0, 1))] * 4, np.array([1.0, 0, 0]))
-    return render_vcol(verts, faces, cols, 1.2 * span, 0.6 * span, size, samples, roughness=0.7)
+# The grass's colour map: its four plants, the commonest two in 512 px cells across the top, the other two in 384 px
+# cells below, the far picture beside them.
+GRASS_CELLS = [((0, 0), 512), ((512, 0), 512), ((0, 512), 384), ((384, 512), 384)]
 
 
-def grass_run(name, display, seed, short, clumps, place, card, impostor_wh, footprint):
-    """A run of grass: ``clumps`` clumps placed by ``place(rng, i)`` -> (x, y), each two crossed cards ``card``
-    metres high (half as wide either side) carrying a rendered clump (two to choose from), shaded darker toward the
-    ground. Its middle version is one card a clump; its far version three crossed cards with a picture of it all."""
+def grass_run(name, display, seed, plants, weights, clumps, place, card, impostor_wh, footprint):
+    """A run of grass: ``clumps`` plants placed by ``place(rng, i)`` -> (x, y), each two crossed cards ``card`` metres
+    square (a quarter of its photo sheet) carrying one of ``plants`` ((sheet, folder, quarter) each, in GRASS_CELLS's
+    order) as ``weights`` choose, shaded darker toward the ground. Its middle version is one card a plant; its far
+    version three crossed cards with a picture of it all."""
     rng = np.random.default_rng(seed)
     atlas = np.zeros((ATLAS, ATLAS, 4), "u1")
-    atlas[0:512, 0:512] = render_grass(rng, False, short=short)
-    atlas[0:512, 512:1024] = render_grass(rng, not short, short=short)
+    cells = []
+    for (sheet_name, folder, q), ((x0, y0), size) in zip(plants, GRASS_CELLS):
+        pieces, px = sheet(sheet_name, folder)
+        piece, foot = pieces[q]
+        atlas[y0:y0 + size, x0:x0 + size] = P.to_u8(P.stand(piece, foot, size, size / (px / 2)))
+        cells.append((x0 / ATLAS + 0.002, 1 - (y0 + size) / ATLAS + 0.002, (x0 + size) / ATLAS - 0.002, 1 - y0 / ATLAS - 0.002))
     K.reset_scene()
-    cells = [(0.002, 0.502, 0.498, 0.998), (0.502, 0.502, 0.998, 0.998)]
     near, mid = Mesh(), Mesh()
     for i in range(clumps):
         x, y = place(rng, i)
-        s = rng.uniform(0.75, 1.15)
+        s = rng.uniform(0.8, 1.15)
+        u0, v0, u1, v1 = cells[rng.choice(len(cells), p=np.array(weights) / sum(weights))]
+        if rng.random() < 0.5:
+            u0, u1 = u1, u0
+        yaw = rng.uniform(0, math.pi)
         for mesh, crosses in ((near, 2), (mid, 1)):
-            yaw = rng.uniform(0, math.pi)
-            u0, v0, u1, v1 = cells[rng.integers(2)]
-            if rng.random() < 0.5:
-                u0, u1 = u1, u0
             for c in range(crosses):
                 a = yaw + c * math.pi / 2
                 d = np.array([math.cos(a), math.sin(a), 0.0])
@@ -1040,7 +602,7 @@ def grass_run(name, display, seed, short, clumps, place, card, impostor_wh, foot
                     idx.append(mesh.add(q, bent, (u, v), (shade, shade, shade)))
                 mesh.f.append(tuple(idx))
     leaves = to_object(near, "Leaves")
-    uv, side = render_impostor(atlas, [leaves], impostor_wh[0], impostor_wh[1], size=256, at=(0, 512))
+    uv, side = render_impostor(atlas, [leaves], impostor_wh[0], impostor_wh[1], size=256, at=(768, 512))
     far = Mesh()
     impostor(far, (0.0, 0.0, impostor_wh[1] * 0.46), side, side, uv)
     to_object(mid, "Leaves.LOD1")
@@ -1050,21 +612,45 @@ def grass_run(name, display, seed, short, clumps, place, card, impostor_wh, foot
                           extra={"category": "vegetation", "solid": False, "texture": name + "_color", "method": "grown"})
 
 
+def _run(rng, i):
+    return (-1.3 + i * 0.37 + rng.uniform(-0.12, 0.12), rng.uniform(-0.45, 0.45))
+
+
+def _patch(rng, i):
+    return (rng.uniform(-1.0, 1.0), rng.uniform(-0.8, 0.8))
+
+
 def build_verge_grass():
-    """A run of the verge's dry, overgrown grass, 3 m along the road and 1.2 m deep: eight clumps, one of the two
-    clumps with Queen Anne's lace."""
-    return grass_run("verge_grass", "Verge Grass", 21, False, 8,
-                     lambda rng, i: (-1.3 + i * 0.37 + rng.uniform(-0.12, 0.12), rng.uniform(-0.45, 0.45)),
-                     1.2, (3.2, 1.3), (3.0, 1.2))
+    """A run of an Illinois verge's overgrown grass and weeds, 3 m along the road and 1.2 m deep: eight plants, mostly
+    brome and fescue gone to seed and giant foxtail, now and then Queen Anne's lace or chicory and ragweed
+    (verge_weeds_illinois, a quarter 1.4 m tall)."""
+    weeds = [("verge_weeds_illinois", NATURE, q) for q in range(4)]
+    return grass_run("verge_grass", "Verge Grass", 21, weeds, [0.34, 0.34, 0.16, 0.16], 8, _run, 1.4, (3.2, 1.5), (3.0, 1.2))
 
 
 def build_grass_tuft():
     """The low grass that covers the verge between the tall clumps (owner, 29 Nov 2026: "Each and every tree, plant,
     grass ... should be cinematic and realistic"): seen from a car the ground beside the road is grass standing up,
-    which no painting on flat ground can show. A patch 2 m by 1.6 m: fourteen short clumps, about half a metre."""
-    return grass_run("grass_tuft", "Grass Tuft", 37, True, 14,
-                     lambda rng, i: (rng.uniform(-1.0, 1.0), rng.uniform(-0.8, 0.8)),
-                     0.55, (2.4, 0.7), (2.0, 1.6))
+    which no painting on flat ground can show. A patch 2 m by 1.6 m: fourteen tufts of mown verge grass grown back,
+    about half a metre, some gone to dry straw (grass_verge_tufts, grass_dry_tufts, a quarter 0.6 m tall)."""
+    tufts = [("grass_verge_tufts", GROUND, 0), ("grass_verge_tufts", GROUND, 1), ("grass_dry_tufts", GROUND, 0),
+             ("grass_dry_tufts", GROUND, 3)]
+    return grass_run("grass_tuft", "Grass Tuft", 37, tufts, [0.34, 0.34, 0.16, 0.16], 14, _patch, 0.6, (2.4, 0.7), (2.0, 1.6))
+
+
+def build_prairie_grass():
+    """Oklahoma's verge (Level 8; Verges picks it by the land's style): a run of range grass, 3 m by 1.2 m, mostly
+    little bluestem gone copper and sideoats grama, here and there a soapweed yucca or a mound of broom snakeweed
+    (prairie_grass_oklahoma, a quarter 1.4 m tall)."""
+    plants = [("prairie_grass_oklahoma", NATURE, q) for q in range(4)]
+    return grass_run("prairie_grass", "Prairie Grass", 23, plants, [0.38, 0.34, 0.1, 0.18], 8, _run, 1.4, (3.2, 1.5), (3.0, 1.2))
+
+
+def build_grass_tuft_prairie():
+    """Oklahoma's short grass between the tall clumps: buffalo grass and blue grama, 2 m by 1.6 m
+    (grass_shortgrass_tufts, a quarter 0.6 m tall)."""
+    tufts = [("grass_shortgrass_tufts", GROUND, q) for q in range(4)]
+    return grass_run("grass_tuft_prairie", "Prairie Tuft", 41, tufts, [0.3, 0.3, 0.2, 0.2], 14, _patch, 0.6, (2.4, 0.7), (2.0, 1.6))
 
 
 K.OVERRIDES[(KIT, "tree_cottonwood")] = build_cottonwood
@@ -1072,6 +658,8 @@ K.OVERRIDES[(KIT, "tree_dead")] = build_dead_tree
 K.OVERRIDES[(KIT, "bush")] = build_sagebrush
 K.OVERRIDES[(KIT, "corn_patch")] = build_corn_patch
 # New with the trees: the verges' grass, tall and short (no scripted stand-ins to replace, so they join the kit).
-for _name, _fn, _display in (("verge_grass", build_verge_grass, "Verge Grass"), ("grass_tuft", build_grass_tuft, "Grass Tuft")):
+for _name, _fn, _display in (("verge_grass", build_verge_grass, "Verge Grass"), ("grass_tuft", build_grass_tuft, "Grass Tuft"),
+                             ("prairie_grass", build_prairie_grass, "Prairie Grass"),
+                             ("grass_tuft_prairie", build_grass_tuft_prairie, "Prairie Tuft")):
     if not any(md.name == _name for md in K.REGISTRY.get(KIT, [])):
         K.REGISTRY.setdefault(KIT, []).append(K.ModelDef(_name, KIT, _fn, _display))

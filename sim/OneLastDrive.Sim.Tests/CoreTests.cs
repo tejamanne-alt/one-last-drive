@@ -669,4 +669,18 @@ public class CoreTests
         Assert.Equal("ground_red_plowed", GroundPlan.Layers[GroundPlan.ForCrop(Crop.Plowed, LandStyle.RedPlains)].Name);
         Assert.NotEqual(GroundPlan.Verge(LandStyle.Cornbelt), GroundPlan.Verge(LandStyle.RedPlains));
     }
+
+    [Fact]
+    public void EachStateGrowsItsOwnVergeGrass()
+    {
+        // Illinois's brome, foxtail and weeds; Oklahoma's bluestem, grama, yucca and buffalo grass (29 Nov 2026).
+        foreach (var (def, tall, low) in new[] { (Level03Springfield.Build(), "verge_grass", "grass_tuft"),
+                                                (Level08UnderTheStars.Build(), "prairie_grass", "grass_tuft_prairie") })
+        {
+            var pieces = Verges.Plan(def, new Landscape(def));
+            Assert.Contains(pieces, p => p.Model == tall);
+            Assert.Contains(pieces, p => p.Model == low);
+            Assert.All(pieces, p => Assert.True(p.Model == tall || p.Model == low, p.Model));
+        }
+    }
 }

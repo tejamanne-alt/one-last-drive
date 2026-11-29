@@ -365,6 +365,25 @@ def normals(v, idx):
     return acc.astype("f4")
 
 
+def coverage_mips(a):
+    """A cut-out map's mipmaps as Unity's importer makes them with Mip Maps Preserve Coverage at 0.5 (ProjectSetup):
+    each level's alpha scaled so as much of it passes the cut as at full size. Left to GL's plain average, a grass
+    blade's few texels fade under the cut a few metres off and a tuft stood as its dense base alone, a flat-topped box."""
+    levels, cov = [a], float((a[..., 3] >= 0.5).mean())
+    raw = a
+    while min(raw.shape[:2]) > 1:
+        h, w = raw.shape[:2]
+        raw = raw[:h // 2 * 2, :w // 2 * 2].reshape(h // 2, 2, w // 2, 2, 4).mean((1, 3))
+        lvl = raw.copy()
+        al = lvl[..., 3]
+        if 0 < cov < 1 and al.max() > 0:
+            edge = float(np.quantile(al, 1 - cov))
+            if edge > 1e-3:
+                lvl[..., 3] = np.clip(al * 0.5 / edge, 0, 1)
+        levels.append(lvl)
+    return levels
+
+
 def texture(ctx, path, srgb=True):
     img = Image.open(path).convert("RGBA")
     a = np.asarray(img, "f4")[::-1] / 255.0
@@ -372,6 +391,9 @@ def texture(ctx, path, srgb=True):
         a[..., :3] = np.power(a[..., :3], 2.2)
     t = ctx.texture(img.size, 4, a.astype("f4").tobytes(), dtype="f4")
     t.build_mipmaps()
+    if a[..., 3].min() < 0.5:                       # a cut-out (leaf, corn and grass cards)
+        for k, lvl in enumerate(coverage_mips(a)[1:], 1):
+            t.write(np.ascontiguousarray(lvl, "f4").tobytes(), level=k)
     t.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
     t.anisotropy = 8.0
     return t

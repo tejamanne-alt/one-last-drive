@@ -32,7 +32,7 @@ Each person and zombie has its own fixes under its steps.
 
 101 images: 13 people and zombies with four view prompts each (3 people, 7 zombies, 3 optional story characters), 54 2 by 2 sheets (21 vehicles, 21 props and buildings, 8 trees, plants and rocks, 4 upgrades), and 34 photo sheets of leaves, bark, crops, grasses and the ground. Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).
 
-Where they stand: 38 in the game from your Meshy models, 8 built from parts after their sheets, 3 grown in Blender, 12 scripted stand-ins, 33 images made, waiting to be built in, 7 not made yet. Each asset says which below; the prompts of the ones in the game from Meshy describe them as delivered.
+Where they stand: 38 in the game from your Meshy models, 8 built from parts after their sheets, 3 grown in Blender, 12 scripted stand-ins, 24 photos in the game, 9 images made, waiting to be built in, 7 not made yet. Each asset says which below; the prompts of the ones in the game from Meshy describe them as delivered.
 
 Kept scripted, with no sheet (Meshy won't do them better): `fence_segment`, `jersey_barrier`, `street_light`, `telephone_pole`, `route66_shield`, `oil_slick_decal`, `caltrops`, `radio_tower`, `corn_patch`, and the upgrades `armor_plate_l`, `armor_plate_r`, `cage_windows`, `caltrop_dropper`, `nitrous_tanks`, `oil_dropper`, `reinforced_grille`, `smoke_canister`, `turbo_scoop`. Built from parts with no sheet (the towns' and farms' pieces): `grain_bin`, `stave_silo`, `machine_shed`, `yard_light`, `wind_turbine`, `pumpjack`, `store_brick`, `store_buff`, `store_corner`, `store_low`, `house_bungalow`, `house_foursquare`, `church`.
 
@@ -1702,7 +1702,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 54. Cottonwood leaves · `tree_cottonwood_leaves`
 
-**Image made.** `art/references/nature/tree_cottonwood_leaves.png` is in the repo.
+**In the game.** `art/references/nature/tree_cottonwood_leaves.png` is in the game: cut onto the models' cards and bark by `tools/blender/r66_trees.py`.
 
 Save as `art/references/nature/tree_cottonwood_leaves.png` · 1:1 square · Upload: `tree_cottonwood_views.png` · Used for: The cottonwood's leaf cards, near and middle distance.
 
@@ -1716,7 +1716,7 @@ Make it a real photograph, like a botanical reference photo or a photogrammetry 
 
 ### 55. Cottonwood bark · `tree_cottonwood_bark`
 
-**Image made.** `art/references/nature/tree_cottonwood_bark.png` is in the repo.
+**In the game.** `art/references/nature/tree_cottonwood_bark.png` is in the game: cut onto the models' cards and bark by `tools/blender/r66_trees.py`.
 
 Save as `art/references/nature/tree_cottonwood_bark.png` · 1:1 square · Upload: nothing · Used for: The cottonwood's trunk and limbs.
 
@@ -1739,14 +1739,14 @@ Note: Not for Meshy: the tree builder grows the tree and follows this sheet for 
 ```text
 Create a 1:1 square image.
 
-A model sheet for building a 3D model of a dead, leafless desert tree with a twisted grey trunk and gnarled bare branches. It is about 9.5 m wide, 10 m tall and 8.6 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. A tree looks much the same from every side: the same trunk, branches and crown, the crown about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+A model sheet for building a 3D model of a dead, leafless desert tree with a twisted grey trunk and gnarled bare branches. It is about 9.3 m wide, 10 m tall and 8.7 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. A tree looks much the same from every side: the same trunk, branches and crown, the crown about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
 ### 57. Dead tree twigs · `tree_dead_twigs`
 
-**Image made.** `art/references/nature/tree_dead_twigs.png` is in the repo.
+**In the game.** `art/references/nature/tree_dead_twigs.png` is in the game: cut onto the models' cards and bark by `tools/blender/r66_trees.py`.
 
 Save as `art/references/nature/tree_dead_twigs.png` · 1:1 square · Upload: `tree_dead_views.png` · Used for: The dead tree's crown of bare twigs.
 
@@ -1760,7 +1760,7 @@ Make it a real photograph, like a botanical reference photo or a photogrammetry 
 
 ### 58. Dead tree wood and bark · `tree_dead_bark`
 
-**Image made.** `art/references/nature/tree_dead_bark.png` is in the repo.
+**In the game.** `art/references/nature/tree_dead_bark.png` is in the game: cut onto the models' cards and bark by `tools/blender/r66_trees.py`.
 
 Save as `art/references/nature/tree_dead_bark.png` · 1:1 square · Upload: nothing · Used for: The dead tree's trunk and limbs.
 
@@ -1790,7 +1790,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 60. Cedar foliage · `tree_cedar_foliage`
 
-**Image made.** `art/references/nature/tree_cedar_foliage.png` is in the repo.
+**Image made.** `art/references/nature/tree_cedar_foliage.png` is in the repo, not in the game yet.
 
 Save as `art/references/nature/tree_cedar_foliage.png` · 1:1 square · Upload: `tree_cedar_views.png` · Used for: The cedar's foliage cards (a new tree for the Oklahoma levels).
 
@@ -1804,7 +1804,7 @@ Make it a real photograph, like a botanical reference photo or a photogrammetry 
 
 ### 61. Cedar bark · `tree_cedar_bark`
 
-**Image made.** `art/references/nature/tree_cedar_bark.png` is in the repo.
+**Image made.** `art/references/nature/tree_cedar_bark.png` is in the repo, not in the game yet.
 
 Save as `art/references/nature/tree_cedar_bark.png` · 1:1 square · Upload: nothing · Used for: The cedar's trunk.
 
@@ -1827,14 +1827,14 @@ Note: Not for Meshy: the tree builder grows the bush and follows this sheet for 
 ```text
 Create a 1:1 square image.
 
-A model sheet for building a 3D model of a round, scrubby roadside bush of small, dense, dusty-green leaves. It is about 3 m wide, 2.9 m tall and 2.7 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It looks much the same from every side and is about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+A model sheet for building a 3D model of a round, scrubby roadside bush of small, dense, dusty-green leaves. It is about 2.9 m wide, 2.9 m tall and 2.8 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It looks much the same from every side and is about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
 ### 63. Bush leaves · `bush_leaves`
 
-**Image made.** `art/references/nature/bush_leaves.png` is in the repo.
+**In the game.** `art/references/nature/bush_leaves.png` is in the game: cut onto the models' cards and bark by `tools/blender/r66_trees.py`.
 
 Save as `art/references/nature/bush_leaves.png` · 1:1 square · Upload: `bush_views.png` · Used for: The bush's leaf cards.
 
@@ -1848,7 +1848,7 @@ Make it a real photograph, like a botanical reference photo or a photogrammetry 
 
 ### 64. Corn plants · `corn_plants`
 
-**Image made.** `art/references/nature/corn_plants.png` is in the repo.
+**In the game.** `art/references/nature/corn_plants.png` is in the game: cut onto the models' cards and bark by `tools/blender/r66_trees.py`.
 
 Save as `art/references/nature/corn_plants.png` · 1:1 square · Upload: nothing · Used for: The corn patches' plant cards (each patch is 42 plants).
 
@@ -1862,9 +1862,9 @@ Make it a real photograph, like a botanical reference photo or a photogrammetry 
 
 ### 65. Roadside grasses and weeds (Illinois) · `verge_weeds_illinois`
 
-**Image made.** `art/references/nature/verge_weeds_illinois.png` is in the repo.
+**In the game.** `art/references/nature/verge_weeds_illinois.png` is in the game: cut onto the models' cards and bark by `tools/blender/r66_trees.py`.
 
-Save as `art/references/nature/verge_weeds_illinois.png` · 1:1 square · Upload: nothing · Used for: New: verges, fence lines and field edges, as L1's overgrown verges (I'd add them to the scenery).
+Save as `art/references/nature/verge_weeds_illinois.png` · 1:1 square · Upload: nothing · Used for: Illinois's verges (verge_grass), as L1's overgrown verges.
 
 ```text
 Create a 1:1 square image.
@@ -1876,9 +1876,9 @@ Make it a real photograph, like a botanical reference photo or a photogrammetry 
 
 ### 66. Prairie grasses (Oklahoma) · `prairie_grass_oklahoma`
 
-**Image made.** `art/references/nature/prairie_grass_oklahoma.png` is in the repo.
+**In the game.** `art/references/nature/prairie_grass_oklahoma.png` is in the game: cut onto the models' cards and bark by `tools/blender/r66_trees.py`.
 
-Save as `art/references/nature/prairie_grass_oklahoma.png` · 1:1 square · Upload: nothing · Used for: New: verges and open range on the Oklahoma levels (I'd add them to the scenery).
+Save as `art/references/nature/prairie_grass_oklahoma.png` · 1:1 square · Upload: nothing · Used for: Oklahoma's verges (prairie_grass).
 
 ```text
 Create a 1:1 square image.
@@ -1952,7 +1952,7 @@ What the car drives past close up, all photographs lit flat with no sun (the gam
 
 ### 71. Soil between the corn rows (Illinois) · `ground_soil_cornrows`
 
-**Image made.** `art/references/ground/ground_soil_cornrows.png` is in the repo.
+**In the game.** `art/references/ground/ground_soil_cornrows.png` is in the game: a ground tile (`Resources/Ground/ground_soil_cornrows_color.jpg`), laid by the ground and road shaders near the car.
 
 Save as `art/references/ground/ground_soil_cornrows.png` · 1:1 square · Upload: nothing · Used for: New: the soil under the corn walls and in the cornfields close by (Level 3).
 
@@ -1966,7 +1966,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 72. Disked field (Illinois) · `ground_soil_disked`
 
-**Image made.** `art/references/ground/ground_soil_disked.png` is in the repo.
+**In the game.** `art/references/ground/ground_soil_disked.png` is in the game: a ground tile (`Resources/Ground/ground_soil_disked_color.jpg`), laid by the ground and road shaders near the car.
 
 Save as `art/references/ground/ground_soil_disked.png` · 1:1 square · Upload: nothing · Used for: New: the ploughed fields beside the road (Level 3's plowed crop).
 
@@ -1980,7 +1980,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 73. Harvested cornfield (Illinois) · `ground_corn_stubble`
 
-**Image made.** `art/references/ground/ground_corn_stubble.png` is in the repo.
+**In the game.** `art/references/ground/ground_corn_stubble.png` is in the game: a ground tile (`Resources/Ground/ground_corn_stubble_color.jpg`), laid by the ground and road shaders near the car.
 
 Save as `art/references/ground/ground_corn_stubble.png` · 1:1 square · Upload: nothing · Used for: New: the stubble fields (Level 3's stubble crop; the harvest has begun).
 
@@ -1994,7 +1994,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 74. Mown highway verge (Illinois) · `ground_verge_mown`
 
-**Image made.** `art/references/ground/ground_verge_mown.png` is in the repo.
+**In the game.** `art/references/ground/ground_verge_mown.png` is in the game: a ground tile (`Resources/Ground/ground_verge_mown_color.jpg`), laid by the ground and road shaders near the car.
 
 Save as `art/references/ground/ground_verge_mown.png` · 1:1 square · Upload: nothing · Used for: New: the highway's verges close by, under the grass tufts (Levels 1 to 3).
 
@@ -2008,7 +2008,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 75. Farmyard lawn (Illinois) · `ground_lawn_farmyard`
 
-**Image made.** `art/references/ground/ground_lawn_farmyard.png` is in the repo.
+**In the game.** `art/references/ground/ground_lawn_farmyard.png` is in the game: a ground tile (`Resources/Ground/ground_lawn_farmyard_color.jpg`), laid by the ground and road shaders near the car.
 
 Save as `art/references/ground/ground_lawn_farmyard.png` · 1:1 square · Upload: nothing · Used for: New: the farms' lawns (Farmstead).
 
@@ -2022,7 +2022,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 76. County gravel road (Illinois) · `ground_gravel_county`
 
-**Image made.** `art/references/ground/ground_gravel_county.png` is in the repo.
+**In the game.** `art/references/ground/ground_gravel_county.png` is in the game: a ground tile (`Resources/Ground/ground_gravel_county_color.jpg`), laid by the ground and road shaders near the car.
 
 Save as `art/references/ground/ground_gravel_county.png` · 1:1 square · Upload: nothing · Used for: New: the section roads and the farms' drives.
 
@@ -2036,7 +2036,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 77. Highway shoulder (Illinois) · `ground_shoulder_gravel`
 
-**Image made.** `art/references/ground/ground_shoulder_gravel.png` is in the repo.
+**In the game.** `art/references/ground/ground_shoulder_gravel.png` is in the game: a ground tile (`Resources/Ground/ground_shoulder_gravel_color.jpg`), laid by the ground and road shaders near the car.
 
 Save as `art/references/ground/ground_shoulder_gravel.png` · 1:1 square · Upload: nothing · Used for: New: the road's shoulders close by (drawn from rules today: round stones in grit).
 
@@ -2050,7 +2050,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 78. Old two-lane blacktop · `ground_asphalt_old`
 
-**Image made.** `art/references/ground/ground_asphalt_old.png` is in the repo.
+**In the game.** `art/references/ground/ground_asphalt_old.png` is in the game: a ground tile (`Resources/Ground/ground_asphalt_old_color.jpg`), laid by the ground and road shaders near the car.
 
 Save as `art/references/ground/ground_asphalt_old.png` · 1:1 square · Upload: nothing · Used for: New: the road surface close to the car, under its painted lanes, cracks and patches.
 
@@ -2064,7 +2064,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 79. Town lot cinders (Illinois) · `ground_town_lot`
 
-**Image made.** `art/references/ground/ground_town_lot.png` is in the repo.
+**In the game.** `art/references/ground/ground_town_lot.png` is in the game: a ground tile (`Resources/Ground/ground_town_lot_color.jpg`), laid by the ground and road shaders near the car.
 
 Save as `art/references/ground/ground_town_lot.png` · 1:1 square · Upload: nothing · Used for: New: the towns' lots and back yards (Springfield).
 
@@ -2078,7 +2078,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 80. Red dirt (Oklahoma) · `ground_red_dirt`
 
-**Image made.** `art/references/ground/ground_red_dirt.png` is in the repo.
+**In the game.** `art/references/ground/ground_red_dirt.png` is in the game: a ground tile (`Resources/Ground/ground_red_dirt_color.jpg`), laid by the ground and road shaders near the car.
 
 Save as `art/references/ground/ground_red_dirt.png` · 1:1 square · Upload: nothing · Used for: New: Oklahoma's red-dirt fields and bare verges (Level 8).
 
@@ -2092,7 +2092,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 81. Ploughed red field (Oklahoma) · `ground_red_plowed`
 
-**Image made.** `art/references/ground/ground_red_plowed.png` is in the repo.
+**In the game.** `art/references/ground/ground_red_plowed.png` is in the game: a ground tile (`Resources/Ground/ground_red_plowed_color.jpg`), laid by the ground and road shaders near the car.
 
 Save as `art/references/ground/ground_red_plowed.png` · 1:1 square · Upload: nothing · Used for: New: Oklahoma's ploughed fields (Level 8's plowed crop).
 
@@ -2106,7 +2106,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 82. Wheat stubble (Oklahoma) · `ground_wheat_stubble`
 
-**Image made.** `art/references/ground/ground_wheat_stubble.png` is in the repo.
+**In the game.** `art/references/ground/ground_wheat_stubble.png` is in the game: a ground tile (`Resources/Ground/ground_wheat_stubble_color.jpg`), laid by the ground and road shaders near the car.
 
 Save as `art/references/ground/ground_wheat_stubble.png` · 1:1 square · Upload: nothing · Used for: New: Oklahoma's stubble fields (Level 8).
 
@@ -2120,7 +2120,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 83. Shortgrass range (Oklahoma) · `ground_shortgrass`
 
-**Image made.** `art/references/ground/ground_shortgrass.png` is in the repo.
+**In the game.** `art/references/ground/ground_shortgrass.png` is in the game: a ground tile (`Resources/Ground/ground_shortgrass_color.jpg`), laid by the ground and road shaders near the car.
 
 Save as `art/references/ground/ground_shortgrass.png` · 1:1 square · Upload: nothing · Used for: New: Oklahoma's pastures and grassy verges (Levels 7 and 8).
 
@@ -2176,7 +2176,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 87. Badlands clay (Arizona) · `ground_badlands_clay`
 
-**Image made.** `art/references/ground/ground_badlands_clay.png` is in the repo.
+**Image made.** `art/references/ground/ground_badlands_clay.png` is in the repo, not in the game yet.
 
 Save as `art/references/ground/ground_badlands_clay.png` · 1:1 square · Upload: nothing · Used for: Later: Level 13, the Painted Desert (its hills' bands are coloured in the game).
 
@@ -2190,7 +2190,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 88. Desert pavement (California) · `ground_desert_pavement`
 
-**Image made.** `art/references/ground/ground_desert_pavement.png` is in the repo.
+**Image made.** `art/references/ground/ground_desert_pavement.png` is in the repo, not in the game yet.
 
 Save as `art/references/ground/ground_desert_pavement.png` · 1:1 square · Upload: nothing · Used for: Later: Level 18, Highway 78's flats.
 
@@ -2204,7 +2204,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 89. Dry wash sand (California) · `ground_wash_sand`
 
-**Image made.** `art/references/ground/ground_wash_sand.png` is in the repo.
+**Image made.** `art/references/ground/ground_wash_sand.png` is in the repo, not in the game yet.
 
 Save as `art/references/ground/ground_wash_sand.png` · 1:1 square · Upload: nothing · Used for: Later: Level 18, the Texas Dip's sand in San Felipe Wash.
 
@@ -2218,7 +2218,7 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 90. Dune sand (California) · `ground_dune_sand`
 
-**Image made.** `art/references/ground/ground_dune_sand.png` is in the repo.
+**Image made.** `art/references/ground/ground_dune_sand.png` is in the repo, not in the game yet.
 
 Save as `art/references/ground/ground_dune_sand.png` · 1:1 square · Upload: nothing · Used for: Later: Level 18, the Glamis dunes and the drifts on the road.
 
@@ -2232,9 +2232,9 @@ Make it a real photograph, like a photogrammetry scan of the ground for a film's
 
 ### 91. Short verge grass (Illinois) · `grass_verge_tufts`
 
-**Image made.** `art/references/ground/grass_verge_tufts.png` is in the repo.
+**In the game.** `art/references/ground/grass_verge_tufts.png` is in the game: cut onto the models' cards and bark by `tools/blender/r66_trees.py`.
 
-Save as `art/references/ground/grass_verge_tufts.png` · 1:1 square · Upload: nothing · Used for: New: the verge's short grass (grass_tuft), close to the car, in place of its grown blades.
+Save as `art/references/ground/grass_verge_tufts.png` · 1:1 square · Upload: nothing · Used for: The verge's short grass (grass_tuft), close to the car.
 
 ```text
 Create a 1:1 square image.
@@ -2246,9 +2246,9 @@ Make it a real photograph, like a botanical reference photo or a photogrammetry 
 
 ### 92. Dry straw grass (Illinois and Texas) · `grass_dry_tufts`
 
-**Image made.** `art/references/ground/grass_dry_tufts.png` is in the repo.
+**In the game.** `art/references/ground/grass_dry_tufts.png` is in the game: cut onto the models' cards and bark by `tools/blender/r66_trees.py`.
 
-Save as `art/references/ground/grass_dry_tufts.png` · 1:1 square · Upload: nothing · Used for: New: the dry patches of the verges (L10's dry roadsides), mixed in with the green tufts.
+Save as `art/references/ground/grass_dry_tufts.png` · 1:1 square · Upload: nothing · Used for: The dry patches of the verges (grass_tuft), mixed in with the green tufts.
 
 ```text
 Create a 1:1 square image.
@@ -2260,9 +2260,9 @@ Make it a real photograph, like a botanical reference photo or a photogrammetry 
 
 ### 93. Buffalo grass and blue grama (Oklahoma) · `grass_shortgrass_tufts`
 
-**Image made.** `art/references/ground/grass_shortgrass_tufts.png` is in the repo.
+**In the game.** `art/references/ground/grass_shortgrass_tufts.png` is in the game: cut onto the models' cards and bark by `tools/blender/r66_trees.py`.
 
-Save as `art/references/ground/grass_shortgrass_tufts.png` · 1:1 square · Upload: nothing · Used for: New: Oklahoma's verges close by (Levels 7 and 8).
+Save as `art/references/ground/grass_shortgrass_tufts.png` · 1:1 square · Upload: nothing · Used for: Oklahoma's short grass close by (grass_tuft_prairie).
 
 ```text
 Create a 1:1 square image.

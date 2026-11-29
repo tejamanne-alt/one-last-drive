@@ -11,12 +11,21 @@ namespace OneLastDrive.Core
     /// pavements there), on another road (a detour, a cross street) or against the level's own props. Under and
     /// round them, the short grass that covers the verge (grass_tuft) in patches out to 11 m: from a car the ground
     /// beside the road is grass standing up, which no painting on the ground can show (owner, 29 Nov 2026: "Each
-    /// and every tree, plant, grass ... should be cinematic and realistic").
+    /// and every tree, plant, grass ... should be cinematic and realistic"). Each state's own: Illinois's brome,
+    /// foxtail, Queen Anne's lace and chicory; Oklahoma's little bluestem, sideoats grama, yucca and snakeweed over
+    /// buffalo grass (from the owner's photographs, 29 Nov 2026).
     /// </summary>
     public static class Verges
     {
+        /// <summary>The verge's tall grass and short grass for the land's style.</summary>
+        public static string Tall(LandStyle style) => style == LandStyle.RedPlains ? "prairie_grass" : "verge_grass";
+        public static string Short(LandStyle style) => style == LandStyle.RedPlains ? "grass_tuft_prairie" : "grass_tuft";
+        public static bool IsShort(string model) => model == "grass_tuft" || model == "grass_tuft_prairie";
+
         public static List<ScenePiece> Plan(LevelDef def, Landscape land)
         {
+            var style = def.Land != null ? def.Land.Style : LandStyle.Cornbelt;
+            string tall = Tall(style), low = Short(style);
             var pieces = new List<ScenePiece>();
             var main = def.Track.Main;
             var rng = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 61);
@@ -45,7 +54,7 @@ namespace OneLastDrive.Core
                     var w = main.WorldAt(s, d);
                     if (!Clear(w)) continue;                                // a town, a prop, a detour's own road
                     float yaw = f.Yaw * MathX.Rad2Deg + rng.Range(-12f, 12f) + (rng.Chance(0.5f) ? 180f : 0f);
-                    pieces.Add(new ScenePiece("verge_grass", w.X, w.Z, yaw, rng.Range(0.8f, 1.2f)));
+                    pieces.Add(new ScenePiece(tall, w.X, w.Z, yaw, rng.Range(0.8f, 1.2f)));
                 }
             }
             // The short grass: patches 2 m by 1.6 m, about one every 1.8 m along and 1.5 m out, from the shoulder's
@@ -61,7 +70,7 @@ namespace OneLastDrive.Core
                         float d = side * (edge + out_ + rt.Range(-0.4f, 0.4f));
                         var w = main.WorldAt(s + rt.Range(-0.7f, 0.7f), d);
                         if (!Clear(w)) continue;
-                        pieces.Add(new ScenePiece("grass_tuft", w.X, w.Z, f.Yaw * MathX.Rad2Deg + rt.Range(0f, 360f), rt.Range(0.7f, 1.25f)));
+                        pieces.Add(new ScenePiece(low, w.X, w.Z, f.Yaw * MathX.Rad2Deg + rt.Range(0f, 360f), rt.Range(0.7f, 1.25f)));
                     }
             }
             return pieces;

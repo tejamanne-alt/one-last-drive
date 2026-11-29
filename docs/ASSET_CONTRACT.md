@@ -148,11 +148,14 @@ point they bolt onto and face forward like the car.
 
 ### Trees, shrubs and corn (grown, `tools/blender/r66_trees.py`)
 
-`tree_cottonwood`, `tree_dead`, `bush` (sagebrush), `corn_patch`, `verge_grass` (a 3 m run of the verges' dry
-grass, eight clumps, some with Queen Anne's lace) and `grass_tuft` (a 2 m patch of the short grass between them,
-fourteen clumps about half a metre high) are grown, not built from parts: the trees'
-wood by space colonisation, sized by the pipe model, their foliage as alpha-cut cards carrying leaf clusters (and
-the corn's plants) modelled in 3D and rendered in Cycles. The rules they add:
+`tree_cottonwood`, `tree_dead`, `bush` (a roadside shrub), `corn_patch`, `verge_grass` (a 3 m run of an Illinois
+verge's grass and weeds, eight plants) and `grass_tuft` (a 2 m patch of the short grass between them, fourteen tufts
+about half a metre high), and Oklahoma's `prairie_grass` and `grass_tuft_prairie` (the same, of its range grasses),
+are grown, not built from parts: the trees' wood by space colonisation, sized by the pipe model, their foliage as
+alpha-cut cards. Their leaves, twigs, bark, corn plants and grasses are the owner's photographs (29 Nov 2026,
+`art/references/nature/` and the ground group's tufts): keyed off their magenta, the part-magenta edges pulled to the
+plant's own colour and the image tool's pink cast taken back to straw and copper, the sprays fanned into clusters at
+their real size, the barks made seamless (`tools/textures/photo_lib.py`). The rules they add:
 
 - **Parts.** `Body` is the wood (ComicToon, textured). `Leaves` are the cards (ComicFoliage: alpha cut at 0.5,
   both faces, light through the leaves; `ComicMaterials.For` picks it for any part named `Leaves...`). The corn

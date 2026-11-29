@@ -52,18 +52,23 @@ drives or yards (`Landscape.Cleared`). The scenery also has hedgerows, woodlots,
 wind farm, pumpjacks and red sandstone outcrops (a boulder or two with smaller rocks round them, most on the rough
 ground). Nothing stands in the corridor, near a level's own roadside buildings, or in a town.
 `SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier; rotors turn, pumpjacks nod and
-the wind farm's lights blink at night. The trees, sagebrush and corn are grown models with leaf cards and three
-levels of detail (see ASSET_CONTRACT.md, "Trees, shrubs and corn"); they were balls on sticks until 29 Nov 2026.
+the wind farm's lights blink at night. The trees, shrubs and corn are grown models with leaf cards and three
+levels of detail (see ASSET_CONTRACT.md, "Trees, shrubs and corn"); they were balls on sticks until 29 Nov 2026, and
+carry the owner's photographed leaves, bark and corn plants since.
 
 Two things match the owner's key art (L1, L2, L10), where the game had bare ground and bare poles:
 
-- **The verges' grass** (`Core/Verges.cs`): runs of tall, dry grass and Queen Anne's lace (`verge_grass`) every
+- **The verges' grass** (`Core/Verges.cs`), each state's own, from the owner's photographs: in Illinois brome and
+  fescue gone to seed, giant foxtail, Queen Anne's lace and chicory (`verge_grass`) over mown grass grown back and dry
+  straw tufts (`grass_tuft`); in Oklahoma little bluestem gone copper, sideoats grama, soapweed yucca and broom
+  snakeweed (`prairie_grass`) over buffalo grass and blue grama (`grass_tuft_prairie`). The tall runs stand every
   2.4 m down both sides of the main road, 0.8 to 3 m past its shoulders, with a gap here and there; none in a town,
   on a detour or cross street, or against the level's own props. Under and round them, patches of short grass
-  (`grass_tuft`) out to 11 m, thinning outward, drawn only within 70 m of the camera: from a car the ground beside
+  out to 11 m, thinning outward, drawn only within 70 m of the camera: from a car the ground beside
   the road is grass standing up, which no painting on flat ground can show. Both draw from their own random
   sequences.
   ![The verges before and with the short grass](previews/verge_grass.jpg)
+  ![The trees, corn and verges before and with the owner's photographs](previews/vegetation_photos.jpg)
 - **The cornfields** (`Core/Crops.cs`): in L1 and L10 the corn stands in walls taller than a man; the land's own
   fields are painted on the ground, so along both sides of the main road the first cornfield out (to 600 m) is
   planted with `corn_patch` two deep, turned to the field's rows (nothing beyond a field's first rows shows over
