@@ -151,7 +151,7 @@ Eighteen levels across eight states, in six chapters. Roughly one in three is a 
 |  | **Chapter 6: California** |  |  |  |
 | 16 | Mojave Desert, Amboy | Leisure | Night to dawn | Longest, loneliest drive. A meteor shower. June sleeps; the player drives in silence. |
 | 17 | Barstow to San Bernardino | Battle | Afternoon | Full-scale war on the freeway. Boss: Bishop's armored train-car battering ram. Afterwards, in a dead dealership, Cal finds the Vance Thoroughbred. |
-| 18 | Los Angeles to the Santa Monica Pier | Battle into finale | Sunrise | Final run in the Thoroughbred through a dead LA, ending at the end of the pier, where Route 66 meets the Pacific. |
+| 18 | Highway 78 to the Santa Monica Pier | Battle into finale | Afternoon to sunrise | The Syndicate holds the passes into LA, so Cal takes the long way in the Thoroughbred: west on Highway 78 across the Colorado Desert, through the River of Hills dips and the Texas Dip near Borrego Springs, for Bishop's last chase. Then up the coast at night, rejoining Route 66 at its 1936 end (Lincoln and Olympic) and finishing at the end of the pier at sunrise. The owner chose this on 29 Nov 2026; the design is in [LEVEL_SHEET.md](LEVEL_SHEET.md). |
 
 **Leisure drive design.** No fail state, minimal HUD. The goals are optional: photograph landmarks with June's camera, find hidden fuel caches, pick radio stations, and trigger conversation stops at overlooks. These levels carry most of the story and Bond.
 

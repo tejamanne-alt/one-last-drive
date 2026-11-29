@@ -390,50 +390,58 @@ Palette picked from the frame: #2C2013 #45352D #5B4442 #60697F #915A43.
 **Look test shots:** 13:3400, against colour-script frame 8.
 Palette picked from the frame: #483122 #603F2C #875239 #8B6883 #F9936D.
 
-## Level 18: Santa Monica Pier
+## Level 18: Highway 78 to the Pier
 
 ![Colour-script frame 9](previews/level_sheet/frame9.jpg)
 
-**California · Battle into finale.** The last run through a dead Los Angeles to the end of the pier, where Route 66 meets the Pacific.
+**California · Battle into finale.** Bishop's last chase, on the desert road that rises and falls like a river of hills, then up the coast at night to the end of the pier at sunrise.
 
 | Time and weather | Car | Threat | Length |
 | --- | --- | --- | --- |
-| Sunrise, the marine fog lifting off the sea | Vance Thoroughbred, the last car | Swarms in the gridlock and the last Syndicate cars | 4,200 m |
+| Late afternoon in the desert, driving into the low sun; a night page over the mountains; sunrise at the pier | Vance Thoroughbred, the last car (our Mustang-style fastback) | Bishop and the Mojave Syndicate in pursuit (chase cars, outriders, Bishop's own car); a few dead in Santa Monica's gridlock | 8,600 m |
 
-**Light.** Santa Monica faces the sea to the west, so the sun rises behind the car and lights the pier and the water from behind. The sea glows pink and gold under the lifting fog.
+**Light.** Westbound in the late afternoon, the sun is low and ahead. Every crest is backlit and every dip falls into shade, so the pursuers drop out of sight and into shadow at once. Heat shimmer turns the far crests to water. Next morning at the pier the sun rises behind the car, and the sea glows pink and gold under the lifting fog.
 
 **The real place**
 
-- Route 66's last miles run west on Santa Monica Boulevard under tall fan palms.
-- Ocean Avenue runs along a palm-lined bluff park above the coast highway, and a ramp bridge drops from Ocean Avenue onto the pier.
-- The 1909 pier is a wooden deck on pilings, with a 1916 carousel building, a Ferris wheel and a small roller coaster over the water, and fishing rails at its end.
-- Mornings often start under a marine layer, low grey fog that burns off from the land side first.
+- Highway 78, the Ben Hulse Highway, crosses the Colorado Desert between Blythe on the Colorado River and Brawley. Long stretches follow the ground over every wash: the run of dips the film crew called the River of Hills.
+- Near Glamis it crosses the Algodones Dunes, the largest dune field in California, and sand drifts onto the asphalt.
+- Just south of 78, Borrego Springs Road drops through San Felipe Wash in Anza-Borrego Desert State Park, in a dip so deep that locals call it the Texas Dip.
+- The land is creosote flats and ocotillo, with palo verde and smoke trees along the washes and bare mountains all round. West of Borrego, 78 climbs over the mountains at Julian and ends at the sea at Oceanside.
+- Route 66 officially ended in 1936 at Lincoln and Olympic Boulevards in Santa Monica, about a mile from the 1909 pier with its carousel building, Ferris wheel and roller coaster.
 
 **The run**
 
 | Metres | Section | What happens |
 | --- | --- | --- |
-| 0-2,000 | The boulevard | Palms, and westbound lanes jammed with abandoned evacuation traffic; swarms. |
-| 2,000-3,200 | The bluff | Ocean Avenue and the last Syndicate cars. |
-| 3,200-3,600 | The ramp | Under the neon arch and down onto the deck. |
-| 3,600-4,200 | The pier | To the end of the road. |
+| 0-1,200 | Palo Verde | Green alfalfa fields by the Colorado River and the town's last pump. Dust on the road behind: the Syndicate has found them. |
+| 1,200-3,200 | The River of Hills | Highway 78's dips, one after another. The pursuers vanish into each one and come back. |
+| 3,200-4,200 | Glamis dunes | The road crosses the dunes, and drifts of sand on the asphalt grab the wheels. |
+| 4,200-6,400 | The Texas Dip | Borrego Springs Road north from 78, across the badlands, to San Felipe Wash and the big dip. Bishop's last run. |
+| comic page | Night page | Comic page, not driven: over the mountains at Julian, down to the sea where 78 ends at Oceanside, north up the coast in the dark. |
+| 6,400-7,300 | Lincoln Boulevard | North at first light to Olympic Boulevard, where Route 66 ended in 1936, then west for the last mile. |
+| 7,300-8,000 | Ocean Avenue | The palm bluff, then down the ramp under the neon arch. |
+| 8,000-8,600 | The pier | To the end of the road. |
 
 **Cinematic moments**
 
-1. **The ocean** (2,000 m). The road crests, and the Pacific fills the frame for the first time, pink under the fog. _Camera: The camera lifts off the car; the music swells._
-2. **Under the arch** (3,300 m). Through the pier's neon arch and off the top of the ramp. _Camera: Slow-mo jump, panel freeze VRRRM._
-3. **The long shadow** (3,900 m). The sun clears the hills behind them, and the Thoroughbred's shadow runs down the deck ahead of it, all the way to the end. _Camera: Low rear shot._
-4. **End of the road** (4,150 m). The car stops at the rail where the lab team waits. The final panel is June's sketchbook page of the whole route (GDD cutscene 9). _Camera: Crane up and out over the sea._
+1. **The river of hills** (1,500 m). From a crest far ahead, the road rises and falls to the horizon like waves. The Thoroughbred appears and vanishes crest by crest, with dust plumes behind it. _Camera: Long lens, held 4 s, shimmering._
+2. **Only the sound** (2,400 m). The pursuers drop out of sight in the dips behind. The music cuts out, and their engines rise behind a crest before they appear. _Camera: Chase, music out. While hidden, the pursuers show only as sound and dust._
+3. **Weightless** (2,900 m). The Thoroughbred goes light over a crest, half a second in the air, and June's sketchbook floats off the seat. _Camera: In-car slow-mo._
+4. **The Texas Dip** (5,900 m). The road falls steeply into San Felipe Wash. Bishop's heavier car, faster downhill, lands in the soft sand at the bottom and digs in to the axles, while the Thoroughbred skims across and climbs out into the sun. _Camera: From the far rim, long lens, the whole dip in frame. Slow-mo, then a panel freeze._
+5. **Under the arch** (7,600 m). Through the pier's neon arch and off the top of the ramp. _Camera: Slow-mo jump, panel freeze VRRRM._
+6. **The long shadow** (8,100 m). The sun clears the hills behind them, and the Thoroughbred's shadow runs down the deck ahead of it to the end. _Camera: Low rear shot._
+7. **End of the road** (8,580 m). The car stops at the rail where the lab team waits. The final panel is June's sketchbook page of the whole route (GDD cutscene 9). _Camera: Crane up and out over the sea._
 
-**Cal and June.** June sees the ocean for the first time. At the end of the pier she gives Cal the page with the whole route on it.
+**Cal and June.** June hears the sea before she sees it, at night, where 78 ends at Oceanside. At sunrise, at the end of the pier, she gives Cal the page with the whole route on it, Highway 78 drawn in at the bottom as a wiggle of hills.
 
-**Assets we have:** `street_light`, `wreck_sedan`, `wreck_compact`, `wreck_taxi`, `wreck_van`, `jersey_barrier`, `route66_shield`, `vance_thoroughbred`.
+**Assets we have:** `vance_thoroughbred`, `bulwark_m7`, `wreck_sedan`, `wreck_compact`, `wreck_van`, `rock_large`, `rock_small`, `tree_dead`, `telephone_pole`, `street_light`, `jersey_barrier`, `route66_shield`.
 
-**Assets to make:** Fan palms (Kick Off's palm kit); Pier kit: deck, pilings, rails; Ferris wheel, roller coaster and carousel building; A neon arch with our own lettering; The ocean, with surf under the pier; Marine-layer fog; Our own end-of-the-road sign.
+**Assets to make:** The dips, built from the real road's elevation profile (public USGS survey data), not by eye; Desert plants: creosote, ocotillo, palo verde, smoke tree, brittlebush; The Algodones Dunes, with sand drifting over the road; Syndicate chase cars and outriders, and Bishop's own car (our design); Sound for hidden pursuers: engines heard over a crest before they're seen; A chase camera that keeps the car in frame over crests; Night page: Julian's pines, Oceanside where 78 ends; Fan palms, the pier kit, Ferris wheel, roller coaster and carousel building, a neon arch with our lettering, the ocean, marine fog.
 
-**Realism check.** The colour script's sun on the water is a sunset: at sunrise the sun is behind you. Keep the GDD's sunrise, with the sea lit pink and the long shadow ahead, or move the finale to sunset if frame 9's sun matters more.
+**Realism check.** These roads aren't on Route 66: they lie about 200 km south of it. The level gets there honestly. With the Syndicate holding the passes into Los Angeles, Dr. Park sends them the long way: east on the 10 overnight to Blythe, then west on 78, which runs to the sea. Like every level, it compresses: about 250 km of desert become 6.4 km, keeping the dips, the dunes and the Texas Dip. The chase is ours: our cars, people, shots and ending on the real roads, not a copy of the film's scenes. Colour-script frame 9's sun on the water is a sunset; at sunrise it's behind you.
 
-**Look test shots:** 18:3900, against colour-script frame 9.
+**Look test shots:** 18:1500, 18:5900, 18:8100, against colour-script frame 9.
 Palette picked from the frame: #52433F #976950 #9FADC1 #DDBEA6 #FBB075.
 
 ## What these need that the game doesn't have yet
@@ -444,17 +452,21 @@ Palette picked from the frame: #52433F #976950 #9FADC1 #DDBEA6 #FBB075.
 - **Weather and sky (Levels 4, 7, 9, 13, 18).** Rain and wet roads, a supercell with hail and a tornado, heat mirage and dust devils, the Belt of Venus at dawn, and marine fog.
 - **Adobe and neon (Levels 11, 13, 18).** Pueblo Revival courts and an inn, and neon signs that flicker and light in sequence.
 - **City (Levels 1, 18).** High-rises, the elevated railway, a bascule bridge, palms and boulevards.
+- **The dips and the desert (Level 18).** The road's real elevation profile, desert plants, dunes, sound for pursuers hidden in the dips, and a camera that holds the car over crests.
 - **Trains (Levels 1, 13).** A stalled elevated train, and a freight train a mile long.
-- **A new gang (Level 9).** The Dust Kings' vehicles and riders.
+- **New gang vehicles (Levels 9, 18).** The Dust Kings' vehicles and riders; the Syndicate's chase cars and Bishop's own car.
 
 ## For the owner to decide
 
 1. Level 1: the GDD says night, and colour-script frame 1 is a sunset. Proposed: open at sunset with the sun down Adams Street, and reach night by the river.
-2. Level 18: the GDD says sunrise, and frame 9 has the sun on the sea, which at Santa Monica happens only at sunset. Proposed: keep sunrise, with the sun behind the car and the sea pink.
-3. The GDD doesn't name the cars for Levels 9 and 13. Proposed: the Kestrel stored at the Level 8 barn, then the Stratos.
-4. Add the pony bridge to the built Level 8. It puts the Milky Way ahead of the camera, which the night look test lacks.
-5. The calendar: leave Chicago about 25 September and reach the pier in late October.
-6. Frame 8's saguaro: drop it, since saguaros don't grow on Route 66.
+2. Level 18 now takes the desert roads (owner, 29 Nov 2026). The detour east overnight to Blythe, then west on 78, is the honest way there. The other choice is to end Level 17 further south.
+3. Bishop's car for the desert chase: a new car of his own (proposed), or the Bulwark M7 armoured truck we already have.
+4. Level 18's desert act has no colour-script frame. A frame of the dips at late afternoon would let the look test check it.
+5. Level 18's pier: the GDD says sunrise, and frame 9 has the sun on the sea, which at Santa Monica happens only at sunset. Proposed: keep sunrise, with the sun behind the car and the sea pink.
+6. The GDD doesn't name the cars for Levels 9 and 13. Proposed: the Kestrel stored at the Level 8 barn, then the Stratos.
+7. Add the pony bridge to the built Level 8. It puts the Milky Way ahead of the camera, which the night look test lacks.
+8. The calendar: leave Chicago about 25 September and reach the pier in late October.
+9. Frame 8's saguaro: drop it, since saguaros don't grow on Route 66.
 
 ## Where it is
 
