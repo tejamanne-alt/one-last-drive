@@ -21,7 +21,7 @@ namespace OneLastDrive.Game
     public static class ModelLibrary
     {
         private static readonly Dictionary<string, GameObject> _prefabs = new Dictionary<string, GameObject>();
-        private static readonly Dictionary<string, Texture2D> _textures = new Dictionary<string, Texture2D>();
+        private static readonly Dictionary<string, ModelMaps> _maps = new Dictionary<string, ModelMaps>();
         private static readonly HashSet<string> _missing = new HashSet<string>();
 
         public static GameObject Prefab(string kit, string name)
@@ -35,16 +35,22 @@ namespace OneLastDrive.Game
         }
 
         /// <summary>
-        /// A textured model's colour map, saved beside it as &lt;name&gt;_color (the Meshy models; see
+        /// A textured model's maps, saved beside it as &lt;name&gt;_color, _normal and _surface (the Meshy models; see
         /// docs/ASSET_CONTRACT.md). Null for the atlas-coloured models.
         /// </summary>
-        public static Texture2D TextureOf(string kit, string name)
+        public static ModelMaps MapsOf(string kit, string name)
         {
             string key = kit + "/" + name;
-            if (_textures.TryGetValue(key, out var t)) return t;
-            t = Resources.Load<Texture2D>("Models/" + key + "_color");
-            _textures[key] = t;
-            return t;
+            if (_maps.TryGetValue(key, out var m)) return m;
+            var color = Resources.Load<Texture2D>("Models/" + key + "_color");
+            m = color == null ? null : new ModelMaps
+            {
+                Color = color,
+                Normal = Resources.Load<Texture2D>("Models/" + key + "_normal"),
+                Surface = Resources.Load<Texture2D>("Models/" + key + "_surface"),
+            };
+            _maps[key] = m;
+            return m;
         }
 
         /// <summary>
@@ -144,10 +150,10 @@ namespace OneLastDrive.Game
             model.transform.localPosition = Vector3.zero;
             model.transform.localRotation = Quaternion.identity;
             Sanitize(model, fallbackSize);
-            var tex = TextureOf(kit, name);
+            var maps = MapsOf(kit, name);
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
-                if (tex != null) r.gameObject.AddComponent<ModelTexture>().Texture = tex;
+                if (maps != null) r.gameObject.AddComponent<ModelTexture>().Maps = maps;
                 if (r is SkinnedMeshRenderer smr) LooseBounds(smr);
                 ComicMaterials.ApplyDefault(r);
             }

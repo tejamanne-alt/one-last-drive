@@ -68,29 +68,56 @@ def textured(obj):
     me.materials.append(K.shared_material())
 
 
-def save_base_color(image, path, size):
-    """Writes the colour map as a JPEG of ``size`` pixels square."""
+def save_image(image, path, size, quality=90):
+    """Writes an image as a JPEG of ``size`` pixels square (colour maps as they are; data maps' values untouched)."""
     img = image.copy()
     if img.size[0] != size:
         img.scale(size, size)
     img.filepath_raw = path
     img.file_format = "JPEG"
     try:
-        img.save(filepath=path, quality=90)
+        img.save(filepath=path, quality=quality)
     except TypeError:
         img.save()
     bpy.data.images.remove(img)
 
 
-def base_color_image(obj):
+def meshy_maps(obj):
+    """The Meshy model's maps, as its glTF material wires them: (colour, normal, surface). The surface map is glTF's
+    metallic-roughness (green roughness, blue metal). Normal and surface are None where the model has none (the
+    colour-only wrecks). Read before the import replaces the model's materials."""
+    color = normal = surface = None
     for slot in obj.material_slots:
         m = slot.material
         if m is None or not m.use_nodes:
             continue
         for link in m.node_tree.links:
-            if link.to_socket.name == "Base Color" and link.from_node.type == "TEX_IMAGE":
-                return link.from_node.image
-    raise RuntimeError("no base colour texture on %s" % obj.name)
+            n = link.from_node
+            if n.type != "TEX_IMAGE":
+                continue
+            if link.to_socket.name == "Base Color":
+                color = n.image
+            elif link.to_node.type == "NORMAL_MAP":
+                normal = n.image
+            elif link.to_node.type in ("SEPARATE_COLOR", "SEPRGB"):
+                surface = n.image
+    if color is None:
+        raise RuntimeError("no base colour texture on %s" % obj.name)
+    return color, normal, surface
+
+
+def save_maps(maps, folder, name, size):
+    """Writes <name>_color.jpg, and <name>_normal.jpg and <name>_surface.jpg where the model has them, all ``size``
+    square (owner, 29 Nov 2026: "make use of them for great texture": the game kept only the colour until then).
+    A map the model no longer has is removed, so a stale one can't light it."""
+    color, normal, surface = maps
+    save_image(color, os.path.join(folder, name + "_color.jpg"), size)
+    for tag, img, q in (("normal", normal, 95), ("surface", surface, 92)):
+        path = os.path.join(folder, name + "_" + tag + ".jpg")
+        if img is not None:
+            save_image(img, path, size, q)
+        elif os.path.exists(path):
+            os.remove(path)
 
 
 def decimate(obj, target_tris):
@@ -252,7 +279,7 @@ def import_car(name, length, display, extra):
     body = meshes[0]
     body.data.transform(body.matrix_world)
     body.matrix_world = Matrix.Identity(4)
-    image = base_color_image(body)
+    image = meshy_maps(body)
 
     # Meshy space: length along X, front at -X (the long low hood), Z up.
     pts = [v.co.copy() for v in body.data.vertices]
@@ -401,7 +428,7 @@ def import_car(name, length, display, extra):
         if o.type == "MESH" and o.name not in ("Light.Head", "Light.Tail"):
             smooth(o)
     tex = name + "_color"
-    save_base_color(image, os.path.join(K.MODELS_DIR, "cars", tex + ".jpg"), 2048)
+    save_maps(image, os.path.join(K.MODELS_DIR, "cars"), name, 2048)
     e = dict(extra)
     e.update({
         "kind": "car", "wheel_radius": round(rf, 3), "wheel_radius_rear": round(rr, 3), "wheelbase": round(yr - yf, 3),
@@ -455,7 +482,7 @@ def import_vehicle(name, length, display, extra, cfg):
     body = meshes[0]
     body.data.transform(body.matrix_world)
     body.matrix_world = Matrix.Identity(4)
-    image = base_color_image(body)
+    image = meshy_maps(body)
 
     pts = [v.co.copy() for v in body.data.vertices]
     lo = Vector([min(p[i] for p in pts) for i in range(3)])
@@ -616,7 +643,7 @@ def import_vehicle(name, length, display, extra, cfg):
         if o.type == "MESH" and o.name not in ("Light.Head", "Light.Tail"):
             smooth(o)
     tex = name + "_color"
-    save_base_color(image, os.path.join(K.MODELS_DIR, "cars", tex + ".jpg"), cfg.get("texture_px", 2048))
+    save_maps(image, os.path.join(K.MODELS_DIR, "cars"), name, cfg.get("texture_px", 2048))
     e = dict(extra)
     e.update({
         "wheel_radius": round(r_front * s, 3), "wheel_radius_rear": round(r_rear * s, 3),
@@ -1107,7 +1134,7 @@ def import_character(name, height, display, extra, texture_px=2048, max_tris=Non
     arm.animation_data_clear()
     for a in list(bpy.data.actions):
         bpy.data.actions.remove(a)
-    image = base_color_image(mesh)
+    image = meshy_maps(mesh)
 
     # Scale to height and bake every transform into the data, feet on the ground.
     bpy.context.view_layer.update()
@@ -1141,7 +1168,7 @@ def import_character(name, height, display, extra, texture_px=2048, max_tris=Non
         sk = sketchbook(arm, "RightHand")
         nodes["Prop.Sketchbook"] = K._round(K.to_unity(sk.matrix_world.translation))
     tex = name + "_color"
-    save_base_color(image, os.path.join(K.MODELS_DIR, "characters", tex + ".jpg"), texture_px)
+    save_maps(image, os.path.join(K.MODELS_DIR, "characters"), name, texture_px)
     e = dict(extra)
     e.update({"height": round(height, 3), "skinned": True, "arm_clear": arm_clear, "texture": tex,
               "source": os.path.relpath(src, ROOT)})
@@ -1176,7 +1203,7 @@ def import_static(name, display, category, fit, max_tris, texture_px=2048, extra
         K.reset_scene()
         bpy.ops.import_scene.gltf(filepath=src)
         meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
-        image = base_color_image(meshes[0])
+        image = meshy_maps(meshes[0])
         bpy.ops.object.select_all(action="DESELECT")
         for o in meshes:
             o.select_set(True)
@@ -1215,7 +1242,7 @@ def import_static(name, display, category, fit, max_tris, texture_px=2048, extra
             lo, hi = K.scene_bounds([mesh])
             K.add_empty("Front", (0.0, lo.y, 0.5))
         tex = name + "_color"
-        save_base_color(image, os.path.join(K.MODELS_DIR, kit, tex + ".jpg"), texture_px)
+        save_maps(image, os.path.join(K.MODELS_DIR, kit), name, texture_px)
         e = {"category": category, "solid": True, "texture": tex, "source": os.path.relpath(src, ROOT)}
         e.update(extra or {})
         return K.export_model(name, kit, display_name=display,

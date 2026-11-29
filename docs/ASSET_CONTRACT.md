@@ -224,6 +224,12 @@ cars kit's `Front` marker. They all come from Meshy
   of the atlas. Parts added in Blender (lamp glow, June's sketchbook) use the atlas as usual. Paint,
   skin and cloth tints don't reach textured faces; `_TextureTint` does (a wrecked gang car darkens, the
   tow rig's weak points redden as they take damage).
+- **Their normal and surface maps** (since 29 Nov 2026; owner: "make use of them for great texture"). Beside the
+  colour map, at its size: `<name>_normal.jpg`, Meshy's tangent-space normal map (+Y up, as glTF writes it), and
+  `<name>_surface.jpg`, its metallic-roughness map as glTF packs it (green roughness, blue metal). Both are data,
+  imported linear. ComicToon bends a textured face's normal by the first (its frame from screen derivatives, so the
+  meshes carry no tangents) and lights it by the second, so seams, rivets, brick and tread show, and chrome, bare
+  steel, paint, rust and rubber each shine as they should. `wreck_compact` and `wreck_vintage` came with colour only.
 - **Real-world sizes.** Each vehicle is scaled to its real counterpart's length, and its catalog size
   (`VehicleSpec` width, length, height and wheelbase) matches the model: the Stratos 4.78 m, the
   Volta 4.26 m, the Kestrel 4.72 m, the Stallion 4.7 m, the Thoroughbred 4.75 m, the Coronet 5.3 m,

@@ -74,6 +74,20 @@ static class LandPreview
             eye = tc + dir * 26f + new Vector3(0f, 1.7f, 0f);
             at = tc + new Vector3(0f, 6.5f, 0f);
         }
+        if (a.Length > 4 && a[3] == "prop")
+        {
+            // The level's own prop of that model (the diner, the gas station), from part way to it off the road: to
+            // judge the building itself.
+            var pp = def.Props.Find(q => q.Model == a[4]);
+            if (pp != null)
+            {
+                var path = def.Track.Paths[pp.Path];
+                var pc = path.WorldAt(pp.S, pp.D);
+                var from = path.WorldAt(pp.S - 16f, pp.D * 0.45f);
+                eye = new Vector3(from.X, def.Track.PropGround(new Vector2(from.X, from.Z), land.Height) + 1.7f, from.Z);
+                at = new Vector3(pc.X, def.Track.PropGround(new Vector2(pc.X, pc.Z), land.Height) + 3.5f, pc.Z);
+            }
+        }
         if (a.Length > 3 && a[3] == "high")
         {
             // A look over the land from above and behind, to judge how it's laid out.
@@ -157,7 +171,7 @@ static class LandPreview
           .Append(",\"fogStart\":").Append(F(look.FogStart)).Append(",\"fogEnd\":").Append(F(look.FogEnd)).Append(",\"sun\":").Append(C(look.SunColor))
           .Append(",\"sunIntensity\":").Append(F(look.SunIntensity)).Append(",\"sunDir\":[").Append(F(look.SunDirection.x)).Append(',').Append(F(look.SunDirection.y)).Append(',').Append(F(look.SunDirection.z))
           .Append("],\"ambient\":").Append(C(look.AmbientColor)).Append(",\"shadowTint\":").Append(C(look.ShadowTint)).Append(",\"ink\":").Append(C(look.Ink))
-          .Append(",\"skyGround\":").Append(C(look.SkyGround)).Append(",\"grass\":").Append(C(look.Grass)).Append(",\"laneLine\":").Append(C(look.LaneLine))
+          .Append(",\"skyGround\":").Append(C(look.SkyGround)).Append(",\"grass\":").Append(C(look.Grass)).Append(",\"asphalt\":").Append(C(look.Asphalt)).Append(",\"laneLine\":").Append(C(look.LaneLine))
           .Append(",\"paper\":").Append(C(look.Paper)).Append(",\"grade\":").Append(C(look.GradeTint)).Append(",\"saturation\":").Append(F(look.GradeSaturation))
           .Append(",\"neon\":").Append(F(look.NeonBoost.maxColorComponent)).Append(",\"stars\":").Append(F(look.Stars)).Append(",\"moon\":").Append(look.Moon ? "true" : "false")
           .Append(",\"exposure\":").Append(F(look.Exposure)).Append("},");

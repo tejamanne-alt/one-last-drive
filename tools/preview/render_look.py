@@ -368,6 +368,7 @@ def main():
     ap.add_argument("--film", action="store_true", help="the film alone, no print (the game's default now)")
     ap.add_argument("--print", dest="printed", action="store_true", help="with the comic print (off in the game)")
     ap.add_argument("--ink", action="store_true", help="with the ink hull and the scene's edge ink (off in the game)")
+    ap.add_argument("--colour-only", action="store_true", help="the Meshy models' colour maps alone, as before 29 Nov 2026")
     ap.add_argument("--speed", type=float, default=25.0, help="the car's speed, m/s, for the camera and motion blur")
     ap.add_argument("--set", action="append", default=[], help="override a print uniform, e.g. ComicA=1,0.5,1,0.0045")
     a = ap.parse_args()
@@ -394,13 +395,19 @@ def main():
         texf = os.path.join(models_dir, name + ".tex")
         tp = open(texf).read().strip() if os.path.exists(texf) else ""
         tex = texture(ctx, tp) if tp else None
+        # Its normal and surface maps beside the colour map, where it has them (the Meshy models).
+        maps = {}
+        for tag in ("normal", "surface"):
+            mp = tp.replace("_color.", "_" + tag + ".") if tp else ""
+            maps[tag] = texture(ctx, mp, srgb=False) if mp and os.path.exists(mp) and not a.colour_only else None
         part, lod = v[:, 13] % 10, np.floor(v[:, 13] / 10)
         lods = []
         for k in range(3):
             wood, leaf = v[(part < 1.5) & (lod == k)], v[(part >= 1.5) & (lod == k)]    # its Leaves draw as ComicFoliage
             lods.append(dict(buf=ctx.buffer(wood.tobytes()) if len(wood) else None, leaf=ctx.buffer(leaf.tobytes()) if len(leaf) else None, tex=tex))
         near = v[lod == 0]
-        return dict(v=v, buf=lods[0]["buf"], leaf=lods[0]["leaf"], tex=tex, lods=lods if (lod > 0).any() else None,
+        return dict(v=v, buf=lods[0]["buf"], leaf=lods[0]["leaf"], tex=tex, normal=maps["normal"], surface=maps["surface"],
+                    lods=lods if (lod > 0).any() else None,
                     top=float(near[:, 1].max()), width=float(near[:, 0].max() - near[:, 0].min()), rear=float(-near[:, 2].min()))
 
     # ---- camera
@@ -438,7 +445,7 @@ def main():
         "_OLD_AmbientSky": tuple(amb_sky + [1.0]), "_OLD_AmbientGround": tuple(amb_ground + [1.0]),
         "_OLD_FogColor": tuple(fog + [1.0]), "_OLD_FogParams": (lk["fogStart"], lk["fogEnd"], 1.0, 0.0),
         "_OLD_SkyTopC": tuple(lin(lk["skyTop"]) + [1.0]), "_OLD_SkyHorizonC": tuple(lin(lerp(lk["skyHorizon"], lk["fog"], 0.5)) + [1.0]),
-        "_OLD_SkyBelowC": tuple(lin(lerp(lk["grass"], lk["skyGround"], 0.5)) + [1.0]), "_OLD_LaneLineC": tuple(lin(lk["laneLine"]) + [1.0]),
+        "_OLD_SkyBelowC": tuple([x * min(1.0, lk["sunIntensity"]) for x in lin(lerp(lk["asphalt"], lk["skyGround"], 0.5))] + [1.0]), "_OLD_LaneLineC": tuple(lin(lk["laneLine"]) + [1.0]),
         "_OLD_RimStrength": 0.45 if lk["stars"] > 0.5 else 0.18, "_OLD_NeonBoost": max(1.0, lk["neon"]),
         "_CamPos": tuple(list(eye) + [0.0]), "_LightDir": tuple(list(toward) + [0.0]), "_LightCol": tuple(light_col + [1.0]),
         "_Screen": (float(W), float(H), 0.0, 0.0),
@@ -501,7 +508,7 @@ def main():
         for k in range(3):
             sub = placed[pick == k]
             if len(sub):
-                models.append(dict(m["lods"][k], inst=ctx.buffer(sub.tobytes()), n=len(sub), spin=spin))
+                models.append(dict(m["lods"][k], normal=m["normal"], surface=m["surface"], inst=ctx.buffer(sub.tobytes()), n=len(sub), spin=spin))
     if carm is not None:
         carm["inst"] = ctx.buffer(np.array([[*car["pos"], car["yaw"], 1.0, 0.0]], "f4").tobytes())
         carm["n"] = 1
@@ -637,6 +644,9 @@ def main():
     setu(mprog, "_ShadowMap", 1)
     setu(mprog, "_MainTex", 2)
     setu(mprog, "_BaseMap", 3)
+    setu(mprog, "_NormalMap", 4)
+    setu(mprog, "_SurfaceMap", 5)
+    flat = ctx.texture((1, 1), 3, np.array([0.5, 0.5, 1.0], "f4").tobytes(), dtype="f4")
     (atlas or white).use(location=2)
     if len(streets):
         sv = np.zeros((len(streets), 16), "f4")
@@ -656,6 +666,9 @@ def main():
         if m.get("buf") is None:
             continue
         (m["tex"] or white).use(location=3)
+        (m.get("normal") or flat).use(location=4)
+        (m.get("surface") or white).use(location=5)
+        setu(mprog, "_SurfaceOn", 1.0 if m.get("surface") is not None else 0.0)
         mprog["spin"].value = m["spin"]
         if m.get("streets"):
             ctx.disable(moderngl.CULL_FACE)

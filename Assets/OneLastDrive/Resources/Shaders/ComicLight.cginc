@@ -58,12 +58,41 @@ float3 OLD_Material(float part)
     return float3(0.72, 0.04, 0.35);                                  // the rest: painted wood, brick, dirt, rubber
 }
 
-// The light on a surface. albedo linear; N, V, L unit (L toward the light); lightCol the sun's colour times its
-// strength; atten its shadow (1 lit); part as above.
-float3 OLD_Shade(float3 albedo, float3 N, float3 V, float3 L, float3 lightCol, float atten, float part)
+// A model's own surface map over its part's material (the Meshy models carry one; glTF's packing: green the
+// roughness, blue the metal). Returns x roughness, y F0, z how much it mirrors the sky, w metal. Glass keeps its own.
+// Owner, 29 Nov 2026: "I have provided you model right? make use of them for great texture" (until then the game
+// kept only the models' colour, so rust, bare steel, chrome and rubber all shone the same).
+float4 OLD_SurfaceMaterial(float part, float4 surface)
 {
-    float3 mat = OLD_Material(part);
-    float rough = mat.x, f0 = mat.y, mirror = mat.z;
+    float3 m = OLD_Material(part);
+    if (part > 2.5 && part < 3.5) return float4(m, 0.0);
+    float metal = surface.b;
+    return float4(clamp(surface.g, 0.06, 1.0), m.y, lerp(m.z, 1.0, metal), metal);
+}
+
+// A normal map's normal (tangent space, +Y up as glTF and Meshy write them) set onto the surface. The surface's frame
+// comes from the screen derivatives of its position and uv (Schueler 2013), so meshes need no tangents.
+float3 OLD_NormalFromMap(float3 N, float3 p, float2 uv, float3 nts)
+{
+    float3 dp1 = ddx(p), dp2 = ddy(p);
+    float2 duv1 = ddx(uv), duv2 = ddy(uv);
+    float3 dp2perp = cross(dp2, N);
+    float3 dp1perp = cross(N, dp1);
+    float3 T = dp2perp * duv1.x + dp1perp * duv2.x;
+    float3 B = dp2perp * duv1.y + dp1perp * duv2.y;
+    float k = rsqrt(max(max(dot(T, T), dot(B, B)), 1e-24));
+    float3 n = T * (k * nts.x) + B * (k * nts.y) + N * nts.z;
+    return dot(n, n) > 1e-12 ? normalize(n) : N;
+}
+
+// The light on a surface. albedo linear; N, V, L unit (L toward the light); lightCol the sun's colour times its
+// strength; atten its shadow (1 lit); mat as OLD_SurfaceMaterial gives it; part as above. A metal's reflection takes
+// its own colour and it has no diffuse light of its own.
+float3 OLD_ShadeSurface(float3 albedo, float3 N, float3 V, float3 L, float3 lightCol, float atten, float4 mat, float part)
+{
+    float rough = mat.x, mirror = mat.z, metal = mat.w;
+    float3 f0 = lerp(float3(mat.y, mat.y, mat.y), albedo, metal);
+    float3 diffAlbedo = albedo * (1.0 - metal);
     float ndl = dot(N, L);
     float ndv = saturate(dot(N, V));
 
@@ -74,8 +103,8 @@ float3 OLD_Shade(float3 albedo, float3 N, float3 V, float3 L, float3 lightCol, f
     float3 amb = lerp(_OLD_AmbientGround.rgb, _OLD_AmbientSky.rgb, N.y * 0.5 + 0.5);
     amb = lerp(amb, amb * (_OLD_ShadowTint.rgb * 1.5 + 0.25), 0.4);
 
-    float fresnel = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
-    float3 col = albedo * (lightCol * diffuse + amb) * (1.0 - fresnel * mirror * 0.6);
+    float3 fresnel = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
+    float3 col = diffAlbedo * (lightCol * diffuse + amb) * (1.0 - fresnel * mirror * 0.6);
 
     // The highlight (GGX), on the lit side only.
     float3 H = normalize(L + V);
@@ -84,13 +113,16 @@ float3 OLD_Shade(float3 albedo, float3 N, float3 V, float3 L, float3 lightCol, f
     float a2 = a * a;
     float dd = ndh * ndh * (a2 - 1.0) + 1.0;
     float D = a2 / (3.14159265 * dd * dd);
-    float fh = f0 + (1.0 - f0) * pow(1.0 - saturate(dot(V, H)), 5.0);
-    float spec = D * fh * 0.25 * saturate(ndl) * atten;
+    float3 fh = f0 + (1.0 - f0) * pow(1.0 - saturate(dot(V, H)), 5.0);
+    float3 spec = D * fh * 0.25 * saturate(ndl) * atten;
     col += lightCol * min(spec, 24.0);
 
-    // The sky in shiny things (paint, glass, chrome), strongest at grazing angles.
+    // The sky in shiny things (paint, glass, chrome), strongest at grazing angles. A rough one sees it blurred toward
+    // its average, the ambient light, rather than less of it: a brushed or weathered metal (the diner's stainless,
+    // a rusty bumper) has no light of its own but this, and went dark when the reflection just faded with roughness.
     float3 R = reflect(-V, N);
-    col += OLD_SkyIn(R) * fresnel * mirror * (1.0 - rough) * lerp(0.55, 1.0, lit);
+    float3 env = lerp(amb, OLD_SkyIn(R), 1.0 - rough);
+    col += env * fresnel * mirror * lerp(0.55, 1.0, lit);
 
     if (part > 2.5 && part < 3.5)
     {
@@ -101,6 +133,12 @@ float3 OLD_Shade(float3 albedo, float3 N, float3 V, float3 L, float3 lightCol, f
     // A thin rim of sky light so silhouettes separate from dark backgrounds (strongest at night).
     col += _OLD_AmbientSky.rgb * smoothstep(0.64, 0.8, 1.0 - ndv) * _OLD_RimStrength * 0.5;
     return col;
+}
+
+// The light on a surface of one part's material throughout (everything but a textured model's own surface map).
+float3 OLD_Shade(float3 albedo, float3 N, float3 V, float3 L, float3 lightCol, float atten, float part)
+{
+    return OLD_ShadeSurface(albedo, N, V, L, lightCol, atten, float4(OLD_Material(part), 0.0), part);
 }
 
 // Headlights and other point lights (the additive pass).

@@ -294,9 +294,9 @@ namespace OneLastDrive.Game.Rendering
             _mpb.SetFloat(EmissionId, emission);
             _mpb.SetFloat(OutlineWidthId, outlineWidth);
             _mpb.SetColor(TextureTintId, textureTint);
-            // Textured models (the Meshy ones) carry their own colour map; it rides in the block, so those
-            // renderers don't instance with others, which they never could anyway (each map is its own).
-            if (r.TryGetComponent(out ModelTexture mt) && mt.Texture != null) _mpb.SetTexture(BaseMapId, mt.Texture);
+            // Textured models (the Meshy ones) carry their own maps; they ride in the block, so those renderers
+            // don't instance with others, which they never could anyway (each map is its own).
+            if (r.TryGetComponent(out ModelTexture mt) && mt.Maps != null) mt.Maps.BindTo(_mpb);
             r.SetPropertyBlock(_mpb);
         }
 
@@ -352,7 +352,10 @@ namespace OneLastDrive.Game.Rendering
             // The sky as shiny things reflect it (ComicLight.cginc's OLD_SkyIn): overhead, the horizon's haze, the land.
             Shader.SetGlobalColor(SkyTopId, p.SkyTop);
             Shader.SetGlobalColor(SkyHorizonId, Color.Lerp(p.SkyHorizon, p.FogColor, 0.5f));
-            Shader.SetGlobalColor(SkyBelowId, Color.Lerp(p.Grass, p.SkyGround, 0.5f));
+            // What shiny things see below the horizon: the road under them and the land beyond, as bright as the sun or
+            // moon lights them. (It was the grass's colour, and once the Meshy maps made chrome a true mirror,
+            // 29 Nov 2026, the Stallion's bumper came out olive green, and would have glowed at night.)
+            Shader.SetGlobalColor(SkyBelowId, Color.Lerp(p.Asphalt, p.SkyGround, 0.5f) * Mathf.Clamp01(p.SunIntensity));
             Shader.SetGlobalColor(LaneLineId, p.LaneLine);
             bool fog = p.FogEnd > p.FogStart + 0.01f;
             Shader.SetGlobalVector(FogParamsId, new Vector4(p.FogStart, p.FogEnd, fog ? 1f : 0f, 0f));

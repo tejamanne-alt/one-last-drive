@@ -265,10 +265,12 @@ namespace OneLastDrive.EditorTools
             string p = assetPath.Replace('\\', '/');
             if (p.Contains("OneLastDrive/Resources/Models/"))
             {
-                // A textured model's colour map (<name>_color, the Meshy models): mipmapped, clamped, at most 2048.
+                // A textured model's maps (<name>_color, _normal, _surface: the Meshy models): mipmapped, clamped, at
+                // most 2048. The normal and surface maps are data, read as they are (not sRGB); the normal map stays a
+                // plain texture (ComicToon unpacks it itself, as the cloud preview does).
                 var mt = (TextureImporter)assetImporter;
                 mt.textureType = TextureImporterType.Default;
-                mt.sRGBTexture = true;
+                mt.sRGBTexture = !(p.Contains("_normal.") || p.Contains("_surface."));
                 mt.mipmapEnabled = true;
                 mt.wrapMode = TextureWrapMode.Clamp;
                 mt.filterMode = FilterMode.Bilinear;

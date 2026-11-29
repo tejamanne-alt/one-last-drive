@@ -5,7 +5,9 @@
 // UV2.y = 1 marks a textured face (the Meshy models): it reads the model's own colour map, _BaseMap, through UV0
 // instead of the atlas. ComicMaterials binds _BaseMap per renderer from its ModelTexture. _TextureTint multiplies
 // textured faces only (a wrecked Meshy car darkens, a boss's weak point reddens as it takes damage); paint, skin
-// and cloth don't reach them, since their colour is already painted in.
+// and cloth don't reach them, since their colour is already painted in. Textured faces also read the model's normal
+// map (_NormalMap: rivets, seams, brick, tread) and its surface map (_SurfaceMap, glTF's packing: green roughness,
+// blue metal; only where _SurfaceOn is 1), so rust, chrome, rubber and paint each shine as they should.
 // Light falls as ComicLight.cginc says (realistic, as L1_key_art); the colour is HDR, tone-mapped and printed as a
 // comic by ComicPostFX. An inverted-hull pass draws the ink outline. Emissive parts glow past 1
 // and the post pass blooms them.
@@ -17,6 +19,9 @@ Shader "OneLastDrive/ComicToon"
     {
         _MainTex ("Atlas (greyscale detail)", 2D) = "white" {}
         _BaseMap ("Model texture (faces with UV2.y = 1)", 2D) = "white" {}
+        _NormalMap ("Model normal map (tangent space, +Y up; linear)", 2D) = "bump" {}
+        _SurfaceMap ("Model surface map (G roughness, B metal; linear)", 2D) = "white" {}
+        _SurfaceOn ("Has a surface map", Float) = 0
         _PaintColor ("Paint (part 1)", Color) = (1,1,1,1)
         _SkinColor ("Skin (part 4)", Color) = (1,1,1,1)
         _ClothColor ("Cloth (part 5)", Color) = (1,1,1,1)
@@ -48,11 +53,26 @@ Shader "OneLastDrive/ComicToon"
     sampler2D _MainTex;
     float4 _MainTex_ST;
     sampler2D _BaseMap;
+    sampler2D _NormalMap;
+    sampler2D _SurfaceMap;
+    float _SurfaceOn;
 
     // The face's colour detail: the model's own texture where UV2.y = 1 (carried in colour alpha), else the atlas.
     float3 OLD_Detail(float2 uv, float textured)
     {
         return textured > 0.5 ? tex2D(_BaseMap, uv).rgb : tex2D(_MainTex, uv).rgb;
+    }
+
+    // A textured face's normal and material from the model's own maps; other faces keep the mesh's and their part's.
+    // Sampled outside any branch: the normal's frame needs screen derivatives, which a branch would break.
+    void OLD_ModelSurface(float2 uv, float textured, float part, float3 worldPos, inout float3 N, out float4 mat)
+    {
+        float3 nts = tex2D(_NormalMap, uv).xyz * 2.0 - 1.0;
+        float4 surface = tex2D(_SurfaceMap, uv);
+        float3 bent = OLD_NormalFromMap(N, worldPos, uv, nts);
+        float on = textured > 0.5 ? 1.0 : 0.0;
+        N = on > 0.5 ? bent : N;
+        mat = on * _SurfaceOn > 0.5 ? OLD_SurfaceMaterial(part, surface) : float4(OLD_Material(part), 0.0);
     }
 
     UNITY_INSTANCING_BUFFER_START(OLDProps)
@@ -144,10 +164,12 @@ Shader "OneLastDrive/ComicToon"
         }
 
         float3 N = normalize(i.worldNormal);
+        float4 mat;
+        OLD_ModelSurface(i.uvPart.xy, i.color.a, part, i.worldPos, N, mat);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
-        float3 col = OLD_Shade(albedo, N, V, L, _LightColor0.rgb, atten, part);
+        float3 col = OLD_ShadeSurface(albedo, N, V, L, _LightColor0.rgb, atten, mat, part);
         col = lerp(col, _OLD_FogColor.rgb, fog);
         return float4(col, 0.0);
     }
@@ -159,6 +181,8 @@ Shader "OneLastDrive/ComicToon"
         if (part > 1.5 && part < 2.5) return float4(0, 0, 0, 0);
         float3 albedo = i.color.rgb * OLD_Detail(i.uvPart.xy, i.color.a);
         float3 N = normalize(i.worldNormal);
+        float4 mat;
+        OLD_ModelSurface(i.uvPart.xy, i.color.a, part, i.worldPos, N, mat);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);

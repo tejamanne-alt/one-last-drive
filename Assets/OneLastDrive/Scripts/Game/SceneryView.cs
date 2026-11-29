@@ -133,7 +133,7 @@ namespace OneLastDrive.Game
                 case "windmill": k.Motion = 1; k.Rate = 70f; break;
                 case "pumpjack": k.Motion = 2; k.Rate = 0.22f; break;
             }
-            var tex = ModelLibrary.TextureOf(kit, model);
+            var maps = ModelLibrary.MapsOf(kit, model);
             var root = prefab.transform;
             // As ModelLibrary.Spawn turns a model built facing backwards (its Front marker behind it).
             var front = ModelLibrary.Find(root, "Front");
@@ -155,7 +155,7 @@ namespace OneLastDrive.Game
                 block.SetFloat(EmissionId, _night ? 1.6f : 1f);
                 block.SetFloat(ComicMaterials.OutlineWidthId, 1f);
                 block.SetColor(ComicMaterials.TextureTintId, Color.white);
-                if (tex != null) block.SetTexture(ComicMaterials.BaseMapId, tex);
+                maps?.BindTo(block);
                 var local = turn * root.worldToLocalMatrix * mf.transform.localToWorldMatrix;
                 bool moving = n == "Rotor" || (mf.transform.parent != null && mf.transform.parent.name == "Rotor");
                 for (int sm = 0; sm < mf.sharedMesh.subMeshCount; sm++)
