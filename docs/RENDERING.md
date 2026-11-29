@@ -52,6 +52,14 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
 `ComicPostFX` runs on the camera's HDR image: motion blur at speed, bloom past white, an exposure, ACES's tone curve
 and the state's grade, a lens vignette and grain (`OLD_Film`). That is the film, the L1 picture.
 
+**The print is off** (`ComicPostFX.Comic` = 0, since 29 Nov 2026). On the phone it covered the whole frame in
+coloured dot noise, cast it red-orange and framed it in a paper border (owner: "The game has become even worse and
+[un]viewable. Revert back the comic filter first and let's work on it again"). The game shows the film with its ink
+outlines (the hull on the models and the scene's edges); the film grain is down to 0.3. What follows describes the
+print as it stands, for working the comic look out again; `tools/preview/render_look.py --print` draws it.
+
+![Left, on the phone with the print on; right, the print off (the preview)](previews/print_off.jpg)
+
 Then `OLD_Comic` prints it, by `ComicPostFX.Comic` (0 the film, 1 the print). Its settings were **fitted** to the
 references by `tools/preview/fit_print.py`, which prints L1 and L7 (exposed up, as the night film is), scores each
 print against its comic patch by patch (colour as CIELAB delta E, detail at three sizes, ink coverage) and searches:
@@ -135,7 +143,7 @@ dust, the road's wear at a distance), not the print.
 
 - **Colours, light, fog, exposure:** per state and hour in `Palette.cs`.
 - **The film:** `ComicPostFX.Exposure`, `Contrast`, `Bloom`, `BloomThreshold`, `Vignette`, `Grain`.
-- **The print:** `ComicPostFX.Comic` (0 to 1), `LocalContrast`, `PrintColour` (the colour table's share), `DotSize`,
+- **The print:** `ComicPostFX.Comic` (0 to 1; off by default), `LocalContrast`, `PrintColour` (the colour table's share), `DotSize`,
   `Dots`, `DotDarkness`, `DotCoolness`, `Lines`, `LineSensitivity`, `Hatching`, `ShadowLevel`, `ShadowStart`, `Paper`,
   `PaperEdge`, `Misregister`, `Creases`. The defaults are `tools/preview/fit_print.py`'s; refit rather than hand-tune
   (it rewrites the colour tables too), and check with `comic_still.py` on L1 against L11.

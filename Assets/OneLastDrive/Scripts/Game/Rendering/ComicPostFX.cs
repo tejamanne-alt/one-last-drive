@@ -32,7 +32,9 @@ namespace OneLastDrive.Game.Rendering
         public float Hurt;
         public float Desaturate;
         public float Motion;                    // 0..1: the car's speed, for the motion blur (DriveSession sets it)
-        public float Ink = 1f, Grain = 1f;
+        // Grain moves every frame; at full strength it fizzed over the whole phone screen (owner, 29 Nov 2026, on the
+        // device: "The game has become even worse"). A trace of it is enough.
+        public float Ink = 1f, Grain = 0.3f;
         [Tooltip("Exposure before the filmic tone curve.")]
         public float Exposure = 1.25f;
         [Tooltip("Contrast round the middle, after the curve.")]
@@ -46,9 +48,13 @@ namespace OneLastDrive.Game.Rendering
 
         // The print's settings were fitted to the owner's references (tools/preview/fit_print.py: L1 printed against
         // L11, L7 against its comic); the dot size, the dots' cool cast and the local contrast were set from L11.
+        // Off: on the phone the print covered the whole frame in coloured dot noise, cast it red-orange (its colour
+        // table) and framed it in a paper border (owner, 29 Nov 2026: "The game has become even worse and [un]viewable.
+        // Revert back the comic filter first and let's work on it again"). The game shows the film, with its ink
+        // outlines; the print's code and settings stay here while the comic look is worked out again.
         [Header("The print (L11)")]
         [Tooltip("0: the film alone (L1). 1: printed as a comic (L11).")]
-        [Range(0f, 1f)] public float Comic = 1f;
+        [Range(0f, 1f)] public float Comic = 0f;
         [Tooltip("Each tone pulled from the picture round it, so clouds stand off the sky.")]
         public float LocalContrast = 0.5f;
         [Tooltip("How much of the print's colour table (fitted from the references) to use: 0 the film's colour.")]

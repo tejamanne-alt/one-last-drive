@@ -32,11 +32,12 @@ W, H = 2868, 1320          # iPhone 17 Pro Max, held sideways
 CACHE = os.path.join(tempfile.gettempdir(), "old_look_cache")
 
 # ComicPostFX's settings (its defaults), and the print's (fit_print.py's, which ComicPostFX's defaults also are).
-POST = dict(Exposure=1.25, Contrast=1.06, Bloom=0.55, BloomThreshold=1.1, Vignette=0.28, Grain=1.0, Ink=1.0,
+POST = dict(Exposure=1.25, Contrast=1.06, Bloom=0.55, BloomThreshold=1.1, Vignette=0.28, Grain=0.3, Ink=1.0,
             EdgeNormal=0.55, EdgeDepth=0.12)
 sys.path.insert(0, HERE)
 from comic_still import DEFAULTS as PRINT_DEFAULTS, lut_path, read_lut  # noqa: E402
 PRINT = {k: v for k, v in PRINT_DEFAULTS.items() if k.startswith("_Comic")}
+PRINT["_ComicA"] = (0.0,) + tuple(PRINT["_ComicA"][1:])     # off, as ComicPostFX.Comic is now; --print turns it on
 
 
 def lin(c):
@@ -334,10 +335,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
     ap.add_argument("out")
-    ap.add_argument("--film", action="store_true", help="the film alone, no print")
+    ap.add_argument("--film", action="store_true", help="the film alone, no print (the game's default now)")
+    ap.add_argument("--print", dest="printed", action="store_true", help="with the comic print (off in the game)")
     ap.add_argument("--speed", type=float, default=25.0, help="the car's speed, m/s, for the camera and motion blur")
     ap.add_argument("--set", action="append", default=[], help="override a print uniform, e.g. ComicA=1,0.5,1,0.0045")
     a = ap.parse_args()
+    if a.printed:
+        PRINT["_ComicA"] = (1.0,) + tuple(PRINT["_ComicA"][1:])
     for s in a.set:
         k, v = s.split("=")
         PRINT["_" + k.lstrip("_")] = tuple(float(x) for x in v.split(","))

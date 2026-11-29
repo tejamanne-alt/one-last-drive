@@ -11,8 +11,8 @@ shader code, compiled HLSL to SPIR-V with glslang and to GLSL with SPIRV-Cross, 
 - `render_look.py` draws the view as the game does, at the phone's resolution (2868 x 1320): the sky
   (`ComicSkyPaint.cginc`), the land (`ComicGroundPaint.cginc`), the road (`ComicRoadPaint.cginc`) and the models (as
   `ComicToon` draws them, with its ink hull), lit by `ComicLight.cginc` with the sun's shadow, in HDR; then the film and
-  the comic print (`ComicPrint.cginc`) with the scene's ink edges, as `ComicPostFX` does. `--film` stops before the
-  print. The camera sits where `ChaseCamera` puts it at `--speed` (m/s). The HLSL in `look/` wraps the game's files.
+  the comic print (`ComicPrint.cginc`) with the scene's ink edges, as `ComicPostFX` does. The print is off,
+  as it is in the game; `--print` turns it on. The camera sits where `ChaseCamera` puts it at `--speed` (m/s). The HLSL in `look/` wraps the game's files.
 - `fit_print.py` fits the print to the references: the colour tables (`Resources/Looks/print_*.bytes`) and the settings
   `ComicPostFX` and `comic_still.py` default to (see docs/RENDERING.md for how it scores).
 - `comic_still.py` prints any picture through the game's comic print. The owner's look references are one picture
