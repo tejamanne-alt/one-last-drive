@@ -222,6 +222,10 @@ namespace OneLastDrive.Game.Rendering
         /// <summary>
         /// Leaves and twigs (a model's "Leaves" part, r66_trees.py): ComicFoliage, alpha cut, both faces, light through
         /// the leaves. If it can't run here, ComicToon (the cards show square, but the game goes on).
+        /// A copy of the material asset (Resources/Materials/ComicFoliage), as ComicToon's: a build keeps a shader's
+        /// instanced variants only for a material asset with instancing on, and SceneryView draws every leaf card
+        /// instanced. Made only at runtime until 29 Nov 2026, the phone's build had none, and the verges' grass, the
+        /// corn and the cedars' crowns never drew (owner's playtest; every one drew in the editor, which strips nothing).
         /// </summary>
         public static Material Foliage
         {
@@ -229,8 +233,12 @@ namespace OneLastDrive.Game.Rendering
             {
                 EnsureGlobals();
                 if (_foliage != null) return _foliage;
+                var asset = Resources.Load<Material>("Materials/ComicFoliage");
                 var shader = LoadShader("ComicFoliage", "OneLastDrive/ComicFoliage");
-                if (shader != null && shader.isSupported) _foliage = new Material(shader) { name = "ComicFoliage", enableInstancing = true };
+                if (asset != null && asset.shader != null && asset.shader.isSupported)
+                    _foliage = new Material(asset) { name = "ComicFoliage (runtime)", enableInstancing = true };
+                else if (shader != null && shader.isSupported)
+                    _foliage = new Material(shader) { name = "ComicFoliage (runtime)", enableInstancing = true };
                 else
                 {
                     Debug.LogWarning("[OneLastDrive] ComicFoliage is missing or unsupported here; leaves fall back to ComicToon.");

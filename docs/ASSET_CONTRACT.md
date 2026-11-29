@@ -160,8 +160,8 @@ their real size, the barks made seamless (`tools/textures/photo_lib.py`); the co
 cottonwood's mid green (the look test found them pale yellow-olive under the low sun). The rules they add:
 
 - **Parts.** `Body` is the wood (ComicToon, textured). `Leaves` are the cards (ComicFoliage: alpha cut at 0.5,
-  both faces, light through the leaves; `ComicMaterials.For` picks it for any part named `Leaves...`). The corn
-  is all `Leaves`.
+  both faces, light through the leaves; `ComicMaterials.For` picks it for any part named `Leaves...`, a copy of
+  `Resources/Materials/ComicFoliage.mat` so a build keeps its instanced variants). The corn is all `Leaves`.
 - **Levels of detail.** `Body.LOD1` and `Leaves.LOD1` hold the limbs and a third of the clusters, larger;
   `Leaves.LOD2` is three crossed cards with a picture of the whole model. `SceneryView` picks by distance (the
   whole model nearer than 10 of its heights, LOD1 to 35, LOD2 beyond). A model spawned on its own gets a
