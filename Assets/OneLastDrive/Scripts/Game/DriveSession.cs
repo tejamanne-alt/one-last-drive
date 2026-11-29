@@ -52,6 +52,7 @@ namespace OneLastDrive.Game
             ComicMaterials.SetGlobalLook(Look);
             if (_sky != null) _sky.Configure(Look);
             if (_post != null) _post.ApplyLook(Look);
+            if (_cam != null) _cam.Height = Look.ChaseHeight > 0f ? Look.ChaseHeight : ChaseCamera.DefaultHeight;
 
             _world = _root.AddComponent<WorldView>();
             _world.Init(def, Look);
@@ -276,7 +277,7 @@ namespace OneLastDrive.Game
                     break;
                 case SimEventType.GangWrecked:
                     a?.SfxAt(SfxKind.Explosion, pos); _cam.Shake(0.4f);
-                    _entities.Burst(pos + Vector3.up, new Color(1f, 0.6f, 0.2f), 30);
+                    _entities.Explode(pos + Vector3.up, 0.8f);
                     break;
                 case SimEventType.Pit: a?.Sfx(SfxKind.Crash); SlowMo(0.4f); break;
                 case SimEventType.Harpooned: a?.Sfx(SfxKind.Harpoon); break;
@@ -287,11 +288,11 @@ namespace OneLastDrive.Game
                 case SimEventType.BossWeakPointHit: a?.Sfx(SfxKind.MetalClank); _cam.Shake(0.4f); break;
                 case SimEventType.BossWeakPointDestroyed:
                     a?.SfxAt(SfxKind.Explosion, pos); _cam.Shake(0.8f); Flash(0.4f);
-                    _entities.Burst(pos + Vector3.up * 1.5f, new Color(1f, 0.55f, 0.15f), 50);
+                    _entities.Explode(pos + Vector3.up * 1.5f, 1f);
                     break;
                 case SimEventType.BossDefeated:
                     a?.SfxAt(SfxKind.Explosion, pos, 1f); _cam.Shake(1.1f); Flash(0.6f); SlowMo(0.7f);
-                    _entities.Burst(pos + Vector3.up * 2f, new Color(1f, 0.5f, 0.1f), 120);
+                    _entities.Explode(pos + Vector3.up * 2f, 2.4f);
                     break;
                 case SimEventType.BarrelDropped: a?.Sfx(SfxKind.Barrel, 0.7f); break;
                 case SimEventType.ObstacleBroken:

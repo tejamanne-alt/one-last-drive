@@ -188,7 +188,8 @@ static class LandPreview
         sb.Append("\"gravel\":").Append(C(colors.Gravel)).Append(",\"gravelHalf\":").Append(F(Landscape.FarmRoadHalf)).Append(',');
         sb.Append("\"margin\":").Append(C(colors.Margin)).Append(",\"lawn\":").Append(C(colors.Lawn)).Append(",\"lot\":").Append(C(colors.Lot)).Append(",\"wild\":").Append(C(colors.Wild)).Append(',');
         sb.Append("\"night\":").Append(def.Time == TimeOfDay.Night ? "true" : "false").Append(',');
-        sb.Append("\"look\":{\"skyTop\":").Append(C(look.SkyTop)).Append(",\"skyHorizon\":").Append(C(look.SkyHorizon)).Append(",\"fog\":").Append(C(look.FogColor))
+        var mn = NightSky.MilkyNormal(look);
+        sb.Append("\"look\":{\"milkyNormal\":[").Append(F(mn.x)).Append(',').Append(F(mn.y)).Append(',').Append(F(mn.z)).Append("],\"chaseHeight\":").Append(F(look.ChaseHeight)).Append(",\"skyTop\":").Append(C(look.SkyTop)).Append(",\"skyHorizon\":").Append(C(look.SkyHorizon)).Append(",\"fog\":").Append(C(look.FogColor))
           .Append(",\"fogStart\":").Append(F(look.FogStart)).Append(",\"fogEnd\":").Append(F(look.FogEnd)).Append(",\"sun\":").Append(C(look.SunColor))
           .Append(",\"sunIntensity\":").Append(F(look.SunIntensity)).Append(",\"sunDir\":[").Append(F(look.SunDirection.x)).Append(',').Append(F(look.SunDirection.y)).Append(',').Append(F(look.SunDirection.z))
           .Append("],\"ambient\":").Append(C(look.AmbientColor)).Append(",\"shadowTint\":").Append(C(look.ShadowTint)).Append(",\"ink\":").Append(C(look.Ink))

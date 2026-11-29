@@ -23,7 +23,7 @@ namespace OneLastDrive.Game
         private BossUnit _bossUnit;
         private readonly List<int> _scratch = new List<int>();
         private readonly HashSet<int> _seen = new HashSet<int>();
-        private ParticleSystem _debris;
+        private ParticleSystem _debris, _fireball, _smokeBurst;
         private bool _night;
 
         /// <summary>The player car's body as drawn (pitched and rolled) and the top of it, for the dead riding on it.</summary>
@@ -64,6 +64,8 @@ namespace OneLastDrive.Game
             _root.SetParent(parent, false);
             _night = night;
             _debris = MakeBurst();
+            _fireball = MakeFireball();
+            _smokeBurst = MakeSmokeBurst();
         }
 
         public void Bind(LevelSim sim)
@@ -472,7 +474,7 @@ namespace OneLastDrive.Game
                     ring.transform.SetParent(go.transform, false);
                     ring.transform.localScale = new Vector3(1.4f / scale, 0.01f, 1.4f / scale) * 1.6f;
                     ring.transform.localPosition = new Vector3(0f, -0.2f, 0f);
-                    ring.GetComponent<Renderer>().sharedMaterial = ComicMaterials.FXAdditive;
+                    ring.GetComponent<Renderer>().sharedMaterial = ComicMaterials.FXGlow;
                     ring.name = "Ring";
                     _pickups[k.Id] = go;
                 }
@@ -514,7 +516,10 @@ namespace OneLastDrive.Game
                         var shape = ps.shape;
                         shape.shapeType = ParticleSystemShapeType.Sphere;
                         shape.radius = h.Radius * 0.5f;
-                        go.GetComponent<ParticleSystemRenderer>().sharedMaterial = ComicMaterials.FX;
+                        main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                        var smokeR = go.GetComponent<ParticleSystemRenderer>();
+                        smokeR.sharedMaterial = ComicMaterials.FX;
+                        smokeR.maxParticleSize = 0.6f;
                         break;
                 }
                 go.transform.position = Conv.V(h.Position) + Vector3.up * 0.03f;
@@ -530,6 +535,96 @@ namespace OneLastDrive.Game
         }
 
         // ------------------------------------------------------------ bursts
+
+        /// <summary>A world-space particle system under the entities, emitted by hand.</summary>
+        private ParticleSystem MakeSystem(string name, Material mat, int max, float maxScreen)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.maxParticles = max;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            var em = ps.emission;
+            em.rateOverTime = 0f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = mat;
+            r.maxParticleSize = maxScreen;     // (of the screen's height: nothing near the camera fills the screen)
+            return ps;
+        }
+
+        /// <summary>A fireball: flame (ComicMaterials.FlameTexture) swelling out from the blast, white-yellow at its
+        /// heart going orange, then deep red and gone in under a second.</summary>
+        private ParticleSystem MakeFireball()
+        {
+            var ps = MakeSystem("Fireball", ComicMaterials.FXAdditive, 300, 0.45f);
+            var main = ps.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.9f);
+            main.startSize = new ParticleSystem.MinMaxCurve(1.2f, 2.6f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 6f);
+            main.gravityModifier = -0.25f;
+            var shape = ps.shape;
+            shape.radius = 0.8f;
+            var sol = ps.sizeOverLifetime;
+            sol.enabled = true;
+            sol.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.5f, 1f, 1.6f));
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.92f, 0.65f), 0f), new GradientColorKey(new Color(1f, 0.55f, 0.15f), 0.3f),
+                              new GradientColorKey(new Color(0.75f, 0.18f, 0.05f), 0.7f), new GradientColorKey(new Color(0.25f, 0.06f, 0.02f), 1f) },
+                      new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.85f, 0.45f), new GradientAlphaKey(0f, 1f) });
+            col.color = g;
+            return ps;
+        }
+
+        /// <summary>The smoke after a blast: dark billows (ComicMaterials.SmokeTexture) rolling up and spreading.</summary>
+        private ParticleSystem MakeSmokeBurst()
+        {
+            var ps = MakeSystem("BlastSmoke", ComicMaterials.FX, 200, 0.6f);
+            var main = ps.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(2f, 3.6f);
+            main.startSize = new ParticleSystem.MinMaxCurve(1.8f, 3.6f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.4f, 2f);
+            main.gravityModifier = -0.12f;
+            var shape = ps.shape;
+            shape.radius = 1f;
+            var sol = ps.sizeOverLifetime;
+            sol.enabled = true;
+            sol.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.6f, 1f, 2f));
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0f, 1f) });
+            col.color = g;
+            return ps;
+        }
+
+        /// <summary>An explosion (a raider wrecked, the war-rig's tanks and the war-rig itself): a fireball, its smoke and
+        /// a spray of dark debris, all scaled by `size` (1: a car).</summary>
+        public void Explode(Vector3 pos, float size)
+        {
+            if (_fireball == null) return;
+            var fire = new ParticleSystem.EmitParams { position = pos, applyShapeToPosition = true, startSize = 0f };
+            int n = Mathf.RoundToInt(16f * size);
+            for (int i = 0; i < n; i++)
+            {
+                fire.startSize = Random.Range(1.2f, 2.6f) * Mathf.Sqrt(size);
+                _fireball.Emit(fire, 1);
+            }
+            var smoke = new ParticleSystem.EmitParams { position = pos + Vector3.up * 0.8f, applyShapeToPosition = true,
+                                                        startColor = new Color(0.16f, 0.15f, 0.14f, 0.75f) };
+            for (int i = 0; i < Mathf.RoundToInt(10f * size); i++)
+            {
+                smoke.startSize = Random.Range(1.8f, 3.6f) * Mathf.Sqrt(size);
+                _smokeBurst.Emit(smoke, 1);
+            }
+            Burst(pos, new Color(0.14f, 0.12f, 0.1f), Mathf.RoundToInt(24f * size));
+        }
 
         private ParticleSystem MakeBurst()
         {
@@ -548,7 +643,10 @@ namespace OneLastDrive.Game
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Sphere;
             shape.radius = 0.4f;
-            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = ComicMaterials.FX;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.06f, 0.2f);       // chips, not puffs
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = ComicMaterials.FXChip;
+            r.maxParticleSize = 0.05f;
             return ps;
         }
 

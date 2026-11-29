@@ -72,7 +72,8 @@ namespace OneLastDrive.Game.Rendering
         /// <summary>The ComicToon LOD with the ink hull pass; below this (Low tier) the hull is skipped.</summary>
         public const int OutlineLod = 300;
 
-        private static Material _toon, _fx, _fxAdditive, _fxAdditiveFlat;
+        private static Material _toon, _fx, _fxChip, _fxAdditive, _fxGlow, _fxAdditiveFlat;
+        private static Texture2D _smokeTex, _flameTex;
         private static readonly Dictionary<Color32, Material> _unlit = new Dictionary<Color32, Material>();
         private static MaterialPropertyBlock _mpb;
         private static float _outlineScale = 1f;
@@ -91,28 +92,66 @@ namespace OneLastDrive.Game.Rendering
             }
         }
 
-        /// <summary>Alpha-blended, radial falloff, halftone-dithered edge: smoke, dust, debris puffs.</summary>
-        public static Material FX
+        // The effects are soft and photographic, as the rest of the world now is: smoke a billow of soft noise, fire a
+        // flickering flame, fading out close to the camera (owner's playtest, 29 Nov 2026: a damaged car's smoke drawn
+        // in halftone dots filled the screen with dots, and the war-rig's explosion stood as orange dots and bars).
+
+        /// <summary>Alpha-blended smoke and dust: a soft billow (SmokeTexture), gone within 2 m of the camera.</summary>
+        public static Material FX => _fx != null ? _fx : (_fx = Effect("ComicFX", false, SmokeTexture, false, 2f));
+
+        /// <summary>Alpha-blended debris chips: small soft dots, gone within 0.6 m of the camera.</summary>
+        public static Material FXChip => _fxChip != null ? _fxChip : (_fxChip = Effect("ComicFXChip", false, null, true, 0.6f));
+
+        /// <summary>Additive fire (FlameTexture): the boost flame, a burning engine, fireballs. Feeds the post glow.</summary>
+        public static Material FXAdditive => _fxAdditive != null ? _fxAdditive : (_fxAdditive = Effect("ComicFXAdditive", true, FlameTexture, false, 1.2f));
+
+        /// <summary>Additive glow with a radial falloff and no texture: the pickups' rings.</summary>
+        public static Material FXGlow => _fxGlow != null ? _fxGlow : (_fxGlow = Effect("ComicFXGlow", true, null, true, 0f));
+
+        private static Material Effect(string name, bool additive, Texture2D tex, bool radial, float nearFade)
         {
-            get
-            {
-                EnsureGlobals();
-                if (_fx == null)
-                    _fx = CreateUnlit("ComicFX", BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, false, CullMode.Off, ColorWriteMask.Red | ColorWriteMask.Green | ColorWriteMask.Blue, true, true, false, false, 3000);
-                return _fx;
-            }
+            EnsureGlobals();
+            var m = additive
+                ? CreateUnlit(name, BlendMode.One, BlendMode.One, false, CullMode.Off, ColorWriteMask.All, radial, nearFade, true, true, 3001)
+                : CreateUnlit(name, BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, false, CullMode.Off, ColorWriteMask.Red | ColorWriteMask.Green | ColorWriteMask.Blue, radial, nearFade, false, false, 3000);
+            if (tex != null) m.SetTexture("_MainTex", tex);
+            return m;
         }
 
-        /// <summary>Additive glow with radial falloff: boost flame, sparks, muzzle-free flashes. Feeds the post glow.</summary>
-        public static Material FXAdditive
+        /// <summary>A puff of smoke: soft fractal noise in a round, soft-edged billow (white; the particle tints it).</summary>
+        public static Texture2D SmokeTexture => _smokeTex != null ? _smokeTex : (_smokeTex = SoftTexture("Smoke", 17.3f, false));
+
+        /// <summary>A tongue of flame: a hot core, ragged above, in streaks (white; the particle tints it).</summary>
+        public static Texture2D FlameTexture => _flameTex != null ? _flameTex : (_flameTex = SoftTexture("Flame", 51.9f, true));
+
+        private static Texture2D SoftTexture(string name, float seed, bool flame)
         {
-            get
+            const int n = 128;
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f;
+                    float noise = 0f, amp = 0.5f, f = 2.5f;
+                    for (int o = 0; o < 4; o++, amp *= 0.5f, f *= 2.1f)
+                        noise += Mathf.PerlinNoise(seed + u * f, seed * 0.7f + (flame ? v * 0.45f : v) * f) * amp;   // flame: streaked upward
+                    float r;
+                    if (flame) r = Mathf.Sqrt(u * u * 1.6f + (v < 0f ? v * v * 1.4f : v * v * 0.55f));                // longer upward
+                    else r = Mathf.Sqrt(u * u + v * v);
+                    float edge = Mathf.Clamp01(1f - r + (noise - 0.47f) * 0.9f);
+                    float a = edge * edge * (3f - 2f * edge) * Mathf.Lerp(0.55f, 1f, noise);
+                    a *= Mathf.Clamp01(Mathf.Min(1f - Mathf.Abs(u), 1f - Mathf.Abs(v)) / 0.15f);   // nothing at the border: no straight cut
+                    float glow = flame ? Mathf.Lerp(0.75f, 1f, Mathf.Clamp01(1.4f - r * 1.6f)) : Mathf.Lerp(0.8f, 1f, noise);
+                    byte g = (byte)(Mathf.Clamp01(glow) * 255f);
+                    px[y * n + x] = new Color32(g, g, g, (byte)(Mathf.Clamp01(a) * 255f));
+                }
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, true, true)
             {
-                EnsureGlobals();
-                if (_fxAdditive == null)
-                    _fxAdditive = CreateUnlit("ComicFXAdditive", BlendMode.One, BlendMode.One, false, CullMode.Off, ColorWriteMask.All, true, false, true, true, 3001);
-                return _fxAdditive;
-            }
+                name = name, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, hideFlags = HideFlags.DontSave,
+            };
+            t.SetPixels32(px);
+            t.Apply(true, true);
+            return t;
         }
 
         /// <summary>Additive glow without radial falloff (alpha from vertex colour): headlight cones, light shafts.</summary>
@@ -122,7 +161,7 @@ namespace OneLastDrive.Game.Rendering
             {
                 EnsureGlobals();
                 if (_fxAdditiveFlat == null)
-                    _fxAdditiveFlat = CreateUnlit("ComicFXAdditiveFlat", BlendMode.One, BlendMode.One, false, CullMode.Off, ColorWriteMask.All, false, false, true, true, 3001);
+                    _fxAdditiveFlat = CreateUnlit("ComicFXAdditiveFlat", BlendMode.One, BlendMode.One, false, CullMode.Off, ColorWriteMask.All, false, 0f, true, true, 3001);
                 return _fxAdditiveFlat;
             }
         }
@@ -183,6 +222,10 @@ namespace OneLastDrive.Game.Rendering
         /// <summary>
         /// Leaves and twigs (a model's "Leaves" part, r66_trees.py): ComicFoliage, alpha cut, both faces, light through
         /// the leaves. If it can't run here, ComicToon (the cards show square, but the game goes on).
+        /// A copy of the material asset (Resources/Materials/ComicFoliage), as ComicToon's: a build keeps a shader's
+        /// instanced variants only for a material asset with instancing on, and SceneryView draws every leaf card
+        /// instanced. Made only at runtime until 29 Nov 2026, the phone's build had none, and the verges' grass, the
+        /// corn and the cedars' crowns never drew (owner's playtest; every one drew in the editor, which strips nothing).
         /// </summary>
         public static Material Foliage
         {
@@ -190,8 +233,12 @@ namespace OneLastDrive.Game.Rendering
             {
                 EnsureGlobals();
                 if (_foliage != null) return _foliage;
+                var asset = Resources.Load<Material>("Materials/ComicFoliage");
                 var shader = LoadShader("ComicFoliage", "OneLastDrive/ComicFoliage");
-                if (shader != null && shader.isSupported) _foliage = new Material(shader) { name = "ComicFoliage", enableInstancing = true };
+                if (asset != null && asset.shader != null && asset.shader.isSupported)
+                    _foliage = new Material(asset) { name = "ComicFoliage (runtime)", enableInstancing = true };
+                else if (shader != null && shader.isSupported)
+                    _foliage = new Material(shader) { name = "ComicFoliage (runtime)", enableInstancing = true };
                 else
                 {
                     Debug.LogWarning("[OneLastDrive] ComicFoliage is missing or unsupported here; leaves fall back to ComicToon.");
@@ -245,7 +292,7 @@ namespace OneLastDrive.Game.Rendering
             Color32 key = c;
             if (_unlit.TryGetValue(key, out var m) && m != null) return m;
             m = CreateUnlit("ComicUnlit " + ColorUtility.ToHtmlStringRGBA(c), BlendMode.One, BlendMode.Zero, true, CullMode.Back,
-                ColorWriteMask.Red | ColorWriteMask.Green | ColorWriteMask.Blue, false, false, false, false, 2010);
+                ColorWriteMask.Red | ColorWriteMask.Green | ColorWriteMask.Blue, false, 0f, false, false, 2010);
             m.SetColor(ColorId, c);
             m.SetFloat("_OffsetFactor", -1f);
             m.SetFloat("_OffsetUnits", -1f);
@@ -420,7 +467,7 @@ namespace OneLastDrive.Game.Rendering
         }
 
         private static Material CreateUnlit(string name, BlendMode src, BlendMode dst, bool zwrite, CullMode cull, ColorWriteMask mask,
-            bool radial, bool dither, bool additive, bool glowMask, int queue)
+            bool radial, float nearFade, bool additive, bool glowMask, int queue)
         {
             var m = new Material(LoadShader("ComicUnlit", "OneLastDrive/ComicUnlit")) { name = name };
             m.SetFloat("_SrcBlend", (float)src);
@@ -429,7 +476,7 @@ namespace OneLastDrive.Game.Rendering
             m.SetFloat("_Cull", (float)cull);
             m.SetFloat("_ColorMask", (float)mask);
             m.SetFloat("_Radial", radial ? 1f : 0f);
-            m.SetFloat("_Dither", dither ? 1f : 0f);
+            m.SetFloat("_NearFade", nearFade);
             m.SetFloat("_Additive", additive ? 1f : 0f);
             m.SetFloat("_GlowMask", glowMask ? 1f : 0f);
             if (!zwrite) m.SetOverrideTag("RenderType", "Transparent");

@@ -100,7 +100,8 @@ dotnet build sim/UnityCompileCheck/Game         # runtime scripts compile agains
 dotnet build sim/UnityCompileCheck/Editor       # editor scripts compile against UnityEditor
 python tools/blender/build_all.py               # rebuild models (needs pip install bpy==5.2.3)
 python tools/blender/verify_exports.py          # re-import every FBX and check the contract
-python3 tools/shadercheck/check.py Assets/OneLastDrive/Resources/Shaders/*.shader   # needs glslang
+python3 tools/shaders/check_unity_shaders.py   # every shader's passes against Unity stand-ins (needs glslang)
+bash tools/shaders/check_ground.sh             # the ground, road, light and print includes on their own
 python3 -I tools/textures/ground_tiles.py      # the ground photos as game tiles (art/references/ground)
 ```
 

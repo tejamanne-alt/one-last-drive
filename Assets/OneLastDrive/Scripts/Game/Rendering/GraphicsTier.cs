@@ -25,17 +25,15 @@ namespace OneLastDrive.Game.Rendering
 
         public static string Name(int tier) => tier <= Low ? "Low" : (tier == Medium ? "Medium" : "High");
 
-        /// <summary>Desktop and editor: High. Phones: by memory, cores and GPU feature level.</summary>
+        /// <summary>Desktop and editor: High. Phones: by memory (6 GB and up: every iPhone since the 13 Pro and the
+        /// Android flagships), the FramePacer stepping resolution and frame rate down if one can't hold 60. (Cores and
+        /// the shader level read differently on Metal and Vulkan; they no longer decide.)</summary>
         public static int AutoDetect()
         {
             if (!Application.isMobilePlatform) return High;
             int mem = SystemInfo.systemMemorySize;
-            int cores = SystemInfo.processorCount;
-            int shaderLevel = SystemInfo.graphicsShaderLevel;
-            // Recent iPhones have six cores (two performance, four efficiency) and plenty of GPU;
-            // the FramePacer still steps down if a phone can't hold 60 fps.
-            if (mem >= 6000 && cores >= 6 && shaderLevel >= 50) return High;
-            if (mem >= 3500 && shaderLevel >= 35) return Medium;
+            if (mem >= 5500) return High;
+            if (mem >= 3500) return Medium;
             return Low;
         }
 

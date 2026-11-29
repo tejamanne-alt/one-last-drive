@@ -11,6 +11,11 @@ namespace OneLastDrive.Game
     public sealed class GameSettings
     {
         public int GraphicsTier = -1;     // -1 auto
+        // Saves from before the FramePacer stepped resolution and frame rate down first held tiers chosen while it
+        // didn't (owner, 29 Nov 2026 playtest: "Graphics setting says LOW", on an iPhone 17 Pro Max): below this
+        // version a saved tier goes back to AUTO once.
+        public int GraphicsVersion;
+        public const int CurrentGraphicsVersion = 1;
         public bool TiltSteering;
         public float Master = 0.9f, Music = 0.7f, Sfx = 0.9f;
     }
@@ -109,6 +114,12 @@ namespace OneLastDrive.Game
                 _save = new SaveGame();
             }
             if (_save.Settings == null) _save.Settings = new GameSettings();
+            if (_save.Settings.GraphicsVersion < GameSettings.CurrentGraphicsVersion)
+            {
+                _save.Settings.GraphicsTier = -1;
+                _save.Settings.GraphicsVersion = GameSettings.CurrentGraphicsVersion;
+                WriteSave();
+            }
         }
 
         private void WriteSave()
@@ -438,7 +449,9 @@ namespace OneLastDrive.Game
             ComicGui.Begin();
             ComicGui.Lettering(new Vector2(320f, 110f), "SETTINGS", 80, ComicGui.Caption, -3f, 5f);
             var s = _save.Settings;
-            string tier = s.GraphicsTier < 0 ? "AUTO" : (s.GraphicsTier == 0 ? "LOW" : s.GraphicsTier == 1 ? "MEDIUM" : "HIGH");
+            // AUTO says what it chose, so a phone on the wrong tier shows it here.
+            string tier = s.GraphicsTier < 0 ? "AUTO (" + GraphicsTier.Name(GraphicsTier.AutoDetect()).ToUpperInvariant() + ")"
+                                             : GraphicsTier.Name(s.GraphicsTier).ToUpperInvariant();
             string[] items =
             {
                 "GRAPHICS: " + tier,

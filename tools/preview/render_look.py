@@ -308,7 +308,7 @@ def gl(p):
     return (p[0], p[1], -p[2])
 
 
-def chase(car, fwd, width, rear, near_wheel, speed):
+def chase(car, fwd, width, rear, near_wheel, speed, height=1.9):
     """Where ChaseCamera puts itself behind the car at this speed (Follow, BackFor, Frame), in Unity's axes."""
     aspect = W / H
     k = min(1.0, max(0.0, speed / 55.0))
@@ -316,7 +316,7 @@ def chase(car, fwd, width, rear, near_wheel, speed):
     vfov = 2 * math.degrees(math.atan(math.tan(math.radians(hfov / 2)) / aspect))
     t = min(1.0, max(0.0, speed / 22.0))
     size = 0.35 + (0.20 - 0.35) * (t * t * (3 - 2 * t))
-    up = 1.9 + k * 0.3
+    up = height + k * 0.3                    # ChaseCamera.Height, the look's ChaseHeight
     tan_v = math.tan(math.radians(vfov / 2))
     tan_h = tan_v * aspect
     aim = math.atan((2 * 0.17 - 1) * tan_v)
@@ -489,7 +489,8 @@ def main():
     carm = load_model(car["model"])
     if view["view"] == "chase" and carm is not None:
         wheelbase = 2.75
-        eye, at, vfov = chase(car["pos"], car["fwd"], carm["width"], carm["rear"] - 0.3, wheelbase * 0.5, a.speed)
+        eye, at, vfov = chase(car["pos"], car["fwd"], carm["width"], carm["rear"] - 0.3, wheelbase * 0.5, a.speed,
+                              view["look"].get("chaseHeight") or 1.9)
     else:
         eye, at = np.array(view["eye"]), np.array(view["at"])
         vfov = 2 * math.degrees(math.atan(math.tan(math.radians(64 / 2)) / (W / H)))
@@ -666,7 +667,7 @@ def main():
     setu(sky, "_DiscCos", math.cos(math.radians(2.2 if moon else 1.8)))
     setu(sky, "_MoonMode", 1.0 if moon else 0.0)
     setu(sky, "_Stars", float(lk["stars"]))
-    setu(sky, "_MilkyNormal", (0.42, 0.5, 0.76, 0.0))
+    setu(sky, "_MilkyNormal", tuple(lk.get("milkyNormal", [0.42, 0.5, 0.76])) + (0.0,))     # the game's, NightSky.MilkyNormal
     setu(sky, "_CloudCover", 0.76 if moon else 0.5)
     ctx.vertex_array(sky, [(quad, "2f", "in_xy")]).render()
     if lk["stars"] > 0.01:
@@ -675,6 +676,19 @@ def main():
         d /= np.linalg.norm(d, axis=1, keepdims=True)
         d[:, 1] = np.abs(d[:, 1])
         b = rng.random(2600) ** 3
+        # And the denser, fainter river along the Milky Way, as SkyRig.BuildMilkyWay lays it (1200 about the band,
+        # 0.08 either side): without it the band read as a smudge of cloud.
+        mn = np.array(lk.get("milkyNormal", [0.42, 0.5, 0.76]), "f8")
+        mn /= np.linalg.norm(mn)
+        e1 = np.cross(mn, [0.0, 1.0, 0.0] if abs(mn[1]) < 0.99 else [1.0, 0.0, 0.0])
+        e1 /= np.linalg.norm(e1)
+        e2 = np.cross(mn, e1)
+        t = rng.random(1200) * 2 * np.pi
+        rd = np.cos(t)[:, None] * e1 + np.sin(t)[:, None] * e2 + rng.normal(size=(1200, 1)) * 0.08 * mn
+        rd /= np.linalg.norm(rd, axis=1, keepdims=True)
+        keep = rd[:, 1] > -0.05
+        d = np.concatenate([d, rd[keep]])
+        b = np.concatenate([b, (rng.random(1200) ** 3 * 0.5 + 0.08)[keep]])
         sp = ctx.program(vertex_shader=VS_STARS, fragment_shader=FS_STARS)
         sp["vp"].write((proj @ rot_only).T.astype("f4").tobytes())
         sp["stars"].value = float(lk["stars"])

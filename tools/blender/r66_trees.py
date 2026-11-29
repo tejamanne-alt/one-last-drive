@@ -65,12 +65,14 @@ def bark(name, across=2):
     return P.bark_strip(os.path.join(NATURE, name + ".png"), ATLAS // 4, ATLAS, across)
 
 
-def clusters(name, rng, card, n, spray=0.6, grow=1.0, **kw):
+def clusters(name, rng, card, n, spray=0.6, grow=1.0, tone=None, **kw):
     """The two cluster pictures (512 px) for a `card`-metre card: n sprays from the sheet (each quarter `spray` metres
-    across, as its prompt asked; `grow` scales them, for twigs, which have no size of their own) fanned from a twig."""
+    across, as its prompt asked; `grow` scales them, for twigs, which have no size of their own) fanned from a twig;
+    `tone` (gain, saturation) takes their colour to a leaf's (photo_lib.tone)."""
     pieces, px = sheet(name)
     scale = 512 * spray / card / (px / 2) * grow
-    return [P.to_u8(P.cluster(pieces, 512, scale, rng, n, **kw)) for _ in range(2)]
+    out = [P.cluster(pieces, 512, scale, rng, n, **kw) for _ in range(2)]
+    return [P.to_u8(P.tone(c, *tone) if tone else c) for c in out]
 
 
 
@@ -461,8 +463,11 @@ def build_cottonwood():
     """A plains cottonwood, about 13 m: a short thick bole parting into a few great limbs, a broad, broken crown."""
     global COTTONWOOD_ATLAS
     rng = np.random.default_rng(66)
+    # The leaves toned down to a summer cottonwood's: the sheet's (L* 54, b* 40) lit pale yellow-olive under the low
+    # sun, where L2's Illinois trees are a muted mid green (L* 40, b* 14) (the look test, 29 Nov 2026).
     COTTONWOOD_ATLAS = paint_atlas(rng, bark("tree_cottonwood_bark"),
-                                   clusters("tree_cottonwood_leaves", rng, 1.9, 18, fan=150, root=(0.5, 0.62), spread=0.16))
+                                   clusters("tree_cottonwood_leaves", rng, 1.9, 18, tone=(0.6, 0.62), fan=150,
+                                            root=(0.5, 0.62), spread=0.16))
     K.reset_scene()
     crown_c, crown_r = (0.0, 0.0, 8.2), (6.0, 5.6, 4.6)
     nodes, parent = colonise(rng, _trunk(3.0, (0.05, 0.02), 8), _ellipsoid(crown_c, crown_r, 3.6, hollow=0.25),

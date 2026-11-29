@@ -114,15 +114,17 @@ namespace OneLastDrive.Game
                     yield return null;
                     if (Time.realtimeSinceStartup - started > timeout) break;
                 }
-                // DIAG (diag-grass-capture): WaitForEndOfFrame never resumes in a batch-mode editor (Unity in Docker
-                // hung here for an hour); Render() draws the camera into its own target, so the next frame will do.
-                Debug.Log($"[LookCapture] {name}: settled after {Time.realtimeSinceStartup - started:F0} s; rendering");
+                // Not WaitForEndOfFrame: in a batch-mode editor (Unity in Docker, 29 Nov 2026) it never resumed and the
+                // capture hung an hour before its first shot. Render() draws the camera into its own target, so the
+                // next frame will do, after one more update: the scenery queues its instanced draws during the
+                // session's update, and the frame that renders must queue them again.
+                Debug.Log($"[LookCapture] {name}: settled after {Time.realtimeSinceStartup - started:F0} s; rendering");   // DIAG
                 yield return null;
                 string file = Path.Combine(outDir, name + ".png");
                 try
                 {
-                    SceneryView.DiagFrame = true;
-                    session.Update(Time.captureDeltaTime, false);   // DIAG: queue this frame's instanced scenery
+                    SceneryView.DiagFrame = true;   // DIAG
+                    session.Update(Time.captureDeltaTime, false);
                     File.WriteAllBytes(file, Render(cam.Cam, w, h));
                     Debug.Log($"[SceneryDiag] {name} cam={cam.Cam.transform.position} drawn (kind: instances, within 40 m): {SceneryView.DiagReport()}");
                     bool night = session.Def.Time == TimeOfDay.Night;
