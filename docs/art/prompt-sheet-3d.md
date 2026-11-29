@@ -31,7 +31,7 @@ Each person and zombie has its own fixes under its steps.
 
 101 images: 13 people and zombies with four view prompts each (3 people, 7 zombies, 3 optional story characters), 54 2 by 2 sheets (21 vehicles, 21 props and buildings, 8 trees, plants and rocks, 4 upgrades), and 34 photo sheets of leaves, bark, crops, grasses and the ground. Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).
 
-Where they stand: 38 in the game from your Meshy models, 8 built from parts after their sheets, 3 grown in Blender, 12 scripted stand-ins, 40 not made yet. Each asset says which below; the prompts of the ones in the game from Meshy describe them as delivered.
+Where they stand: 38 in the game from your Meshy models, 8 built from parts after their sheets, 3 grown in Blender, 12 scripted stand-ins, 13 images made, waiting to be built in, 27 not made yet. Each asset says which below; the prompts of the ones in the game from Meshy describe them as delivered.
 
 Kept scripted, with no sheet (Meshy won't do them better): `fence_segment`, `jersey_barrier`, `street_light`, `telephone_pole`, `route66_shield`, `oil_slick_decal`, `caltrops`, `radio_tower`, `corn_patch`, and the upgrades `armor_plate_l`, `armor_plate_r`, `cage_windows`, `caltrop_dropper`, `nitrous_tanks`, `oil_dropper`, `reinforced_grille`, `smoke_canister`, `turbo_scoop`. Built from parts with no sheet (the towns' and farms' pieces): `grain_bin`, `stave_silo`, `machine_shed`, `yard_light`, `wind_turbine`, `pumpjack`, `store_brick`, `store_buff`, `store_corner`, `store_low`, `house_bungalow`, `house_foursquare`, `church`.
 
@@ -1053,7 +1053,7 @@ Art style: cinematic realism, a photorealistic, film-quality vehicle, as a refer
 
 ### 12. Dominion Brigand (a 1970-style muscle coupe, a find) · `dominion_brigand`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/dominion_brigand_views.png`); not in the game yet.
 
 Save as `dominion_brigand_views.png` · Landscape 3:2 · Attach: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/dominion_brigand.glb`
 
@@ -1701,7 +1701,7 @@ Art style: cinematic realism, as a reference for building a 3D model for a serio
 
 ### 54. Cottonwood leaves · `tree_cottonwood_leaves`
 
-**Not made yet.** Save it as `art/references/nature/tree_cottonwood_leaves.png`.
+**Image made.** `art/references/nature/tree_cottonwood_leaves.png` is in the repo.
 
 Save as `art/references/nature/tree_cottonwood_leaves.png` · Square 1:1 · Attach: `tree_cottonwood_views.png` · Used for: The cottonwood's leaf cards, near and middle distance.
 
@@ -1715,7 +1715,7 @@ Style: a real photograph, like a botanical reference photo or a photogrammetry s
 
 ### 55. Cottonwood bark · `tree_cottonwood_bark`
 
-**Not made yet.** Save it as `art/references/nature/tree_cottonwood_bark.png`.
+**Image made.** `art/references/nature/tree_cottonwood_bark.png` is in the repo.
 
 Save as `art/references/nature/tree_cottonwood_bark.png` · Square 1:1 · Attach: nothing · Used for: The cottonwood's trunk and limbs.
 
@@ -1745,7 +1745,7 @@ Art style: cinematic realism, as a reference for building a 3D model for a serio
 
 ### 57. Dead tree twigs · `tree_dead_twigs`
 
-**Not made yet.** Save it as `art/references/nature/tree_dead_twigs.png`.
+**Image made.** `art/references/nature/tree_dead_twigs.png` is in the repo.
 
 Save as `art/references/nature/tree_dead_twigs.png` · Square 1:1 · Attach: `tree_dead_views.png` · Used for: The dead tree's crown of bare twigs.
 
@@ -1759,7 +1759,7 @@ Style: a real photograph, like a botanical reference photo or a photogrammetry s
 
 ### 58. Dead tree wood and bark · `tree_dead_bark`
 
-**Not made yet.** Save it as `art/references/nature/tree_dead_bark.png`.
+**Image made.** `art/references/nature/tree_dead_bark.png` is in the repo.
 
 Save as `art/references/nature/tree_dead_bark.png` · Square 1:1 · Attach: nothing · Used for: The dead tree's trunk and limbs.
 
@@ -1773,7 +1773,7 @@ Style: a real photograph, like a botanical reference photo or a photogrammetry s
 
 ### 59. Eastern red cedar · `tree_cedar`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/tree_cedar_views.png`); not in the game yet.
 
 Save as `tree_cedar_views.png` · Square 1:1 · Attach: nothing · For the tree builder's shape, not Meshy
 
@@ -1789,7 +1789,7 @@ Art style: cinematic realism, as a reference for building a 3D model for a serio
 
 ### 60. Cedar foliage · `tree_cedar_foliage`
 
-**Not made yet.** Save it as `art/references/nature/tree_cedar_foliage.png`.
+**Image made.** `art/references/nature/tree_cedar_foliage.png` is in the repo.
 
 Save as `art/references/nature/tree_cedar_foliage.png` · Square 1:1 · Attach: `tree_cedar_views.png` · Used for: The cedar's foliage cards (a new tree for the Oklahoma levels).
 
@@ -1803,7 +1803,7 @@ Style: a real photograph, like a botanical reference photo or a photogrammetry s
 
 ### 61. Cedar bark · `tree_cedar_bark`
 
-**Not made yet.** Save it as `art/references/nature/tree_cedar_bark.png`.
+**Image made.** `art/references/nature/tree_cedar_bark.png` is in the repo.
 
 Save as `art/references/nature/tree_cedar_bark.png` · Square 1:1 · Attach: nothing · Used for: The cedar's trunk.
 
@@ -1833,7 +1833,7 @@ Art style: cinematic realism, as a reference for building a 3D model for a serio
 
 ### 63. Bush leaves · `bush_leaves`
 
-**Not made yet.** Save it as `art/references/nature/bush_leaves.png`.
+**Image made.** `art/references/nature/bush_leaves.png` is in the repo.
 
 Save as `art/references/nature/bush_leaves.png` · Square 1:1 · Attach: `bush_views.png` · Used for: The bush's leaf cards.
 
@@ -1847,7 +1847,7 @@ Style: a real photograph, like a botanical reference photo or a photogrammetry s
 
 ### 64. Corn plants · `corn_plants`
 
-**Not made yet.** Save it as `art/references/nature/corn_plants.png`.
+**Image made.** `art/references/nature/corn_plants.png` is in the repo.
 
 Save as `art/references/nature/corn_plants.png` · Square 1:1 · Attach: nothing · Used for: The corn patches' plant cards (each patch is 42 plants).
 
@@ -1861,7 +1861,7 @@ Style: a real photograph, like a botanical reference photo or a photogrammetry s
 
 ### 65. Roadside grasses and weeds (Illinois) · `verge_weeds_illinois`
 
-**Not made yet.** Save it as `art/references/nature/verge_weeds_illinois.png`.
+**Image made.** `art/references/nature/verge_weeds_illinois.png` is in the repo.
 
 Save as `art/references/nature/verge_weeds_illinois.png` · Square 1:1 · Attach: nothing · Used for: New: verges, fence lines and field edges, as L1's overgrown verges (I'd add them to the scenery).
 
@@ -1875,7 +1875,7 @@ Style: a real photograph, like a botanical reference photo or a photogrammetry s
 
 ### 66. Prairie grasses (Oklahoma) · `prairie_grass_oklahoma`
 
-**Not made yet.** Save it as `art/references/nature/prairie_grass_oklahoma.png`.
+**Image made.** `art/references/nature/prairie_grass_oklahoma.png` is in the repo.
 
 Save as `art/references/nature/prairie_grass_oklahoma.png` · Square 1:1 · Attach: nothing · Used for: New: verges and open range on the Oklahoma levels (I'd add them to the scenery).
 
@@ -1917,7 +1917,7 @@ Art style: cinematic realism, as a reference for building a 3D model for a serio
 
 ### 69. Field boulder · `rock_granite`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/rock_granite_views.png`); not in the game yet.
 
 Save as `rock_granite_views.png` · Square 1:1 · Attach: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/rock_granite.glb`
 

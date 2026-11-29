@@ -1044,6 +1044,8 @@ def status(kit, name):
     if m:
         return ("scripted", STATUS["scripted"], "In the game as a simple scripted stand-in; a Meshy model would "
                 "replace it.")
+    if (ROOT / "art" / "references" / f"{name}_views.png").exists():
+        return ("photo", STATUS["photo"], f"Your sheet is in (`art/references/{name}_views.png`); not in the game yet.")
     return ("wanted", STATUS["wanted"], "Not in the game yet.")
 
 
@@ -1783,7 +1785,7 @@ def markdown(recs, t):
               "Where they stand: " + ", ".join(f"{sum(1 for r in recs if r['status'] == k)} {w}" for k, w in (
                   ("meshy", "in the game from your Meshy models"), ("parts", "built from parts after their sheets"),
                   ("grown", "grown in Blender"), ("scripted", "scripted stand-ins"),
-                  ("wanted", "not made yet"))) + ". Each asset says which below; "
+                  ("photo", "images made, waiting to be built in"), ("wanted", "not made yet"))) + ". Each asset says which below; "
               "the prompts of the ones in the game from Meshy describe them as delivered.", "",
               "Kept scripted, with no sheet (Meshy won't do them better): " + ", ".join(f"`{n}`" for n in KEEP_SCRIPTED)
               + ", and the upgrades " + ", ".join(f"`{n}`" for n in scripted_upgrades()) + ". Built from parts with "
