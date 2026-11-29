@@ -114,10 +114,15 @@ namespace OneLastDrive.Game
                     yield return null;
                     if (Time.realtimeSinceStartup - started > timeout) break;
                 }
-                yield return new WaitForEndOfFrame();
+                // Not WaitForEndOfFrame: in a batch-mode editor (Unity in Docker, 29 Nov 2026) it never resumed and the
+                // capture hung an hour before its first shot. Render() draws the camera into its own target, so the
+                // next frame will do, after one more update: the scenery queues its instanced draws during the
+                // session's update, and the frame that renders must queue them again.
+                yield return null;
                 string file = Path.Combine(outDir, name + ".png");
                 try
                 {
+                    session.Update(Time.captureDeltaTime, false);
                     File.WriteAllBytes(file, Render(cam.Cam, w, h));
                     bool night = session.Def.Time == TimeOfDay.Night;
                     if (done > 0) manifest.Append(",\n");
