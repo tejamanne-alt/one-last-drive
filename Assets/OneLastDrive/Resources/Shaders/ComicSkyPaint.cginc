@@ -61,10 +61,13 @@ float3 OLD_SkyDome(float3 d, float time)
     // undersides, lilac where it doesn't, thinning toward the horizon.
     if (y > 0.0)
     {
-        float2 cp = d.xz / max(y, 0.06) * 0.7;
+        // (Near the horizon a flat plane's projection, d.xz / y, stretches the noise into long radial smears, and a
+        // clamp on it leaves columns that hang on azimuth alone: either stood up from the land as pale vertical
+        // streaks. Dividing by y + 0.1 keeps the clouds changing with height all the way down, into the haze.)
+        float2 cp = d.xz / (y + 0.1) * 0.85;
         cp = float2(cp.x * 0.8 + cp.y * 0.6, cp.y * 0.8 - cp.x * 0.6) * float2(0.32, 1.4) + float2(time * 0.004, time * 0.0015);
         float n = OLD_SkyNoise(cp) * 0.5 + OLD_SkyNoise(cp * 2.1 + 7.1) * 0.3 + OLD_SkyNoise(cp * 4.9 + 3.3) * 0.2;
-        float cover = smoothstep(_CloudCover, _CloudCover + 0.16, n) * smoothstep(0.004, 0.06, y);
+        float cover = smoothstep(_CloudCover, _CloudCover + 0.16, n) * smoothstep(0.03, 0.15, y);
         float body = saturate((n - _CloudCover) * 3.5);
         float3 shade = lerp(_SkyTop.rgb, mid, 0.4) * 0.92;
         float3 lit = lerp(_SkyHorizon.rgb, _DiscColor.rgb, 0.55) * (1.25 - _Stars * 1.0);

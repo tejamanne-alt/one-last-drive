@@ -167,6 +167,17 @@ the corn's plants) modelled in 3D and rendered in Cycles. The rules they add:
   writes it, unpremultiplied. Until 29 Nov 2026 it was divided by alpha a second time, which turned the part-clear
   pixels white: thin grass far off stood along the verges as a white band.
 
+### Rocks (sculpted and baked, `tools/blender/r66_rocks.py`)
+
+`rock_large` and `rock_small` are red sandstone, as `art/references/rock_large_views.png` has them. Each is sculpted
+at about 160,000 vertices (a block split by fracture planes, its faces broken into cells set at small tilts, strata
+grooves, fine grit), coloured (strata, one pale band, desert varnish down the steep faces, sand on top, soil at the
+foot) and baked onto a game mesh of 2,400 or 900 triangles as a textured model's three maps (`_color` darkened by
+the sculpt's own ambient occlusion, `_normal`, `_surface`), lit by ComicToon as the Meshy models are. They were
+faceted gems of 80 and 160 triangles until 29 Nov 2026. A Meshy model of either would replace it.
+
+![The sheet, the large rock and the small one](previews/rocks.jpg)
+
 ## Props and buildings modelled from parts
 
 The roadside props and buildings with a reference sheet (`art/references/<name>_views.png`) are modelled from

@@ -593,3 +593,6 @@ for _name in SPECS:
 
 # The trees and shrubs are grown, not built from parts (r66_trees.py): they replace any stand-ins above.
 import r66_trees  # noqa: E402,F401
+
+# The rocks are sculpted and baked, not built from parts (r66_rocks.py).
+import r66_rocks  # noqa: E402,F401

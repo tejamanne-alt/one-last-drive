@@ -30,7 +30,8 @@ device, the land falls back to ComicToon with the fields' colours in its vertice
 
 Farmsteads on the section roads (house, barn, machine shed, grain bins, a stave silo in Illinois, sometimes a
 windmill, a yard light, a windbreak and a lawn), hedgerows, woodlots, pole lines, round bales, and in Oklahoma a
-wind farm and pumpjacks. Nothing stands in the corridor, near a level's own roadside buildings, or in a town.
+wind farm, pumpjacks and red sandstone outcrops (a boulder or two with smaller rocks round them, most on the rough
+ground). Nothing stands in the corridor, near a level's own roadside buildings, or in a town.
 `SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier; rotors turn, pumpjacks nod and
 the wind farm's lights blink at night. The trees, sagebrush and corn are grown models with leaf cards and three
 levels of detail (see ASSET_CONTRACT.md, "Trees, shrubs and corn"); they were balls on sticks until 29 Nov 2026.

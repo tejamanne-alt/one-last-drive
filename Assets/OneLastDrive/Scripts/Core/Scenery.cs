@@ -27,7 +27,8 @@ namespace OneLastDrive.Core
     /// <item>hedgerows along some field edges, and in Illinois woodlots;</item>
     /// <item>pole lines down the section roads;</item>
     /// <item>round bales lying in some pasture and stubble near the road;</item>
-    /// <item>in Oklahoma, a wind farm's rows on the high ground and pumpjacks nodding on their gravel pads.</item>
+    /// <item>in Oklahoma, a wind farm's rows on the high ground and pumpjacks nodding on their gravel pads, and red
+    /// sandstone outcrops on the rough ground and in the pastures.</item>
     /// </list>
     /// Nothing stands in the drivable corridor, near the level's own roadside buildings, or in a town (the towns are
     /// laid separately). The view draws it all instanced (SceneryView); the previews draw the same list.
@@ -73,6 +74,7 @@ namespace OneLastDrive.Core
             foreach (var (cu, cv) in cells) Bales(cu, cv);
             if (_def.WindFarm) foreach (var (cu, cv) in cells) Turbines(cu, cv);
             if (_def.Style == LandStyle.RedPlains) Pumpjacks(cells);
+            if (_def.Style == LandStyle.RedPlains) Outcrops(cells);
         }
 
         // ------------------------------------------------------------------ where things may stand
@@ -289,6 +291,33 @@ namespace OneLastDrive.Core
                     float off = _land.OffRoad(p.X, p.Y);
                     if (off < 520f || off > 2500f || !Free(p.X, p.Y, 520f)) continue;
                     Pieces.Add(new ScenePiece("wind_turbine", p.X, p.Y, 225f + _rng.Range(-6f, 6f), 1f, _rng.Value()));
+                }
+        }
+
+        /// <summary>
+        /// Red sandstone outcrops (the route66 kit's sculpted rocks; owner, 29 Nov 2026: "Each and every tree, plant,
+        /// grass, mountains, rocks ... should be cinematic and realistic"): a boulder or two with smaller rocks round
+        /// them, on the rough ground most, clear of the road's corridor, towns and farmyards.
+        /// </summary>
+        private void Outcrops(List<(int cu, int cv)> cells)
+        {
+            float sec = Landscape.Section;
+            foreach (var (cu, cv) in cells)
+                for (int k = 0; k < 4; k++)
+                {
+                    var p = _land.FromGrid((cu + 0.05f + 0.9f * H(cu, cv, 170 + k)) * sec, (cv + 0.05f + 0.9f * H(cu, cv, 180 + k)) * sec);
+                    float wild = _land.Wild(p.X, p.Y);
+                    if (H(cu, cv, 160 + k) > 0.18f + 0.6f * wild) continue;
+                    float off = _land.OffRoad(p.X, p.Y);
+                    if (off < 40f || off > 1400f || _land.TownAt(p.X, p.Y) > 0.02f || NearFarm(p.X, p.Y, 120f)) continue;
+                    int big = _rng.Range(1, 3), small = _rng.Range(2, 7);
+                    for (int i = 0; i < big + small; i++)
+                    {
+                        bool large = i < big;
+                        float a = _rng.Range(0f, MathX.Pi * 2f), r = i == 0 ? 0f : _rng.Range(large ? 3f : 2.5f, large ? 6f : 9f);
+                        Pieces.Add(new ScenePiece(large ? "rock_large" : "rock_small", p.X + MathF.Cos(a) * r, p.Y + MathF.Sin(a) * r,
+                            _rng.Range(0f, 360f), large ? _rng.Range(0.6f, 1.3f) : _rng.Range(0.6f, 1.5f)));
+                    }
                 }
         }
 
