@@ -1,62 +1,81 @@
-# Rendering: the living comic book
+# Rendering: a film, printed as a comic
 
-One Last Drive renders in Unity's **Built-in Render Pipeline** (forward). No URP or HDRP package is
-needed. Everything lives in four shaders and four C# files:
+One Last Drive renders in Unity's **Built-in Render Pipeline** (forward), in HDR. The target is two of the owner's
+look references in `art/references/look` (owner, 29 Nov 2026: "Our aim is for the game to be cinema realistic with a
+comic tone", then "I need this exact comicbook vibe" and "I need a 100% match with art look references"):
+
+- **L1_key_art**, the world as it renders: photoreal golden-hour light, warm haze, weathered materials. L2 to L10
+  set the same for each place and hour (L2 frame 2 for Illinois, L7 and L2 frame 5 for the Oklahoma night).
+- **L11_key_art_comic**, the same picture printed as a comic: the filter's target (docs/art/look-sheet.md, L11).
+
+So the game draws a realistic picture (no dots, bands or hatching in the materials), then prints it.
+
+![The print tuned on L1 against L11](previews/print_l1_vs_l11.jpg)
 
 | File | What it does |
 | --- | --- |
-| `Resources/Shaders/ComicToon.shader` | Every model: cel bands, halftone, hatching, ink hull, part colours |
-| `Resources/Shaders/ComicPostFX.shader` | Full-screen print pass on the camera |
-| `Resources/Shaders/ComicSky.shader` | Sky dome, stars, constellation lines |
+| `Resources/Shaders/ComicLight.cginc` | How light falls on everything: soft, realistic, materials that shine as they should |
+| `Resources/Shaders/ComicToon.shader` | Every model: colour, parts, light, the ink hull |
+| `Resources/Shaders/ComicGround.shader`, `ComicGroundPaint.cginc` | The land, painted per pixel from world position |
+| `Resources/Shaders/ComicRoad.shader`, `ComicRoadPaint.cginc` | The road in its own metres: blacktop, repairs, cracks, lines |
+| `Resources/Shaders/ComicSky.shader`, `ComicSkyPaint.cginc` | Sky dome (gradient, clouds, sun, moon, Milky Way), stars, constellations |
+| `Resources/Shaders/ComicPostFX.shader`, `ComicPrint.cginc` | The film (tone curve, grade) and the comic print |
 | `Resources/Shaders/ComicUnlit.shader` | Decals, particles, additive glows |
-| `Resources/Materials/ComicToon.mat` | Keeps ComicToon's GPU-instancing variants in builds |
-| `Scripts/Game/Rendering/ComicMaterials.cs` | Shared materials, per-object colours, global look |
-| `Scripts/Game/Rendering/ComicPostFX.cs` | Camera component driving the print pass |
-| `Scripts/Game/Rendering/SkyRig.cs` | Sky, sun/moon light, starfield, constellations |
-| `Scripts/Game/Rendering/GraphicsTier.cs` | Low/Medium/High tiers and the phone `FramePacer` |
+| `Scripts/Game/Rendering/ComicMaterials.cs` | Shared materials, per-object colours, the look's globals |
+| `Scripts/Game/Rendering/ComicPostFX.cs` | The camera's film and print, and their settings |
+| `Scripts/Game/Rendering/SkyRig.cs` | Sky, sun or moon light (linear intensity), starfield, constellations |
+| `Scripts/Game/Palette.cs` | Each state's and hour's colours, measured off the references |
 
-## The look, layer by layer
+The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools compile them alone
+(`tools/shaders`) and draw with them (`tools/preview`).
 
-1. **Colour.** Each vertex colour (authored in sRGB by the Blender scripts, linearised in the shader)
-   is multiplied by the greyscale detail in `shared_atlas.png`. UV2.x picks a part:
-   0 base, 1 paint (`_PaintColor`), 2 emissive glow, 3 glass, 4 skin (`_SkinColor`), 5 cloth (`_ClothColor`).
-   Cars get their paint from `_PaintColor` (and the scripted zombies got their sick green from `_SkinColor`).
-   The Meshy models (Cal, June, the Rust Saints rider and their vehicles, the Stallion and the six infected) bring their
-   own painted texture instead: faces with UV2.y = 1 read `_BaseMap` (the model's `<name>_color.jpg`, bound per renderer
-   by `ComicMaterials` from its `ModelTexture`) through UV0 in place of the atlas. Part tints don't reach those faces;
-   `_TextureTint` does (wrecks darken, the boss's weak points redden). Everything after
-   this step (bands, dots, hatching, ink, fog) is the same for both.
-2. **Cel bands.** Light (sun or moon, with shadows) is cut into three steps: lit, a middle band and
-   shadow. Shadows are tinted by the state's `ShadowTint` (blue and violet, like a postcard print).
-3. **Ben-Day dots.** The middle band is a 45-degree halftone dot screen in screen space that grows
-   denser toward the shadow. Dot size is a fraction of screen height (about 4.5 px at 1080p) times the
-   **print scale**, which grows with the screen's density (1 on monitors, about 2 on a 460 ppi phone),
-   so the dots stay visible at arm's length. The print scale also widens the ink hull and the ink
-   lines, spreads the colour plates further out of register and coarsens the paper grain.
-4. **Hatching.** On Medium and High, faces turned well away from the light get diagonal hatching.
-5. **Highlights.** Paint and glass get one hard comic highlight. Glass is dark, reflects the sky when it
-   faces up, and has a bright rim. A thin rim light separates silhouettes at night.
-6. **Ink outline.** An inverted-hull pass pushes back faces out along the normal in screen space, so
-   the line stays bold at distance (it thins to about half far away) and fades into fog.
-7. **Glow.** Emissive parts (neon, tail lights, zombie eyes, bloater pustules) write 1 into the alpha
-   channel. The post pass blurs colour x alpha at quarter resolution and adds it back: a cheap bloom
-   that only touches lights.
-8. **Print pass** (`ComicPostFX`):
-   - ink lines from depth and normals (Roberts cross on `_CameraDepthNormalsTexture`), thinning with
-     distance so far fields don't scribble;
-   - colour plates out of register: red shifted one way, blue the other, the ink plate a hair off;
-   - a light halftone in the deepest shadows so even the night sky reads as print;
-   - the state grade (`GradeTint`, `GradeSaturation`);
-   - paper tint, static grain and soft fibres;
-   - gameplay overlays: `Flash` (impact), `Speed` (radial speed lines while boosting), `Hurt` (a red
-     halftone vignette at low integrity) and `Desaturate` (pause and fail screens).
-9. **Sky.** A five-band gradient with halftone steps between bands, a flat sun or moon disc with an
-   ink ring and halftone halo, horizon haze in the fog colour (so terrain melts into the sky), the
-   Milky Way as a band of pale dots, about 1,000 deterministic stars that twinkle, and constellations
-   that draw themselves on in chalk.
+## The world (as L1)
 
-Fog is computed inside the shaders from `_OLD_FogParams`, not with Unity's fog keywords, so build-time
-fog stripping can't remove it.
+1. **Colour.** Vertex colour (sRGB, linearised) times the shared atlas, or the model's own colour map on faces with
+   UV2.y = 1 (the Meshy models). UV2.x is the part: 0 base, 1 paint, 2 emissive, 3 glass, 4 skin, 5 cloth.
+2. **Light** (`ComicLight.cginc`). The sun falls off across a form as on a real one; the shade is lit by the sky and the
+   ground, leaning toward the state's shadow tint; paint and glass reflect the sky (Schlick Fresnel) and carry a GGX
+   highlight, cloth and dirt don't. Lamps and neon shine past white. Light strength is linear
+   (`GraphicsSettings.lightsUseLinearIntensity`, set by SkyRig).
+3. **The land and the road** are painted per pixel: fields and their rows, verges of dry grass in tufts, the
+   blacktop's patches, repairs, tyre tracks, cracks and worn lines.
+4. **The sky**: lilac-grey overhead, rose through the middle, peach at the horizon and orange toward a low sun,
+   streaks of altocumulus lit peach and pink, the land fading into a haze of the fog's colour.
+5. **The palette** (`Palette.cs`) was measured off the references: Illinois' golden afternoon from L1, L2 and L10
+   (sky #BBB6C1 to #FCC39E, warm brown shade, peach haze); the Oklahoma night from L7 and L2 (a navy sky, near-black
+   land, the film exposed up 1.9 times, as L7's comic lifts L7).
+6. **The camera** is a longer lens from lower down (64 degrees across, 1.9 m up), as a film's car shots are framed.
+
+## The film and the print (as L11)
+
+`ComicPostFX` runs on the camera's HDR image: motion blur at speed, bloom past white, an exposure, ACES's tone curve
+and the state's grade, a lens vignette and grain (`OLD_Film`). That is the film, the L1 picture.
+
+Then `OLD_Comic` prints it, by `ComicPostFX.Comic` (0 the film, 1 the print). Each part was measured or tuned by
+printing L1 through it and comparing with L11, patch by patch (`tools/preview/comic_still.py`):
+
+- **Colour.** The darks lifted (0.15 to 0.22), the middle kept, the highlights pressed down (0.75 to 0.55), so the
+  colour sits in flat, printable tints and the ink carries the dark; richer, the pale colours most (L11's colour is
+  1.6 times L1's, 2 times in the pale sky); and each tone pulled from the picture round it, so clouds stand off the sky.
+- **Dots.** One screen of darker, cooler dots on a lighter, warmer tint, the dots growing with the tone: the sky
+  prints blue-violet dots among orange, the door dark red among red.
+- **Ink.** Lines wherever the picture has an edge or a streak (a difference of two blurs of its lightness, XDoG) and
+  the scene's own edges from depth and normals; pen hatching where the picture is darker than round it,
+  cross-hatching deeper in, solid black at the heart of a shadow. Relative, so the night keeps its shadows apart too.
+- **Paper.** Grain, its cream where the print is thin, a thin worn edge with rounded, chipped corners, two creases at
+  the corners, and the plates a hair out of register.
+
+The game's beats go over it: the plates jumping out of register on an impact, speed lines while boosting, the hurt
+vignette, the impact flash, the faded print for pause and fail.
+
+![Level 3 in the preview: the film, then printed](previews/look_level3.jpg)
+
+![Level 3, the car at the phone's own size](previews/look_level3_detail.jpg)
+
+![Level 8 at night, printed](previews/look_level8.jpg)
+
+These are from `tools/preview/render_look.py`, which draws the game's frames through the same shader code without
+Unity; nothing here has been seen in Unity or on the phone yet.
 
 ## Tiers
 
@@ -70,10 +89,9 @@ fog stripping can't remove it.
 | Sun shadows | off | hard, 50 m | soft, 80 m, cascades |
 | MSAA | off | 2x | 2x phone / 4x desktop |
 | Ink hull outline | off (ComicToon drops to its LOD 150 sub-shader) | on | on |
-| Hatching | off | on | on |
-| Depth-normals ink lines | off | on | on |
-| Misregistration | off | on | on |
-| Glow | off | 1 blur pass | 2 blur passes |
+| The print (dots, picture's ink lines, hatching, paper) | on | on | on |
+| The scene's ink edges (depth and normals) | off | on | on |
+| Bloom | off | 1 blur pass | 2 blur passes |
 | Frame rate | phones: 60 cap, no vSync | | desktop: vSync |
 
 ## Wiring it up (what the game code does)
@@ -87,8 +105,7 @@ fog stripping can't remove it.
    Damage swaps, wheels and puppet parts keep the same material, so they still instance.
 6. Effects: particle renderers use `ComicMaterials.FX` (smoke, dust), `FXAdditive` (sparks, boost
    flame) and meshes like headlight cones use `FXAdditiveFlat`. Ground decals use `Unlit(color)`.
-7. Camera: add `ComicPostFX`. It turns off HDR (the glow needs the alpha channel of an LDR target) and
-   requests depth-normals on Medium and High. The sky is pinned to the far plane, so it draws at any
+7. Camera: add `ComicPostFX`. It turns on HDR and requests depth-normals on Medium and High. The sky is pinned to the far plane, so it draws at any
    far clip distance; about 1,200 m suits the terrain and fog. Keep the near plane around 0.3 m.
 8. The overlook scene: `sky.StarsBoost = 1.5f`, aim the camera at `sky.ConstellationDirection(name)`,
    then `sky.ShowConstellation("Big Dipper")` as June names it. `HideConstellations()` fades them out.
@@ -97,20 +114,13 @@ fog stripping can't remove it.
 
 ## Tweaking
 
-- **Ink colour, shadow tint, fog, neon strength:** per state and time of day in `Palette.cs`.
-- **Dot size:** `ComicMaterials.BaseHalftoneDensity` (fraction of screen height), times
-  `ComicMaterials.PrintScale` (`GraphicsTier.PrintScaleFor(Screen.dpi)`).
-- **Print strength:** the composite pass adds vibrance and a gentle mid-tone curve, a fine stipple
-  through the shade and pen hatching in the deeper shade, like a printed comic illustration;
-  `ComicPostFX.Halftone` scales them, `Grain` the paper.
-- **Distance:** ink lines from depth and normals fade out between 35 and 140 m, the ink hull thins
-  to 30% by 120 m, and surfaces fade into the state's haze colour (`FogStart`/`FogEnd`, 60 to 800 m
-  by day, rising quickly past the start), so far fields read light and hazy, never as a dark band.
-- **Outline width:** globally `ComicMaterials.OutlineScale`; per object with the `outlineWidth`
-  argument of `ComicMaterials.Apply` (cars 1.2, props 1, distant scenery 0.8 look good).
-- **Ink lines:** `ComicPostFX.EdgeNormal` and `EdgeDepth` thresholds, `Ink` strength.
-- **Print feel:** `Misregistration`, `Grain`, `Halftone` on `ComicPostFX`.
-- **Band thresholds** (0.14 and 0.5) live in `fragBase` in `ComicToon.shader`.
+- **Colours, light, fog, exposure:** per state and hour in `Palette.cs`.
+- **The film:** `ComicPostFX.Exposure`, `Contrast`, `Bloom`, `BloomThreshold`, `Vignette`, `Grain`.
+- **The print:** `ComicPostFX.Comic` (0 to 1), `PrintTone`, `PrintColour`, `DotSize`, `Lines`, `LineSensitivity`,
+  `Hatching`, `ShadowLevel`, `Paper`, `PaperEdge`, `Misregister`, `Creases`. Check a change with
+  `tools/preview/comic_still.py` on L1 against L11 before changing the defaults.
+- **The scene's ink edges:** `ComicPostFX.EdgeNormal` and `EdgeDepth`, `Ink`; they thin past 35 to 140 m.
+- **Outline width:** globally `ComicMaterials.OutlineScale`; per object with `ComicMaterials.Apply`'s `outlineWidth`.
 
 ## Import settings
 

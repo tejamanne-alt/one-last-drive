@@ -125,7 +125,7 @@ Gang and boss vehicles follow the same rules. The boss tow rig also has:
 ### Characters (`kit: characters`)
 
 Characters are **segmented puppets**, not skinned meshes, so the game can pose them
-procedurally and step their animation on twos. Each part is its own mesh, parented
+procedurally. Each part is its own mesh, parented
 directly to the root, with its origin at its joint:
 
 | Node | Joint |
@@ -240,7 +240,7 @@ cars kit's `Front` marker. They all come from Meshy
   (Shot_and_Blown_Back) and `Fall` (Shot_in_the_Back_and_Fall), both pinned in place since the game
   moves the body, and `Attack` (Zombie_Scream). Each goes out as an FBX take, `Armature|<clip>`, keyed
   15 times a second; Unity imports them as legacy animation and `CharacterPuppet` plays them by name,
-  stepped on twos. The manifest lists them with their length in seconds (`"clips"`) and adds
+  every frame. The manifest lists them with their length in seconds (`"clips"`) and adds
   `"clip_source"`. Two are trimmed at the bake (`ZOMBIE_CLIPS` in `meshy_import.py`): `WalkSlow` keeps only
   its stepping (Meshy's stands still for its first 2.2 s and last second, and a shambler sliding along in
   that stretch looked stuck), cut where the pose comes round so it loops clean, and `Thrown` starts at the

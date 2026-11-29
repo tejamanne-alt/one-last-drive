@@ -12,8 +12,9 @@ namespace OneLastDrive.Game
     }
 
     /// <summary>
-    /// A character posed procedurally. Poses update "on twos" (12 fps) for the hand-made look while the car and
-    /// camera run at full frame rate. Two kinds of model take the same poses:
+    /// A character posed procedurally, every frame. (Poses and clips were stepped "on twos", 12 fps, for a hand-drawn
+    /// look; at full rate they move like filmed people, owner 29 Nov 2026: "cinema realistic with a comic tone".)
+    /// Two kinds of model take the same poses:
     /// <list type="bullet">
     /// <item>segmented puppets (Torso, Head, Arm.L/R, Leg.L/R from the Blender build): each part turns at its joint;</item>
     /// <item>skinned humanoids (the Meshy models: Hips, Head, LeftUpperArm, LeftUpperLeg...): the same turns go to
@@ -21,13 +22,11 @@ namespace OneLastDrive.Game
     /// raised thigh sits instead of sticking its leg out straight.</item>
     /// </list>
     /// Models that carry clips (the infected: WalkSlow, Walk, Run, Hit, Thrown, Fall, Attack, from Meshy) play
-    /// them instead while <see cref="Clip"/> names one, stepped on twos like the poses and cross-faded on a change;
+    /// them instead while <see cref="Clip"/> names one, cross-faded on a change;
     /// with no clip named, the poses take the bones back.
     /// </summary>
     public sealed class CharacterPuppet : MonoBehaviour
     {
-        public const float OnTwos = 12f;
-
         public PuppetPose Pose = PuppetPose.Stand;
         public float Seed;
         public float Speed = 1f;      // animation speed multiplier
@@ -47,7 +46,6 @@ namespace OneLastDrive.Game
         private const float ShinForward = 72f;   // seated shin angle off vertical, degrees
         private const float SeatRecline = 14f;   // seated lean back, degrees
         private const float SeatedThigh = 70f;   // a thigh this far forward means sitting
-        private int _lastFrame = -1;
         private float _time;
 
         /// <summary>The clip to play (see the class notes), or null to pose by code.</summary>
@@ -133,7 +131,7 @@ namespace OneLastDrive.Game
                 if (bar >= 0) n = n.Substring(bar + 1);
                 bool loop = n != "Hit" && n != "Thrown" && n != "Fall";
                 st.wrapMode = loop ? WrapMode.Loop : WrapMode.ClampForever;
-                st.speed = 0f;      // time is set here, on twos
+                st.speed = 0f;      // time is set here (Step), so a seed can offset it
                 st.weight = 0f;
                 st.enabled = false;
                 _clips[n] = st;
@@ -150,11 +148,10 @@ namespace OneLastDrive.Game
             if (_anim != null) _anim.Stop();
             _clip = _prevClip = null;
             Clip = null;
-            _lastFrame = -1;
         }
 
         /// <summary>
-        /// Runs the named clip, stepped on twos; returns false when the poses should have the bones instead.
+        /// Runs the named clip; returns false when the poses should have the bones instead.
         /// Loops start at a point set by <see cref="Seed"/>, so a crowd doesn't walk in step.
         /// </summary>
         private bool UpdateClips(float dt)
@@ -192,7 +189,6 @@ namespace OneLastDrive.Game
 
         private static void Step(AnimationState st, float t, float weight)
         {
-            t = Mathf.Floor(t * OnTwos) / OnTwos;
             st.enabled = true;
             st.weight = weight;
             st.time = st.wrapMode == WrapMode.Loop ? Mathf.Repeat(t, st.length) : Mathf.Min(t, st.length);
@@ -238,14 +234,11 @@ namespace OneLastDrive.Game
         {
             _time += Time.deltaTime * Speed;
             if (UpdateClips(Time.deltaTime)) return;
-            int frame = Mathf.FloorToInt(_time * OnTwos);
-            if (frame == _lastFrame) return;
-            _lastFrame = frame;
-            Apply(frame / OnTwos + Seed);
+            Apply(_time + Seed);
         }
 
         /// <summary>Forces the pose to update now (used when snapping a cutscene panel).</summary>
-        public void Refresh() { _lastFrame = -1; Apply(_time + Seed); }
+        public void Refresh() => Apply(_time + Seed);
 
         private static Quaternion X(float deg) => Quaternion.Euler(deg, 0f, 0f);
         private static Quaternion XYZ(float x, float y, float z) => Quaternion.Euler(x, y, z);

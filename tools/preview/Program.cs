@@ -1,6 +1,7 @@
-// Exports a chase-cam view of a level's land for render_land.py: the land's tiles and the strip beside the road
-// (Core's own LandTiles and RoadStrip), the road, the horizon's layers, and the palette, all as the game builds them.
-//   dotnet run --project tools/preview -- <level 3|8> <main-road metres> <out dir>
+// Exports a view of a level for render_look.py: the land's tiles and the strip beside the road (Core's LandTiles and
+// RoadStrip), the road (Core's RoadSurface), the towns' streets, the scenery and props, Cal's car in its lane, the
+// horizon's layers and the look (Game/Palette.cs), all as the game builds them.
+//   dotnet run --project tools/preview -- <level 3|8> <main-road metres> <out dir> [chase|high|farm]
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -35,13 +36,14 @@ static class LandPreview
         var look = Palette.For(def);
         var colors = Palette.Land(def.Land.Style, def.Time);
 
-        // The chase camera, roughly: behind and above the car, looking down the road.
+        // Cal's car in the right-hand lane; the chase camera is placed behind it by render_look.py, as ChaseCamera
+        // places it. The other views set their own eye.
         var main = def.Track.Main;
         var f = main.Sample(mainS);
-        var car = f.Position;
+        var car = main.WorldAt(mainS, main.HalfWidth * 0.5f);
         var fwd = new Vector3(f.Tangent.X, 0f, f.Tangent.Y);
-        var eye = car - fwd * 7.5f + new Vector3(0f, 2.9f, 0f);
-        var at = car + fwd * 14f + new Vector3(0f, 0.6f, 0f);
+        var eye = car - fwd * 9f + new Vector3(0f, 2f, 0f);
+        var at = car + fwd * 6f + new Vector3(0f, 1.1f, 0f);
         if (a.Length > 3 && a[3] == "farm")
         {
             // The farmstead nearest this spot, seen from its section road's side, from 110 m off.
@@ -74,8 +76,9 @@ static class LandPreview
         for (int c = c0; c <= c1; c++) ground.Add(RoadStrip.Build(def.Track, land, c * 100f, Math.Min((c + 1) * 100f, main.Length)));
         WriteGround(Path.Combine(outDir, "ground.bin"), ground);
 
-        // The road: asphalt, shoulders and lines, as WorldView.BuildRoad lays them.
-        WriteRoad(Path.Combine(outDir, "road.bin"), def, look, Math.Max(0f, mainS - 220f), Math.Min(main.Length, mainS + 900f), towns, land);
+        // The road, as WorldView lays it (RoadSurface), and the towns' streets as WorldView.BuildStreets lays them.
+        WriteRoad(Path.Combine(outDir, "road.bin"), def, look, Math.Max(0f, mainS - 220f), Math.Min(main.Length, mainS + 900f));
+        WriteStreets(Path.Combine(outDir, "streets.bin"), look, towns, land);
 
         // The scenery round the camera: model, position on the land, turn, size, the moving part's phase.
         var models = new List<string>();
@@ -101,7 +104,10 @@ static class LandPreview
         }
 
         var sb = new StringBuilder();
-        sb.Append("{\"eye\":[").Append(F(eye.X)).Append(',').Append(F(eye.Y)).Append(',').Append(F(eye.Z)).Append("],");
+        sb.Append("{\"car\":{\"model\":\"").Append(VehicleCatalog.Stallion).Append("\",\"pos\":[").Append(F(car.X)).Append(',').Append(F(car.Y)).Append(',').Append(F(car.Z))
+          .Append("],\"yaw\":").Append(F(f.Yaw * 180f / MathF.PI)).Append(",\"fwd\":[").Append(F(fwd.X)).Append(",0,").Append(F(fwd.Z)).Append("]},");
+        sb.Append("\"view\":\"").Append(a.Length > 3 ? a[3] : "chase").Append("\",");
+        sb.Append("\"eye\":[").Append(F(eye.X)).Append(',').Append(F(eye.Y)).Append(',').Append(F(eye.Z)).Append("],");
         sb.Append("\"at\":[").Append(F(at.X)).Append(',').Append(F(at.Y)).Append(',').Append(F(at.Z)).Append("],");
         sb.Append("\"tiles\":").Append(keys.Count).Append(',');
         sb.Append("\"grid\":[").Append(F(land.Cos)).Append(',').Append(F(land.Sin)).Append(',').Append(F(Landscape.Section)).Append(',').Append(land.Def.Seed).Append("],");
@@ -123,7 +129,10 @@ static class LandPreview
           .Append(",\"fogStart\":").Append(F(look.FogStart)).Append(",\"fogEnd\":").Append(F(look.FogEnd)).Append(",\"sun\":").Append(C(look.SunColor))
           .Append(",\"sunIntensity\":").Append(F(look.SunIntensity)).Append(",\"sunDir\":[").Append(F(look.SunDirection.x)).Append(',').Append(F(look.SunDirection.y)).Append(',').Append(F(look.SunDirection.z))
           .Append("],\"ambient\":").Append(C(look.AmbientColor)).Append(",\"shadowTint\":").Append(C(look.ShadowTint)).Append(",\"ink\":").Append(C(look.Ink))
-          .Append(",\"skyGround\":").Append(C(look.SkyGround)).Append("},");
+          .Append(",\"skyGround\":").Append(C(look.SkyGround)).Append(",\"grass\":").Append(C(look.Grass)).Append(",\"laneLine\":").Append(C(look.LaneLine))
+          .Append(",\"paper\":").Append(C(look.Paper)).Append(",\"grade\":").Append(C(look.GradeTint)).Append(",\"saturation\":").Append(F(look.GradeSaturation))
+          .Append(",\"neon\":").Append(F(look.NeonBoost.maxColorComponent)).Append(",\"stars\":").Append(F(look.Stars)).Append(",\"moon\":").Append(look.Moon ? "true" : "false")
+          .Append(",\"exposure\":").Append(F(look.Exposure)).Append("},");
         sb.Append("\"horizon\":[");
         var layers = HorizonPlan.For(land.Def);
         for (int i = 0; i < layers.Length; i++)
@@ -158,38 +167,44 @@ static class LandPreview
         foreach (var g in parts) { foreach (int t in g.T) w.Write(t + b); b += g.V.Count; }
     }
 
-    static void WriteRoad(string file, LevelDef def, LookPreset look, float s0, float s1, TownPlan towns, Landscape land)
+    static void WriteRoad(string file, LevelDef def, LookPreset look, float s0, float s1)
     {
-        var v = new List<float>();
-        var t = new List<int>();
-        void Quad(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, UnityEngine.Color c)
+        // As WorldView.BuildChunk: the main road, and the detours whose stretch falls in it.
+        var road = new RoadSurface();
+        road.Add(def.Track.Main, s0, s1, true);
+        for (int i = 1; i < def.Track.Paths.Count; i++)
         {
-            int i = v.Count / 6;
-            foreach (var p in new[] { p0, p1, p2, p3 }) { v.Add(p.X); v.Add(p.Y); v.Add(p.Z); v.Add(c.r); v.Add(c.g); v.Add(c.b); }
-            t.Add(i); t.Add(i + 2); t.Add(i + 1); t.Add(i); t.Add(i + 3); t.Add(i + 2);
-        }
-        for (int pi = 0; pi < def.Track.Paths.Count; pi++)
-        {
-            var path = def.Track.Paths[pi];
-            float a = pi == 0 ? s0 : 0f, b = pi == 0 ? s1 : path.Length;
-            if (pi > 0 && (path.LeaveMainS < s0 || path.JoinMainS > s1)) continue;
-            float hw = path.HalfWidth, sh = path.Shoulder, lift = pi == 0 ? 0f : 0.04f;
-            for (float s = a; s < b - 0.01f; s += 2f)
+            var det = def.Track.Paths[i];
+            float a = -1f, b = -1f;
+            for (int k = 0; k < det.Count; k++)
             {
-                float sb = Math.Min(s + 2f, b);
-                Vector3 W(float ss, float d, float up = 0f) => path.WorldAt(ss, d, lift + up);
-                Quad(W(s, -hw), W(s, hw), W(sb, hw), W(sb, -hw), look.Asphalt);
-                Quad(W(s, -hw - sh, -0.04f), W(s, -hw), W(sb, -hw), W(sb, -hw - sh, -0.04f), look.Shoulder);
-                Quad(W(s, hw), W(s, hw + sh, -0.04f), W(sb, hw + sh, -0.04f), W(sb, hw), look.Shoulder);
-                var white = new UnityEngine.Color(0.92f, 0.9f, 0.84f);
-                float lw = 0.14f, e = hw - 0.3f;
-                Quad(W(s, -e - lw, 0.015f), W(s, -e, 0.015f), W(sb, -e, 0.015f), W(sb, -e - lw, 0.015f), white);
-                Quad(W(s, e, 0.015f), W(s, e + lw, 0.015f), W(sb, e + lw, 0.015f), W(sb, e, 0.015f), white);
-                if (pi == 0 && (s % 9f) < 3.5f) Quad(W(s, -0.09f, 0.016f), W(s, 0.09f, 0.016f), W(sb, 0.09f, 0.016f), W(sb, -0.09f, 0.016f), look.LaneLine);
+                float ms = det.MainS[k];
+                if (ms >= s0 && ms < s1) { if (a < 0f) a = det.S[k]; b = det.S[k]; }
             }
+            if (a >= 0f) road.Add(det, Math.Max(0f, a - 2f), Math.Min(det.Length, b + 2f), false);
         }
-        // The towns' streets, laid on the land as WorldView.BuildStreets lays them.
+        using var w = new BinaryWriter(File.Create(file));
+        w.Write(road.V.Count); w.Write(road.T.Count);
+        for (int i = 0; i < road.V.Count; i++)
+        {
+            var c = road.Gravel[i] ? look.Shoulder : look.Asphalt;
+            w.Write(road.V[i].X); w.Write(road.V[i].Y); w.Write(road.V[i].Z);
+            w.Write(c.r); w.Write(c.g); w.Write(c.b);
+            w.Write(road.UV0[i].X); w.Write(road.UV0[i].Y); w.Write(road.UV1[i].X); w.Write(road.UV1[i].Y);
+        }
+        foreach (int t in road.T) w.Write(t);
+    }
+
+    static void WriteStreets(string file, LookPreset look, TownPlan towns, Landscape land)
+    {
+        // As WorldView.BuildStreets: tar laid on the land, a hand's breadth up.
+        var v = new List<float>();
         var tar = look.Asphalt * 1.12f;
+        void Quad(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3)
+        {
+            // Two triangles, wound as the road's (clockwise from above), corner by corner.
+            foreach (var p in new[] { p0, p2, p1, p0, p3, p2 }) { v.Add(p.X); v.Add(p.Y); v.Add(p.Z); v.Add(tar.r); v.Add(tar.g); v.Add(tar.b); }
+        }
         foreach (var st in towns.Streets)
         {
             var dir = st.B - st.A;
@@ -206,12 +221,11 @@ static class LandPreview
             for (int i = 0; i < n; i++)
             {
                 float t0 = i / (float)n, t1 = (i + 1) / (float)n;
-                Quad(P(t0, -st.Half), P(t0, st.Half), P(t1, st.Half), P(t1, -st.Half), tar);
+                Quad(P(t0, -st.Half), P(t0, st.Half), P(t1, st.Half), P(t1, -st.Half));
             }
         }
         using var w = new BinaryWriter(File.Create(file));
-        w.Write(v.Count / 6); w.Write(t.Count);
+        w.Write(v.Count / 6);
         foreach (float x in v) w.Write(x);
-        foreach (int x in t) w.Write(x);
     }
 }

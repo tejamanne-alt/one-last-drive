@@ -204,9 +204,8 @@ namespace OneLastDrive.Game
             _chunks[c] = go;
             float s0 = c * ChunkLength, s1 = Mathf.Min((c + 1) * ChunkLength, _def.Track.Main.Length);
 
-            var road = new MeshBuilder();
-            var lines = new MeshBuilder();
-            BuildRoad(_def.Track.Main, s0, s1, road, lines, true);
+            var road = new RoadSurface();
+            road.Add(_def.Track.Main, s0, s1, true);
             for (int i = 1; i < _def.Track.Paths.Count; i++)
             {
                 var det = _def.Track.Paths[i];
@@ -217,10 +216,9 @@ namespace OneLastDrive.Game
                     float ms = det.MainS[k];
                     if (ms >= s0 && ms < s1) { if (a < 0f) a = det.S[k]; b = det.S[k]; }
                 }
-                if (a >= 0f) BuildRoad(det, Mathf.Max(0f, a - 2f), Mathf.Min(det.Length, b + 2f), road, lines, false);
+                if (a >= 0f) road.Add(det, Mathf.Max(0f, a - 2f), Mathf.Min(det.Length, b + 2f), false);
             }
-            AddMesh(go, "Road", road);
-            AddMesh(go, "Lines", lines);
+            AttachRoad(road, go.transform);
 
             var terrain = RoadStrip.Build(_def.Track, _land, s0, s1);
             if (terrain.T.Count > 0) GroundMesh.Attach(go.transform, "Terrain", GroundMesh.ToMesh(terrain, "Strip", _land, _landColors), ComicMaterials.Ground(-1f));
@@ -315,34 +313,43 @@ namespace OneLastDrive.Game
             mr.shadowCastingMode = name == "Ramps" ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
-        private void BuildRoad(RoadPath path, float s0, float s1, MeshBuilder road, MeshBuilder lines, bool isMain)
+        /// <summary>
+        /// The road's surfaces for ComicRoad: blacktop and shoulders, each vertex carrying the road's own metres (across
+        /// from the centre line, along it), its kind and the asphalt's half width, so the shader paints the wear, the
+        /// cracks and the lines where they are on the road (ComicRoadPaint.cginc).
+        /// </summary>
+        /// <summary>The road (Core's RoadSurface) as one mesh in ComicRoad, coloured from the look.</summary>
+        private void AttachRoad(RoadSurface road, Transform parent)
         {
-            float step = 2f;
-            float hw = path.HalfWidth, sh = path.Shoulder;
-            float lift = isMain ? 0f : 0.04f;
-            Color asphalt = path.PaveSurface == Surface.Shoulder ? _look.Shoulder : _look.Asphalt;
-            Color shoulder = _look.Shoulder;
-            Color dirt = Color.Lerp(_look.Dirt, _look.Shoulder, 0.4f);
-            for (float s = s0; s < s1 - 0.01f; s += step)
+            if (road.V.Count == 0) return;
+            var v = new List<Vector3>(road.V.Count);
+            var c = new List<Color32>(road.V.Count);
+            var uv0 = new List<Vector2>(road.V.Count);
+            var uv1 = new List<Vector2>(road.V.Count);
+            Color32 asphalt = _look.Asphalt, gravel = _look.Shoulder;
+            for (int i = 0; i < road.V.Count; i++)
             {
-                float sb = Mathf.Min(s + step, s1);
-                Vector3 W(float ss, float d, float up = 0f) => Conv.V(path.WorldAt(ss, d, lift + up));
-                // Asphalt (two halves so the vertex colours can wear toward the edges).
-                road.Quad(W(s, -hw), W(s, 0f), W(sb, 0f), W(sb, -hw), asphalt * 0.94f, asphalt, asphalt, asphalt * 0.94f, CellAsphalt);
-                road.Quad(W(s, 0f), W(s, hw), W(sb, hw), W(sb, 0f), asphalt, asphalt * 0.94f, asphalt * 0.94f, asphalt, CellAsphalt);
-                // Gravel shoulders, sloping a touch into the verge.
-                road.Quad(W(s, -hw - sh, -0.04f), W(s, -hw), W(sb, -hw), W(sb, -hw - sh, -0.04f), dirt, shoulder, shoulder, dirt, CellDirt);
-                road.Quad(W(s, hw), W(s, hw + sh, -0.04f), W(sb, hw + sh, -0.04f), W(sb, hw), shoulder, dirt, dirt, shoulder, CellDirt);
-
-                if (path.PaveSurface != Surface.Asphalt) continue;
-                // Edge lines (white) and the dashed centre line (yellow) on two-lane roads.
-                Color white = new Color(0.92f, 0.9f, 0.84f);
-                float lw = 0.14f, edge = hw - 0.3f;
-                lines.Quad(W(s, -edge - lw, 0.015f), W(s, -edge, 0.015f), W(sb, -edge, 0.015f), W(sb, -edge - lw, 0.015f), white, white, white, white, CellFlat);
-                lines.Quad(W(s, edge, 0.015f), W(s, edge + lw, 0.015f), W(sb, edge + lw, 0.015f), W(sb, edge, 0.015f), white, white, white, white, CellFlat);
-                if (isMain && path.Lanes >= 2 && Mathf.Repeat(s, 9f) < 3.5f)
-                    lines.Quad(W(s, -0.09f, 0.016f), W(s, 0.09f, 0.016f), W(sb, 0.09f, 0.016f), W(sb, -0.09f, 0.016f), _look.LaneLine, _look.LaneLine, _look.LaneLine, _look.LaneLine, CellFlat);
+                v.Add(Conv.V(road.V[i]));
+                c.Add(road.Gravel[i] ? gravel : asphalt);
+                uv0.Add(new Vector2(road.UV0[i].X, road.UV0[i].Y));
+                uv1.Add(new Vector2(road.UV1[i].X, road.UV1[i].Y));
             }
+            var mesh = new Mesh { name = "OLD_Road" };
+            if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(v);
+            mesh.SetColors(c);
+            mesh.SetUVs(0, uv0);
+            mesh.SetUVs(1, uv1);
+            mesh.SetTriangles(road.T, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            var go = new GameObject("Road");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = ComicMaterials.Road();
+            mr.receiveShadows = true;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         private void BuildRamp(Ramp r, MeshBuilder b)

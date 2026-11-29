@@ -617,7 +617,7 @@ front. Regenerate if not; it usually takes one or two tries.
 In Meshy: **Animate**, select the model, **Rig**, character type **Humanoid**, place the joint
 markers (chin, wrists, elbows, knees, groin), confirm. Height: Cal 1.80, June 1.40, rider 1.80,
 shambler and runner 1.75, bloater 1.75, brute 2.60 metres. No animations are needed: the game
-poses the characters itself and steps them on twos.
+poses the characters itself.
 
 The rig lets me cut each character cleanly into the game's puppet parts (torso, head, arms, legs)
 along the bones.

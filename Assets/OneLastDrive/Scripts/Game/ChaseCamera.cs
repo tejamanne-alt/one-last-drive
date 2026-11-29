@@ -19,8 +19,11 @@ namespace OneLastDrive.Game
     {
         public Camera Cam { get; private set; }
         public Transform Target;
-        public float Height = 2.2f, LookAhead = 4f;
-        public float BaseHFov = 74f;            // horizontal, degrees
+        // A longer lens from lower down, as a film's car shots are framed (owner, 29 Nov 2026: "cinema realistic with
+        // a comic tone"): the road ahead compresses and the car looks solid instead of stretched by a wide lens. The
+        // car's size on screen is unchanged (the camera backs off to keep it); was 74 degrees from 2.2 m.
+        public float Height = 1.9f, LookAhead = 4f;
+        public float BaseHFov = 64f;            // horizontal, degrees
         public float NearWheel = 1.4f;          // car origin to the axle nearest the camera (DriveSession sets it)
         public float FrameMin = 0.10f, FrameMax = 0.25f, FrameAim = 0.17f;   // car bottom, share of screen height
         // The car's width as a share of the screen width, measured just inside its rear end: stopped (the biggest
@@ -50,7 +53,7 @@ namespace OneLastDrive.Game
             cam.nearClipPlane = 0.3f;
             cam.farClipPlane = 2800f;   // the land's far tiles reach 2.6 km (LandTerrain)
             cam.fieldOfView = 60f;
-            cam.allowHDR = false;
+            cam.allowHDR = true;        // light past white for the film pass (ComicPostFX)
             cam.allowMSAA = true;
             go.AddComponent<AudioListener>();
             var c = go.AddComponent<ChaseCamera>();

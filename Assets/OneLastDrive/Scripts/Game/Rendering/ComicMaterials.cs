@@ -33,9 +33,12 @@ namespace OneLastDrive.Game.Rendering
         private static readonly int RimId = Shader.PropertyToID("_OLD_RimStrength");
         private static readonly int OutlineScaleId = Shader.PropertyToID("_OLD_OutlineScale");
         private static readonly int HalftoneDensityId = Shader.PropertyToID("_OLD_HalftoneDensity");
-        private static readonly int HatchId = Shader.PropertyToID("_OLD_Hatch");
         private static readonly int PaperId = Shader.PropertyToID("_OLD_PaperColor");
         private static readonly int PrintScaleId = Shader.PropertyToID("_OLD_PrintScale");
+        private static readonly int SkyTopId = Shader.PropertyToID("_OLD_SkyTopC");
+        private static readonly int SkyHorizonId = Shader.PropertyToID("_OLD_SkyHorizonC");
+        private static readonly int SkyBelowId = Shader.PropertyToID("_OLD_SkyBelowC");
+        private static readonly int LaneLineId = Shader.PropertyToID("_OLD_LaneLineC");
 
         /// <summary>
         /// Dot cell size as a fraction of screen height at print scale 1 (about 4.5 px at 1080p,
@@ -150,6 +153,30 @@ namespace OneLastDrive.Game.Rendering
         }
 
         private static readonly Dictionary<float, Material> _ground = new Dictionary<float, Material>();
+
+        /// <summary>
+        /// The road's material: ComicRoad, painting the blacktop, shoulders and lines per pixel (ComicRoadPaint.cginc).
+        /// If it can't run here, ComicToon with the surfaces' flat colours.
+        /// </summary>
+        public static Material Road()
+        {
+            EnsureGlobals();
+            if (_road != null) return _road;
+            var shader = Resources.Load<Shader>("Shaders/ComicRoad");
+            if (shader == null) shader = Shader.Find("OneLastDrive/ComicRoad");
+            if (shader != null && shader.isSupported) _road = new Material(shader) { name = "ComicRoad" };
+            else
+            {
+                Debug.LogWarning("[OneLastDrive] ComicRoad is missing or unsupported here; the road falls back to ComicToon.");
+                _road = new Material(Toon) { name = "ComicRoad fallback" };
+                // The road's UVs are metres, not atlas places: plain white maps, so it shows the surfaces' own colours.
+                _road.SetTexture(MainTexId, Texture2D.whiteTexture);
+                _road.SetTexture(BaseMapId, Texture2D.whiteTexture);
+            }
+            return _road;
+        }
+
+        private static Material _road;
 
         /// <summary>
         /// A layer of the horizon's silhouettes (Horizon): unlit vertex colour, drawn just after the sky (far layers
@@ -275,6 +302,11 @@ namespace OneLastDrive.Game.Rendering
             Shader.SetGlobalColor(AmbientSkyId, sky);
             Shader.SetGlobalColor(AmbientGroundId, ground);
             Shader.SetGlobalColor(FogColorId, p.FogColor);
+            // The sky as shiny things reflect it (ComicLight.cginc's OLD_SkyIn): overhead, the horizon's haze, the land.
+            Shader.SetGlobalColor(SkyTopId, p.SkyTop);
+            Shader.SetGlobalColor(SkyHorizonId, Color.Lerp(p.SkyHorizon, p.FogColor, 0.5f));
+            Shader.SetGlobalColor(SkyBelowId, Color.Lerp(p.Grass, p.SkyGround, 0.5f));
+            Shader.SetGlobalColor(LaneLineId, p.LaneLine);
             bool fog = p.FogEnd > p.FogStart + 0.01f;
             Shader.SetGlobalVector(FogParamsId, new Vector4(p.FogStart, p.FogEnd, fog ? 1f : 0f, 0f));
             Shader.SetGlobalFloat(NeonId, Mathf.Max(1f, p.NeonBoost.maxColorComponent));
@@ -285,8 +317,6 @@ namespace OneLastDrive.Game.Rendering
             Shader.SetGlobalFloat(OutlineScaleId, _outlineScale);
         }
 
-        /// <summary>Hatching in the darkest band (Medium and High tiers).</summary>
-        public static void SetHatching(bool on) => Shader.SetGlobalFloat(HatchId, on ? 1f : 0f);
 
         private static void EnsureGlobals()
         {

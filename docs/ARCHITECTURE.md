@@ -60,8 +60,8 @@ and HUD lettering. Views:
   player (one chunk per frame), and moves or hides props the simulation pushed or broke.
 - `VehicleView` shows a car: wheels, visual suspension, swap-in damaged panels, smoke and fire,
   headlights, bolted-on upgrades, and the people inside (`CharacterPuppet`).
-- `CharacterPuppet` poses the segmented Blender characters procedurally, stepping "on twos"
-  (12 fps) while cars and camera run at full rate.
+- `CharacterPuppet` poses the segmented Blender characters procedurally and plays the Meshy
+  characters' clips, every frame.
 - `EntityViews` pools zombie puppets and shows gangs, the boss, pickups and hazards.
 - `ChaseCamera`, `Hud` (IMGUI with generated textures, see `ComicGui`), `InputRouter`,
   `CutscenePlayer` (comic pages built from live 3D shots), `SafeStopScreen`.

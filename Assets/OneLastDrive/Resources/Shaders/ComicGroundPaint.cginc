@@ -147,6 +147,11 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float up, out float ink)
     col = lerp(col, _OLD_LandLawn.rgb * (0.9 + 0.2 * mot), saturate(mask.y));
     float3 verge = _OLD_LandVerge.rgb * (1.0 + (mot - 0.5) * _OLD_LandVerge.w);
     verge = lerp(verge, verge * float3(1.2, 1.06, 0.72), smoothstep(0.5, 0.72, OLD_ValueNoise(g / 9.0)) * 0.7);
+    // Close by, the grass itself: tufts with dark gaps between and straw tips (L1's and L10's dry verges), gone
+    // where a tuft would be under a couple of pixels.
+    float tuft = OLD_ValueNoise(g / 0.42) * 0.6 + OLD_ValueNoise(g * float2(1.0 / 0.11, 1.0 / 0.3)) * 0.4;
+    float tuftAmp = saturate(1.6 - fwidth(g.x / 0.42) * 2.0) * _OLD_LandDetail.x;
+    verge *= lerp(1.0, 0.62 + 0.62 * smoothstep(0.25, 0.75, tuft), tuftAmp);
     float2 slab = abs(frac(g / 1.6) - 0.5) * 1.6;
     float joint = 1.0 - smoothstep(0.0, fwidth(g.x / 1.6) * 1.6 + 0.03, min(slab.x, slab.y));
     float3 pave = min(_OLD_LandLot.rgb * 1.3, 1.0) * (0.95 + 0.08 * mot) * (1.0 - 0.18 * joint);

@@ -12,6 +12,9 @@ namespace OneLastDrive.Game
     /// </summary>
     public sealed class VehicleView : MonoBehaviour
     {
+        // Headlight strength, linear (SkyRig sets lights linear): 2.4 in the old gamma mode, the same light.
+        private const float Headlight = 6.9f;
+
         public VehicleSpec Spec { get; private set; }
         public Transform Body { get; private set; }       // the model, pitched and rolled
         public CharacterPuppet Driver, Passenger;
@@ -242,7 +245,7 @@ namespace OneLastDrive.Game
             if (_headL != null)
             {
                 float k = d.LightReach;
-                _headL.intensity = _headR.intensity = 2.4f * k;
+                _headL.intensity = _headR.intensity = Headlight * k;
                 _headL.range = _headR.range = 40f * k;
             }
         }
@@ -274,7 +277,7 @@ namespace OneLastDrive.Game
             l.type = LightType.Spot;
             l.spotAngle = 62f;
             l.range = 40f;
-            l.intensity = 2.4f;
+            l.intensity = Headlight;
             l.color = new Color(1f, 0.93f, 0.78f);
             l.shadows = LightShadows.None;
             l.renderMode = LightRenderMode.ForcePixel;

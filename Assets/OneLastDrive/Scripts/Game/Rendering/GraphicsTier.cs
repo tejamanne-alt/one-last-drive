@@ -70,7 +70,6 @@ namespace OneLastDrive.Game.Rendering
             float print = PrintScaleFor(Screen.dpi);
             ComicMaterials.PrintScale = print;
             ComicMaterials.OutlineScale = tier == Low ? 0f : print;
-            ComicMaterials.SetHatching(tier >= Medium);
             if (SkyRig.Instance != null) SkyRig.Instance.ApplyTier(tier);
             for (int i = 0; i < ComicPostFX.Active.Count; i++)
                 if (ComicPostFX.Active[i] != null) ComicPostFX.Active[i].Tier = tier;

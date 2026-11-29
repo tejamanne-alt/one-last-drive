@@ -250,7 +250,7 @@ namespace OneLastDrive.EditorTools
             mi.addCollider = false;
             // The infected carry their clips (WalkSlow, Walk, Run, Hit, Thrown, Fall, Attack; manifest "clips"):
             // legacy animation, so the game plays them by name on the model's Animation component with no
-            // controller asset (CharacterPuppet steps them on twos).
+            // controller asset (CharacterPuppet sets their time each frame).
             if (p.Contains("/Models/characters/zombie_"))
             {
                 mi.importAnimation = true;

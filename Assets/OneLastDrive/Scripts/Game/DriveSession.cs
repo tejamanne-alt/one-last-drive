@@ -161,6 +161,8 @@ namespace OneLastDrive.Game
             if (_post != null)
             {
                 _post.Speed = Mathf.MoveTowards(_post.Speed, body.Boosting ? 1f : 0f, (dt > 0 ? dt : 0.016f) * 3f);
+                // The shutter's smear of the road going by: from about 45 km/h, full by 190.
+                _post.Motion = Mathf.Clamp01((body.Speed - 12.5f) / 40f);
                 _post.Hurt = Def.IsLeisure ? 0f : Mathf.Clamp01((0.5f - Sim.Damage.Integrity) * 2f);
             }
 

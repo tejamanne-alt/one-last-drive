@@ -14,15 +14,16 @@ namespace OneLastDrive.Game
         public Color FogColor;
         public float FogStart, FogEnd;
         public Vector3 SunDirection;     // direction the light travels
-        public float SunIntensity;
+        public float SunIntensity;       // linear (SkyRig sets lights linear)
         public float Stars;              // 0..1 visibility
         public bool Moon;
-        public Color Paper, Ink;         // comic print colours
+        public Color Paper, Ink;         // the print's card and ink (sRGB), as L11_key_art_comic has them
         public Color GradeTint;          // multiplied over the frame
         public float GradeSaturation;
         public Color Asphalt, LaneLine, Shoulder, Grass, Dirt;
         public Color NeonBoost;          // emissive multiplier at night
         public bool Headlights;
+        public float Exposure;           // the film's exposure, times ComicPostFX.Exposure (night prints bright, as L7's comic)
     }
 
     /// <summary>The colours of a level's land (ComicGround's globals, and the vertex colours its fallback shows).</summary>
@@ -66,14 +67,14 @@ namespace OneLastDrive.Game
             }
             else
             {
-                Crop(OneLastDrive.Core.Crop.Corn, "#7D9A38", "#4A6526", 0.76f, 0.5f);
-                Crop(OneLastDrive.Core.Crop.Soy, "#5F8C36", "#3F6428", 0.76f, 0.45f);
+                Crop(OneLastDrive.Core.Crop.Corn, "#7A8E36", "#4B5E25", 0.76f, 0.5f);
+                Crop(OneLastDrive.Core.Crop.Soy, "#6A8838", "#44602A", 0.76f, 0.45f);
                 Crop(OneLastDrive.Core.Crop.Stubble, "#D2B46C", "#B39552", 0.38f, 0.6f);
                 Crop(OneLastDrive.Core.Crop.Plowed, "#7B5B41", "#5C4231", 0.9f, 0.5f);
-                Crop(OneLastDrive.Core.Crop.Pasture, "#9DB25E", "#7F9A48", 0f, 0.8f);
+                Crop(OneLastDrive.Core.Crop.Pasture, "#A2AA5E", "#849448", 0f, 0.8f);
                 Crop(OneLastDrive.Core.Crop.Fallow, "#A6A266", "#7E8A4C", 0f, 0.9f);
-                c.Verge = Hex("#9CAB5C"); c.Gravel = Hex("#B5A486"); c.Margin = Hex("#8FA24E");
-                c.Lawn = Hex("#86A84C"); c.Lot = Hex("#9A9282"); c.Wild = Hex("#8A7A58");
+                c.Verge = Hex("#AE9F5C"); c.Gravel = Hex("#B5A486"); c.Margin = Hex("#8E9A4C");
+                c.Lawn = Hex("#84A04C"); c.Lot = Hex("#9A9282"); c.Wild = Hex("#8A7A58");
                 c.Silhouettes = new[] { Hex("#4E6A3C"), Hex("#6F8466"), Hex("#93A094") };
             }
             if (time == TimeOfDay.Night)
@@ -111,16 +112,15 @@ namespace OneLastDrive.Game
                     // Brick red and steel blue.
                     p.GradeTint = Hex("#FFFAF6");
                     p.SkyTop = Color.Lerp(p.SkyTop, Hex("#4F78A6"), 0.35f);
-                    p.Grass = Hex("#7DA244");
+                    p.Grass = Hex("#7E9446");
                     p.Dirt = Hex("#9A7450");
-                    p.Ink = Hex("#2A1A1C");
                     break;
                 case "oklahoma":
                 case "oklahoma_night":
                     // Storm green by day; deep indigo plains at night.
                     p.Grass = time == TimeOfDay.Night ? Hex("#2F3B3A") : Hex("#7C9A5A");
                     p.Dirt = time == TimeOfDay.Night ? Hex("#3A3240") : Hex("#9A7A55");
-                    p.GradeTint = time == TimeOfDay.Night ? Hex("#C9D4FF") : Hex("#E8F2E0");
+                    p.GradeTint = time == TimeOfDay.Night ? Hex("#E2E6F5") : Hex("#E8F2E0");
                     break;
                 case "texas":
                     p.GradeTint = Hex("#FFE7B8");
@@ -145,15 +145,17 @@ namespace OneLastDrive.Game
         {
             var p = new LookPreset
             {
-                Paper = Hex("#F3EAD3"),
-                Ink = Hex("#1E1A24"),
-                Asphalt = Hex("#55535A"),
-                LaneLine = Hex("#F2D45C"),
-                Shoulder = Hex("#8C8478"),
+                Paper = Hex("#F5E6C7"),
+                Ink = Hex("#170F0F"),
+                // Weathered grey blacktop and faded paint, as L10's road (the light makes it warm, not the tar).
+                Asphalt = Hex("#625E5A"),
+                LaneLine = Hex("#E5C35A"),
+                Shoulder = Hex("#8A8174"),
                 Grass = Hex("#7F9455"),
                 Dirt = Hex("#8B6E4E"),
                 GradeSaturation = 1f,
                 NeonBoost = Color.white,
+                Exposure = 1f,
                 // Aerial perspective: distance fades into the horizon haze, like an illustration. Far enough out that
                 // the land reads as country to the horizon (owner, 29 Nov 2026: "large world"), whose own layers
                 // carry on past it (Horizon).
@@ -164,20 +166,24 @@ namespace OneLastDrive.Game
             {
                 case TimeOfDay.Dawn:
                     p.SkyTop = Hex("#6E7FB8"); p.SkyHorizon = Hex("#F4B38C"); p.SkyGround = Hex("#8E8076");
-                    p.SunColor = Hex("#FFC9A0"); p.SunIntensity = 0.9f; p.AmbientColor = Hex("#8A86A0"); p.ShadowTint = Hex("#5A5478");
+                    p.SunColor = Hex("#FFC9A0"); p.SunIntensity = 0.8f; p.AmbientColor = Hex("#8A86A0"); p.ShadowTint = Hex("#5A5478");
                     p.SunDirection = new Vector3(-0.6f, -0.18f, 0.78f); p.FogColor = Hex("#E7B9A0"); p.GradeTint = Hex("#FFEFE6");
                     p.Stars = 0.15f;
                     break;
                 case TimeOfDay.Morning:
                     p.SkyTop = Hex("#4E8CD0"); p.SkyHorizon = Hex("#CFE6F2"); p.SkyGround = Hex("#9A9080");
-                    p.SunColor = Hex("#FFF2DC"); p.SunIntensity = 1.15f; p.AmbientColor = Hex("#9AA6B8"); p.ShadowTint = Hex("#5D6A8A");
+                    p.SunColor = Hex("#FFF2DC"); p.SunIntensity = 1.36f; p.AmbientColor = Hex("#9AA6B8"); p.ShadowTint = Hex("#5D6A8A");
                     p.SunDirection = new Vector3(-0.45f, -0.55f, 0.7f); p.FogColor = Hex("#D3E3EE"); p.GradeTint = Color.white;
                     break;
                 case TimeOfDay.Afternoon:
-                    // Warm late-afternoon light: a peach horizon haze, lilac ambient, violet-blue shade.
-                    p.SkyTop = Hex("#3A79C9"); p.SkyHorizon = Hex("#F7D6A6"); p.SkyGround = Hex("#B09574");
-                    p.SunColor = Hex("#FFE8C8"); p.SunIntensity = 1.25f; p.AmbientColor = Hex("#AEAACB"); p.ShadowTint = Hex("#5E5496");
-                    p.SunDirection = new Vector3(0.5f, -0.62f, 0.6f); p.FogColor = Hex("#E6DAD4"); p.GradeTint = Color.white;
+                    // A golden afternoon, as the owner's look references light Illinois (L1_key_art, L2's cornfield
+                    // frame, L10), colours measured off them: lilac-grey overhead (L1 #BBB6C1), peach at the horizon
+                    // (#FCC39E), a low amber sun raking across the land, warm brown shade (#4A3A32 under the car,
+                    // never blue), and a heavy peach haze the grain elevators fade into.
+                    p.SkyTop = Hex("#8E92B4"); p.SkyHorizon = Hex("#F2C7A6"); p.SkyGround = Hex("#9C7F66");
+                    p.SunColor = Hex("#FFC98E"); p.SunIntensity = 2.2f; p.AmbientColor = Hex("#B49C8E"); p.ShadowTint = Hex("#6E5A64");
+                    p.SunDirection = new Vector3(0.545f, -0.31f, 0.78f); p.FogColor = Hex("#E6BFA0"); p.GradeTint = Color.white;
+                    p.FogStart = 60f; p.FogEnd = 1600f;
                     break;
                 case TimeOfDay.GoldenHour:
                 case TimeOfDay.Dusk:
@@ -188,13 +194,16 @@ namespace OneLastDrive.Game
                     p.Headlights = time == TimeOfDay.Dusk;
                     break;
                 case TimeOfDay.Night:
-                    p.SkyTop = Hex("#0B0F2A"); p.SkyHorizon = Hex("#2C2F5C"); p.SkyGround = Hex("#141426");
-                    p.SunColor = Hex("#9DB2FF"); p.SunIntensity = 0.28f; p.AmbientColor = Hex("#2A3058"); p.ShadowTint = Hex("#1A1C3C");
-                    p.SunDirection = new Vector3(-0.3f, -0.6f, -0.74f); p.FogColor = Hex("#1C2044"); p.GradeTint = Hex("#C8D2FF");
+                    // Under the Milky Way, as L7 and L2's Oklahoma frame have it: a navy sky (#0D1017 to #121A2B), the
+                    // land near black, moonlight cool and faint. The film is exposed up, so the print reads as bright
+                    // as L7's comic (which lifts L7's middle tones about 1.9 times).
+                    p.SkyTop = Hex("#0D1222"); p.SkyHorizon = Hex("#1E2030"); p.SkyGround = Hex("#0E0E14");
+                    p.SunColor = Hex("#B4BCD6"); p.SunIntensity = 0.55f; p.AmbientColor = Hex("#262A3A"); p.ShadowTint = Hex("#1A1C30");
+                    p.SunDirection = new Vector3(-0.3f, -0.6f, -0.74f); p.FogColor = Hex("#171822"); p.GradeTint = Hex("#E2E6F5");
                     p.Stars = 1f; p.Moon = true; p.Headlights = true;
-                    p.FogStart = 70f; p.FogEnd = 1200f;
-                    p.Paper = Hex("#DCD6E8");
-                    p.Asphalt = Hex("#2E2E3A"); p.Shoulder = Hex("#3E3B46");
+                    p.FogStart = 60f; p.FogEnd = 1100f;
+                    p.Exposure = 1.9f;
+                    p.Asphalt = Hex("#2A2B30"); p.Shoulder = Hex("#3A3740");
                     p.NeonBoost = new Color(2.2f, 2.2f, 2.2f, 1f);
                     break;
             }
