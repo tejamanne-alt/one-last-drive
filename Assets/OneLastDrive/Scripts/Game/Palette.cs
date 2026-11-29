@@ -187,7 +187,9 @@ namespace OneLastDrive.Game
                     // orange sun (11 degrees up, long shadows across the road), cooler and dimmer fill for contrast,
                     // an amber haze, and the film exposed down and a little richer.
                     p.SkyTop = Hex("#A3A5C4"); p.SkyHorizon = Hex("#EDB58A"); p.SkyGround = Hex("#8E6E52");
-                    p.SunColor = Hex("#FFBC78"); p.SunIntensity = 2.6f; p.AmbientColor = Hex("#9A8E9E"); p.ShadowTint = Hex("#5C4E66");
+                    // (The fill warmed again, 29 Nov 2026: in the game's frame the road's shade came out purple, #382D3B,
+                    // where L1's is warm brown, #4F3A2D: L1's shade is lit by the golden land and haze around it.)
+                    p.SunColor = Hex("#FFBC78"); p.SunIntensity = 2.6f; p.AmbientColor = Hex("#A88E80"); p.ShadowTint = Hex("#6C5446");
                     p.SunDirection = new Vector3(0.56f, -0.2f, 0.8f); p.FogColor = Hex("#D9A673"); p.GradeTint = Color.white;
                     p.FogStart = 60f; p.FogEnd = 1500f;
                     p.Exposure = 0.86f; p.GradeSaturation = 1.12f;
