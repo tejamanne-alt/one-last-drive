@@ -14,5 +14,6 @@
   "footprint": [1.0, 1.0],
   "category": "vegetation",
   "solid": true,
-  "texture": "tree_cottonwood_color"
+  "texture": "tree_cottonwood_color",
+  "method": "grown"
 }

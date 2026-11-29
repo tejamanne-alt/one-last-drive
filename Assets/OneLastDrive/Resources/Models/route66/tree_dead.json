@@ -14,5 +14,6 @@
   "footprint": [0.6, 0.6],
   "category": "vegetation",
   "solid": true,
-  "texture": "tree_dead_color"
+  "texture": "tree_dead_color",
+  "method": "grown"
 }

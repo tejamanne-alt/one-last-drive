@@ -666,7 +666,7 @@ def build_cottonwood():
             dict(ao=0.62), COTTONWOOD_ATLAS, float(nodes[:, 2].max()) + 1.2)
     save_atlas("tree_cottonwood", COTTONWOOD_ATLAS)
     return K.export_model("tree_cottonwood", KIT, display_name="Cottonwood", footprint=(1.0, 1.0), smooth=True,
-                          extra={"category": "vegetation", "solid": True, "texture": "tree_cottonwood_color"})
+                          extra={"category": "vegetation", "solid": True, "texture": "tree_cottonwood_color", "method": "grown"})
 
 
 def build_dead_tree():
@@ -687,7 +687,7 @@ def build_dead_tree():
             dict(ao=0.8, tint=0.05, face_out=0.3, lift=0.25), DEAD_ATLAS, float(nodes[:, 2].max()) + 0.8)
     save_atlas("tree_dead", DEAD_ATLAS)
     return K.export_model("tree_dead", KIT, display_name="Dead Tree", footprint=(0.6, 0.6), smooth=True,
-                          extra={"category": "vegetation", "solid": True, "texture": "tree_dead_color"})
+                          extra={"category": "vegetation", "solid": True, "texture": "tree_dead_color", "method": "grown"})
 
 
 def build_sagebrush():
@@ -709,7 +709,7 @@ def build_sagebrush():
             float(nodes[:, 2].max()) + 0.3)
     save_atlas("bush", SAGE_ATLAS)
     return K.export_model("bush", KIT, display_name="Sagebrush", footprint=(1.6, 1.6), smooth=True,
-                          extra={"category": "vegetation", "solid": False, "texture": "bush_color"})
+                          extra={"category": "vegetation", "solid": False, "texture": "bush_color", "method": "grown"})
 
 
 def render_corn(rng, size=(384, 768), samples=24):
@@ -894,7 +894,7 @@ def build_corn_patch():
     to_object(far, "Leaves.LOD2")
     save_atlas("corn_patch", atlas)
     return K.export_model("corn_patch", KIT, display_name="Corn Patch", footprint=(6.0, 6.0), smooth=True,
-                          extra={"category": "vegetation", "solid": False, "texture": "corn_patch_color"})
+                          extra={"category": "vegetation", "solid": False, "texture": "corn_patch_color", "method": "grown"})
 
 
 K.OVERRIDES[(KIT, "tree_cottonwood")] = build_cottonwood

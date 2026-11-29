@@ -9,9 +9,10 @@ The same assets and file names as [the ChatGPT sheet](prompt-sheet-3d.md), worde
 3. **People and zombies:** make the front view first (upload nothing), then the left, right and back views in the same chat, one per message, each time uploading the front view. Save them as `<name>_front.png`, `<name>_left.png`, `<name>_right.png` and `<name>_back.png` in `art/references/`.
 4. **Everything else:** paste the prompt (upload nothing, unless its card names a file: Cal's car uploads L1) and save the image as `<name>_views.png` in `art/references/`. Regenerate it if a view is missing, mirrored wrongly (the left side view faces left, the right side view faces right), cropped, or has outlines, shadows, labels or a coloured background.
 5. If the shape comes out wrong, reply: *Make this same image in a 3:2 landscape shape* (or the shape shown).
-6. Cut each sheet into `<name>_front.png`, `<name>_left.png`, `<name>_right.png` and `<name>_back.png` (the web version does it) and keep them beside it in `art/references/`.
-7. In Meshy, **Image to 3D** with several images (multi-image to 3D): give it the four views, each in its slot (front, left, right, back), with the settings under *Meshy settings*. People and zombies are then rigged (**Animate** > **Rig**, Humanoid, with their height).
-8. Export GLB with the texture inside (rigged people and zombies: FBX), named after the model (`vance_stallion_gt.glb`, `june.fbx`), and commit it under `art/meshy/<kit>/` (`characters`, `cars`, `route66`, `upgrades`), not under `Assets/`, or upload it in the chat with the images you made it from. Start with one of each (Cal or June, the shambler, the Vance Stallion GT) so the whole path can be checked in the game first.
+6. **Trees, plants, crops and rocks:** the rocks, the hay bale and the trees' shapes are view sheets like the props. The rest are photo sheets on magenta: paste the prompt (upload the sheet its card names, if any), check that the background is one flat magenta with sharp edges and no sunlight on the plant, and save it with the name shown in `art/references/nature/`. Commit them or upload them in the chat: I cut them out and build them into the trees, bushes, corn and verges.
+7. Cut each sheet into `<name>_front.png`, `<name>_left.png`, `<name>_right.png` and `<name>_back.png` (the web version does it) and keep them beside it in `art/references/`.
+8. In Meshy, **Image to 3D** with several images (multi-image to 3D): give it the four views, each in its slot (front, left, right, back), with the settings under *Meshy settings*. People and zombies are then rigged (**Animate** > **Rig**, Humanoid, with their height).
+9. Export GLB with the texture inside (rigged people and zombies: FBX), named after the model (`vance_stallion_gt.glb`, `june.fbx`), and commit it under `art/meshy/<kit>/` (`characters`, `cars`, `route66`, `upgrades`), not under `Assets/`, or upload it in the chat with the images you made it from. Start with one of each (Cal or June, the shambler, the Vance Stallion GT) so the whole path can be checked in the game first.
 
 ## Fixing an image
 
@@ -28,11 +29,11 @@ Each person and zombie has its own fixes under its steps.
 
 ## Which assets
 
-64 assets: 13 people and zombies with four view prompts each (3 people, 7 zombies, 3 optional story characters), and 51 2 by 2 sheets (21 vehicles, 26 props and buildings, 4 upgrades). Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).
+77 images: 13 people and zombies with four view prompts each (3 people, 7 zombies, 3 optional story characters), 54 2 by 2 sheets (21 vehicles, 21 props and buildings, 8 trees, plants and rocks, 4 upgrades), and 10 photo sheets of leaves, bark, crops and grasses. Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).
 
-Where they stand: 38 in the game from your Meshy models, 8 built from parts after their sheets, 14 scripted stand-ins, 4 not made yet. Each asset says which below; the prompts of the ones in the game from Meshy describe them as delivered.
+Where they stand: 38 in the game from your Meshy models, 9 built from parts after their sheets, 3 grown in Blender, 11 scripted stand-ins, 16 not made yet. Each asset says which below; the prompts of the ones in the game from Meshy describe them as delivered.
 
-Kept scripted, with no sheet (Meshy won't do them better): `fence_segment`, `jersey_barrier`, `street_light`, `telephone_pole`, `route66_shield`, `oil_slick_decal`, `caltrops`, `radio_tower`, `corn_patch`, and the upgrades `armor_plate_l`, `armor_plate_r`, `cage_windows`, `caltrop_dropper`, `nitrous_tanks`, `oil_dropper`, `reinforced_grille`, `smoke_canister`, `turbo_scoop`.
+Kept scripted, with no sheet (Meshy won't do them better): `fence_segment`, `jersey_barrier`, `street_light`, `telephone_pole`, `route66_shield`, `oil_slick_decal`, `caltrops`, `radio_tower`, `corn_patch`, and the upgrades `armor_plate_l`, `armor_plate_r`, `cage_windows`, `caltrop_dropper`, `nitrous_tanks`, `oil_dropper`, `reinforced_grille`, `smoke_canister`, `turbo_scoop`. Built from parts with no sheet (the towns' and farms' pieces): `grain_bin`, `stave_silo`, `machine_shed`, `yard_light`, `wind_turbine`, `pumpjack`, `store_brick`, `store_buff`, `store_corner`, `store_low`, `house_bungalow`, `house_foursquare`, `church`.
 
 ## Meshy settings
 
@@ -1678,63 +1679,229 @@ A model sheet for building a 3D model of a small heap of salvage scrap: bent ste
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
+## Trees, plants, crops and rocks
+
+Two kinds of image. **View sheets** (2 by 2, light grey) for what Meshy can model, the rocks and the hay bale, and for the trees' shapes, which the tree builder follows. **Photo sheets** (magenta) for what Meshy can't model: leaves, twigs, bark, the corn plant and roadside grasses, which the tree builder cuts out and puts on its leaf cards and trunks. Photos are lit flat and plain, with no sun: the game lights them itself.
+
 ### 53. Cottonwood tree · `tree_cottonwood`
 
-**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
+**In the game, grown in Blender.** In the game, grown in Blender (`tools/blender/r66_trees.py`): its wood by branching growth, its leaves on cut-out cards. The photo sheets here give it real leaves and bark.
 
-Save as `tree_cottonwood_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/tree_cottonwood.glb`
+Save as `tree_cottonwood_views.png` · 1:1 square · Upload: nothing · For the tree builder's shape, not Meshy
 
-```text
-Create a 1:1 square image.
-
-A model sheet for building a 3D model of a big Midwestern cottonwood tree: a thick grey trunk and a broad, rounded canopy of dense, real leaves in summer green. It is about 6.5 m wide, 9.4 m tall and 5.9 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. A tree looks much the same from every side: the same trunk, branches and crown, the crown about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
-
-Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
-```
-
-### 54. Dead tree · `tree_dead`
-
-**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
-
-Save as `tree_dead_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/tree_dead.glb`
+Note: Not for Meshy: the tree builder grows the tree and follows this sheet for its shape. Its leaves and bark come from the photo sheets below it.
 
 ```text
 Create a 1:1 square image.
 
-A model sheet for building a 3D model of a dead, leafless desert tree with a twisted grey trunk and gnarled bare branches. It is about 3 m wide, 6 m tall and 2.8 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. A tree looks much the same from every side: the same trunk, branches and crown, the crown about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+A model sheet for building a 3D model of a big Midwestern cottonwood tree: a thick grey trunk and a broad, rounded canopy of dense, real leaves in summer green. It is about 16 m wide, 15 m tall and 15 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. A tree looks much the same from every side: the same trunk, branches and crown, the crown about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 55. Roadside bush · `bush`
+### 54. Cottonwood leaves · `tree_cottonwood_leaves`
 
-**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
+**Not made yet.** Save it as `art/references/nature/tree_cottonwood_leaves.png`.
 
-Save as `bush_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/bush.glb`
+Save as `art/references/nature/tree_cottonwood_leaves.png` · 1:1 square · Upload: `tree_cottonwood_views.png` · Used for: The cottonwood's leaf cards, near and middle distance.
 
 ```text
 Create a 1:1 square image.
 
-A model sheet for building a 3D model of a round, scrubby roadside bush of small, dense, dusty-green leaves. It is about 1.7 m wide, 0.97 m tall and 1.3 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It looks much the same from every side and is about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+Use the uploaded sheet (tree_cottonwood_views.png) as the reference for the kind and colour of the leaves, and match them. A cut-out reference photograph of sprays of plains cottonwood leaves (Populus deltoides) in late summer, cut from the tips of the branches. Each is a short, pale grey-brown twig with 20 to 35 leaves on long, flattened stalks, so the leaves hang and turn every way: some face-on, some edge-on, some showing their paler undersides. The leaves are broad and triangular, 8 to 12 cm long, with a straight base, a long tapering point and coarse, rounded teeth along their edges; glossy mid-green above, paler and duller beneath; a few yellowing, a few with brown spots, nibbled edges or a torn tip, some filmed with road dust. Arrange four separate sprays in a 2 by 2 grid, one in each quarter, all at the same scale, each quarter being about 60 cm across in life. Each grows up from the bottom middle of its quarter, the cut end of its stem at the bottom, and spreads out and up to fill most of its quarter, with clear background all round it, touching neither another spray nor the edge. The four are the same plant, each shaped differently, seen straight on from the front, flat and without perspective. Set it on one flat, solid, pure magenta background (#FF00FF) that fills everything around the plant, plain with no gradient, texture, floor, pot or shadow, and keep any magenta tint off the plant itself; every leaf, stem and twig has a clean, sharp edge against it, with clear magenta showing in the gaps between the leaves.
 
-Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
+Make it a real photograph, like a botanical reference photo or a photogrammetry scan for a film's visual effects, with true-to-life colour, texture and detail, every leaf and twig its own and worn by late summer beside a dusty country road. Light it with soft, even, overcast daylight from all around, so each part shows its own colour with only the soft shade the parts cast on each other, and keep it free of direct sun, hard highlights, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, signatures, borders or watermarks.
 ```
 
-### 56. Large rock · `rock_large`
+### 55. Cottonwood bark · `tree_cottonwood_bark`
 
-**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
+**Not made yet.** Save it as `art/references/nature/tree_cottonwood_bark.png`.
 
-Save as `rock_large_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/rock_large.glb`
+Save as `art/references/nature/tree_cottonwood_bark.png` · 1:1 square · Upload: nothing · Used for: The cottonwood's trunk and limbs.
 
 ```text
 Create a 1:1 square image.
 
-A model sheet for building a 3D model of a big, faceted red-sandstone boulder with faint layered bands. It is about 4.2 m wide, 2.9 m tall and 4.1 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It is one boulder: its sides and back are the same rock continued, faceted all round, about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+A seamless, tileable texture photograph of the bark of an old plains cottonwood's trunk, about 60 cm across: thick, deeply furrowed bark whose ridges run straight up and down the whole image, flat-topped, ash-grey to pale grey-brown, broken into long blocks by short cross-cracks, and parted by deep, dark brown-black furrows that wander and join in a loose net; a few patches of pale grey-green lichen on the ridges and dust down in the furrows. Let it fill the whole square edge to edge, seen straight on as a flat surface, as if the trunk were unrolled, with no perspective, curve, background or vignette, and lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats.
+
+Make it a real photograph, like a botanical reference photo or a photogrammetry scan for a film's visual effects, with true-to-life colour, texture and detail, every leaf and twig its own and worn by late summer beside a dusty country road. Light it with soft, even, overcast daylight from all around, so each part shows its own colour with only the soft shade the parts cast on each other, and keep it free of direct sun, hard highlights, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, signatures, borders or watermarks.
+```
+
+### 56. Dead tree · `tree_dead`
+
+**In the game, grown in Blender.** In the game, grown in Blender (`tools/blender/r66_trees.py`): its wood by branching growth, its leaves on cut-out cards. The photo sheets here give it real leaves and bark.
+
+Save as `tree_dead_views.png` · 1:1 square · Upload: nothing · For the tree builder's shape, not Meshy
+
+Note: Not for Meshy: the tree builder grows the tree and follows this sheet for its shape. Its twigs and bark come from the photo sheets below it.
+
+```text
+Create a 1:1 square image.
+
+A model sheet for building a 3D model of a dead, leafless desert tree with a twisted grey trunk and gnarled bare branches. It is about 9.9 m wide, 11 m tall and 8.4 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. A tree looks much the same from every side: the same trunk, branches and crown, the crown about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
 
-### 57. Small rock · `rock_small`
+### 57. Dead tree twigs · `tree_dead_twigs`
+
+**Not made yet.** Save it as `art/references/nature/tree_dead_twigs.png`.
+
+Save as `art/references/nature/tree_dead_twigs.png` · 1:1 square · Upload: `tree_dead_views.png` · Used for: The dead tree's crown of bare twigs.
+
+```text
+Create a 1:1 square image.
+
+Use the uploaded sheet (tree_dead_views.png) as the reference for the kind and colour of the leaves, and match them. A cut-out reference photograph of sprays of the bare outer twigs of a tree that died years ago, as broken from the ends of its branches: each a crooked grey stem forking again and again into thinner and thinner twigs, the last ones as fine as a pencil lead; sun-bleached silver-grey, darker grey-brown where a little bark still clings, some tips snapped off short; no leaves, buds or moss at all. Arrange four separate sprays in a 2 by 2 grid, one in each quarter, all at the same scale, each quarter being about 60 cm across in life. Each grows up from the bottom middle of its quarter, the cut end of its stem at the bottom, and spreads out and up to fill most of its quarter, with clear background all round it, touching neither another spray nor the edge. The four are the same plant, each shaped differently, seen straight on from the front, flat and without perspective. Set it on one flat, solid, pure magenta background (#FF00FF) that fills everything around the plant, plain with no gradient, texture, floor, pot or shadow, and keep any magenta tint off the plant itself; every leaf, stem and twig has a clean, sharp edge against it, with clear magenta showing in the gaps between the leaves.
+
+Make it a real photograph, like a botanical reference photo or a photogrammetry scan for a film's visual effects, with true-to-life colour, texture and detail, every leaf and twig its own and worn by late summer beside a dusty country road. Light it with soft, even, overcast daylight from all around, so each part shows its own colour with only the soft shade the parts cast on each other, and keep it free of direct sun, hard highlights, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, signatures, borders or watermarks.
+```
+
+### 58. Dead tree wood and bark · `tree_dead_bark`
+
+**Not made yet.** Save it as `art/references/nature/tree_dead_bark.png`.
+
+Save as `art/references/nature/tree_dead_bark.png` · 1:1 square · Upload: nothing · Used for: The dead tree's trunk and limbs.
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the trunk of a tree dead for years, about 60 cm across: most of its bark fallen away and the bare wood beneath bleached silver-grey by the sun, its grain running up and down the image with a slight twist, split by long, deep cracks along the grain; a few remaining patches of thick, dark grey-brown furrowed bark, peeling at their edges; small knots, beetle holes and a few spots of orange and grey lichen. Let it fill the whole square edge to edge, seen straight on as a flat surface, as if the trunk were unrolled, with no perspective, curve, background or vignette, and lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats.
+
+Make it a real photograph, like a botanical reference photo or a photogrammetry scan for a film's visual effects, with true-to-life colour, texture and detail, every leaf and twig its own and worn by late summer beside a dusty country road. Light it with soft, even, overcast daylight from all around, so each part shows its own colour with only the soft shade the parts cast on each other, and keep it free of direct sun, hard highlights, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, signatures, borders or watermarks.
+```
+
+### 59. Eastern red cedar · `tree_cedar`
+
+**Not made yet.** Not in the game yet.
+
+Save as `tree_cedar_views.png` · 1:1 square · Upload: nothing · For the tree builder's shape, not Meshy
+
+Note: Not for Meshy: a new tree for the Oklahoma levels, which the tree builder grows to this sheet's shape. Its foliage and bark come from the photo sheets below it.
+
+```text
+Create a 1:1 square image.
+
+A model sheet for building a 3D model of an eastern red cedar of the western Oklahoma plains: a dense, narrow, cone-shaped evergreen whose crown starts low, broad at the base and narrowing to a ragged point, of dark green scale-like foliage with a dull bronze-brown cast, a short, fluted, reddish-brown trunk showing at its foot with bark peeling in long thin strips, and a few dead grey twigs poking out low down. It is about 4.2 m wide, 9 m tall and 4 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. A tree looks much the same from every side: the same trunk, branches and crown, the crown about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+
+Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
+```
+
+### 60. Cedar foliage · `tree_cedar_foliage`
+
+**Not made yet.** Save it as `art/references/nature/tree_cedar_foliage.png`.
+
+Save as `art/references/nature/tree_cedar_foliage.png` · 1:1 square · Upload: `tree_cedar_views.png` · Used for: The cedar's foliage cards (a new tree for the Oklahoma levels).
+
+```text
+Create a 1:1 square image.
+
+Use the uploaded sheet (tree_cedar_views.png) as the reference for the kind and colour of the leaves, and match them. A cut-out reference photograph of sprays of eastern red cedar foliage (Juniperus virginiana), cut from the branch tips: each a woody brown stem dividing into dense, slightly flattened fans of tiny overlapping scale leaves, like braided green cords, dark green with a dull bronze-brown cast on the older parts, and a few clusters of small round, waxy, blue-grey berries. Arrange four separate sprays in a 2 by 2 grid, one in each quarter, all at the same scale, each quarter being about 60 cm across in life. Each grows up from the bottom middle of its quarter, the cut end of its stem at the bottom, and spreads out and up to fill most of its quarter, with clear background all round it, touching neither another spray nor the edge. The four are the same plant, each shaped differently, seen straight on from the front, flat and without perspective. Set it on one flat, solid, pure magenta background (#FF00FF) that fills everything around the plant, plain with no gradient, texture, floor, pot or shadow, and keep any magenta tint off the plant itself; every leaf, stem and twig has a clean, sharp edge against it, with clear magenta showing in the gaps between the leaves.
+
+Make it a real photograph, like a botanical reference photo or a photogrammetry scan for a film's visual effects, with true-to-life colour, texture and detail, every leaf and twig its own and worn by late summer beside a dusty country road. Light it with soft, even, overcast daylight from all around, so each part shows its own colour with only the soft shade the parts cast on each other, and keep it free of direct sun, hard highlights, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, signatures, borders or watermarks.
+```
+
+### 61. Cedar bark · `tree_cedar_bark`
+
+**Not made yet.** Save it as `art/references/nature/tree_cedar_bark.png`.
+
+Save as `art/references/nature/tree_cedar_bark.png` · 1:1 square · Upload: nothing · Used for: The cedar's trunk.
+
+```text
+Create a 1:1 square image.
+
+A seamless, tileable texture photograph of the bark of an eastern red cedar's trunk, about 40 cm across: thin, fibrous bark, reddish-brown to weathered grey, peeling in long, narrow, stringy strips that run straight up and down the image, over the trunk's shallow lengthwise flutes, with fresher red-brown showing where strips have come away. Let it fill the whole square edge to edge, seen straight on as a flat surface, as if the trunk were unrolled, with no perspective, curve, background or vignette, and lit evenly so no part of the square is darker than another. Make it seamless, so the left edge continues into the right and the top into the bottom with no seam, and let nothing in it stand out enough to show when it repeats.
+
+Make it a real photograph, like a botanical reference photo or a photogrammetry scan for a film's visual effects, with true-to-life colour, texture and detail, every leaf and twig its own and worn by late summer beside a dusty country road. Light it with soft, even, overcast daylight from all around, so each part shows its own colour with only the soft shade the parts cast on each other, and keep it free of direct sun, hard highlights, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, signatures, borders or watermarks.
+```
+
+### 62. Roadside bush · `bush`
+
+**In the game, grown in Blender.** In the game, grown in Blender (`tools/blender/r66_trees.py`): its wood by branching growth, its leaves on cut-out cards. The photo sheets here give it real leaves and bark.
+
+Save as `bush_views.png` · 1:1 square · Upload: nothing · For the tree builder's shape, not Meshy
+
+Note: Not for Meshy: the tree builder grows the bush and follows this sheet for its shape. Its leaves come from the photo sheet below it.
+
+```text
+Create a 1:1 square image.
+
+A model sheet for building a 3D model of a round, scrubby roadside bush of small, dense, dusty-green leaves. It is about 3 m wide, 2.9 m tall and 2.5 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It looks much the same from every side and is about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+
+Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
+```
+
+### 63. Bush leaves · `bush_leaves`
+
+**Not made yet.** Save it as `art/references/nature/bush_leaves.png`.
+
+Save as `art/references/nature/bush_leaves.png` · 1:1 square · Upload: `bush_views.png` · Used for: The bush's leaf cards.
+
+```text
+Create a 1:1 square image.
+
+Use the uploaded sheet (bush_views.png) as the reference for the kind and colour of the leaves, and match them. A cut-out reference photograph of sprays cut from a dense roadside shrub, matching the attached sheet: small oval leaves 2 to 4 cm long, crowded on thin, wiry, grey-brown stems, dusty olive-green with paler grey-green undersides; some leaves yellowing, a coat of road dust on the upper ones. Arrange four separate sprays in a 2 by 2 grid, one in each quarter, all at the same scale, each quarter being about 60 cm across in life. Each grows up from the bottom middle of its quarter, the cut end of its stem at the bottom, and spreads out and up to fill most of its quarter, with clear background all round it, touching neither another spray nor the edge. The four are the same plant, each shaped differently, seen straight on from the front, flat and without perspective. Set it on one flat, solid, pure magenta background (#FF00FF) that fills everything around the plant, plain with no gradient, texture, floor, pot or shadow, and keep any magenta tint off the plant itself; every leaf, stem and twig has a clean, sharp edge against it, with clear magenta showing in the gaps between the leaves.
+
+Make it a real photograph, like a botanical reference photo or a photogrammetry scan for a film's visual effects, with true-to-life colour, texture and detail, every leaf and twig its own and worn by late summer beside a dusty country road. Light it with soft, even, overcast daylight from all around, so each part shows its own colour with only the soft shade the parts cast on each other, and keep it free of direct sun, hard highlights, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, signatures, borders or watermarks.
+```
+
+### 64. Corn plants · `corn_plants`
+
+**Not made yet.** Save it as `art/references/nature/corn_plants.png`.
+
+Save as `art/references/nature/corn_plants.png` · 1:1 square · Upload: nothing · Used for: The corn patches' plant cards (each patch is 42 plants).
+
+```text
+Create a 1:1 square image.
+
+A cut-out reference photograph of four whole field corn plants (maize) from an Illinois field in August, late summer. Each is a single stalk about 2.4 m tall, pale green and jointed every 20 cm, with a few brace roots at its foot; 12 to 14 long, ribbon-like leaves, 70 to 90 cm long and 8 to 10 cm wide with a pale midrib, growing from alternate sides of the joints and arching out and down; the lowest three or four dried to straw-brown and hanging, the others green going yellow at their tips; one ear about halfway up, wrapped in green husks with a tuft of brown silk at its tip; and a tan, branched tassel at the top. Stand four whole plants side by side in a row, evenly spaced, each in its own quarter-width column of the square and all at the same scale, the square being about 2.6 m tall in life. Each stands on the bottom edge, its stalk cut off clean at the soil line with no soil showing, the tallest reaching nearly to the top edge, with clear background all round each one, touching neither its neighbour nor the edge. Show them straight on from the side at mid-height, flat and without perspective, differing a little in height and in how their leaves fall, as four plants in one field do. Set it on one flat, solid, pure magenta background (#FF00FF) that fills everything around the plant, plain with no gradient, texture, floor, pot or shadow, and keep any magenta tint off the plant itself; every leaf, stem and twig has a clean, sharp edge against it, with clear magenta showing in the gaps between the leaves.
+
+Make it a real photograph, like a botanical reference photo or a photogrammetry scan for a film's visual effects, with true-to-life colour, texture and detail, every leaf and twig its own and worn by late summer beside a dusty country road. Light it with soft, even, overcast daylight from all around, so each part shows its own colour with only the soft shade the parts cast on each other, and keep it free of direct sun, hard highlights, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, signatures, borders or watermarks.
+```
+
+### 65. Roadside grasses and weeds (Illinois) · `verge_weeds_illinois`
+
+**Not made yet.** Save it as `art/references/nature/verge_weeds_illinois.png`.
+
+Save as `art/references/nature/verge_weeds_illinois.png` · 1:1 square · Upload: nothing · Used for: New: verges, fence lines and field edges, as L1's overgrown verges (I'd add them to the scenery).
+
+```text
+Create a 1:1 square image.
+
+A cut-out reference photograph of the plants of an overgrown Illinois roadside verge in late summer, one in each quarter: top left, a clump of tall roadside grass gone to seed (smooth brome and tall fescue), waist high, green at its base and straw-gold above, with nodding seed heads; top right, a clump of giant foxtail with arching, bristly, golden seed heads; bottom left, Queen Anne's lace, wiry stems about 1 m tall holding flat, lacy white flower heads, a few curled into brown, dried "bird's nests"; bottom right, chicory, stiff and nearly leafless stems with sky-blue flowers along them, beside a scruffy green ragweed. Arrange four separate plants in a 2 by 2 grid, one in each quarter, all at the same scale, each quarter being about 1.4 m tall in life. Each stands on the bottom edge of its quarter, its base cut off clean at the soil line with no soil showing, reaching up to fill most of its quarter, with clear background all round it, touching neither another plant nor the edge. Show them straight on from the side at their own height, flat and without perspective. Set it on one flat, solid, pure magenta background (#FF00FF) that fills everything around the plant, plain with no gradient, texture, floor, pot or shadow, and keep any magenta tint off the plant itself; every leaf, stem and twig has a clean, sharp edge against it, with clear magenta showing in the gaps between the leaves.
+
+Make it a real photograph, like a botanical reference photo or a photogrammetry scan for a film's visual effects, with true-to-life colour, texture and detail, every leaf and twig its own and worn by late summer beside a dusty country road. Light it with soft, even, overcast daylight from all around, so each part shows its own colour with only the soft shade the parts cast on each other, and keep it free of direct sun, hard highlights, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, signatures, borders or watermarks.
+```
+
+### 66. Prairie grasses (Oklahoma) · `prairie_grass_oklahoma`
+
+**Not made yet.** Save it as `art/references/nature/prairie_grass_oklahoma.png`.
+
+Save as `art/references/nature/prairie_grass_oklahoma.png` · 1:1 square · Upload: nothing · Used for: New: verges and open range on the Oklahoma levels (I'd add them to the scenery).
+
+```text
+Create a 1:1 square image.
+
+A cut-out reference photograph of the plants of the western Oklahoma range in late summer, one in each quarter: top left, a bunch of little bluestem, fine upright blades and stems turning from blue-green to copper and rust-red, with fluffy white seed tufts; top right, sideoats grama, wiry tan stems with small seed spikes hanging all along one side; bottom left, a soapweed yucca, a round rosette of stiff, narrow, sword-like blue-green leaves with curly white threads along their edges and one tall, dry flower stalk of brown seed pods; bottom right, broom snakeweed, a low, rounded, twiggy mound of thin green-yellow stems with a few tiny yellow flowers, over short, curly, grey-green buffalo grass. Arrange four separate plants in a 2 by 2 grid, one in each quarter, all at the same scale, each quarter being about 1.4 m tall in life. Each stands on the bottom edge of its quarter, its base cut off clean at the soil line with no soil showing, reaching up to fill most of its quarter, with clear background all round it, touching neither another plant nor the edge. Show them straight on from the side at their own height, flat and without perspective. Set it on one flat, solid, pure magenta background (#FF00FF) that fills everything around the plant, plain with no gradient, texture, floor, pot or shadow, and keep any magenta tint off the plant itself; every leaf, stem and twig has a clean, sharp edge against it, with clear magenta showing in the gaps between the leaves.
+
+Make it a real photograph, like a botanical reference photo or a photogrammetry scan for a film's visual effects, with true-to-life colour, texture and detail, every leaf and twig its own and worn by late summer beside a dusty country road. Light it with soft, even, overcast daylight from all around, so each part shows its own colour with only the soft shade the parts cast on each other, and keep it free of direct sun, hard highlights, colour casts, vignetting and blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic effects, text, labels, rulers, signatures, borders or watermarks.
+```
+
+### 67. Large rock · `rock_large`
+
+**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
+
+Save as `rock_large_views.png` · 1:1 square · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/rock_large.glb`
+
+```text
+Create a 1:1 square image.
+
+A model sheet for building a 3D model of a big, weathered boulder of the red sandstone of western Oklahoma: rounded, wind-worn edges and shoulders, horizontal bedding layers in brick-red, rust and pale buff showing as fine bands round its sides, split by two deep vertical cracks into blocks, its faces pitted and sand-blasted, with pale chalky streaks of gypsum, patches of crusty orange and grey-green lichen, and red dust settled in its cracks; its flat underside sits down in the ground. It is about 4.2 m wide, 2.9 m tall and 4.1 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It is one boulder: its sides and back are the same rock continued, weathered all round, about as deep as it is wide. Not faceted: real weathered stone, its edges rounded by wind and rain. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+
+Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
+```
+
+### 68. Small rock · `rock_small`
 
 **Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
 
@@ -1743,7 +1910,37 @@ Save as `rock_small_views.png` · 1:1 square · Upload: nothing · Meshy target 
 ```text
 Create a 1:1 square image.
 
-A model sheet for building a 3D model of a small, faceted red-sandstone rock. It is about 1.5 m wide, 0.93 m tall and 1.3 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It is one boulder: its sides and back are the same rock continued, faceted all round, about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+A model sheet for building a 3D model of a weathered chunk of the same red sandstone, broken from a ledge: rough, rounded edges, thin bedding bands in brick-red and buff, a crack across one face, a few spots of orange and grey-green lichen, and red dust in its hollows. It is about 1.5 m wide, 0.93 m tall and 1.3 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It is one boulder: its sides and back are the same rock continued, weathered all round, about as deep as it is wide. Not faceted: real weathered stone. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+
+Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
+```
+
+### 69. Field boulder · `rock_granite`
+
+**Not made yet.** Not in the game yet.
+
+Save as `rock_granite_views.png` · 1:1 square · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/rock_granite.glb`
+
+Note: New: fieldstone for the Illinois farm edges and fence lines.
+
+```text
+Create a 1:1 square image.
+
+A model sheet for building a 3D model of a glacial boulder at the edge of an Illinois cornfield, the kind farmers drag out of their fields: a rounded, smooth-worn lump of speckled pink-grey granite flecked with black and dark grey, a few rusty iron stains running down its sides, grey-green lichen on its top, and dark soil caked round its foot. It is about 1.6 m wide, 1 m tall and 1.4 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It is one boulder: its sides and back are the same rock continued, weathered all round, about as deep as it is wide. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
+
+Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
+```
+
+### 70. Round hay bale · `hay_bale`
+
+**In the game, built from parts.** In the game, modelled from parts after its reference sheet (`art/references/hay_bale_views.png`); a Meshy model of it would replace that.
+
+Save as `hay_bale_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/hay_bale.glb`
+
+```text
+Create a 1:1 square image.
+
+A model sheet for building a 3D model of a big round hay bale left in a field after harvest: a fat cylinder of rolled hay, sun-faded gold-brown, its two round ends showing the spiral of the roll with loose wisps sticking out, its curved side bound by a few strands of weathered twine, the outer layer bleached grey on top and darker and damp-looking where it rests on the ground. It is about 1.5 m wide, 1.5 m tall and 1.6 m deep: keep those proportions. Draw it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: the front view at top left; the left side view at top right, seen from its left so it faces left; the right side view at bottom left, seen from its right so it faces right; and the back view at bottom right. Treat the four views as one object turned round, so every part keeps its place and its count: its right side is on the left of the picture in the front view and on the right of the picture in the back view; the left side view shows its left-side parts, with its right-side parts hidden behind, and the right side view the other way round. Things set side by side across its width (cargo, lamps, tanks) sit in a row in the front and back views and overlap in the side views, the nearer one in front; things set one behind the other sit in a row in the side views and overlap in the front and back views. Nothing moves, swaps or changes between the views. It lies on its curved side: the front and back views show its round, spiral ends; the side views show its curved side, as wide as the bale, bound by the twine. Centre each view in its own quarter with clear space around it, the whole of it showing. Draw them perfectly flat and orthographic, like an animation model sheet, seen straight on at their own height and lit evenly from the front so nothing casts a shadow, on one plain light-grey background. The sheet holds only the four drawings, unlabeled.
 
 Render it in cinematic realism, as the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it photorealistic, film-quality detail, like a high-end film or AAA game asset: true-to-life proportions and anatomy, real skin with pores and fine wrinkles, real fabric weave, leather, denim, metal, wood and concrete, with dust, dirt and wear only where this prompt describes them. Keep it grounded and serious, never cartoonish, cute, chunky, toy-like or stylised, with natural proportions, natural eyes and no plastic look. Light it like a clean studio reference shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game, real person or real product.
 ```
@@ -1752,7 +1949,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 The four car upgrades worth trying in Meshy, each shown on its own, not on a car, in the same realistic style as the vehicles. The rest stay scripted.
 
-### 58. Plough blade · `plow_blade`
+### 71. Plough blade · `plow_blade`
 
 **Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
 
@@ -1766,7 +1963,7 @@ A model sheet for building a 3D model of a welded steel snow-plough blade made t
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 59. Spiked bumper · `spiked_bumper`
+### 72. Spiked bumper · `spiked_bumper`
 
 **Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
 
@@ -1780,7 +1977,7 @@ A model sheet for building a 3D model of a heavy welded steel front bumper bar s
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 60. Roof spotlight · `roof_spotlight`
+### 73. Roof spotlight · `roof_spotlight`
 
 **Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
 
@@ -1794,7 +1991,7 @@ A model sheet for building a 3D model of a big round roof-mounted spotlight on a
 Render it in cinematic realism, as a photorealistic, film-quality vehicle: the reference for building a 3D model for a serious, story-driven game set on Route 66 after a zombie outbreak, which adds its own comic-book shading on top. Give it true-to-life proportions and engineering detail, like a high-end film or game vehicle asset: real panel gaps and seams, chrome, rubber, glass, painted and bare metal, with rust, dust and wear only where this prompt describes them. Keep it at real-world scale and shape, never chunky, stubby, rounded or toy-like, with wheels of a real size. Light it like a clean studio product shot, softly and evenly from all around with neutral light, so nothing casts a shadow, nothing glares and every surface shows its own colour. The background is plain flat light grey, with no floor. The image is clean artwork only: free of outlines and comic effects, of text, letters, numbers, logos, badges and licence-plate lettering, and unsigned and borderless. It is an original design, not based on any existing film, game or real vehicle.
 ```
 
-### 61. Harpoon launcher · `harpoon_launcher`
+### 74. Harpoon launcher · `harpoon_launcher`
 
 **Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
 
@@ -1812,7 +2009,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 Named in the story but not modelled yet. Make them only if you want them on screen; the heights are my suggestion.
 
-### 62. "Saint Christopher", Rust Saints leader · `saint_christopher`
+### 75. "Saint Christopher", Rust Saints leader · `saint_christopher`
 
 **Not made yet.** Not in the game yet.
 
@@ -1903,7 +2100,7 @@ For Meshy's texture prompt in Image to 3D, or for Retexture on the finished mode
 Photorealistic film-quality character, true-to-life skin, fabric and leather, even light, no baked shadows, no outlines. Huge barrel-chested man in his fifties, bald head, thick grey beard, welding goggles round his neck, long rust-brown leather duster coat over oil-stained mechanic's coveralls, heavy steel tow chain across the chest from left shoulder to right hip, big steel-toed boots, thick work gloves. No text.
 ```
 
-### 63. Dr. Amara Kessler · `dr_kessler`
+### 76. Dr. Amara Kessler · `dr_kessler`
 
 **Not made yet.** Not in the game yet.
 
@@ -1994,7 +2191,7 @@ For Meshy's texture prompt in Image to 3D, or for Retexture on the finished mode
 Photorealistic film-quality character, true-to-life skin, fabric and leather, even light, no baked shadows, no outlines. Woman in her late forties, dark skin, short grey-streaked natural hair, round glasses, radio headset round her neck, rumpled white lab coat open over a teal sweater, grey trousers, sensible black shoes. No text, no badges.
 ```
 
-### 64. "Bishop" Varga · `bishop_varga`
+### 77. "Bishop" Varga · `bishop_varga`
 
 **Not made yet.** Not in the game yet.
 

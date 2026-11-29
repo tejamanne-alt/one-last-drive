@@ -14,5 +14,6 @@
   "footprint": [1.6, 1.6],
   "category": "vegetation",
   "solid": false,
-  "texture": "bush_color"
+  "texture": "bush_color",
+  "method": "grown"
 }

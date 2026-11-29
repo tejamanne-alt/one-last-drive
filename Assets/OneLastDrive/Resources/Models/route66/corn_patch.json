@@ -12,5 +12,6 @@
   "footprint": [6.0, 6.0],
   "category": "vegetation",
   "solid": false,
-  "texture": "corn_patch_color"
+  "texture": "corn_patch_color",
+  "method": "grown"
 }

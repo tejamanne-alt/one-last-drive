@@ -131,6 +131,8 @@ section.group > header p { margin: 0; color: var(--muted); }
 .pill.st-parts { color: var(--teal); }
 .pill.st-scripted { color: var(--muted); }
 .pill.st-wanted { color: var(--accent); }
+.pill.st-grown { color: var(--teal); }
+.pill.st-photo { color: var(--ok); }
 .status { margin: 0; font-size: 0.92rem; color: var(--muted); }
 .intro, .note { margin: 0; font-size: 0.97rem; }
 .note { color: var(--teal); }
@@ -278,6 +280,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     look: [['made', 'Image made'], ['picked', 'Picked as the reference']],
     sheet: [['sheet', 'Sheet made'], ['cut', 'Cut into four'], ['meshy', 'Meshy model'], ['shared', 'Exported and shared']],
     character: [['front', 'Front'], ['left', 'Left'], ['right', 'Right'], ['back', 'Back'], ['meshy', 'Meshy model'], ['rig', 'Rigged'], ['shared', 'Exported and shared']],
+    photo: [['made', 'Image made'], ['shared', 'Shared with Claude']],
+    shape: [['sheet', 'Sheet made'], ['shared', 'Shared with Claude']],
   };
 
   // Per-viewer state: the chosen tool, filters, tabs and ticks. The page works the same without storage.
@@ -309,7 +313,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     if (on) saved.done[name][step] = true; else delete saved.done[name][step];
     save();
   };
-  const stepsOf = a => STEPS[a.kind === 'character' ? 'character' : (a.kind === 'look' ? 'look' : 'sheet')];
+  // Photo sheets (leaves, bark, plants) and the trees' shape sheets go to the tree builder, not to Meshy.
+  const stepsOf = a => STEPS[a.kind === 'character' ? 'character' : (a.kind === 'look' ? 'look'
+    : (a.kind === 'photo' ? 'photo' : (a.meshy === false ? 'shape' : 'sheet')))];
   const finished = a => stepsOf(a).every(([k]) => isDone(a.name, k));
 
   // ---------------------------------------------------------------- copy
@@ -631,10 +637,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
         promptBtn(() => gem() ? a.gemini : a.chatgpt, card)),
       el('div', {}, el('dt', { text: 'Shape' }), shape),
       el('div', {}, attachLabel, attachList(a.attach)),
-      metaRow('Meshy', a.polycount.toLocaleString('en-US') + ' triangles · texture ' + a.texres),
-      metaRow('Model', el('code', { text: a.model })));
+      ...(a.kind === 'photo' ? [metaRow('Used for', a.used)]
+        : a.meshy === false ? [metaRow('For', 'The tree builder follows its shape; not for Meshy')]
+        : [metaRow('Meshy', a.polycount.toLocaleString('en-US') + ' triangles · texture ' + a.texres),
+           metaRow('Model', el('code', { text: a.model }))]));
     const list = checklist(a, card);
-    const cutter = makeCutter(a, () => { setDone(a.name, 'cut', true); render(); });
+    const cutter = a.kind === 'photo' || a.meshy === false ? null
+      : makeCutter(a, () => { setDone(a.name, 'cut', true); render(); });
     card.append(...[head, a.statusHtml ? el('p', { class: 'status', html: a.statusHtml }) : null, meta,
       a.note ? el('p', { class: 'note', text: a.note }) : null, prompt,
       el('div', { class: 'actions' }, copy, hint), cutter, list.box].filter(Boolean));

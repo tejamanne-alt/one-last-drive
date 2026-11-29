@@ -157,7 +157,8 @@
       "footprint": [1.0, 1.0],
       "category": "vegetation",
       "solid": true,
-      "texture": "tree_cottonwood_color"
+      "texture": "tree_cottonwood_color",
+      "method": "grown"
     },
     {
       "name": "tree_dead",
@@ -175,7 +176,8 @@
       "footprint": [0.6, 0.6],
       "category": "vegetation",
       "solid": true,
-      "texture": "tree_dead_color"
+      "texture": "tree_dead_color",
+      "method": "grown"
     },
     {
       "name": "bush",
@@ -193,7 +195,8 @@
       "footprint": [1.6, 1.6],
       "category": "vegetation",
       "solid": false,
-      "texture": "bush_color"
+      "texture": "bush_color",
+      "method": "grown"
     },
     {
       "name": "corn_patch",
@@ -209,7 +212,8 @@
       "footprint": [6.0, 6.0],
       "category": "vegetation",
       "solid": false,
-      "texture": "corn_patch_color"
+      "texture": "corn_patch_color",
+      "method": "grown"
     },
     {
       "name": "rock_large",
