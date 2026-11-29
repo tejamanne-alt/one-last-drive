@@ -1,0 +1,199 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using OneLastDrive.Core;
+using OneLastDrive.Game.Rendering;
+using UnityEngine;
+
+namespace OneLastDrive.Game
+{
+    /// <summary>
+    /// The look test's camera: the actual game's frames, for tools/look/look_test.sh to measure against the owner's look
+    /// references (owner, 29 Nov 2026: "prepare Look Art Reference Look Test against the actual game visuals. Make it a
+    /// utility to run at the required time and ad hoc").
+    ///
+    /// Started instead of the game when the command line has <c>-lookCapture &lt;folder&gt;</c> (the editor in batch mode
+    /// through LookCaptureRunner, or any desktop build), or the OLD_LOOK_CAPTURE environment variable names a folder (the
+    /// editor's menu). For each shot it boots the level as the game does (DriveSession, the robot driver at the wheel),
+    /// drives on for a few seconds so the world streams in and the chase camera settles at speed, then renders the real
+    /// camera, with the film, grade and bloom (ComicPostFX) and no HUD, at the phone's resolution into
+    /// &lt;folder&gt;/&lt;level&gt;_&lt;metres&gt;.png. It writes &lt;folder&gt;/manifest.json (each frame, and whether it is
+    /// day or night) and quits (in the editor: leaves play mode, or exits in batch mode).
+    ///
+    /// Options: <c>-lookShots 3:700,3:1600,3:4200,8:900,8:2400</c> (level:metres on the main road; these by default, the
+    /// look test's standing set), <c>-lookSize 2868x1320</c> (iPhone 17 Pro Max), <c>-lookTier 2</c> (High),
+    /// <c>-lookSettle 4</c> (seconds driven before each frame), <c>-lookTimeout 900</c> (seconds before it gives up).
+    /// Time steps by a fixed 1/30 s a frame (Time.captureDeltaTime), so a slow machine takes the same frames as a fast one.
+    /// Silent: it makes no audio director and mutes the listener.
+    /// </summary>
+    public sealed class LookCapture : MonoBehaviour
+    {
+        public const string DefaultShots = "3:700,3:1600,3:4200,8:900,8:2400";
+
+        public static string OutDir
+        {
+            get
+            {
+                string a = Arg("-lookCapture");
+                return !string.IsNullOrEmpty(a) ? a : Environment.GetEnvironmentVariable("OLD_LOOK_CAPTURE");
+            }
+        }
+
+        public static bool Requested => !string.IsNullOrEmpty(OutDir);
+
+        public static void Begin(Transform parent = null)
+        {
+            var go = new GameObject("Look Capture");
+            if (parent != null) go.transform.SetParent(parent, false);
+            go.AddComponent<LookCapture>();
+        }
+
+        private static string Arg(string name)
+        {
+            var a = Environment.GetCommandLineArgs();
+            for (int i = 0; i + 1 < a.Length; i++)
+                if (string.Equals(a[i], name, StringComparison.OrdinalIgnoreCase)) return a[i + 1];
+            return null;
+        }
+
+        private static float FloatArg(string name, float fallback) =>
+            float.TryParse(Arg(name), NumberStyles.Float, CultureInfo.InvariantCulture, out float v) ? v : fallback;
+
+        private IEnumerator Start()
+        {
+            string outDir = Path.GetFullPath(OutDir);
+            Directory.CreateDirectory(outDir);
+            int w = 2868, h = 1320;
+            string size = Arg("-lookSize");
+            if (!string.IsNullOrEmpty(size))
+            {
+                var p = size.ToLowerInvariant().Split('x');
+                if (p.Length == 2) { int.TryParse(p[0], out w); int.TryParse(p[1], out h); }
+            }
+            float settle = FloatArg("-lookSettle", 4f);
+            float timeout = FloatArg("-lookTimeout", 900f);
+            int tier = (int)FloatArg("-lookTier", GraphicsTier.High);
+            var shots = ParseShots(Arg("-lookShots") ?? Environment.GetEnvironmentVariable("OLD_LOOK_SHOTS") ?? DefaultShots);
+            Debug.Log($"[LookCapture] {shots.Count} shots at {w}x{h}, tier {tier}, {settle} s settle, into {outDir}");
+
+            AudioListener.volume = 0f;
+            Time.captureDeltaTime = 1f / 30f;
+            float started = Time.realtimeSinceStartup;
+            GraphicsTier.Apply(tier);
+            var cam = ChaseCamera.Create(transform);
+            cam.Cam.aspect = w / (float)h;          // the phone's frame, whatever this machine's screen is
+            var post = cam.gameObject.AddComponent<ComicPostFX>();
+            post.Tier = GraphicsTier.Current;
+            var sky = SkyRig.Create(transform);
+            if (sky != null && sky.Sun != null) RenderSettings.sun = sky.Sun;
+            var input = gameObject.AddComponent<InputRouter>();
+
+            var manifest = new StringBuilder("[\n");
+            int done = 0, failed = 0;
+            foreach (var (level, metres) in shots)
+            {
+                DriveSession session = null;
+                string name = $"L{level}_{Mathf.RoundToInt(metres)}";
+                try
+                {
+                    session = new DriveSession(LevelRegistry.Build(level), LevelRegistry.StartRun(level), metres, cam, post, sky, input, true);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogError($"[LookCapture] {name}: could not start the level: {e}");
+                    failed++;
+                    continue;
+                }
+                int frames = Mathf.Max(1, Mathf.RoundToInt(settle * 30f));
+                for (int f = 0; f < frames; f++)
+                {
+                    session.Update(Time.captureDeltaTime, false);
+                    yield return null;
+                    if (Time.realtimeSinceStartup - started > timeout) break;
+                }
+                yield return new WaitForEndOfFrame();
+                string file = Path.Combine(outDir, name + ".png");
+                try
+                {
+                    File.WriteAllBytes(file, Render(cam.Cam, w, h));
+                    bool night = session.Def.Time == TimeOfDay.Night;
+                    if (done > 0) manifest.Append(",\n");
+                    manifest.Append($"  {{\"path\": \"{name}.png\", \"group\": \"{(night ? "night" : "day")}\", \"level\": {level}, " +
+                                    $"\"metres\": {metres.ToString(CultureInfo.InvariantCulture)}, \"title\": \"{(session.Def.Title ?? "").Replace("\"", "'")}\"}}");
+                    done++;
+                    Debug.Log($"[LookCapture] {name}: {file}");
+                }
+                catch (Exception e)
+                {
+                    Debug.LogError($"[LookCapture] {name}: could not render or save: {e}");
+                    failed++;
+                }
+                session.Dispose();
+                yield return null;
+                if (Time.realtimeSinceStartup - started > timeout)
+                {
+                    Debug.LogError($"[LookCapture] gave up after {timeout} s");
+                    failed++;
+                    break;
+                }
+            }
+            manifest.Append("\n]\n");
+            File.WriteAllText(Path.Combine(outDir, "manifest.json"), manifest.ToString());
+            Debug.Log($"[LookCapture] done: {done} frames, {failed} failed");
+            Time.captureDeltaTime = 0f;
+            Finish(failed == 0 && done > 0 ? 0 : 1);
+        }
+
+        /// <summary>The camera's frame as the screen would get it, film and all, as a PNG.</summary>
+        private static byte[] Render(Camera cam, int w, int h)
+        {
+            var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB,
+                                                QualitySettings.antiAliasing > 1 ? QualitySettings.antiAliasing : 1);
+            var prev = cam.targetTexture;
+            float aspect = cam.aspect;
+            cam.targetTexture = rt;
+            cam.aspect = w / (float)h;
+            cam.Render();
+            cam.targetTexture = prev;
+            cam.aspect = aspect;
+            var active = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            tex.Apply();
+            RenderTexture.active = active;
+            RenderTexture.ReleaseTemporary(rt);
+            byte[] png = tex.EncodeToPNG();
+            Destroy(tex);
+            return png;
+        }
+
+        private static List<(int, float)> ParseShots(string list)
+        {
+            var shots = new List<(int, float)>();
+            foreach (var part in list.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var p = part.Split(':');
+                if (p.Length == 2 && int.TryParse(p[0], out int level) &&
+                    float.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float m))
+                    shots.Add((level, m));
+                else
+                    Debug.LogWarning($"[LookCapture] not a shot (level:metres): {part}");
+            }
+            return shots;
+        }
+
+        private static void Finish(int code)
+        {
+#if UNITY_EDITOR
+            if (Application.isBatchMode) UnityEditor.EditorApplication.Exit(code);
+            else UnityEditor.EditorApplication.ExitPlaymode();
+#else
+            Application.Quit(code);
+#endif
+        }
+    }
+}

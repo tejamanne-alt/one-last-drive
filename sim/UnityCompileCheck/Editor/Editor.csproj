@@ -13,5 +13,7 @@
     <Compile Include="../../../Assets/OneLastDrive/Scripts/Editor/**/*.cs" />
     <Reference Include="$(UnityRefs)/sdk/lib/UnityEngine.dll" Private="false" />
     <Reference Include="$(UnityRefs)/sdk/lib/UnityEditor.dll" Private="false" />
+    <!-- As OneLastDrive.Editor.asmdef: the editor scripts see the game's (Core and Game compile together there). -->
+    <ProjectReference Include="../Game/Game.csproj" />
   </ItemGroup>
 </Project>

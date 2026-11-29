@@ -74,7 +74,11 @@ L3, L7 and L10. The game's own frames against them, drawn by the preview (not ye
 What still differs is mostly content: L1's grain elevators, diner and zombies in the corn are the levels' own
 dressing to add, and the trees and crops will look better from the photo sheets (`tools/prompts`).
 
-## The look test (`tools/preview/look_test.py`)
+## The look test (`tools/look/look_test.sh`, `tools/preview/look_test.py`)
+
+Against the game itself, ad hoc or at set times: `tools/look/look_test.sh` takes the game's own frames (Unity, or a
+build, through `Game/LookCapture.cs`) and measures them; `.github/workflows/look-test.yml` runs it by hand, weekly and
+when the look changes on `main`. See [tools/look/README.md](../tools/look/README.md).
 
 Owner, 29 Nov 2026: "Run a look test against the look art references." The game's frames and the references are
 framed differently, so the test compares the look, not the pixels: the whole palette (the colour distribution's
@@ -83,7 +87,8 @@ sky, horizon and ground bands' colours, and detail at three sizes. The yardstick
 each other for the same place and hour (L1, L10 and L2's Illinois frame by day; L7 and L2's night frame by night):
 as near as they are to each other is a **match**, within half again **close**, past that **off**.
 
-First run (29 Nov 2026, three Level 3 frames, two Level 8 frames, the preview's film): by day the palette, tone and
+First run (29 Nov 2026, three Level 3 frames, two Level 8 frames, the cloud preview's film: no Unity licence was in
+the cloud then, so the game's own frames are still to be measured): by day the palette, tone and
 bands already matched, but the frames were half again as saturated as the references (chroma 28 against 15 to 21),
 too yellow and too red, with the shadows a little lifted. The afternoon's grade saturation came down (1.12 to 0.78)
 and its film contrast up (a look's own `Contrast`, 1.075 times the film's 1.06). Now:

@@ -18,8 +18,12 @@ matches (ratio <= 1), within half again is close (<= 1.5), past that is off. A 1
 the references themselves differ by their spread.
 
     python3 tools/preview/look_test.py --day a.png b.png --night c.png --out <dir>
+    python3 tools/preview/look_test.py --frames <folder with manifest.json> --out <dir> [--max-off N]
 
-The game frames come from tools/preview/render_look.py (see README.md): the film, print off, as the game draws now.
+The frames come from the game itself (tools/look/look_test.sh: the Unity editor or a build, Game/LookCapture.cs, which
+writes manifest.json saying which frames are day and which night) or from the cloud preview (render_look.py). It writes
+look_test_day.jpg / look_test_night.jpg (each frame beside the references, every measure coloured by its verdict),
+look_test.json and summary.md. With --max-off N it exits 1 when more than N measures are off in all, to stop a run.
 """
 
 from __future__ import annotations
@@ -192,12 +196,46 @@ def sheet(group, refs, results, out):
     o.save(os.path.join(out, "look_test_%s.jpg" % group), quality=86)
 
 
+def summary(report, source):
+    """The report in plain words, for a person or a CI run's page."""
+    lines = ["# Look test", "", "Source: %s. Each measure is the game frame's distance from the look references against the "
+             "references' distance from each other: as near is a match, within half again close, past that off." % source, ""]
+    total_off = 0
+    for group, frames in report.items():
+        lines += ["## %s" % ("Day (L1, L10, L2's Illinois frame)" if group == "day" else "Night (L7, L2's night frame)"), "",
+                  "| Frame | Match | Close | Off | Off measures |", "| --- | --- | --- | --- | --- |"]
+        for f in frames:
+            c = {v: [r["measure"] for r in f["rows"] if r["verdict"] == v] for v in ("match", "close", "off")}
+            total_off += len(c["off"])
+            lines.append("| %s | %d | %d | %d | %s |" % (f["frame"], len(c["match"]), len(c["close"]), len(c["off"]), ", ".join(c["off"]) or "none"))
+        lines.append("")
+    lines += ["%d measures off in all." % total_off, ""]
+    return "\n".join(lines), total_off
+
+
+def frames_from(folder):
+    """Day and night frames from a capture folder's manifest.json (Game/LookCapture.cs writes it)."""
+    with open(os.path.join(folder, "manifest.json")) as fh:
+        shots = json.load(fh)
+    day = [os.path.join(folder, s["path"]) for s in shots if s.get("group") == "day"]
+    night = [os.path.join(folder, s["path"]) for s in shots if s.get("group") == "night"]
+    return day, night
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--day", nargs="*", default=[])
     ap.add_argument("--night", nargs="*", default=[])
+    ap.add_argument("--frames", help="a capture folder with manifest.json (the game's own frames)")
+    ap.add_argument("--source", default="", help="what took the frames, for the summary")
+    ap.add_argument("--max-off", type=int, default=-1, help="exit 1 when more measures than this are off (-1: never)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    if a.frames:
+        d, n = frames_from(a.frames)
+        a.day, a.night = a.day + d, a.night + n
+    if not a.day and not a.night:
+        raise SystemExit("no frames to test")
     os.makedirs(a.out, exist_ok=True)
     report = {}
     for group, frames in (("day", a.day), ("night", a.night)):
@@ -213,6 +251,13 @@ def main():
             print("  direction (game minus references): " + ", ".join("%s %+.2f" % (k, v) for k, v in r["direction"].items()))
     with open(os.path.join(a.out, "look_test.json"), "w") as fh:
         json.dump(report, fh, indent=1)
+    text, off = summary(report, a.source or ("frames in " + a.frames if a.frames else "given frames"))
+    with open(os.path.join(a.out, "summary.md"), "w") as fh:
+        fh.write(text)
+    print("\n" + text)
+    if a.max_off >= 0 and off > a.max_off:
+        print("look test: %d measures off, more than the %d allowed" % (off, a.max_off))
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

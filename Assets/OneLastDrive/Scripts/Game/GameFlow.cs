@@ -533,7 +533,9 @@ namespace OneLastDrive.Game
                 if (cam.GetComponentInParent<GameFlow>() == null && cam.gameObject.name == "Main Camera") UnityEngine.Object.Destroy(cam.gameObject);
             foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
                 if (l.type == LightType.Directional && l.GetComponentInParent<GameFlow>() == null) UnityEngine.Object.Destroy(l.gameObject);
-            GameFlow.Ensure();
+            // The look test's camera instead of the game (-lookCapture <folder>; see LookCapture).
+            if (LookCapture.Requested) LookCapture.Begin();
+            else GameFlow.Ensure();
         }
     }
 }

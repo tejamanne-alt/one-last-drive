@@ -28,7 +28,8 @@ python3 tools/preview/look_test.py --day <Level 3 frames> --night <Level 8 frame
 ```
 
 `look_test.py` is the look test: how near the game's frames come to the look references (palette, tone, colour,
-sky, horizon and ground bands, detail), against how near the references come to each other (docs/RENDERING.md).
+sky, horizon and ground bands, detail), against how near the references come to each other (docs/RENDERING.md). To run it
+on the game's own frames, ad hoc or at set times: [tools/look](../look/README.md).
 
 It needs `glslangValidator` and `spirv-cross` (apt: glslang-tools, spirv-cross) and Python's `moderngl`, `numpy` and
 `pillow`. What it leaves out: the zombies and other cars, particles, the headlights' pools, the HUD; its stars stand in
