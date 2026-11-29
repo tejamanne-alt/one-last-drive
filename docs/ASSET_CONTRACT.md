@@ -179,6 +179,16 @@ faceted gems of 80 and 160 triangles until 29 Nov 2026. A Meshy model of either 
 
 ![The sheet, the large rock and the small one](previews/rocks.jpg)
 
+### The round hay bale (`tools/blender/r66_bale.py`)
+
+`hay_bale` is a textured model of about 900 triangles, a bale 1.6 m across lying on its side, barrelled and squashed
+where it sits. Its mesh is laid out so that every texel's place on the bale is known, and its three maps are worked
+out texel by texel: straw wound round its face with twine across it, greyed on top by the weather and stained where it
+sits; on its ends the rolled layers in a ragged spiral, straw sticking out; the relief of both in the normal map. It
+was a smooth drum with a painted spiral until 29 Nov 2026.
+
+![The bale in a field at golden hour, backlit](previews/hay_bale.jpg)
+
 ## Props and buildings modelled from parts
 
 The roadside props and buildings with a reference sheet (`art/references/<name>_views.png`) are modelled from

@@ -596,3 +596,6 @@ import r66_trees  # noqa: E402,F401
 
 # The rocks are sculpted and baked, not built from parts (r66_rocks.py).
 import r66_rocks  # noqa: E402,F401
+
+# The round bale is modelled and textured as straw (r66_bale.py).
+import r66_bale  # noqa: E402,F401

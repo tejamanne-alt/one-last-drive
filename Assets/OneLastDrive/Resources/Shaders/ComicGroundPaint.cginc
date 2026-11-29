@@ -148,7 +148,8 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     float rows = baseC.w > 0.01 ? 1.0 : 0.0;
     float rowAmp = rows * saturate(1.5 - fw * 1.3) * _OLD_LandDetail.x;
     float3 col = lerp(baseC.rgb, rowC.rgb, lerp(0.5, rowMask, rowAmp) * rows);
-    float ridge = -0.13 * baseC.w * 3.14159265 / spacing * sin(phase * 6.2831853) * rowAmp;    // d(height)/d(across)
+    // (Ridges 6% of the spacing high: at 13% a sun 11 degrees up striped the fields like corduroy.)
+    float ridge = -0.06 * baseC.w * 3.14159265 / spacing * sin(phase * 6.2831853) * rowAmp;    // d(height)/d(across)
     hg += lerp(float2(ridge, 0.0), float2(0.0, ridge), stackV);
 
     // Mottle: wet and dry patches, thin and thick growth, at several sizes, gentler than before (at 35% in two
