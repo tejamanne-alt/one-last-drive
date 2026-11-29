@@ -26,6 +26,8 @@ namespace OneLastDrive.Game
             public Matrix4x4 Local;        // the part in the model's own space
             public bool Moving;            // the model's Rotor
             public MaterialPropertyBlock Block;
+            public Material Material;      // ComicToon, or ComicFoliage for its leaves
+            public int Lod;                // 0 the whole model, 1 its ".LOD1" parts, 2 its ".LOD2" parts
         }
 
         private sealed class Kind
@@ -37,6 +39,8 @@ namespace OneLastDrive.Game
             public int Motion;             // 0 none, 1 spins about its hub (z), 2 nods about its bearing (x)
             public float Rate;             // degrees a second (spin) or nods a second
             public bool Beacon;            // its glow blinks at night
+            public bool Lods;              // has far versions (the trees, r66_trees.py)
+            public float LodNear, LodMid;  // metres: the whole model nearer than LodNear, ".LOD1" to LodMid, ".LOD2" beyond
         }
 
         private sealed class Bucket
@@ -46,6 +50,7 @@ namespace OneLastDrive.Game
             public float[] Phase;
             public Matrix4x4[][] PartMatrices;     // per still part: instance x part, in batches' worth
             public Matrix4x4[] Scratch;            // moving parts, rebuilt each frame
+            public Matrix4x4[][] LodScratch;       // per part: the instances at its level of detail this frame
         }
 
         private sealed class Cell
@@ -105,6 +110,7 @@ namespace OneLastDrive.Game
                         bucket.PartMatrices[pi] = arr;
                     }
                     if (kind.Motion != 0) bucket.Scratch = new Matrix4x4[inst.Length];
+                    if (kind.Lods) bucket.LodScratch = new Matrix4x4[kind.Parts.Count][];
                     cell.Buckets.Add(bucket);
                 }
                 _cells.Add(cell);
@@ -133,11 +139,15 @@ namespace OneLastDrive.Game
             var front = ModelLibrary.Find(root, "Front");
             var turn = front != null && front.localPosition.z < -0.05f && Mathf.Abs(front.localPosition.z) > Mathf.Abs(front.localPosition.x)
                 ? Matrix4x4.Rotate(Quaternion.Euler(0f, 180f, 0f)) : Matrix4x4.identity;
+            float top = 0f;
             foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (mf.sharedMesh == null || mf.GetComponent<MeshRenderer>() == null) continue;
                 string n = mf.transform.name;
                 if (n.EndsWith(".Damaged") || n.EndsWith(".Cracked")) continue;
+                int lod = n.EndsWith(".LOD1") ? 1 : (n.EndsWith(".LOD2") ? 2 : 0);
+                if (lod > 0) k.Lods = true;
+                else top = Mathf.Max(top, (turn * root.worldToLocalMatrix * mf.transform.localToWorldMatrix).MultiplyPoint3x4(mf.sharedMesh.bounds.max).y);
                 var block = new MaterialPropertyBlock();
                 block.SetColor(ComicMaterials.PaintId, Color.white);
                 block.SetColor(ComicMaterials.SkinId, Color.white);
@@ -149,7 +159,15 @@ namespace OneLastDrive.Game
                 var local = turn * root.worldToLocalMatrix * mf.transform.localToWorldMatrix;
                 bool moving = n == "Rotor" || (mf.transform.parent != null && mf.transform.parent.name == "Rotor");
                 for (int sm = 0; sm < mf.sharedMesh.subMeshCount; sm++)
-                    k.Parts.Add(new Part { Mesh = mf.sharedMesh, Submesh = sm, Local = local, Moving = moving, Block = block });
+                    k.Parts.Add(new Part { Mesh = mf.sharedMesh, Submesh = sm, Local = local, Moving = moving, Block = block, Material = ComicMaterials.For(n), Lod = lod });
+            }
+            if (k.Lods)
+            {
+                // By the model's height: the whole tree nearer than 10 heights (140 m for a cottonwood), its limbs and
+                // larger clusters to 35, its picture beyond.
+                float h = Mathf.Max(1f, top);
+                k.LodNear = h * 10f;
+                k.LodMid = h * 35f;
             }
             _kinds[model] = k;
             return k;
@@ -184,15 +202,21 @@ namespace OneLastDrive.Game
                 {
                     var k = b.Kind;
                     if (dist > k.Reach * _reachScale) continue;
-                    var rp = new RenderParams(_mat)
-                    {
-                        worldBounds = cell.Bounds,
-                        receiveShadows = true,
-                        shadowCastingMode = near && k.Casts ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off,
-                    };
+                    var shadows = near && k.Casts ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                    // A tree's version by its distance: one for the whole cell when all of it is past a threshold,
+                    // else each tree's own.
+                    float cellFar = dist + cell.Bounds.extents.magnitude * 2f;
+                    int cellLod = !k.Lods ? -1 : (dist > k.LodMid ? 2 : (dist > k.LodNear && cellFar < k.LodMid ? 1 : -2));
                     for (int pi = 0; pi < k.Parts.Count; pi++)
                     {
                         var part = k.Parts[pi];
+                        if (cellLod >= 0 && part.Lod != cellLod) continue;
+                        var rp = new RenderParams(part.Material ?? _mat)
+                        {
+                            worldBounds = cell.Bounds,
+                            receiveShadows = true,
+                            shadowCastingMode = shadows,
+                        };
                         if (k.Beacon && _night) part.Block.SetFloat(EmissionId, blinkOn ? 3f : 0.15f);
                         rp.matProps = part.Block;
                         Matrix4x4[] arr = b.PartMatrices[pi];
@@ -208,8 +232,23 @@ namespace OneLastDrive.Game
                                 arr[i] = b.Instances[i] * part.Local * Matrix4x4.Rotate(q);
                             }
                         }
-                        for (int start = 0; start < arr.Length; start += Batch)
-                            Graphics.RenderMeshInstanced(rp, part.Mesh, part.Submesh, arr, Mathf.Min(Batch, arr.Length - start), start);
+                        int count = arr.Length;
+                        if (cellLod == -2)
+                        {
+                            // Each tree's own version: those of this part's.
+                            var dst = b.LodScratch[pi] ?? (b.LodScratch[pi] = new Matrix4x4[arr.Length]);
+                            count = 0;
+                            for (int i = 0; i < b.Instances.Length; i++)
+                            {
+                                var m = b.Instances[i];
+                                float d = Vector3.Distance(cam, new Vector3(m.m03, m.m13, m.m23));
+                                int lod = d < k.LodNear ? 0 : (d < k.LodMid ? 1 : 2);
+                                if (lod == part.Lod) dst[count++] = arr[i];
+                            }
+                            arr = dst;
+                        }
+                        for (int start = 0; start < count; start += Batch)
+                            Graphics.RenderMeshInstanced(rp, part.Mesh, part.Submesh, arr, Mathf.Min(Batch, count - start), start);
                     }
                 }
             }

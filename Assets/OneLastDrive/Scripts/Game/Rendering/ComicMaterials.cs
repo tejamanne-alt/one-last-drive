@@ -179,6 +179,32 @@ namespace OneLastDrive.Game.Rendering
         private static Material _road;
 
         /// <summary>
+        /// Leaves and twigs (a model's "Leaves" part, r66_trees.py): ComicFoliage, alpha cut, both faces, light through
+        /// the leaves. If it can't run here, ComicToon (the cards show square, but the game goes on).
+        /// </summary>
+        public static Material Foliage
+        {
+            get
+            {
+                EnsureGlobals();
+                if (_foliage != null) return _foliage;
+                var shader = LoadShader("ComicFoliage", "OneLastDrive/ComicFoliage");
+                if (shader != null && shader.isSupported) _foliage = new Material(shader) { name = "ComicFoliage", enableInstancing = true };
+                else
+                {
+                    Debug.LogWarning("[OneLastDrive] ComicFoliage is missing or unsupported here; leaves fall back to ComicToon.");
+                    _foliage = Toon;
+                }
+                return _foliage;
+            }
+        }
+
+        private static Material _foliage;
+
+        /// <summary>The material a model's part draws with: its leaves ("Leaves", "Leaves.LOD1"...) with Foliage, the rest Toon.</summary>
+        public static Material For(string partName) => partName != null && partName.StartsWith("Leaves") ? Foliage : Toon;
+
+        /// <summary>
         /// A layer of the horizon's silhouettes (Horizon): unlit vertex colour, drawn just after the sky (far layers
         /// first) without writing depth, so everything in the world draws over it and no ink pass sees it.
         /// </summary>
@@ -231,7 +257,7 @@ namespace OneLastDrive.Game.Rendering
         public static void Apply(Renderer r, Color paint, Color skin, Color cloth, float emission, float outlineWidth, Color textureTint)
         {
             if (r == null) return;
-            var toon = Toon;
+            var toon = For(r.gameObject.name);
             var mats = r.sharedMaterials;
             if (mats == null || mats.Length <= 1)
             {

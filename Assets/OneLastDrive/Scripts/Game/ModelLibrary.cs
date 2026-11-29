@@ -152,6 +152,7 @@ namespace OneLastDrive.Game
                 ComicMaterials.ApplyDefault(r);
             }
             HideSwaps(model.transform);
+            AddLods(model);
             return root;
         }
 
@@ -225,6 +226,29 @@ namespace OneLastDrive.Game
                 string n = tr.name;
                 if (n.EndsWith(".Damaged") || n.EndsWith(".Cracked")) tr.gameObject.SetActive(false);
             }
+        }
+
+        /// <summary>
+        /// A model with far versions (the trees, the corn: parts named ".LOD1" and ".LOD2", r66_trees.py) switches between
+        /// them by its size on screen, as SceneryView switches the scenery's by distance (10 and 35 of its heights at the
+        /// chase camera's field of view).
+        /// </summary>
+        private static void AddLods(GameObject model)
+        {
+            var near = new List<Renderer>();
+            var mid = new List<Renderer>();
+            var far = new List<Renderer>();
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                string n = r.gameObject.name;
+                if (n.EndsWith(".LOD1")) mid.Add(r);
+                else if (n.EndsWith(".LOD2")) far.Add(r);
+                else near.Add(r);
+            }
+            if (mid.Count == 0 && far.Count == 0) return;
+            var group = model.AddComponent<LODGroup>();
+            group.SetLODs(new[] { new LOD(0.19f, near.ToArray()), new LOD(0.053f, mid.ToArray()), new LOD(0.004f, far.ToArray()) });
+            group.RecalculateBounds();
         }
 
         public static Transform Find(Transform root, string name)

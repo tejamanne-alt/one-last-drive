@@ -146,6 +146,23 @@ A single mesh (or a few) per model. Moving sub-parts get their own named meshes
 (for example `Rotor` on the windmill). Upgrades have their origin at the attach
 point they bolt onto and face forward like the car.
 
+### Trees, shrubs and corn (grown, `tools/blender/r66_trees.py`)
+
+`tree_cottonwood`, `tree_dead`, `bush` (sagebrush) and `corn_patch` are grown, not built from parts: the trees'
+wood by space colonisation, sized by the pipe model, their foliage as alpha-cut cards carrying leaf clusters (and
+the corn's plants) modelled in 3D and rendered in Cycles. The rules they add:
+
+- **Parts.** `Body` is the wood (ComicToon, textured). `Leaves` are the cards (ComicFoliage: alpha cut at 0.5,
+  both faces, light through the leaves; `ComicMaterials.For` picks it for any part named `Leaves...`). The corn
+  is all `Leaves`.
+- **Levels of detail.** `Body.LOD1` and `Leaves.LOD1` hold the limbs and a third of the clusters, larger;
+  `Leaves.LOD2` is three crossed cards with a picture of the whole model. `SceneryView` picks by distance (the
+  whole model nearer than 10 of its heights, LOD1 to 35, LOD2 beyond). A model spawned on its own gets a
+  `LODGroup` at the same screen sizes (`ModelLibrary.AddLods`).
+- **The colour map** is `<name>_color.png` (1024 px, with alpha). Its clear pixels carry the leaves' own colour,
+  so mipmaps don't darken the edges, and the importer keeps each mip's alpha coverage. The manifest names it
+  (`"texture"`), and every face carries UV2 = (0, 1).
+
 ## Props and buildings modelled from parts
 
 The roadside props and buildings with a reference sheet (`art/references/<name>_views.png`) are modelled from

@@ -1,7 +1,7 @@
 // Exports a view of a level for render_look.py: the land's tiles and the strip beside the road (Core's LandTiles and
 // RoadStrip), the road (Core's RoadSurface), the towns' streets, the scenery and props, Cal's car in its lane, the
 // horizon's layers and the look (Game/Palette.cs), all as the game builds them.
-//   dotnet run --project tools/preview -- <level 3|8> <main-road metres> <out dir> [chase|high|farm]
+//   dotnet run --project tools/preview -- <level 3|8> <main-road metres> <out dir> [chase|high|farm|tree]
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -57,6 +57,21 @@ static class LandPreview
             var dir = Vector3.Normalize(new Vector3(car.X - fc.X, 0f, car.Z - fc.Z));
             eye = fc + dir * 110f + new Vector3(0f, 14f, 0f);
             at = fc + new Vector3(0f, 4f, 0f);
+        }
+        if (a.Length > 3 && a[3] == "tree")
+        {
+            // The cottonwood nearest this spot, from 26 m off at eye height: to judge the model itself.
+            ScenePiece best = default; float bd = float.MaxValue;
+            foreach (var p in scenery.Pieces)
+            {
+                if (p.Model != "tree_cottonwood") continue;
+                float d2 = (p.X - car.X) * (p.X - car.X) + (p.Z - car.Z) * (p.Z - car.Z);
+                if (d2 < bd) { bd = d2; best = p; }
+            }
+            var tc = new Vector3(best.X, land.Height(best.X, best.Z), best.Z);
+            var dir = Vector3.Normalize(new Vector3(car.X - tc.X, 0f, car.Z - tc.Z));
+            eye = tc + dir * 26f + new Vector3(0f, 1.7f, 0f);
+            at = tc + new Vector3(0f, 6.5f, 0f);
         }
         if (a.Length > 3 && a[3] == "high")
         {

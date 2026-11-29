@@ -143,31 +143,73 @@
     },
     {
       "name": "tree_cottonwood",
+      "kit": "route66",
       "display_name": "Cottonwood",
-      "size": [6.524, 9.39, 5.907],
-      "footprint": [0.8, 0.8],
-      "category": "vegetation"
+      "size": [15.593, 15.109, 15.084],
+      "nodes": {
+        "Body": [0.0, 0.0, 0.0],
+        "Body.LOD1": [0.0, 0.0, 0.0],
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 10182,
+      "footprint": [1.0, 1.0],
+      "category": "vegetation",
+      "solid": true,
+      "texture": "tree_cottonwood_color"
     },
     {
       "name": "tree_dead",
+      "kit": "route66",
       "display_name": "Dead Tree",
-      "size": [3.0, 6.0, 2.81],
-      "footprint": [0.5, 0.5],
-      "category": "vegetation"
+      "size": [9.899, 10.987, 8.36],
+      "nodes": {
+        "Body": [0.0, 0.0, 0.0],
+        "Body.LOD1": [0.0, 0.0, 0.0],
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 4612,
+      "footprint": [0.6, 0.6],
+      "category": "vegetation",
+      "solid": true,
+      "texture": "tree_dead_color"
     },
     {
       "name": "bush",
+      "kit": "route66",
       "display_name": "Sagebrush",
-      "size": [1.673, 0.968, 1.321],
-      "footprint": [1.673, 1.321],
-      "category": "vegetation"
+      "size": [2.968, 2.9, 2.529],
+      "nodes": {
+        "Body": [0.0, 0.0, 0.0],
+        "Body.LOD1": [0.0, 0.0, 0.0],
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 1056,
+      "footprint": [1.6, 1.6],
+      "category": "vegetation",
+      "solid": false,
+      "texture": "bush_color"
     },
     {
       "name": "corn_patch",
+      "kit": "route66",
       "display_name": "Corn Patch",
-      "size": [6.104, 2.064, 6.291],
-      "footprint": [6.104, 6.291],
-      "category": "vegetation"
+      "size": [6.404, 6.4, 6.509],
+      "nodes": {
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 258,
+      "footprint": [6.0, 6.0],
+      "category": "vegetation",
+      "solid": false,
+      "texture": "corn_patch_color"
     },
     {
       "name": "rock_large",

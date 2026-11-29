@@ -275,6 +275,15 @@ namespace OneLastDrive.EditorTools
                 mt.anisoLevel = 2;
                 mt.maxTextureSize = 2048;
                 mt.textureCompression = TextureImporterCompression.Compressed;
+                if (p.EndsWith(".png"))
+                {
+                    // Leaf and corn cards (r66_trees.py) are cut out by alpha at 0.5: keep each mip's coverage, so a far
+                    // crown or field doesn't thin to nothing as its leaves are averaged with the gaps.
+                    mt.alphaSource = TextureImporterAlphaSource.FromInput;
+                    mt.alphaIsTransparency = false;      // the gaps' colour is the leaves' own already (bleed)
+                    mt.mipMapsPreserveCoverage = true;
+                    mt.alphaTestReferenceValue = 0.5f;
+                }
                 return;
             }
             if (!p.Contains("OneLastDrive/Resources/Atlases/")) return;

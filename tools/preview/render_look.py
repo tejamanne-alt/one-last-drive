@@ -110,7 +110,7 @@ vec3 world(vec3 p) {
 }
 void main() {
     vec3 p = in_pos, n = in_nrm;
-    if (in_rotor > 0.5) {
+    if (in_rotor > 0.5 && in_rotor < 1.5) {
         vec3 piv = vec3(in_piv.x, in_piv.y, p.z);
         vec3 q = p - piv;
         float a = spin > 0.5 ? i_turn.z * 6.2832 : sin(i_turn.z * 6.2832) * 0.28;
@@ -161,6 +161,8 @@ uniform mat3 viewRot; uniform vec3 cam; uniform vec3 camFwd; uniform float far;
 in vec3 i_wn; in vec3 i_wp; out vec4 o;
 void main() { o = vec4(normalize(viewRot * normalize(vec3(i_wn.xy, -i_wn.z))), dot(i_wp - cam, camFwd) / far); }
 """
+FS_DN_LEAF = FS_DN.replace("in vec3 i_wn;", "uniform sampler2D tex; in vec4 i_uvPart; in vec3 i_wn;").replace(
+    "void main() {", "void main() { if (texture(tex, i_uvPart.xy).a < 0.5) discard;")
 
 VS_DEPTH = """
 #version 330
@@ -173,6 +175,20 @@ void main() {
 }
 """
 FS_DEPTH = "#version 330\nvoid main() {}\n"
+
+# Leaves in the shadow map and the depth-normal pass: cut out by their alpha, as ComicFoliage's passes are.
+VS_DEPTH_LEAF = """
+#version 330
+uniform mat4 lightVp;
+in vec3 in_pos; in vec2 in_uv0; in vec3 i_at; in vec3 i_turn; out vec2 v_uv;
+void main() {
+    float y = radians(i_turn.x), c = cos(y), s = sin(y);
+    vec3 w = vec3(c * in_pos.x + s * in_pos.z, in_pos.y, -s * in_pos.x + c * in_pos.z) * i_turn.y + i_at;
+    v_uv = in_uv0;
+    gl_Position = lightVp * vec4(w.xy, -w.z, 1.0);
+}
+"""
+FS_DEPTH_LEAF = "#version 330\nuniform sampler2D tex; in vec2 v_uv; void main() { if (texture(tex, v_uv).a < 0.5) discard; }\n"
 
 VS_QUAD = """
 #version 330
@@ -303,11 +319,11 @@ def normals(v, idx):
 
 
 def texture(ctx, path, srgb=True):
-    img = Image.open(path).convert("RGB")
+    img = Image.open(path).convert("RGBA")
     a = np.asarray(img, "f4")[::-1] / 255.0
     if srgb:
-        a = np.power(a, 2.2)
-    t = ctx.texture(img.size, 3, a.astype("f4").tobytes(), dtype="f4")
+        a[..., :3] = np.power(a[..., :3], 2.2)
+    t = ctx.texture(img.size, 4, a.astype("f4").tobytes(), dtype="f4")
     t.build_mipmaps()
     t.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR)
     t.anisotropy = 8.0
@@ -340,8 +356,15 @@ def main():
         v = read_bin(p, 16)
         texf = os.path.join(models_dir, name + ".tex")
         tp = open(texf).read().strip() if os.path.exists(texf) else ""
-        return dict(v=v, buf=ctx.buffer(v.tobytes()), tex=texture(ctx, tp) if tp else None,
-                    width=float(v[:, 0].max() - v[:, 0].min()), rear=float(-v[:, 2].min()))
+        tex = texture(ctx, tp) if tp else None
+        part, lod = v[:, 13] % 10, np.floor(v[:, 13] / 10)
+        lods = []
+        for k in range(3):
+            wood, leaf = v[(part < 1.5) & (lod == k)], v[(part >= 1.5) & (lod == k)]    # its Leaves draw as ComicFoliage
+            lods.append(dict(buf=ctx.buffer(wood.tobytes()) if len(wood) else None, leaf=ctx.buffer(leaf.tobytes()) if len(leaf) else None, tex=tex))
+        near = v[lod == 0]
+        return dict(v=v, buf=lods[0]["buf"], leaf=lods[0]["leaf"], tex=tex, lods=lods if (lod > 0).any() else None,
+                    top=float(near[:, 1].max()), width=float(near[:, 0].max() - near[:, 0].min()), rear=float(-near[:, 2].min()))
 
     # ---- camera
     car = view["car"]
@@ -427,10 +450,21 @@ def main():
         m = load_model(name) if len(sel) else None
         if m is None:
             continue
-        m["inst"] = ctx.buffer(np.concatenate([sel[:, 1:4], sel[:, 4:7]], 1).astype("f4").tobytes())
-        m["n"] = len(sel)
-        m["spin"] = 0.0 if name == "pumpjack" else 1.0
-        models.append(m)
+        spin = 0.0 if name == "pumpjack" else 1.0
+        placed = np.concatenate([sel[:, 1:4], sel[:, 4:7]], 1).astype("f4")
+        if m["lods"] is None:
+            m.update(inst=ctx.buffer(placed.tobytes()), n=len(sel), spin=spin)
+            models.append(m)
+            continue
+        # A tree's version by its distance, as SceneryView picks it: the whole tree nearer than 10 heights, ".LOD1"
+        # to 35, ".LOD2" beyond.
+        d = np.linalg.norm(placed[:, :3] - np.array(eye, "f4"), axis=1)
+        h = max(1.0, m["top"])
+        pick = np.where(d < h * 10, 0, np.where(d < h * 35, 1, 2))
+        for k in range(3):
+            sub = placed[pick == k]
+            if len(sub):
+                models.append(dict(m["lods"][k], inst=ctx.buffer(sub.tobytes()), n=len(sub), spin=spin))
     if carm is not None:
         carm["inst"] = ctx.buffer(np.array([[*car["pos"], car["yaw"], 1.0, 0.0]], "f4").tobytes())
         carm["n"] = 1
@@ -456,8 +490,15 @@ def main():
     ctx.disable(moderngl.CULL_FACE)
     dprog = ctx.program(vertex_shader=VS_DEPTH, fragment_shader=FS_DEPTH)
     dprog["lightVp"].write(lvp.T.astype("f4").tobytes())
+    lprog = ctx.program(vertex_shader=VS_DEPTH_LEAF, fragment_shader=FS_DEPTH_LEAF)
+    lprog["lightVp"].write(lvp.T.astype("f4").tobytes())
+    lprog["tex"].value = 3
     for m in models:
-        ctx.vertex_array(dprog, [(m["buf"], "3f 52x", "in_pos"), (m["inst"], "3f 3f/i", "i_at", "i_turn")]).render(instances=m["n"])
+        if m.get("buf") is not None:
+            ctx.vertex_array(dprog, [(m["buf"], "3f 52x", "in_pos"), (m["inst"], "3f 3f/i", "i_at", "i_turn")]).render(instances=m["n"])
+        if m.get("leaf") is not None and m.get("tex") is not None:
+            m["tex"].use(location=3)
+            ctx.vertex_array(lprog, [(m["leaf"], "3f 24x 2f 20x", "in_pos", "in_uv0"), (m["inst"], "3f 3f/i", "i_at", "i_turn")]).render(instances=m["n"])
     # world -> shadow map (x, y, depth in 0..1), as rows for the wrappers
     tomap = np.array([[0.5, 0, 0, 0.5], [0, 0.5, 0, 0.5], [0, 0, 0.5, 0.5], [0, 0, 0, 1]]) @ lvp @ np.diag([1, 1, -1, 1])
     shadow_globals = [("_ShadowRow0", tuple(tomap[0])), ("_ShadowRow1", tuple(tomap[1])), ("_ShadowRow2", tuple(tomap[2])),
@@ -569,18 +610,35 @@ def main():
         m = dict(buf=ctx.buffer(sv.tobytes()), tex=None, inst=ctx.buffer(np.array([[0, 0, 0, 0, 1, 0]], "f4").tobytes()), n=1, spin=1.0, streets=True)
         models.insert(0, m)
 
-    def model_vao(prog, m, hull=False):
-        return ctx.vertex_array(prog, [(m["buf"], "3f 3f 3f 2f 2f 1f 2f", "in_pos", "in_nrm", "in_col", "in_uv0", "in_uv1", "in_rotor", "in_piv"),
+    def model_vao(prog, m, key="buf"):
+        return ctx.vertex_array(prog, [(m[key], "3f 3f 3f 2f 2f 1f 2f", "in_pos", "in_nrm", "in_col", "in_uv0", "in_uv1", "in_rotor", "in_piv"),
                                        (m["inst"], "3f 3f/i", "i_at", "i_turn")])
 
     ctx.enable(moderngl.CULL_FACE)
     for m in models:
+        if m.get("buf") is None:
+            continue
         (m["tex"] or white).use(location=3)
         mprog["spin"].value = m["spin"]
         if m.get("streets"):
             ctx.disable(moderngl.CULL_FACE)
         model_vao(mprog, m).render(instances=m["n"])
         ctx.enable(moderngl.CULL_FACE)
+
+    # The leaves (ComicFoliage): both faces, cut out.
+    fprog = ctx.program(vertex_shader=VS_MODEL, fragment_shader=frag("foliage"))
+    bind(fprog, shadow_globals)
+    setu(fprog, "_ShadowMap", 1)
+    setu(fprog, "_BaseMap", 3)
+    setu(fprog, "_Cutoff", 0.5)
+    ctx.disable(moderngl.CULL_FACE)
+    for m in models:
+        if m.get("leaf") is None or m.get("tex") is None:
+            continue
+        m["tex"].use(location=3)
+        fprog["spin"].value = m["spin"]
+        model_vao(fprog, m, "leaf").render(instances=m["n"])
+    ctx.enable(moderngl.CULL_FACE)
 
     # The ink hull (ComicToon's OUTLINE pass), on the models but not the streets.
     hprog = ctx.program(vertex_shader=VS_HULL, fragment_shader=FS_HULL)
@@ -594,7 +652,7 @@ def main():
     ctx.cull_face = "front"
     ctx.polygon_offset = (1, 1)
     for m in models:
-        if m.get("streets"):
+        if m.get("streets") or m.get("buf") is None:
             continue
         hprog["spin"].value = m["spin"]
         model_vao(hprog, m).render(instances=m["n"])
@@ -617,9 +675,22 @@ def main():
     p["viewRot"].write(view_rot)
     p["cam"].value, p["camFwd"].value, p["far"].value = tuple(eye), tuple(cam_fwd), far
     for m in models:
+        if m.get("buf") is None:
+            continue
         p["spin"].value = m["spin"]
         model_vao(p, m).render(instances=m["n"])
     ctx.disable(moderngl.CULL_FACE)
+    pl = ctx.program(vertex_shader=VS_MODEL, fragment_shader=FS_DN_LEAF)
+    pl["mvp"].write(mvp)
+    pl["viewRot"].write(view_rot)
+    pl["cam"].value, pl["camFwd"].value, pl["far"].value = tuple(eye), tuple(cam_fwd), far
+    pl["tex"].value = 3
+    for m in models:
+        if m.get("leaf") is None or m.get("tex") is None:
+            continue
+        m["tex"].use(location=3)
+        pl["spin"].value = m["spin"]
+        model_vao(pl, m, "leaf").render(instances=m["n"])
 
     # ---- bloom, as ComicPostFX: what's past the threshold (soft knee), a quarter size, blurred twice (High tier)
     hdr = np.frombuffer(fbo.read(components=3, dtype="f4"), "f4").reshape(H, W, 3)

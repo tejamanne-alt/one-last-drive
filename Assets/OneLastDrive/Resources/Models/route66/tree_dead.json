@@ -2,12 +2,17 @@
   "name": "tree_dead",
   "kit": "route66",
   "display_name": "Dead Tree",
-  "size": [3.0, 6.0, 2.81],
+  "size": [9.899, 10.987, 8.36],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Body.LOD1": [0.0, 0.0, 0.0],
+    "Leaves": [0.0, 0.0, 0.0],
+    "Leaves.LOD1": [0.0, 0.0, 0.0],
+    "Leaves.LOD2": [0.0, 0.0, 0.0]
   },
-  "triangles": 380,
-  "footprint": [0.5, 0.5],
+  "triangles": 4612,
+  "footprint": [0.6, 0.6],
   "category": "vegetation",
-  "solid": true
+  "solid": true,
+  "texture": "tree_dead_color"
 }

@@ -2,12 +2,15 @@
   "name": "corn_patch",
   "kit": "route66",
   "display_name": "Corn Patch",
-  "size": [6.104, 2.064, 6.291],
+  "size": [6.404, 6.4, 6.509],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Leaves": [0.0, 0.0, 0.0],
+    "Leaves.LOD1": [0.0, 0.0, 0.0],
+    "Leaves.LOD2": [0.0, 0.0, 0.0]
   },
-  "triangles": 3900,
-  "footprint": [6.104, 6.291],
+  "triangles": 258,
+  "footprint": [6.0, 6.0],
   "category": "vegetation",
-  "solid": false
+  "solid": false,
+  "texture": "corn_patch_color"
 }

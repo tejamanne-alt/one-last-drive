@@ -1,8 +1,9 @@
 """
 Bakes models into small files the look preview (render_look.py) draws as ComicToon draws them: each corner's position,
 normal, vertex colour (sRGB, as the FBX stores it and the shader linearises it), UV0 (the atlas or the model's own
-colour map), UV2 (x the part, y 1 on faces that read the model's own map), and whether it's the Rotor part (with its
-pivot). Unity's axes. Run with Blender's Python:
+colour map), UV2 (x the part, y 1 on faces that read the model's own map), and which part it's on (1 the Rotor, with
+its pivot; 2 the Leaves, drawn as ComicFoliage), plus 10 for a tree's ".LOD1" parts and 20 for its ".LOD2". Unity's axes.
+Run with Blender's Python:
 
     <blender python> tools/preview/bake_models.py -- <out dir> <model>...
 
@@ -25,7 +26,8 @@ def bake(name, kit, out_dir):
     for ob in bpy.context.scene.objects:
         if ob.type != "MESH":
             continue
-        rotor = 1.0 if ob.name.startswith("Rotor") else 0.0
+        rotor = 1.0 if ob.name.startswith("Rotor") else (2.0 if ob.name.startswith("Leaves") else 0.0)
+        rotor += 10.0 if ob.name.endswith(".LOD1") else (20.0 if ob.name.endswith(".LOD2") else 0.0)
         me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
         me.calc_loop_triangles()
         mw = ob.matrix_world
@@ -53,9 +55,9 @@ def bake(name, kit, out_dir):
         fh.write(struct.pack("<i", len(out)))
         for row in out:
             fh.write(struct.pack("<16f", *row))
-    tex = os.path.join(MODELS, kit, name + "_color.jpg")
+    tex = next((t for t in (os.path.join(MODELS, kit, name + "_color" + e) for e in (".png", ".jpg")) if os.path.exists(t)), "")
     with open(os.path.join(out_dir, name + ".tex"), "w") as fh:
-        fh.write(tex if os.path.exists(tex) else "")
+        fh.write(tex)
     print("baked", name, len(out) // 3, "tris")
 
 

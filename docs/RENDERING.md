@@ -16,6 +16,7 @@ So the game draws a realistic picture (no dots, bands or hatching in the materia
 | --- | --- |
 | `Resources/Shaders/ComicLight.cginc` | How light falls on everything: soft, realistic, materials that shine as they should |
 | `Resources/Shaders/ComicToon.shader` | Every model: colour, parts, light, the ink hull |
+| `Resources/Shaders/ComicFoliage.shader` | Leaves and corn: alpha-cut cards, both faces, light through the leaves |
 | `Resources/Shaders/ComicGround.shader`, `ComicGroundPaint.cginc` | The land, painted per pixel from world position |
 | `Resources/Shaders/ComicRoad.shader`, `ComicRoadPaint.cginc` | The road in its own metres: blacktop, repairs, cracks, lines |
 | `Resources/Shaders/ComicSky.shader`, `ComicSkyPaint.cginc` | Sky dome (gradient, clouds, sun, moon, Milky Way), stars, constellations |

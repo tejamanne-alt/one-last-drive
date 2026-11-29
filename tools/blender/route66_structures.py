@@ -589,3 +589,7 @@ for _name in SPECS:
     else:
         # A model only built from parts (the land's scenery, r66_land.py): it joins the kit itself.
         K.REGISTRY.setdefault("route66", []).append(K.ModelDef(_name, "route66", _override(_name), SPECS[_name].display))
+
+
+# The trees and shrubs are grown, not built from parts (r66_trees.py): they replace any stand-ins above.
+import r66_trees  # noqa: E402,F401
