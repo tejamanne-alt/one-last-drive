@@ -274,8 +274,9 @@ They replace the painted clods, pebbles, straw and asphalt chips, which read as 
 
 ## Checking shaders without the editor
 
-The shaders were checked outside Unity by compiling every pass and keyword permutation with
-glslang's HLSL front end against a stub of the Unity include files (instancing on and off, screen-space
-shadows, directional/point/spot add lights, the post keywords). That catches syntax and type errors
-but not Unity-specific compile behaviour, so open the project once and check the Console for shader
-errors on your target platforms.
+`tools/shaders/check_unity_shaders.py` compiles every shader's passes with glslang's HLSL front end against
+stand-ins for Unity's include files (`tools/shaders/unity_stubs/`), with the game's own includes; `check_ground.sh`
+compiles the ground, road, light and print includes on their own. CI runs both (`.github/workflows/sim.yml`). They catch
+syntax and type errors but not Unity-specific compile behaviour, so open the project once and check the Console for
+shader errors on your target platforms. (The older `tools/shadercheck` dropped the game's own includes and failed every
+shader that uses them; it was retired on 29 Nov 2026.)
