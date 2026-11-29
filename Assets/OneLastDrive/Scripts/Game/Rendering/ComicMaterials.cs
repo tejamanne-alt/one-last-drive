@@ -38,6 +38,8 @@ namespace OneLastDrive.Game.Rendering
         private static readonly int SkyTopId = Shader.PropertyToID("_OLD_SkyTopC");
         private static readonly int SkyHorizonId = Shader.PropertyToID("_OLD_SkyHorizonC");
         private static readonly int SkyBelowId = Shader.PropertyToID("_OLD_SkyBelowC");
+        private static readonly int SunTowardId = Shader.PropertyToID("_OLD_SunTowardC");
+        private static readonly int SunColId = Shader.PropertyToID("_OLD_SunColC");
         private static readonly int LaneLineId = Shader.PropertyToID("_OLD_LaneLineC");
 
         /// <summary>
@@ -222,14 +224,16 @@ namespace OneLastDrive.Game.Rendering
         /// A layer of the horizon's silhouettes (Horizon): unlit vertex colour, drawn just after the sky (far layers
         /// first) without writing depth, so everything in the world draws over it and no ink pass sees it.
         /// </summary>
-        public static Material HorizonLayer(int layer)
+        /// <summary>A horizon ring's material (ComicHorizon): its kind (0 swells, 1 a tree line, 2 buttes and mesas),
+        /// haze and true distance. Drawn after the sky, far rings first, without depth.</summary>
+        public static Material HorizonLayer(int layer, int kind, float haze, float dist)
         {
             EnsureGlobals();
-            if (_horizon.TryGetValue(layer, out var m) && m != null) return m;
-            m = CreateUnlit("ComicHorizon " + layer, BlendMode.One, BlendMode.Zero, false, CullMode.Off,
-                ColorWriteMask.Red | ColorWriteMask.Green | ColorWriteMask.Blue, false, false, false, false, 1005 + layer);
-            m.SetColor(ColorId, Color.white);
-            _horizon[layer] = m;
+            if (!_horizon.TryGetValue(layer, out var m) || m == null)
+                _horizon[layer] = m = new Material(LoadShader("ComicHorizon", "OneLastDrive/ComicHorizon")) { name = "ComicHorizon " + layer, renderQueue = 1005 + layer };
+            m.SetFloat("_HorizonKind", kind);
+            m.SetFloat("_HorizonHaze", haze);
+            m.SetFloat("_HorizonDist", dist);
             return m;
         }
 
@@ -349,6 +353,13 @@ namespace OneLastDrive.Game.Rendering
             Shader.SetGlobalColor(AmbientSkyId, sky);
             Shader.SetGlobalColor(AmbientGroundId, ground);
             Shader.SetGlobalColor(FogColorId, p.FogColor);
+            // The sun (or moon) for the far land (ComicHorizonPaint.cginc): toward it, how strongly it models the
+            // land (none in the dark), its colour at its brightest channel 1.
+            var toward = -p.SunDirection.normalized;
+            Shader.SetGlobalVector(SunTowardId, new Vector4(toward.x, toward.y, toward.z, Mathf.Clamp01(p.SunIntensity / 1.2f)));
+            Color sunCol = p.SunColor.linear;
+            sunCol /= Mathf.Max(0.001f, sunCol.maxColorComponent);
+            Shader.SetGlobalColor(SunColId, sunCol.gamma);
             // The sky as shiny things reflect it (ComicLight.cginc's OLD_SkyIn): overhead, the horizon's haze, the land.
             Shader.SetGlobalColor(SkyTopId, p.SkyTop);
             Shader.SetGlobalColor(SkyHorizonId, Color.Lerp(p.SkyHorizon, p.FogColor, 0.5f));

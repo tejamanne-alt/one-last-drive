@@ -19,8 +19,12 @@ is a pure function of position and the level's seed, so the game, the tests and 
 - **Tiles.** A quadtree of square tiles round the camera, 64 m (4 m cells) near it and coarser out to 2.6 km, with
   skirts; a hole along the highway where the strip beside the road is drawn finely instead (WorldView).
 - **The horizon.** Three layers of silhouettes drawn with the sky (`HorizonPlan`): tree lines, woodlots and a
-  town's elevator or water tower in Illinois; swells, then buttes and mesas in Oklahoma. Day fog ends at 2.2 km,
-  night at 1.2 km.
+  town's elevator or water tower in Illinois; swells, then buttes and mesas in Oklahoma (flat caprock over cliffs
+  and talus, rims notched by erosion). Day fog ends at 2.2 km, night at 1.2 km. Each ring is lit as the land it
+  stands for (`ComicHorizon.shader`, `ComicHorizonPaint.cginc`, since 29 Nov 2026; they were flat cut-outs): the
+  buttes' talus pale, their walls banded with strata and cut by gullies under a dark caprock, tree lines in lumpy
+  crowns lit on top, swells in patchy fields; lit or shaded by the way each faces the sun, rimmed when it's behind
+  them, then hazed by distance.
 
 The shader is `ComicGround.shader`, painting from `ComicGroundPaint.cginc` with the same numbers as
 `Landscape.FieldAt` (keep the two in step). `tools/shaders/check_ground.sh` compiles its HLSL. If it can't run on a

@@ -247,6 +247,21 @@ void main() { v_col = in_col; gl_Position = mvp * vec4(in_pos.xy, -in_pos.z, 1.0
 """
 FS_FLAT = "#version 330\nin vec3 v_col; out vec4 o; void main() { o = vec4(v_col, 1.0); }\n"
 
+# The horizon's rings: eye-centred; colour sRGB, linearised here; hz (azimuth 0..1, metres up, the profile's top, its
+# slope) for ComicHorizonPaint.
+VS_HORIZON = """
+#version 330
+uniform mat4 mvp;
+uniform vec3 eye;
+in vec3 in_pos; in vec3 in_col; in vec4 in_hz;
+out vec4 i_hz; out vec3 i_col; out vec3 i_dir;
+void main() {
+    i_hz = in_hz; i_col = pow(in_col, vec3(2.2));
+    i_dir = vec3(in_pos.x - eye.x, 0.0, in_pos.z - eye.z);
+    gl_Position = mvp * vec4(in_pos.xy, -in_pos.z, 1.0);
+}
+"""
+
 VS_STARS = """
 #version 330
 uniform mat4 vp;
@@ -592,26 +607,42 @@ def main():
         ctx.vertex_array(sp, [(ctx.buffer(np.concatenate([d, b[:, None]], 1).astype("f4").tobytes()), "3f 1f", "in_dir", "in_b")]).render(moderngl.POINTS)
         ctx.disable(moderngl.BLEND)
 
-    # The horizon's layers at 50 m, scaled to look kilometres off, as Horizon draws them.
-    flat = ctx.program(vertex_shader=VS_FLAT, fragment_shader=FS_FLAT)
-    flat["mvp"].write(mvp)
+    # The horizon's layers at 50 m, scaled to look kilometres off, as Horizon draws them, lit as ComicHorizon lights
+    # them (ComicHorizonPaint.cginc).
+    hprog_h = ctx.program(vertex_shader=VS_HORIZON, fragment_shader=frag("horizon"))
+    hprog_h["mvp"].write(mvp)
+    hprog_h["eye"].value = tuple(float(x) for x in eye)
+    sun_col = lin(lk["sun"])
+    sun_col = [c / max(max(sun_col), 1e-3) for c in sun_col]
+    setu(hprog_h, "_OLD_FogColor", tuple(fog + [1.0]))
+    setu(hprog_h, "_OLD_SunTowardC", tuple(list(toward) + [min(1.0, lk["sunIntensity"] / 1.2)]))
+    setu(hprog_h, "_OLD_SunColC", tuple(sun_col + [1.0]))
     base = view["baseY"]
     for layer in view["horizon"]:
         k = 50.0 / layer["dist"]
-        col = lin(lerp(layer["color"], lk["fog"], layer["haze"]))
+        col = layer["color"]
         hs = layer["h"]
         n = len(hs) - 1
+        step = 2 * math.pi / n * layer["dist"]
         cy = eye[1] + (base - eye[1]) * (50.0 / 3500.0)
-        tri = []
+        ring = []
         for i in range(n):
-            a0, a1 = i / n * 2 * math.pi, (i + 1) / n * 2 * math.pi
-            p0 = (eye[0] + math.sin(a0) * 50, cy + hs[i] * k, eye[2] + math.cos(a0) * 50)
-            p1 = (eye[0] + math.sin(a1) * 50, cy + hs[i + 1] * k, eye[2] + math.cos(a1) * 50)
-            q0 = (p0[0], cy - 60 * k, p0[2])
-            q1 = (p1[0], cy - 60 * k, p1[2])
-            tri += [p0, p1, q0, q0, p1, q1]
-        arr = np.array([list(p) + col for p in tri], "f4")
-        ctx.vertex_array(flat, [(ctx.buffer(arr.tobytes()), "3f 3f", "in_pos", "in_col")]).render()
+            for j in (i, i + 1):
+                a0 = j / n * 2 * math.pi
+                top = hs[j]
+                slope = (hs[min(n, j + 1)] - hs[max(0, j - 1)]) / (step * (2 if 0 < j < n else 1))
+                px, pz = eye[0] + math.sin(a0) * 50, eye[2] + math.cos(a0) * 50
+                ring.append(((px, cy + top * k, pz), (j / n, top, top, slope)))
+                ring.append(((px, cy - 60 * k, pz), (j / n, -60.0, top, slope)))
+        tri = []
+        for i in range(0, len(ring), 4):
+            r0, r1, r2, r3 = ring[i], ring[i + 1], ring[i + 2], ring[i + 3]  # top, foot of one column; top, foot of the next
+            tri += [r0, r2, r1, r1, r2, r3]
+        arr = np.array([list(p) + col + list(hz) for p, hz in tri], "f4")
+        setu(hprog_h, "_HorizonKind", float(layer.get("kind", 0)))
+        setu(hprog_h, "_HorizonHaze", float(layer["haze"]))
+        setu(hprog_h, "_HorizonDist", float(layer["dist"]))
+        ctx.vertex_array(hprog_h, [(ctx.buffer(arr.tobytes()), "3f 3f 4f", "in_pos", "in_col", "in_hz")]).render()
 
     ctx.enable(moderngl.DEPTH_TEST)
     shadow.use(location=1)

@@ -259,6 +259,7 @@ namespace OneLastDrive.Core
             public float Dist;      // how far off it stands, metres
             public float Haze;      // how far into the haze its colour goes, 0..1
             public int Shade;       // which of the style's silhouette colours, 0 near .. 2 far
+            public int Kind;        // how ComicHorizon lights it: 0 swells, 1 a tree line, 2 buttes and mesas
             public float[] Height;  // metres, at Segments + 1 azimuths round the circle
         }
 
@@ -271,23 +272,23 @@ namespace OneLastDrive.Core
             if (def.Style == LandStyle.RedPlains)
                 return new[]
                 {
-                    Make(7000f, 0.74f, 2, az => Mesas(az, seed + 3, 30f, 120f, 5f)),
-                    Make(4600f, 0.56f, 1, az => Mesas(az, seed + 2, 14f, 70f, 9f)),
-                    Make(3000f, 0.38f, 0, az => 6f + 12f * Wave(az, seed + 1, 7f)),
+                    Make(7000f, 0.66f, 2, 2, az => Mesas(az, seed + 3, 30f, 120f, 5f)),
+                    Make(4600f, 0.48f, 1, 2, az => Mesas(az, seed + 2, 14f, 70f, 9f)),
+                    Make(3000f, 0.38f, 0, 0, az => 6f + 12f * Wave(az, seed + 1, 7f)),
                 };
             return new[]
             {
-                Make(5200f, 0.76f, 2, az => 3f + 4f * Wave(az, seed + 3, 18f)),
-                Make(3200f, 0.6f, 1, az => 5f + 6f * Wave(az, seed + 2, 14f) + Towers(az, seed + 5, 0.5f)),
-                Make(2000f, 0.42f, 0, az => TreeLine(az, seed + 1) + Towers(az, seed + 4, 1f)),
+                Make(5200f, 0.76f, 2, 1, az => 3f + 4f * Wave(az, seed + 3, 18f)),
+                Make(3200f, 0.6f, 1, 1, az => 5f + 6f * Wave(az, seed + 2, 14f) + Towers(az, seed + 5, 0.5f)),
+                Make(2000f, 0.42f, 0, 1, az => TreeLine(az, seed + 1) + Towers(az, seed + 4, 1f)),
             };
         }
 
-        private static Layer Make(float dist, float haze, int shade, Func<float, float> h)
+        private static Layer Make(float dist, float haze, int shade, int kind, Func<float, float> h)
         {
             var hs = new float[Segments + 1];
             for (int i = 0; i <= Segments; i++) hs[i] = MathX.Max(0.5f, h(i / (float)Segments * MathX.TwoPi));
-            return new Layer { Dist = dist, Haze = haze, Shade = shade, Height = hs };
+            return new Layer { Dist = dist, Haze = haze, Shade = shade, Kind = kind, Height = hs };
         }
 
         /// <summary>Smooth noise round the circle (periodic, 0..1): about <paramref name="lobes"/> swells to the turn.</summary>
@@ -319,11 +320,16 @@ namespace OneLastDrive.Core
             return MathX.Abs(u - 0.5f) < 0.07f ? 33f : 0f;
         }
 
-        /// <summary>Buttes and mesas: flat tops on steep sides, in two steps, between low swells.</summary>
+        /// <summary>Buttes and mesas: flat tops on cliffs over talus slopes, in two steps, between low swells; their
+        /// rims notched and their tops a little uneven, as eroded caprock is.</summary>
         private static float Mesas(float az, int seed, float low, float high, float lobes)
         {
             float m = Wave(az, seed, lobes);
-            float step = MathX.SmoothStep(0.56f, 0.6f, m) * 0.6f + MathX.SmoothStep(0.68f, 0.71f, m) * 0.4f;
+            // The talus: a gentle ramp up to the cliff's foot; then the cliff, steep.
+            float talus = MathX.SmoothStep(0.5f, 0.58f, m) * 0.35f;
+            float cliff = MathX.SmoothStep(0.575f, 0.59f, m) * 0.4f + MathX.SmoothStep(0.69f, 0.70f, m) * 0.25f;
+            float rough = (Wave(az, seed + 7, lobes * 40f) - 0.5f) * 0.06f + (Wave(az, seed + 8, lobes * 140f) - 0.5f) * 0.03f;
+            float step = talus + cliff + (talus + cliff) * rough;
             return low * (0.4f + 0.6f * Wave(az, seed + 4, lobes * 3f)) + step * high;
         }
     }

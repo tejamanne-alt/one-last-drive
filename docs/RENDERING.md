@@ -21,6 +21,7 @@ So the game draws a realistic picture (no dots, bands or hatching in the materia
 | `Resources/Shaders/ComicRoad.shader`, `ComicRoadPaint.cginc` | The road in its own metres: blacktop, repairs, cracks, lines |
 | `Resources/Shaders/ComicSky.shader`, `ComicSkyPaint.cginc` | Sky dome (gradient, clouds, sun, moon, Milky Way), stars, constellations |
 | `Resources/Shaders/ComicPostFX.shader`, `ComicPrint.cginc` | The film (tone curve, grade) and the comic print |
+| `Resources/Shaders/ComicHorizon.shader`, `ComicHorizonPaint.cginc` | The far land's silhouettes, lit as buttes, tree lines and swells |
 | `Resources/Shaders/ComicWire.shader` | The wires between telephone poles, never thinner than a pixel |
 | `Resources/Shaders/ComicUnlit.shader` | Decals, particles, additive glows |
 | `Scripts/Game/Rendering/ComicMaterials.cs` | Shared materials, per-object colours, the look's globals |

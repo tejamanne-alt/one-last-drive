@@ -187,7 +187,7 @@ static class LandPreview
         {
             var L = layers[i];
             if (i > 0) sb.Append(',');
-            sb.Append("{\"dist\":").Append(F(L.Dist)).Append(",\"haze\":").Append(F(L.Haze)).Append(",\"color\":").Append(C(colors.Silhouettes[Math.Min(L.Shade, colors.Silhouettes.Length - 1)])).Append(",\"h\":[");
+            sb.Append("{\"dist\":").Append(F(L.Dist)).Append(",\"kind\":").Append(L.Kind).Append(",\"haze\":").Append(F(L.Haze)).Append(",\"color\":").Append(C(colors.Silhouettes[Math.Min(L.Shade, colors.Silhouettes.Length - 1)])).Append(",\"h\":[");
             for (int j = 0; j < L.Height.Length; j++) { if (j > 0) sb.Append(','); sb.Append(F(L.Height[j])); }
             sb.Append("]}");
         }

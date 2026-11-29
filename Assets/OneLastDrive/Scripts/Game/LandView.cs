@@ -276,13 +276,14 @@ namespace OneLastDrive.Game
             for (int li = 0; li < layers.Length; li++)
             {
                 var L = layers[li];
-                Color target = Color.Lerp(colors.Silhouettes[Mathf.Min(L.Shade, colors.Silhouettes.Length - 1)], look.FogColor, L.Haze);
+                // The silhouette's own colour: ComicHorizon lights it as the land it stands for, then hazes it.
+                Color target = colors.Silhouettes[Mathf.Min(L.Shade, colors.Silhouettes.Length - 1)];
                 target.a = 1f;
                 var go = new GameObject("Horizon " + Mathf.RoundToInt(L.Dist) + " m");
                 go.transform.SetParent(_go.transform, false);
                 go.AddComponent<MeshFilter>().sharedMesh = Ring(L, target);
                 var mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = ComicMaterials.HorizonLayer(li);
+                mr.sharedMaterial = ComicMaterials.HorizonLayer(li, L.Kind, L.Haze, L.Dist);
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
                 mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
@@ -300,17 +301,26 @@ namespace OneLastDrive.Game
         {
             int seg = HorizonPlan.Segments;
             float k = Radius / L.Dist;
+            float step = Mathf.PI * 2f / seg * L.Dist;      // metres along the ring at its true distance, per segment
             var v = new List<Vector3>(seg * 2 + 2);
             var cols = new List<Color>(seg * 2 + 2);
+            var uv0 = new List<Vector2>(seg * 2 + 2);
+            var uv1 = new List<Vector2>(seg * 2 + 2);
             var t = new List<int>(seg * 6);
             for (int i = 0; i <= seg; i++)
             {
                 float az = i / (float)seg * Mathf.PI * 2f;
                 var dir = new Vector3(Mathf.Sin(az), 0f, Mathf.Cos(az));
-                v.Add(dir * Radius + Vector3.up * (L.Height[i] * k));
+                float top = L.Height[i];
+                float slope = (L.Height[Mathf.Min(seg, i + 1)] - L.Height[Mathf.Max(0, i - 1)]) / (step * ((i > 0 && i < seg) ? 2f : 1f));
+                v.Add(dir * Radius + Vector3.up * (top * k));
                 v.Add(dir * Radius + Vector3.down * (60f * k));
                 cols.Add(c);
                 cols.Add(c);
+                uv0.Add(new Vector2(i / (float)seg, top));
+                uv0.Add(new Vector2(i / (float)seg, -60f));
+                uv1.Add(new Vector2(top, slope));
+                uv1.Add(new Vector2(top, slope));
             }
             for (int i = 0; i < seg; i++)
             {
@@ -321,6 +331,8 @@ namespace OneLastDrive.Game
             var m = new Mesh { name = "OLD_Horizon" };
             m.SetVertices(v);
             m.SetColors(cols);
+            m.SetUVs(0, uv0);
+            m.SetUVs(1, uv1);
             m.SetTriangles(t, 0);
             m.bounds = new Bounds(Vector3.zero, Vector3.one * (Radius * 2f + 10f));
             return m;

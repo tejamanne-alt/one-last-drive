@@ -223,7 +223,11 @@ def bake(high, low, px, ext):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
-    sc.render.bake.margin = 8
+    # A wide margin, its edges extended: the empty texels between the unwrap's islands bled in at a distance (as the
+    # map's mips shrink) and a black normal there faces backwards, so the seams showed as black slivers.
+    sc.render.bake.margin = 24
+    if hasattr(sc.render.bake, "margin_type"):
+        sc.render.bake.margin_type = "EXTEND"
     sc.render.bake.use_selected_to_active = True
     sc.render.bake.cage_extrusion = ext
     sc.render.bake.max_ray_distance = ext * 3.0
@@ -282,6 +286,11 @@ def build_rock(name, display, size, seed, tris, px):
         while len(low.data.uv_layers) > 1:
             low.data.uv_layers.remove(low.data.uv_layers[1])
         colour, ao, nmap = bake(high, low, px, 0.06 * min(size))
+        # Whatever the margin left empty: the stone's mean colour, full light, a flat normal.
+        empty = (nmap.sum(-1) < 0.05)
+        colour[empty] = colour[~empty].mean(0)
+        ao[empty] = 1.0
+        nmap[empty] = (0.5, 0.5, 1.0)
         # The stone's colour, darker in its cracks and hollows (the game has no shadow of its own there).
         occl = 0.35 + 0.65 * np.clip(ao, 0.0, 1.0) ** 1.4
         lit = colour * occl[..., None]
