@@ -1,0 +1,4 @@
+[LookCapture] 2 shots at 1434x660, tier 1, 4 s settle, into /home/user/one-last-drive/Builds/LookTest/roads/side_stills/frames
+[LookCapture] L2_520: /home/user/one-last-drive/Builds/LookTest/roads/side_stills/frames/L2_520.png
+[LookCapture] L9_480: /home/user/one-last-drive/Builds/LookTest/roads/side_stills/frames/L9_480.png
+[LookCapture] done: 2 frames, 0 failed

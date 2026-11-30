@@ -1,0 +1,26 @@
+[LookCapture] 3 shots at 1434x660, tier 1, 4 s settle, into /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames
+[LookCapture] L3_180_0: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_180_0.png
+[LookCapture] L3_180_1: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_180_1.png
+[LookCapture] L3_180_2: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_180_2.png
+[LookCapture] L3_180_3: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_180_3.png
+[LookCapture] L3_180_4: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_180_4.png
+[LookCapture] L3_180_5: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_180_5.png
+[LookCapture] L3_180_6: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_180_6.png
+[LookCapture] L3_180_7: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_180_7.png
+[LookCapture] L3_1950_0: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_1950_0.png
+[LookCapture] L3_1950_1: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_1950_1.png
+[LookCapture] L3_1950_2: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_1950_2.png
+[LookCapture] L3_1950_3: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_1950_3.png
+[LookCapture] L3_1950_4: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_1950_4.png
+[LookCapture] L3_1950_5: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_1950_5.png
+[LookCapture] L3_1950_6: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_1950_6.png
+[LookCapture] L3_1950_7: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L3_1950_7.png
+[LookCapture] L8_2500_0: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L8_2500_0.png
+[LookCapture] L8_2500_1: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L8_2500_1.png
+[LookCapture] L8_2500_2: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L8_2500_2.png
+[LookCapture] L8_2500_3: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L8_2500_3.png
+[LookCapture] L8_2500_4: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L8_2500_4.png
+[LookCapture] L8_2500_5: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L8_2500_5.png
+[LookCapture] L8_2500_6: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L8_2500_6.png
+[LookCapture] L8_2500_7: /home/user/one-last-drive/Builds/LookTest/roads/chase_bursts/frames/L8_2500_7.png
+[LookCapture] done: 24 frames, 0 failed

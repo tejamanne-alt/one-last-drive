@@ -1,0 +1,4 @@
+[LookCapture] 2 shots at 1434x660, tier 1, 4 s settle, into /home/user/one-last-drive/Builds/LookTest/roads/chase_stills/frames
+[LookCapture] L8_3150: /home/user/one-last-drive/Builds/LookTest/roads/chase_stills/frames/L8_3150.png
+[LookCapture] L3_3800: /home/user/one-last-drive/Builds/LookTest/roads/chase_stills/frames/L3_3800.png
+[LookCapture] done: 2 frames, 0 failed

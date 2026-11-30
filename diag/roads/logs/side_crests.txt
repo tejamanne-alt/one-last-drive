@@ -1,0 +1,14 @@
+[LookCapture] 2 shots at 1434x660, tier 1, 4 s settle, into /home/user/one-last-drive/Builds/LookTest/roads/side_crests/frames
+[LookCapture] L2_1000_0: /home/user/one-last-drive/Builds/LookTest/roads/side_crests/frames/L2_1000_0.png
+[LookCapture] L2_1000_1: /home/user/one-last-drive/Builds/LookTest/roads/side_crests/frames/L2_1000_1.png
+[LookCapture] L2_1000_2: /home/user/one-last-drive/Builds/LookTest/roads/side_crests/frames/L2_1000_2.png
+[LookCapture] L2_1000_3: /home/user/one-last-drive/Builds/LookTest/roads/side_crests/frames/L2_1000_3.png
+[LookCapture] L2_1000_4: /home/user/one-last-drive/Builds/LookTest/roads/side_crests/frames/L2_1000_4.png
+[LookCapture] L2_1000_5: /home/user/one-last-drive/Builds/LookTest/roads/side_crests/frames/L2_1000_5.png
+[LookCapture] L9_3200_0: /home/user/one-last-drive/Builds/LookTest/roads/side_crests/frames/L9_3200_0.png
+[LookCapture] L9_3200_1: /home/user/one-last-drive/Builds/LookTest/roads/side_crests/frames/L9_3200_1.png
+[LookCapture] L9_3200_2: /home/user/one-last-drive/Builds/LookTest/roads/side_crests/frames/L9_3200_2.png
+[LookCapture] L9_3200_3: /home/user/one-last-drive/Builds/LookTest/roads/side_crests/frames/L9_3200_3.png
+[LookCapture] L9_3200_4: /home/user/one-last-drive/Builds/LookTest/roads/side_crests/frames/L9_3200_4.png
+[LookCapture] L9_3200_5: /home/user/one-last-drive/Builds/LookTest/roads/side_crests/frames/L9_3200_5.png
+[LookCapture] done: 12 frames, 0 failed
