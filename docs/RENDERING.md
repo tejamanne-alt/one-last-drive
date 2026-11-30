@@ -58,7 +58,7 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
 5. **The palette** (`Palette.cs`) was measured off the references: Illinois' golden afternoon from L1, L2 and L10
    (sky #BBB6C1 to #FCC39E, warm brown shade, peach haze; the fill warmed so the road's shade is brown as L1's,
    not purple); the Oklahoma night from L7 and L2 (a dark navy sky over a dark warm-grey land, a faint grey-blue moon
-   at 0.26 and the film at 1.0; the land keeps its own colours and the moon lights it, as it lights the grass and the
+   at 0.24 and the film at 1.0; the land keeps its own colours and the moon lights it, as it lights the grass and the
    cars). The night's light and grade were violet until the look test (below) found them too blue and too magenta.
 6. **The camera** is a longer lens from lower down (64 degrees across, 1.9 m up), as a film's car shots are framed.
    At night it sits at 1.5 m (`LookPreset.ChaseHeight`), so the sky is a third of the frame, as in the references.
@@ -146,17 +146,24 @@ above was wrong at night. The preview draws no headlights and lights the moonlit
 | Day, measures off of 36 | 0 | 7 (the brightest twentieth L* 69 against 74 to 81, the spread 17 to 18 against 20 to 22) |
 | Night, measures off of 24 | 1 | 16 (the middle L* 20 against 10, the land 30 against 10 to 15) |
 
-So the night's moon, fill and film, and the afternoon's exposure and contrast, were tried in the game itself, three and
-two ways, and set to the nearest (`Palette.cs`): by night the moon 0.26, fill #2A2C32, film 1.0 (middle 11 to 12, the
-brightest twentieth 26, the land 15 to 16: 11 measures off of 24, most of them within 1.5 L* of references 0.5 apart);
-by day the film 0.90 and contrast 1.2 (4 off of 36). Still off in the game: by day the deepest shadows at 700 and
-1600 m (L* 19 to 21 against 14 to 16) and the warmth at 700 and 4200 m (b* 18 against 12 to 16); by night the
-red-green (a* 1 against 2) and the deepest shadows (L* 2 against 3 to 4). The preview is for shapes and colours; tone
-is measured in the game.
+So the light and the film were tried in the game itself, in two rounds, and set to the nearest (`Palette.cs`):
 
-![The game's day frames (film 0.90, contrast 1.2) against L1, L10 and L2's Illinois frame](previews/look_test_day.jpg)
+- **Night**: the moon 0.26, the fill #2A2C32, the film 1.0 (of three tries: middle 11 to 12, the land 15 to 16). At
+  that film the Milky Way was a dim haze, so the band's own light went up (`ComicSkyPaint.cginc`), which put the
+  brightest twentieth and the contrast on the references. Then the moon 0.24, the fill #2E3036 and a faintly rose
+  grade (#F2EDEE) nudged the deepest shade and the red-green their way. **8 measures off of 24** (16 before).
+- **Afternoon**: the film 0.90 and contrast 1.2 (1.3 overshot), then the fill dimmed to #8C766A and saturation 0.74
+  (#76635A and 0.70 overshot the shadows). **1 off of 36** (7 before), and that one is detail.
 
-![The game's night frames (moon 0.26, fill #2A2C32, film 1.0) against L7 and L2's night frame](previews/look_test_night.jpg)
+Still off in the game: by night the middle, L* 12 to 13 against the references' 10 to 10.6 (the brighter sky holds it
+up; the land is 15 to 16), the red-green (a* 1.4 against 2), the deepest shade (L* 2 to 2.6 against 3 to 4) and the
+detail; by day the detail at 1600 m. The night references are 0.5 L* apart, so most of these are within 1 to 3 L*.
+The Milky Way is still fainter and less defined than L7's and L2's. The preview is for shapes and colours; tone is
+measured in the game.
+
+![The game's day frames (film 0.90, contrast 1.2, fill #8C766A, saturation 0.74) against L1, L10 and L2's Illinois frame](previews/look_test_day.jpg)
+
+![The game's night frames (moon 0.24, fill #2E3036, film 1.0, the brighter Milky Way) against L7 and L2's night frame](previews/look_test_night.jpg)
 
 ## The film and the print (as L11)
 

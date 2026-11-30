@@ -194,7 +194,9 @@ namespace OneLastDrive.Game
                     p.SkyTop = Hex("#A3A5C4"); p.SkyHorizon = Hex("#EDB58A"); p.SkyGround = Hex("#8E6E52");
                     // (The fill warmed again, 29 Nov 2026: in the game's frame the road's shade came out purple, #382D3B,
                     // where L1's is warm brown, #4F3A2D: L1's shade is lit by the golden land and haze around it.)
-                    p.SunColor = Hex("#FFBC78"); p.SunIntensity = 2.6f; p.AmbientColor = Hex("#A88E80"); p.ShadowTint = Hex("#6C5446");
+                    // (And dimmed, 30 Nov 2026: in the game's own frames the deepest shade sat at L* 19 to 21 against
+                    // the references' 14 to 16. #8C766A put it at 15 to 17, the middle no lower than 40.)
+                    p.SunColor = Hex("#FFBC78"); p.SunIntensity = 2.6f; p.AmbientColor = Hex("#8C766A"); p.ShadowTint = Hex("#6C5446");
                     p.SunDirection = new Vector3(0.56f, -0.2f, 0.8f); p.FogColor = Hex("#D9A673"); p.GradeTint = Color.white;
                     p.FogStart = 60f; p.FogEnd = 1500f;
                     // The look test against L1, L10 and L2's Illinois frame (tools/preview/look_test.py, 29 Nov 2026):
@@ -203,8 +205,9 @@ namespace OneLastDrive.Game
                     // game's own frames (a Linux player at Medium, 30 Nov 2026), which the preview had read too contrasty:
                     // still flat (the brightest twentieth L* 69 against the references' 74 to 81, spread 17 to 18 against
                     // 20 to 22). Of the exposures and contrasts tried there, 0.90 and 1.2 put both inside the references'
-                    // spread (1.3 overshot to 84); 7 measures off of 36 became 4.
-                    p.Exposure = 0.90f; p.GradeSaturation = 0.78f; p.Contrast = 1.2f;
+                    // spread (1.3 overshot to 84); with the fill above dimmed and saturation 0.74 (warmth b* 17 against
+                    // 18, the references 12 to 16), 7 measures off of 36 became 1.
+                    p.Exposure = 0.90f; p.GradeSaturation = 0.74f; p.Contrast = 1.2f;
                     break;
                 case TimeOfDay.GoldenHour:
                 case TimeOfDay.Dusk:
@@ -223,11 +226,13 @@ namespace OneLastDrive.Game
                     // bright is from the game's own frames (a Linux player at Medium, 30 Nov 2026), not the cloud
                     // preview, which has no headlights and lit the land a third as bright as the game does (tuned to
                     // it, at 0.36, #474A52 and 1.3, the game's land was L* 30 against the references' 10 to 15 and its
-                    // middle 20 against 10). Of three tried in the game, the moon at 0.26, this fill and the film at 1.0
-                    // came nearest: middle 11 to 12, the brightest twentieth 26 against 27, the land 15 to 16.
+                    // middle 20 against 10). Of three tried in the game, the moon at 0.26 and the film at 1.0 came
+                    // nearest (middle 11 to 12, the brightest twentieth 26 against 27, the land 15 to 16); then the moon
+                    // at 0.24, a little more fill and a faintly rose grade nudged the deepest shade and the red-green
+                    // toward the references' (L* 2.1 to 2.6 against 3 to 4, a* 1.4 against 2).
                     p.SkyTop = Hex("#13161D"); p.SkyHorizon = Hex("#2B3039"); p.SkyGround = Hex("#0A0B0E");
-                    p.SunColor = Hex("#BCC3D2"); p.SunIntensity = 0.26f; p.AmbientColor = Hex("#2A2C32"); p.ShadowTint = Hex("#1C1E25");
-                    p.SunDirection = new Vector3(-0.3f, -0.6f, -0.74f); p.FogColor = Hex("#1B1E24"); p.GradeTint = Hex("#ECEEF2");
+                    p.SunColor = Hex("#BCC3D2"); p.SunIntensity = 0.24f; p.AmbientColor = Hex("#2E3036"); p.ShadowTint = Hex("#1C1E25");
+                    p.SunDirection = new Vector3(-0.3f, -0.6f, -0.74f); p.FogColor = Hex("#1B1E24"); p.GradeTint = Hex("#F2EDEE");
                     p.Stars = 1f; p.Moon = true; p.Headlights = true;
                     // The look test (owner, 29 Nov 2026: "Run a look test against the key art references and fix all the
                     // issues"): L7 and L2's night frame fill their skies with the Milky Way rising diagonally across the
