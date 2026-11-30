@@ -1,0 +1,172 @@
+[LookCapture] 2 shots at 1434x660, tier 1, 4 s settle, into /home/user/one-last-drive/Builds/LookTest/zombies2/ram4/frames
+[ZombieDiag] L3_780_0 simT=4.03 carPos=<-69.65825, 728.942> parked=False active=20 total=20 within15m=0 carSpeed=31.71
+[ZombieDiag] L3_780_1 simT=4.17 carPos=<-68.20413, 732.9371> parked=False active=20 total=20 within15m=0 carSpeed=32.01
+[ZombieDiag] L3_780_2 simT=4.30 carPos=<-66.73976, 736.9605> parked=False active=20 total=20 within15m=3 carSpeed=32.14
+[ZombieDiag]   id=3 Shambler Chase d=14.8 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=5 Shambler Chase d=13.1 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=6 Shambler Chase d=14.3 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_780_3 simT=4.43 carPos=<-65.27728, 740.9787> parked=False active=20 total=20 within15m=6 carSpeed=31.98
+[ZombieDiag]   id=2 Shambler Chase d=12.2 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=3 Shambler Chase d=10.6 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=4 Shambler Chase d=11.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=5 Shambler Chase d=9.2 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=6 Shambler Chase d=10.4 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=8 Shambler Chase d=12.3 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_780_4 simT=4.57 carPos=<-63.82483, 744.9692> parked=False active=20 total=20 within15m=7 carSpeed=31.75
+[ZombieDiag]   id=0 Shambler Chase d=13.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=2 Shambler Chase d=8.0 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=3 Shambler Chase d=6.8 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=4 Shambler Chase d=7.6 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=5 Shambler Chase d=5.9 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=6 Shambler Chase d=6.9 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=8 Shambler Chase d=8.8 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_780_5 simT=4.70 carPos=<-62.38493, 748.9254> parked=False active=20 total=20 within15m=9 carSpeed=31.27
+[ZombieDiag]   id=0 Shambler Chase d=9.4 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Chase d=12.1 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=2 Shambler Chase d=4.0 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=3 Shambler Chase d=3.8 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=4 Shambler Chase d=4.0 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=5 Shambler Chase d=4.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=6 Shambler Chase d=4.8 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Chase d=13.4 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=8 Shambler Chase d=6.4 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_780_6 simT=4.83 carPos=<-60.99059, 752.7562> parked=False active=20 total=20 within15m=10 carSpeed=30.03
+[ZombieDiag]   id=0 Shambler Chase d=5.3 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Chase d=7.9 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=2 Shambler Chase d=2.0 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=3 Shambler Chase d=4.3 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=4 Shambler Chase d=3.0 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=5 Shambler Chase d=6.5 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=6 Shambler Chase d=5.8 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Chase d=9.3 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=8 Shambler Chase d=6.2 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=9 Shambler Chase d=14.2 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_780_7 simT=4.97 carPos=<-59.66653, 756.3943> parked=False active=20 total=20 within15m=10 carSpeed=28.14
+[ZombieDiag]   id=0 Shambler Flung d=3.2 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Chase d=3.9 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=2 Shambler Chase d=4.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=3 Shambler Chase d=7.2 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=4 Shambler Chase d=5.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=5 Shambler Chase d=9.6 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=6 Shambler Chase d=8.6 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Chase d=5.5 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=8 Shambler Chase d=8.1 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=9 Shambler Chase d=10.8 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_780_8 simT=5.10 carPos=<-58.42075, 759.8149> parked=False active=20 total=20 within15m=10 carSpeed=26.81
+[ZombieDiag]   id=0 Shambler Flung d=4.3 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Flung d=2.8 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=2 Shambler Chase d=8.1 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=3 Shambler Chase d=10.4 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=4 Shambler Chase d=9.0 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=5 Shambler Chase d=12.8 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=6 Shambler Chase d=11.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Chase d=2.3 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=8 Shambler Chase d=10.9 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=9 Shambler Chase d=7.9 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_780_9 simT=5.23 carPos=<-57.22799, 763.139> parked=False active=20 total=20 within15m=9 carSpeed=26.09
+[ZombieDiag]   id=0 Shambler Flung d=5.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Flung d=3.9 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=2 Shambler Chase d=11.5 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=3 Shambler Chase d=13.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=4 Shambler Chase d=12.3 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=6 Shambler Chase d=14.9 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Chase d=2.6 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=8 Shambler Chase d=13.9 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=9 Shambler Chase d=6.0 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_780_10 simT=5.37 carPos=<-56.12431, 766.3528> parked=False active=20 total=20 within15m=5 carSpeed=25.24
+[ZombieDiag]   id=0 Shambler Flung d=7.2 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Flung d=5.3 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=2 Shambler Chase d=14.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Chase d=5.5 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=9 Shambler Chase d=5.7 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_780_11 simT=5.50 carPos=<-55.1267, 769.4911> parked=False active=20 total=20 within15m=4 carSpeed=24.51
+[ZombieDiag]   id=0 Shambler Flung d=8.9 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Flung d=6.8 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Chase d=8.6 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=9 Shambler Chase d=7.1 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_780_12 simT=5.63 carPos=<-54.24051, 772.6182> parked=False active=20 total=20 within15m=4 carSpeed=24.27
+[ZombieDiag]   id=0 Shambler Flung d=10.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Flung d=8.3 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Chase d=11.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=9 Shambler Chase d=9.3 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_780_13 simT=5.77 carPos=<-53.48417, 775.7461> parked=False active=20 total=20 within15m=4 carSpeed=24.03
+[ZombieDiag]   id=0 Shambler Flung d=12.6 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Flung d=9.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Chase d=14.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=9 Shambler Chase d=11.8 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_320_0 simT=4.03 carPos=<-66.75218, 355.1563> parked=False active=20 total=20 within15m=9 carSpeed=27.71
+[ZombieDiag]   id=0 Shambler Chase d=5.6 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Chase d=7.2 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=2 Shambler Chase d=2.0 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=3 Shambler Flung d=4.2 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=4 Shambler Flung d=3.2 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=5 Shambler Chase d=4.9 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=6 Shambler Chase d=4.3 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Chase d=9.2 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=8 Shambler Chase d=4.9 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_320_1 simT=4.17 carPos=<-70.33259, 356.1974> parked=False active=20 total=20 within15m=9 carSpeed=27.60
+[ZombieDiag]   id=0 Shambler Flung d=2.8 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Chase d=3.4 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=2 Shambler Chase d=5.0 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=3 Shambler Flung d=5.4 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=4 Shambler Flung d=5.8 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=5 Shambler Chase d=8.1 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=6 Shambler Chase d=6.4 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Chase d=5.4 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=8 Shambler Chase d=6.7 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_320_2 simT=4.30 carPos=<-73.81598, 357.1691> parked=False active=22 total=22 within15m=9 carSpeed=26.54
+[ZombieDiag]   id=0 Shambler Flung d=3.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Flung d=2.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=2 Shambler Chase d=8.3 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=3 Shambler Flung d=6.9 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=4 Shambler Flung d=8.4 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=5 Shambler Chase d=11.5 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=6 Shambler Chase d=9.4 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Flung d=2.9 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=8 Shambler Chase d=9.4 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_320_3 simT=4.43 carPos=<-77.29854, 358.1035> parked=False active=22 total=22 within15m=9 carSpeed=27.43
+[ZombieDiag]   id=0 Shambler Flung d=4.9 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Flung d=3.8 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=2 Shambler Chase d=11.8 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=3 Shambler Flung d=8.5 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=4 Shambler Flung d=10.9 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=5 Shambler Chase d=14.9 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=6 Shambler Chase d=12.6 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Flung d=3.4 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=8 Shambler Chase d=12.5 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_320_4 simT=4.57 carPos=<-80.89986, 359.0489> parked=False active=22 total=22 within15m=5 carSpeed=28.31
+[ZombieDiag]   id=0 Shambler Flung d=6.3 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Flung d=5.1 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=3 Shambler Flung d=10.1 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=4 Shambler Down d=14.1 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Flung d=4.0 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_320_5 simT=4.70 carPos=<-84.61372, 360.0212> parked=False active=22 total=22 within15m=4 carSpeed=29.17
+[ZombieDiag]   id=0 Shambler Flung d=7.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Flung d=6.5 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=3 Shambler Flung d=11.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Flung d=4.7 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_320_6 simT=4.83 carPos=<-88.43581, 361.0267> parked=False active=22 total=22 within15m=4 carSpeed=30.00
+[ZombieDiag]   id=0 Shambler Flung d=9.2 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Flung d=8.0 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=3 Shambler Flung d=12.6 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Flung d=5.4 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_320_7 simT=4.97 carPos=<-92.3524, 362.0626> parked=False active=22 total=22 within15m=4 carSpeed=30.66
+[ZombieDiag]   id=0 Shambler Flung d=10.7 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Flung d=9.5 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=3 Shambler Down d=13.6 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Down d=6.0 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_320_8 simT=5.10 carPos=<-96.34274, 363.1226> parked=False active=22 total=22 within15m=3 carSpeed=31.18
+[ZombieDiag]   id=0 Shambler Flung d=12.3 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Flung d=11.1 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Down d=8.4 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_320_9 simT=5.23 carPos=<-100.3879, 364.2004> parked=False active=24 total=24 within15m=3 carSpeed=31.52
+[ZombieDiag]   id=0 Shambler Flung d=13.1 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Flung d=12.4 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=7 Shambler Down d=11.9 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_320_10 simT=5.37 carPos=<-104.4536, 365.2861> parked=False active=24 total=24 within15m=2 carSpeed=31.54
+[ZombieDiag]   id=0 Shambler Down d=14.1 place=-1 slot=-1 blows=0
+[ZombieDiag]   id=1 Shambler Flung d=13.5 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_320_11 simT=5.50 carPos=<-108.5011, 366.3688> parked=False active=24 total=24 within15m=1 carSpeed=31.34
+[ZombieDiag]   id=1 Shambler Down d=14.9 place=-1 slot=-1 blows=0
+[ZombieDiag] L3_320_12 simT=5.63 carPos=<-112.5201, 367.46> parked=False active=24 total=24 within15m=0 carSpeed=31.16
+[ZombieDiag] L3_320_13 simT=5.77 carPos=<-116.481, 368.571> parked=False active=24 total=24 within15m=0 carSpeed=30.46
