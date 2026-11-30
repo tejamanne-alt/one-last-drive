@@ -26,6 +26,13 @@ namespace OneLastDrive.Game
         private readonly WorldView _world;
         private readonly EntityViews _entities;
         public EntityViews DiagEntities => _entities;   // DIAG (diag-grass-capture only)
+        /// <summary>DIAG (diag-grass-capture only): put the player's car at a world point, stopped, as if it had always been there.</summary>
+        public void DiagTeleport(System.Numerics.Vector3 pos, float yaw)
+        {
+            var b = Sim.Player;
+            b.Position = pos; b.Yaw = yaw; b.Velocity = System.Numerics.Vector2.Zero; b.YawRate = 0f; b.VerticalVelocity = 0f;
+            _prev = Copy(b);
+        }
         private readonly ChaseCamera _cam;
         private readonly ComicPostFX _post;
         private readonly SkyRig _sky;

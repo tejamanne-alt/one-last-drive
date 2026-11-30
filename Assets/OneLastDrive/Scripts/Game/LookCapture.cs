@@ -120,6 +120,12 @@ namespace OneLastDrive.Game
                 // session's update, and the frame that renders must queue them again.
                 Debug.Log($"[LookCapture] {name}: settled after {Time.realtimeSinceStartup - started:F0} s; rendering");   // DIAG
                 yield return null;
+                if (Arg("-cornCapture") != null)   // DIAG: the car in the corn and the tall grass
+                {
+                    yield return CornCapture(session, cam.Cam, outDir, name, w, h);
+                    session.Dispose();
+                    break;
+                }
                 if (Arg("-fxCapture") != null)   // DIAG: the fire-squares test
                 {
                     yield return FxCapture(session, cam.Cam, outDir, name, w, h);
@@ -193,6 +199,64 @@ namespace OneLastDrive.Game
             var post = cam.GetComponent<ComicPostFX>();
             Debug.Log($"[FxDiag] hurt frame: Integrity={dmg.Integrity:F2} Hurt={(post != null ? post.Hurt : -1f):F2}");
             File.WriteAllBytes(Path.Combine(outDir, name + "_fx_hurt.png"), Render(cam, w, h));
+        }
+
+        // DIAG (diag-grass-capture only): the owner's clip of the car driven off the road into Level 3's corn, the screen all
+        // corn. Finds the corn wall (Crops.Plan, as WorldView plants it) and a verge_grass clump (Verges.Plan) a little up the
+        // road, puts the car there stopped and turned out into the field, lets the chase camera settle with the sim held, and
+        // renders: corn at the sim's own reach (17 m from the centreline, the most a car can get), corn 12 m past the field's
+        // edge (deeper than a car can get, as asked), and the tall verge grass.
+        private IEnumerator CornCapture(DriveSession session, Camera cam, string outDir, string name, int w, int h)
+        {
+            var def = session.Def;
+            var land = new Landscape(def);
+            var main = def.Track.Main;
+            var corn = Crops.Plan(def, land);
+            var grass = Verges.Plan(def, land).FindAll(p => p.Model == "verge_grass");
+            float s0 = session.Sim.Player.Loc.MainS;
+            Debug.Log($"[CornDiag] at s={s0:F0}: {corn.Count} corn_patch, {grass.Count} verge_grass in the plan");
+            bool Near(List<ScenePiece> list, System.Numerics.Vector3 p, float r)
+            {
+                foreach (var q in list) { float dx = q.X - p.X, dz = q.Z - p.Z; if (dx * dx + dz * dz < r * r) return true; }
+                return false;
+            }
+            float cs = -1f, cd = 0f; int cside = 0;
+            for (float s = s0 + 30f; s < s0 + 250f && cs < 0f; s += 5f)
+                for (int side = -1; side <= 1 && cs < 0f; side += 2)
+                    for (float d = 8f; d < 40f; d += 1f)
+                        if (Near(corn, main.WorldAt(s, side * d), 2.5f)) { cs = s; cd = d; cside = side; break; }
+            float gs = -1f, gd = 0f; int gside = 0;
+            for (float s = s0 + 30f; s < s0 + 250f && gs < 0f; s += 3f)
+                for (int side = -1; side <= 1 && gs < 0f; side += 2)
+                    for (float d = 5f; d < 16f; d += 0.5f)
+                        if (Near(grass, main.WorldAt(s, side * d), 1.2f)) { gs = s; gd = d; gside = side; break; }
+            Debug.Log($"[CornDiag] corn wall at s={cs:F0} side={cside} first patch d={cd:F1}; verge_grass at s={gs:F0} side={gside} d={gd:F1}");
+
+            var shots = new List<(string, float, float, int, float)>();
+            if (cs > 0f)
+            {
+                shots.Add(("corn_reach17m", cs, 17f, cside, 40f));
+                shots.Add(("corn_deep12m", cs + 5f, cd - 3f + 12f, cside, 55f));
+            }
+            if (gs > 0f) shots.Add(("verge_grass", gs, gd, gside, 20f));
+            foreach (var (tag, s, d, side, turn) in shots)
+            {
+                var at = main.WorldAt(s, side * d);
+                var c0 = main.WorldAt(s, 0f);
+                var c1 = main.WorldAt(s + 1f, 0f);
+                var o = main.WorldAt(s, side * 10f) - c0;
+                var fwd = System.Numerics.Vector2.Normalize(new System.Numerics.Vector2(c1.X - c0.X, c1.Z - c0.Z));
+                var outw = System.Numerics.Vector2.Normalize(new System.Numerics.Vector2(o.X, o.Z));
+                float k = turn * Mathf.Deg2Rad;
+                var dir = fwd * Mathf.Cos(k) + outw * Mathf.Sin(k);
+                float yaw = Mathf.Atan2(dir.X, dir.Y);
+                var pos = new System.Numerics.Vector3(at.X, land.Height(at.X, at.Z), at.Z);
+                session.DiagTeleport(pos, yaw);
+                for (int i = 0; i < 90; i++) { yield return null; session.DiagTeleport(pos, yaw); session.Update(0f, false); }
+                var focus = Shader.GetGlobalVector("_OLD_ViewFocus");
+                Debug.Log($"[CornDiag] {tag}: car at ({pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}) s={s:F0} d={side * d:F1} yaw={yaw * Mathf.Rad2Deg:F0}; camera {cam.transform.position}; _OLD_ViewFocus={focus}; corn within 6 m of the car: {(Near(corn, pos, 6f) ? "yes" : "no")}");
+                File.WriteAllBytes(Path.Combine(outDir, $"{name}_{tag}.png"), Render(cam, w, h));
+            }
         }
 
         private static void LogFx(string when)
