@@ -10,7 +10,9 @@ and ground bands and detail, each against how far the references are from each o
 The frames are the game's: `Assets/OneLastDrive/Scripts/Game/LookCapture.cs` starts instead of the game when the command
 line has `-lookCapture <folder>`. It boots each level as the game does (the robot driver at the wheel), drives on until
 the world has streamed in and the chase camera has settled, and saves the real camera's frame (the film, grade and bloom;
-no HUD) at the phone's resolution, with a `manifest.json` saying which frames are day and which night.
+no HUD) at the phone's resolution, with a `manifest.json` saying which frames are day and which night. It can also stage
+the dead at a stopped car and shoot it from round about (`-lookCrowd`, `-lookRiders`, `-lookOrbit`; see
+[docs/ZOMBIES.md](../../docs/ZOMBIES.md#seeing-it-in-unity)).
 
 ## Ad hoc
 

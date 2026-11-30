@@ -225,7 +225,7 @@ namespace OneLastDrive.Game
                         if (!clip) rot *= Quaternion.Euler(-14f, 0f, Mathf.Sin(Time.time * 20f) * 6f);
                         break;
                     case ZombieState.Attacking:
-                        p.Pose = PuppetPose.Latched;   // arms out at the car, if there's no clip
+                        AttackPose(z, p);
                         break;
                     default:
                         p.Pose = z.Type == ZombieType.Runner && z.Velocity.LengthSquared() > 4f ? PuppetPose.Run
@@ -316,6 +316,26 @@ namespace OneLastDrive.Game
             rot = _car.rotation * local;
         }
 
+        /// <summary>
+        /// One of the dead beating on the car (owner, 30 Nov 2026: "the attacks are not realistic": they stood at it playing
+        /// Meshy's scream, the only attack clip the infected have). Posed by code, each blow landing as the simulation's
+        /// does: over a bonnet or boot it leans in deep and beats down on it, at a door it hammers the window and roof.
+        /// Some swing both fists together (and every brute, down onto the roof, it being taller than the car); the rest
+        /// take turns, one hand braced on the car while the other comes down.
+        /// </summary>
+        private void AttackPose(Zombie z, CharacterPuppet p)
+        {
+            p.Pose = PuppetPose.Pound;
+            p.Phase = z.AttackPhase;
+            bool brute = z.Type == ZombieType.Brute;
+            var body = _sim.Player;
+            var local = body.ToLocal(z.Pos2);   // the car's frame: x right, y forward
+            float hl = body.Spec.HalfLength;
+            p.Reach = brute ? 0f : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(hl - 0.5f, hl + 0.1f, Mathf.Abs(local.Y)));
+            bool both = brute || (z.Id % 3) == 0;
+            p.Lead = both ? 0 : ((z.Blows & 1) == 0 ? 1 : -1);
+        }
+
         /// <summary>Height of the car's top <paramref name="z"/> metres along it, from its deck, or a guess from its size.</summary>
         private float Top(float z, VehicleSpec spec)
         {
@@ -349,7 +369,7 @@ namespace OneLastDrive.Game
                 case ZombieState.Down: clip = z.Collapsed ? "Fall" : "Thrown"; break;
                 case ZombieState.Latched: clip = null; break;
                 case ZombieState.Staggered: clip = "Hit"; break;
-                case ZombieState.Attacking: clip = "Attack"; break;
+                case ZombieState.Attacking: clip = null; break;   // posed: the blows (AttackPose), not the clip's scream
                 default:
                     switch (z.Type)
                     {

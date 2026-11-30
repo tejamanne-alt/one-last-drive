@@ -29,6 +29,12 @@ namespace OneLastDrive.Game
     /// <c>-lookBurst 6</c> and <c>-lookEvery 0.5</c> (a run of frames a shot, so many seconds apart, as
     /// &lt;level&gt;_&lt;metres&gt;_&lt;n&gt;.png: how the camera moves through a bend or a drift), <c>-lookDrift 1</c> (the
     /// robot holds the handbrake through tight bends, AutoDriver.DriftBends).
+    /// The dead at the car (owner, 30 Nov 2026: "The zombies are not attacking the car sometimes. Also the attacks are not
+    /// realistic"): <c>-lookCrowd 16</c> parks the car where each shot starts and brings that many of the dead at it from
+    /// 4 to 9 m round it; <c>-lookRiders 1</c> puts one on the bonnet, one on the boot and one at each door (they hold on
+    /// five seconds or so, so keep the settle short); <c>-lookOrbit 0,90,180,270</c> renders each frame again from those
+    /// angles round the car (degrees from behind it, clockwise from above), <c>-lookOrbitDist 6</c> metres off and
+    /// <c>-lookOrbitHeight 1.7</c> up, as &lt;frame&gt;_a&lt;angle&gt;.png.
     /// Time steps by a fixed 1/30 s a frame (Time.captureDeltaTime), so a slow machine takes the same frames as a fast one.
     /// Silent: it makes no audio director and mutes the listener.
     /// </summary>
@@ -82,6 +88,10 @@ namespace OneLastDrive.Game
             bool drift = FloatArg("-lookDrift", 0f) > 0.5f;
             float timeout = FloatArg("-lookTimeout", 900f);
             int tier = (int)FloatArg("-lookTier", GraphicsTier.High);
+            int crowd = (int)FloatArg("-lookCrowd", 0f);
+            bool riders = FloatArg("-lookRiders", 0f) > 0.5f;
+            var orbit = ParseAngles(Arg("-lookOrbit"));
+            float orbitDist = FloatArg("-lookOrbitDist", 6f), orbitHeight = FloatArg("-lookOrbitHeight", 1.7f);
             var shots = ParseShots(Arg("-lookShots") ?? Environment.GetEnvironmentVariable("OLD_LOOK_SHOTS") ?? DefaultShots);
             Debug.Log($"[LookCapture] {shots.Count} shots at {w}x{h}, tier {tier}, {settle} s settle, into {outDir}");
 
@@ -124,6 +134,7 @@ namespace OneLastDrive.Game
                     yield return null;
                     continue;
                 }
+                if (crowd > 0 || riders) Stage(session, crowd, riders);
                 for (int n = 0; n < burst; n++)
                 {
                     int frames = Mathf.Max(1, Mathf.RoundToInt((n == 0 ? settle : every) * 30f));
@@ -138,23 +149,36 @@ namespace OneLastDrive.Game
                     // next frame will do, after one more update: the scenery queues its instanced draws during the
                     // session's update, and the frame that renders must queue them again.
                     yield return null;
-                    string frame = burst > 1 ? name + "_" + n : name;
-                    string file = Path.Combine(outDir, frame + ".png");
+                    string frame0 = burst > 1 ? name + "_" + n : name;
                     try
                     {
                         session.Update(Time.captureDeltaTime, false);
-                        SeatDiag(session, frame);   // DIAG
-                        File.WriteAllBytes(file, Render(cam.Cam, w, h));
-                        bool night = session.Def.Time == TimeOfDay.Night;
-                        if (done > 0) manifest.Append(",\n");
-                        manifest.Append($"  {{\"path\": \"{frame}.png\", \"group\": \"{(night ? "night" : "day")}\", \"level\": {level}, " +
-                                        $"\"metres\": {metres.ToString(CultureInfo.InvariantCulture)}, \"title\": \"{(session.Def.Title ?? "").Replace("\"", "'")}\"}}");
-                        done++;
-                        Debug.Log($"[LookCapture] {frame}: {file}");
+                        SeatDiag(session, frame0);   // DIAG
+                        int views = orbit.Count > 0 ? orbit.Count : 1;
+                        for (int v = 0; v < views; v++)
+                        {
+                            string frame = frame0;
+                            if (orbit.Count > 0)
+                            {
+                                frame += "_a" + Mathf.RoundToInt(orbit[v]);
+                                var car = session.PlayerView.transform;
+                                var back = Quaternion.Euler(0f, car.eulerAngles.y + orbit[v], 0f) * Vector3.back;
+                                cam.transform.position = car.position + back * orbitDist + Vector3.up * orbitHeight;
+                                cam.transform.LookAt(car.position + Vector3.up * 0.8f);
+                            }
+                            string file = Path.Combine(outDir, frame + ".png");
+                            File.WriteAllBytes(file, Render(cam.Cam, w, h));
+                            bool night = session.Def.Time == TimeOfDay.Night;
+                            if (done > 0) manifest.Append(",\n");
+                            manifest.Append($"  {{\"path\": \"{frame}.png\", \"group\": \"{(night ? "night" : "day")}\", \"level\": {level}, " +
+                                            $"\"metres\": {metres.ToString(CultureInfo.InvariantCulture)}, \"title\": \"{(session.Def.Title ?? "").Replace("\"", "'")}\"}}");
+                            done++;
+                            Debug.Log($"[LookCapture] {frame}: {file}");
+                        }
                     }
                     catch (Exception e)
                     {
-                        Debug.LogError($"[LookCapture] {frame}: could not render or save: {e}");
+                        Debug.LogError($"[LookCapture] {frame0}: could not render or save: {e}");
                         failed++;
                     }
                 }
@@ -217,6 +241,51 @@ namespace OneLastDrive.Game
             byte[] png = tex.EncodeToPNG();
             Destroy(tex);
             return png;
+        }
+
+        /// <summary>
+        /// The staged crowd: the car stopped where the shot starts, held on the brake, <paramref name="crowd"/> of the dead
+        /// round it coming for it (every seventh a runner), and with <paramref name="riders"/> four on the car.
+        /// </summary>
+        private static void Stage(DriveSession session, int crowd, bool riders)
+        {
+            var sim = session.Sim;
+            var car = sim.Player;
+            car.Velocity = System.Numerics.Vector2.Zero;
+            car.YawRate = 0f;
+            session.Parked = true;
+            var rng = new System.Random(7);
+            for (int i = 0; i < crowd; i++)
+            {
+                float a = (i + 0.5f) / crowd * Mathf.PI * 2f, r = 4f + (float)rng.NextDouble() * 5f;
+                var p = car.Pos2 + new System.Numerics.Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                var z = Add(sim, i % 7 == 6 ? ZombieType.Runner : ZombieType.Shambler, p);
+                if (z != null) z.State = ZombieState.Chase;
+            }
+            if (!riders) return;
+            float hw = car.Spec.HalfWidth + 0.5f, hl = car.Spec.HalfLength + 0.5f;
+            var at = new[] { new System.Numerics.Vector2(0f, hl), new System.Numerics.Vector2(-hw, 0f), new System.Numerics.Vector2(hw, 0f), new System.Numerics.Vector2(0f, -hl) };
+            for (int i = 0; i < at.Length; i++)
+            {
+                var z = Add(sim, i % 2 == 0 ? ZombieType.Runner : ZombieType.Shambler, car.ToWorld(at[i]));
+                if (z != null) sim.Zombies.TryLatch(z);
+            }
+        }
+
+        private static Zombie Add(LevelSim sim, ZombieType type, System.Numerics.Vector2 p)
+        {
+            int before = sim.Zombies.All.Count;
+            sim.Zombies.Spawn(type, p, sim.Player.Loc.Path);
+            return sim.Zombies.All.Count > before ? sim.Zombies.All[before] : null;
+        }
+
+        private static List<float> ParseAngles(string list)
+        {
+            var angles = new List<float>();
+            if (string.IsNullOrEmpty(list)) return angles;
+            foreach (var part in list.Split(','))
+                if (float.TryParse(part.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float a)) angles.Add(a);
+            return angles;
         }
 
         private static List<(int, float)> ParseShots(string list)

@@ -224,6 +224,21 @@ namespace OneLastDrive.Game
 
         private Vector3 _lastVel;
 
+        /// <summary>
+        /// A blow on the body at a world point (a fist, a brute's slam): the body rocks away from it on its springs, so a
+        /// crowd beating on the car sets it rocking. <paramref name="strength"/> 1 tips it about a degree.
+        /// </summary>
+        public void Knock(Vector3 at, float strength)
+        {
+            Vector3 l = transform.InverseTransformPoint(at);
+            float side = Mathf.Abs(l.x) > Spec.Width * 0.3f ? Mathf.Sign(l.x) : 0f;
+            float end = Mathf.Abs(l.z) > Spec.Length * 0.35f ? Mathf.Sign(l.z) : 0f;
+            float k = strength * 24f * Mathf.Clamp(1600f / Mathf.Max(300f, Spec.Mass), 0.35f, 1.6f);
+            _rollVel -= side * k;    // struck on the left, the left side dips
+            _pitchVel += end * k;    // struck on the bonnet, the nose dips
+            if (side == 0f && end == 0f) _pitchVel += k * 0.5f;
+        }
+
         private static void Spring(ref float x, ref float v, float target, float dt)
         {
             const float k = 90f, d = 13f;

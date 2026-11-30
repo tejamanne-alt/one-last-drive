@@ -21,6 +21,8 @@ namespace OneLastDrive.Game
         public bool Attract { get; private set; }
         /// <summary>The robot at the wheel in attract mode (and the look capture), else null.</summary>
         public AutoDriver Bot => _bot;
+        /// <summary>The robot holds the car stopped on the brake (the look test's crowd at a stopped car).</summary>
+        public bool Parked;
         public WorldView World => _world;
         public System.Action<SimEvent> OnEvent;
 
@@ -145,7 +147,8 @@ namespace OneLastDrive.Game
                 _entities.BeforeStep();
                 _entities.BeforeStepBoss();
                 _input.SteerFor = Sim.Player;
-                var cmd = DiagCmd ?? (Attract ? _bot.Drive(Sim, LevelSim.FixedDt) : _input.Consume());   // DIAG: DiagCmd
+                var cmd = DiagCmd ?? (Parked ? new PlayerCommands { Choice = -1, Drive = new DriveInput { Brake = 1f } }
+                        : Attract ? _bot.Drive(Sim, LevelSim.FixedDt) : _input.Consume());   // DIAG: DiagCmd
                 if (cmd.Photo) { DiagPhotoCmds++; Debug.Log($"[PhotoDiag] frame {Time.frameCount}: Consume() returned Photo=true; LandmarkInView={(Sim.LandmarkInView != null ? Sim.LandmarkInView.Name : "null")}"); }   // DIAG
                 Sim.Tick(LevelSim.FixedDt, cmd);
                 _acc -= LevelSim.FixedDt;
@@ -292,8 +295,8 @@ namespace OneLastDrive.Game
                     break;
                 case SimEventType.BruteStopped: a?.Sfx(SfxKind.BigCrash); _cam.Shake(0.9f); Flash(0.3f); break;
                 case SimEventType.BruteSmashed: a?.Sfx(SfxKind.BigCrash); _cam.Shake(0.6f); Flash(0.25f); break;
-                case SimEventType.BruteSlam: a?.SfxAt(SfxKind.PanelBang, pos, 1f, 0.7f); a?.SfxAt(SfxKind.ZombieSnarl, pos, 0.9f, 0.7f); _cam.Shake(0.45f); break;
-                case SimEventType.ZombieBlow: a?.SfxAt(SfxKind.PanelBang, pos, 0.8f); _cam.Shake(0.08f); break;
+                case SimEventType.BruteSlam: a?.SfxAt(SfxKind.PanelBang, pos, 1f, 0.7f); a?.SfxAt(SfxKind.ZombieSnarl, pos, 0.9f, 0.7f); _cam.Shake(0.45f); PlayerView.Knock(pos, 2.5f); break;
+                case SimEventType.ZombieBlow: a?.SfxAt(SfxKind.PanelBang, pos, 0.8f); _cam.Shake(0.08f); PlayerView.Knock(pos, 0.5f); break;
                 case SimEventType.CarImpact:
                     a?.Impact(Mathf.Clamp01(e.Value / 30f), pos);
                     _cam.Shake(Mathf.Clamp(e.Value / 30f, 0.05f, 0.8f));
