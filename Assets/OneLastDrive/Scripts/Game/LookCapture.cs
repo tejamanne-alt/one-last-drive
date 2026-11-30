@@ -105,7 +105,9 @@ namespace OneLastDrive.Game
                 string name = $"L{level}_{Mathf.RoundToInt(metres)}";
                 try
                 {
-                    session = new DriveSession(LevelRegistry.Build(level), LevelRegistry.StartRun(level), metres, cam, post, sky, input, true);
+                    var diagSw = System.Diagnostics.Stopwatch.StartNew(); var diagLv = LevelRegistry.Build(level); long diagBuild = diagSw.ElapsedMilliseconds; // DIAG
+                    session = new DriveSession(diagLv, LevelRegistry.StartRun(level), metres, cam, post, sky, input, true);
+                    Debug.Log($"[LoadDiag] {name} build={diagBuild}ms session={diagSw.ElapsedMilliseconds - diagBuild}ms total={diagSw.ElapsedMilliseconds}ms"); // DIAG
                 }
                 catch (Exception e)
                 {
