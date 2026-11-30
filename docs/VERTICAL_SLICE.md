@@ -6,10 +6,11 @@ checked.
 
 ## Flow
 
-Title postcard (with the robot driver cruising Oklahoma behind it) → **Level 3 intro page** →
-**Springfield** → outro page → **Mother Road Garage** safe stop → **Level 8 intro page** →
-**Under the Stars** → **"The Constellations"** page → end card. Progress saves after each level.
-Both levels are also playable on their own from **Choose a Road**.
+Title postcard (with the robot driver cruising Oklahoma behind it) → **Joliet to Pontiac** (side-on) →
+**Level 3 intro page** → **Springfield** → outro page → **Mother Road Garage** safe stop → **Level 8 intro page** →
+**Under the Stars** → **"The Constellations"** page → **Shamrock to Amarillo** (side-on) → end card. Progress saves
+after each level. Every level is also playable on its own from **Choose a Road**. The side-on levels are in
+[SIDE_ON.md](SIDE_ON.md); the roads' bends and hills in [WORLD.md](WORLD.md#the-roads-coretrackcs).
 
 ## The starting car: Vance Stallion GT
 
