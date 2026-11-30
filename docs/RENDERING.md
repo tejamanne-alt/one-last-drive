@@ -161,6 +161,12 @@ detail; by day the detail at 1600 m. The night references are 0.5 L* apart, so m
 The Milky Way is still fainter and less defined than L7's and L2's. The preview is for shapes and colours; tone is
 measured in the game.
 
+Run again on the game at 98360c9 (30 Nov 2026, the owner: "Run a look test against the look art references"): the
+same 9 measures off of 60. What the measures don't catch, seen in the frames and fixed: the night's far hills were
+still the old violet night's indigo and stood along the horizon as a blue strip (now near black, a little cool), and
+the road's tar repairs were one flat tone with a knife-sharp edge (now darker over the road's own grain, with a soft
+edge and a sealer seam). Still seen: the night verges a mid green where L7's ground is brown-grey.
+
 ![The game's day frames (film 0.90, contrast 1.2, fill #8C766A, saturation 0.74) against L1, L10 and L2's Illinois frame](previews/look_test_day.jpg)
 
 ![The game's night frames (moon 0.24, fill #2E3036, film 1.0, the brighter Milky Way) against L7 and L2's night frame](previews/look_test_night.jpg)
