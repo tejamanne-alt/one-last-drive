@@ -112,6 +112,7 @@ namespace OneLastDrive.Core
         LookBack,   // ahead of the car looking back at it, and at what's behind it
         LongLens,   // far up the road, a long lens on the car coming
         LowSide,    // alongside at bumper height, close and wide
+        Trackside,  // a camera standing at a marked spot by the road (ShotDef.AtS, AtD), turning to follow the car past it
     }
 
     /// <summary>
@@ -123,6 +124,9 @@ namespace OneLastDrive.Core
         public float MainS;
         public ShotKind Kind;
         public float Seconds = 3f;
+        // A trackside camera's spot: main-road metres, metres off the road's middle (right positive), height above the
+        // road, and its lens (vertical degrees).
+        public float AtS, AtD, Height = 3f, Fov = 50f;
     }
 
     /// <summary>

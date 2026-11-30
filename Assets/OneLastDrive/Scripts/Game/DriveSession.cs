@@ -458,7 +458,9 @@ namespace OneLastDrive.Game
                     {
                         _shot = sh;
                         _shotFrom = Time.time;
-                        _shotAnchor = t.position + t.forward * 70f + Vector3.up * 1.6f;   // a long lens's spot up the road
+                        _shotAnchor = sh.Kind == ShotKind.Trackside
+                            ? Conv.V(Def.Track.Main.WorldAt(sh.AtS, sh.AtD, sh.Height))      // a trackside camera's spot
+                            : t.position + t.forward * 70f + Vector3.up * 1.6f;             // a long lens's spot up the road
                         break;
                     }
             _lastMainS = ms;
@@ -487,6 +489,9 @@ namespace OneLastDrive.Game
                     break;
                 case ShotKind.LowSide:
                     _cam.SetShot(p + r * 4.5f + up * 0.6f + f, p + f * 3f + up * 0.6f, 70f);
+                    break;
+                case ShotKind.Trackside:
+                    _cam.SetShot(_shotAnchor, p + up * 0.8f, _shot.Fov);
                     break;
             }
         }

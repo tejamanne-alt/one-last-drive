@@ -81,6 +81,7 @@ namespace OneLastDrive.Core
             if (_def.Style == LandStyle.Cornbelt) Landmarks(cells);
             if (_def.Style == LandStyle.RedPlains) Cedars(cells);
             if (_def.Style == LandStyle.Cornbelt) Fieldstones(cells);
+            RiverTrees();
             if (_def.OpenSide != 0) Pieces.RemoveAll(p => _land.OnOpenSide(p.X, p.Z, 60f));   // the side-on camera's side
         }
 
@@ -116,6 +117,36 @@ namespace OneLastDrive.Core
             Pieces.Add(new ScenePiece(model, x, z, _rng.Range(0f, 360f), _rng.Range(0.85f, 1.35f)));
             if (_rng.Chance(0.45f))
                 Pieces.Add(new ScenePiece("bush", x + _rng.Range(-4f, 4f), z + _rng.Range(-4f, 4f), _rng.Range(0f, 360f), _rng.Range(0.8f, 1.5f)));
+        }
+
+        /// <summary>
+        /// Cottonwoods, a dead one now and then, and scrub along each river's banks, as Illinois rivers run through the
+        /// fields in a ribbon of trees (page 2's Vermilion, docs/NINE_LEVELS.md). None within 40 m of a road, so the view
+        /// of the water from the road stays open (in the Unity check of 30 Nov 2026, trees on the bluff hid the river
+        /// from the hairpins), and none in the water where the river winds back on itself.
+        /// </summary>
+        private void RiverTrees()
+        {
+            foreach (var r in _def.Rivers)
+                for (int i = 0; i + 1 < r.Points.Count; i++)
+                {
+                    Vector2 a = r.Points[i], along = r.Points[i + 1] - a;
+                    float len = along.Length();
+                    if (len < 1f) continue;
+                    along /= len;
+                    var across = new Vector2(along.Y, -along.X);
+                    for (float t = 0f; t < len; t += 9f)
+                        for (int side = -1; side <= 1; side += 2)
+                        {
+                            if (_rng.Chance(0.35f)) continue;
+                            var p = a + along * (t + _rng.Range(-3f, 3f)) + across * (side * (r.Half + _rng.Range(2f, r.Banks + 6f)));
+                            if (_land.InWater(p.X, p.Y, 2f) || _land.OffRoad(p.X, p.Y) < 40f) continue;
+                            if (_land.TownAt(p.X, p.Y) > 0.02f || _land.Cleared(p.X, p.Y)) continue;
+                            float u = _rng.Value();
+                            string model = u < 0.1f ? "tree_dead" : u < 0.35f ? "bush" : "tree_cottonwood";
+                            Pieces.Add(new ScenePiece(model, p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.85f, 1.35f)));
+                        }
+                }
         }
 
         // ------------------------------------------------------------------ farmsteads

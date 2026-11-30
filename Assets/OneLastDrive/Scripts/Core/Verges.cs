@@ -44,6 +44,7 @@ namespace OneLastDrive.Core
             bool Clear(Vector3 w)
             {
                 if (land.TownAt(w.X, w.Z) > 0.05f || land.Cleared(w.X, w.Z)) return false;   // (a farm's lawn, drive or yard)
+                if (land.InWater(w.X, w.Z, 2f)) return false;   // where a bend's verge runs down to a river
                 if (props.Contains(((int)MathF.Floor(w.X / 8f), (int)MathF.Floor(w.Z / 8f)))) return false;
                 var loc = def.Track.Locate(new Vector2(w.X, w.Z), default);
                 return !(loc.Valid && loc.Path != 0 && MathF.Abs(loc.D) < def.Track.Paths[loc.Path].HalfWidth + def.Track.Paths[loc.Path].Shoulder + 1f);
