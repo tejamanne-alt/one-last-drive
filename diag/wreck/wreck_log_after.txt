@@ -1,0 +1,3 @@
+[WreckDiag] Smoke (under Attach.Hood): particles=32 material=ComicFX shader=OneLastDrive/ComicUnlit mainTex=Smoke
+[WreckDiag] Fire (under Attach.Hood): particles=3 material=ComicFXAdditive shader=OneLastDrive/ComicUnlit mainTex=Flame
+[WreckDiag] rendered

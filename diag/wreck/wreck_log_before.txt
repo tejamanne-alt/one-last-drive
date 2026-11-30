@@ -1,0 +1,3 @@
+[WreckDiag] Smoke (under Attach.Hood): particles=32 material=ComicToon (runtime) shader=OneLastDrive/ComicToon mainTex=shared_atlas
+[WreckDiag] Fire (under Attach.Hood): particles=3 material=ComicToon (runtime) shader=OneLastDrive/ComicToon mainTex=shared_atlas
+[WreckDiag] rendered
