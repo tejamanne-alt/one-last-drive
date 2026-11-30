@@ -244,10 +244,13 @@ namespace OneLastDrive.EditorTools
 
     /// <summary>
     /// Import rules for the Blender-built models, the textured models' colour maps and the shared atlas
-    /// (docs/ASSET_CONTRACT.md). Skinned characters import with no rig type: the game poses their bones itself.
+    /// (docs/ASSET_CONTRACT.md). Every character imports with a legacy rig, so its skin follows the bones the game poses.
     /// </summary>
     public sealed class OneLastDriveImport : AssetPostprocessor
     {
+        // Raised whenever the rules change, so Unity imports the models again under them (2: the heroes' and riders' rig).
+        public override uint GetVersion() => 2;
+
         private void OnPreprocessModel()
         {
             string p = assetPath.Replace('\\', '/');
@@ -268,13 +271,18 @@ namespace OneLastDrive.EditorTools
             mi.useFileScale = true;
             mi.preserveHierarchy = true;   // keep named nodes (Wheel.FL, Attach.*) even on single-mesh props
             mi.addCollider = false;
-            // The infected carry their clips (WalkSlow, Walk, Run, Hit, Thrown, Fall, Attack; manifest "clips"):
+            // Every character has a rig, so it imports as a skinned mesh whose skin follows the bones CharacterPuppet
+            // poses. With no rig type Cal, June and the gang rider came in as rigid meshes standing in their rest pose:
+            // seated in the car, their legs hung through its floor, which the side-on camera showed (found in the Linux
+            // player, 30 Nov 2026: their renderers were MeshRenderers, the feet 0.62 m under the car).
+            if (p.Contains("/Models/characters/") && !p.Contains("characters_kit"))
+                mi.animationType = ModelImporterAnimationType.Legacy;
+            // The infected also carry their clips (WalkSlow, Walk, Run, Hit, Thrown, Fall, Attack; manifest "clips"):
             // legacy animation, so the game plays them by name on the model's Animation component with no
             // controller asset (CharacterPuppet sets their time each frame).
             if (p.Contains("/Models/characters/zombie_"))
             {
                 mi.importAnimation = true;
-                mi.animationType = ModelImporterAnimationType.Legacy;
                 mi.animationCompression = ModelImporterAnimationCompression.KeyframeReduction;
                 mi.resampleCurves = true;
             }

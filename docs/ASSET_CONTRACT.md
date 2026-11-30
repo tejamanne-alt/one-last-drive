@@ -307,7 +307,10 @@ cars kit's `Front` marker. They all come from Meshy
   Unity humanoid bone names (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftUpperArm`,
   `LeftLowerArm`, `LeftHand`, `LeftUpperLeg`, `LeftLowerLeg`, `LeftFoot`, and the `Right` ones).
   Rest pose is Meshy's relaxed A-pose, facing -Y, feet on the ground. The game turns the bones with
-  the same poses it gives the puppets (`CharacterPuppet`). June's `Prop.Sketchbook` rides on her
+  the same poses it gives the puppets (`CharacterPuppet`). Unity imports every character with a legacy rig
+  (`OneLastDriveImport`), so the skin follows those bones; with no rig, Cal, June and the rider came in as
+  rigid meshes standing in their rest pose, and seated in the car their legs hung through its floor (found
+  30 Nov 2026, when the side-on camera looked under the car). June's `Prop.Sketchbook` rides on her
   `RightHand` bone. Their manifests list the main joints under `nodes` and add `"skinned": true`
   and `"arm_clear"`: how far out from straight down, in degrees, the game hangs the upper arms so
   the hands clear the body (7; the bloater 30, the brute 36). Heights: Cal and the rider 1.80, June

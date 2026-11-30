@@ -22,7 +22,8 @@ that runs on through a key on a climb or a descent and levels off only at a real
 Straight wherever a level lays things square to the road: farms, ramps, detours, towns, landmarks.
 
 The car feels it (`Core/VehicleBody.cs`): hills pull on it, at g times the grade, and it tilts to the slope
-(`VehicleBody.Pitch`, which the views pose every car with; it stood level, half in the road on a climb). Over a crest whose bend times the
+(`VehicleBody.Pitch`, which the views pose every car with, eased; it stood level, half in the road on a climb). In
+the air it keeps the attitude it took off with. Over a crest whose bend times the
 speed squared is more than g (with a little margin), the road falls away faster than gravity can bring the car down,
 and the car flies. It lands against the slope under it, so coming down onto a falling road is soft. The robot driver
 brakes in time for the tightest bend in braking distance. On phones, leisure drives have a DRIFT button (under PHOTO;
@@ -49,8 +50,10 @@ On tight bends:
   running wide has nowhere to go.
 - **A town's ground** belongs to its own stretch of road: a switchback climbing to Springfield was paved over.
 - **The fine ground beside the road** (`RoadStrip`) reaches out only as far as its own stretch is the nearest road:
-  it stops at a tight bend's centre and short of a switchback's other leg, where it used to run on and lay land over
-  the road (`TheRoadsideStripNeverLaysLandOverTheRoad`). It draws the land as the tiles and props have it.
+  it stops at a tight bend's centre, and where a switchback's other leg is nearer, at the meeting point found by
+  halving, so the two legs' strips meet with no gap. It used to run on and lay land over the road
+  (`TheRoadsideStripNeverLaysLandOverTheRoad`, `TheRoadsideStripLeavesNoHoleInTheGround`). It draws the land as the
+  tiles and props have it.
 
 ## The land (Core/Land.cs, Core/LandMesh.cs)
 

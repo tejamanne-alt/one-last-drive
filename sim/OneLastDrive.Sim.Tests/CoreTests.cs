@@ -259,6 +259,70 @@ public class CoreTests
         Assert.Equal(0, over);
     }
 
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(8)]
+    [InlineData(9)]
+    public void TheRoadsideStripLeavesNoHoleInTheGround(int level)
+    {
+        // The land's tiles leave the ground within the corridor and 44 m of the main road to the strip; where the strip
+        // stops (a bend's centre, another stretch) the other stretch's strip must take over, with no gap between (a gap
+        // showed the night sky under a sheet of land on Level 8; 30 Nov 2026).
+        var def = LevelRegistry.Build(level);
+        var land = new Landscape(def);
+        var main = def.Track.Main;
+        float hole = main.BoundsHalfWidth + 44f;
+        var tris = new List<(Vector2 a, Vector2 b, Vector2 c)>();
+        var grid = new Dictionary<(int, int), List<int>>();
+        for (float s0 = 0f; s0 < main.Length; s0 += 100f)
+        {
+            var g = RoadStrip.Build(def.Track, land, s0, MathX.Min(s0 + 100f, main.Length));
+            for (int t = 0; t < g.T.Count; t += 3)
+            {
+                var A = g.V[g.T[t]]; var B = g.V[g.T[t + 1]]; var C = g.V[g.T[t + 2]];
+                var tri = (new Vector2(A.X, A.Z), new Vector2(B.X, B.Z), new Vector2(C.X, C.Z));
+                int i = tris.Count;
+                tris.Add(tri);
+                for (int gx = (int)MathF.Floor(MathX.Min(A.X, MathX.Min(B.X, C.X)) / 16f); gx <= (int)MathF.Floor(MathX.Max(A.X, MathX.Max(B.X, C.X)) / 16f); gx++)
+                    for (int gz = (int)MathF.Floor(MathX.Min(A.Z, MathX.Min(B.Z, C.Z)) / 16f); gz <= (int)MathF.Floor(MathX.Max(A.Z, MathX.Max(B.Z, C.Z)) / 16f); gz++)
+                    {
+                        if (!grid.TryGetValue((gx, gz), out var list)) grid[(gx, gz)] = list = new List<int>();
+                        list.Add(i);
+                    }
+            }
+        }
+        static float Cr(Vector2 u, Vector2 v) => u.X * v.Y - u.Y * v.X;
+        bool Covered(Vector2 p)
+        {
+            if (!grid.TryGetValue(((int)MathF.Floor(p.X / 16f), (int)MathF.Floor(p.Y / 16f)), out var list)) return false;
+            foreach (int i in list)
+            {
+                var (a, b, c) = tris[i];
+                float d1 = Cr(b - a, p - a), d2 = Cr(c - b, p - b), d3 = Cr(a - c, p - c);
+                if (!((d1 < -1e-4f || d2 < -1e-4f || d3 < -1e-4f) && (d1 > 1e-4f || d2 > 1e-4f || d3 > 1e-4f))) return true;
+            }
+            return false;
+        }
+        int holes = 0, gaps = 0;
+        for (float s = 10f; s < main.Length - 10f; s += 40f)
+        {
+            var c = main.Sample(s).Position;
+            for (float dx = -80f; dx <= 80f; dx += 8f)
+                for (float dz = -80f; dz <= 80f; dz += 8f)
+                {
+                    float x = c.X + dx, z = c.Z + dz;
+                    var n = land.NearestRoad(x, z, 140f);
+                    if (!n.Found || n.Path != 0 || n.Dist >= hole || n.Dist < n.Half + n.Shoulder + 0.3f) continue;
+                    if (n.MainS < 6f || n.MainS > main.Length - 6f) continue;
+                    holes++;
+                    if (!Covered(new Vector2(x, z))) gaps++;
+                }
+        }
+        _out.WriteLine($"L{level}: {gaps} of {holes} points the strip should cover are bare");
+        Assert.Equal(0, gaps);
+    }
+
     [Fact]
     public void PropsLaidPastATightBendAreTakenUp()
     {
