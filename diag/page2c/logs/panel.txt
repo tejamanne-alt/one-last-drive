@@ -1,0 +1,9 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/page2e/panel/frames
+[LookCapture] L2_3820: /home/user/one-last-drive/Builds/LookTest/page2e/panel/frames/L2_3820.png
+[LookCapture] L2_3820: page finished, 13 run frames; ticks Arrived True Ink False (best drift 0.0 s) Kept False
+[LookCapture] L2_3820: the panel's screens at 1434x660 (batch mode True)
+[LookCapture] L2_3820_panel0: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L2_3820_panel1: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L2_3820_panel2: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L2_3820_panel3: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] done: 1 frames, 0 failed
