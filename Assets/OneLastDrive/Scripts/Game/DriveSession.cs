@@ -128,7 +128,7 @@ namespace OneLastDrive.Game
             return loc.Valid ? Sim.Track.GroundHeight(xz, loc) : p.y - 10f;
         }
 
-        private static VehicleBody Copy(VehicleBody b) => new VehicleBody(b.Spec) { Position = b.Position, Yaw = b.Yaw, Steer = b.Steer, Velocity = b.Velocity };
+        private static VehicleBody Copy(VehicleBody b) => new VehicleBody(b.Spec) { Position = b.Position, Yaw = b.Yaw, Pitch = b.Pitch, Steer = b.Steer, Velocity = b.Velocity };
 
         // ------------------------------------------------------------ frame
 

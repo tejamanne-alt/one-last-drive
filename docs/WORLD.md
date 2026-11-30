@@ -21,7 +21,8 @@ that runs on through a key on a climb or a descent and levels off only at a real
 
 Straight wherever a level lays things square to the road: farms, ramps, detours, towns, landmarks.
 
-The car feels it (`Core/VehicleBody.cs`): hills pull on it, at g times the grade. Over a crest whose bend times the
+The car feels it (`Core/VehicleBody.cs`): hills pull on it, at g times the grade, and it tilts to the slope
+(`VehicleBody.Pitch`, which the views pose every car with; it stood level, half in the road on a climb). Over a crest whose bend times the
 speed squared is more than g (with a little margin), the road falls away faster than gravity can bring the car down,
 and the car flies. It lands against the slope under it, so coming down onto a falling road is soft. The robot driver
 brakes in time for the tightest bend in braking distance. On phones, leisure drives have a DRIFT button (under PHOTO;
