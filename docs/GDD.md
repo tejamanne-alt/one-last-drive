@@ -126,6 +126,9 @@ The Halvorsen semi (Level 14) is a forced switch for one level, and Cal goes bac
 
 ## Level list: Chicago to Santa Monica
 
+> **Replaced on 30 Nov 2026 by [NINE_LEVELS.md](NINE_LEVELS.md)** (owner approved): nine pages on a 48-hour clock, one
+> per colour-script frame. The story, characters, cars and systems here still hold.
+
 Eighteen levels across eight states, in six chapters. Roughly one in three is a leisure drive, placed right after the hardest fights so the player always gets a breather. Each chapter ends with a boss battle.
 
 | # | Location | Type | Time of day | Key moments |

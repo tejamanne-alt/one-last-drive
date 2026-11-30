@@ -1,5 +1,9 @@
 # Level sheet: nine levels on Route 66
 
+> **Replaced on 30 Nov 2026 by [NINE_LEVELS.md](NINE_LEVELS.md)**, which the owner approved: nine pages, one per
+> colour-script frame, on a 48-hour clock. This sheet stays for its places, light and camera words, which the script
+> builds on.
+
 These are nine of the GDD's eighteen levels, one for each frame of the colour script (art/references/look/L2). Each is a real Route 66 place, built the way it really looks: its light, plants, roads and buildings. Real places keep their names. Every business, sign and installation in the game is our own design. Levels 2, 5, 6, 10, 12 and 14 to 17 sit between these and are unchanged.
 
 Plan for owner review, 29 Nov 2026 (owner: "Create a sheet for 9 level design with iconic locations in the Route 66 with realistic scenes and cinematic moments"). It follows [GDD.md](GDD.md)'s level list and look; the frames are in [previews/level_sheet/](previews/level_sheet/).

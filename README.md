@@ -4,9 +4,12 @@ A story-driven vehicular action game: one driver, one stubborn kid, 2,400 miles 
 Route 66, and the only cure for humanity riding in the passenger seat. Every threat is met behind
 the wheel. Built in **Unity 6** with every model made by script in **Blender**.
 
-The design is in [docs/GDD.md](docs/GDD.md). This repo holds the **vertical slice** the GDD asks
-for: two contrasting levels (now four: two of them side-on), one vehicle switch with a Salvage Check, and the first pass at the
-living-comic-book look.
+The design is in [docs/GDD.md](docs/GDD.md). The game's plan, approved by the owner on 30 Nov 2026, is
+[docs/NINE_LEVELS.md](docs/NINE_LEVELS.md): nine pages of June's sketchbook, one per colour-script frame, on a 48-hour
+clock from Chicago to the Santa Monica pier. It's being built a page at a time. This repo holds the **vertical slice**
+the GDD asks for: two contrasting levels (now four: two of them side-on), one vehicle switch with a Salvage Check, and
+the first pass at the living-comic-book look. Three of the four become pages 2, 5 and 6, and Springfield's gang and
+barricade move to page 3.
 
 ## What's in the slice
 
@@ -94,7 +97,7 @@ the package is missing, the game falls back to the old Input Manager and the axe
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/WORLD.md](docs/WORLD.md) (the land, scenery and towns off the road),
 [docs/RENDERING.md](docs/RENDERING.md),
-[docs/AUDIO.md](docs/AUDIO.md), [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md), [docs/SIDE_ON.md](docs/SIDE_ON.md) (the side-on, 2.5D levels), [docs/ZOMBIES.md](docs/ZOMBIES.md) (how the dead get at the car and what hitting them costs) and [docs/LEVEL_SHEET.md](docs/LEVEL_SHEET.md) (nine Route 66 levels: places, light, sections, cinematic moments).
+[docs/AUDIO.md](docs/AUDIO.md), [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md), [docs/SIDE_ON.md](docs/SIDE_ON.md) (the side-on, 2.5D levels), [docs/ZOMBIES.md](docs/ZOMBIES.md) (how the dead get at the car and what hitting them costs) [docs/NINE_LEVELS.md](docs/NINE_LEVELS.md) (the game in nine pages: the plan being built) and [docs/LEVEL_SHEET.md](docs/LEVEL_SHEET.md) (the places, light and camera words the pages build on).
 
 ## Checks that run without Unity
 
