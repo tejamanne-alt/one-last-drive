@@ -300,6 +300,7 @@ namespace OneLastDrive.Game
                     if (e.Value > 12f) { Flash(0.2f); _entities.Burst(pos, new Color(0.9f, 0.75f, 0.4f), 12); }
                     break;
                 case SimEventType.WallScrape: a?.Sfx(SfxKind.Scrape, 0.4f); break;
+                case SimEventType.DriftStart: a?.Sfx(SfxKind.Skid, Mathf.Clamp01(0.5f + e.Value / 60f)); break;
                 case SimEventType.Landed:
                     if (e.Value > 3f) { a?.Sfx(SfxKind.Landing, Mathf.Clamp01(e.Value / 12f)); _cam.Shake(Mathf.Clamp01(e.Value / 15f)); }
                     break;

@@ -43,6 +43,9 @@ phone, DRIFT moves under the left thumb, as big as a steering button, and the ri
 
 Photos: a landmark is in the viewfinder when it is across the road, abreast of the car or a little either way.
 
+On every level, side-on or not, a slide (drifting with the car well across its line) fills the Rush meter as rams
+do, and each one starts with a tyre squeal and a "SKRRRT" in the air.
+
 ## The levels
 
 | Level | Look | Type | What's on the road |

@@ -516,8 +516,9 @@ namespace OneLastDrive.Core
         }
 
         /// <summary>
-        /// The ground a prop stands on, as the game draws it: the road's surface on the road and its shoulders, the
-        /// simulation's terrain in the corridor beside it, and <paramref name="landHeight"/> (the land) beyond.
+        /// The ground a prop stands on, as the game draws it: the road's surface on the road and its shoulders,
+        /// <paramref name="landHeight"/> (the land, which beside one stretch of road is the simulation's terrain, and
+        /// between a switchback's legs climbs smoothly from one to the other) beyond.
         /// </summary>
         public float PropGround(Vector2 p, Func<float, float, float> landHeight)
         {
@@ -525,7 +526,7 @@ namespace OneLastDrive.Core
             if (!loc.Valid) return landHeight(p.X, p.Y);
             var path = Paths[loc.Path];
             if (Math.Abs(loc.D) <= path.HalfWidth + path.Shoulder) return GroundHeight(p, loc);
-            return Math.Abs(loc.D) <= path.BoundsHalfWidth + 6f ? TerrainHeight(p, loc) : landHeight(p.X, p.Y);
+            return landHeight(p.X, p.Y);
         }
 
         /// <summary>

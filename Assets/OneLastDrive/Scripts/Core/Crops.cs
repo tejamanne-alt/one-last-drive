@@ -51,11 +51,11 @@ namespace OneLastDrive.Core
                     for (float d = start; d < Reach; d += 3f)
                     {
                         var w = main.WorldAt(s, side * d);
-                        if (land.TownAt(w.X, w.Z) > 0.05f || across.Across(w.X, w.Z, d)) break;
+                        if (land.TownAt(w.X, w.Z) > 0.05f) break;
                         var f = land.FieldAt(w.X, w.Z);
                         if (f.Crop != Crop.Corn || f.EdgeDist < 2.8f || f.RoadDist < 8f || land.Wild(w.X, w.Z) > 0.3f || land.LotAt(w.X, w.Z) > 0.05f || land.YardAt(w.X, w.Z) > 0.05f)
                             continue;
-                        if (Planted(w.X, w.Z)) break;
+                        if (Planted(w.X, w.Z) || across.Across(w.X, w.Z, d)) break;
                         // The field's first rows, and a second patch behind them.
                         float yaw = gridYaw + (f.RowsAlongU ? 0f : 90f);
                         for (int k = 0; k < 2; k++)

@@ -442,6 +442,7 @@ namespace OneLastDrive.Game.Audio
                 case SfxKind.ZombieHit: gap = 0.035f; break;
                 case SfxKind.ZombieSplat: gap = 0.08f; break;
                 case SfxKind.Scrape: gap = 0.3f; break;
+                case SfxKind.Skid: gap = 0.5f; break;
                 case SfxKind.Fence: gap = 0.05f; break;
                 case SfxKind.ZombieGroan:
                 case SfxKind.ZombieSnarl: gap = 0.25f; break;   // a crowd is a murmur, not a wall
