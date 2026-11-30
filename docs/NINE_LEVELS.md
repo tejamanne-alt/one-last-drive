@@ -167,7 +167,7 @@ Bishop's **Mojave Syndicate** holds New Mexico, Arizona and the passes into Los 
 
 ---
 
-## Page 1: The long way out (Chicago, Friday 18:20 CDT, sunset)
+## Page 1: The long way out (Chicago, Friday 18:20 CDT, sunset) **built** (`Level01Skyway`; what's in it: [PAGES.md](PAGES.md#page-1-the-long-way-out))
 
 **Frame 1:** the skyline burning at sunset, seen from an elevated highway, the sun low to the left of the towers,
 smoke from the stacks.

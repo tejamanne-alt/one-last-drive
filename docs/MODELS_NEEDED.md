@@ -22,6 +22,12 @@ Models come from Meshy or the part-built kit, which are online services and need
 | 5, Tail-whip | The Dust Kings' buggy: a sand-rail dune buggy, roll cage, big rear tyres | The Rust Saints' raider | `Vehicles.cs`: `KingsBuggy`, `Model = SaintsRaider` |
 | 5, Tail-whip | The Dust Kings' road grader: a yellow motor grader, its blade across both lanes, big rear wheels (the weak point) | The Rust Saints' tow-truck war-rig | `Vehicles.cs`: `KingsGrader`, `Model = SaintsTowRig` |
 | 5, Tail-whip | A canopy light for the station's "last bulb", flickering on | None yet: the station has no light | `Level05Shamrock.cs`, the station |
+| 1, The long way out | Chicago's skyline: the Loop's towers, seen 2 to 3 km off at sunset | Tower silhouettes on the horizon at the city's bearing (`LandDef.SkylineFrom`/`SkylineTo`, `HorizonPlan.Towers`) | `Level01Skyway.cs`: `SkylineFrom = 285f` |
+| 1, The long way out | Smoke rising from the city's stacks, and fires burning behind on the South Side | None yet | `Level01Skyway.cs` |
+| 1, The long way out | A city bus with words spray-painted on its roof | The words are painted on the road (`LevelKit.Words`) | `Level01Skyway.cs`: `k.Words(...)` |
+| 1, The long way out | A jackknifed truck across the ramp | The Halvorsen semi and its trailer | `Level01Skyway.cs`: `halvorsen_titan18` |
+| 1, The long way out | The Skyway's toll plaza booths | Jersey barrier rows | `Level01Skyway.cs`: `BarrierRow` |
+| 6, Lights off | Nothing new: the barn, the overlook sign and the land's own caprock do it | (none) | |
 
 ## Pages still to build: what they'll need
 
@@ -30,10 +36,8 @@ built, and move to the table above.
 
 | Page | Needed | Likely stand-in |
 | --- | --- | --- |
-| 1, The long way out | Chicago's skyline as a far silhouette with smoke; the Skyway's high bridge and toll plaza; a jackknifed truck; painted words on bus roofs and ramps ("BRAKE", "HANDBRAKE", "GO WEST") | The horizon's silhouettes; jersey barriers and wrecks; the Halvorsen semi and trailer |
 | 3, The road eats itself | The Chain of Rocks Bridge: a steel truss bridge with its 22-degree bend, spans that fall; the Rust Saints' toll barricade of buses | Road over the river with the river kit; the built roadblock and wrecks |
 | 4, Lightning sight | The storm chasers' garage at Catoosa; sagging power lines; a tornado funnel and the debris it throws | The garage; telephone poles; particles |
-| 6, Lights off | The Adrian barn where the Coronet waits; the caprock's overlook | The barn; the overlook sign |
 | 7, Hunted | Adobe buildings and walls in Old Town Albuquerque, the Sandia Mountains behind; the Syndicate's searchlight trucks; a locked garage | The brick and buff stores; the raider with a light |
 | 8, The watch | Saguaro cacti; the Verde Valley's red cliffs; Bishop's Dominion Prelate, a heavy armoured luxury car | Dead trees and red rocks; the Bulwark M7 |
 | 9, Hand-off | The Santa Monica Pier with its Ferris wheel and roller coaster; the boat at the end of it; a dealership's lot in San Bernardino | The radio tower and water tower; a wreck |

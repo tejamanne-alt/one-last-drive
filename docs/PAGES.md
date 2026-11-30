@@ -71,6 +71,35 @@ Tests (`sim/OneLastDrive.Sim.Tests/CoreTests.cs`):
 - `InkTakesALongCleanDriftThroughABend`: a 2.8 s drift counts, and the same drift with a crash in it doesn't.
 - `KeptTakesJuneUnhurtAndHeard`.
 
+## Page 1: The long way out
+
+`Core/Levels/Level01Skyway.cs` (the script's page 1). The chase camera; the Stallion.
+
+- **The road** is 4,600 m. The South Side's streets (0 to 840 m) come first, with two corners to drift. Then the
+  jam (840 to 2,270 m), the ramp (2,270 to 2,510 m), an S down to the toll plaza, and the high bridge
+  (`LevelKit.Bridge`) from 3,050 m, climbing 24 m over the Calumet River to the end.
+- **It starts in motion** (`LevelDef.StartSpeed`, 16 m/s), the dead in the street. Kessler is on the radio: the
+  Santa Monica pier, sunset on Sunday, fifty hours. The comic page before it is The Find and The Hire (`l1_intro`).
+- **No tutorial text.** The survivors painted their own instructions on the road (`LevelKit.Words`, white road
+  paint): "GO WEST", "BRAKE" at the jam, "FLOOR IT" at its first open stretch, "HANDBRAKE" and an arrow at the ramp.
+  Cal reads each out; June, in the back, says nothing.
+- **The jam:** four lanes of abandoned cars all facing you. A row every 14 m, with a gap that moves a lane at a time
+  to weave through, and now and then a second gap. Runners and shamblers are among them. A crane rises over the jam
+  at its start.
+- **The ramp:** a tight bend round a jackknifed truck, drifted. **The bridge:** open road, the chaos falling away;
+  June turns and looks back. A look-back shot at 3,600 m.
+- **The Panel Run** runs from 4,100 m to the end of the road at 4,600 m, at the top of the bridge.
+  - The road ends heading north-north-east, so the panel's camera, on the car's right, looks west-north-west (295°).
+    The sun sets in the west at 0.14 across. The city's towers, the horizon's skyline at 285° to 325° (until Chicago
+    has a model; [MODELS_NEEDED.md](MODELS_NEEDED.md)), run from 0.37 to 0.91
+    (`CoreTests.Page1EndsOnTheBridgeWithTheSkylineAcrossTheFrame`).
+  - The camera ends 13 m from the car's lane, 2.6 m up (over the near parapet), with a 70-degree lens. The car is at
+    0.42 across, its wheels 0.2 up. The ground is 25 m below the deck.
+- **The light** is a Friday sunset over a burning city (`Palette.For("chicago", GoldenHour)`): a lilac-grey sky going to a
+  smoky orange low in the west, the sun 4 degrees up, a warm brown haze for the skyline to stand in.
+- **Test:** `PlaythroughTests.Page1TheLongWayOutIsCompletable`: about 2.5 minutes. The robot weaves the whole jam
+  almost unmarked. Drifting, it spends 11 s sideways.
+
 ## Page 2: Silence
 
 `Core/Levels/Level02Pontiac.cs` (the script's page 2):

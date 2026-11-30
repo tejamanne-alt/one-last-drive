@@ -45,6 +45,16 @@ namespace OneLastDrive.Core
         public float HalfWidth = 4.2f;       // asphalt half width
         public float Shoulder = 2.5f;        // gravel beyond the asphalt
         public float BoundsHalfWidth = 18f;  // hard limit from centreline (ditches, fences, rock)
+        // Stretches where the limit is narrower (a bridge's deck, its parapets): x from, y to, z the half width there.
+        public readonly List<Vector3> Narrows = new List<Vector3>();
+
+        /// <summary>The hard limit from the centreline at s: BoundsHalfWidth, or a narrower stretch's (a bridge deck).</summary>
+        public float BoundsAt(float s)
+        {
+            float b = BoundsHalfWidth;
+            foreach (var n in Narrows) if (s >= n.X && s <= n.Y) b = MathX.Min(b, n.Z);
+            return b;
+        }
         public int Lanes = 2;
         public Surface PaveSurface = Surface.Asphalt;
         public bool IsDetour;
@@ -571,12 +581,12 @@ namespace OneLastDrive.Core
                     if (path.IsDetour) continue;
                     if (s < 0f) { pen = -s; dir = f.Tangent; }
                     else { pen = 0f; dir = Vector2.Zero; }
-                    float lat = MathX.Abs(d) - path.BoundsHalfWidth;
+                    float lat = MathX.Abs(d) - path.BoundsAt(s);
                     if (lat > pen) { pen = lat; dir = -MathX.Sign(d) * f.Right; }
                 }
                 else
                 {
-                    pen = MathX.Abs(d) - path.BoundsHalfWidth;
+                    pen = MathX.Abs(d) - path.BoundsAt(s);
                     dir = -MathX.Sign(d) * f.Right;
                 }
                 if (pen < bestPen) { bestPen = pen; pushDir = dir; }

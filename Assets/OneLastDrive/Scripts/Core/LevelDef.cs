@@ -23,6 +23,7 @@ namespace OneLastDrive.Core
         public bool Breakable;
         public float BreakMomentum;  // kg*m/s needed to smash through (roadblocks)
         public string Tag;           // for scripted lookups ("roadblock", "safe_stop")
+        public string Text;          // words painted on the road ("words": LevelKit.Words)
     }
 
     public sealed class ZombieGroup
@@ -56,6 +57,22 @@ namespace OneLastDrive.Core
         // tanks and winch), and the word its fall makes.
         public int Whips;
         public string FallWord = "KA-BLAM!";
+    }
+
+    /// <summary>
+    /// A bridge on the main road (pages 1 and 3: the Skyway over the Calumet, the Chain of Rocks over the Mississippi),
+    /// from S0 to S1. The road's own profile is the deck; the land under it lies at the bridge ends' height, carved to
+    /// any river below, with nothing held up to the deck. Its piers stand every PierEvery metres; a truss bridge has its
+    /// steel girders over the deck, a plain one concrete parapets (LevelKit.Bridge).
+    /// </summary>
+    public sealed class BridgeDef
+    {
+        public float S0, S1;
+        public float Deck = 1.4f;        // the deck's depth under the road, metres
+        public float PierEvery = 36f;
+        public bool Truss;
+        public string Name;
+        public float Ground = float.NaN; // the ground under it, if not its ends' height (a bridge climbing high over flats)
     }
 
     /// <summary>
@@ -178,8 +195,10 @@ namespace OneLastDrive.Core
         public DonutDef Donut;
         // Lights off (page 6): the player switches the headlights, and with them off June names the constellations,
         // these conversations in order, one every few seconds of dark driving.
+        public float StartSpeed;   // the page starts in motion, at this many m/s (page 1)
         public bool LightsRule;
         public List<string> StarTalk = new List<string>();
+        public List<BridgeDef> Bridges = new List<BridgeDef>();
         public List<PickupDef> Pickups = new List<PickupDef>();
         public List<CheckpointDef> Checkpoints = new List<CheckpointDef>();
         public List<Landmark> Landmarks = new List<Landmark>();

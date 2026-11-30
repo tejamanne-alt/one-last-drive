@@ -192,6 +192,7 @@ namespace OneLastDrive.Core
             Player = new VehicleBody(run.Spec);
             float lane = Track.Main.HalfWidth * 0.5f;
             Player.PlaceOnTrack(Track, 0, MathX.Max(6f, startMainS), lane);
+            if (startMainS <= 0f && def.StartSpeed > 0f) Player.Velocity = Player.Forward * def.StartSpeed;   // already running
             RecomputeMods();
 
             // Solid props.

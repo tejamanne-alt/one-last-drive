@@ -291,6 +291,11 @@ namespace OneLastDrive.Game
             }
             AddMesh(go, "Ramps", ramps);
 
+            var bridges = new MeshBuilder();
+            foreach (var br in _def.Bridges)
+                if (br.S1 > s0 && br.S0 < s1) BuildBridge(br, Mathf.Max(br.S0, s0), Mathf.Min(br.S1, s1), bridges);
+            AddMesh(go, "Bridges", bridges);
+
             for (int i = 1; i < _def.Track.Paths.Count; i++)
             {
                 var det = _def.Track.Paths[i];
@@ -325,6 +330,28 @@ namespace OneLastDrive.Game
                 UV.Add(Cell(cell, 0, 0)); UV.Add(Cell(cell, 1, 0)); UV.Add(Cell(cell, 1, 1)); UV.Add(Cell(cell, 0, 1));
                 T.Add(i); T.Add(i + 2); T.Add(i + 1);
                 T.Add(i); T.Add(i + 3); T.Add(i + 2);
+            }
+
+            /// <summary>A quad seen from both sides, one flat colour.</summary>
+            public void Both(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color col)
+            {
+                Quad(a, b, c, d, col, col, col, col, CellFlat);
+                Quad(d, c, b, a, col, col, col, col, CellFlat);
+            }
+
+            /// <summary>A square-section beam from a to b, w wide and h deep: a girder, a column, a chord.</summary>
+            public void Beam(Vector3 a, Vector3 b, float w, float h, Color col)
+            {
+                var f = (b - a).normalized;
+                var up = Mathf.Abs(f.y) > 0.9f ? Vector3.forward : Vector3.up;
+                var r = Vector3.Cross(up, f).normalized * (w * 0.5f);
+                var u = Vector3.Cross(f, r).normalized * (h * 0.5f);
+                Vector3 a0 = a - r - u, a1 = a + r - u, a2 = a + r + u, a3 = a - r + u;
+                Vector3 b0 = b - r - u, b1 = b + r - u, b2 = b + r + u, b3 = b - r + u;
+                Both(a0, a1, b1, b0, col * 0.8f);
+                Both(a1, a2, b2, b1, col);
+                Both(a2, a3, b3, b2, col * 1.1f);
+                Both(a3, a0, b0, b3, col * 0.9f);
             }
 
             public void Tri(Vector3 a, Vector3 b, Vector3 c, Color col)
@@ -370,7 +397,7 @@ namespace OneLastDrive.Game
             var mr = go.AddComponent<MeshRenderer>();
             ComicMaterials.ApplyDefault(mr);
             mr.receiveShadows = true;
-            mr.shadowCastingMode = name == "Ramps" ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.shadowCastingMode = name == "Ramps" || name == "Bridges" ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         /// <summary>
@@ -409,6 +436,95 @@ namespace OneLastDrive.Game
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = ComicMaterials.Road();
             mr.receiveShadows = true;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// <summary>
+        /// A bridge's structure along [s0, s1] of it (LevelDef.Bridges): the deck's concrete sides and underside under the
+        /// road, its piers down to the ground or the river bed every PierEvery metres, and on a truss bridge the steel
+        /// girders over the deck, a Warren truss each side (the Chain of Rocks'), braced across overhead.
+        /// </summary>
+        private void BuildBridge(BridgeDef br, float s0, float s1, MeshBuilder b)
+        {
+            var main = _def.Track.Main;
+            Color concrete = new Color(0.6f, 0.58f, 0.54f), steel = new Color(0.46f, 0.34f, 0.28f);
+            Vector3 W(float s, float d, float y) => Conv.V(main.WorldAt(Mathf.Clamp(s, 0f, main.Length), d, y));
+            float edge = main.HalfWidth + main.Shoulder, deck = br.Deck;
+            for (float s = s0; s < s1 - 0.01f; s += 4f)
+            {
+                float e = Mathf.Min(s + 4f, s1);
+                b.Both(W(s, -edge, 0f), W(e, -edge, 0f), W(e, -edge, -deck), W(s, -edge, -deck), concrete * 0.8f);
+                b.Both(W(s, edge, 0f), W(e, edge, 0f), W(e, edge, -deck), W(s, edge, -deck), concrete * 0.8f);
+                b.Both(W(s, -edge, -deck), W(e, -edge, -deck), W(e, edge, -deck), W(s, edge, -deck), concrete * 0.55f);
+                if (!br.Truss)
+                {
+                    // Concrete parapets, 0.9 m, along both edges (frame 1's elevated highway).
+                    foreach (float side in new[] { -1f, 1f })
+                    {
+                        float o = side * edge, i = side * (edge - 0.35f);
+                        b.Both(W(s, i, 0f), W(e, i, 0f), W(e, i, 0.9f), W(s, i, 0.9f), concrete * 0.95f);
+                        b.Both(W(s, o, 0f), W(e, o, 0f), W(e, o, 0.9f), W(s, o, 0.9f), concrete * 0.8f);
+                        b.Both(W(s, i, 0.9f), W(e, i, 0.9f), W(e, o, 0.9f), W(s, o, 0.9f), concrete * 1.05f);
+                    }
+                }
+            }
+            // The piers: two columns under each, with a cap beam across.
+            float first = br.S0 + br.PierEvery * 0.5f;
+            for (float s = first + Mathf.Ceil((s0 - first) / br.PierEvery) * br.PierEvery; s < s1; s += br.PierEvery)
+            {
+                foreach (float d in new[] { -edge + 1.6f, edge - 1.6f })
+                {
+                    var top = W(s, d, -deck);
+                    float ground = _land.Height(top.x, top.z) - 1.5f;
+                    if (top.y - ground > 0.5f) b.Beam(top, new Vector3(top.x, ground, top.z), 1.6f, 1.6f, concrete * 0.9f);
+                }
+                b.Beam(W(s, -edge, -deck - 0.5f), W(s, edge, -deck - 0.5f), 1.2f, 1f, concrete * 0.85f);
+            }
+            if (!br.Truss) return;
+            // The truss: bottom and top chords along each side, verticals every 8 m and a diagonal in each bay, alternating
+            // (Warren), struts across overhead.
+            const float bay = 8f, high = 6.5f;
+            float out_ = edge + 0.35f;
+            float k0 = br.S0 + Mathf.Ceil((s0 - br.S0) / bay) * bay;
+            for (float s = k0; s < s1 - 0.01f; s += bay)
+            {
+                float e = Mathf.Min(s + bay, br.S1);
+                bool up = Mathf.RoundToInt((s - br.S0) / bay) % 2 == 0;
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    float d = side * out_;
+                    b.Beam(W(s, d, 0.3f), W(e, d, 0.3f), 0.45f, 0.7f, steel);
+                    b.Beam(W(s, d, high), W(e, d, high), 0.45f, 0.6f, steel);
+                    b.Beam(W(s, d, 0.3f), W(s, d, high), 0.35f, 0.35f, steel * 0.95f);
+                    b.Beam(up ? W(s, d, 0.3f) : W(s, d, high), up ? W(e, d, high) : W(e, d, 0.3f), 0.3f, 0.3f, steel * 0.9f);
+                }
+                b.Beam(W(s, -out_, high), W(s, out_, high), 0.3f, 0.4f, steel * 0.85f);
+            }
+        }
+
+        /// <summary>
+        /// Words painted on the road (LevelKit.Words): white road paint, lying on the tarmac, reading along the road to a
+        /// driver coming up it, Scale metres tall.
+        /// </summary>
+        private void PaintWords(PropPlacement p, Transform parent)
+        {
+            var path = _def.Track.Paths[p.Path];
+            var w = path.WorldAt(p.S, p.D);
+            float y = _def.Track.PropGround(new N.Vector2(w.X, w.Z), _land.Height) + 0.04f;
+            var go = new GameObject("Words " + p.Text);
+            go.transform.SetParent(parent, false);
+            go.transform.SetPositionAndRotation(new Vector3(w.X, y, w.Z), Quaternion.Euler(90f, path.Sample(p.S).Yaw * Mathf.Rad2Deg + p.YawDeg, 0f));
+            const int px = 96;
+            var tm = go.AddComponent<TextMesh>();
+            tm.font = Fonts.Display;
+            tm.fontSize = px;
+            tm.characterSize = p.Scale * 10f / px;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = new Color(0.92f, 0.9f, 0.84f, 0.9f);
+            tm.text = p.Text;
+            var mr = go.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = tm.font.material;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
@@ -499,6 +615,7 @@ namespace OneLastDrive.Game
         {
             if (_plantProps.ContainsKey(i)) return;      // drawn with the scenery
             var p = _def.Props[i];
+            if (p.Model == "words") { PaintWords(p, parent); return; }
             if (p.Collides && PropCatalog.TryGet(p.Model, out _) && !_obstacleByPlacement.ContainsKey(i) && _sim != null)
                 return; // already broken before a restart
             // Thin out soft scenery on lower graphics tiers.

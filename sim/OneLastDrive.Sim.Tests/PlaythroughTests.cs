@@ -133,6 +133,19 @@ public class PlaythroughTests
     }
 
     [Fact]
+    public void Page1TheLongWayOutIsCompletable()
+    {
+        // docs/NINE_LEVELS.md page 1: from a running start on the South Side, through four lanes of abandoned cars facing
+        // the car, round the jackknifed truck on the ramp, and up over the Calumet on the bridge into the panel.
+        var r = Play(Level01Skyway.Build(), Level03Springfield.FreshRun(), new AutoDriver(), 600f, "p1");
+        Report("P1 the long way out", r);
+        Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
+        Assert.Equal(VehicleCatalog.Stallion, r.Sim.Run.VehicleId);
+        Assert.True(r.Sim.Damage.Integrity > 0.4f, "integrity " + r.Sim.Damage.Integrity);
+        Assert.Contains(r.Events, e => e.Type == SimEventType.Line && e.Text != null && e.Text.Contains("Handbrake"));
+    }
+
+    [Fact]
     public void Page2SilenceIsCompletable()
     {
         // Page 2, Silence (docs/NINE_LEVELS.md): the tank starts nearly dry, so the robot has to fill it at the diner's
@@ -169,6 +182,7 @@ public class PlaythroughTests
     }
 
     [Theory]
+    [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
     [InlineData(5)]

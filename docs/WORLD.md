@@ -85,6 +85,20 @@ On tight bends:
     mirrors the sky toward the horizon over a brown-green body, with ripples running downstream, sun glints, and paler
     water by the banks.
   - Tested by `CoreTests.Page2sRiverRunsUnderTheThirdHairpinAndNothingStandsInIt` and the land-slope test.
+- **Bridges** (`LevelDef.Bridges`, `BridgeDef`, `LevelKit.Bridge`; since 30 Nov 2026, page 1's Skyway over the
+  Calumet, and page 3's Chain of Rocks to come).
+  - The road's own profile is the deck, and the car is held to it: the drivable width narrows to the road and shoulder
+    (`RoadPath.Narrows`, `BoundsAt`).
+  - The land under a bridge lies at its ends' height, or the bridge's own `Ground` for one that climbs high over flats.
+    It falls to that from each end at an abutment's slope, carved to any river below, and nothing is held up to the
+    deck. The ground strip beside the road meets the land there, not the deck's edge. The land's lie takes the ground
+    under a bridge, not its deck.
+  - The view draws the deck's sides and underside, piers every 36 m down to the ground or the bed, and concrete
+    parapets, or a truss bridge's steel girders (`WorldView.BuildBridge`).
+  - Tested by `CoreTests.ABridgeStandsOverTheRiverAndHoldsTheCarToItsDeck`.
+- **A city's skyline** on the horizon (`LandDef.SkylineFrom`, `SkylineTo`): tower silhouettes across a range of
+  bearings, in the middle layer of the horizon, so the city stands at that bearing wherever the car is (page 1's
+  Chicago, until it has a model).
 - **Tiles.** A quadtree of square tiles round the camera, 64 m (4 m cells) near it and coarser out to 2.6 km, with
   skirts; a hole along the highway where the strip beside the road is drawn finely instead (WorldView).
 - **The horizon.** Three layers of silhouettes drawn with the sky (`HorizonPlan`): tree lines, woodlots and a
