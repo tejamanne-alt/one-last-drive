@@ -1,0 +1,23 @@
+[ZombieDiag] stage at simT=0.00 carPos=<2.3, 120> speed=0.00
+[ZombieDiag] stage crowd 0: id=0 active=1
+[ZombieDiag] stage crowd 1: id=1 active=2
+[ZombieDiag] stage crowd 2: id=2 active=3
+[ZombieDiag] stage crowd 3: id=3 active=4
+[ZombieDiag] stage crowd 4: id=4 active=5
+[ZombieDiag] stage crowd 5: id=5 active=6
+[ZombieDiag] stage crowd 6: id=6 active=7
+[ZombieDiag] stage crowd 7: id=7 active=8
+[ZombieDiag] stage crowd 8: id=8 active=9
+[ZombieDiag] stage crowd 9: id=9 active=10
+[ZombieDiag] stage crowd 10: id=10 active=11
+[ZombieDiag] stage crowd 11: id=11 active=12
+[ZombieDiag] stage crowd 12: id=12 active=13
+[ZombieDiag] stage crowd 13: id=13 active=14
+[ZombieDiag] stage crowd 14: id=14 active=15
+[ZombieDiag] stage crowd 15: id=15 active=16
+[ZombieDiag] L3_120_0 simT=4.03 carPos=<2.261618, 87.99648> parked=True active=23 total=23 within15m=2 carSpeed=11.97
+[ZombieDiag]   id=6 Runner Latched d=1.1 place=-1 slot=0 blows=0
+[ZombieDiag]   id=13 Runner Latched d=1.6 place=-1 slot=3 blows=0
+[ZombieDiag] L3_120_1 simT=4.57 carPos=<2.252387, 81.61074> parked=True active=23 total=23 within15m=2 carSpeed=11.97
+[ZombieDiag]   id=6 Runner Latched d=1.1 place=-1 slot=0 blows=0
+[ZombieDiag]   id=13 Runner Latched d=1.6 place=-1 slot=3 blows=0
