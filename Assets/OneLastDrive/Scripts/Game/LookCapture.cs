@@ -221,10 +221,18 @@ namespace OneLastDrive.Game
                 return false;
             }
             float cs = -1f, cd = 0f; int cside = 0;
-            for (float s = s0 + 30f; s < s0 + 250f && cs < 0f; s += 5f)
+            // The nearest corn wall to the shot along the road, ahead or behind (first ahead, then outwards both ways).
+            for (int k = 0; k < 400 && cs < 0f; k++)
+            {
+                float s = s0 + 30f + (k % 2 == 0 ? 1f : -1f) * (k / 2) * 5f;
+                if (s < 5f || s > main.Length - 5f) continue;
                 for (int side = -1; side <= 1 && cs < 0f; side += 2)
-                    for (float d = 8f; d < 40f; d += 1f)
+                    for (float d = 8f; d < 80f; d += 1.5f)
                         if (Near(corn, main.WorldAt(s, side * d), 2.5f)) { cs = s; cd = d; cside = side; break; }
+            }
+            var cmin = new System.Collections.Generic.List<string>();
+            foreach (var q in corn) if (cmin.Count < 5) cmin.Add($"({q.X:F0},{q.Z:F0})");
+            Debug.Log($"[CornDiag] first corn pieces: {string.Join(" ", cmin)}; road at s0 {main.WorldAt(s0, 0f)}");
             float gs = -1f, gd = 0f; int gside = 0;
             for (float s = s0 + 30f; s < s0 + 250f && gs < 0f; s += 3f)
                 for (int side = -1; side <= 1 && gs < 0f; side += 2)
