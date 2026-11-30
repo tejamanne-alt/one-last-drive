@@ -174,6 +174,10 @@ namespace OneLastDrive.Core
         public bool RoofDown;
         public float MinStartFuel = 50f;
         public float EndMainS;               // reaching this distance completes the level
+        /// <summary>The page's last stretch, into its colour-script frame (Pages.cs); null: no Panel Run.</summary>
+        public PanelRunDef Panel;
+        /// <summary>How long the page's best drift has to be, seconds, for the Ink tick (Pages.cs).</summary>
+        public float InkSeconds = 2.5f;
         public string SafeStopName;
         public string IntroCaption;
         public string OutroCutscene;

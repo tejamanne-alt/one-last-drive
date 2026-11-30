@@ -403,6 +403,85 @@ public class CoreTests
         return sim;
     }
 
+    /// <summary>A chase page ending in a Panel Run: 200 m straight, a 90 degree left on 45 m, then straight; the run from 160 m.</summary>
+    private static LevelSim PanelPage(float inkSeconds = 1f)
+    {
+        var def = new LevelDef { Number = 97, Title = "Panel", Type = LevelType.Battle, Time = TimeOfDay.Afternoon, EndMainS = 420f, Seed = 5 };
+        var b = new RoadBuilder("panel", Vector2.Zero, 0f);
+        b.Straight(200).Bend(-90f, 45f).Straight(600);
+        var main = b.Build();
+        main.HalfWidth = 4.4f;
+        main.Shoulder = 2.4f;
+        main.BoundsHalfWidth = 16f;
+        def.Track = new TrackNetwork();
+        def.Track.AddMain(main);
+        def.Panel = new PanelRunDef { StartS = 160f, Frame = "test", Caption = "Test" };
+        def.InkSeconds = inkSeconds;
+        CommonBarks.AddTo(def.Barks);
+        return new LevelSim(def, Level03Springfield.FreshRun(), 120f);
+    }
+
+    [Fact]
+    public void APageEndsInItsPanelWithTheWheelTaken()
+    {
+        // docs/NINE_LEVELS.md: the last stretch is the Panel Run; the wheel steers itself (the camera is side-on) and the
+        // player drives the car into the frame. No steering here at all, through a 90 degree bend.
+        var sim = PanelPage();
+        sim.Player.Velocity = sim.Player.Forward * 18f;
+        bool ran = false;
+        float widest = 0f;
+        Run(sim, 40f, s =>
+        {
+            ran |= s.InPanelRun;
+            if (s.InPanelRun) widest = MathX.Max(widest, MathX.Abs(s.Player.Loc.D));
+            return new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = s.Player.Speed < 18f ? 1f : 0f } };
+        });
+        _out.WriteLine($"outcome {sim.Outcome}, widest through the run {widest:0.0} m, ticks {sim.Grade.Ticks}");
+        Assert.True(ran);
+        Assert.Equal(LevelOutcome.Complete, sim.Outcome);
+        Assert.True(widest < 4.4f, "the wheel holds the road through the bend");
+        Assert.True(sim.Grade.Arrived);
+        Assert.False(sim.InPanelRun, "the run is over once the page is");
+    }
+
+    [Fact]
+    public void InkTakesALongCleanDriftThroughABend()
+    {
+        // The Ink tick: the page's best drift slid through a bend's apex without touching a wall or another car.
+        float Drift(bool crash)
+        {
+            var sim = PanelPage();
+            sim.Player.Velocity = sim.Player.Forward * 30f;
+            bool hit = false;
+            Run(sim, 30f, s =>
+            {
+                float ms = s.Player.Loc.MainS;
+                bool inBend = ms > 192f && ms < 255f;
+                if (crash && inBend && ms > 225f && !hit) { hit = true; s.DamagePlayer(0.02f, HitZone.Left, true, "crash:test"); }
+                return new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = 1f, Brake = ms > 150f && ms < 190f && s.Player.ForwardSpeed > 26f ? 1f : 0f, Handbrake = inBend } };
+            });
+            _out.WriteLine($"{(crash ? "with" : "without")} a crash mid-drift: best clean drift {sim.Progress.BestDrift:0.00} s, Ink {sim.Grade.Ink}");
+            return sim.Progress.BestDrift;
+        }
+        float clean = Drift(false), crashed = Drift(true);
+        Assert.True(clean > 1f, "a drift round the bend counts");
+        Assert.Equal(0f, crashed);
+    }
+
+    [Fact]
+    public void KeptTakesJuneUnhurtAndHeard()
+    {
+        var sim = PanelPage();
+        Assert.False(PageScore.Grade(sim.Def, sim.Progress, true).Kept, "not without answering her or stopping for her");
+        sim.Progress.JuneHeard = true;
+        Assert.True(PageScore.Grade(sim.Def, sim.Progress, true).Kept);
+        sim.DamagePlayer(0.01f, HitZone.Front, true, "barrel");
+        Assert.False(sim.Progress.JuneHurt, "a knock doesn't hurt her");
+        sim.DamagePlayer(0.07f, HitZone.Front, true, "barricade");
+        Assert.True(sim.Progress.JuneHurt, "a hard hit does");
+        Assert.False(PageScore.Grade(sim.Def, sim.Progress, true).Kept);
+    }
+
     [Fact]
     public void SideOnWheelTakesTheBendButNotFlatOut()
     {

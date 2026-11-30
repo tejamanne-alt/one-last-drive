@@ -40,6 +40,8 @@ namespace OneLastDrive.Game
 
         /// <summary>A side-on level's camera (SideRig), which then stands in for the chase; null behind the car.</summary>
         public SideRig Side;
+        /// <summary>The page's Panel Run (PanelRig), eased in over whichever camera the page has; null with none.</summary>
+        public PanelRig Panel;
 
         private float _yaw;
         private float _size = -1f, _chaseFov = -1f;
@@ -149,6 +151,15 @@ namespace OneLastDrive.Game
                 look = Target.position + Vector3.up * 1.1f + Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward * (LookAhead + speedK * 5f);
                 fov = _chaseFov;
             }
+            float panelW = 0f;
+            if (Panel != null && Panel.Pose(Target, Cam.aspect, dt, out Vector3 pp, out Vector3 pl, out float ph))
+            {
+                panelW = Panel.Weight;
+                pos = Vector3.Lerp(pos, pp, panelW);
+                look = Vector3.Lerp(look, pl, panelW);
+                fov = Mathf.Lerp(fov, VerticalFov(ph), panelW);
+                roll *= 1f - panelW;
+            }
 
             if (_hasShot) _shotBlend = Mathf.MoveTowards(_shotBlend, 1f, dt * 1.2f);
             else _shotBlend = Mathf.MoveTowards(_shotBlend, 0f, dt * 2f);
@@ -170,7 +181,7 @@ namespace OneLastDrive.Game
             transform.position = pos;
             transform.rotation = Quaternion.LookRotation(look - pos + shake, Vector3.up) * Quaternion.Euler(0f, 0f, roll * (1f - k));
             Cam.fieldOfView = fov;
-            if (k < 0.999f && Side == null) Frame(1f - k);
+            if (k < 0.999f && Side == null) Frame((1f - k) * (1f - panelW));
             ShareFocus(true);
         }
 

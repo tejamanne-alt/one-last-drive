@@ -37,7 +37,7 @@ namespace OneLastDrive.Game
     /// </summary>
     public sealed class GameFlow : MonoBehaviour
     {
-        private enum State { Title, LevelSelect, Settings, Intro, Driving, Paused, Failed, Outro, SafeStop, SliceEnd, Salvage }
+        private enum State { Title, LevelSelect, Settings, Intro, Driving, Paused, Failed, Panel, Outro, SafeStop, SliceEnd, Salvage }
 
         public static GameFlow Instance { get; private set; }
 
@@ -49,6 +49,7 @@ namespace OneLastDrive.Game
         private InputRouter _input;
         private DriveSession _session;
         private CutscenePlayer _cutscene;
+        private PanelFreeze _panel;
         private SafeStopScreen _safe;
         private SaveGame _save = new SaveGame();
         private RunState _run;
@@ -181,6 +182,8 @@ namespace OneLastDrive.Game
 
         private void Cleanup()
         {
+            _panel?.Dispose();
+            _panel = null;
             _cutscene?.Dispose();
             _cutscene = null;
             _safe?.Dispose();
@@ -272,8 +275,16 @@ namespace OneLastDrive.Game
                     _session.Update(dt, false);
                     var sim = _session.Sim;
                     if (sim.Outcome == LevelOutcome.Failed && _stateTime > 0.1f) { _failReason = sim.FailReason; Time.timeScale = 1f; Go(State.Failed); AudioDirector.Instance?.StopEngine(); }
+                    // A page freezes into its panel the moment it's finished (docs/NINE_LEVELS.md): the panel's own line
+                    // stands in for any closing talk. A level with no Panel Run drives on until the talk is done.
+                    else if (sim.Outcome == LevelOutcome.Complete && _session.Def.Panel != null) { _run = sim.Run; _panel = new PanelFreeze(_session, _post); Go(State.Panel); }
                     else if (sim.Outcome == LevelOutcome.Complete && !sim.Dialogue.Busy) { _run = sim.Run; LevelComplete(); }
                     if (_post != null) _post.Desaturate = Mathf.MoveTowards(_post.Desaturate, 0f, Time.unscaledDeltaTime * 2f);
+                    break;
+                case State.Panel:
+                    _panel.Update(Time.unscaledDeltaTime);
+                    if (_input.AdvancePressed || _input.TapPressed) _panel.Advance();
+                    if (_panel.Done) { _panel.Dispose(); _panel = null; LevelComplete(); }
                     break;
                 case State.Paused:
                     if (_input.PausePressed || _input.BackPressed) Pause(false);
@@ -379,6 +390,7 @@ namespace OneLastDrive.Game
                 case State.Driving: _session?.DrawHud(); break;
                 case State.Paused: _session?.DrawHud(); DrawPause(); break;
                 case State.Failed: DrawFailed(); break;
+                case State.Panel: _panel?.Draw(); break;
                 case State.SafeStop: _safe?.Draw(); break;
                 case State.SliceEnd: DrawSliceEnd(); break;
                 case State.Salvage: DrawSalvage(); break;

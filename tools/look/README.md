@@ -12,7 +12,8 @@ line has `-lookCapture <folder>`. It boots each level as the game does (the robo
 the world has streamed in and the chase camera has settled, and saves the real camera's frame (the film, grade and bloom;
 no HUD) at the phone's resolution, with a `manifest.json` saying which frames are day and which night. It can also stage
 the dead at a stopped car and shoot it from round about (`-lookCrowd`, `-lookRiders`, `-lookOrbit`; see
-[docs/ZOMBIES.md](../../docs/ZOMBIES.md#seeing-it-in-unity)).
+[docs/ZOMBIES.md](../../docs/ZOMBIES.md#seeing-it-in-unity)), and drive a page through its Panel Run into the
+frozen panel (`-lookPanel`; see [docs/PAGES.md](../../docs/PAGES.md#seeing-it-in-unity)).
 
 ## Ad hoc
 

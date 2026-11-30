@@ -35,6 +35,12 @@ namespace OneLastDrive.Game
     /// five seconds or so, so keep the settle short); <c>-lookOrbit 0,90,180,270</c> renders each frame again from those
     /// angles round the car (degrees from behind it, clockwise from above), <c>-lookOrbitDist 6</c> metres off and
     /// <c>-lookOrbitHeight 1.7</c> up, as &lt;frame&gt;_a&lt;angle&gt;.png.
+    /// A page's end (docs/NINE_LEVELS.md): <c>-lookPanel 1</c> drives on after each shot's frames until the page is
+    /// finished, taking a frame every <c>-lookEvery</c> seconds through its Panel Run (&lt;frame&gt;_run&lt;n&gt;.png), then
+    /// freezes into June's panel and takes the whole screen, gutter, balloon and ticks and all, as they come in
+    /// (&lt;frame&gt;_panel&lt;n&gt;.png). Start the shot a little before the page's Panel Run. The panel's screens need a
+    /// player or an editor with a screen: a batch-mode editor never reaches the end of a frame, so there it says so and
+    /// skips them.
     /// Time steps by a fixed 1/30 s a frame (Time.captureDeltaTime), so a slow machine takes the same frames as a fast one.
     /// Silent: it makes no audio director and mutes the listener.
     /// </summary>
@@ -92,6 +98,7 @@ namespace OneLastDrive.Game
             bool riders = FloatArg("-lookRiders", 0f) > 0.5f;
             var orbit = ParseAngles(Arg("-lookOrbit"));
             float orbitDist = FloatArg("-lookOrbitDist", 6f), orbitHeight = FloatArg("-lookOrbitHeight", 1.7f);
+            bool panelRun = FloatArg("-lookPanel", 0f) > 0.5f;
             var shots = ParseShots(Arg("-lookShots") ?? Environment.GetEnvironmentVariable("OLD_LOOK_SHOTS") ?? DefaultShots);
             Debug.Log($"[LookCapture] {shots.Count} shots at {w}x{h}, tier {tier}, {settle} s settle, into {outDir}");
 
@@ -171,6 +178,44 @@ namespace OneLastDrive.Game
                         failed++;
                     }
                 }
+                if (panelRun && session.Def.Panel != null)
+                {
+                    int runFrames = 0, every30 = Mathf.Max(1, Mathf.RoundToInt(every * 30f)), left = 150 * 30;
+                    for (int f = 0; left > 0 && session.Sim.Outcome == LevelOutcome.Running; f++, left--)
+                    {
+                        session.Update(Time.captureDeltaTime, false);
+                        yield return null;
+                        if (session.Sim.InPanelRun && f % every30 == 0)
+                        {
+                            yield return null;
+                            session.Update(Time.captureDeltaTime, false);
+                            File.WriteAllBytes(Path.Combine(outDir, $"{name}_run{runFrames++}.png"), Render(cam.Cam, w, h));
+                        }
+                    }
+                    var g = session.Sim.Grade;
+                    Debug.Log($"[LookCapture] {name}: page {(session.Sim.Outcome == LevelOutcome.Complete ? "finished" : "not finished")}, " +
+                              $"{runFrames} run frames; ticks Arrived {g.Arrived} Ink {g.Ink} (best drift {g.BestDrift:0.0} s) Kept {g.Kept}");
+                    if (session.Sim.Outcome == LevelOutcome.Complete)
+                    {
+                        if (Application.isBatchMode) Debug.LogWarning("[LookCapture] the panel's screens need a screen (not batch mode): skipped");
+                        else
+                        {
+                            _freeze = new PanelFreeze(session, post);
+                            float[] at = { 0.2f, 1.0f, 2.0f, 3.4f };
+                            float now = 0f;
+                            for (int i = 0; i < at.Length; i++)
+                            {
+                                while (now < at[i]) { _freeze.Update(1f / 30f); now += 1f / 30f; yield return null; }
+                                yield return new WaitForEndOfFrame();
+                                var shot = ScreenCapture.CaptureScreenshotAsTexture();
+                                File.WriteAllBytes(Path.Combine(outDir, $"{name}_panel{i}.png"), shot.EncodeToPNG());
+                                Destroy(shot);
+                            }
+                            _freeze.Dispose();
+                            _freeze = null;
+                        }
+                    }
+                }
                 session.Dispose();
                 yield return null;
                 if (Time.realtimeSinceStartup - started > timeout)
@@ -185,6 +230,13 @@ namespace OneLastDrive.Game
             Debug.Log($"[LookCapture] done: {done} frames, {failed} failed");
             Time.captureDeltaTime = 0f;
             Finish(failed == 0 && done > 0 ? 0 : 1);
+        }
+
+        private PanelFreeze _freeze;
+
+        private void OnGUI()
+        {
+            _freeze?.Draw();
         }
 
         /// <summary>The camera's frame as the screen would get it, film and all, as a PNG.</summary>

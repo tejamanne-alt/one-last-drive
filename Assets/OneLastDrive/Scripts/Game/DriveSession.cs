@@ -69,6 +69,8 @@ namespace OneLastDrive.Game
             Sim = new LevelSim(def, run, startS);
             // Side-on levels: the camera alongside (SideRig); the rest behind the car.
             _cam.Side = def.SideOn ? new SideRig(def.Track, _world.LandHeight) : null;
+            // Every page ends in its colour-script frame (PanelRig over whichever camera the page has).
+            _cam.Panel = def.Panel != null ? new PanelRig(def.Panel, def.Track, _world.LandHeight) : null;
             if (attract)
             {
                 _bot = new AutoDriver { ChoiceStyle = 0, TakePhotos = false, StopAtOverlooks = false, DriftBends = def.SideOn };
@@ -85,6 +87,7 @@ namespace OneLastDrive.Game
         private void Bind()
         {
             _cam.Side?.Bind(Sim);
+            _cam.Panel?.Bind(Sim);
             _world.Bind(Sim);
             _entities.Bind(Sim);
             BuildPlayerView();
@@ -405,9 +408,19 @@ namespace OneLastDrive.Game
             Trample.Flush();
         }
 
+        /// <summary>Where the car is on the screen now, in ComicGui's units (for a balloon over it); null off screen.</summary>
+        public Vector2? CarOnScreen()
+        {
+            if (PlayerView == null || _cam.Cam == null) return null;
+            Vector3 p = _cam.Cam.WorldToScreenPoint(PlayerView.transform.position + Vector3.up * 1.2f);
+            if (p.z <= 0f) return null;
+            return ComicGui.ScreenToGui(new Vector2(p.x, p.y));
+        }
+
         public void Dispose()
         {
             _cam.Side = null;
+            _cam.Panel = null;
             Trample.End();
             Time.timeScale = 1f;
             AudioDirector.Instance?.StopEngine();

@@ -88,6 +88,8 @@ follow the road.
 
 ## The idea: the game is June's sketchbook
 
+_How a page ends, its camera and its ticks are built and described in [PAGES.md](PAGES.md)._
+
 June draws the whole trip. The colour script is her sketchbook's last spread: nine panels in fifty hours. Each level
 is one page, and **you play toward the panel**. The finish line is the moment the car drives into the picture June is
 drawing.

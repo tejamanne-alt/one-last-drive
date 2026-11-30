@@ -65,22 +65,13 @@ namespace OneLastDrive.Game
             aspect = aspect > 0.1f ? aspect : 16f / 9f;
             int side = _sim.CameraSide;   // the camera's side of the road (the L2 frames: the right, the car going left to right)
 
-            // Alongside: square to the road a little ahead of the car, so the car sits a little left of the middle (a
+            // Alongside: square to the road a little ahead of the car, so the car sits a little behind the middle (a
             // tenth of the half-width standing, a quarter at speed: the L2 frames keep it near the middle) with the
             // road it's going to ahead of it; its wheels CarLow up.
             float speed01 = Mathf.Clamp01(speed / 50f);
             float railFov = HFov + speed01 * 10f;
-            float lead = (0.1f + 0.15f * speed01) * Distance * Mathf.Tan(railFov * 0.5f * Mathf.Deg2Rad);
-            float sa = Mathf.Clamp(s + lead, 0f, road.Length);
-            var f = road.Sample(sa);
-            var right = new Vector3(f.Right.X, 0f, f.Right.Y) * side;
-            var mid = Conv.V(road.WorldAt(sa, body.Loc.D));
-            Vector3 railPos = mid + right * Distance;
-            railPos.y = Mathf.Max(mid.y + Height, Ground(railPos) + 1.2f);
-            float vfov = VFov(railFov, aspect);
-            float down = Mathf.Atan2(railPos.y - carPos.y, Distance);                       // to the car's wheels
-            float aim = Mathf.Atan((1f - 2f * CarLow) * Mathf.Tan(vfov * 0.5f * Mathf.Deg2Rad));
-            Vector3 railLook = railPos - right * Distance + Vector3.up * (-Mathf.Tan(down - aim) * Distance);
+            Rail(road, s, body.Loc.D, side, Distance, Height, railFov, 0.1f + 0.15f * speed01, CarLow, aspect, carPos, _land,
+                 out Vector3 railPos, out Vector3 railLook);
 
             // Trackside through a bend: on the camera's side of its apex, weighted in ahead of the bend and out after
             // it; back-to-back bends share the camera between their spots by their weights.
@@ -132,7 +123,32 @@ namespace OneLastDrive.Game
 
         private float Ground(Vector3 p) => _land != null ? _land(p.x, p.z) : p.y - 10f;
 
-        private static float VFov(float hfov, float aspect) =>
+        /// <summary>
+        /// A camera square to the road beside the car, the side-on shot (and the Panel Run's, PanelRig).
+        /// <paramref name="distance"/> metres off the car's lane on <paramref name="side"/> (1 the right, -1 the left),
+        /// <paramref name="height"/> above the road (and clear of the ground), <paramref name="hfov"/> degrees across the
+        /// screen. It stands <paramref name="lead"/> of the view's half-width ahead of the car, so the car sits that far
+        /// behind the middle with the road it's going to ahead of it, and it pitches so the car's wheels sit
+        /// <paramref name="carLow"/> of the screen height up from the bottom.
+        /// </summary>
+        public static void Rail(RoadPath road, float s, float d, int side, float distance, float height, float hfov, float lead,
+                                float carLow, float aspect, Vector3 carPos, System.Func<float, float, float> land,
+                                out Vector3 pos, out Vector3 look)
+        {
+            float ahead = lead * distance * Mathf.Tan(hfov * 0.5f * Mathf.Deg2Rad);
+            float sa = Mathf.Clamp(s + ahead, 0f, road.Length);
+            var f = road.Sample(sa);
+            var right = new Vector3(f.Right.X, 0f, f.Right.Y) * side;
+            var mid = Conv.V(road.WorldAt(sa, d));
+            pos = mid + right * distance;
+            pos.y = Mathf.Max(mid.y + height, (land != null ? land(pos.x, pos.z) : pos.y - 10f) + 1.2f);
+            float vfov = VFov(hfov, aspect);
+            float down = Mathf.Atan2(pos.y - carPos.y, distance);                           // to the car's wheels
+            float aim = Mathf.Atan((1f - 2f * carLow) * Mathf.Tan(vfov * 0.5f * Mathf.Deg2Rad));
+            look = pos - right * distance + Vector3.up * (-Mathf.Tan(down - aim) * distance);
+        }
+
+        public static float VFov(float hfov, float aspect) =>
             2f * Mathf.Atan(Mathf.Tan(hfov * 0.5f * Mathf.Deg2Rad) / aspect) * Mathf.Rad2Deg;
     }
 }

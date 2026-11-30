@@ -29,6 +29,9 @@ namespace OneLastDrive.Core
         public List<SalvageFind> Finds;
         public bool BossDefeated;
         public int CheckpointIndex = -1;
+        // The page's score so far (PageScore): kept through a restart from a checkpoint.
+        public float BestDrift;
+        public bool JuneHurt, JuneHeard;
 
         public LevelProgress Clone()
         {
@@ -43,6 +46,9 @@ namespace OneLastDrive.Core
                 Called = new HashSet<string>(Called),
                 BossDefeated = BossDefeated,
                 CheckpointIndex = CheckpointIndex,
+                BestDrift = BestDrift,
+                JuneHurt = JuneHurt,
+                JuneHeard = JuneHeard,
             };
             if (Finds != null)
             {
@@ -79,6 +85,14 @@ namespace OneLastDrive.Core
 
         private readonly SideSteer _sideSteer = new SideSteer();
         private bool _sliding;
+        /// <summary>The page's score as it's driven (Pages.cs), and its grade once it's finished.</summary>
+        public readonly PageScore Score;
+        public PageGrade Grade;
+        /// <summary>
+        /// On the page's last stretch, the Panel Run (Pages.cs): the camera eases into the page's colour-script frame and
+        /// the wheel steers itself, as on a side-on page.
+        /// </summary>
+        public bool InPanelRun => Def.Panel != null && Outcome == LevelOutcome.Running && Player.Loc.Path == 0 && Player.Loc.MainS >= Def.Panel.StartS;
         /// <summary>The side of the road a side-on level's camera stands on: 1 right (as the L2 frames), -1 left.</summary>
         public int CameraSide => Def.Land != null && Def.Land.OpenSide != 0 ? Def.Land.OpenSide : 1;
 
@@ -141,6 +155,7 @@ namespace OneLastDrive.Core
             Track = def.Track;
             Run = run;
             Progress = progress ?? new LevelProgress();
+            Score = new PageScore(def.Track);
             _rng = new Rng(def.Seed);
 
             if (def.ForcedVehicle != null && run.VehicleId != def.ForcedVehicle)
@@ -269,7 +284,11 @@ namespace OneLastDrive.Core
                 Emit(new SimEvent(SimEventType.SectionStart, Player.Position, 0, 0, Def.Title));
             }
 
-            if (cmd.Choice >= 0) Dialogue.Choose(cmd.Choice);
+            if (cmd.Choice >= 0)
+            {
+                if (Dialogue.AwaitingChoice) Progress.JuneHeard = true;   // answered her (Kept)
+                Dialogue.Choose(cmd.Choice);
+            }
             if (cmd.SkipLine) Dialogue.Skip();
 
             RunScript();
@@ -283,7 +302,7 @@ namespace OneLastDrive.Core
                 else { drive.Throttle = 0f; drive.Brake = 1f; drive.Boost = false; }
             }
             if (OutOfFuel) { drive.Throttle = 0f; drive.Boost = false; }
-            if (Def.SideOn) drive.Steer = _sideSteer.Steer(this, drive);   // side-on: the wheel is steered for the player
+            if (Def.SideOn || InPanelRun) drive.Steer = _sideSteer.Steer(this, drive);   // side-on: the wheel is steered for the player
             bool canBoost = Rush > 0.02f;
             drive.Boost = drive.Boost && canBoost;
             bool wasBoosting = Player.Boosting;
@@ -306,6 +325,7 @@ namespace OneLastDrive.Core
                 if (!_sliding) Emit(new SimEvent(SimEventType.DriftStart, Player.Position, Player.Speed, 0, "SKRRRT"));
             }
             _sliding = sliding;
+            Score.Tick(this, sliding, dt);
             if (wasGrounded && !Player.Grounded) Emit(new SimEvent(SimEventType.Airborne, Player.Position, Player.VerticalVelocity));
             if (!wasGrounded && Player.Grounded) OnLanded();
             if (Player.WallScrapeSpeed > 5f)
@@ -372,6 +392,7 @@ namespace OneLastDrive.Core
 
         public void DamagePlayer(float amount, HitZone zone, bool impact, string source = "other")
         {
+            if (Outcome == LevelOutcome.Running) Score.OnHit(this, amount, impact, source);
             if (Def.IsLeisure || Outcome != LevelOutcome.Running || amount <= 0f) return;
             float before = Run.Damage.Integrity;
             CarPart part = DamageModel.Apply(Run.Damage, amount, zone, Spec.ArmorRating, Mods);
@@ -1134,6 +1155,7 @@ namespace OneLastDrive.Core
                 {
                     var lm = LandmarkInView;
                     Run.Photos.Add(lm.Id);
+                    Progress.JuneHeard = true;   // stopped for what she pointed at (Kept)
                     AddBond(2f, "photo");
                     Emit(new SimEvent(SimEventType.PhotoTaken, Track.Paths[lm.Path].WorldAt(lm.S, lm.D), 0, Def.Landmarks.IndexOf(lm), lm.Name));
                     Moment(ComicMoment.Photo, "KLIK!");
@@ -1161,6 +1183,7 @@ namespace OneLastDrive.Core
                 {
                     Progress.UsedOverlooks.Add(ov.Id);
                     HoldingAtOverlook = true;
+                    Progress.JuneHeard = true;   // pulled over where she asked (Kept)
                     _leaveOverlookTimer = 0f;
                     AddBond(4f, "overlook");
                     Emit(new SimEvent(SimEventType.OverlookStop, w, 0, 0, ov.Name));
@@ -1286,6 +1309,7 @@ namespace OneLastDrive.Core
                 return;
             }
             Outcome = LevelOutcome.Complete;
+            Grade = PageScore.Grade(Def, Progress, true);
             Run.LastLevel = Def.Number;
             FireEvent(TriggerKind.LevelEnd, null);
             Emit(new SimEvent(SimEventType.LevelComplete, Player.Position, 0, Def.Number, Def.SafeStopName ?? Def.Title));
