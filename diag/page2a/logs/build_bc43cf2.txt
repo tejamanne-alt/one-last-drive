@@ -1,0 +1,8 @@
+ 8.9 kb	 0.0% Assets/OneLastDrive/Resources/Shaders/ComicWater.shader
+Compiling shader "OneLastDrive/ComicWater"
+Serialized binary data for shader OneLastDrive/ComicWater in 0.00s
+Shader warning in 'OneLastDrive/ComicRoad': use of potentially uninitialized variable (OLD_PaintRoad) at Assets/OneLastDrive/Resources/Shaders/ComicRoadPaint.cginc(69) (on glcore)
+Shader warning in 'OneLastDrive/ComicRoad': use of potentially uninitialized variable (OLD_PaintRoad) at Assets/OneLastDrive/Resources/Shaders/ComicRoadPaint.cginc(69) (on vulkan)
+Start importing Assets/OneLastDrive/Resources/Shaders/ComicWater.shader using Guid(827cafcf98e9515e490d2e616244a8d4) (ShaderImporter)Launched and connected shader compiler UnityShaderCompiler after 0.02 seconds
+[DiagBuild] result Succeeded, 0 errors, 416088900 bytes
+[DiagBuild] scenes: Assets/OneLastDrive/Scenes/Boot.unity; m_InstancingStripping=0

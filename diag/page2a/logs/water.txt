@@ -1,0 +1,2 @@
+[WaterDiag] L2_2300 river 1: active=True enabled=True mat=OneLastDrive/ComicWater supported=True bounds min=(2033.5, -12.5, -500.5) max=(2072.5, -12.5, 700.3) car=(2015.7, -9.5, 49.6) closest=18.0 m, verts=434
+[WaterDiag] L2_2330 river 1: active=True enabled=True mat=OneLastDrive/ComicWater supported=True bounds min=(2033.5, -12.5, -500.5) max=(2072.5, -12.5, 700.3) car=(2024.6, -10.2, 79.1) closest=9.2 m, verts=434
