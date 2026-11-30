@@ -391,8 +391,8 @@ The order is hidden, then a chase into first light. The night is for hiding, and
 **Drift moment.** A silent drift round a right-angle adobe corner, the beam sweeping the wall behind.
 
 **Story: Radio Silence.** At 04:10, Kessler's last transmission is cut off mid-sentence. They're on their own. June
-writes the hours left on a strip of tape under Cal's watch: "36". It's wrong, because she forgot the time zones. Cal
-corrects it to "35" and leaves it there.
+writes the hours left on a strip of tape under Cal's watch: "14". It's wrong: she forgot the clocks go back again in Arizona. Cal
+corrects it to "15" and leaves it there.
 
 **After the page (06:45 MDT to 11:00 MST).** I-40 west at dawn, 520 km to Flagstaff by 10:00 Arizona time. The
 Syndicate holds I-40 beyond Flagstaff, so Cal turns south on I-17, down off the plateau into the desert.
@@ -430,7 +430,7 @@ The order is chaos then calm. The chase first, then the Choice, then the heat an
 
 **Drift moment.** The canyon bend where the Prelate overshoots and the Stratos doesn't.
 
-**Story: Will we make it?** By the steaming car, June asks. Cal checks the watch, then the tape: "Seven hours." He
+**Story: Will we make it?** By the steaming car, June asks. Cal checks the watch, then the tape: "Six and a half hours." He
 doesn't answer her question; he gets out the tools.
 
 **After the page (12:00 to 16:45 PDT).** Phoenix, then I-10 west, 600 km across the desert. The Syndicate's blockade
