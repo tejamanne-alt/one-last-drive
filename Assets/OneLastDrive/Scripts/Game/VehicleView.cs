@@ -368,7 +368,7 @@ namespace OneLastDrive.Game
         private void WeakPoint(Transform t, float hp, float max, float lastHit)
         {
             if (t == null) return;
-            var r = t.GetComponentInChildren<Renderer>();
+            var r = t.GetComponentInChildren<MeshRenderer>();     // the part's mesh, not the fire burning on it
             float k = Mathf.Clamp01(hp / max);
             // Atlas-coloured weak points go from yellow to burnt; textured ones keep their paint job and redden.
             if (r != null) ComicMaterials.Apply(r, Color.Lerp(new Color(0.15f, 0.12f, 0.1f), new Color(0.95f, 0.75f, 0.2f), k), Color.white, Color.white, 1f, 1f,
