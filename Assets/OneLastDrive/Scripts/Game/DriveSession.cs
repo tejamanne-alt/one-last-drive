@@ -147,7 +147,7 @@ namespace OneLastDrive.Game
                 _entities.BeforeStep();
                 _entities.BeforeStepBoss();
                 _input.SteerFor = Sim.Player;
-                var cmd = DiagCmd ?? (Parked ? new PlayerCommands { Choice = -1, Drive = new DriveInput { Brake = 1f } }
+                var cmd = DiagCmd ?? (Parked ? new PlayerCommands { Choice = -1, Drive = new DriveInput { Handbrake = true } }   // DIAG: art has Brake = 1f, which reverses a stopped car
                         : Attract ? _bot.Drive(Sim, LevelSim.FixedDt) : _input.Consume());   // DIAG: DiagCmd
                 if (cmd.Photo) { DiagPhotoCmds++; Debug.Log($"[PhotoDiag] frame {Time.frameCount}: Consume() returned Photo=true; LandmarkInView={(Sim.LandmarkInView != null ? Sim.LandmarkInView.Name : "null")}"); }   // DIAG
                 Sim.Tick(LevelSim.FixedDt, cmd);

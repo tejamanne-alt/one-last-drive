@@ -254,12 +254,14 @@ namespace OneLastDrive.Game
             car.Velocity = System.Numerics.Vector2.Zero;
             car.YawRate = 0f;
             session.Parked = true;
+            Debug.Log($"[ZombieDiag] stage at simT={sim.Time:F2} carPos={car.Pos2} speed={car.Velocity.Length():F2}");   // DIAG
             var rng = new System.Random(7);
             for (int i = 0; i < crowd; i++)
             {
                 float a = (i + 0.5f) / crowd * Mathf.PI * 2f, r = 4f + (float)rng.NextDouble() * 5f;
                 var p = car.Pos2 + new System.Numerics.Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
                 var z = Add(sim, i % 7 == 6 ? ZombieType.Runner : ZombieType.Shambler, p);
+                Debug.Log($"[ZombieDiag] stage crowd {i}: {(z == null ? "NOT SPAWNED (cap)" : "id=" + z.Id)} active={sim.Zombies.CountActive()}");   // DIAG
                 if (z != null) z.State = ZombieState.Chase;
             }
             if (!riders) return;
@@ -324,6 +326,19 @@ namespace OneLastDrive.Game
             {
                 if (hide.Contains("driver") && view.Driver != null) view.Driver.gameObject.SetActive(false);
                 if (hide.Contains("passenger") && view.Passenger != null) view.Passenger.gameObject.SetActive(false);
+            }
+            if (Arg("-diagZombies") != null)   // DIAG: every zombie's state and distance from the car
+            {
+                var zs = session.Sim.Zombies.All; var cp = session.Sim.Player.Pos2; var zb = new StringBuilder();
+                int near = 0;
+                foreach (var z in zs)
+                {
+                    if (z.Removed) continue;
+                    float d = System.Numerics.Vector2.Distance(z.Pos2, cp);
+                    if (d < 15f) near++;
+                    if (d < 15f) zb.Append($"\n[ZombieDiag]   id={z.Id} {z.Type} {z.State} d={d:F1} place={z.Place} slot={z.LatchSlot} blows={z.Blows}");
+                }
+                Debug.Log($"[ZombieDiag] {frame} simT={session.Sim.Time:F2} carPos={session.Sim.Player.Pos2} parked={session.Parked} active={session.Sim.Zombies.CountActive()} total={zs.Count} within15m={near} carSpeed={session.Sim.Player.Velocity.Length():F2}" + zb);
             }
             if (Arg("-diagSeat") == null) return;
             var body = view.Body;
