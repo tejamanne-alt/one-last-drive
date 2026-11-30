@@ -398,6 +398,19 @@ namespace OneLastDrive.Game
                 }
                 Debug.Log($"[ZombieDiag] {frame} simT={session.Sim.Time:F2} carPos={session.Sim.Player.Pos2} parked={session.Parked} active={session.Sim.Zombies.CountActive()} total={zs.Count} within15m={near} carSpeed={session.Sim.Player.Velocity.Length():F2}" + zb);
             }
+            if (Arg("-diagWater") != null)   // DIAG: where the river meshes are, against the car
+            {
+                var car = session.PlayerView.transform.position;
+                int n = 0;
+                foreach (var mr in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                {
+                    if (mr.gameObject.name != "River") continue;
+                    n++;
+                    var b = mr.bounds;
+                    Debug.Log($"[WaterDiag] {frame} river {n}: active={mr.gameObject.activeInHierarchy} enabled={mr.enabled} mat={(mr.sharedMaterial != null ? mr.sharedMaterial.shader.name + " supported=" + mr.sharedMaterial.shader.isSupported : "null")} bounds min={b.min:F1} max={b.max:F1} car={car:F1} closest={Vector3.Distance(b.ClosestPoint(car), car):F1} m, verts={mr.GetComponent<MeshFilter>().sharedMesh.vertexCount}");
+                }
+                if (n == 0) Debug.Log($"[WaterDiag] {frame} no River objects; car={car:F1}");
+            }
             if (Arg("-diagSeat") == null) return;
             var body = view.Body;
             var bb = ModelLibrary.MeshBounds(body);
