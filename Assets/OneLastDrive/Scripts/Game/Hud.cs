@@ -63,6 +63,9 @@ namespace OneLastDrive.Game
                 case SimEventType.Landed:
                     if (e.Text != null) Word(e.Position + new System.Numerics.Vector3(0, 1.8f, 0), e.Text, 56 + Mathf.Clamp(e.Value * 1.2f, 0, 50), e.Type == SimEventType.BloaterExploded ? new Color(0.6f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
                     break;
+                case SimEventType.DriftStart:
+                    Word(e.Position + new System.Numerics.Vector3(0, 1.3f, 0), e.Text, 50, new Color(1f, 0.92f, 0.75f));
+                    break;
                 case SimEventType.GearUsed:
                     if (e.Text != null && e.Text != "select") Word(e.Position + new System.Numerics.Vector3(0, 1.2f, 0), e.Text, 46, new Color(0.6f, 0.85f, 1f));
                     break;

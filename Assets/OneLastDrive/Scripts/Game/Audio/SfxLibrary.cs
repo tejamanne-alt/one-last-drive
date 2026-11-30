@@ -19,6 +19,7 @@ namespace OneLastDrive.Game.Audio
                 case SfxKind.ZombieHit: return 0.55f;
                 case SfxKind.ZombieSplat: return 0.5f;
                 case SfxKind.Scrape: return 0.45f;
+                case SfxKind.Skid: return 0.42f;
                 case SfxKind.UiMove: return 0.35f;
                 case SfxKind.UiConfirm:
                 case SfxKind.UiBack: return 0.45f;
@@ -96,6 +97,10 @@ namespace OneLastDrive.Game.Audio
                 case SfxKind.Scrape:
                     b = Buf(0.9f);
                     Scrape(b, ref r);
+                    break;
+                case SfxKind.Skid:
+                    b = Buf(1.1f);
+                    Skid(b, ref r);
                     break;
                 case SfxKind.MetalClank:
                     b = Buf(0.6f);
@@ -491,6 +496,26 @@ namespace OneLastDrive.Game.Audio
                 float n = r.Signed();
                 float s = bp1.Process(n) * 1.2f + bp2.Process(n) + bp3.Process(n) * 0.8f;
                 b[i] += s * 2.5f * rasp * Dsp.AHR(t, 0.03f, 0.7f, 0.15f);
+            }
+        }
+
+        /// <summary>
+        /// Tyres sliding sideways: a rubber squeal (a wavering tone near 1.1 kHz with its harmonics, stuttering as the tread
+        /// grips and lets go) over a hiss of grit. For the start of a drift (owner, 30 Nov 2026: "great for drifting").
+        /// </summary>
+        private static void Skid(float[] b, ref AudioRand r)
+        {
+            var hiss = Biquad.BandPass(Sr, 3200f, 1.5f);
+            float phase = 0f, grip = 1f;
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = i / Sr;
+                if (i % (int)(Sr / 40f) == 0) grip = r.Range(0.65f, 1f);
+                float f = 1080f + 70f * MathF.Sin(2f * MathF.PI * 7f * t) + 25f * MathF.Sin(2f * MathF.PI * 19f * t) - 120f * t;
+                phase += 2f * MathF.PI * f / Sr;
+                float tone = MathF.Sin(phase) + 0.45f * MathF.Sin(2f * phase + 0.6f) + 0.2f * MathF.Sin(3f * phase + 1.3f);
+                float env = Dsp.AHR(t, 0.04f, 0.7f, 0.3f);
+                b[i] += (tone * 0.32f * grip + hiss.Process(r.Signed()) * 0.5f) * env;
             }
         }
 

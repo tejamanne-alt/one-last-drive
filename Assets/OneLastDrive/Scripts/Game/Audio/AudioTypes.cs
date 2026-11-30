@@ -8,6 +8,7 @@ namespace OneLastDrive.Game.Audio
         Barrel, Fence, Landing, Checkpoint, Fail, BondUp, CameraShutter, RadioStatic,
         UiMove, UiConfirm, UiBack, HoodPop, EngineStart, Horn,
         ZombieGroan, ZombieSnarl, PanelBang,
+        Skid,
     }
 
     /// <summary>Score cues. Battle and Boss are layered: drums, guitar and synth score rise with intensity.</summary>

@@ -78,6 +78,7 @@ namespace OneLastDrive.Core
         public LevelProgress Progress;
 
         private readonly SideSteer _sideSteer = new SideSteer();
+        private bool _sliding;
         /// <summary>The side of the road a side-on level's camera stands on: 1 right (as the L2 frames), -1 left.</summary>
         public int CameraSide => Def.Land != null && Def.Land.OpenSide != 0 ? Def.Land.OpenSide : 1;
 
@@ -296,6 +297,15 @@ namespace OneLastDrive.Core
                 Rush = MathX.Max(0f, Rush - 0.28f * dt);
                 if (!wasBoosting) Emit(new SimEvent(SimEventType.BoostStart, Player.Position, 0, 0, "VRRRM"));
             }
+            // A slide (drifting, the car well across its line) fills the Rush meter as rams do, and each one starts with
+            // a squeal (owner, 30 Nov 2026: "The roads should be great for drifting").
+            bool sliding = Player.Drifting && Player.Grounded && MathX.Abs(Player.SlipAngle) > 0.22f && Player.Speed > 12f;
+            if (sliding)
+            {
+                AddRush(0.06f * dt);
+                if (!_sliding) Emit(new SimEvent(SimEventType.DriftStart, Player.Position, Player.Speed, 0, "SKRRRT"));
+            }
+            _sliding = sliding;
             if (wasGrounded && !Player.Grounded) Emit(new SimEvent(SimEventType.Airborne, Player.Position, Player.VerticalVelocity));
             if (!wasGrounded && Player.Grounded) OnLanded();
             if (Player.WallScrapeSpeed > 5f)
