@@ -20,6 +20,7 @@ namespace OneLastDrive.Core
         /// <summary>Hold the handbrake through tight bends at speed, braking less for them (attract mode on side-on roads,
         /// and the look capture's drift shots).</summary>
         public bool DriftBends;
+        private float _whipFor, _whipCool, _circledFull;
         public int ChoiceStyle;          // 0 = kindest answer, 1 = first answer, 2 = coldest answer
 
         private int _targetPath;
@@ -239,6 +240,24 @@ namespace OneLastDrive.Core
             }
             if (sim.AtPump) { cmd.Drive = new DriveInput { Handbrake = true }; return cmd; }
 
+            // A fuel stop under siege (page 5): slow in, then circle the pumps on DRIFT until the tank is nearly full.
+            var dn = sim.Def.Donut;
+            // Full, it breaks out once facing up the road, or after a few more seconds round.
+            if (sim.Circling && sim.Run.Fuel >= sim.Spec.FuelCapacity - 2f)
+            {
+                _circledFull += dt;
+                bool facing = Vector2.Dot(p.Forward, path.Sample(s).Tangent) > 0.75f;
+                if (!facing && _circledFull < 5f) { cmd.Drive = new DriveInput { Handbrake = true, Throttle = 0.5f }; return cmd; }
+            }
+            else _circledFull = 0f;
+            if (dn != null && p.Loc.Path == 0 && sim.Run.Fuel < sim.Spec.FuelCapacity - 2f && (sim.Circling || sim.Run.Fuel < sim.Spec.FuelCapacity * 0.6f))
+            {
+                float toPumps = Vector2.Distance(p.Pos2, MathX.XZ(track.Main.WorldAt(dn.S, dn.D)));
+                if (sim.Circling || toPumps < dn.Reach - 4f) { cmd.Drive = new DriveInput { Handbrake = true, Throttle = 0.5f }; return cmd; }
+                float ahead = dn.S - p.Loc.MainS;
+                if (ahead > 0f && ahead < 80f) targetSpeed = MathX.Min(targetSpeed, 9f + ahead * 0.15f);
+            }
+
             // Leisure: photos, the overlook, the radio.
             if (sim.Def.IsLeisure)
             {
@@ -273,6 +292,11 @@ namespace OneLastDrive.Core
             float fwd = p.ForwardSpeed;
             targetSpeed = MathX.Min(targetSpeed, CornerSpeed(path, s, fwd) * (DriftBends ? 1.25f : 1f));
             bool drift = DriftBends && fwd > 15f && MathX.Abs(path.Sample(MathX.Min(path.Length, s + 3f)).Curvature) > 1f / 75f;
+            // Side-on, a gang's rider or boss alongside: a short slide swings the tail into it (the tail-whip).
+            _whipCool -= dt;
+            if (sim.Def.SideOn && _whipCool <= 0f && fwd > 13f && SideSteer.Alongside(sim) != 0f) { _whipFor = 0.6f; _whipCool = 1.6f; }
+            _whipFor -= dt;
+            if (_whipFor > 0f) drift = true;
             float throttle = MathX.Clamp((targetSpeed - fwd) * 0.25f + 0.15f, 0f, 1f);
             float brake = fwd > targetSpeed + 3f ? MathX.Clamp((fwd - targetSpeed) * 0.12f, 0f, 1f) : 0f;
             if (brake > 0f) throttle = 0f;

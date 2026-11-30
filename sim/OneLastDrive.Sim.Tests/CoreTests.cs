@@ -200,8 +200,8 @@ public class CoreTests
     [Theory]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(5)]
     [InlineData(8)]
-    [InlineData(9)]
     public void TheLandNeverStandsInWalls(int level)
     {
         // Off the road the land climbs between a switchback's legs and round climbing bends; it never steps (Level 8's
@@ -231,8 +231,8 @@ public class CoreTests
     [Theory]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(5)]
     [InlineData(8)]
-    [InlineData(9)]
     public void TheRoadsideStripNeverLaysLandOverTheRoad(int level)
     {
         // The fine ground beside the road stops at a bend's centre and short of another stretch (it ran on across tight
@@ -262,8 +262,8 @@ public class CoreTests
     [Theory]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(5)]
     [InlineData(8)]
-    [InlineData(9)]
     public void TheRoadsideStripLeavesNoHoleInTheGround(int level)
     {
         // The land's tiles leave the ground within the corridor and 44 m of the main road to the strip; where the strip
@@ -386,6 +386,32 @@ public class CoreTests
     }
 
     /// <summary>A side-on level: 200 m straight, a 90 degree left on a 40 m radius, then straight on.</summary>
+    [Theory]
+    [InlineData(1f)]
+    [InlineData(-1f)]
+    public void TheTailWhipTakesDownABikeAlongside(float side)
+    {
+        // docs/NINE_LEVELS.md page 5: side-on there's no steering, so DRIFT beside a rider swings the car's tail across
+        // into it. A bike riding level with the car's back wheels, a lane over, at the car's speed.
+        var sim = SideOnBend();
+        var p = sim.Player;
+        p.PlaceOnTrack(sim.Track, 0, 40f, 1.6f);
+        p.Velocity = p.Forward * 20f;
+        var bike = sim.Gangs.Spawn(GangRole.Bike, 38.5f, 1.6f + side * 3.4f, false);
+        bike.Body.Velocity = bike.Body.Forward * 20f;
+        bool whipped = false;
+        for (int i = 0; i < 60 * 3 && !whipped; i++)
+        {
+            sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = 0.6f, Handbrake = i < 40 } });
+            var ev = new List<SimEvent>();
+            sim.DrainEvents(ev);
+            whipped = ev.Exists(e => e.Type == SimEventType.CarImpact && e.Text == "WHAM");
+        }
+        _out.WriteLine($"side {side}: whipped {whipped}, bike {(bike.Active ? "up" : "down")}");
+        Assert.True(whipped, "the tail caught the bike");
+        Assert.False(bike.Active, "the bike went down");
+    }
+
     private static LevelSim SideOnBend()
     {
         var def = new LevelDef { Number = 98, Title = "Side", Type = LevelType.Battle, Time = TimeOfDay.Afternoon, EndMainS = 900f, Seed = 5, View = ViewStyle.Side };
@@ -556,6 +582,44 @@ public class CoreTests
             var w = road.WorldAt(s, d);
             Assert.True(land.LotAt(w.X, w.Z) > 0.5f, $"({s}, {d}) is in the lot");
         }
+    }
+
+    [Fact]
+    public void Page5EndsInFrame6WithTheStationBehindAndTheWindmillAhead()
+    {
+        // docs/NINE_LEVELS.md, frame 6: from the road home, the station behind the car at the frame's left (0.2 across),
+        // the car at 0.6, the windmill ahead of it (0.82), nothing between the camera and the car. The pumps of the fuel
+        // stop under siege stand in the station's forecourt, clear of the road home.
+        var def = Level05Shamrock.Build();
+        var panel = def.Panel;
+        var road = def.Track.Main;
+        var end = road.Sample(def.EndMainS);
+        var right = new Vector2(end.Right.X, end.Right.Y) * panel.Side;
+        var eye = new Vector2(end.Position.X, end.Position.Z) + right * panel.Distance;
+        float half = MathF.Tan(panel.HFov * 0.5f * MathF.PI / 180f);
+        float Across(PropPlacement pr)
+        {
+            var w = def.Track.Paths[pr.Path].WorldAt(pr.S, pr.D);
+            var to = new Vector2(w.X, w.Z) - eye;
+            float depth = -Vector2.Dot(to, right), side = Vector2.Dot(to, new Vector2(-right.Y, right.X));
+            return 0.5f + side / depth / (2f * half);
+        }
+        float station = Across(def.Props.Find(p => p.Model == "gas_station"));
+        float windmill = Across(def.Props.FindLast(p => p.Model == "windmill"));
+        _out.WriteLine($"station {station:0.00} across, windmill {windmill:0.00}, car {panel.CarX:0.00}");
+        Assert.InRange(station, 0.1f, 0.3f);
+        Assert.InRange(windmill, 0.72f, 0.92f);
+        foreach (var p in def.Props)
+        {
+            // In the frame and nearer the camera than the car's far side.
+            var w = def.Track.Paths[p.Path].WorldAt(p.S, p.D);
+            var to = new Vector2(w.X, w.Z) - eye;
+            float depth = -Vector2.Dot(to, right), side = Vector2.Dot(to, new Vector2(-right.Y, right.X));
+            Assert.False(depth > 0f && depth < panel.Distance - 1f && MathF.Abs(side) < depth * half + 2f, $"{p.Model} at {p.S:0} stands between the camera and the car");
+        }
+        var pumps = road.WorldAt(def.Donut.S, def.Donut.D);
+        var land = new Landscape(def);
+        Assert.True(land.LotAt(pumps.X, pumps.Z) > 0.5f, "the pumps stand on the forecourt");
     }
 
     [Fact]

@@ -10,6 +10,8 @@ This replaces the eighteen-level list in [GDD.md](GDD.md) and the nine-of-eighte
 (`art/references/look/L2_colour_script.png`), and the whole trip takes two days. The story, characters, cars and
 systems are the GDD's. What changes is the shape of the game, its clock, and the rules that make it unusual.
 
+_The models the pages need, and what stands in for them until they're made: [MODELS_NEEDED.md](MODELS_NEEDED.md)._
+
 _This is the game's plan. The owner approved it on 30 Nov 2026, with the four decisions below that change their
 earlier choices: "I'm good with all the four decisions. But get the best." This session builds it a page at a time,
 and the Unity session checks each page. Nothing is built yet except where marked **built**._
@@ -301,7 +303,7 @@ The order is chaos throughout.
 
 ---
 
-## Page 5: Tail-whip (Shamrock, Texas, Saturday 19:20 CDT, last light) **built side-on**
+## Page 5: Tail-whip (Shamrock, Texas, Saturday 19:20 CDT, last light) **built** (`Level05Shamrock`; what's in it: [PAGES.md](PAGES.md#page-5-tail-whip))
 
 **Frame 6:** the shut filling station, its pumps and windmill, the car side-on. In this script it's re-lit to the last
 blue light after sunset (19:05). The station's last bulb flickers on.
@@ -516,7 +518,7 @@ panel freeze. Three new pieces, used on every page:
 | Level 2, Joliet to Pontiac (built, side-on) | Page 2. Move to dawn; add the car-park wake-up, the silence rule and the Panel Run. |
 | Level 3, Springfield (built) | Its Rust Saints and roadblock move to page 3's toll. |
 | Level 8, Under the Stars (built) | Page 6, on the caprock near Adrian; add lights-off, the rhythm drifts and June's watch. |
-| Level 9, Shamrock to Amarillo (built, side-on) | Page 5, re-lit to dusk; add the Dust Kings, the donut defence and the grader. The car is the Kestrel. |
+| Level 9, Shamrock to Amarillo (built, side-on) | Page 5, **built** (`Level05Shamrock`): re-lit to dusk, with the Dust Kings, the donut defence and the grader, in the Kestrel. |
 | Levels 1, 4, 7 | Pages 1, 3 and 4, from LEVEL_SHEET.md, with page 1 moved to the Skyway. |
 | Levels 11, 12, 13, 17, 18 | Folded into pages 7 to 9 (Albuquerque's twist, the Stratos, Bishop's chase, the pier). |
 | Levels 5, 6, 10, 14, 15, 16 | Cut. Galena's car switch becomes the storm chasers' garage; the semi truck, Oatman and the Mojave night are dropped. |

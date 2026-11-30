@@ -141,25 +141,29 @@ public class PlaythroughTests
     }
 
     [Fact]
-    public void Level9SideOnBattleIsCompletable()
+    public void Page5TailWhipIsCompletable()
     {
+        // docs/NINE_LEVELS.md page 5: in the Kestrel, side-on, the Dust Kings whipped off by the car's tail, the tank
+        // filled circling the pumps under siege, the grader brought down by three whips in its back wheels.
         var bot = new AutoDriver();
-        // As a run reaches it: out of Level 8 in the Coronet, the Stallion in storage.
         var run = Level08UnderTheStars.StandaloneRun();
-        run.Stored.Add(new StoredVehicle { VehicleId = VehicleCatalog.Stallion, Damage = new CarDamage { Armor = 0.8f } });
-        var r = Play(Level09ShamrockToAmarillo.Build(), run, bot, 900f, "l9");
-        Report("L9 side-on", r);
+        var r = Play(Level05Shamrock.Build(), run, bot, 900f, "p5");
+        Report("P5 tail-whip", r);
         Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
-        Assert.Equal(VehicleCatalog.Stallion, r.Sim.Run.VehicleId);
-        Assert.DoesNotContain(r.Sim.Run.Stored, v => v.VehicleId == VehicleCatalog.Stallion);
-        Assert.True(r.Count(SimEventType.ZombieKilled) > 30, "kills " + r.Count(SimEventType.ZombieKilled));
+        Assert.Equal(VehicleCatalog.Kestrel, r.Sim.Run.VehicleId);
+        Assert.True(r.Sim.Progress.BossDefeated, "the grader is down");
+        Assert.Contains(r.Events, e => e.Type == SimEventType.Refuelled);
+        Assert.True(r.Count(SimEventType.ZombieKilled) > 20, "kills " + r.Count(SimEventType.ZombieKilled));
+        int whips = r.Events.FindAll(e => e.Type == SimEventType.CarImpact && e.Text == "WHAM").Count;
+        _out.WriteLine($"  whips on riders {whips}, gangs wrecked {r.Count(SimEventType.GangWrecked)}");
+        Assert.True(whips >= 2, "the tail whipped riders " + whips);
     }
 
     [Theory]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(5)]
     [InlineData(8)]
-    [InlineData(9)]
     public void EveryRoadCanBeDriftedThrough(int level)
     {
         // A robot that holds the handbrake through every tight bend still gets to the end, and spends a good while sideways.

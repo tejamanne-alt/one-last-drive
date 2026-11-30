@@ -43,7 +43,7 @@ tools/
 | `Salvage.cs` | The Salvage Check: Ready, Needs a part, Needs fuel, Dead. |
 | `RunState.cs` | Everything that carries between levels (car, damage, fuel, scrap, parts, upgrades, Bond, flags). JsonUtility-friendly. |
 | `Story.cs` | Cutscene pages, safe stops, the level registry. |
-| `Levels/` | Page 2 Silence: Pontiac (side-on, `Level02Pontiac`), Level 3 Springfield, Level 8 Under the Stars and Level 9 Shamrock to Amarillo (side-on), authored in code, plus shared barks. |
+| `Levels/` | Page 2 Silence: Pontiac (side-on, `Level02Pontiac`), page 5 Tail-whip: Shamrock (side-on, `Level05Shamrock`), Level 3 Springfield and Level 8 Under the Stars, authored in code, plus shared barks. |
 | `AutoDriver.cs` | A robot driver for the tests and the title screen's attract mode. |
 
 The simulation is deterministic for a given seed and input stream (there is a test for it), so a

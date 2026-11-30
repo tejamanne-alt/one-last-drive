@@ -51,7 +51,7 @@ do, and each one starts with a tyre squeal and a "SKRRRT" in the air.
 | Level | Look | Type | What's on the road |
 | --- | --- | --- | --- |
 | **2. Silence: Pontiac** (`Levels/Level02Pontiac.cs`, page 2 of [NINE_LEVELS.md](NINE_LEVELS.md)) | L2's Illinois frame: the diner and water tower behind the corn, poles along the far side; Saturday dawn | Battle | The dead in the diner's car park, a nearly dry tank to fill at its pump, the corn road, a crest, three hairpins down to the Vermilion, and back past the diner into its frame. Silent: no talk, radio or music; June answers the driving ([PAGES.md](PAGES.md#page-2-silence)). |
-| **9. Shamrock to Amarillo** (`Levels/Level09ShamrockToAmarillo.cs`) | L2's Texas frame: the shut filling station, its pumps and windmill; midday | Battle | Crowds of the dead to plough through, runners, a bloater, a wreck field, two crests to fly, an oil field. Back in the Stallion: the forced switch takes it out of storage as it was left. The Dust Kings' convoy and boss in the design aren't built yet. |
+| **Page 5, Tail-whip** (`Levels/Level05Shamrock.cs`, was Level 9) | L2's Texas frame: the shut filling station, its pumps and windmill, at the last light | Battle | The tail-whip, the fuel stop under siege and the Dust Kings' grader ([PAGES.md](PAGES.md#page-5-tail-whip)). In the Kestrel. |
 
 ## Checks
 

@@ -53,7 +53,7 @@ namespace OneLastDrive.Core
 
         public GangUnit Spawn(GangRole role, float mainS, float d, bool parked, float yawOffset = 0f)
         {
-            var spec = VehicleCatalog.Get(role == GangRole.Bike ? VehicleCatalog.SaintsBike : VehicleCatalog.SaintsRaider);
+            var spec = VehicleCatalog.Get(role == GangRole.Bike ? _sim.Def.GangBike : _sim.Def.GangRaider);
             var u = new GangUnit
             {
                 Id = _nextId++,
@@ -308,9 +308,11 @@ namespace OneLastDrive.Core
         public float HookAngle;        // view: arm swing, -1..1
         public float LastHitTime = -10f;
         public float StuckTimer, ReverseTimer;
+        public int Whips;              // tail-whips taken in its back wheels (a grader's)
 
-        public bool HookDisabled => Winch <= 0f;
-        public float Health01 => MathX.Clamp01((MathX.Max(0, TankL) + MathX.Max(0, TankR)) / (2f * Def.TankHp));
+        public bool HookDisabled => Winch <= 0f || Def.Whips > 0;
+        public float Health01 => Def.Whips > 0 ? 1f - Whips / (float)Def.Whips
+            : MathX.Clamp01((MathX.Max(0, TankL) + MathX.Max(0, TankR)) / (2f * Def.TankHp));
     }
 
     public sealed class BossSystem
@@ -349,6 +351,13 @@ namespace OneLastDrive.Core
                 return;
             }
 
+            // A page's Panel Run is the car's alone (docs/PAGES.md): a boss still up drops back and is left behind.
+            if (_sim.InPanelRun)
+            {
+                body.Step(dt, new DriveInput { Brake = 0.6f }, _sim.Track);
+                if (body.Speed < 1f) b.Removed = true;
+                return;
+            }
             b.Cooldown -= dt;
             b.PatternTimer -= dt;
             RoadPath main = _sim.Track.Main;
@@ -361,7 +370,8 @@ namespace OneLastDrive.Core
             switch (b.Pattern)
             {
                 case BossPattern.Chase:
-                    targetRel = relS > 0 ? 10f : -3f;
+                    // (A grader rides beside the car's tail, where a whip can reach its back wheels.)
+                    targetRel = b.Def.Whips > 0 ? -2.5f : relS > 0 ? 10f : -3f;
                     targetD = pD + (myD > pD ? 3.6f : -3.6f);
                     if (b.PatternTimer <= 0f) NextPattern(b, relS);
                     break;
@@ -424,6 +434,18 @@ namespace OneLastDrive.Core
         private void NextPattern(BossUnit b, float relS)
         {
             float r = _rng.Value();
+            if (b.Def.Whips > 0)
+            {
+                // A grader: no hook and no barrels. It shoulders in with its blade across the lanes, or rides alongside.
+                if (r < 0.35f)
+                {
+                    b.Pattern = BossPattern.SideRam; b.PatternTimer = 2.2f;
+                    _sim.Emit(new SimEvent(SimEventType.BossTelegraph, b.Body.Position, 1f, 2, "ram"));
+                    _sim.Bark("boss_ram", 0f);
+                }
+                else b.PatternTimer = _rng.Range(2f, 3.5f);
+                return;
+            }
             if (!b.HookDisabled && r < 0.42f)
             {
                 b.Pattern = BossPattern.HookWindup; b.PatternTimer = 2.6f;
@@ -467,6 +489,12 @@ namespace OneLastDrive.Core
             float dmg = closing * 7f * ramMul;
             if (closing < 3f) return;
             b.LastHitTime = _sim.Time;
+            if (b.Def.Whips > 0)
+            {
+                // A grader shrugs off a ram: only the tail-whip into its back wheels brings it down (Whip).
+                _sim.Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(c.Point, b.Body.Position.Y + 1f), closing, -1, "CLANK"));
+                return;
+            }
             if (MathX.Abs(local.X) > spec.HalfWidth * 0.6f && local.Y > -spec.HalfLength * 0.65f && local.Y < spec.HalfLength * 0.35f)
             {
                 bool left = local.X < 0f;
@@ -480,6 +508,24 @@ namespace OneLastDrive.Core
             {
                 _sim.Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(c.Point, b.Body.Position.Y + 1f), closing, -1, "CLANK"));
             }
+        }
+
+        /// <summary>The car's tail whipped into a grader (LevelSim's tail-whip): it counts in its back wheels.</summary>
+        public void Whip(BossUnit b, Vector2 tail)
+        {
+            if (b.Def.Whips <= 0 || b.Defeated) return;
+            var local = b.Body.ToLocal(tail);
+            if (local.Y > b.Body.Spec.HalfLength * 0.2f)
+            {
+                _sim.Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(tail, b.Body.Position.Y + 1f), 6f, -1, "CLANK"));
+                return;
+            }
+            b.Whips++;
+            b.LastHitTime = _sim.Time;
+            b.Body.YawRate += (local.X < 0f ? 1f : -1f) * 0.8f;
+            _sim.Emit(new SimEvent(SimEventType.BossWeakPointHit, b.Body.Position, 10f, 3, "WHAM"));
+            _sim.AddRush(0.15f);
+            if (b.Whips >= b.Def.Whips) Defeat(b);
         }
 
         public void HitWeakPoint(BossUnit b, int which, float dmg)
@@ -507,9 +553,9 @@ namespace OneLastDrive.Core
             b.Body.YawRate = 2.5f;
             _sim.Run.Scrap += 60;
             _sim.Run.GangsWrecked++;
-            _sim.Emit(new SimEvent(SimEventType.BossDefeated, b.Body.Position, 60, 0, "KA-BLAM!"));
+            _sim.Emit(new SimEvent(SimEventType.BossDefeated, b.Body.Position, 60, 0, b.Def.FallWord));
             _sim.OnBossDefeated();
-            _sim.Moment(ComicMoment.BossDefeated, "KA-BLAM!");
+            _sim.Moment(ComicMoment.BossDefeated, b.Def.FallWord);
         }
     }
 }

@@ -81,6 +81,13 @@ namespace OneLastDrive.Core
         public const string SaintsBike = "rust_saints_bike";
         public const string SaintsRaider = "rust_saints_raider";
         public const string SaintsTowRig = "rust_saints_towrig";
+        public const string Kestrel = "meridian_kestrel";
+        public const string Thoroughbred = "vance_thoroughbred";
+        // The Dust Kings, the Panhandle's gang (page 5). Their own models aren't made yet: the Rust Saints' bike, raider
+        // and war-rig stand in for their bikes, buggies and road grader (docs/MODELS_NEEDED.md).
+        public const string KingsBike = "dust_kings_bike";
+        public const string KingsBuggy = "dust_kings_buggy";
+        public const string KingsGrader = "dust_kings_grader";
 
         static VehicleCatalog()
         {
@@ -119,6 +126,27 @@ namespace OneLastDrive.Core
                 OffroadDrag = 0.6f, OffroadTopSpeed = 0.5f, RoughPenalty = 1f,
                 FuelCapacity = 80, FuelPerKm = 12.5f, ArmorRating = 0.1f, RamPower = 0.8f, CrowdResistance = 0.15f,
                 UpgradeSlots = 3, Rarity = 3, Strengths = "Top speed, best handling", Weaknesses = "Low armor, bottoms out on rough roads, crowds stop it cold",
+            });
+            // The storm chasers' coupe (pages 4 and 5): a late-60s pony car in bright orange with black stripes. Light,
+            // quick off the line and nervous: it lets go sooner in a slide than the Stallion and turns in faster.
+            AddPlayer(new VehicleSpec
+            {
+                Id = Kestrel, DisplayName = "Meridian Kestrel", Brand = "Meridian", Class = VehicleClass.Muscle,
+                Family = ChassisFamily.Light, Model = Kestrel, PaintHex = "#E2711D",
+                Mass = 1340, Width = 2.02f, Length = 4.72f, Height = 1.47f, Wheelbase = 2.74f,
+                TopSpeed = 63f, Accel = 10.8f, Brake = 20f, Grip = 7.4f, DriftGrip = 1.35f, SteerRate = 3.8f,
+                FuelCapacity = 70, FuelPerKm = 12f, ArmorRating = 0.25f, RamPower = 0.95f, CrowdResistance = 0.4f,
+                UpgradeSlots = 4, Rarity = 2, Strengths = "Quick off the line, nimble, slides easily", Weaknesses = "Light armour",
+            });
+            // The last car (page 9): a late-60s fastback in bright blue with black louvres and stripes.
+            AddPlayer(new VehicleSpec
+            {
+                Id = Thoroughbred, DisplayName = "Vance Thoroughbred", Brand = "Vance Motor Co.", Class = VehicleClass.Muscle,
+                Family = ChassisFamily.Medium, Model = Thoroughbred, PaintHex = "#1F5FA8",
+                Mass = 1580, Width = 1.92f, Length = 4.75f, Height = 1.3f, Wheelbase = 2.74f,
+                TopSpeed = 64f, Accel = 10.2f, Brake = 20f, Grip = 7.6f, DriftGrip = 1.5f,
+                FuelCapacity = 90, FuelPerKm = 13f, ArmorRating = 0.35f, RamPower = 1.1f, CrowdResistance = 0.5f,
+                UpgradeSlots = 5, Rarity = 2, Strengths = "Fast, balanced, the Stallion's younger brother", Weaknesses = "Thirsty, lightly armoured",
             });
             AddPlayer(new VehicleSpec
             {
@@ -201,6 +229,28 @@ namespace OneLastDrive.Core
                 Family = ChassisFamily.Gang, Model = SaintsTowRig, PaintHex = "#9C3B1B",
                 Mass = 8000, Width = 2.7f, Length = 8.5f, Height = 3.6f, Wheelbase = 5.0f,
                 TopSpeed = 47f, Accel = 5.8f, Grip = 5.5f, SteerMaxDeg = 28f, SteerRate = 2.2f, ArmorRating = 0.6f, RamPower = 2.2f,
+            });
+            Add(new VehicleSpec
+            {
+                Id = KingsBike, DisplayName = "Dust Kings bike", Brand = "Dust Kings", Class = VehicleClass.GangBike,
+                Family = ChassisFamily.Gang, Model = SaintsBike, PaintHex = "#C9A15A",
+                Mass = 280, Width = 0.9f, Length = 2.4f, Height = 1.3f, Wheelbase = 1.6f,
+                TopSpeed = 58f, Accel = 10.5f, Grip = 8.5f, SteerMaxDeg = 30f, SteerRate = 4f, ArmorRating = 0f, RamPower = 0.4f,
+            });
+            Add(new VehicleSpec
+            {
+                Id = KingsBuggy, DisplayName = "Dust Kings buggy", Brand = "Dust Kings", Class = VehicleClass.GangRaider,
+                Family = ChassisFamily.Gang, Model = SaintsRaider, PaintHex = "#8A6A3A",
+                Mass = 1400, Width = 2.0f, Length = 4.6f, Height = 1.6f, Wheelbase = 2.7f,
+                TopSpeed = 55f, Accel = 9f, Grip = 6.6f, ArmorRating = 0.2f, RamPower = 1.1f,
+            });
+            // A road grader with its blade across both lanes: heavy and slow to turn, but geared up for the highway.
+            Add(new VehicleSpec
+            {
+                Id = KingsGrader, DisplayName = "Dust Kings grader", Brand = "Dust Kings", Class = VehicleClass.BossTowRig,
+                Family = ChassisFamily.Gang, Model = SaintsTowRig, PaintHex = "#C8A032",
+                Mass = 9000, Width = 2.8f, Length = 8.5f, Height = 3.4f, Wheelbase = 6.0f,
+                TopSpeed = 44f, Accel = 5.2f, Grip = 5.2f, SteerMaxDeg = 26f, SteerRate = 2f, ArmorRating = 0.7f, RamPower = 2.4f,
             });
         }
 

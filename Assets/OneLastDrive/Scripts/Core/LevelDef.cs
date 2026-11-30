@@ -52,6 +52,23 @@ namespace OneLastDrive.Core
         public float TankHp = 100f, WinchHp = 80f;
         public string Name = "The Tow-Rig";
         public string Intro = "Rust Saints war-rig";
+        // A boss brought down only by tail-whips into its back wheels, this many (page 5's grader; 0: the tow-rig's
+        // tanks and winch), and the word its fall makes.
+        public int Whips;
+        public string FallWord = "KA-BLAM!";
+    }
+
+    /// <summary>
+    /// A fuel stop under siege (docs/NINE_LEVELS.md, page 5): hold DRIFT by the pumps and the car circles them, its tail
+    /// clearing the raiders, while June fills the tank. Release to break out. Main-road metres and metres off the road's
+    /// middle for the pumps, and how far round them the car circles.
+    /// </summary>
+    public sealed class DonutDef
+    {
+        public float S, D;
+        public float Radius = 8f;
+        public float FillPerSecond = 0.1f;   // of the tank, while circling
+        public float Reach = 22f;           // how near the pumps DRIFT starts the circling
     }
 
     public sealed class PickupDef
@@ -157,6 +174,8 @@ namespace OneLastDrive.Core
         public List<ZombieGroup> Zombies = new List<ZombieGroup>();
         public List<GangWave> Gangs = new List<GangWave>();
         public BossDef Boss;
+        public string GangBike = VehicleCatalog.SaintsBike, GangRaider = VehicleCatalog.SaintsRaider;   // whose gang
+        public DonutDef Donut;
         public List<PickupDef> Pickups = new List<PickupDef>();
         public List<CheckpointDef> Checkpoints = new List<CheckpointDef>();
         public List<Landmark> Landmarks = new List<Landmark>();
