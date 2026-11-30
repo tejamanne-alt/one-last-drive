@@ -1,0 +1,23 @@
+[PhotoDiag] frame 142 warm-up: touch0 pressed=False pos=(0.00, 0.00) touch1 pressed=False; RawInput.TouchCount=10; Held=[] photo=False gas=False; _latched.Photo after Router.Update=False; Photo consumed this frame=False; LandmarkInView=The Wrench Giant; Photos=0; speed=0.0
+[PhotoDiag] frame 142: OnGUI Repaint drew the HUD; Buttons[Photo]=(x:880.11, y:396.61, width:109.26, height:83.58) (7 buttons)
+[PhotoDiag] frame 143: Consume() returned Photo=true; LandmarkInView=The Wrench Giant
+[PhotoDiag] frame 143 A tap held: touch0 pressed=True pos=(934.74, 151.60) touch1 pressed=False; RawInput.TouchCount=10; Held=[Photo] photo=True gas=False; _latched.Photo after Router.Update=True; Photo consumed this frame=True; LandmarkInView=null; Photos=1; speed=0.0
+[PhotoDiag] frame 143: OnGUI Repaint drew the HUD; Buttons[Photo]=(x:880.11, y:396.61, width:109.26, height:83.58) (7 buttons)
+[PhotoDiag] frame 144 A tap held: touch0 pressed=True pos=(934.74, 151.60) touch1 pressed=False; RawInput.TouchCount=10; Held=[Photo] photo=True gas=False; _latched.Photo after Router.Update=False; Photo consumed this frame=False; LandmarkInView=null; Photos=1; speed=0.0
+[PhotoDiag] frame 144: OnGUI Repaint drew the HUD; Buttons[Photo]=(x:880.11, y:396.61, width:109.26, height:83.58) (7 buttons)
+[PhotoDiag] frame 166 B gas held: touch0 pressed=True pos=(1204.07, 103.25) touch1 pressed=False; RawInput.TouchCount=10; Held=[Gas] photo=False gas=True; _latched.Photo after Router.Update=False; Photo consumed this frame=False; LandmarkInView=The Wrench Giant; Photos=0; speed=1.0
+[PhotoDiag] frame 166: OnGUI Repaint drew the HUD; Buttons[Photo]=(x:880.11, y:396.61, width:109.26, height:83.58) (7 buttons)
+[PhotoDiag] frame 167: Consume() returned Photo=true; LandmarkInView=The Wrench Giant
+[PhotoDiag] frame 167 B gas+photo held: touch0 pressed=True pos=(1204.07, 103.25) touch1 pressed=True; RawInput.TouchCount=10; Held=[Gas,Photo] photo=True gas=True; _latched.Photo after Router.Update=True; Photo consumed this frame=True; LandmarkInView=null; Photos=1; speed=1.2
+[PhotoDiag] frame 167: OnGUI Repaint drew the HUD; Buttons[Photo]=(x:880.11, y:396.61, width:109.26, height:83.58) (7 buttons)
+[PhotoDiag] frame 168 B gas+photo held: touch0 pressed=True pos=(1204.07, 103.25) touch1 pressed=True; RawInput.TouchCount=10; Held=[Gas,Photo] photo=True gas=True; _latched.Photo after Router.Update=False; Photo consumed this frame=False; LandmarkInView=null; Photos=1; speed=1.5
+[PhotoDiag] frame 168: OnGUI Repaint drew the HUD; Buttons[Photo]=(x:880.11, y:396.61, width:109.26, height:83.58) (7 buttons)
+[PhotoDiag] frame 187 C reset: touch0 pressed=False pos=(1204.07, 103.25) touch1 pressed=False; RawInput.TouchCount=10; Held=[] photo=False gas=False; _latched.Photo after Router.Update=False; Photo consumed this frame=False; LandmarkInView=The Wrench Giant; Photos=0; speed=0.0
+[PhotoDiag] frame 187: OnGUI Repaint drew the HUD; Buttons[Photo]=(x:880.11, y:396.61, width:109.26, height:83.58) (7 buttons)
+[PhotoDiag] frame 188 C quick tap (down+up in one frame): touch0 pressed=False pos=(934.74, 151.60) touch1 pressed=False; RawInput.TouchCount=10; Held=[] photo=False gas=False; _latched.Photo after Router.Update=False; Photo consumed this frame=False; LandmarkInView=The Wrench Giant; Photos=0; speed=0.0
+[PhotoDiag] frame 188: OnGUI Repaint drew the HUD; Buttons[Photo]=(x:880.11, y:396.61, width:109.26, height:83.58) (7 buttons)
+[PhotoDiag] frame 198 D reset: touch0 pressed=False pos=(934.74, 151.60) touch1 pressed=False; RawInput.TouchCount=10; Held=[] photo=False gas=False; _latched.Photo after Router.Update=False; Photo consumed this frame=False; LandmarkInView=The Wrench Giant; Photos=0; speed=0.0
+[PhotoDiag] frame 198: OnGUI Repaint drew the HUD; Buttons[Photo]=(x:880.11, y:396.61, width:109.26, height:83.58) (7 buttons)
+[PhotoDiag] frame 199: Consume() returned Photo=true; LandmarkInView=The Wrench Giant
+[PhotoDiag] frame 199 D quick tap (down+up in one frame), counting wasPressedThisFrame: touch0 pressed=False pos=(934.74, 151.60) touch1 pressed=False; RawInput.TouchCount=10; Held=[Photo] photo=True gas=False; _latched.Photo after Router.Update=True; Photo consumed this frame=True; LandmarkInView=null; Photos=1; speed=0.0
+[PhotoDiag] frame 199: OnGUI Repaint drew the HUD; Buttons[Photo]=(x:880.11, y:396.61, width:109.26, height:83.58) (7 buttons)
