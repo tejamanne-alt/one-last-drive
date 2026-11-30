@@ -18,6 +18,11 @@ namespace OneLastDrive.Game
         public const float ChunkLength = 100f;
         public float BuildAhead = 900f;
         public float KeepBehind = 220f;
+        // And any chunk this near the camera, however far back or on along the road: on a twisty road a hairpin's other
+        // leg is a stone's throw away but hundreds of metres back (owner, 30 Nov 2026: "steep corners").
+        public float BuildNear = 480f;
+        private Vector3[] _chunkMid;      // each chunk's middle, and how far its road and roadside props reach from it
+        private float[] _chunkReach;
 
         private LevelDef _def;
         private LevelSim _sim;
@@ -30,10 +35,22 @@ namespace OneLastDrive.Game
         private readonly List<Transform> _rotors = new List<Transform>();
         private readonly List<Renderer> _blinkers = new List<Renderer>();
         private readonly HashSet<int> _brokenShown = new HashSet<int>();
-        private GameObject _farPlane;
+        // The level's own plants, drawn with the scenery (SceneryView), not spawned: where each stands.
+        private readonly Dictionary<int, Vector3> _plantProps = new Dictionary<int, Vector3>();
         private Transform _root;
 
+        // The land past the road (LandView.cs): its plan, colours, tiles to the horizon and the horizon itself.
+        private Landscape _land;
+        private LandColors _landColors;
+        private LandTerrain _terrain;
+        private Horizon _horizon;
+        private SceneryView _scenery;
+        private int _landTier = -2;
+
         public System.Action<Vector3, string> OnDebris; // position, word
+
+        /// <summary>The land's height at a point, as drawn (the side-on camera keeps above it).</summary>
+        public float LandHeight(float x, float z) => _land.Height(x, z);
 
         public void Init(LevelDef def, LookPreset look)
         {
@@ -41,6 +58,42 @@ namespace OneLastDrive.Game
             _look = look;
             _root = new GameObject("World").transform;
             _root.SetParent(transform, false);
+            _land = new Landscape(def);
+            // The scenery's plan and the towns' first: they lay the yards' lawns and the pumpjacks' pads into the land's
+            // masks. The towns' buildings are drawn with the scenery; their streets are laid here.
+            var plan = new SceneryPlan(_land);
+            var towns = new TownPlan(def, _land);
+            plan.Pieces.AddRange(towns.Pieces);
+            plan.Pieces.AddRange(Verges.Plan(def, _land));
+            plan.Pieces.AddRange(Crops.Plan(def, _land));
+            // Stood on the ground as drawn: the road's corridor near the road, the land beyond (Track.PropGround). The
+            // level's own trees, bushes and corn with them: as spawned models they came into being 900 m ahead and
+            // swapped versions outright (owner, 30 Nov 2026: "the assets are glitching and re-rendering").
+            System.Func<float, float, float> ground = (x, z) => def.Track.PropGround(new N.Vector2(x, z), _land.Height);
+            _scenery = new SceneryView(plan, ground, def.Time == TimeOfDay.Night, PlantProps(ground));
+            BuildStreets(towns);
+            _landColors = Palette.Land(def.Land != null ? def.Land.Style : LandStyle.Cornbelt, def.Time);
+            BindLand();
+            // The land's tiles leave a hole along the highway where the strip beside the road is drawn finely.
+            _terrain = new LandTerrain(_land, _landColors, _root, ComicMaterials.Ground(0f), def.Track.Main.BoundsHalfWidth + 44f);
+            _horizon = new Horizon(_land, _landColors, look, _root);
+            // The wires on the pole lines: the scenery's, and the level's own along the road.
+            var wires = new List<N.Vector3[]>(plan.Wires);
+            PowerLines.AddLevelLines(def, (x, z) => def.Track.PropGround(new N.Vector2(x, z), _land.Height), wires);
+            WireView.Build(wires, _root);
+            var main = def.Track.Main;
+            int chunks = Mathf.FloorToInt(main.Length / ChunkLength) + 1;
+            _chunkMid = new Vector3[chunks];
+            _chunkReach = new float[chunks];
+            for (int c = 0; c < chunks; c++)
+            {
+                float s0 = c * ChunkLength, s1 = Mathf.Min((c + 1) * ChunkLength, main.Length);
+                var mid = Conv.V(main.Sample((s0 + s1) * 0.5f).Position);
+                float reach = 0f;
+                for (float s = s0; s <= s1 + 0.1f; s += 10f) reach = Mathf.Max(reach, Vector3.Distance(mid, Conv.V(main.Sample(Mathf.Min(s, s1)).Position)));
+                _chunkMid[c] = mid;
+                _chunkReach[c] = reach + 70f;   // its props stand up to about this far out
+            }
             for (int i = 0; i < def.Props.Count; i++)
             {
                 var p = def.Props[i];
@@ -49,7 +102,52 @@ namespace OneLastDrive.Game
                 if (!_propsByChunk.TryGetValue(c, out var list)) _propsByChunk[c] = list = new List<int>();
                 list.Add(i);
             }
-            BuildFarPlane();
+        }
+
+        /// <summary>
+        /// The towns' streets: asphalt laid on the land (a hand's breadth above it, so it never flickers through),
+        /// with a kerb's edge darker, as the highway's own surface is drawn.
+        /// </summary>
+        private void BuildStreets(TownPlan towns)
+        {
+            if (towns.Streets.Count == 0) return;
+            var b = new MeshBuilder();
+            Color tar = _look.Asphalt * 1.12f, kerb = _look.Shoulder;
+            tar.a = kerb.a = 1f;
+            foreach (var st in towns.Streets)
+            {
+                var a = new Vector2(st.A.X, st.A.Y);
+                var dir = new Vector2(st.B.X, st.B.Y) - a;
+                float len = dir.magnitude;
+                if (len < 0.5f) continue;
+                dir /= len;
+                var side = new Vector2(dir.y, -dir.x);
+                int n = Mathf.Max(1, Mathf.CeilToInt(len / 8f));
+                Vector3 P(float t, float d)
+                {
+                    var q = a + dir * (len * t) + side * d;
+                    return new Vector3(q.x, _land.Height(q.x, q.y) + 0.12f, q.y);
+                }
+                for (int i = 0; i < n; i++)
+                {
+                    float t0 = i / (float)n, t1 = (i + 1) / (float)n;
+                    b.Quad(P(t0, -st.Half), P(t0, st.Half), P(t1, st.Half), P(t1, -st.Half), tar, tar, tar, tar, CellAsphalt);
+                    b.Quad(P(t0, -st.Half - 0.6f), P(t0, -st.Half), P(t1, -st.Half), P(t1, -st.Half - 0.6f), kerb, kerb, kerb, kerb, CellFlat);
+                    b.Quad(P(t0, st.Half), P(t0, st.Half + 0.6f), P(t1, st.Half + 0.6f), P(t1, st.Half), kerb, kerb, kerb, kerb, CellFlat);
+                }
+            }
+            var go = new GameObject("Town streets");
+            go.transform.SetParent(_root, false);
+            AddMesh(go, "Streets", b);
+        }
+
+        private void BindLand()
+        {
+            _landTier = GraphicsTier.Current;
+            LandPainter.Bind(_land, _landColors, Mathf.Max(0, _landTier), _def.Time == TimeOfDay.Night);
+            // The land's reach by tier: the far tiles are cheap, but there's no use drawing past the haze.
+            if (_terrain != null) _terrain.MaxDistance = _landTier <= GraphicsTier.Low ? 1500f : (_landTier == GraphicsTier.Medium ? 2200f : 2600f);
+            _scenery?.SetTier(_landTier);
         }
 
         public void Bind(LevelSim sim)
@@ -61,6 +159,12 @@ namespace OneLastDrive.Game
             _dynamic.Clear();
             _brokenShown.Clear();
             // Props broken before a checkpoint restart stay broken; pushables snap back.
+            _scenery?.ShowAll();
+            foreach (var i in _plantProps.Keys)
+            {
+                bool solid = _def.Props[i].Collides;
+                if (solid && !_obstacleByPlacement.ContainsKey(i) && PropCatalog.TryGet(_def.Props[i].Model, out _)) { _scenery?.Hide(i); _brokenShown.Add(i); }
+            }
             foreach (var kv in _propObjects)
             {
                 if (kv.Value == null) continue;
@@ -81,26 +185,31 @@ namespace OneLastDrive.Game
             first = Mathf.Max(0, first);
             last = Mathf.Min(maxChunk, last);
 
-            // Drop chunks out of range.
+            // Drop chunks out of range: well behind or past the window along the road, and not near the camera.
             var drop = new List<int>();
-            foreach (var kv in _chunks) if (kv.Key < first - 1 || kv.Key > last + 1) drop.Add(kv.Key);
+            foreach (var kv in _chunks)
+                if ((kv.Key < first - 1 || kv.Key > last + 1) && Gap(kv.Key, cameraPos) > BuildNear + 120f) drop.Add(kv.Key);
             foreach (int c in drop) DestroyChunk(c);
 
-            // Build the nearest missing chunk (one per frame).
-            int playerChunk = Mathf.FloorToInt(playerMainS / ChunkLength);
-            int span = Mathf.Max(last - playerChunk, playerChunk - first);
-            for (int k = 0; k <= span; k++)
+            // Build the nearest missing chunk (one per frame): in the window along the road, or near the camera.
+            int pick = -1;
+            float best = float.MaxValue;
+            for (int c = 0; c <= maxChunk; c++)
             {
-                int ahead = playerChunk + k, behind = playerChunk - k;
-                if (ahead >= first && ahead <= last && !_chunks.ContainsKey(ahead)) { BuildChunk(ahead); break; }
-                if (k > 0 && behind >= first && behind <= last && !_chunks.ContainsKey(behind)) { BuildChunk(behind); break; }
+                if (_chunks.ContainsKey(c)) continue;
+                float gap = Gap(c, cameraPos);
+                bool inWindow = c >= first && c <= last;
+                if (!inWindow && gap > BuildNear) continue;
+                // Along the road, the next ones first (as before); otherwise by how near they are.
+                float key = inWindow ? Mathf.Min(gap, Mathf.Abs(c - Mathf.FloorToInt(playerMainS / ChunkLength)) * ChunkLength) : gap;
+                if (key < best) { best = key; pick = c; }
             }
+            if (pick >= 0) BuildChunk(pick);
 
-            if (_farPlane != null)
-            {
-                float y = Conv.V(_def.Track.Main.Sample(Mathf.Clamp(playerMainS, 0f, _def.Track.Main.Length)).Position).y - 4f;
-                _farPlane.transform.position = new Vector3(Mathf.Round(cameraPos.x / 50f) * 50f, y, Mathf.Round(cameraPos.z / 50f) * 50f);
-            }
+            if (GraphicsTier.Current != _landTier) BindLand();
+            _terrain.Tick(cameraPos);
+            _horizon.Follow(cameraPos);
+            _scenery.Render(cameraPos, Time.time);
 
             float t = Time.time;
             foreach (var r in _rotors) if (r != null) r.localRotation = Quaternion.Euler(0f, 0f, t * 70f);
@@ -109,11 +218,17 @@ namespace OneLastDrive.Game
             UpdateObstacles();
         }
 
+        /// <summary>How far the camera is from a chunk's road and roadside, metres (0 inside).</summary>
+        private float Gap(int c, Vector3 cam) =>
+            c < 0 || c >= _chunkMid.Length ? float.MaxValue : Mathf.Max(0f, Vector3.Distance(cam, _chunkMid[c]) - _chunkReach[c]);
+
         public void BuildAround(float mainS)
         {
             int first = Mathf.Max(0, Mathf.FloorToInt((mainS - KeepBehind) / ChunkLength));
             int last = Mathf.Min(Mathf.FloorToInt(_def.Track.Main.Length / ChunkLength), Mathf.FloorToInt((mainS + 400f) / ChunkLength));
             for (int c = first; c <= last; c++) if (!_chunks.ContainsKey(c)) BuildChunk(c);
+            var at = _def.Track.Main.Sample(Mathf.Clamp(mainS, 0f, _def.Track.Main.Length));
+            _terrain.BuildAround(Conv.V(at.Position) + Vector3.up * 3f);
         }
 
         private void DestroyChunk(int c)
@@ -138,9 +253,8 @@ namespace OneLastDrive.Game
             _chunks[c] = go;
             float s0 = c * ChunkLength, s1 = Mathf.Min((c + 1) * ChunkLength, _def.Track.Main.Length);
 
-            var road = new MeshBuilder();
-            var lines = new MeshBuilder();
-            BuildRoad(_def.Track.Main, s0, s1, road, lines, true);
+            var road = new RoadSurface();
+            road.Add(_def.Track.Main, s0, s1, true);
             for (int i = 1; i < _def.Track.Paths.Count; i++)
             {
                 var det = _def.Track.Paths[i];
@@ -151,14 +265,12 @@ namespace OneLastDrive.Game
                     float ms = det.MainS[k];
                     if (ms >= s0 && ms < s1) { if (a < 0f) a = det.S[k]; b = det.S[k]; }
                 }
-                if (a >= 0f) BuildRoad(det, Mathf.Max(0f, a - 2f), Mathf.Min(det.Length, b + 2f), road, lines, false);
+                if (a >= 0f) road.Add(det, Mathf.Max(0f, a - 2f), Mathf.Min(det.Length, b + 2f), false);
             }
-            AddMesh(go, "Road", road);
-            AddMesh(go, "Lines", lines);
+            AttachRoad(road, go.transform);
 
-            var terrain = new MeshBuilder();
-            BuildTerrain(s0, s1, terrain);
-            AddMesh(go, "Terrain", terrain);
+            var terrain = RoadStrip.Build(_def.Track, _land, s0, s1);
+            if (terrain.T.Count > 0) GroundMesh.Attach(go.transform, "Terrain", GroundMesh.ToMesh(terrain, "Strip", _land, _landColors), ComicMaterials.Ground(-1f));
 
             var ramps = new MeshBuilder();
             foreach (var r in _def.Track.Ramps)
@@ -250,77 +362,43 @@ namespace OneLastDrive.Game
             mr.shadowCastingMode = name == "Ramps" ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
-        private void BuildRoad(RoadPath path, float s0, float s1, MeshBuilder road, MeshBuilder lines, bool isMain)
+        /// <summary>
+        /// The road's surfaces for ComicRoad: blacktop and shoulders, each vertex carrying the road's own metres (across
+        /// from the centre line, along it), its kind and the asphalt's half width, so the shader paints the wear, the
+        /// cracks and the lines where they are on the road (ComicRoadPaint.cginc).
+        /// </summary>
+        /// <summary>The road (Core's RoadSurface) as one mesh in ComicRoad, coloured from the look.</summary>
+        private void AttachRoad(RoadSurface road, Transform parent)
         {
-            float step = 2f;
-            float hw = path.HalfWidth, sh = path.Shoulder;
-            float lift = isMain ? 0f : 0.04f;
-            Color asphalt = path.PaveSurface == Surface.Shoulder ? _look.Shoulder : _look.Asphalt;
-            Color shoulder = _look.Shoulder;
-            Color dirt = Color.Lerp(_look.Dirt, _look.Shoulder, 0.4f);
-            for (float s = s0; s < s1 - 0.01f; s += step)
+            if (road.V.Count == 0) return;
+            var v = new List<Vector3>(road.V.Count);
+            var c = new List<Color32>(road.V.Count);
+            var uv0 = new List<Vector2>(road.V.Count);
+            var uv1 = new List<Vector2>(road.V.Count);
+            Color32 asphalt = _look.Asphalt, gravel = _look.Shoulder;
+            for (int i = 0; i < road.V.Count; i++)
             {
-                float sb = Mathf.Min(s + step, s1);
-                Vector3 W(float ss, float d, float up = 0f) => Conv.V(path.WorldAt(ss, d, lift + up));
-                // Asphalt (two halves so the vertex colours can wear toward the edges).
-                road.Quad(W(s, -hw), W(s, 0f), W(sb, 0f), W(sb, -hw), asphalt * 0.94f, asphalt, asphalt, asphalt * 0.94f, CellAsphalt);
-                road.Quad(W(s, 0f), W(s, hw), W(sb, hw), W(sb, 0f), asphalt, asphalt * 0.94f, asphalt * 0.94f, asphalt, CellAsphalt);
-                // Gravel shoulders, sloping a touch into the verge.
-                road.Quad(W(s, -hw - sh, -0.04f), W(s, -hw), W(sb, -hw), W(sb, -hw - sh, -0.04f), dirt, shoulder, shoulder, dirt, CellDirt);
-                road.Quad(W(s, hw), W(s, hw + sh, -0.04f), W(sb, hw + sh, -0.04f), W(sb, hw), shoulder, dirt, dirt, shoulder, CellDirt);
-
-                if (path.PaveSurface != Surface.Asphalt) continue;
-                // Edge lines (white) and the dashed centre line (yellow) on two-lane roads.
-                Color white = new Color(0.92f, 0.9f, 0.84f);
-                float lw = 0.14f, edge = hw - 0.3f;
-                lines.Quad(W(s, -edge - lw, 0.015f), W(s, -edge, 0.015f), W(sb, -edge, 0.015f), W(sb, -edge - lw, 0.015f), white, white, white, white, CellFlat);
-                lines.Quad(W(s, edge, 0.015f), W(s, edge + lw, 0.015f), W(sb, edge + lw, 0.015f), W(sb, edge, 0.015f), white, white, white, white, CellFlat);
-                if (isMain && path.Lanes >= 2 && Mathf.Repeat(s, 9f) < 3.5f)
-                    lines.Quad(W(s, -0.09f, 0.016f), W(s, 0.09f, 0.016f), W(sb, 0.09f, 0.016f), W(sb, -0.09f, 0.016f), _look.LaneLine, _look.LaneLine, _look.LaneLine, _look.LaneLine, CellFlat);
+                v.Add(Conv.V(road.V[i]));
+                c.Add(road.Gravel[i] ? gravel : asphalt);
+                uv0.Add(new Vector2(road.UV0[i].X, road.UV0[i].Y));
+                uv1.Add(new Vector2(road.UV1[i].X, road.UV1[i].Y));
             }
-        }
-
-        private static readonly float[] TerrainD = { 0f, 1f, 3f, 6f, 10f, 16f, 24f, 34f, 48f, 66f, 90f, 120f, 160f };
-
-        private void BuildTerrain(float s0, float s1, MeshBuilder b)
-        {
-            var main = _def.Track.Main;
-            var track = _def.Track;
-            float edge = main.HalfWidth + main.Shoulder;
-            float step = 4f;
-            int rows = Mathf.CeilToInt((s1 - s0) / step) + 1;
-            int cols = TerrainD.Length;
-            var grid = new Vector3[rows, cols * 2];
-            var col = new Color[rows, cols * 2];
-            var loc = default(TrackLocation);
-            for (int r = 0; r < rows; r++)
-            {
-                float s = Mathf.Min(s0 + r * step, s1);
-                for (int k = 0; k < cols * 2; k++)
-                {
-                    int ci = k < cols ? cols - 1 - k : k - cols;
-                    float sign = k < cols ? -1f : 1f;
-                    float d = sign * (edge + TerrainD[ci]);
-                    var w = main.WorldAt(s, d);
-                    var p2 = new N.Vector2(w.X, w.Z);
-                    loc = track.Locate(p2, loc);
-                    float h = track.TerrainHeight(p2, loc);
-                    if (ci == 0) h = w.Y - 0.08f;
-                    grid[r, k] = new Vector3(w.X, h, w.Z);
-                    float n = Mathf.PerlinNoise(w.X * 0.03f + 100f, w.Z * 0.03f);
-                    float far = Mathf.InverseLerp(30f, 160f, TerrainD[ci]);
-                    Color baseC = Color.Lerp(_look.Grass, _look.Dirt, Mathf.SmoothStep(0.35f, 0.75f, n) * 0.7f);
-                    if (ci < 2) baseC = Color.Lerp(_look.Dirt, baseC, 0.4f);
-                    baseC = Color.Lerp(baseC, _look.FogColor, far * 0.25f) * (0.92f + 0.08f * n);
-                    col[r, k] = baseC;
-                }
-            }
-            for (int r = 0; r < rows - 1; r++)
-                for (int k = 0; k < cols * 2 - 1; k++)
-                {
-                    if (k == cols - 1) continue; // the road sits between the two halves
-                    b.Quad(grid[r, k], grid[r, k + 1], grid[r + 1, k + 1], grid[r + 1, k], col[r, k], col[r, k + 1], col[r + 1, k + 1], col[r + 1, k], CellGrass);
-                }
+            var mesh = new Mesh { name = "OLD_Road" };
+            if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(v);
+            mesh.SetColors(c);
+            mesh.SetUVs(0, uv0);
+            mesh.SetUVs(1, uv1);
+            mesh.SetTriangles(road.T, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            var go = new GameObject("Road");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = ComicMaterials.Road();
+            mr.receiveShadows = true;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         private void BuildRamp(Ramp r, MeshBuilder b)
@@ -377,24 +455,38 @@ namespace OneLastDrive.Game
             ComicMaterials.Apply(go.GetComponent<Renderer>(), c, Color.white, Color.white);
         }
 
-        private void BuildFarPlane()
-        {
-            _farPlane = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            Destroy(_farPlane.GetComponent<Collider>());
-            _farPlane.name = "FarGround";
-            _farPlane.transform.SetParent(transform, false);
-            _farPlane.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            _farPlane.transform.localScale = new Vector3(6000f, 6000f, 1f);
-            var r = _farPlane.GetComponent<Renderer>();
-            r.sharedMaterial = ComicMaterials.Unlit(Color.Lerp(_look.Grass, _look.FogColor, 0.55f));
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            r.receiveShadows = false;
-        }
-
         // ------------------------------------------------------------------ props
+
+        /// <summary>A plant: drawn with the scenery, every version handing over smoothly.</summary>
+        private static bool IsPlant(string model) =>
+            model.StartsWith("tree_") || model == "bush" || model == "corn_patch" || model == "verge_grass" || model == "prairie_grass" || Verges.IsShort(model);
+
+        /// <summary>
+        /// The level's plants for the scenery, where SpawnProp would have stood them: none on a farm's lawn, drive or
+        /// yard; the soft ones thinned on the lower tiers as before.
+        /// </summary>
+        private List<(ScenePiece, int)> PlantProps(System.Func<float, float, float> ground)
+        {
+            var list = new List<(ScenePiece, int)>();
+            int tier = GraphicsTier.Current < 0 ? GraphicsTier.High : GraphicsTier.Current;
+            for (int i = 0; i < _def.Props.Count; i++)
+            {
+                var p = _def.Props[i];
+                if (!IsPlant(p.Model)) continue;
+                var path = _def.Track.Paths[p.Path];
+                var w = path.WorldAt(p.S, p.D);
+                _plantProps[i] = new Vector3(w.X, ground(w.X, w.Z), w.Z);
+                bool soft = !p.Collides && (p.Model == "corn_patch" || p.Model == "bush");
+                if (soft && (tier == GraphicsTier.Low || (tier == GraphicsTier.Medium && (i % 2 == 1 || Mathf.Abs(p.D) > 36f)))) continue;
+                if (soft && _land.Cleared(w.X, w.Z)) continue;
+                list.Add((new ScenePiece(p.Model, w.X, w.Z, path.Sample(p.S).Yaw * Mathf.Rad2Deg + p.YawDeg, p.Scale), i));
+            }
+            return list;
+        }
 
         private void SpawnProp(int i, Transform parent)
         {
+            if (_plantProps.ContainsKey(i)) return;      // drawn with the scenery
             var p = _def.Props[i];
             if (p.Collides && PropCatalog.TryGet(p.Model, out _) && !_obstacleByPlacement.ContainsKey(i) && _sim != null)
                 return; // already broken before a restart
@@ -408,10 +500,9 @@ namespace OneLastDrive.Game
             var path = _def.Track.Paths[p.Path];
             var f = path.Sample(p.S);
             var w = path.WorldAt(p.S, p.D);
-            var p2 = new N.Vector2(w.X, w.Z);
-            var loc = _def.Track.Locate(p2, default);
-            float y = _def.Track.TerrainHeight(p2, loc);
-            if (loc.Valid && Mathf.Abs(loc.D) <= _def.Track.Paths[loc.Path].HalfWidth + _def.Track.Paths[loc.Path].Shoulder) y = _def.Track.GroundHeight(p2, loc);
+            // No corn or bush on a farm's lawn, drive or yard (the scenery's farms by the highway, Farmstead).
+            if (!p.Collides && (p.Model == "corn_patch" || p.Model == "bush") && _land.Cleared(w.X, w.Z)) return;
+            float y = _def.Track.PropGround(new N.Vector2(w.X, w.Z), _land.Height);
             string kit = ModelLibrary.KitOf(p.Model);
             var go = ModelLibrary.Spawn(kit, p.Model, parent, ModelLibrary.FootprintSize(p.Model));
             go.transform.SetPositionAndRotation(new Vector3(w.X, y, w.Z), Quaternion.Euler(0f, (f.Yaw * Mathf.Rad2Deg) + p.YawDeg, 0f));
@@ -438,6 +529,13 @@ namespace OneLastDrive.Game
         private void UpdateObstacles()
         {
             if (_sim == null) return;
+            // The level's plants are drawn with the scenery: a tree knocked down is hidden there.
+            foreach (var kv in _obstacleByPlacement)
+            {
+                if (!kv.Value.Broken || !_plantProps.TryGetValue(kv.Key, out var at) || !_brokenShown.Add(kv.Key)) continue;
+                OnDebris?.Invoke(at + Vector3.up, "KRAK");
+                _scenery?.Hide(kv.Key);
+            }
             foreach (var kv in _propObjects)
             {
                 if (kv.Value == null || !_obstacleByPlacement.TryGetValue(kv.Key, out var o)) continue;
@@ -491,6 +589,7 @@ namespace OneLastDrive.Game
         public void Clear()
         {
             foreach (var c in new List<int>(_chunks.Keys)) DestroyChunk(c);
+            _terrain?.Clear();
             foreach (var kv in _dynamic) if (kv.Value != null) Destroy(kv.Value);
             _dynamic.Clear();
         }

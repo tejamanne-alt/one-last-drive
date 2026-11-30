@@ -1,0 +1,348 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace OneLastDrive.Core
+{
+    /// <summary>Ground geometry as plain lists (the view turns it into meshes; the previews draw it as it is).</summary>
+    public sealed class GroundData
+    {
+        public readonly List<Vector3> V = new List<Vector3>();
+        public readonly List<Vector3> N = new List<Vector3>();
+        public readonly List<Vector4> Mask = new List<Vector4>();
+        public readonly List<int> T = new List<int>();
+
+        public int Add(Vector3 p, Vector3 n, Vector4 mask)
+        {
+            V.Add(p);
+            N.Add(n);
+            Mask.Add(mask);
+            return V.Count - 1;
+        }
+
+        /// <summary>Normals from the triangles (area weighted), for geometry built without its own.</summary>
+        public void ComputeNormals()
+        {
+            var acc = new Vector3[V.Count];
+            for (int i = 0; i + 2 < T.Count; i += 3)
+            {
+                Vector3 a = V[T[i]], b = V[T[i + 1]], c = V[T[i + 2]];
+                // Clockwise seen from above is the front (Unity): for (a, b, c) so wound, up is (b - a) x (c - a).
+                Vector3 n = Vector3.Cross(b - a, c - a);
+                acc[T[i]] += n; acc[T[i + 1]] += n; acc[T[i + 2]] += n;
+            }
+            for (int i = 0; i < V.Count; i++) N[i] = acc[i].LengthSquared() > 1e-12f ? Vector3.Normalize(acc[i]) : Vector3.UnitY;
+        }
+    }
+
+    /// <summary>
+    /// The land's tiles: a quadtree of squares round the camera, 64 m (4 m cells) near it and each size double the
+    /// last further off, out to a reach; each tile a 16 x 16 grid with a skirt. Along the highway the near tiles leave
+    /// a hole where the strip beside the road (<see cref="RoadStrip"/>) is drawn instead, and the coarse tiles are held
+    /// below the road so their straight sides never stand over it. The view (LandTerrain) streams them.
+    /// </summary>
+    public sealed class LandTiles
+    {
+        public const int Cells = 16;
+        public const float MinLeaf = 64f;
+        public const float SplitK = 1.6f;
+        public readonly float RootSize;
+        public readonly Vector2 RootMin;
+        public readonly int MaxLevel;
+        private readonly Landscape _land;
+        private readonly float _holeReach;
+
+        public LandTiles(Landscape land, float holeReach, float maxReach = 3000f)
+        {
+            _land = land;
+            _holeReach = holeReach;
+            float span = MathX.Max(land.Max.X - land.Min.X, land.Max.Y - land.Min.Y) + 2f * (maxReach + 400f);
+            RootSize = MinLeaf;
+            MaxLevel = 0;
+            while (RootSize < span) { RootSize *= 2f; MaxLevel++; }
+            var mid = new Vector2((land.Min.X + land.Max.X) * 0.5f, (land.Min.Y + land.Max.Y) * 0.5f);
+            RootMin = new Vector2((float)Math.Floor((mid.X - RootSize * 0.5f) / MinLeaf) * MinLeaf,
+                                  (float)Math.Floor((mid.Y - RootSize * 0.5f) / MinLeaf) * MinLeaf);
+        }
+
+        public static long Key(int level, int ix, int iz) => ((long)level << 48) | ((long)ix << 24) | (long)iz;
+
+        public static void Decode(long key, out int level, out int ix, out int iz)
+        {
+            level = (int)(key >> 48);
+            ix = (int)((key >> 24) & 0xFFFFFF);
+            iz = (int)(key & 0xFFFFFF);
+        }
+
+        public float SizeAt(int level) => RootSize / (1 << level);
+
+        /// <summary>The tiles wanted for a camera at (x, z) out to <paramref name="reach"/>, nearest first.</summary>
+        public void Collect(float x, float z, float reach, List<long> into)
+        {
+            into.Clear();
+            Collect(0, 0, 0, new Vector2(x, z), reach, into);
+            var c = new Vector2(x, z);
+            into.Sort((a, b) => CenterDist(a, c).CompareTo(CenterDist(b, c)));
+        }
+
+        public float CenterDist(long k, Vector2 c)
+        {
+            Decode(k, out int l, out int ix, out int iz);
+            float s = SizeAt(l);
+            return Vector2.Distance(c, RootMin + new Vector2((ix + 0.5f) * s, (iz + 0.5f) * s));
+        }
+
+        private void Collect(int level, int ix, int iz, Vector2 c, float reach, List<long> into)
+        {
+            float size = SizeAt(level);
+            float x0 = RootMin.X + ix * size, z0 = RootMin.Y + iz * size;
+            float dx = MathX.Max(0f, MathX.Max(x0 - c.X, c.X - (x0 + size)));
+            float dz = MathX.Max(0f, MathX.Max(z0 - c.Y, c.Y - (z0 + size)));
+            float dist = MathX.Sqrt(dx * dx + dz * dz);
+            if (dist > reach) return;
+            if (level < MaxLevel && dist < size * SplitK)
+            {
+                for (int b = 0; b < 2; b++)
+                    for (int a = 0; a < 2; a++)
+                        Collect(level + 1, ix * 2 + a, iz * 2 + b, c, reach, into);
+                return;
+            }
+            into.Add(Key(level, ix, iz));
+        }
+
+        /// <summary>One tile's ground: its grid (with normals from a ring of extra samples, so neighbours match), its
+        /// hole along the highway, and its skirt.</summary>
+        public GroundData Build(long key)
+        {
+            Decode(key, out int level, out int ix, out int iz);
+            float size = SizeAt(level);
+            float cell = size / Cells;
+            float x0 = RootMin.X + ix * size, z0 = RootMin.Y + iz * size;
+            const int nb = Cells + 3;
+            var h = new float[nb, nb];
+            var masks = new Vector4[Cells + 1, Cells + 1];
+            var hole = new bool[Cells + 1, Cells + 1];
+            bool fine = cell <= 4.5f;
+            for (int j = 0; j < nb; j++)
+                for (int i = 0; i < nb; i++)
+                {
+                    float x = x0 + (i - 1) * cell, z = z0 + (j - 1) * cell;
+                    var s = _land.Sample(x, z);
+                    float y = s.Height;
+                    // A coarse cell spanning the road is held under it, so its straight sides never stand over it.
+                    if (!fine && s.Road.Found && s.Road.Dist < s.Road.Bounds + cell * 1.5f) y = MathX.Min(y, s.Road.Y - 0.3f - cell * 0.02f);
+                    h[i, j] = y;
+                    if (i >= 1 && j >= 1 && i <= Cells + 1 && j <= Cells + 1)
+                    {
+                        masks[i - 1, j - 1] = s.Mask;
+                        hole[i - 1, j - 1] = fine && s.Road.Found && s.Road.Path == 0 && s.Road.Dist < _holeReach;
+                    }
+                }
+
+            var g = new GroundData();
+            var idx = new int[Cells + 1, Cells + 1];
+            for (int j = 0; j <= Cells; j++)
+                for (int i = 0; i <= Cells; i++)
+                {
+                    var n = Vector3.Normalize(new Vector3(h[i, j + 1] - h[i + 2, j + 1], 2f * cell, h[i + 1, j] - h[i + 1, j + 2]));
+                    idx[i, j] = g.Add(new Vector3(x0 + i * cell, h[i + 1, j + 1], z0 + j * cell), n, masks[i, j]);
+                }
+            for (int j = 0; j < Cells; j++)
+                for (int i = 0; i < Cells; i++)
+                {
+                    if (hole[i, j] && hole[i + 1, j] && hole[i, j + 1] && hole[i + 1, j + 1]) continue;
+                    int a = idx[i, j], b = idx[i + 1, j], c = idx[i + 1, j + 1], d = idx[i, j + 1];
+                    g.T.Add(a); g.T.Add(c); g.T.Add(b);
+                    g.T.Add(a); g.T.Add(d); g.T.Add(c);
+                }
+            if (g.T.Count == 0) return g;
+
+            // Skirts: each edge hangs a curtain down past where a coarser neighbour's edge could sag to, both windings,
+            // as a crack can be seen from either side.
+            float drop = 1f + cell * 0.35f;
+            void Skirt(int i0, int j0, int di, int dj)
+            {
+                int prevTop = -1, prevBot = -1;
+                for (int t = 0; t <= Cells; t++)
+                {
+                    int i = i0 + di * t, j = j0 + dj * t;
+                    if (hole[i, j]) { prevTop = -1; continue; }
+                    int top = idx[i, j];
+                    int bot = g.Add(g.V[top] - new Vector3(0f, drop, 0f), g.N[top], g.Mask[top]);
+                    if (prevTop >= 0)
+                    {
+                        g.T.Add(prevTop); g.T.Add(top); g.T.Add(bot);
+                        g.T.Add(prevTop); g.T.Add(bot); g.T.Add(prevBot);
+                        g.T.Add(prevTop); g.T.Add(bot); g.T.Add(top);
+                        g.T.Add(prevTop); g.T.Add(prevBot); g.T.Add(bot);
+                    }
+                    prevTop = top;
+                    prevBot = bot;
+                }
+            }
+            Skirt(0, 0, 1, 0);
+            Skirt(0, Cells, 1, 0);
+            Skirt(0, 0, 0, 1);
+            Skirt(Cells, 0, 0, 1);
+            return g;
+        }
+    }
+
+    /// <summary>
+    /// The strip of ground either side of the main road, following it, from the shoulder's edge out past where the
+    /// land's tiles take over: inside the drivable corridor the simulation's own ground (so the wheels sit on what is
+    /// drawn), beyond it the land's.
+    /// </summary>
+    public static class RoadStrip
+    {
+        // Across the strip, metres out from the shoulder's edge: fine near the road, coarse at its outer edge.
+        public static readonly float[] Across = { 0f, 1f, 3f, 6f, 10f, 16f, 24f, 34f, 48f, 64f, 84f };
+        public const float Step = 4f;
+
+        public static GroundData Build(TrackNetwork track, Landscape land, float s0, float s1)
+        {
+            var main = track.Main;
+            float edge = main.HalfWidth + main.Shoulder;
+            int rows = (int)Math.Ceiling((s1 - s0) / Step) + 1;
+            int cols = Across.Length;
+            var g = new GroundData();
+            var idx = new int[rows, cols * 2];
+            var reach = new float[2];
+            for (int r = 0; r < rows; r++)
+            {
+                float s = MathX.Min(s0 + r * Step, s1);
+                // Out from the road on each side only as far as this stretch is the nearest: on the inside of a tight bend
+                // the strip stops at the bend's centre, and where a switchback's other leg is nearer, which draws its own
+                // ground from there (it ran on across the bend and the other leg, and laid land over the road; 30 Nov
+                // 2026). The meeting point is found by halving, so the two strips meet there with no gap between.
+                for (int side = 0; side < 2; side++)
+                {
+                    float sign = side == 0 ? -1f : 1f;
+                    reach[side] = Across[cols - 1];
+                    for (int ci = 1; ci < cols; ci++)
+                    {
+                        if (!Owned(main, land, s, sign * (edge + Across[ci]))) continue;
+                        float lo = Across[ci - 1], hi = Across[ci];
+                        for (int it = 0; it < 7; it++)
+                        {
+                            float mid = 0.5f * (lo + hi);
+                            if (Owned(main, land, s, sign * (edge + mid))) hi = mid; else lo = mid;
+                        }
+                        reach[side] = MathX.Min(Across[cols - 1], hi + 0.5f);   // half a metre over, so no sliver opens
+                        break;
+                    }
+                }
+                for (int k = 0; k < cols * 2; k++)
+                {
+                    int ci = k < cols ? cols - 1 - k : k - cols;
+                    float sign = k < cols ? -1f : 1f;
+                    // Past the meeting point: folded onto it.
+                    float d = sign * (edge + MathX.Min(Across[ci], reach[k < cols ? 0 : 1]));
+                    var w = main.WorldAt(s, d);
+                    var smp = land.Sample(w.X, w.Z);
+                    // The road's edge, then the land as the tiles and the props have it (Landscape.Height: beside one
+                    // stretch the simulation's own verge, between two climbing smoothly from one to the other).
+                    float y = ci == 0 ? w.Y - 0.08f : smp.Height;
+                    idx[r, k] = g.Add(new Vector3(w.X, y, w.Z), Vector3.UnitY, smp.Mask);
+                }
+            }
+            for (int r = 0; r < rows - 1; r++)
+                for (int k = 0; k < cols * 2 - 1; k++)
+                {
+                    if (k == cols - 1) continue; // the road sits between the two halves
+                    int a = idx[r, k], b = idx[r, k + 1], c = idx[r + 1, k + 1], d = idx[r + 1, k];
+                    g.T.Add(a); g.T.Add(c); g.T.Add(b);
+                    g.T.Add(a); g.T.Add(d); g.T.Add(c);
+                }
+            g.ComputeNormals();
+            return g;
+        }
+
+        /// <summary>True when another stretch of the main road is the nearest to the point <paramref name="d"/> off s.</summary>
+        private static bool Owned(RoadPath main, Landscape land, float s, float d)
+        {
+            var w = main.WorldAt(s, d);
+            var n = land.NearestRoad(w.X, w.Z, MathX.Abs(d) + 2f);
+            return n.Found && n.Path == 0 && MathX.Abs(n.MainS - s) > 12f;
+        }
+    }
+}
+
+namespace OneLastDrive.Core
+{
+    /// <summary>
+    /// The horizon's silhouettes, by style: three layers, each further and paler in the haze, as an illustrator would
+    /// stack them. Illinois: tree lines and woodlots (the far towns' grain elevators and water towers are models, out
+    /// on the land: Scenery's landmarks; cut into a ring 2 km off they came out as sloped green humps);
+    /// Oklahoma: long swells, then red buttes and mesas. Heights in metres above the land's base by azimuth.
+    /// </summary>
+    public static class HorizonPlan
+    {
+        public struct Layer
+        {
+            public float Dist;      // how far off it stands, metres
+            public float Haze;      // how far into the haze its colour goes, 0..1
+            public int Shade;       // which of the style's silhouette colours, 0 near .. 2 far
+            public int Kind;        // how ComicHorizon lights it: 0 swells, 1 a tree line, 2 buttes and mesas
+            public float[] Height;  // metres, at Segments + 1 azimuths round the circle
+        }
+
+        public const int Segments = 720;
+
+        /// <summary>The layers, far first (the order they're drawn in).</summary>
+        public static Layer[] For(LandDef def)
+        {
+            int seed = def.Seed * 31 + 7;
+            if (def.Style == LandStyle.RedPlains)
+                return new[]
+                {
+                    Make(7000f, 0.66f, 2, 2, az => Mesas(az, seed + 3, 30f, 120f, 5f)),
+                    Make(4600f, 0.48f, 1, 2, az => Mesas(az, seed + 2, 14f, 70f, 9f)),
+                    Make(3000f, 0.38f, 0, 0, az => 6f + 12f * Wave(az, seed + 1, 7f)),
+                };
+            return new[]
+            {
+                Make(5200f, 0.76f, 2, 1, az => 3f + 4f * Wave(az, seed + 3, 18f)),
+                Make(3200f, 0.6f, 1, 1, az => 5f + 6f * Wave(az, seed + 2, 14f)),
+                Make(2000f, 0.42f, 0, 1, az => TreeLine(az, seed + 1)),
+            };
+        }
+
+        private static Layer Make(float dist, float haze, int shade, int kind, Func<float, float> h)
+        {
+            var hs = new float[Segments + 1];
+            for (int i = 0; i <= Segments; i++) hs[i] = MathX.Max(0.5f, h(i / (float)Segments * MathX.TwoPi));
+            return new Layer { Dist = dist, Haze = haze, Shade = shade, Kind = kind, Height = hs };
+        }
+
+        /// <summary>Smooth noise round the circle (periodic, 0..1): about <paramref name="lobes"/> swells to the turn.</summary>
+        private static float Wave(float az, int seed, float lobes)
+        {
+            float r = lobes / MathX.TwoPi;
+            float x = MathX.Sin(az) * r, z = MathX.Cos(az) * r;
+            float n = 0.65f * Noise.Value2D(x, z, seed) + 0.35f * Noise.Value2D(x * 2.7f, z * 2.7f, seed + 1);
+            return n * 0.5f + 0.5f;
+        }
+
+        /// <summary>A tree line: hedgerows and shelterbelts with woodlots standing above them.</summary>
+        private static float TreeLine(float az, int seed)
+        {
+            float w = Wave(az, seed, 40f);
+            float clump = MathX.SmoothStep(0.55f, 0.7f, Wave(az, seed + 9, 22f));
+            return 8f + 8f * w + 9f * clump;
+        }
+
+        /// <summary>Buttes and mesas: flat tops on cliffs over talus slopes, in two steps, between low swells; their
+        /// rims notched and their tops a little uneven, as eroded caprock is.</summary>
+        private static float Mesas(float az, int seed, float low, float high, float lobes)
+        {
+            float m = Wave(az, seed, lobes);
+            // The talus: a gentle ramp up to the cliff's foot; then the cliff, steep.
+            float talus = MathX.SmoothStep(0.5f, 0.58f, m) * 0.35f;
+            float cliff = MathX.SmoothStep(0.575f, 0.59f, m) * 0.4f + MathX.SmoothStep(0.69f, 0.70f, m) * 0.25f;
+            float rough = (Wave(az, seed + 7, lobes * 40f) - 0.5f) * 0.06f + (Wave(az, seed + 8, lobes * 140f) - 0.5f) * 0.03f;
+            float step = talus + cliff + (talus + cliff) * rough;
+            return low * (0.4f + 0.6f * Wave(az, seed + 4, lobes * 3f)) + step * high;
+        }
+    }
+}

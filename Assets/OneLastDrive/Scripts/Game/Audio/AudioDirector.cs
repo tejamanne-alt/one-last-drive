@@ -51,7 +51,7 @@ namespace OneLastDrive.Game.Audio
         private float _master = 1f, _musicVol = 0.8f, _sfxVol = 1f;
 
         // ---------------------------------------------------------------- sources
-        private const int Sfx2DCount = 6, Sfx3DCount = 10;
+        private const int Sfx2DCount = 6, Sfx3DCount = 14;   // room for the dead's voices
         private AudioSource _engineSource, _windSource, _radioSource, _radioFx, _voiceSource, _uiSource;
         private readonly AudioSource[] _sfx2D = new AudioSource[Sfx2DCount];
         private readonly AudioSource[] _sfx3D = new AudioSource[Sfx3DCount];
@@ -410,7 +410,7 @@ namespace OneLastDrive.Game.Audio
             src.PlayOneShot(clip, v);
         }
 
-        public void SfxAt(SfxKind kind, Vector3 worldPos, float volume = 1f)
+        public void SfxAt(SfxKind kind, Vector3 worldPos, float volume = 1f, float pitch = 1f)
         {
             if (!_sfx.TryGetValue(kind, out var clip) || clip == null || !Throttle(kind)) return;
             AudioSource src = null;
@@ -421,7 +421,7 @@ namespace OneLastDrive.Game.Audio
             }
             if (src == null) { src = _sfx3D[_next3D]; _next3D = (_next3D + 1) % Sfx3DCount; }
             src.transform.position = worldPos;
-            src.pitch = UnityEngine.Random.Range(0.94f, 1.06f);
+            src.pitch = pitch * UnityEngine.Random.Range(0.94f, 1.06f);
             src.PlayOneShot(clip, volume * SfxLibrary.DefaultGain(kind) * _sfxVol);
         }
 
@@ -442,7 +442,11 @@ namespace OneLastDrive.Game.Audio
                 case SfxKind.ZombieHit: gap = 0.035f; break;
                 case SfxKind.ZombieSplat: gap = 0.08f; break;
                 case SfxKind.Scrape: gap = 0.3f; break;
+                case SfxKind.Skid: gap = 0.5f; break;
                 case SfxKind.Fence: gap = 0.05f; break;
+                case SfxKind.ZombieGroan:
+                case SfxKind.ZombieSnarl: gap = 0.25f; break;   // a crowd is a murmur, not a wall
+                case SfxKind.PanelBang: gap = 0.09f; break;
                 case SfxKind.MetalClank:
                 case SfxKind.Crash: gap = 0.06f; break;
                 default: gap = 0.02f; break;
@@ -646,6 +650,7 @@ namespace OneLastDrive.Game.Audio
                 case SimEventType.BruteStopped: Impact(0.9f, worldPos); Sfx(SfxKind.Landing, 0.8f, 0.8f); break;
                 case SimEventType.BruteSmashed: Impact(0.8f, worldPos); SfxAt(SfxKind.ZombieHit, worldPos, 1f); break;
                 case SimEventType.BruteSlam: Impact(0.55f, worldPos); Sfx(SfxKind.MetalClank, 0.9f, 0.7f); break;
+                case SimEventType.ZombieBlow: SfxAt(SfxKind.PanelBang, worldPos, 0.8f); break;
                 case SimEventType.CarImpact: Impact(e.Value / 25f, worldPos); break;
                 case SimEventType.WallScrape: Sfx(SfxKind.Scrape, Mathf.Clamp01(e.Value / 20f)); break;
                 case SimEventType.Landed: if (e.Value > 3.5f) Sfx(SfxKind.Landing, Mathf.Clamp01(e.Value / 10f)); break;

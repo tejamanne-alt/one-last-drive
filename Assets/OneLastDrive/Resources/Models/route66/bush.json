@@ -1,13 +1,19 @@
 {
   "name": "bush",
   "kit": "route66",
-  "display_name": "Sagebrush",
-  "size": [1.673, 0.968, 1.321],
+  "display_name": "Roadside Shrub",
+  "size": [2.9, 2.9, 2.828],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Body.LOD1": [0.0, 0.0, 0.0],
+    "Leaves": [0.0, 0.0, 0.0],
+    "Leaves.LOD1": [0.0, 0.0, 0.0],
+    "Leaves.LOD2": [0.0, 0.0, 0.0]
   },
-  "triangles": 320,
-  "footprint": [1.673, 1.321],
+  "triangles": 900,
+  "footprint": [1.6, 1.6],
   "category": "vegetation",
-  "solid": false
+  "solid": false,
+  "texture": "bush_color",
+  "method": "grown"
 }

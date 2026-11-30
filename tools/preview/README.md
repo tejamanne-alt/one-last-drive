@@ -1,0 +1,36 @@
+# Look preview
+
+There's no Unity in the cloud, so these draw the game's frames, and test its comic print, through the game's own
+shader code, compiled HLSL to SPIR-V with glslang and to GLSL with SPIRV-Cross, on Mesa's software OpenGL.
+
+- `LandPreview` (C#, `Program.cs`) runs the game's Core code (land, scenery, towns, the road's `RoadSurface`) and its
+  palette (`Game/Palette.cs`, against the stand-ins in `UnityStubs.cs`) and writes one view of a level: the ground, the
+  road, the streets, the scenery and props, Cal's car in its lane, the horizon's layers and the look.
+- `bake_models.py` (Blender's Python) bakes the models a view lists into small files: positions, normals, vertex
+  colours, both UV sets and the moving parts, in Unity's axes.
+- `render_look.py` draws the view as the game does, at the phone's resolution (2868 x 1320): the sky
+  (`ComicSkyPaint.cginc`), the land (`ComicGroundPaint.cginc`), the road (`ComicRoadPaint.cginc`) and the models (as
+  `ComicToon` draws them, with its ink hull), lit by `ComicLight.cginc` with the sun's shadow, in HDR; then the film and
+  the comic print (`ComicPrint.cginc`) with the scene's ink edges, as `ComicPostFX` does. The print is off,
+  as it is in the game; `--print` turns it on. The camera sits where `ChaseCamera` puts it at `--speed` (m/s). The HLSL in `look/` wraps the game's files.
+- `fit_print.py` fits the print to the references: the colour tables (`Resources/Looks/print_*.bytes`) and the settings
+  `ComicPostFX` and `comic_still.py` default to (see docs/RENDERING.md for how it scores).
+- `comic_still.py` prints any picture through the game's comic print. The owner's look references are one picture
+  twice, `L1_key_art` (the world) and `L11_key_art_comic` (the target print), so printing L1 and laying it beside L11
+  shows how near the print is (`--ref`).
+
+```
+dotnet run --project tools/preview -c Release -- 3 700 tools/preview/out/l3_700          # level, main-road metres, out
+<blender python> tools/preview/bake_models.py -- tools/preview/out/models vance_stallion_gt <the view's "models">
+python3 tools/preview/render_look.py tools/preview/out/l3_700 tools/preview/out/l3_700.png
+python3 tools/preview/comic_still.py art/references/look/L1_key_art.png out.png --ref art/references/look/L11_key_art_comic.png
+python3 tools/preview/look_test.py --day <Level 3 frames> --night <Level 8 frames> --out <dir>
+```
+
+`look_test.py` is the look test: how near the game's frames come to the look references (palette, tone, colour,
+sky, horizon and ground bands, detail), against how near the references come to each other (docs/RENDERING.md). To run it
+on the game's own frames, ad hoc or at set times: [tools/look](../look/README.md).
+
+It needs `glslangValidator` and `spirv-cross` (apt: glslang-tools, spirv-cross) and Python's `moderngl`, `numpy` and
+`pillow`. What it leaves out: the zombies and other cars, particles, the headlights' pools, the HUD; its stars stand in
+for SkyRig's. Results and how the look was tuned: [docs/RENDERING.md](../../docs/RENDERING.md).

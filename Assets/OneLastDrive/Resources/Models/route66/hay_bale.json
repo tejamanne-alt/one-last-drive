@@ -1,0 +1,15 @@
+{
+  "name": "hay_bale",
+  "kit": "route66",
+  "display_name": "Round Hay Bale",
+  "size": [1.56, 1.55, 1.632],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 880,
+  "footprint": [1.5, 1.6],
+  "category": "farm",
+  "solid": true,
+  "texture": "hay_bale_color",
+  "method": "modelled"
+}

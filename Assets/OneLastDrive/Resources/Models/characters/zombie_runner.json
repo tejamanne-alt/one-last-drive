@@ -32,11 +32,11 @@
   "texture": "zombie_runner_color",
   "source": "art/meshy/characters/zombie_runner.fbx",
   "clips": {
-    "WalkSlow": 23.8,
+    "WalkSlow": 19.933,
     "Walk": 1.033,
     "Run": 0.633,
     "Hit": 1.633,
-    "Thrown": 2.667,
+    "Thrown": 2.017,
     "Fall": 4.667,
     "Attack": 2.8
   },

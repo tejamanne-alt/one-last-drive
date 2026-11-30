@@ -25,4 +25,5 @@ jobs:
       - name: Check shaders (glslang, Unity macro rules)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq glslang-tools
-          python3 tools/shadercheck/check.py Assets/OneLastDrive/Resources/Shaders/*.shader
+          python3 tools/shaders/check_unity_shaders.py
+          bash tools/shaders/check_ground.sh

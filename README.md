@@ -4,9 +4,12 @@ A story-driven vehicular action game: one driver, one stubborn kid, 2,400 miles 
 Route 66, and the only cure for humanity riding in the passenger seat. Every threat is met behind
 the wheel. Built in **Unity 6** with every model made by script in **Blender**.
 
-The design is in [docs/GDD.md](docs/GDD.md). This repo holds the **vertical slice** the GDD asks
-for: two contrasting levels, one vehicle switch with a Salvage Check, and the first pass at the
-living-comic-book look.
+The design is in [docs/GDD.md](docs/GDD.md). The game's plan, approved by the owner on 30 Nov 2026, is
+[docs/NINE_LEVELS.md](docs/NINE_LEVELS.md): nine pages of June's sketchbook, one per colour-script frame, on a 48-hour
+clock from Chicago to the Santa Monica pier. It's being built a page at a time. This repo holds the **vertical slice**
+the GDD asks for: two contrasting levels (now four: two of them side-on), one vehicle switch with a Salvage Check, and
+the first pass at the living-comic-book look. Three of the four become pages 2, 5 and 6, and Springfield's gang and
+barricade move to page 3.
 
 ## What's in the slice
 
@@ -16,6 +19,8 @@ living-comic-book look.
 | **Level 3, Springfield** (battle, afternoon) | Cornfield outskirts full of shamblers, a dead truck stop detour (fuel, scrap, a battery, a pickup truck to salvage), the Rust Saints' first bike-and-raider attacks, their barricade (boost through it or swing through the motel lot), a brute, a bloater you can pop by shoving a wreck into it, and the boss: Saint Christopher's tow-truck war-rig. Ends at the Mother Road Garage. |
 | **The safe stop** | Repair the five parts with scrap, buy upgrades from the four trees (Ram, Armor, Engine, Gear), buy fuel and parts, and walk the salvage lot: pop the hood on a Coronet Skyliner, a Stratos R9 and a Ridgeback. |
 | **Level 8, Under the Stars** (leisure, night) | Roof down in the Coronet across western Oklahoma. No fail state, minimal HUD. Photograph five landmarks, find hidden fuel caches, let June pick the radio station, answer her questions, and pull over at the scenic overlook where she names the constellations. Ends with the "Constellations" comic page. |
+| **Level 2, Joliet to Pontiac** (side-on, leisure, dawn) | Filmed alongside like the colour script's Illinois frame: the car steers itself, you drive, drift and take photos. Bends, a crest to fly, switchbacks down to the Vermilion River. See [docs/SIDE_ON.md](docs/SIDE_ON.md). |
+| **Level 9, Shamrock to Amarillo** (side-on, battle, midday) | The colour script's Texas frame: plough through crowds of the dead past the shut filling station and its windmill, drift the bends round the draws, fly the crests. |
 
 Systems: arcade driving with drift, boost and jumps; Rush meter; the five-part damage model that
 shows on the car and changes handling; fuel as the clock; detours; zombie types (shambler, runner,
@@ -41,9 +46,11 @@ upgrade carry-over; save and continue.
 
 Identity and signing: package name / bundle identifier `com.astradite.onelastdrive` on Android,
 iOS, Mac and Windows, company Astradite, product One Last Drive, and iOS **automatic signing** with
-Apple team `JYC5MKYDS7`. These are enforced: the editor re-applies them on every load and before
-every build, and writes them into the generated Xcode project (so a Build Profile override or an
-Xcode project built with "Append" can't lose them). Change them in
+Apple team `JYC5MKYDS7`. The game is **landscape only**, either way round, so a phone opens it in
+landscape even with its rotation lock on portrait (iPad: full screen, so the same holds). These are
+enforced: the editor re-applies them on every load and before every build, and writes them into the
+generated Xcode project, Info.plist included (so a Build Profile override or an Xcode project built
+with "Append" can't lose them); the game also holds landscape at boot. Change them in
 `Assets/OneLastDrive/Scripts/Editor/ProjectSetup.cs`. Version 0.1.0 and the other player defaults
 are applied once per checkout (bump `SetupVersion` there to re-apply).
 
@@ -65,6 +72,9 @@ Builds: **One Last Drive > Build > Windows / macOS / Android / iOS**, or in batc
 | Answer June | 1 / 2 / 3 | | tap a choice |
 | Pause | Esc | Start | II |
 
+On side-on levels (2 and 9) the car steers itself: the same controls without steering, and on a phone DRIFT moves
+under the left thumb.
+
 Input goes through the Input System package (keyboard, any gamepad, touch, tilt, and the clicks and
 taps on the game's own buttons). The editor setup sets **Active Input Handling** to "Input System
 Package (New)" whenever the package is installed and offers to restart Unity once to apply it. If
@@ -85,8 +95,9 @@ the package is missing, the game falls back to the old Input Manager and the axe
   view prompts for every asset are in [docs/art/prompt-sheet-3d.md](docs/art/prompt-sheet-3d.md)
   (ChatGPT) and [docs/art/prompt-sheet-3d-gemini.md](docs/art/prompt-sheet-3d-gemini.md) (Gemini).
 
-More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/RENDERING.md](docs/RENDERING.md),
-[docs/AUDIO.md](docs/AUDIO.md) and [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md).
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/WORLD.md](docs/WORLD.md) (the land, scenery and towns off the road),
+[docs/RENDERING.md](docs/RENDERING.md),
+[docs/AUDIO.md](docs/AUDIO.md), [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md), [docs/SIDE_ON.md](docs/SIDE_ON.md) (the side-on, 2.5D levels), [docs/ZOMBIES.md](docs/ZOMBIES.md) (how the dead get at the car and what hitting them costs) [docs/NINE_LEVELS.md](docs/NINE_LEVELS.md) (the game in nine pages: the plan being built) and [docs/LEVEL_SHEET.md](docs/LEVEL_SHEET.md) (the places, light and camera words the pages build on).
 
 ## Checks that run without Unity
 
@@ -97,7 +108,9 @@ dotnet build sim/UnityCompileCheck/Game         # runtime scripts compile agains
 dotnet build sim/UnityCompileCheck/Editor       # editor scripts compile against UnityEditor
 python tools/blender/build_all.py               # rebuild models (needs pip install bpy==5.2.3)
 python tools/blender/verify_exports.py          # re-import every FBX and check the contract
-python3 tools/shadercheck/check.py Assets/OneLastDrive/Resources/Shaders/*.shader   # needs glslang
+python3 tools/shaders/check_unity_shaders.py   # every shader's passes against Unity stand-ins (needs glslang)
+bash tools/shaders/check_ground.sh             # the ground, road, light and print includes on their own
+python3 -I tools/textures/ground_tiles.py      # the ground photos as game tiles (art/references/ground)
 ```
 
 The same checks run in GitHub Actions (`.github/workflows/sim.yml`).

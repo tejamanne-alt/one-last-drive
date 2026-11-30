@@ -35,6 +35,7 @@ namespace OneLastDrive.Game
         public InputRouter Input;
         public Camera Cam;
         public bool Minimal;   // leisure drives
+        public bool SideOn;    // side-on (2.5D) drives: no steering; DRIFT under the left thumb
         public float MomentTimeLeft => Mathf.Max(0f, 0.55f - _momentAge);
 
         // ------------------------------------------------------------ events in
@@ -61,6 +62,9 @@ namespace OneLastDrive.Game
                 case SimEventType.BossHooked:
                 case SimEventType.Landed:
                     if (e.Text != null) Word(e.Position + new System.Numerics.Vector3(0, 1.8f, 0), e.Text, 56 + Mathf.Clamp(e.Value * 1.2f, 0, 50), e.Type == SimEventType.BloaterExploded ? new Color(0.6f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
+                    break;
+                case SimEventType.DriftStart:
+                    Word(e.Position + new System.Numerics.Vector3(0, 1.3f, 0), e.Text, 50, new Color(1f, 0.92f, 0.75f));
                     break;
                 case SimEventType.GearUsed:
                     if (e.Text != null && e.Text != "select") Word(e.Position + new System.Numerics.Vector3(0, 1.2f, 0), e.Text, 46, new Color(0.6f, 0.85f, 1f));
@@ -146,9 +150,9 @@ namespace OneLastDrive.Game
             return s.Replace("{ACCEL}", Map("W", "RT", "GAS"))
                     .Replace("{STEER}", Map("A / D", "the left stick", "the arrows"))
                     .Replace("{BOOST}", Map("SHIFT", "A", "BOOST"))
-                    .Replace("{HANDBRAKE}", Map("SPACE", "B", "the handbrake"))
+                    .Replace("{HANDBRAKE}", Map("SPACE", "B", "DRIFT"))
                     .Replace("{GEAR}", Map("E", "X", "tapping the gear panel"))
-                    .Replace("{PHOTO}", Map("C", "BACK", "the camera button"))
+                    .Replace("{PHOTO}", Map("C", "BACK", "PHOTO"))
                     .Replace("{RADIO}", Map("T", "Y", "RADIO"));
         }
 
@@ -193,13 +197,14 @@ namespace OneLastDrive.Game
         private const float Pad = 24f, Gap = 24f, DashHeight = 172f;
         private const float Steer = 330f;                    // steering button diameter
         private const float PedalW = 230f, PedalH = 330f;   // GAS and BRAKE
-        private const float StackW = 200f;                   // BOOST over DRIFT (PHOTO over RADIO)
+        private const float StackW = 200f;                   // BOOST over DRIFT (PHOTO over DRIFT)
         private const float Btn = 170f;                      // FIX and FLARE
 
         private float _W, _L, _T, _R, _B;
         private bool _touch, _steerButtons;
         private Rect _inv, _pause, _sketch, _junePortrait, _fix, _flare, _dash;
         private Rect _steerL, _steerR, _gas, _brake, _boost, _drift;
+        private Rect _radio;          // RADIO on leisure drives with touch: a pill beside pause
         private Rect _hood;      // the tappable "pop the hood" caption this frame (zero when none)
         private float _topL, _topR, _topY;     // top-centre column and its cursor (stacks down)
         private float _bandL, _bandR, _bandY;  // bottom-centre strip and its cursor (stacks up)
@@ -210,35 +215,42 @@ namespace OneLastDrive.Game
             _W = W;
             _L = safe.xMin + Pad; _T = safe.yMin + Pad; _R = safe.xMax - Pad; _B = safe.yMax - Pad;
             _touch = Input != null && Input.TouchUi;
-            _steerButtons = _touch && !Input.TiltSteering;
+            _steerButtons = _touch && !Input.TiltSteering && !SideOn;
 
             // Pedal cluster: GAS on the edge, BRAKE the same size beside it, BOOST stacked over DRIFT
-            // (PHOTO over RADIO on leisure drives).
+            // (PHOTO over DRIFT on leisure drives).
             float gasX = _R - PedalW, brakeX = gasX - Gap - PedalW, stackX = brakeX - Gap - StackW;
             float top = _B - PedalH, half = (PedalH - Gap) * 0.5f;
             _gas = new Rect(gasX, top, PedalW, PedalH);
             _brake = new Rect(brakeX, top, PedalW, PedalH);
             _boost = new Rect(stackX, top, StackW, half);
             _drift = new Rect(stackX, top + half + Gap, StackW, half);
+
             _steerL = new Rect(_L, _B - Steer, Steer, Steer);
             _steerR = new Rect(_L + Steer + 30f, _B - Steer, Steer, Steer);
+            // Side-on there's no wheel to hold: DRIFT goes under the left thumb, as big as a steering button, while the
+            // right holds the pedals (owner, 30 Nov 2026: "same controls but without steering").
+            if (SideOn) _drift = _steerL;
 
             // The digital dash, as wide as the cluster: right above it on phones, in the corner otherwise.
             _dash = new Rect(stackX, (_touch ? top - Gap - 4f : _B) - DashHeight, _R - stackX, DashHeight);
 
             _inv = new Rect(_L, _T, 380f, 128f);
             _pause = Minimal ? new Rect(_L, _T, 96f, 64f) : new Rect(_inv.xMax + 18f, _T, 96f, 64f);
+            // Leisure drives: DRIFT under PHOTO, where it is on every drive, for their bends too (owner, 30 Nov 2026: "The
+            // roads should be great for drifting"); RADIO moves up beside pause.
+            _radio = new Rect(_pause.xMax + 18f, _T, 170f, 64f);
             _sketch = new Rect(_L + 14f, _inv.yMax + 32f, 120f, 230f);
             _junePortrait = new Rect(_R - 140f, _T, 140f, 140f);
             _fix = new Rect(_R - Btn, _junePortrait.yMax + 48f, Btn, 96f);
             _flare = new Rect(_R - Btn, _fix.yMax + 16f, Btn, 96f);
 
-            float leftOfTop = _touch ? _pause.xMax : (Minimal ? _L - Pad : _inv.xMax);
+            float leftOfTop = _touch ? (Minimal ? _radio.xMax : _pause.xMax) : (Minimal ? _L - Pad : _inv.xMax);
             _topL = leftOfTop + 30f;
             _topR = _junePortrait.x - 40f;
             _topY = _T + 78f;
 
-            _bandL = (_steerButtons ? _steerR.xMax : _L - Pad) + 30f;
+            _bandL = (_steerButtons ? _steerR.xMax : (SideOn && _touch ? _drift.xMax : _L - Pad)) + 30f;
             _bandR = (_touch ? stackX : _dash.x) - 30f;
             _bandY = _B;
             if (BandWidth < 440f)
@@ -247,7 +259,7 @@ namespace OneLastDrive.Game
                 // buttons instead, right of the damage sketch and left of the dash.
                 _bandL = (Minimal ? _L - Pad : _sketch.xMax + 14f) + 30f;
                 _bandR = _dash.x - 30f;
-                _bandY = (_steerButtons ? _steerL.y : _B) - 24f;
+                _bandY = (_steerButtons || (SideOn && _touch) ? _steerL.y : _B) - 24f;
             }
             _hood = default;
         }
@@ -315,7 +327,7 @@ namespace OneLastDrive.Game
             if (Minimal) DrawLeisure(sim, W, H);
             DrawToasts(W, H);
             // Which build this is, faint, in the free space under the damage sketch.
-            BuildInfo.Draw(new Rect(_L, _sketch.yMax + 60f, 420f, 24f));
+            BuildInfo.Draw(new Rect(_L, _sketch.yMax + 60f, 700f, 24f));   // room for the graphics state
             if (_touch) DrawTouch(sim);
             else if (Input != null) Input.Buttons.Clear();
         }
@@ -694,7 +706,10 @@ namespace OneLastDrive.Game
             // See-through controls over the road, like frosted glass: a faint white wash, a thin white ring and
             // soft lettering, so the game shows through; lit yellow while held. Pedals are tall panels with a
             // sub-label; the rest are rings.
-            bool On(TouchButton id) => Input.Held.Contains(id);
+            // PHOTO blinks lit while a landmark is in the viewfinder (owner's playtest, 29 Nov 2026: no photo taken in
+            // Level 8, the prompt a small caption under June's choices and the button dim).
+            bool photoNow = sim.LandmarkInView != null && Mathf.Repeat(Time.unscaledTime, 0.7f) < 0.45f;
+            bool On(TouchButton id) => Input.Held.Contains(id) || (id == TouchButton.Photo && photoNow);
             Color Wash(TouchButton id) => On(id) ? ComicGui.ControlHeldWash : ComicGui.ControlWash;
             Color Line(TouchButton id, Color idle) => On(id) ? ComicGui.ControlHeld : idle;
             void Pedal(TouchButton id, Rect r, string label, string sub)
@@ -745,7 +760,7 @@ namespace OneLastDrive.Game
             if (!Minimal)
             {
                 Ring(TouchButton.Boost, _boost, "BOOST", true, 38);
-                Ring(TouchButton.Handbrake, _drift, "DRIFT", false, 38);
+                Ring(TouchButton.Handbrake, _drift, "DRIFT", false, SideOn ? 52 : 38);
                 Ring(TouchButton.QuickFix, _fix, "FIX", false, 30, June.CanQuickFix(sim.Run.Bond));
                 Ring(TouchButton.Flare, _flare, "FLARE", false, 28, June.CanFlare(sim.Run.Bond));
                 // No GEAR button: the hood caption or the inventory panel stands in for it.
@@ -755,7 +770,11 @@ namespace OneLastDrive.Game
             else
             {
                 Ring(TouchButton.Photo, _boost, "PHOTO", true, 34);
-                Ring(TouchButton.Radio, _drift, "RADIO", false, 34);
+                Ring(TouchButton.Handbrake, _drift, "DRIFT", false, SideOn ? 52 : 38);
+                ComicGui.Rect(_radio, Wash(TouchButton.Radio));
+                ComicGui.Outline(_radio, Line(TouchButton.Radio, ComicGui.ControlLine), 3f);
+                ComicGui.GhostLettering(_radio.center, "RADIO", 28, Line(TouchButton.Radio, ComicGui.ControlText));
+                b[TouchButton.Radio] = ToScreen(_radio);
             }
         }
     }

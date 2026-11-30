@@ -425,7 +425,10 @@ def build_route66_shield():
     b.box((0, 0.04, 0.85), (0.1, 0.08, 1.7), color=PAL["steel"])
     outer = shield_outline(0.9, 0.92)
     inner = [(x * 0.86, z * 0.86 + 0.06) for x, z in outer]
-    b.prism(outer, -0.03, 0.0, origin=(0, 0, 1.58), color=PAL["black"])
+    # A steel blank with the black printed on its face only: all black, its back showed black from behind (owner's
+    # playtest, 29 Nov 2026), where a real shield's back is bare galvanised steel.
+    b.prism(outer, -0.026, 0.0, origin=(0, 0, 1.58), color=PAL["steel"])
+    b.prism(outer, -0.03, -0.026, origin=(0, 0, 1.58), color=PAL["black"])
     b.prism(inner, -0.05, -0.03, origin=(0, 0, 1.58), color=PAL["white"])
     text_centered(b, "ROUTE", 0.0, 1.58 + 0.64, -0.05, 0.1, PAL["black"], depth=0.02, stroke=0.018)
     text_centered(b, "66", 0.0, 1.58 + 0.22, -0.05, 0.36, PAL["black"], depth=0.02, stroke=0.06)

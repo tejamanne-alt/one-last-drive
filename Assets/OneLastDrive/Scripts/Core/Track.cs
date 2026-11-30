@@ -86,6 +86,26 @@ namespace OneLastDrive.Core
             return f;
         }
 
+        /// <summary>The centreline's height at distance s (cheaper than Sample).</summary>
+        public float HeightAt(float s)
+        {
+            if (Points.Count < 2) return Points.Count == 1 ? Points[0].Y : 0f;
+            s = MathX.Clamp(s, 0f, Length);
+            int i = IndexAt(s);
+            float s0 = S[i], s1 = S[i + 1];
+            float t = s1 > s0 ? (s - s0) / (s1 - s0) : 0f;
+            return MathX.Lerp(Points[i].Y, Points[i + 1].Y, t);
+        }
+
+        /// <summary>The road's rise per metre along +s at s (positive climbing), over 4 m so the 2 m samples don't step it.</summary>
+        public float Grade(float s) => (HeightAt(s + 2f) - HeightAt(s - 2f)) * 0.25f;
+
+        /// <summary>
+        /// How fast the grade changes at s, 1/m: negative over a crest, positive in a dip. Over 8 m, so the samples'
+        /// corners don't count. A car leaves the road over a crest where this times its speed squared is below -g.
+        /// </summary>
+        public float VerticalBend(float s) => (HeightAt(s + 4f) - 2f * HeightAt(s) + HeightAt(s - 4f)) * (1f / 16f);
+
         public float MainSAt(float s)
         {
             if (!IsDetour) return s;
@@ -246,6 +266,13 @@ namespace OneLastDrive.Core
             return this;
         }
 
+        /// <summary>
+        /// A bend of <paramref name="angleDeg"/> degrees (positive = right) on a circle of <paramref name="radius"/> metres:
+        /// the way a corner is described ("a 90 degree left on a 35 m radius"). Under about 60 m it wants the brakes
+        /// or a drift (owner, 30 Nov 2026: "have some steep corners ... great for drifting").
+        /// </summary>
+        public RoadBuilder Bend(float angleDeg, float radius) => Curve(angleDeg, MathX.Abs(angleDeg) * MathX.Deg2Rad * radius);
+
         /// <summary>Curve by angle (degrees, positive = right) along an arc of the given length.</summary>
         public RoadBuilder Curve(float angleDeg, float length)
         {
@@ -307,6 +334,12 @@ namespace OneLastDrive.Core
             }
         }
 
+        /// <summary>
+        /// The road's height through its keys: a smooth curve that runs straight on through a key on a climb or a
+        /// descent and levels off only at a key that is a top or a bottom (a monotone cubic, Fritsch and Carlson), so a
+        /// long climb laid out in steps climbs smoothly instead of resting at every step (it eased to level at every key
+        /// before; owner, 30 Nov 2026: "uphill, downhill"). Level at the first and last keys; never overshoots a key.
+        /// </summary>
         private static float Elevation(List<Vector2> keys, float s)
         {
             if (keys.Count == 0) return 0f;
@@ -315,12 +348,26 @@ namespace OneLastDrive.Core
             {
                 if (s <= keys[i + 1].X)
                 {
-                    float t = MathX.InverseLerp(keys[i].X, keys[i + 1].X, s);
-                    float u = 0.5f - 0.5f * MathX.Cos(t * MathX.Pi);
-                    return MathX.LerpUnclamped(keys[i].Y, keys[i + 1].Y, u);
+                    float h = keys[i + 1].X - keys[i].X;
+                    if (h < 1e-3f) return keys[i + 1].Y;
+                    float t = (s - keys[i].X) / h, t2 = t * t, t3 = t2 * t;
+                    float m0 = KeySlope(keys, i) * h, m1 = KeySlope(keys, i + 1) * h;
+                    return (2f * t3 - 3f * t2 + 1f) * keys[i].Y + (t3 - 2f * t2 + t) * m0
+                         + (-2f * t3 + 3f * t2) * keys[i + 1].Y + (t3 - t2) * m1;
                 }
             }
             return keys[keys.Count - 1].Y;
+        }
+
+        /// <summary>The curve's slope at key k (rise per metre): level at the ends and at tops and bottoms.</summary>
+        private static float KeySlope(List<Vector2> keys, int k)
+        {
+            if (k <= 0 || k >= keys.Count - 1) return 0f;
+            float h0 = keys[k].X - keys[k - 1].X, h1 = keys[k + 1].X - keys[k].X;
+            if (h0 < 1e-3f || h1 < 1e-3f) return 0f;
+            float d0 = (keys[k].Y - keys[k - 1].Y) / h0, d1 = (keys[k + 1].Y - keys[k].Y) / h1;
+            if (d0 * d1 <= 0f) return 0f;
+            return 3f * (h0 + h1) / ((2f * h1 + h0) / d0 + (h1 + 2f * h0) / d1);
         }
     }
 
@@ -466,6 +513,20 @@ namespace OneLastDrive.Core
                 y = MathX.Max(y, baseY + r.Height * (u / r.Length));
             }
             return y;
+        }
+
+        /// <summary>
+        /// The ground a prop stands on, as the game draws it: the road's surface on the road and its shoulders,
+        /// <paramref name="landHeight"/> (the land, which beside one stretch of road is the simulation's terrain, and
+        /// between a switchback's legs climbs smoothly from one to the other) beyond.
+        /// </summary>
+        public float PropGround(Vector2 p, Func<float, float, float> landHeight)
+        {
+            var loc = Locate(p, default);
+            if (!loc.Valid) return landHeight(p.X, p.Y);
+            var path = Paths[loc.Path];
+            if (Math.Abs(loc.D) <= path.HalfWidth + path.Shoulder) return GroundHeight(p, loc);
+            return landHeight(p.X, p.Y);
         }
 
         /// <summary>

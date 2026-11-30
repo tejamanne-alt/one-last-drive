@@ -19,8 +19,11 @@ namespace OneLastDrive.Game
     {
         public Camera Cam { get; private set; }
         public Transform Target;
-        public float Height = 2.2f, LookAhead = 4f;
-        public float BaseHFov = 74f;            // horizontal, degrees
+        // A longer lens from lower down, as a film's car shots are framed (owner, 29 Nov 2026: "cinema realistic with
+        // a comic tone"): the road ahead compresses and the car looks solid instead of stretched by a wide lens. The
+        // car's size on screen is unchanged (the camera backs off to keep it); was 74 degrees from 2.2 m.
+        public float Height = 1.9f, LookAhead = 4f;
+        public float BaseHFov = 64f;            // horizontal, degrees
         public float NearWheel = 1.4f;          // car origin to the axle nearest the camera (DriveSession sets it)
         public float FrameMin = 0.10f, FrameMax = 0.25f, FrameAim = 0.17f;   // car bottom, share of screen height
         // The car's width as a share of the screen width, measured just inside its rear end: stopped (the biggest
@@ -30,6 +33,13 @@ namespace OneLastDrive.Game
         // The car, from its model (DriveSession sets them): width, and origin to the section the size is measured at.
         public float CarWidth = 1.9f, RearReach = 2.05f;
         private const float SectionHeight = 0.6f;   // height of that section above the road, metres
+
+        /// <summary>The ground's height under a point (DriveSession sets it): the camera stays above the road behind the
+        /// car, which on a steep descent is higher than the road under it.</summary>
+        public System.Func<Vector3, float> GroundAt;
+
+        /// <summary>A side-on level's camera (SideRig), which then stands in for the chase; null behind the car.</summary>
+        public SideRig Side;
 
         private float _yaw;
         private float _size = -1f, _chaseFov = -1f;
@@ -48,9 +58,9 @@ namespace OneLastDrive.Game
             go.transform.SetParent(parent, false);
             var cam = go.AddComponent<Camera>();
             cam.nearClipPlane = 0.3f;
-            cam.farClipPlane = 1400f;
+            cam.farClipPlane = 2800f;   // the land's far tiles reach 2.6 km (LandTerrain)
             cam.fieldOfView = 60f;
-            cam.allowHDR = false;
+            cam.allowHDR = true;        // light past white for the film pass (ComicPostFX)
             cam.allowMSAA = true;
             go.AddComponent<AudioListener>();
             var c = go.AddComponent<ChaseCamera>();
@@ -61,6 +71,7 @@ namespace OneLastDrive.Game
         public void Snap()
         {
             if (Target == null) return;
+            Side?.Reset();
             _yaw = Target.eulerAngles.y;
             _size = SizeMax;
             _chaseFov = VerticalFov(BaseHFov);
@@ -93,13 +104,22 @@ namespace OneLastDrive.Game
 
         /// <summary>
         /// Called after the car is posed each frame. <paramref name="speed"/> is the car's forward speed, m/s
-        /// (reversing counts as stopped: the car stays at its biggest).
+        /// (reversing counts as stopped: the car stays at its biggest); <paramref name="travelYaw"/> the way it is
+        /// actually going, degrees (NaN: the way it faces).
         /// </summary>
-        public void Follow(float speed, bool boosting, float groundY, float dt)
+        public void Follow(float speed, bool boosting, float groundY, float dt, float travelYaw = float.NaN)
         {
             if (Target == null) return;
             if (_size < 0f) Snap();
-            float targetYaw = Target.eulerAngles.y + 180f * _lookBack;
+            float heading = Target.eulerAngles.y;
+            // Sliding, the camera swings round toward where the car is going, so a drift shows the car sideways on and
+            // the road it is sliding down (owner, 30 Nov 2026: "The roads should be great for drifting").
+            if (!float.IsNaN(travelYaw) && speed > 6f)
+            {
+                float slip = Mathf.DeltaAngle(heading, travelYaw);
+                heading += slip * 0.65f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(8f, 30f, Mathf.Abs(slip)));
+            }
+            float targetYaw = heading + 180f * _lookBack;
             _yaw = Mathf.LerpAngle(_yaw, targetYaw, 1f - Mathf.Exp(-4.5f * dt));
             float fwd = Mathf.Max(0f, speed);
             float speedK = Mathf.Clamp01(fwd / 55f);
@@ -110,14 +130,25 @@ namespace OneLastDrive.Game
             _size = Mathf.Lerp(_size, wantSize, 1f - Mathf.Exp(-2.5f * dt));
             float up = Height + speedK * 0.3f;
 
-            // Locked to the car across the road (no lag to shrink it at speed); eased up and down over bumps.
-            Vector3 back = Quaternion.Euler(0f, _yaw, 0f) * Vector3.back;
-            Vector3 pos = Target.position + back * BackFor(_size, up, _chaseFov);
-            float wantY = Mathf.Max(Target.position.y + up, groundY + 1.1f);
-            _y = Mathf.SmoothDamp(_y, wantY, ref _yVel, 0.12f, Mathf.Infinity, dt);
-            pos.y = _y;
-            Vector3 look = Target.position + Vector3.up * 1.1f + Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward * (LookAhead + speedK * 5f);
-            float fov = _chaseFov;
+            Vector3 pos, look;
+            float fov, roll = 0f;
+            if (Side != null)
+            {
+                Side.Pose(Target, Cam.aspect, dt, out pos, out look, out float hfov, out roll);
+                fov = VerticalFov(hfov);
+            }
+            else
+            {
+                // Locked to the car across the road (no lag to shrink it at speed); eased up and down over bumps.
+                Vector3 back = Quaternion.Euler(0f, _yaw, 0f) * Vector3.back;
+                pos = Target.position + back * BackFor(_size, up, _chaseFov);
+                float wantY = Mathf.Max(Target.position.y + up, groundY + 1.1f);
+                if (GroundAt != null) wantY = Mathf.Max(wantY, GroundAt(pos) + 1.2f);
+                _y = Mathf.SmoothDamp(_y, wantY, ref _yVel, 0.12f, Mathf.Infinity, dt);
+                pos.y = _y;
+                look = Target.position + Vector3.up * 1.1f + Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward * (LookAhead + speedK * 5f);
+                fov = _chaseFov;
+            }
 
             if (_hasShot) _shotBlend = Mathf.MoveTowards(_shotBlend, 1f, dt * 1.2f);
             else _shotBlend = Mathf.MoveTowards(_shotBlend, 0f, dt * 2f);
@@ -137,9 +168,22 @@ namespace OneLastDrive.Game
                 _shake = Mathf.MoveTowards(_shake, 0f, dt * 2.5f);
             }
             transform.position = pos;
-            transform.rotation = Quaternion.LookRotation(look - pos + shake, Vector3.up);
+            transform.rotation = Quaternion.LookRotation(look - pos + shake, Vector3.up) * Quaternion.Euler(0f, 0f, roll * (1f - k));
             Cam.fieldOfView = fov;
-            if (k < 0.999f) Frame(1f - k);
+            if (k < 0.999f && Side == null) Frame(1f - k);
+            ShareFocus(true);
+        }
+
+        private static readonly int ViewFocusId = Shader.PropertyToID("_OLD_ViewFocus");
+
+        /// <summary>
+        /// Tells ComicFoliage where the car is (its middle, a little up), so the leaf cards between the camera and the
+        /// car dissolve and it is never lost in the corn or tall grass it drives through; off for fixed shots.
+        /// </summary>
+        private void ShareFocus(bool on)
+        {
+            Vector3 c = Target != null ? Target.position + Vector3.up * 0.8f : Vector3.zero;
+            Shader.SetGlobalVector(ViewFocusId, new Vector4(c.x, c.y, c.z, on && Target != null ? 1f : 0f));
         }
 
         /// <summary>
@@ -203,6 +247,7 @@ namespace OneLastDrive.Game
         {
             transform.SetPositionAndRotation(pos, Quaternion.LookRotation(look - pos, Vector3.up));
             Cam.fieldOfView = fov;
+            ShareFocus(false);
         }
     }
 }

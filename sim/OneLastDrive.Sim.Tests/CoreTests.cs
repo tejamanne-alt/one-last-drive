@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Numerics;
 using OneLastDrive.Core;
 using OneLastDrive.Core.Levels;
@@ -133,6 +134,214 @@ public class CoreTests
         Assert.True(car.Grounded);
     }
 
+    private static TrackNetwork HillTrack(params (float s, float y)[] keys)
+    {
+        var b = new RoadBuilder("hill", Vector2.Zero, 0f);
+        b.Straight(3000f);
+        foreach (var k in keys) b.ElevationAt(k.s, k.y);
+        var main = b.Build();
+        main.BoundsHalfWidth = 30f;
+        var t = new TrackNetwork();
+        t.AddMain(main);
+        return t;
+    }
+
+    [Fact]
+    public void HillsSlowTheClimbAndSpeedTheDescent()
+    {
+        // A 30 m rise over 400 m and back down: coasting at 25 m/s, the climb costs speed and the descent gives it back.
+        var flat = HillTrack();
+        var hill = HillTrack((100f, 0f), (500f, 30f), (900f, 0f));
+        float SpeedAt(TrackNetwork t, float stopS)
+        {
+            var car = Car(t, s: 100f);
+            car.Velocity = car.Forward * 25f;
+            for (int i = 0; i < 6000 && car.Loc.S < stopS; i++) car.Step(LevelSim.FixedDt, new DriveInput { Throttle = 0.5f }, t);
+            return car.ForwardSpeed;
+        }
+        float flatTop = SpeedAt(flat, 500f), hillTop = SpeedAt(hill, 500f);
+        float flatEnd = SpeedAt(flat, 900f), hillEnd = SpeedAt(hill, 900f);
+        _out.WriteLine($"at the top {hillTop:0.0} m/s (flat {flatTop:0.0}); at the bottom {hillEnd:0.0} (flat {flatEnd:0.0})");
+        Assert.True(hillTop < flatTop - 3f, "the climb should cost speed");
+        Assert.True(hillEnd > hillTop + 3f, "the descent should give it back");
+    }
+
+    [Fact]
+    public void ASharpCrestThrowsAFastCarButNotASlowOne()
+    {
+        // 8 m up in 60 m and over, the road falling on away beyond: at 35 m/s it falls away faster than gravity, at
+        // 15 m/s it doesn't; and the flying car comes down onto the falling road the way it's going, softly.
+        var t = HillTrack((300f, 0f), (360f, 8f), (400f, 1f), (600f, -14f));
+        float Air(float speed)
+        {
+            // Coasting from just short of the top, so the speed is what it is told.
+            var car = Car(t, s: 345f);
+            car.Velocity = car.Forward * speed;
+            float air = 0f, most = 0f, fall = 0f;
+            for (int i = 0; i < 600 && car.Loc.S < 520f; i++)
+            {
+                if (!car.Grounded) fall = -car.VerticalVelocity;
+                car.Step(LevelSim.FixedDt, new DriveInput(), t);
+                if (!car.Grounded) { air += LevelSim.FixedDt; most = MathX.Max(most, air); } else air = 0f;
+            }
+            if (most > 0f)
+            {
+                _out.WriteLine($"  came down at {fall:0.0} m/s, {car.LastLandingSpeed:0.0} m/s into the falling road");
+                Assert.True(car.LastLandingSpeed < fall - 2f, "the falling road takes some of the landing");
+            }
+            return most;
+        }
+        float fast = Air(35f), slow = Air(15f);
+        _out.WriteLine($"airtime at 35 m/s {fast:0.00}s, at 15 m/s {slow:0.00}s");
+        Assert.True(fast > 0.25f);
+        Assert.True(slow < 0.05f);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(8)]
+    [InlineData(9)]
+    public void TheLandNeverStandsInWalls(int level)
+    {
+        // Off the road the land climbs between a switchback's legs and round climbing bends; it never steps (Level 8's
+        // hillsides stood in walls, 30 Nov 2026). Steepest allowed: 0.8 m a metre, about 39 degrees.
+        var def = LevelRegistry.Build(level);
+        var land = new Landscape(def);
+        var roads = new RoadIndex(def.Track);
+        var main = def.Track.Main;
+        float worst = 0f;
+        for (float s = 0f; s < main.Length; s += 80f)
+        {
+            var c = main.Sample(s).Position;
+            for (float dx = -96f; dx <= 96f; dx += 8f)
+                for (float dz = -96f; dz <= 96f; dz += 8f)
+                {
+                    float x = c.X + dx, z = c.Z + dz;
+                    var n = roads.Nearest(x, z, 200f);
+                    if (!n.Found || n.Dist < n.Half + n.Shoulder + 2f) continue;
+                    float h = land.Height(x, z), hx = land.Height(x + 2f, z), hz = land.Height(x, z + 2f);
+                    worst = MathX.Max(worst, MathX.Sqrt((hx - h) * (hx - h) + (hz - h) * (hz - h)) / 2f);
+                }
+        }
+        _out.WriteLine($"L{level}: steepest land off the road {worst:0.00} m/m");
+        Assert.True(worst < 0.8f, $"steepest {worst:0.00} m/m");
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(8)]
+    [InlineData(9)]
+    public void TheRoadsideStripNeverLaysLandOverTheRoad(int level)
+    {
+        // The fine ground beside the road stops at a bend's centre and short of another stretch (it ran on across tight
+        // bends and laid land over the road; 30 Nov 2026): no triangle of it, chunk by chunk, sits on the tarmac.
+        var def = LevelRegistry.Build(level);
+        var land = new Landscape(def);
+        var roads = new RoadIndex(def.Track, true);
+        var main = def.Track.Main;
+        int over = 0, tris = 0;
+        for (float s0 = 0f; s0 < main.Length; s0 += 100f)
+        {
+            var g = RoadStrip.Build(def.Track, land, s0, MathX.Min(s0 + 100f, main.Length));
+            for (int t = 0; t < g.T.Count; t += 3)
+            {
+                Vector3 a = g.V[g.T[t]], b = g.V[g.T[t + 1]], c = g.V[g.T[t + 2]];
+                if (Vector3.Cross(b - a, c - a).Length() < 0.01f) continue;   // folded onto the last vertex
+                tris++;
+                var m = (a + b + c) / 3f;
+                var n = roads.Nearest(m.X, m.Z, 20f);
+                if (n.Found && n.Dist < n.Half - 0.5f) over++;
+            }
+        }
+        _out.WriteLine($"L{level}: {over} of {tris} strip triangles on the tarmac");
+        Assert.Equal(0, over);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(8)]
+    [InlineData(9)]
+    public void TheRoadsideStripLeavesNoHoleInTheGround(int level)
+    {
+        // The land's tiles leave the ground within the corridor and 44 m of the main road to the strip; where the strip
+        // stops (a bend's centre, another stretch) the other stretch's strip must take over, with no gap between (a gap
+        // showed the night sky under a sheet of land on Level 8; 30 Nov 2026).
+        var def = LevelRegistry.Build(level);
+        var land = new Landscape(def);
+        var main = def.Track.Main;
+        float hole = main.BoundsHalfWidth + 44f;
+        var tris = new List<(Vector2 a, Vector2 b, Vector2 c)>();
+        var grid = new Dictionary<(int, int), List<int>>();
+        for (float s0 = 0f; s0 < main.Length; s0 += 100f)
+        {
+            var g = RoadStrip.Build(def.Track, land, s0, MathX.Min(s0 + 100f, main.Length));
+            for (int t = 0; t < g.T.Count; t += 3)
+            {
+                var A = g.V[g.T[t]]; var B = g.V[g.T[t + 1]]; var C = g.V[g.T[t + 2]];
+                var tri = (new Vector2(A.X, A.Z), new Vector2(B.X, B.Z), new Vector2(C.X, C.Z));
+                int i = tris.Count;
+                tris.Add(tri);
+                for (int gx = (int)MathF.Floor(MathX.Min(A.X, MathX.Min(B.X, C.X)) / 16f); gx <= (int)MathF.Floor(MathX.Max(A.X, MathX.Max(B.X, C.X)) / 16f); gx++)
+                    for (int gz = (int)MathF.Floor(MathX.Min(A.Z, MathX.Min(B.Z, C.Z)) / 16f); gz <= (int)MathF.Floor(MathX.Max(A.Z, MathX.Max(B.Z, C.Z)) / 16f); gz++)
+                    {
+                        if (!grid.TryGetValue((gx, gz), out var list)) grid[(gx, gz)] = list = new List<int>();
+                        list.Add(i);
+                    }
+            }
+        }
+        static float Cr(Vector2 u, Vector2 v) => u.X * v.Y - u.Y * v.X;
+        bool Covered(Vector2 p)
+        {
+            if (!grid.TryGetValue(((int)MathF.Floor(p.X / 16f), (int)MathF.Floor(p.Y / 16f)), out var list)) return false;
+            foreach (int i in list)
+            {
+                var (a, b, c) = tris[i];
+                float d1 = Cr(b - a, p - a), d2 = Cr(c - b, p - b), d3 = Cr(a - c, p - c);
+                if (!((d1 < -1e-4f || d2 < -1e-4f || d3 < -1e-4f) && (d1 > 1e-4f || d2 > 1e-4f || d3 > 1e-4f))) return true;
+            }
+            return false;
+        }
+        int holes = 0, gaps = 0;
+        for (float s = 10f; s < main.Length - 10f; s += 40f)
+        {
+            var c = main.Sample(s).Position;
+            for (float dx = -80f; dx <= 80f; dx += 8f)
+                for (float dz = -80f; dz <= 80f; dz += 8f)
+                {
+                    float x = c.X + dx, z = c.Z + dz;
+                    var n = land.NearestRoad(x, z, 140f);
+                    if (!n.Found || n.Path != 0 || n.Dist >= hole || n.Dist < n.Half + n.Shoulder + 0.3f) continue;
+                    if (n.MainS < 6f || n.MainS > main.Length - 6f) continue;
+                    holes++;
+                    if (!Covered(new Vector2(x, z))) gaps++;
+                }
+        }
+        _out.WriteLine($"L{level}: {gaps} of {holes} points the strip should cover are bare");
+        Assert.Equal(0, gaps);
+    }
+
+    [Fact]
+    public void PropsLaidPastATightBendAreTakenUp()
+    {
+        // A hairpin: trees laid 40 m inside it would stand on the road's other leg.
+        var def = new LevelDef { Track = new TrackNetwork() };
+        var b = new RoadBuilder("pin", Vector2.Zero, 0f);
+        b.Straight(200).Bend(-180f, 25f).Straight(200);
+        var main = b.Build();
+        def.Track.AddMain(main);
+        var k = new LevelKit(def, 1);
+        var inside = k.Prop("tree_cottonwood", 150f, -40f);
+        var outside = k.Prop("tree_cottonwood", 150f, 40f);
+        var near = k.Prop("tree_cottonwood", 150f, -12f);
+        k.ClearBends();
+        Assert.DoesNotContain(inside, def.Props);
+        Assert.Contains(outside, def.Props);
+        Assert.Contains(near, def.Props);
+    }
+
     [Fact]
     public void CorridorKeepsTheCarOnTheRoad()
     {
@@ -174,6 +383,62 @@ public class CoreTests
         dress?.Invoke(k);
         CommonBarks.AddTo(def.Barks);
         return def;
+    }
+
+    /// <summary>A side-on level: 200 m straight, a 90 degree left on a 40 m radius, then straight on.</summary>
+    private static LevelSim SideOnBend()
+    {
+        var def = new LevelDef { Number = 98, Title = "Side", Type = LevelType.Battle, Time = TimeOfDay.Afternoon, EndMainS = 900f, Seed = 5, View = ViewStyle.Side };
+        var b = new RoadBuilder("side", Vector2.Zero, 0f);
+        b.Straight(200).Bend(-90f, 40f).Straight(800);
+        var main = b.Build();
+        main.HalfWidth = 4.4f;
+        main.Shoulder = 2.4f;
+        main.BoundsHalfWidth = 16f;
+        def.Track = new TrackNetwork();
+        def.Track.AddMain(main);
+        def.Land = new LandDef { OpenSide = 1 };
+        CommonBarks.AddTo(def.Barks);
+        var sim = new LevelSim(def, Level03Springfield.FreshRun(), 120f);
+        return sim;
+    }
+
+    [Fact]
+    public void SideOnWheelTakesTheBendButNotFlatOut()
+    {
+        // No steering from the player: the wheel holds the lane. Flat out it runs wide; braking holds the lane;
+        // drifting carries more speed round than braking does, and stays on the road.
+        float Through(Func<LevelSim, DriveInput> drive, out float widest, out float exit)
+        {
+            var sim = SideOnBend();
+            sim.Player.Velocity = sim.Player.Forward * 30f;
+            widest = 0f;
+            float scraped = 0f;
+            exit = 0f;
+            for (int i = 0; i < 60 * 12 && sim.Player.Loc.MainS < 400f; i++)
+            {
+                sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = -1, Drive = drive(sim) });
+                if (sim.Player.Loc.MainS > 190f && sim.Player.Loc.MainS < 290f) widest = MathX.Max(widest, MathX.Abs(sim.Player.Loc.D));
+                if (sim.Player.Loc.MainS > 262f && exit == 0f) exit = sim.Player.ForwardSpeed;
+                scraped += sim.Player.WallScrapeSpeed > 0f ? LevelSim.FixedDt : 0f;
+            }
+            return scraped;
+        }
+        float bendStart = 200f;
+        Through(s => new DriveInput { Throttle = 1f }, out float flatWide, out _);
+        Through(s => new DriveInput { Throttle = 1f, Brake = s.Player.Loc.MainS > bendStart - 60f && s.Player.ForwardSpeed > 19f ? 1f : 0f, Steer = 1f },
+            out float brakeWide, out float brakeExit);
+        Through(s =>
+        {
+            float ms = s.Player.Loc.MainS;
+            bool inBend = ms > bendStart - 8f && ms < bendStart + 55f;
+            return new DriveInput { Throttle = 1f, Brake = ms > bendStart - 45f && ms < bendStart && s.Player.ForwardSpeed > 26f ? 1f : 0f, Handbrake = inBend };
+        }, out float driftWide, out float driftExit);
+        _out.WriteLine($"flat out widest {flatWide:0.0} m; braking widest {brakeWide:0.0} m, out at {brakeExit:0.0} m/s; drifting widest {driftWide:0.0} m, out at {driftExit:0.0} m/s");
+        Assert.True(flatWide > 7f, "flat out runs wide of the road");
+        Assert.True(brakeWide < 4.4f, "braking for it keeps it on the tarmac (the player's steer is ignored)");
+        Assert.True(driftWide < 6.8f, "a drift stays on the road");
+        Assert.True(driftExit > brakeExit, "a drift carries more speed round than braking does");
     }
 
     private static void Run(LevelSim sim, float seconds, Func<LevelSim, PlayerCommands> input)
@@ -250,6 +515,156 @@ public class CoreTests
         events.Clear();
         Run(sim, 3f, s => { s.DrainEvents(events); return Floor(); });
         Assert.DoesNotContain(events, e => e.Type == SimEventType.BruteSlam);
+    }
+
+    [Fact]
+    public void ShamblersBeatOnAStoppedCarAndChaseItWhenItLeaves()
+    {
+        // Owner, 29 Nov 2026: "The zombies are not attacking the car. They are just moving silently."
+        // A few of them 25 m up the road from a parked car (groups nearer the start than 30 m aren't spawned).
+        var sim = new LevelSim(MiniLevel(k => k.Horde(ZombieType.Shambler, 31, 2.3f, 4, 2f)), Level03Springfield.FreshRun());
+        var events = new List<SimEvent>();
+        Run(sim, 28f, s => { s.DrainEvents(events); return new PlayerCommands { Choice = -1 }; });
+        int blows = events.FindAll(e => e.Type == SimEventType.ZombieBlow).Count;
+        int atCar = sim.Zombies.All.FindAll(z => z.State == ZombieState.Attacking).Count;
+        _out.WriteLine($"blows {blows}, at the car {atCar}, integrity {sim.Damage.Integrity:0.00}");
+        Assert.True(atCar >= 2, "the dead that reach a parked car stay at it");
+        Assert.True(blows >= 6, "and beat on it");
+        Assert.True(sim.Damage.Integrity < 1f);
+        Assert.DoesNotContain(events, e => e.Type == SimEventType.ZombieKilled);   // walking into a parked car throws no one
+
+        // Drive off: the blows stop, and they come after the car.
+        events.Clear();
+        Run(sim, 4f, s => { s.DrainEvents(events); return Floor(); });
+        events.Clear();
+        Run(sim, 2f, s => { s.DrainEvents(events); return Floor(); });
+        Assert.DoesNotContain(events, e => e.Type == SimEventType.ZombieBlow);
+        Assert.DoesNotContain(sim.Zombies.All, z => z.State == ZombieState.Attacking);
+    }
+
+    [Fact]
+    public void ACrowdFromOneSideClosesRoundAParkedCar()
+    {
+        // Owner, 30 Nov 2026: "The zombies are not attacking the car sometimes." Twelve of them in a knot off the car's
+        // left front: the first few at the car used to hold the rest off behind them, five standing about for good.
+        var sim = new LevelSim(MiniLevel(null), Level03Springfield.FreshRun());
+        sim.Player.PlaceOnTrack(sim.Track, 0, 100f, 0f);
+        var rng = new Rng(3);
+        Vector2 knot = sim.Player.ToWorld(new Vector2(-7f, 1.5f));
+        for (int i = 0; i < 12; i++) sim.Zombies.Spawn(ZombieType.Shambler, knot + rng.InsideCircle(1.5f), 0);
+        foreach (var z in sim.Zombies.All) z.State = ZombieState.Chase;
+        Run(sim, 16f, s => new PlayerCommands { Choice = -1 });
+        int inReach = 0, farSide = 0;
+        foreach (var z in sim.Zombies.All)
+        {
+            if (z.State != ZombieState.Attacking) continue;
+            float gap = Vector2.Distance(z.Pos2, sim.Player.Box.ClosestPoint(z.Pos2)) - z.Radius;
+            if (gap < ZombieSystem.WalkerReach) inReach++;
+            if (sim.Player.ToLocal(z.Pos2).X > sim.Player.Spec.HalfWidth) farSide++;
+        }
+        _out.WriteLine($"at the car and in reach {inReach} of 12, round on the far side {farSide}");
+        Assert.Equal(12, inReach);
+        Assert.True(farSide >= 3, "the ones that find the near side full go round");
+    }
+
+    [Fact]
+    public void EachBlowLandsAsTheSwingComesRound()
+    {
+        // The view swings the fists down as Zombie.AttackPhase comes round to 1: the blow has to land then.
+        var sim = new LevelSim(MiniLevel(null), Level03Springfield.FreshRun());
+        sim.Player.PlaceOnTrack(sim.Track, 0, 100f, 0f);
+        sim.Zombies.Spawn(ZombieType.Shambler, sim.Player.ToWorld(new Vector2(-4f, 0f)), 0);
+        var z = sim.Zombies.All[0];
+        z.State = ZombieState.Chase;
+        var events = new List<SimEvent>();
+        int blows = 0;
+        float last = 0f;
+        Run(sim, 12f, s =>
+        {
+            s.DrainEvents(events);
+            bool blow = events.Exists(e => e.Type == SimEventType.ZombieBlow);
+            events.Clear();
+            if (blow)
+            {
+                blows++;
+                Assert.True(last > 0.9f && z.AttackPhase < 0.15f, $"the blow landed at phase {last:0.00} (now {z.AttackPhase:0.00})");
+            }
+            last = z.AttackPhase;
+            return new PlayerCommands { Choice = -1 };
+        });
+        Assert.True(blows >= 6);
+    }
+
+    [Fact]
+    public void RammingACrowdCostsSpeedByHowManyAreHit()
+    {
+        // Owner, 30 Nov 2026: "the car impact with number of zombies should affect the car speed accordingly". Coasting at
+        // 180 km/h through a line of shamblers in the lane: each costs its share of the car's momentum.
+        float Loss(int n, out int killed)
+        {
+            var sim = new LevelSim(MiniLevel(null), Level03Springfield.FreshRun());
+            sim.Player.PlaceOnTrack(sim.Track, 0, 200f, 0f);
+            sim.Player.Velocity = sim.Player.Forward * 50f;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 w = sim.Track.Main.WorldAt(262f + i * 3f, (i % 3 - 1) * 0.5f);
+                sim.Zombies.Spawn(ZombieType.Shambler, new Vector2(w.X, w.Z), 0);
+            }
+            Run(sim, 2.2f, s => new PlayerCommands { Choice = -1 });
+            killed = sim.Zombies.KillCount;
+            return (50f - sim.Player.Speed) * 3.6f;
+        }
+        float drag = Loss(0, out _);
+        float one = Loss(1, out int k1) - drag;
+        float ten = Loss(10, out int k10) - drag;
+        _out.WriteLine($"one hit costs {one:0.0} km/h, ten {ten:0.0} km/h (killed {k1} and {k10})");
+        Assert.Equal(1, k1);
+        Assert.Equal(10, k10);
+        Assert.InRange(one, 4f, 9f);
+        Assert.True(ten > 40f, "ten of them take a big bite out of the car's speed");
+        Assert.True(ten > one * 7f, "by how many are hit");
+    }
+
+    [Fact]
+    public void ACarCrawlingIntoACrowdIsHeldBackAndGrabbed()
+    {
+        // A car nosing into a crowd used to push them aside like skittles and lose nothing to them.
+        LevelSim Crowd(bool crowd) => new LevelSim(MiniLevel(crowd ? k => k.Horde(ZombieType.Shambler, 140, 0f, 14, 3f) : null), Level03Springfield.FreshRun());
+        // Rolling into them at a jog with the foot off: the bodies against the bumper stop it short.
+        float Rolled(bool crowd)
+        {
+            var sim = Crowd(crowd);
+            sim.Player.PlaceOnTrack(sim.Track, 0, 128f, 0f);
+            sim.Player.Velocity = sim.Player.Forward * 6f;
+            Run(sim, 8f, s => new PlayerCommands { Choice = -1 });
+            return sim.Player.Loc.MainS - 128f;
+        }
+        float clear = Rolled(false), packed = Rolled(true);
+        // Driving through at a jog: some grab hold.
+        var through = Crowd(true);
+        through.Player.PlaceOnTrack(through.Track, 0, 120f, 0f);
+        var events = new List<SimEvent>();
+        Run(through, 12f, s =>
+        {
+            s.DrainEvents(events);
+            return new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = s.Player.Speed < 6f ? 0.5f : 0f } };
+        });
+        int grabbed = events.FindAll(e => e.Type == SimEventType.ZombieLatched).Count;
+        _out.WriteLine($"rolled {clear:0.0} m on an empty road, {packed:0.0} m into the crowd; driving through, {grabbed} grabbed on");
+        Assert.True(packed < clear - 3f, "the crowd holds the car back");
+        Assert.True(grabbed >= 1, "and some of them grab hold of a car crawling through");
+    }
+
+    [Fact]
+    public void ARunnerSprintingAtAParkedCarGoesForItInsteadOfBouncingOff()
+    {
+        var sim = new LevelSim(MiniLevel(k => k.Horde(ZombieType.Runner, 45, 0f, 1, 0.1f)), Level03Springfield.FreshRun());
+        var events = new List<SimEvent>();
+        Run(sim, 10f, s => { s.DrainEvents(events); return new PlayerCommands { Choice = -1 }; });
+        var runner = sim.Zombies.All.Find(z => z.Type == ZombieType.Runner);
+        _out.WriteLine($"runner {runner.State}, blows {events.FindAll(e => e.Type == SimEventType.ZombieBlow).Count}");
+        Assert.DoesNotContain(events, e => e.Type == SimEventType.ZombieKilled);
+        Assert.True(runner.State == ZombieState.Attacking || runner.State == ZombieState.Latched, "on the car or at it");
     }
 
     [Fact]
@@ -603,5 +1018,66 @@ public class CoreTests
         DamageModel.Apply(ds, 0.2f, HitZone.Left, stallion.ArmorRating, VehicleMods.Default);
         DamageModel.Apply(dr, 0.2f, HitZone.Left, stratos.ArmorRating, VehicleMods.Default);
         Assert.True(ds.Tires > dr.Tires && ds.FuelTank > dr.FuelTank);
+    }
+
+    [Fact]
+    public void GroundPlanGivesEveryFieldAPhotoAndEveryPhotoItsTiles()
+    {
+        // The shaders' table holds 16 layers; each layer's tiles are baked (tools/textures/ground_tiles.py), or the game
+        // would leave the whole ground painted.
+        Assert.InRange(GroundPlan.Layers.Length, 1, 16);
+        string dir = Path.Combine(AppContext.BaseDirectory, "../../../../../Assets/OneLastDrive/Resources/Ground");
+        foreach (var t in GroundPlan.Layers)
+        {
+            Assert.True(t.Size > 0.2f && t.Size < 5f && t.Pull >= 0f && t.Pull <= 1f, t.Name);
+            foreach (var suffix in new[] { "_color.jpg", "_normal.jpg" })
+                Assert.True(File.Exists(Path.Combine(dir, t.Name + suffix)), t.Name + suffix + " isn't baked");
+        }
+        // Every crop a level grows has the ground under it, and the verges, lawns, lots, gravel and road theirs.
+        foreach (LandStyle style in Enum.GetValues(typeof(LandStyle)))
+        {
+            foreach (var entry in Landscape.CropTable(style))
+                Assert.True(GroundPlan.ForCrop(entry.crop, style) >= 0, style + " " + entry.crop);
+            Assert.True(GroundPlan.Verge(style) >= 0, style.ToString());
+        }
+        foreach (int layer in new[] { GroundPlan.Lawn, GroundPlan.TownLot, GroundPlan.Gravel, GroundPlan.Asphalt, GroundPlan.Shoulder })
+            Assert.True(layer >= 0);
+        // Oklahoma's plowed ground is red; Illinois's verge is mown grass, Oklahoma's shortgrass.
+        Assert.Equal("ground_red_plowed", GroundPlan.Layers[GroundPlan.ForCrop(Crop.Plowed, LandStyle.RedPlains)].Name);
+        Assert.NotEqual(GroundPlan.Verge(LandStyle.Cornbelt), GroundPlan.Verge(LandStyle.RedPlains));
+    }
+
+    [Fact]
+    public void EachStateGrowsItsOwnVergeGrass()
+    {
+        // Illinois's brome, foxtail and weeds; Oklahoma's bluestem, grama, yucca and buffalo grass (29 Nov 2026).
+        // At the fence line, Illinois's fieldstones and Oklahoma's cedars, just past the drivable corridor.
+        foreach (var (def, tall, low, fence) in new[] { (Level03Springfield.Build(), "verge_grass", "grass_tuft", "rock_granite"),
+                                                       (Level08UnderTheStars.Build(), "prairie_grass", "grass_tuft_prairie", "tree_cedar") })
+        {
+            var pieces = Verges.Plan(def, new Landscape(def));
+            Assert.Contains(pieces, p => p.Model == tall);
+            Assert.Contains(pieces, p => p.Model == low);
+            Assert.Contains(pieces, p => p.Model == fence);
+            Assert.All(pieces, p => Assert.True(p.Model == tall || p.Model == low || p.Model == fence, p.Model));
+            foreach (var p in pieces.FindAll(q => q.Model == fence))
+            {
+                var loc = def.Track.Locate(new Vector2(p.X, p.Z), default);
+                Assert.True(!loc.Valid || loc.Path != 0 || MathF.Abs(loc.D) > def.Track.Main.BoundsHalfWidth, $"{fence} in the corridor");
+            }
+        }
+    }
+
+    [Fact]
+    public void OklahomaGrowsCedarsAndIllinoisPilesFieldstones()
+    {
+        var l3 = new SceneryPlan(new Landscape(Level03Springfield.Build())).Pieces;
+        var l8 = new SceneryPlan(new Landscape(Level08UnderTheStars.Build())).Pieces;
+        int Count(List<ScenePiece> ps, string m) => ps.FindAll(p => p.Model == m).Count;
+        _out.WriteLine($"L3: {Count(l3, "rock_granite")} fieldstones; L8: {Count(l8, "tree_cedar")} cedars");
+        Assert.True(Count(l8, "tree_cedar") > 20);
+        Assert.True(Count(l3, "rock_granite") > 10);
+        Assert.Equal(0, Count(l3, "tree_cedar"));
+        Assert.Equal(0, Count(l8, "rock_granite"));
     }
 }

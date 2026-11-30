@@ -33,9 +33,14 @@ namespace OneLastDrive.Game.Rendering
         private static readonly int RimId = Shader.PropertyToID("_OLD_RimStrength");
         private static readonly int OutlineScaleId = Shader.PropertyToID("_OLD_OutlineScale");
         private static readonly int HalftoneDensityId = Shader.PropertyToID("_OLD_HalftoneDensity");
-        private static readonly int HatchId = Shader.PropertyToID("_OLD_Hatch");
         private static readonly int PaperId = Shader.PropertyToID("_OLD_PaperColor");
         private static readonly int PrintScaleId = Shader.PropertyToID("_OLD_PrintScale");
+        private static readonly int SkyTopId = Shader.PropertyToID("_OLD_SkyTopC");
+        private static readonly int SkyHorizonId = Shader.PropertyToID("_OLD_SkyHorizonC");
+        private static readonly int SkyBelowId = Shader.PropertyToID("_OLD_SkyBelowC");
+        private static readonly int SunTowardId = Shader.PropertyToID("_OLD_SunTowardC");
+        private static readonly int SunColId = Shader.PropertyToID("_OLD_SunColC");
+        private static readonly int LaneLineId = Shader.PropertyToID("_OLD_LaneLineC");
 
         /// <summary>
         /// Dot cell size as a fraction of screen height at print scale 1 (about 4.5 px at 1080p,
@@ -67,7 +72,8 @@ namespace OneLastDrive.Game.Rendering
         /// <summary>The ComicToon LOD with the ink hull pass; below this (Low tier) the hull is skipped.</summary>
         public const int OutlineLod = 300;
 
-        private static Material _toon, _fx, _fxAdditive, _fxAdditiveFlat;
+        private static Material _toon, _fx, _fxChip, _fxAdditive, _fxGlow, _fxAdditiveFlat;
+        private static Texture2D _smokeTex, _flameTex;
         private static readonly Dictionary<Color32, Material> _unlit = new Dictionary<Color32, Material>();
         private static MaterialPropertyBlock _mpb;
         private static float _outlineScale = 1f;
@@ -86,28 +92,83 @@ namespace OneLastDrive.Game.Rendering
             }
         }
 
-        /// <summary>Alpha-blended, radial falloff, halftone-dithered edge: smoke, dust, debris puffs.</summary>
-        public static Material FX
+        // The effects are soft and photographic, as the rest of the world now is: smoke a billow of soft noise, fire a
+        // flickering flame, fading out close to the camera (owner's playtest, 29 Nov 2026: a damaged car's smoke drawn
+        // in halftone dots filled the screen with dots, and the war-rig's explosion stood as orange dots and bars).
+
+        /// <summary>Alpha-blended smoke and dust: a soft billow (SmokeTexture), gone within 2 m of the camera.</summary>
+        public static Material FX => _fx != null ? _fx : (_fx = Effect("ComicFX", false, SmokeTexture, false, 2f));
+
+        /// <summary>Alpha-blended debris chips: small soft dots, gone within 0.6 m of the camera.</summary>
+        public static Material FXChip => _fxChip != null ? _fxChip : (_fxChip = Effect("ComicFXChip", false, null, true, 0.6f));
+
+        /// <summary>Additive fire (FlameTexture): the boost flame, a burning engine, fireballs. Feeds the post glow.</summary>
+        public static Material FXAdditive => _fxAdditive != null ? _fxAdditive : (_fxAdditive = Effect("ComicFXAdditive", true, FlameTexture, false, 1.2f));
+
+        /// <summary>Additive glow with a radial falloff and no texture: the pickups' rings.</summary>
+        public static Material FXGlow => _fxGlow != null ? _fxGlow : (_fxGlow = Effect("ComicFXGlow", true, null, true, 0f));
+
+        /// <summary>
+        /// A particle renderer drawn with an effect material: the material, the largest a particle may stand on screen
+        /// (a share of its height), and the vertex data exactly as ComicUnlit reads it, position, colour, uv, nothing
+        /// else.
+        /// </summary>
+        public static void UseEffect(ParticleSystemRenderer r, Material material, float maxScreen)
         {
-            get
-            {
-                EnsureGlobals();
-                if (_fx == null)
-                    _fx = CreateUnlit("ComicFX", BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, false, CullMode.Off, ColorWriteMask.Red | ColorWriteMask.Green | ColorWriteMask.Blue, true, true, false, false, 3000);
-                return _fx;
-            }
+            r.sharedMaterial = material;
+            r.maxParticleSize = maxScreen;
+            r.SetActiveVertexStreams(EffectStreams);
         }
 
-        /// <summary>Additive glow with radial falloff: boost flame, sparks, muzzle-free flashes. Feeds the post glow.</summary>
-        public static Material FXAdditive
+        private static readonly List<ParticleSystemVertexStream> EffectStreams = new List<ParticleSystemVertexStream>
         {
-            get
+            ParticleSystemVertexStream.Position, ParticleSystemVertexStream.Color, ParticleSystemVertexStream.UV,
+        };
+
+        private static Material Effect(string name, bool additive, Texture2D tex, bool radial, float nearFade)
+        {
+            EnsureGlobals();
+            var m = additive
+                ? CreateUnlit(name, BlendMode.One, BlendMode.One, false, CullMode.Off, ColorWriteMask.All, radial, nearFade, true, true, 3001)
+                : CreateUnlit(name, BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, false, CullMode.Off, ColorWriteMask.Red | ColorWriteMask.Green | ColorWriteMask.Blue, radial, nearFade, false, false, 3000);
+            if (tex != null) m.SetTexture("_MainTex", tex);
+            return m;
+        }
+
+        /// <summary>A puff of smoke: soft fractal noise in a round, soft-edged billow (white; the particle tints it).</summary>
+        public static Texture2D SmokeTexture => _smokeTex != null ? _smokeTex : (_smokeTex = SoftTexture("Smoke", 17.3f, false));
+
+        /// <summary>A tongue of flame: a hot core, ragged above, in streaks (white; the particle tints it).</summary>
+        public static Texture2D FlameTexture => _flameTex != null ? _flameTex : (_flameTex = SoftTexture("Flame", 51.9f, true));
+
+        private static Texture2D SoftTexture(string name, float seed, bool flame)
+        {
+            const int n = 128;
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f;
+                    float noise = 0f, amp = 0.5f, f = 2.5f;
+                    for (int o = 0; o < 4; o++, amp *= 0.5f, f *= 2.1f)
+                        noise += Mathf.PerlinNoise(seed + u * f, seed * 0.7f + (flame ? v * 0.45f : v) * f) * amp;   // flame: streaked upward
+                    float r;
+                    if (flame) r = Mathf.Sqrt(u * u * 1.6f + (v < 0f ? v * v * 1.4f : v * v * 0.55f));                // longer upward
+                    else r = Mathf.Sqrt(u * u + v * v);
+                    float edge = Mathf.Clamp01(1f - r + (noise - 0.47f) * 0.9f);
+                    float a = edge * edge * (3f - 2f * edge) * Mathf.Lerp(0.55f, 1f, noise);
+                    a *= Mathf.Clamp01(Mathf.Min(1f - Mathf.Abs(u), 1f - Mathf.Abs(v)) / 0.15f);   // nothing at the border: no straight cut
+                    float glow = flame ? Mathf.Lerp(0.75f, 1f, Mathf.Clamp01(1.4f - r * 1.6f)) : Mathf.Lerp(0.8f, 1f, noise);
+                    byte g = (byte)(Mathf.Clamp01(glow) * 255f);
+                    px[y * n + x] = new Color32(g, g, g, (byte)(Mathf.Clamp01(a) * 255f));
+                }
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, true, true)
             {
-                EnsureGlobals();
-                if (_fxAdditive == null)
-                    _fxAdditive = CreateUnlit("ComicFXAdditive", BlendMode.One, BlendMode.One, false, CullMode.Off, ColorWriteMask.All, true, false, true, true, 3001);
-                return _fxAdditive;
-            }
+                name = name, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, hideFlags = HideFlags.DontSave,
+            };
+            t.SetPixels32(px);
+            t.Apply(true, true);
+            return t;
         }
 
         /// <summary>Additive glow without radial falloff (alpha from vertex colour): headlight cones, light shafts.</summary>
@@ -117,19 +178,138 @@ namespace OneLastDrive.Game.Rendering
             {
                 EnsureGlobals();
                 if (_fxAdditiveFlat == null)
-                    _fxAdditiveFlat = CreateUnlit("ComicFXAdditiveFlat", BlendMode.One, BlendMode.One, false, CullMode.Off, ColorWriteMask.All, false, false, true, true, 3001);
+                    _fxAdditiveFlat = CreateUnlit("ComicFXAdditiveFlat", BlendMode.One, BlendMode.One, false, CullMode.Off, ColorWriteMask.All, false, 0f, true, true, 3001);
                 return _fxAdditiveFlat;
             }
         }
 
         /// <summary>Opaque unlit colour, cached per colour, with a small polygon offset for ground decals.</summary>
+        /// <summary>
+        /// The land's material: ComicGround, painting the fields per pixel (ComicGroundPaint.cginc). zOffset -1 pulls
+        /// the strip beside the road in front of the land's tiles where they overlap. If ComicGround can't run here,
+        /// ComicToon with the fields' colours baked into the vertices (the ground meshes carry both), so the land
+        /// never goes flat white.
+        /// </summary>
+        public static Material Ground(float zOffset)
+        {
+            EnsureGlobals();
+            if (_ground.TryGetValue(zOffset, out var m) && m != null) return m;
+            var shader = Resources.Load<Shader>("Shaders/ComicGround");
+            if (shader == null) shader = Shader.Find("OneLastDrive/ComicGround");
+            if (shader != null && shader.isSupported)
+            {
+                m = new Material(shader) { name = "ComicGround " + zOffset };
+                m.SetFloat("_ZOffset", zOffset);
+            }
+            else
+            {
+                Debug.LogWarning("[OneLastDrive] ComicGround is missing or unsupported here; the land falls back to ComicToon.");
+                m = new Material(Toon) { name = "ComicGround fallback " + zOffset };
+            }
+            _ground[zOffset] = m;
+            return m;
+        }
+
+        private static readonly Dictionary<float, Material> _ground = new Dictionary<float, Material>();
+
+        /// <summary>
+        /// The road's material: ComicRoad, painting the blacktop, shoulders and lines per pixel (ComicRoadPaint.cginc).
+        /// If it can't run here, ComicToon with the surfaces' flat colours.
+        /// </summary>
+        public static Material Road()
+        {
+            EnsureGlobals();
+            if (_road != null) return _road;
+            var shader = Resources.Load<Shader>("Shaders/ComicRoad");
+            if (shader == null) shader = Shader.Find("OneLastDrive/ComicRoad");
+            if (shader != null && shader.isSupported) _road = new Material(shader) { name = "ComicRoad" };
+            else
+            {
+                Debug.LogWarning("[OneLastDrive] ComicRoad is missing or unsupported here; the road falls back to ComicToon.");
+                _road = new Material(Toon) { name = "ComicRoad fallback" };
+                // The road's UVs are metres, not atlas places: plain white maps, so it shows the surfaces' own colours.
+                _road.SetTexture(MainTexId, Texture2D.whiteTexture);
+                _road.SetTexture(BaseMapId, Texture2D.whiteTexture);
+            }
+            return _road;
+        }
+
+        private static Material _road;
+
+        /// <summary>
+        /// Leaves and twigs (a model's "Leaves" part, r66_trees.py): ComicFoliage, alpha cut, both faces, light through
+        /// the leaves. If it can't run here, ComicToon (the cards show square, but the game goes on).
+        /// A copy of the material asset (Resources/Materials/ComicFoliage), as ComicToon's: a build keeps a shader's
+        /// instanced variants only for a material asset with instancing on, and SceneryView draws every leaf card
+        /// instanced. Made only at runtime until 29 Nov 2026, the phone's build had none, and the verges' grass, the
+        /// corn and the cedars' crowns never drew (owner's playtest; every one drew in the editor, which strips nothing).
+        /// </summary>
+        public static Material Foliage
+        {
+            get
+            {
+                EnsureGlobals();
+                if (_foliage != null) return _foliage;
+                var asset = Resources.Load<Material>("Materials/ComicFoliage");
+                var shader = LoadShader("ComicFoliage", "OneLastDrive/ComicFoliage");
+                if (asset != null && asset.shader != null && asset.shader.isSupported)
+                    _foliage = new Material(asset) { name = "ComicFoliage (runtime)", enableInstancing = true };
+                else if (shader != null && shader.isSupported)
+                    _foliage = new Material(shader) { name = "ComicFoliage (runtime)", enableInstancing = true };
+                else
+                {
+                    Debug.LogWarning("[OneLastDrive] ComicFoliage is missing or unsupported here; leaves fall back to ComicToon.");
+                    _foliage = Toon;
+                }
+                return _foliage;
+            }
+        }
+
+        private static Material _foliage;
+
+        /// <summary>The pole lines' wires (WireView): ComicWire, opened to at least a pixel on screen. Null if it can't
+        /// run here (the wires are then left out).</summary>
+        public static Material Wire()
+        {
+            EnsureGlobals();
+            if (_wire != null) return _wire;
+            var shader = LoadShader("ComicWire", "OneLastDrive/ComicWire");
+            if (shader != null && shader.isSupported) _wire = new Material(shader) { name = "ComicWire" };
+            else Debug.LogWarning("[OneLastDrive] ComicWire is missing or unsupported here; the poles stand without wires.");
+            return _wire;
+        }
+
+        private static Material _wire;
+
+        /// <summary>The material a model's part draws with: its leaves ("Leaves", "Leaves.LOD1"...) with Foliage, the rest Toon.</summary>
+        public static Material For(string partName) => partName != null && partName.StartsWith("Leaves") ? Foliage : Toon;
+
+        /// <summary>
+        /// A layer of the horizon's silhouettes (Horizon): unlit vertex colour, drawn just after the sky (far layers
+        /// first) without writing depth, so everything in the world draws over it and no ink pass sees it.
+        /// </summary>
+        /// <summary>A horizon ring's material (ComicHorizon): its kind (0 swells, 1 a tree line, 2 buttes and mesas),
+        /// haze and true distance. Drawn after the sky, far rings first, without depth.</summary>
+        public static Material HorizonLayer(int layer, int kind, float haze, float dist)
+        {
+            EnsureGlobals();
+            if (!_horizon.TryGetValue(layer, out var m) || m == null)
+                _horizon[layer] = m = new Material(LoadShader("ComicHorizon", "OneLastDrive/ComicHorizon")) { name = "ComicHorizon " + layer, renderQueue = 1005 + layer };
+            m.SetFloat("_HorizonKind", kind);
+            m.SetFloat("_HorizonHaze", haze);
+            m.SetFloat("_HorizonDist", dist);
+            return m;
+        }
+
+        private static readonly Dictionary<int, Material> _horizon = new Dictionary<int, Material>();
+
         public static Material Unlit(Color c)
         {
             EnsureGlobals();
             Color32 key = c;
             if (_unlit.TryGetValue(key, out var m) && m != null) return m;
             m = CreateUnlit("ComicUnlit " + ColorUtility.ToHtmlStringRGBA(c), BlendMode.One, BlendMode.Zero, true, CullMode.Back,
-                ColorWriteMask.Red | ColorWriteMask.Green | ColorWriteMask.Blue, false, false, false, false, 2010);
+                ColorWriteMask.Red | ColorWriteMask.Green | ColorWriteMask.Blue, false, 0f, false, false, 2010);
             m.SetColor(ColorId, c);
             m.SetFloat("_OffsetFactor", -1f);
             m.SetFloat("_OffsetUnits", -1f);
@@ -158,8 +338,11 @@ namespace OneLastDrive.Game.Rendering
         /// </summary>
         public static void Apply(Renderer r, Color paint, Color skin, Color cloth, float emission, float outlineWidth, Color textureTint)
         {
-            if (r == null) return;
-            var toon = Toon;
+            // Models' meshes only. A wrecked car is repainted whole (ModelLibrary.Paint), and that reached the smoke
+            // and fire burning on it too: they took ComicToon, and every wreck's flames and smoke stood as opaque,
+            // sunlit squares (owner's playtests, 29 and 30 Nov 2026; a blast's fireball, on no car, was always soft).
+            if (r == null || !(r is MeshRenderer || r is SkinnedMeshRenderer)) return;
+            var toon = For(r.gameObject.name);
             var mats = r.sharedMaterials;
             if (mats == null || mats.Length <= 1)
             {
@@ -182,9 +365,9 @@ namespace OneLastDrive.Game.Rendering
             _mpb.SetFloat(EmissionId, emission);
             _mpb.SetFloat(OutlineWidthId, outlineWidth);
             _mpb.SetColor(TextureTintId, textureTint);
-            // Textured models (the Meshy ones) carry their own colour map; it rides in the block, so those
-            // renderers don't instance with others, which they never could anyway (each map is its own).
-            if (r.TryGetComponent(out ModelTexture mt) && mt.Texture != null) _mpb.SetTexture(BaseMapId, mt.Texture);
+            // Textured models (the Meshy ones) carry their own maps; they ride in the block, so those renderers
+            // don't instance with others, which they never could anyway (each map is its own).
+            if (r.TryGetComponent(out ModelTexture mt) && mt.Maps != null) mt.Maps.BindTo(_mpb);
             r.SetPropertyBlock(_mpb);
         }
 
@@ -206,6 +389,13 @@ namespace OneLastDrive.Game.Rendering
         /// Ink-outline width multiplier for every ComicToon object. 0 disables the hull pass entirely
         /// (drops ComicToon to its no-outline LOD), which is what the Low tier does.
         /// </summary>
+        /// <summary>
+        /// Whether models draw their ink hull. Off while the game is matched to the owner's key art, which is a
+        /// realistic picture with no ink (owner, 29 Nov 2026: "Let's work on the comic filter later. Let's focus on the
+        /// game visuals matching the key art"); GraphicsTier reads it. On again when the comic look is worked out.
+        /// </summary>
+        public static bool InkOutlines = false;
+
         public static float OutlineScale
         {
             get => _outlineScale;
@@ -230,6 +420,21 @@ namespace OneLastDrive.Game.Rendering
             Shader.SetGlobalColor(AmbientSkyId, sky);
             Shader.SetGlobalColor(AmbientGroundId, ground);
             Shader.SetGlobalColor(FogColorId, p.FogColor);
+            // The sun (or moon) for the far land (ComicHorizonPaint.cginc): toward it, how strongly it models the
+            // land (none in the dark), its colour at its brightest channel 1.
+            var toward = -p.SunDirection.normalized;
+            Shader.SetGlobalVector(SunTowardId, new Vector4(toward.x, toward.y, toward.z, Mathf.Clamp01(p.SunIntensity / 1.2f)));
+            Color sunCol = p.SunColor.linear;
+            sunCol /= Mathf.Max(0.001f, sunCol.maxColorComponent);
+            Shader.SetGlobalColor(SunColId, sunCol.gamma);
+            // The sky as shiny things reflect it (ComicLight.cginc's OLD_SkyIn): overhead, the horizon's haze, the land.
+            Shader.SetGlobalColor(SkyTopId, p.SkyTop);
+            Shader.SetGlobalColor(SkyHorizonId, Color.Lerp(p.SkyHorizon, p.FogColor, 0.5f));
+            // What shiny things see below the horizon: the road under them and the land beyond, as bright as the sun or
+            // moon lights them. (It was the grass's colour, and once the Meshy maps made chrome a true mirror,
+            // 29 Nov 2026, the Stallion's bumper came out olive green, and would have glowed at night.)
+            Shader.SetGlobalColor(SkyBelowId, Color.Lerp(p.Asphalt, p.SkyGround, 0.5f) * Mathf.Clamp01(p.SunIntensity));
+            Shader.SetGlobalColor(LaneLineId, p.LaneLine);
             bool fog = p.FogEnd > p.FogStart + 0.01f;
             Shader.SetGlobalVector(FogParamsId, new Vector4(p.FogStart, p.FogEnd, fog ? 1f : 0f, 0f));
             Shader.SetGlobalFloat(NeonId, Mathf.Max(1f, p.NeonBoost.maxColorComponent));
@@ -240,8 +445,6 @@ namespace OneLastDrive.Game.Rendering
             Shader.SetGlobalFloat(OutlineScaleId, _outlineScale);
         }
 
-        /// <summary>Hatching in the darkest band (Medium and High tiers).</summary>
-        public static void SetHatching(bool on) => Shader.SetGlobalFloat(HatchId, on ? 1f : 0f);
 
         private static void EnsureGlobals()
         {
@@ -284,7 +487,7 @@ namespace OneLastDrive.Game.Rendering
         }
 
         private static Material CreateUnlit(string name, BlendMode src, BlendMode dst, bool zwrite, CullMode cull, ColorWriteMask mask,
-            bool radial, bool dither, bool additive, bool glowMask, int queue)
+            bool radial, float nearFade, bool additive, bool glowMask, int queue)
         {
             var m = new Material(LoadShader("ComicUnlit", "OneLastDrive/ComicUnlit")) { name = name };
             m.SetFloat("_SrcBlend", (float)src);
@@ -293,7 +496,7 @@ namespace OneLastDrive.Game.Rendering
             m.SetFloat("_Cull", (float)cull);
             m.SetFloat("_ColorMask", (float)mask);
             m.SetFloat("_Radial", radial ? 1f : 0f);
-            m.SetFloat("_Dither", dither ? 1f : 0f);
+            m.SetFloat("_NearFade", nearFade);
             m.SetFloat("_Additive", additive ? 1f : 0f);
             m.SetFloat("_GlowMask", glowMask ? 1f : 0f);
             if (!zwrite) m.SetOverrideTag("RenderType", "Transparent");

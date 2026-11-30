@@ -52,8 +52,8 @@ Fuel and scrap are the two currencies that tie the loop together: detours earn t
 
 **Zombies.** Ramming is the main attack. Hits build a **Rush** meter that fills boost. Zombie types escalate along the route:
 
-- **Shamblers:** slow, in crowds; satisfying to plow through but they gum up the grille and slow you down.
-- **Runners:** sprint alongside and leap onto the car; shake them off with swerves.
+- **Shamblers:** slow, in crowds; satisfying to plow through, but every body hit costs speed by its weight and they gum up the grille. Stop among them and they close in round the car and beat on it, and the ones that reach it stay at it until you drive off; crawl through them and they grab hold ([ZOMBIES.md](ZOMBIES.md)).
+- **Runners:** sprint alongside and leap onto the car, or beat on it if it's stopped; shake them off with swerves.
 - **Bloaters:** explode on contact, damaging tires and engine. Steer around or hit them from range with a pushed wreck.
 - **Brutes:** huge and too heavy to throw. Any ram, boosted or not, stops the car dead against one; it
   staggers, then comes at the car and pounds on it. Drive away from it, or back off and ram it again: it
@@ -116,7 +116,9 @@ All brands are fictional, which avoids licensing costs and lets the art team exa
 | Stratos R9 | Level 11, a locked motel garage in Tucumcari | The rare *Ready* find, with the slow-motion reveal panel |
 | Vance Thoroughbred | End of Level 17, a dead dealership in San Bernardino | The last car. Cal started in a Vance and finishes in one |
 
-The Halvorsen semi (Level 14) is a forced switch for one level, and Cal goes back to the car he stored.
+The Halvorsen semi (Level 14) is a forced switch for one level, and Cal goes back to the car he stored. Between those finds Cal also goes back for a car he left: after the night in the Coronet he fetches the Kestrel from the barn for Level 9, and the Coronet stays behind.
+
+**Bishop's car.** Bishop drives the **Dominion Prelate**, a black, armoured 1970s four-door: heavy, fast downhill and clumsy over crests. It is his car for the last chase in Level 18 (see [LEVEL_SHEET.md](LEVEL_SHEET.md), Decisions).
 
 **How switching plays.** Each find rolls a condition: *Ready*, *Needs a part* (battery, tire, fuel line), *Needs fuel*, or *Dead*. A rare *Ready* find of a top-tier vehicle is a big moment, with its own slow-motion reveal panel. Your current car can be left behind or, at certain garages, stored for a later chapter.
 
@@ -124,12 +126,15 @@ The Halvorsen semi (Level 14) is a forced switch for one level, and Cal goes bac
 
 ## Level list: Chicago to Santa Monica
 
+> **Replaced on 30 Nov 2026 by [NINE_LEVELS.md](NINE_LEVELS.md)** (owner approved): nine pages on a 48-hour clock, one
+> per colour-script frame. The story, characters, cars and systems here still hold.
+
 Eighteen levels across eight states, in six chapters. Roughly one in three is a leisure drive, placed right after the hardest fights so the player always gets a breather. Each chapter ends with a boss battle.
 
 | # | Location | Type | Time of day | Key moments |
 | --- | --- | --- | --- | --- |
 |  | **Chapter 1: Illinois** |  |  |  |
-| 1 | Chicago, Adams Street start sign | Battle (tutorial) | Night | Escape the burning city with June in the back seat. Learn ramming, boost, handbrake. |
+| 1 | Chicago, Adams Street start sign | Battle (tutorial) | Sunset into night | Escape the burning city with June in the back seat. Learn ramming, boost, handbrake. |
 | 2 | Joliet to Pontiac | Leisure | Dawn | First sunrise out of the city. June refuses to talk. Teaches fuel detours with a quiet farm stop. |
 | 3 | Springfield | Battle | Afternoon | First gang, the **Rust Saints**, try to take the car at a roadblock. Boss: a tow-truck war-rig. |
 |  | **Chapter 2: Missouri and Kansas** |  |  |  |
@@ -151,9 +156,9 @@ Eighteen levels across eight states, in six chapters. Roughly one in three is a 
 |  | **Chapter 6: California** |  |  |  |
 | 16 | Mojave Desert, Amboy | Leisure | Night to dawn | Longest, loneliest drive. A meteor shower. June sleeps; the player drives in silence. |
 | 17 | Barstow to San Bernardino | Battle | Afternoon | Full-scale war on the freeway. Boss: Bishop's armored train-car battering ram. Afterwards, in a dead dealership, Cal finds the Vance Thoroughbred. |
-| 18 | Los Angeles to the Santa Monica Pier | Battle into finale | Sunrise | Final run in the Thoroughbred through a dead LA, ending at the end of the pier, where Route 66 meets the Pacific. |
+| 18 | Highway 78 to the Santa Monica Pier | Battle into finale | Afternoon to sunrise | The Syndicate holds the passes into LA, so Cal takes the long way in the Thoroughbred: west on Highway 78 across the Colorado Desert, through the River of Hills dips and the Texas Dip near Borrego Springs, for Bishop's last chase in his Dominion Prelate. Then up the coast at night, rejoining Route 66 at its 1936 end (Lincoln and Olympic) and finishing at the end of the pier at sunrise. The owner chose this on 29 Nov 2026; the design is in [LEVEL_SHEET.md](LEVEL_SHEET.md). |
 
-**Leisure drive design.** No fail state, minimal HUD. The goals are optional: photograph landmarks with June's camera, find hidden fuel caches, pick radio stations, and trigger conversation stops at overlooks. These levels carry most of the story and Bond.
+**Leisure drive design.** No fail state, minimal HUD. The goals are optional: photograph landmarks with June's camera, find hidden fuel caches, pick radio stations, and trigger conversation stops at overlooks. These levels carry most of the story and Bond. A landmark can be photographed from 260 m out, within 60 degrees of straight ahead; while one is, viewfinder corners frame the screen, a caption names it and the PHOTO button blinks lit (the owner's first playtest took no photos: the window was 170 m, under four seconds at 160 km/h, and the button stayed dim).
 
 **Battle level design.** Linear stretches with branching detours, two or three set pieces, and a boss or chase finale. Failing restarts at the last checkpoint with the car's damage state saved.
 
@@ -188,8 +193,8 @@ The look is a **living comic book**: 3D worlds rendered to feel hand-printed, in
 
 **Visual language**
 
-- **Halftone and print texture.** Ben-Day dots for shading, slight color-plate misregistration on edges, paper grain over the whole frame.
-- **Mixed frame rates.** Characters animate "on twos" (12 fps) for a hand-made feel, while the car, camera and road run at full frame rate so driving stays smooth and readable.
+- **Cinema realistic, with a comic tone** (owner, 29 Nov 2026). Light and lens like a film: soft shading, glossy paint and glass that reflect the sky, HDR with a filmic tone curve, bloom, a colour grade, grain and motion blur. The comic stays as accents: one inked line where light meets shade, ink outlines, Ben-Day dots only in deep shade, and colour plates out of register only on impacts. See [RENDERING.md](RENDERING.md).
+- **Full frame rate.** Characters, cars, camera and road all move every frame.
 - **Ink lines.** Bold outlines on cars and characters, thinner hatching on scenery. Speed lines and impact bursts on rams.
 - **Comic panels in gameplay.** Big moments (a vehicle reveal, a boss entrance, a perfect PIT) freeze briefly into a split-panel shot with hand-lettered sound effects like "KRUNCH" and "VRRRM."
 - **Palette per state.** Each state gets a color key drawn from vintage travel postcards: Illinois brick red and steel blue, Oklahoma storm green, Texas gold, New Mexico turquoise and adobe, Arizona pink and violet, California orange-to-ocean blue. Zombies always read in a sickly desaturated green so they pop against any palette.

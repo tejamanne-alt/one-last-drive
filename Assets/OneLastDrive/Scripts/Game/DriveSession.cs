@@ -19,6 +19,13 @@ namespace OneLastDrive.Game
         public VehicleView PlayerView { get; private set; }
         public Hud Hud { get; private set; }
         public bool Attract { get; private set; }
+        /// <summary>The robot at the wheel in attract mode (and the look capture), else null.</summary>
+        public AutoDriver Bot => _bot;
+        /// <summary>
+        /// The robot holds the car stopped on the handbrake (the look test's crowd at a stopped car). Not the brake: at a
+        /// standstill the brake pedal backs the car up (it ran off at 12 m/s; the Unity check of 30 Nov 2026).
+        /// </summary>
+        public bool Parked;
         public WorldView World => _world;
         public System.Action<SimEvent> OnEvent;
 
@@ -60,13 +67,16 @@ namespace OneLastDrive.Game
             _world.OnDebris = (p, w) => _entities.Burst(p, new Color(0.5f, 0.4f, 0.3f), 24);
 
             Sim = new LevelSim(def, run, startS);
+            // Side-on levels: the camera alongside (SideRig); the rest behind the car.
+            _cam.Side = def.SideOn ? new SideRig(def.Track, _world.LandHeight) : null;
             if (attract)
             {
-                _bot = new AutoDriver { ChoiceStyle = 0, TakePhotos = false, StopAtOverlooks = false };
+                _bot = new AutoDriver { ChoiceStyle = 0, TakePhotos = false, StopAtOverlooks = false, DriftBends = def.SideOn };
                 _bot.Detours.Add("truck_stop");
             }
-            Hud = new Hud { Input = input, Cam = cam.Cam, Minimal = def.IsLeisure };
+            Hud = new Hud { Input = input, Cam = cam.Cam, Minimal = def.IsLeisure, SideOn = def.SideOn };
             Bind();
+            Trample.Begin(Conv.V(Sim.Player.Position));
             _world.BuildAround(Sim.Player.Loc.MainS);
             Render(1f, 0f);
             _cam.Snap();
@@ -74,6 +84,7 @@ namespace OneLastDrive.Game
 
         private void Bind()
         {
+            _cam.Side?.Bind(Sim);
             _world.Bind(Sim);
             _entities.Bind(Sim);
             BuildPlayerView();
@@ -89,19 +100,29 @@ namespace OneLastDrive.Game
             // effects join it): its width, and how far its rear end reaches behind the origin.
             var b = ModelLibrary.MeshBounds(PlayerView.Body);
             var carSize = new Vector2(b.size.x, -(b.center.z - b.extents.z));
+            _entities.SetCar(PlayerView.Body, ModelLibrary.MetaOf("cars", spec.Model).deck);
             PlayerView.SeatHeroes(Def.JuneFrontSeat);
             PlayerView.SetUpgrades(Sim.Run.ActiveUpgrades());
             PlayerView.SetRoofDown(Def.RoofDown || spec.RoofRemovable && Def.IsLeisure);
             PlayerView.SetHeadlights(Def.HeadlightsOn);
             PlayerView.EnableBoostFlame();
             _cam.Target = PlayerView.transform;
+            _cam.GroundAt = GroundUnder;
             _cam.NearWheel = spec.Wheelbase * 0.5f;
             _cam.CarWidth = carSize.x > 0.5f ? carSize.x : spec.Width;
             _cam.RearReach = carSize.y > 1f ? carSize.y - 0.3f : spec.Length * 0.5f - 0.3f;
             _lastPlayerBody = Sim.Player;
         }
 
-        private static VehicleBody Copy(VehicleBody b) => new VehicleBody(b.Spec) { Position = b.Position, Yaw = b.Yaw, Steer = b.Steer, Velocity = b.Velocity };
+        /// <summary>The drivable ground's height under a point near the car (the camera's).</summary>
+        private float GroundUnder(Vector3 p)
+        {
+            var xz = new System.Numerics.Vector2(p.x, p.z);
+            var loc = Sim.Track.Locate(xz, Sim.Player.Loc);
+            return loc.Valid ? Sim.Track.GroundHeight(xz, loc) : p.y - 10f;
+        }
+
+        private static VehicleBody Copy(VehicleBody b) => new VehicleBody(b.Spec) { Position = b.Position, Yaw = b.Yaw, Pitch = b.Pitch, Steer = b.Steer, Velocity = b.Velocity };
 
         // ------------------------------------------------------------ frame
 
@@ -118,7 +139,8 @@ namespace OneLastDrive.Game
                 _entities.BeforeStep();
                 _entities.BeforeStepBoss();
                 _input.SteerFor = Sim.Player;
-                var cmd = Attract ? _bot.Drive(Sim, LevelSim.FixedDt) : _input.Consume();
+                var cmd = Parked ? new PlayerCommands { Choice = -1, Drive = new DriveInput { Handbrake = true } }
+                        : Attract ? _bot.Drive(Sim, LevelSim.FixedDt) : _input.Consume();
                 Sim.Tick(LevelSim.FixedDt, cmd);
                 _acc -= LevelSim.FixedDt;
                 steps++;
@@ -137,6 +159,7 @@ namespace OneLastDrive.Game
             var body = Sim.Player;
             PlayerView.Pose(_prev, body, alpha, dt);
             PlayerView.ShowDamage(Sim.Damage);
+            StampPlants(body);
             _entities.Render(alpha, dt);
             _world.Tick(body.Loc.MainS, _cam.transform.position, dt);
 
@@ -155,11 +178,14 @@ namespace OneLastDrive.Game
             DialogueActions();
 
             float ground = Conv.V(body.Position).y;
-            _cam.Follow(body.ForwardSpeed, body.Boosting, ground, dt > 0f ? dt : 0.016f);
+            float travel = body.Speed > 1f ? MathX.YawOf(body.Velocity) * Mathf.Rad2Deg : float.NaN;
+            _cam.Follow(body.ForwardSpeed, body.Boosting, ground, dt > 0f ? dt : 0.016f, travel);
             if (_sky != null) _sky.Follow(_cam.transform.position);
             if (_post != null)
             {
                 _post.Speed = Mathf.MoveTowards(_post.Speed, body.Boosting ? 1f : 0f, (dt > 0 ? dt : 0.016f) * 3f);
+                // The shutter's smear of the road going by: from about 45 km/h, full by 190.
+                _post.Motion = Mathf.Clamp01((body.Speed - 12.5f) / 40f);
                 _post.Hurt = Def.IsLeisure ? 0f : Mathf.Clamp01((0.5f - Sim.Damage.Integrity) * 2f);
             }
 
@@ -260,19 +286,21 @@ namespace OneLastDrive.Game
                     break;
                 case SimEventType.BruteStopped: a?.Sfx(SfxKind.BigCrash); _cam.Shake(0.9f); Flash(0.3f); break;
                 case SimEventType.BruteSmashed: a?.Sfx(SfxKind.BigCrash); _cam.Shake(0.6f); Flash(0.25f); break;
-                case SimEventType.BruteSlam: _cam.Shake(0.45f); break;
+                case SimEventType.BruteSlam: a?.SfxAt(SfxKind.PanelBang, pos, 1f, 0.7f); a?.SfxAt(SfxKind.ZombieSnarl, pos, 0.9f, 0.7f); _cam.Shake(0.45f); PlayerView.Knock(pos, 2.5f); break;
+                case SimEventType.ZombieBlow: a?.SfxAt(SfxKind.PanelBang, pos, 0.8f); _cam.Shake(0.08f); PlayerView.Knock(pos, 0.5f); break;
                 case SimEventType.CarImpact:
                     a?.Impact(Mathf.Clamp01(e.Value / 30f), pos);
                     _cam.Shake(Mathf.Clamp(e.Value / 30f, 0.05f, 0.8f));
                     if (e.Value > 12f) { Flash(0.2f); _entities.Burst(pos, new Color(0.9f, 0.75f, 0.4f), 12); }
                     break;
                 case SimEventType.WallScrape: a?.Sfx(SfxKind.Scrape, 0.4f); break;
+                case SimEventType.DriftStart: a?.Sfx(SfxKind.Skid, Mathf.Clamp01(0.5f + e.Value / 60f)); break;
                 case SimEventType.Landed:
                     if (e.Value > 3f) { a?.Sfx(SfxKind.Landing, Mathf.Clamp01(e.Value / 12f)); _cam.Shake(Mathf.Clamp01(e.Value / 15f)); }
                     break;
                 case SimEventType.GangWrecked:
                     a?.SfxAt(SfxKind.Explosion, pos); _cam.Shake(0.4f);
-                    _entities.Burst(pos + Vector3.up, new Color(1f, 0.6f, 0.2f), 30);
+                    _entities.Explode(pos + Vector3.up, 0.8f);
                     break;
                 case SimEventType.Pit: a?.Sfx(SfxKind.Crash); SlowMo(0.4f); break;
                 case SimEventType.Harpooned: a?.Sfx(SfxKind.Harpoon); break;
@@ -283,11 +311,11 @@ namespace OneLastDrive.Game
                 case SimEventType.BossWeakPointHit: a?.Sfx(SfxKind.MetalClank); _cam.Shake(0.4f); break;
                 case SimEventType.BossWeakPointDestroyed:
                     a?.SfxAt(SfxKind.Explosion, pos); _cam.Shake(0.8f); Flash(0.4f);
-                    _entities.Burst(pos + Vector3.up * 1.5f, new Color(1f, 0.55f, 0.15f), 50);
+                    _entities.Explode(pos + Vector3.up * 1.5f, 1f);
                     break;
                 case SimEventType.BossDefeated:
                     a?.SfxAt(SfxKind.Explosion, pos, 1f); _cam.Shake(1.1f); Flash(0.6f); SlowMo(0.7f);
-                    _entities.Burst(pos + Vector3.up * 2f, new Color(1f, 0.5f, 0.1f), 120);
+                    _entities.Explode(pos + Vector3.up * 2f, 2.4f);
                     break;
                 case SimEventType.BarrelDropped: a?.Sfx(SfxKind.Barrel, 0.7f); break;
                 case SimEventType.ObstacleBroken:
@@ -361,8 +389,26 @@ namespace OneLastDrive.Game
             return best;
         }
 
+        /// <summary>
+        /// Off the road (any of the car past the shoulder), the car flattens the corn and grass it drives over
+        /// (Trample, ComicFoliage).
+        /// </summary>
+        private void StampPlants(VehicleBody body)
+        {
+            var path = Sim.Track.Paths[body.Loc.Path];
+            float halfWidth = body.Spec.Width * 0.5f;
+            if (Mathf.Abs(body.Loc.D) + halfWidth > path.HalfWidth + path.Shoulder)
+            {
+                var t = PlayerView.transform;
+                Trample.Stamp(t.position, t.forward, halfWidth + 0.15f, body.Spec.Length * 0.5f);
+            }
+            Trample.Flush();
+        }
+
         public void Dispose()
         {
+            _cam.Side = null;
+            Trample.End();
             Time.timeScale = 1f;
             AudioDirector.Instance?.StopEngine();
             if (_root != null) Object.Destroy(_root);

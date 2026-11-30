@@ -1,0 +1,666 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace OneLastDrive.Core
+{
+    /// <summary>The kind of country a level runs through, off the road.</summary>
+    public enum LandStyle
+    {
+        Cornbelt,   // Illinois: flat to gently rolling corn and soybean ground on the section-line grid
+        RedPlains,  // western Oklahoma: red soil, wheat and pasture, rolling, with red buttes off toward Texas
+    }
+
+    /// <summary>What grows in a field (the view picks the colours for the style and the hour).</summary>
+    public enum Crop { Corn, Soy, Stubble, Plowed, Pasture, Fallow, Wheat, Scrub, RedDirt }
+
+    /// <summary>A town along the road: blocks of streets and buildings either side between two distances.</summary>
+    public sealed class TownZone
+    {
+        public string Name;
+        public float S0, S1;          // along the main road
+        public float Depth = 240f;    // how far back from the road the town reaches
+        public bool Downtown;         // brick blocks two and three floors high near the road (else a strip)
+    }
+
+    /// <summary>
+    /// What a level's land is like beyond the road (owner, 29 Nov 2026: "build the world for the two levels we have
+    /// built ... it should be artificial scape and give great experience"; after drive-2099's island). The road and
+    /// what is placed beside it are the level's own; this is everything past them, to the horizon.
+    /// </summary>
+    public sealed class LandDef
+    {
+        public LandStyle Style;
+        public int Seed = 1;
+        /// <summary>
+        /// The section-line grid's turn from world north, degrees. Farm roads in the Midwest run on the survey's
+        /// mile lines, north-south and east-west; Route 66 crossed Illinois's grid on the slant and ran with Oklahoma's.
+        /// </summary>
+        public float GridAngleDeg;
+        public float Relief = 3f;          // metres of swell in the fields
+        public float FarmChance = 0.55f;   // a farmstead on a half-mile of section road
+        public float TreeLines = 0.3f;     // share of field edges with a hedge of trees
+        public bool WindFarm;              // rows of wind turbines on the high ground
+        public float ButteHeight;          // red buttes and mesas far off the road (0: none)
+        /// <summary>
+        /// In a side-on level, the side of the road the camera stands on (1 right, -1 left, 0 none): no corn, trees or
+        /// tall grass grow there by the road, so nothing stands between the camera and the car, and the country behind
+        /// the road is the picture, as in the L2 colour script's frames.
+        /// </summary>
+        public int OpenSide;
+        public readonly List<TownZone> Towns = new List<TownZone>();
+    }
+
+    /// <summary>The field at a point: its crop, which way its rows run, and how near its edge and a farm road are.</summary>
+    public struct FieldInfo
+    {
+        public Crop Crop;
+        public bool RowsAlongU;     // rows run along the grid's u axis (else v)
+        public float EdgeDist;      // metres to the field's edge
+        public float RoadDist;      // metres to the nearest section road's centreline
+        public float Id;            // 0..1, the field's own number
+    }
+
+    /// <summary>The land at a point: its height, and the masks the ground shader lays over the fields.</summary>
+    public struct LandSample
+    {
+        public float Height;
+        public Vector4 Mask;        // x the highway's verge, y a lawn (farmyard), z town ground, w rough country
+        public RoadNear Road;
+    }
+
+    /// <summary>The nearest stretch of drivable road to a point.</summary>
+    public struct RoadNear
+    {
+        public bool Found;
+        public float Dist;          // metres from the centreline
+        public float Y;             // the road's elevation there
+        public float Half, Shoulder, Bounds;
+        public int Path;
+        public float MainS;         // progress along the main road there
+    }
+
+    /// <summary>
+    /// A level's land off the road, as pure functions of position, so the view, the previews and the tests agree:
+    /// the height of the ground (meeting the road's own ground inside the drivable corridor and rising into the
+    /// level's relief beyond it), and the fields on the section-line grid with their farm roads. The shader paints
+    /// the same fields per pixel from the same numbers (ComicGroundPaint.cginc: keep the two in step).
+    /// </summary>
+    public sealed class Landscape
+    {
+        public const float Section = 402.336f;     // a quarter mile: the grid's cell (a quarter-quarter section)
+        public const int MileCells = 4;            // section roads run every fourth cell line, on the mile lines
+        public const float FarmRoadHalf = 3.2f;     // a gravel section road's half width
+        public readonly LandDef Def;
+        public readonly float BaseY;
+        public readonly float Cos, Sin;            // the grid's turn
+        public readonly Vector2 Min, Max;          // the road's extent in x and z
+        private readonly TrackNetwork _track;
+        private readonly RoadIndex _roads;
+        private readonly List<Vector2[]> _townLines = new List<Vector2[]>();
+
+        /// <summary>Lawns round farmsteads and houses: x, z and radius (laid by the scenery plan).</summary>
+        public readonly List<Vector3> Yards = new List<Vector3>();
+
+        /// <summary>Gravel and cinder ground off the fields (a pumpjack's pad): x, z and radius, painted as town ground.</summary>
+        public readonly List<Vector3> Lots = new List<Vector3>();
+
+        /// <summary>Where the level's own farms stand (LevelKit.Farmstead), so the scenery's farms keep away from them.</summary>
+        public readonly List<Vector2> LevelFarms = new List<Vector2>();
+        private readonly List<Vector2> _levelBuildings = new List<Vector2>();
+        private static readonly HashSet<string> Buildings = new HashSet<string>
+        {
+            "farmhouse", "barn", "machine_shed", "house_bungalow", "house_foursquare", "store_brick", "store_buff", "store_corner",
+            "store_low", "gas_station", "diner", "motel_block", "garage", "church", "grain_elevator", "water_tower",
+        };
+
+        public TrackNetwork Track => _track;
+
+        /// <summary>True within r metres of one of the level's own buildings.</summary>
+        public bool NearLevelBuilding(float x, float z, float r)
+        {
+            foreach (var b in _levelBuildings) if ((b.X - x) * (b.X - x) + (b.Y - z) * (b.Y - z) < r * r) return true;
+            return false;
+        }
+
+        public Landscape(LevelDef level)
+        {
+            Def = level.Land ?? new LandDef();
+            _track = level.Track;
+            float a = Def.GridAngleDeg * MathX.Pi / 180f;
+            Cos = MathX.Cos(a);
+            Sin = MathX.Sin(a);
+            _roads = new RoadIndex(_track);
+            BaseY = _roads.MeanY;
+            Min = _roads.Min;
+            Max = _roads.Max;
+            BuildLie();
+            foreach (var t in Def.Towns)
+            {
+                var line = new List<Vector2>();
+                for (float ms = t.S0; ms <= t.S1 + 0.1f; ms += 20f)
+                {
+                    var f = _track.Main.Sample(MathX.Clamp(ms, 0f, _track.Main.Length));
+                    line.Add(new Vector2(f.Position.X, f.Position.Z));
+                }
+                _townLines.Add(line.ToArray());
+            }
+            foreach (var p in level.Props)
+            {
+                if (!Buildings.Contains(p.Model)) continue;
+                var w = _track.Paths[p.Path].WorldAt(p.S, p.D);
+                _levelBuildings.Add(new Vector2(w.X, w.Z));
+            }
+            // The level's own farmyards: their lawns, drives and barnyards.
+            foreach (var y in level.Farmyards)
+            {
+                var w = _track.Paths[y.Path].WorldAt(y.S, y.D);
+                (y.Lawn ? Yards : Lots).Add(new Vector3(w.X, w.Z, y.Radius));
+                if (y.Lawn) LevelFarms.Add(new Vector2(w.X, w.Z));
+            }
+        }
+
+        /// <summary>A farm's lawn, drive or yard: no crop, verge grass or bush grows there.</summary>
+        public bool Cleared(float x, float z) => YardAt(x, z) > 0.3f || LotAt(x, z) > 0.3f;
+
+        // ------------------------------------------------------------------ the grid
+
+        /// <summary>World xz to grid (u along the grid's east, v its north).</summary>
+        public Vector2 ToGrid(float x, float z) => new Vector2(x * Cos - z * Sin, x * Sin + z * Cos);
+
+        public Vector2 FromGrid(float u, float v) => new Vector2(u * Cos + v * Sin, -u * Sin + v * Cos);
+
+        private static float Frac(float x) => x - (float)Math.Floor(x);
+
+        /// <summary>Dave Hoskins' hash without sine, float maths only, so the shader gets the same numbers.</summary>
+        public static float Hash12(float x, float y)
+        {
+            float px = Frac(x * 0.1031f), py = Frac(y * 0.1031f), pz = Frac(x * 0.1031f);
+            float d = px * (py + 33.33f) + py * (pz + 33.33f) + pz * (px + 33.33f);
+            px += d; py += d; pz += d;
+            return Frac((px + py) * pz);
+        }
+
+        private float H(float a, float b, float salt) => Hash12(a + Def.Seed * 17.13f + salt * 3.7f, b - Def.Seed * 7.71f + salt * 11.3f);
+
+        /// <summary>
+        /// The field at a point. Each quarter-mile cell of the grid is one field or is cut into two or three strips,
+        /// all one way; rows run the long way of the strip. Section roads (gravel) run on every mile line both ways.
+        /// </summary>
+        public FieldInfo FieldAt(float x, float z)
+        {
+            Vector2 g = ToGrid(x, z);
+            float cu = (float)Math.Floor(g.X / Section), cv = (float)Math.Floor(g.Y / Section);
+            float lu = g.X - cu * Section, lv = g.Y - cv * Section;
+            bool stackV = H(cu, cv, 0f) < 0.5f;
+            int n = 1 + (int)(H(cu, cv, 1f) * 2.999f);
+            float w = Section / n;
+            float across = stackV ? lv : lu;
+            float k = (float)Math.Floor(across / w);
+            float inStrip = across - k * w;
+            float edge = MathX.Min(MathX.Min(lu, Section - lu), MathX.Min(lv, Section - lv));
+            edge = MathX.Min(edge, MathX.Min(inStrip, w - inStrip));
+            float id = H(cu * 4f + (stackV ? 0f : k), cv * 4f + (stackV ? k : 0f), 2f);
+            float mile = MileCells * Section;
+            float ru = MathX.Abs(g.X - (float)Math.Round(g.X / mile) * mile);
+            float rv = MathX.Abs(g.Y - (float)Math.Round(g.Y / mile) * mile);
+            return new FieldInfo
+            {
+                Crop = CropFor(id),
+                RowsAlongU = stackV,
+                EdgeDist = edge,
+                RoadDist = MathX.Min(ru, rv),
+                Id = id,
+            };
+        }
+
+        /// <summary>The crops of the style and how common each is, as (crop, running total) pairs ending at 1.</summary>
+        public static (Crop crop, float upTo)[] CropTable(LandStyle style)
+        {
+            switch (style)
+            {
+                case LandStyle.RedPlains:
+                    return new[]
+                    {
+                        (Crop.Wheat, 0.34f), (Crop.Pasture, 0.56f), (Crop.RedDirt, 0.72f), (Crop.Plowed, 0.82f),
+                        (Crop.Scrub, 0.94f), (Crop.Stubble, 1f),
+                    };
+                default:
+                    return new[]
+                    {
+                        (Crop.Corn, 0.36f), (Crop.Soy, 0.66f), (Crop.Stubble, 0.77f), (Crop.Plowed, 0.85f),
+                        (Crop.Pasture, 0.95f), (Crop.Fallow, 1f),
+                    };
+            }
+        }
+
+        private Crop CropFor(float id)
+        {
+            var table = CropTable(Def.Style);
+            for (int i = 0; i < table.Length; i++) if (id < table[i].upTo) return table[i].crop;
+            return table[table.Length - 1].crop;
+        }
+
+        // ------------------------------------------------------------------ height
+
+        /// <summary>
+        /// The ground's height. Inside the drivable corridor it is the simulation's own ground (the road and its
+        /// verge bumps), so the car sits on what is drawn; from the corridor's edge it rises over 90 m into the land's
+        /// relief, which stands on the road's mean height.
+        /// </summary>
+        public float Height(float x, float z) => HeightNear(_roads.Nearest(x, z, 140f), x, z);
+
+        /// <summary>
+        /// Height and masks in one look-up of the road: the highway's verge where the fields stop short of it, farmyard
+        /// lawns, town ground, and rough country.
+        /// </summary>
+        public LandSample Sample(float x, float z)
+        {
+            var n = _roads.Nearest(x, z, 140f);
+            var mask = new Vector4(
+                n.Found ? 1f - MathX.SmoothStep(n.Bounds + 2f, n.Bounds + 14f, n.Dist) : 0f,
+                YardAt(x, z),
+                MathX.Max(TownAt(x, z), LotAt(x, z)),
+                Wild(x, z));
+            return new LandSample { Height = HeightNear(n, x, z), Mask = mask, Road = n };
+        }
+
+        private float HeightNear(RoadNear n, float x, float z)
+        {
+            float land = Lie(x, z) + Relief(x, z);
+            if (!n.Found) return land;
+            float bump = _track.OffroadBumpiness * Noise.Value2D(x * 0.35f, z * 0.35f, _track.TerrainSeed) - 0.15f;
+            float edge = n.Half + n.Shoulder;
+            if (n.Dist <= edge) return n.Y - 0.05f;
+            // Right by the road its own height (what the car drives on off the tarmac, the simulation's terrain); from 4 m
+            // past the shoulder the roads' height carried out into the land (RoadIndex.BlendY), smooth between stretches.
+            float roadY = MathX.Lerp(n.Y, _roads.BlendY(x, z, n.Y), MathX.SmoothStep(edge + 4f, edge + 18f, n.Dist));
+            float verge = roadY + MathX.SmoothStep(edge, edge + 4f, n.Dist) * bump;
+            float w = MathX.SmoothStep(n.Bounds + 6f, n.Bounds + 96f, n.Dist);
+            return MathX.LerpUnclamped(verge, land, w);
+        }
+
+        // ------------------------------------------------------------------ the lie of the land
+
+        // The road's climbs and descents carried out into the country round it, so a hill the road goes over is a hill
+        // in the fields too, not an embankment (owner, 30 Nov 2026: "Instead have some steep corners, uphill, downhill").
+        // A grid of the main road's heights every 16 m, each weighted by nearness out to LieReach, fading to BaseY
+        // where little road is near; the land's relief rides on it.
+        private const float LieCell = 64f, LieReach = 320f;
+        private float[] _lie;
+        private int _lieW, _lieH;
+        private Vector2 _lieMin;
+
+        private void BuildLie()
+        {
+            var main = _track.Main;
+            var pts = new List<Vector3>();
+            for (float s = 0f; s <= main.Length; s += 16f) pts.Add(main.Sample(s).Position);
+            if (pts.Count == 0) return;
+            _lieMin = Min - new Vector2(LieReach + LieCell);
+            _lieW = (int)Math.Ceiling((Max.X - Min.X + 2f * (LieReach + LieCell)) / LieCell) + 1;
+            _lieH = (int)Math.Ceiling((Max.Y - Min.Y + 2f * (LieReach + LieCell)) / LieCell) + 1;
+            _lie = new float[_lieW * _lieH];
+            // Beside a straight road the weights add up to about (16/15) * LieReach / 16; most of that counts as "near".
+            float full = 0.75f * (16f / 15f) * LieReach / 16f, r2 = LieReach * LieReach;
+            for (int j = 0; j < _lieH; j++)
+                for (int i = 0; i < _lieW; i++)
+                {
+                    float x = _lieMin.X + i * LieCell, z = _lieMin.Y + j * LieCell, sw = 0f, sy = 0f;
+                    foreach (var p in pts)
+                    {
+                        float dx = p.X - x, dz = p.Z - z, d2 = dx * dx + dz * dz;
+                        if (d2 >= r2) continue;
+                        float k = 1f - d2 / r2;
+                        k *= k;
+                        sw += k;
+                        sy += k * (p.Y - BaseY);
+                    }
+                    _lie[j * _lieW + i] = BaseY + sy / Math.Max(sw, full);
+                }
+        }
+
+        /// <summary>The land's base height at a point: the road's rises and falls nearby, the road's mean height far off.</summary>
+        public float Lie(float x, float z)
+        {
+            if (_lie == null) return BaseY;
+            float u = (x - _lieMin.X) / LieCell, v = (z - _lieMin.Y) / LieCell;
+            if (u < 0f || v < 0f || u >= _lieW - 1 || v >= _lieH - 1) return BaseY;
+            // Catmull-Rom both ways (bilinear left 64 m facets with creases between them, which raking moonlight showed
+            // as flat slabs; 30 Nov 2026).
+            int i = (int)u, j = (int)v;
+            float fu = u - i, fv = v - j;
+            float Row(int jj)
+            {
+                jj = Math.Max(0, Math.Min(_lieH - 1, jj));
+                float L(int ii) => _lie[jj * _lieW + Math.Max(0, Math.Min(_lieW - 1, ii))];
+                return CatmullRom(L(i - 1), L(i), L(i + 1), L(i + 2), fu);
+            }
+            return CatmullRom(Row(j - 1), Row(j), Row(j + 1), Row(j + 2), fv);
+        }
+
+        private static float CatmullRom(float a, float b, float c, float d, float t) =>
+            b + 0.5f * t * (c - a + t * (2f * a - 5f * b + 4f * c - d + t * (3f * (b - c) + d - a)));
+
+        /// <summary>The land's own rise and fall, metres about <see cref="Lie"/>.</summary>
+        public float Relief(float x, float z)
+        {
+            int seed = Def.Seed * 13 + 5;
+            float r = Def.Relief * (0.62f * Noise.Value2D(x / 610f, z / 610f, seed) + 0.38f * Noise.Value2D(x / 230f, z / 230f, seed + 1));
+            if (Def.Style == LandStyle.RedPlains)
+            {
+                // Long low swells, and far out the red buttes: flat tops on stepped sides, where the noise runs high.
+                r += Def.Relief * 0.8f * Noise.Value2D(x / 1300f, z / 1300f, seed + 2);
+                if (Def.ButteHeight > 0f)
+                {
+                    float far = MathX.SmoothStep(700f, 1100f, OffRoad(x, z));
+                    if (far > 0f)
+                    {
+                        float m = Noise.Value2D(x / 520f, z / 520f, seed + 3) * 0.5f + 0.5f;
+                        float step = MathX.SmoothStep(0.58f, 0.64f, m) * 0.6f + MathX.SmoothStep(0.7f, 0.74f, m) * 0.4f;
+                        r += far * step * Def.ButteHeight;
+                    }
+                }
+            }
+            return r;
+        }
+
+        /// <summary>
+        /// Where the land is too rough to farm, 0..1: the buttes' sides and tops (red rock and scrub), so the fields
+        /// stop at their feet instead of running up and over them.
+        /// </summary>
+        public float Wild(float x, float z)
+        {
+            if (Def.Style != LandStyle.RedPlains || Def.ButteHeight <= 0f) return 0f;
+            float far = MathX.SmoothStep(650f, 950f, OffRoad(x, z));
+            if (far <= 0f) return 0f;
+            float m = Noise.Value2D(x / 520f, z / 520f, Def.Seed * 13 + 8) * 0.5f + 0.5f;
+            return far * MathX.SmoothStep(0.5f, 0.57f, m);
+        }
+
+        /// <summary>Roughly how far a point is from the main road's line (fine to a few metres near it, coarse far off).</summary>
+        public float OffRoad(float x, float z)
+        {
+            var n = _roads.Nearest(x, z, 300f);
+            return n.Found ? n.Dist : _roads.CoarseDistance(x, z);
+        }
+
+        public RoadNear NearestRoad(float x, float z, float radius) => _roads.Nearest(x, z, radius);
+
+        /// <summary>True on the camera's side of the main road (LandDef.OpenSide) within <paramref name="reach"/> metres of it.</summary>
+        public bool OnOpenSide(float x, float z, float reach)
+        {
+            if (Def.OpenSide == 0) return false;
+            var loc = _track.Locate(new Vector2(x, z), default);
+            return loc.Valid && loc.Path == 0 && Math.Sign(loc.D) == Def.OpenSide && Math.Abs(loc.D) < reach;
+        }
+
+        /// <summary>The town a point on the main road is in, or null.</summary>
+        public TownZone TownAt(float mainS)
+        {
+            foreach (var t in Def.Towns) if (mainS >= t.S0 && mainS <= t.S1) return t;
+            return null;
+        }
+
+        /// <summary>
+        /// How much a point is town ground, 0..1: within a town's depth of the road along its stretch. Past the ends the
+        /// distance runs from the end points, so a town's ground rounds off there.
+        /// </summary>
+        public float TownAt(float x, float z)
+        {
+            float best = 0f;
+            var p = new Vector2(x, z);
+            for (int ti = 0; ti < _townLines.Count; ti++)
+            {
+                var line = _townLines[ti];
+                float bestD = float.MaxValue;
+                for (int i = 0; i + 1 < line.Length; i++)
+                {
+                    Vector2 a = line[i], ab = line[i + 1] - a;
+                    float u = MathX.Clamp01(Vector2.Dot(p - a, ab) / MathX.Max(1e-4f, ab.LengthSquared()));
+                    bestD = MathX.Min(bestD, Vector2.Distance(p, a + ab * u));
+                }
+                var town = Def.Towns[ti];
+                float depth = town.Depth;
+                float k = 1f - MathX.SmoothStep(depth - 40f, depth, bestD);
+                if (k <= best) continue;
+                // Only the town's own stretch of road: ground nearer another stretch (a switchback climbing to the town,
+                // 30 Nov 2026, was paved over) isn't the town's. Past the town's ends it fades over 80 m.
+                var n = _roads.Nearest(x, z, MathX.Min(bestD + 2f, 120f));
+                if (n.Found && n.Path == 0) k *= 1f - MathX.SmoothStep(0f, 80f, MathX.Max(town.S0 - n.MainS, n.MainS - town.S1));
+                best = MathX.Max(best, k);
+            }
+            return best;
+        }
+
+        /// <summary>How much a point is lawn, 0..1 (the yards laid by the scenery plan).</summary>
+        public float YardAt(float x, float z) => Within(Yards, x, z);
+
+        /// <summary>How much a point is a gravel lot, 0..1 (the pads laid by the scenery plan).</summary>
+        public float LotAt(float x, float z) => Within(Lots, x, z);
+
+        private static float Within(List<Vector3> discs, float x, float z)
+        {
+            float best = 0f;
+            foreach (var y in discs)
+            {
+                float dx = x - y.X, dz = z - y.Y;
+                float d2 = dx * dx + dz * dz;
+                if (d2 > y.Z * y.Z) continue;
+                best = MathX.Max(best, 1f - MathX.SmoothStep(y.Z - 8f, y.Z, MathX.Sqrt(d2)));
+            }
+            return best;
+        }
+    }
+
+    /// <summary>
+    /// Every drivable road's centreline, sampled every 4 m and bucketed in 32 m cells, for the nearest road to a point.
+    /// </summary>
+    public sealed class RoadIndex
+    {
+        private const float Bucket = 32f;
+        private const float Step = 4f;
+        private readonly Dictionary<long, List<int>> _cells = new Dictionary<long, List<int>>();
+        private readonly List<Vector3> _pts = new List<Vector3>();
+        private readonly List<int> _path = new List<int>();
+        private readonly List<float> _mainS = new List<float>();
+        private readonly List<Vector2> _coarse = new List<Vector2>();
+        private readonly TrackNetwork _track;
+        public readonly float MeanY;
+        public readonly Vector2 Min, Max;
+
+        /// <param name="mainOnly">Just the main road (for <see cref="Across"/>): the detours left out.</param>
+        public RoadIndex(TrackNetwork track, bool mainOnly = false)
+        {
+            _track = track;
+            float sumY = 0f;
+            var min = new Vector2(float.MaxValue);
+            var max = new Vector2(float.MinValue);
+            for (int pi = 0; pi < (mainOnly ? Math.Min(1, track.Paths.Count) : track.Paths.Count); pi++)
+            {
+                var p = track.Paths[pi];
+                for (float s = 0f; s <= p.Length; s += Step)
+                {
+                    var f = p.Sample(s);
+                    int i = _pts.Count;
+                    _pts.Add(f.Position);
+                    _path.Add(pi);
+                    _mainS.Add(p.MainSAt(s));
+                    sumY += f.Position.Y;
+                    min = Vector2.Min(min, new Vector2(f.Position.X, f.Position.Z));
+                    max = Vector2.Max(max, new Vector2(f.Position.X, f.Position.Z));
+                    long key = Key((int)Math.Floor(f.Position.X / Bucket), (int)Math.Floor(f.Position.Z / Bucket));
+                    if (!_cells.TryGetValue(key, out var list)) _cells[key] = list = new List<int>();
+                    list.Add(i);
+                    if (pi == 0 && ((int)(s / Step)) % 25 == 0) _coarse.Add(new Vector2(f.Position.X, f.Position.Z));
+                }
+            }
+            MeanY = _pts.Count > 0 ? sumY / _pts.Count : 0f;
+            Min = min;
+            Max = max;
+            BuildBlend();
+        }
+
+        // The road's height carried out into the land round it (BlendY): on an 8 m grid out to 100 m past the drivable
+        // corridor, every main-road sample within 130 m weighed by one over its distance past its shoulder, squared,
+        // fading to nothing by 120 m. Near one stretch of road that's its own height; between a switchback's legs, or
+        // across the inside of a climbing bend, it climbs smoothly from one to the other, where the nearest stretch's
+        // height stood the land in walls (Level 8, 30 Nov 2026). Worked out once, read back bilinearly.
+        private const float BlendReach = 130f, BlendCell = 8f;
+        private float[] _blendY;
+        private int _blendW, _blendH;
+        private Vector2 _blendMin;
+
+        private void BuildBlend()
+        {
+            if (_track.Paths.Count == 0 || _pts.Count == 0) return;
+            var main = _track.Main;
+            float edge = main.HalfWidth + main.Shoulder, band = main.BoundsHalfWidth + 100f;
+            _blendMin = Min - new Vector2(band + BlendCell);
+            _blendW = (int)Math.Ceiling((Max.X - Min.X + 2f * (band + BlendCell)) / BlendCell) + 1;
+            _blendH = (int)Math.Ceiling((Max.Y - Min.Y + 2f * (band + BlendCell)) / BlendCell) + 1;
+            _blendY = new float[_blendW * _blendH];
+            for (int i = 0; i < _blendY.Length; i++) _blendY[i] = float.NaN;
+            // The cells within the band of the road, then each one's weighed height.
+            var want = new bool[_blendY.Length];
+            int reach = (int)Math.Ceiling(band / BlendCell);
+            for (int i = 0; i < _pts.Count; i += 2)
+            {
+                if (_path[i] != 0) continue;
+                int ci = (int)((_pts[i].X - _blendMin.X) / BlendCell), cj = (int)((_pts[i].Z - _blendMin.Y) / BlendCell);
+                for (int dj = -reach; dj <= reach; dj++)
+                    for (int di = -reach; di <= reach; di++)
+                    {
+                        int a = ci + di, b = cj + dj;
+                        if (a >= 0 && b >= 0 && a < _blendW && b < _blendH) want[b * _blendW + a] = true;
+                    }
+            }
+            var near = new List<int>();
+            for (int j = 0; j < _blendH; j++)
+                for (int i = 0; i < _blendW; i++)
+                {
+                    if (!want[j * _blendW + i]) continue;
+                    float x = _blendMin.X + i * BlendCell, z = _blendMin.Y + j * BlendCell;
+                    near.Clear();
+                    Gather(x, z, BlendReach, near);
+                    float sw = 0f, sy = 0f;
+                    foreach (int k in near)
+                    {
+                        float dx = _pts[k].X - x, dz = _pts[k].Z - z;
+                        float past = MathX.Max(0.5f, MathX.Sqrt(dx * dx + dz * dz) - edge);
+                        if (past >= 120f) continue;
+                        float fade = 1f - (past / 120f) * (past / 120f);
+                        float w = fade * fade / (past * past);
+                        sw += w;
+                        sy += w * _pts[k].Y;
+                    }
+                    if (sw > 0f) _blendY[j * _blendW + i] = sy / sw;
+                }
+        }
+
+        /// <summary>The main road's samples within <paramref name="radius"/> of a point.</summary>
+        private void Gather(float x, float z, float radius, List<int> into)
+        {
+            int cx = (int)Math.Floor(x / Bucket), cz = (int)Math.Floor(z / Bucket);
+            int rings = (int)Math.Ceiling(radius / Bucket);
+            float r2 = radius * radius;
+            for (int ix = -rings; ix <= rings; ix++)
+                for (int iz = -rings; iz <= rings; iz++)
+                {
+                    if (!_cells.TryGetValue(Key(cx + ix, cz + iz), out var list)) continue;
+                    foreach (int i in list)
+                    {
+                        if (_path[i] != 0) continue;
+                        float dx = _pts[i].X - x, dz = _pts[i].Z - z;
+                        if (dx * dx + dz * dz <= r2) into.Add(i);
+                    }
+                }
+        }
+
+        /// <summary>
+        /// The roads' height round a point off the road (above): smooth from one stretch to another, where the land
+        /// takes it from; <paramref name="nearestY"/> where the grid doesn't reach.
+        /// </summary>
+        public float BlendY(float x, float z, float nearestY)
+        {
+            if (_blendY == null) return nearestY;
+            float u = (x - _blendMin.X) / BlendCell, v = (z - _blendMin.Y) / BlendCell;
+            if (u < 0f || v < 0f || u >= _blendW - 1 || v >= _blendH - 1) return nearestY;
+            int i = (int)u, j = (int)v;
+            float a = _blendY[j * _blendW + i], b = _blendY[j * _blendW + i + 1];
+            float c = _blendY[(j + 1) * _blendW + i], d = _blendY[(j + 1) * _blendW + i + 1];
+            if (float.IsNaN(a) || float.IsNaN(b) || float.IsNaN(c) || float.IsNaN(d)) return nearestY;
+            float fu = u - i, fv = v - j;
+            return MathX.Lerp(MathX.Lerp(a, b, fu), MathX.Lerp(c, d, fu), fv);
+        }
+
+        private static long Key(int cx, int cz) => ((long)cx << 32) ^ (uint)cz;
+
+        /// <summary>The nearest road sample within <paramref name="radius"/>, searching rings of buckets outward.</summary>
+        public RoadNear Nearest(float x, float z, float radius)
+        {
+            int cx = (int)Math.Floor(x / Bucket), cz = (int)Math.Floor(z / Bucket);
+            int rings = (int)Math.Ceiling(radius / Bucket);
+            float best = radius * radius;
+            int bi = -1;
+            for (int r = 0; r <= rings; r++)
+            {
+                // Everything in ring r is at least (r - 1) buckets away: stop once that's past the best found.
+                float ringMin = MathX.Max(0f, (r - 1) * Bucket);
+                if (bi >= 0 && ringMin * ringMin > best) break;
+                for (int ix = -r; ix <= r; ix++)
+                    for (int iz = -r; iz <= r; iz++)
+                    {
+                        if (Math.Abs(ix) != r && Math.Abs(iz) != r) continue;
+                        if (!_cells.TryGetValue(Key(cx + ix, cz + iz), out var list)) continue;
+                        foreach (int i in list)
+                        {
+                            float dx = _pts[i].X - x, dz = _pts[i].Z - z;
+                            float d2 = dx * dx + dz * dz;
+                            if (d2 < best) { best = d2; bi = i; }
+                        }
+                    }
+            }
+            if (bi < 0) return default;
+            var path = _track.Paths[_path[bi]];
+            return new RoadNear
+            {
+                Found = true,
+                Dist = MathX.Sqrt(best),
+                Y = _pts[bi].Y,
+                Half = path.HalfWidth,
+                Shoulder = path.Shoulder,
+                Bounds = path.BoundsHalfWidth,
+                Path = _path[bi],
+                MainS = _mainS[bi],
+            };
+        }
+
+        /// <summary>
+        /// True when a point laid out <paramref name="d"/> metres off the road (beside one stretch of it) has come onto
+        /// or beside another stretch: past a tight bend's centre, on the road's other leg (owner, 30 Nov 2026: "steep
+        /// corners"). Its own stretch is never nearer than |d|, so a road sample 2 m nearer than that, within 40 m of
+        /// the point, is another stretch. (Only within 40 m: a whole search out to |d| cost Level 8's verges and corn
+        /// ten times their time to lay.)
+        /// </summary>
+        public bool Across(float x, float z, float d)
+        {
+            float r = Math.Abs(d);
+            if (r < 6f) return false;
+            var n = Nearest(x, z, Math.Min(r - 2f, 40f));
+            return n.Found && n.Dist < r - 2f;
+        }
+
+        /// <summary>Distance to the main road from points every 100 m along it: for the far country.</summary>
+        public float CoarseDistance(float x, float z)
+        {
+            float best = float.MaxValue;
+            foreach (var p in _coarse)
+            {
+                float dx = p.X - x, dz = p.Y - z;
+                best = MathX.Min(best, dx * dx + dz * dz);
+            }
+            return MathX.Sqrt(best);
+        }
+    }
+}

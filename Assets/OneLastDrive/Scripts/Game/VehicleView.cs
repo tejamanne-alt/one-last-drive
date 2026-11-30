@@ -12,6 +12,9 @@ namespace OneLastDrive.Game
     /// </summary>
     public sealed class VehicleView : MonoBehaviour
     {
+        // Headlight strength, linear (SkyRig sets lights linear): 2.4 in the old gamma mode, the same light.
+        private const float Headlight = 6.9f;
+
         public VehicleSpec Spec { get; private set; }
         public Transform Body { get; private set; }       // the model, pitched and rolled
         public CharacterPuppet Driver, Passenger;
@@ -23,6 +26,7 @@ namespace OneLastDrive.Game
         private float _spin;
         private Vector3 _prevPos;
         private Vector3 _accelSmooth;
+        private float _slope;          // the road's slope the car is posed on, degrees, eased
         private float _pitch, _roll, _pitchVel, _rollVel;
 
         private readonly Dictionary<string, (Transform ok, Transform bad)> _swaps = new Dictionary<string, (Transform, Transform)>();
@@ -171,12 +175,16 @@ namespace OneLastDrive.Game
             Vector3 p0 = Conv.V(prev.Position), p1 = Conv.V(cur.Position);
             Vector3 pos = Vector3.Lerp(p0, p1, alpha);
             float yaw = Mathf.LerpAngle(prev.Yaw * Mathf.Rad2Deg, cur.Yaw * Mathf.Rad2Deg, alpha);
-            PoseRaw(pos, yaw, cur, dt);
+            float pitch = Mathf.Lerp(prev.Pitch, cur.Pitch, alpha) * Mathf.Rad2Deg;
+            PoseRaw(pos, yaw, cur, dt, pitch);
         }
 
-        public void PoseRaw(Vector3 pos, float yawDeg, VehicleBody body, float dt)
+        /// <param name="pitchDeg">The road's slope under the car, nose up positive (VehicleBody.Pitch).</param>
+        public void PoseRaw(Vector3 pos, float yawDeg, VehicleBody body, float dt, float pitchDeg = 0f)
         {
-            transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yawDeg, 0f));
+            // The slope eases in (a landing onto a steeper or gentler road than the one it left, a crest's top).
+            _slope = dt > 0f ? Mathf.Lerp(_slope, pitchDeg, 1f - Mathf.Exp(-14f * dt)) : pitchDeg;
+            transform.SetPositionAndRotation(pos, Quaternion.Euler(-_slope, yawDeg, 0f));
             if (dt <= 0f) return;
 
             // Visual suspension: spring the body toward the felt acceleration.
@@ -216,6 +224,21 @@ namespace OneLastDrive.Game
 
         private Vector3 _lastVel;
 
+        /// <summary>
+        /// A blow on the body at a world point (a fist, a brute's slam): the body rocks away from it on its springs, so a
+        /// crowd beating on the car sets it rocking. <paramref name="strength"/> 1 tips it about a degree.
+        /// </summary>
+        public void Knock(Vector3 at, float strength)
+        {
+            Vector3 l = transform.InverseTransformPoint(at);
+            float side = Mathf.Abs(l.x) > Spec.Width * 0.3f ? Mathf.Sign(l.x) : 0f;
+            float end = Mathf.Abs(l.z) > Spec.Length * 0.35f ? Mathf.Sign(l.z) : 0f;
+            float k = strength * 24f * Mathf.Clamp(1600f / Mathf.Max(300f, Spec.Mass), 0.35f, 1.6f);
+            _rollVel -= side * k;    // struck on the left, the left side dips
+            _pitchVel += end * k;    // struck on the bonnet, the nose dips
+            if (side == 0f && end == 0f) _pitchVel += k * 0.5f;
+        }
+
         private static void Spring(ref float x, ref float v, float target, float dt)
         {
             const float k = 90f, d = 13f;
@@ -242,7 +265,7 @@ namespace OneLastDrive.Game
             if (_headL != null)
             {
                 float k = d.LightReach;
-                _headL.intensity = _headR.intensity = 2.4f * k;
+                _headL.intensity = _headR.intensity = Headlight * k;
                 _headL.range = _headR.range = 40f * k;
             }
         }
@@ -274,7 +297,7 @@ namespace OneLastDrive.Game
             l.type = LightType.Spot;
             l.spotAngle = 62f;
             l.range = 40f;
-            l.intensity = 2.4f;
+            l.intensity = Headlight;
             l.color = new Color(1f, 0.93f, 0.78f);
             l.shadows = LightShadows.None;
             l.renderMode = LightRenderMode.ForcePixel;
@@ -312,6 +335,7 @@ namespace OneLastDrive.Game
             main.startColor = color;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 120;
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);     // each puff its own way round
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;
             shape.angle = 12f;
@@ -325,8 +349,8 @@ namespace OneLastDrive.Game
             g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
                       new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
             col.color = g;
-            var r = ps.GetComponent<ParticleSystemRenderer>();
-            if (mat != null) r.sharedMaterial = mat;
+            // (A quarter of the screen at most: smoke trailing past the chase camera never fills it.)
+            ComicMaterials.UseEffect(ps.GetComponent<ParticleSystemRenderer>(), mat, 0.25f);
             return ps;
         }
 
@@ -364,7 +388,7 @@ namespace OneLastDrive.Game
         private void WeakPoint(Transform t, float hp, float max, float lastHit)
         {
             if (t == null) return;
-            var r = t.GetComponentInChildren<Renderer>();
+            var r = t.GetComponentInChildren<MeshRenderer>();     // the part's mesh, not the fire burning on it
             float k = Mathf.Clamp01(hp / max);
             // Atlas-coloured weak points go from yellow to burnt; textured ones keep their paint job and redden.
             if (r != null) ComicMaterials.Apply(r, Color.Lerp(new Color(0.15f, 0.12f, 0.1f), new Color(0.95f, 0.75f, 0.2f), k), Color.white, Color.white, 1f, 1f,

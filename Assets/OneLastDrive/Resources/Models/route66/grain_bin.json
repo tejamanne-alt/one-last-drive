@@ -1,0 +1,17 @@
+{
+  "name": "grain_bin",
+  "kit": "route66",
+  "display_name": "Grain Bin",
+  "size": [10.544, 9.09, 9.56],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 5.78]
+  },
+  "triangles": 1092,
+  "footprint": [9.6, 9.6],
+  "category": "farm",
+  "solid": true,
+  "texture": "grain_bin_color",
+  "source": "art/references/grain_bin_views.png",
+  "method": "parts"
+}

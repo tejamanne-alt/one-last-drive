@@ -1,8 +1,11 @@
 // One Last Drive: unlit vertex-colour shader for decals, particles and glows.
 // One shader, configured per material by ComicMaterials:
 //   Unlit(c)      opaque, polygon offset for ground decals (oil slicks, paint)
-//   FX            alpha blend, radial falloff, halftone-dithered soft edge (smoke, dust, sparks)
-//   FXAdditive    additive glow, radial falloff (boost flame, sparks); writes alpha so the post glow picks it up
+//   FX            alpha blend, a soft smoke texture (smoke, dust); FXChip the same with a radial falloff (debris)
+//   FXAdditive    additive, a soft flame texture (fire, the boost flame, fireballs); writes alpha so the post glow
+//                 picks it up; FXGlow the same with a radial falloff (pickup rings)
+// The particles fade out close to the camera (_NearFade): a car's smoke trailing back past the chase camera filled
+// the whole screen, and debris flying at it stood as quads as big as the screen (owner's playtest, 29 Nov 2026).
 //   FXAdditiveFlat additive glow without the radial falloff, alpha from vertex colour (headlight cones)
 // Fog uses the same _OLD_FogParams globals as ComicToon.
 
@@ -20,7 +23,7 @@ Shader "OneLastDrive/ComicUnlit"
         _OffsetFactor ("Offset Factor", Float) = 0
         _OffsetUnits ("Offset Units", Float) = 0
         _Radial ("Radial falloff from UV", Float) = 0
-        _Dither ("Halftone dithered edge", Float) = 0
+        _NearFade ("Fade out nearer than (m)", Float) = 0
         _Additive ("Additive (premultiply, fog to black)", Float) = 0
         _GlowMask ("Glow mask written to alpha", Float) = 0
     }
@@ -49,13 +52,12 @@ Shader "OneLastDrive/ComicUnlit"
             float4 _MainTex_ST;
             float4 _Color;
             float _Radial;
-            float _Dither;
+            float _NearFade;
             float _Additive;
             float _GlowMask;
 
             float4 _OLD_FogColor;
             float4 _OLD_FogParams;
-            float _OLD_HalftoneDensity;
 
             struct appdata
             {
@@ -69,21 +71,9 @@ Shader "OneLastDrive/ComicUnlit"
             {
                 float4 pos : SV_POSITION;
                 float4 color : TEXCOORD0;
-                float3 uvFog : TEXCOORD1;   // xy uv, z fog amount
-                float4 screenPos : TEXCOORD2;
+                float4 uvFog : TEXCOORD1;   // xy uv, z fog amount, w near fade
                 UNITY_VERTEX_OUTPUT_STEREO
             };
-
-            float OLD_Halftone(float2 pixel, float coverage)
-            {
-                float cell = max(3.0, _ScreenParams.y * _OLD_HalftoneDensity);
-                float2 p = float2(pixel.x + pixel.y, pixel.y - pixel.x) * (0.70710678 / cell);
-                float2 f = frac(p) - 0.5;
-                float d = length(f);
-                float r = sqrt(saturate(coverage)) * 0.72;
-                float aa = 0.75 / cell;
-                return (1.0 - smoothstep(r - aa, r + aa, d)) * saturate(coverage * 24.0);
-            }
 
             v2f vert(appdata v)
             {
@@ -96,8 +86,9 @@ Shader "OneLastDrive/ComicUnlit"
                 float dist = distance(wp, _WorldSpaceCameraPos.xyz);
                 float range = max(_OLD_FogParams.y - _OLD_FogParams.x, 0.001);
                 float f = saturate((dist - _OLD_FogParams.x) / range);
-                o.uvFog = float3(TRANSFORM_TEX(v.uv, _MainTex), f * f * (3.0 - 2.0 * f) * _OLD_FogParams.z);
-                o.screenPos = ComputeScreenPos(o.pos);
+                // Nothing at the camera, all of it from 3.5 times _NearFade on (0: no fade).
+                float nearFade = _NearFade > 0.0 ? saturate((dist - _NearFade) / (_NearFade * 2.5)) : 1.0;
+                o.uvFog = float4(TRANSFORM_TEX(v.uv, _MainTex), f * f * (3.0 - 2.0 * f) * _OLD_FogParams.z, nearFade);
                 return o;
             }
 
@@ -110,12 +101,7 @@ Shader "OneLastDrive/ComicUnlit"
                     float k = saturate(1.0 - r);
                     c.a *= k * (2.0 - k);
                 }
-                if (_Dither > 0.5)
-                {
-                    float2 pixel = (i.screenPos.xy / max(i.screenPos.w, 0.00001)) * _ScreenParams.xy;
-                    float m = OLD_Halftone(pixel, c.a);
-                    c.a = max(m, step(0.97, c.a)) * step(0.02, c.a);
-                }
+                c.a *= i.uvFog.w;
                 float fog = i.uvFog.z;
                 if (_Additive > 0.5)
                 {

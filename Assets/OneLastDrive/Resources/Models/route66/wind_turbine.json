@@ -1,0 +1,18 @@
+{
+  "name": "wind_turbine",
+  "kit": "route66",
+  "display_name": "Wind Turbine",
+  "size": [76.51, 124.0, 13.0],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 5.5],
+    "Rotor": [0.0, 80.0, 6.2]
+  },
+  "triangles": 644,
+  "footprint": [4.6, 4.6],
+  "category": "landmark",
+  "solid": true,
+  "texture": "wind_turbine_color",
+  "source": "art/references/wind_turbine_views.png",
+  "method": "parts"
+}

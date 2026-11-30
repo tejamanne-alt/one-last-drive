@@ -2,12 +2,18 @@
   "name": "tree_cottonwood",
   "kit": "route66",
   "display_name": "Cottonwood",
-  "size": [6.524, 9.39, 5.907],
+  "size": [15.974, 14.612, 15.446],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Body.LOD1": [0.0, 0.0, 0.0],
+    "Leaves": [0.0, 0.0, 0.0],
+    "Leaves.LOD1": [0.0, 0.0, 0.0],
+    "Leaves.LOD2": [0.0, 0.0, 0.0]
   },
-  "triangles": 728,
-  "footprint": [0.8, 0.8],
+  "triangles": 10464,
+  "footprint": [1.0, 1.0],
   "category": "vegetation",
-  "solid": true
+  "solid": true,
+  "texture": "tree_cottonwood_color",
+  "method": "grown"
 }

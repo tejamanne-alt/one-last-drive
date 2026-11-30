@@ -36,12 +36,29 @@ namespace OneLastDrive.Core.Levels
             };
 
             // ---------------- the road
+            // Corners to drift and hills to climb, crest and fly off (owner, 30 Nov 2026: "The roads are very straight.
+            // Instead have some steep corners, uphill, downhill, etc. The roads should be great for drifting."). Straight
+            // where the level lays things square to the road: the two farms, the plank ramp, the truck stop's loop,
+            // Springfield's strip and the motel-lot bypass, the farms in the chase, the garage.
             var b = new RoadBuilder("route66", Vector2.Zero, 0f, 0f);
-            b.Straight(260).Curve(14f, 200f).Straight(180).Meander(600f, 6f, 300f, 3).Curve(-22f, 260f).Straight(420f)
-             .Meander(700f, 5f, 350f, 8).Curve(18f, 240f).Straight(500f)
-             .Curve(-10f, 160f).Straight(1100f).Meander(800f, 4f, 400f, 9).Straight(700f);
-            b.ElevationAt(500, 3f).ElevationAt(900, 1f).ElevationAt(1300, 4f).ElevationAt(1800, 2f).ElevationAt(2400, 6f)
-             .ElevationAt(3000, 5f).ElevationAt(3600, 2f).ElevationAt(4400, 4f).ElevationAt(5100, 3f).ElevationAt(5600, 5f).ElevationAt(6000, 4f);
+            b.Straight(270)                                         // the start sign, the first farm
+             .Bend(-75f, 85f).Straight(70).Bend(95f, 62f)           // a left sweep over the first rise, a tight right off it
+             .Straight(340)                                         // the second farm, the plank ramp
+             .Bend(-60f, 52f).Bend(60f, 52f).Straight(135)          // a quick S through the corn, a crest to fly
+             .Straight(800)                                         // the truck stop's loop
+             .Bend(-90f, 45f).Straight(90).Bend(110f, 38f).Straight(196)   // switchback up the hill into town
+             .Straight(920)                                         // Springfield, the barricade, the motel lot
+             .Bend(70f, 50f).Straight(339)                          // out of town; the war-rig comes through the billboard
+             .Bend(-60f, 110f).Straight(150).Bend(80f, 80f).Straight(343)  // the chase: long fast bends
+             .Bend(-100f, 70f).Straight(158).Bend(70f, 90f).Straight(240)
+             .Bend(-45f, 120f).Straight(856);                       // the run in to the garage
+            b.ElevationAt(150, 1f).ElevationAt(300, 8f).ElevationAt(420, 9f).ElevationAt(530, 2f).ElevationAt(640, 3f)
+             .ElevationAt(900, 3f).ElevationAt(960, -1f).ElevationAt(1030, 5f).ElevationAt(1072, 0f).ElevationAt(1150, 1f)
+             .ElevationAt(1300, 2f).ElevationAt(1900, 4f).ElevationAt(1960, 4f).ElevationAt(2120, 18f).ElevationAt(2190, 19f)
+             .ElevationAt(2340, 8f).ElevationAt(3300, 8f).ElevationAt(3500, 7f).ElevationAt(3700, 6f).ElevationAt(3830, 16f)
+             .ElevationAt(3960, 19f).ElevationAt(4080, 10f).ElevationAt(4250, 6f).ElevationAt(4420, 6f).ElevationAt(4545, 15f)
+             .ElevationAt(4690, 15f).ElevationAt(4810, 6f).ElevationAt(4880, 12f).ElevationAt(4930, 4f).ElevationAt(5150, 4f)
+             .ElevationAt(5400, 9f).ElevationAt(5580, 6f).ElevationAt(6000, 6f);
             var main = b.Build();
             main.HalfWidth = 4.6f;
             main.Shoulder = 2.5f;
@@ -50,6 +67,18 @@ namespace OneLastDrive.Core.Levels
             var track = new TrackNetwork { TerrainSeed = 33, ScenicHillHeight = 10f };
             track.AddMain(main);
             def.Track = track;
+            // Flat cornbelt on the survey's section lines, Route 66 crossing them on the slant, with Springfield's
+            // blocks along Business 66.
+            def.Land = new LandDef
+            {
+                Style = LandStyle.Cornbelt,
+                Seed = 3,
+                GridAngleDeg = 36f,
+                Relief = 3.2f,
+                FarmChance = 0.6f,
+                TreeLines = 0.4f,
+            };
+            def.Land.Towns.Add(new TownZone { Name = "Springfield", S0 = 2380f, S1 = 3180f, Depth = 320f, Downtown = true });
 
             // Detour 1: the dead truck stop (right side, rejoins later). Fuel, scrap, a battery.
             track.AddDetour("truck_stop", "Dead Truck Stop", new[]
@@ -76,21 +105,22 @@ namespace OneLastDrive.Core.Levels
             k.Fences(300, 1200, 12.5f, 0.35f);
             k.Field("corn_patch", 60, 1150, -16f, -46f, 10f, 0.7f);
             k.Field("corn_patch", 200, 1220, 16f, 40f, 10f, 0.6f);
-            k.Building("farmhouse", 180, -38f);
-            k.Building("barn", 210, -58f);
-            k.Prop("windmill", 240, -30f, 20f);
-            k.Building("farmhouse", 760, 42f);
-            k.Prop("water_tower", 820, 60f, 0f);
-            // The farmyards, as people left them: drums and tyres by the barns, an old car rusting in the yard, a
-            // second barn and windmill on the right-hand farm. (All beyond the road's bounds: scenery only.)
-            k.Prop("oil_drum", 224, -48f, 10f);
-            k.Prop("oil_drum", 225.5f, -48.6f, 40f);
-            k.Prop("tire_pile", 196, -50f, 0f);
-            k.Prop("wreck_vintage", 262, -44f, 35f);
-            k.Building("barn", 720, 62f);
-            k.Prop("windmill", 792, 30f, -20f);
-            k.Prop("oil_drum", 735, 50f, 0f);
-            k.Prop("wreck_compact", 748, 30f, 100f);
+            // Corn stands in walls by the road, as in the owner's key art (L1): planted thick between the patches.
+            k.Crop("corn_patch", 60, 1150, -16f, -46f, 6f, 0.9f);
+            k.Crop("corn_patch", 200, 1220, 16f, 40f, 6f, 0.9f);
+            // The two farms by the road, laid out as real ones are (owner, 29 Nov 2026: "Even the farm houses are just
+            // placed randomly"): the house facing the road behind its lawn, the drive to the barnyard, the barn, shed and
+            // bins round it, the windbreak behind; the corn taken up off their ground. In the yards, what people left:
+            // drums and tyres by the barn, an old car rusting. (All beyond the road's bounds: scenery only.)
+            var farmA = k.Farmstead(200, -1);
+            k.Prop("oil_drum", farmA.S + 6f, farmA.D - 3f, 10f);
+            k.Prop("oil_drum", farmA.S + 7.5f, farmA.D - 3.6f, 40f);
+            k.Prop("tire_pile", farmA.S - 8f, farmA.D + 2f, 0f);
+            k.Prop("wreck_vintage", farmA.S + 14f, farmA.D + 7f, 35f);
+            var farmB = k.Farmstead(740, 1);
+            k.Prop("oil_drum", farmB.S - 5f, farmB.D + 2f, 0f);
+            k.Prop("wreck_compact", farmB.S + 10f, farmB.D - 6f, 100f);
+            k.Prop("water_tower", 830, 60f, 0f);
             k.Trees(0, 1100, -14f, -30f, 18);
             k.Trees(0, 1100, 14f, 30f, 14);
             k.Prop("billboard", 340, 13.5f, -15f);
@@ -117,6 +147,7 @@ namespace OneLastDrive.Core.Levels
 
             // ---------------- section B: the dead truck stop (1100 - 2400)
             k.Field("corn_patch", 1950, 2400, -16f, -40f, 10f, 0.6f);
+            k.Crop("corn_patch", 1950, 2400, -16f, -40f, 6f, 0.9f);
             k.Trees(1100, 2400, -14f, -34f, 16);
             k.Trees(1900, 2400, 14f, 30f, 8);
             k.Fences(1250, 2400, -12.5f, 0.3f);
@@ -232,6 +263,8 @@ namespace OneLastDrive.Core.Levels
             // ---------------- section D: the war-rig (3500 - 5650), wide and open for the fight
             k.Field("corn_patch", 3550, 5600, 18f, 44f, 10f, 0.5f);
             k.Field("corn_patch", 3550, 5600, -18f, -44f, 10f, 0.5f);
+            k.Crop("corn_patch", 3550, 5600, 18f, 44f, 6f, 0.85f);
+            k.Crop("corn_patch", 3550, 5600, -18f, -44f, 6f, 0.85f);
             k.Trees(3500, 5600, -17f, -40f, 16);
             k.Building("farmhouse", 4600, -40f);
             k.Building("barn", 4640, -62f);
@@ -280,9 +313,10 @@ namespace OneLastDrive.Core.Levels
 
             // ---------------- tutorial prompts
             k.Prompt(20, "Hold {ACCEL} to drive. Steer with {STEER}.", 5f);
-            k.Prompt(250, "The dead are slow. Ram them to fill RUSH.", 5f);
-            k.Prompt(520, "Rush building? Hold {BOOST}.", 4f);
-            k.Prompt(690, "{HANDBRAKE} to drift. Swerve hard to shake off runners.", 5f);
+            k.Prompt(140, "The dead are slow. Ram them to fill RUSH.", 5f);
+            k.Prompt(245, "Bend ahead: hold {HANDBRAKE} and steer into it to drift.", 5f);
+            k.Prompt(580, "Rush building? Hold {BOOST} on the straight. Swerve hard to shake off runners.", 5f);
+            k.Prompt(985, "Keep your foot down over the crest and the car flies.", 4f);
             k.Prompt(1180, "Detour ahead: a riskier road with more fuel and scrap.", 5f);
             k.Prompt(1690, "Rust Saints! Ram them. Clip a car's rear corner to PIT it. {GEAR} drops oil.", 6f);
             k.Prompt(2930, "Barricade! Boost into it to smash through, or swing left through the motel lot.", 6f);
@@ -291,6 +325,7 @@ namespace OneLastDrive.Core.Levels
             // ---------------- story
             CommonBarks.AddTo(def.Barks);
             Story(def, k);
+            k.ClearBends();
             return def;
         }
 

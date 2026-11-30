@@ -11,6 +11,11 @@ namespace OneLastDrive.Game
     public sealed class GameSettings
     {
         public int GraphicsTier = -1;     // -1 auto
+        // Saves from before the FramePacer stepped resolution and frame rate down first held tiers chosen while it
+        // didn't (owner, 29 Nov 2026 playtest: "Graphics setting says LOW", on an iPhone 17 Pro Max): below this
+        // version a saved tier goes back to AUTO once.
+        public int GraphicsVersion;
+        public const int CurrentGraphicsVersion = 1;
         public bool TiltSteering;
         public float Master = 0.9f, Music = 0.7f, Sfx = 0.9f;
     }
@@ -109,6 +114,12 @@ namespace OneLastDrive.Game
                 _save = new SaveGame();
             }
             if (_save.Settings == null) _save.Settings = new GameSettings();
+            if (_save.Settings.GraphicsVersion < GameSettings.CurrentGraphicsVersion)
+            {
+                _save.Settings.GraphicsTier = -1;
+                _save.Settings.GraphicsVersion = GameSettings.CurrentGraphicsVersion;
+                WriteSave();
+            }
         }
 
         private void WriteSave()
@@ -392,7 +403,7 @@ namespace OneLastDrive.Game
             ComicGui.Begin();
             float W = ComicGui.Width, H = ComicGui.Height;
             var safe = ComicGui.SafeRect;
-            BuildInfo.Draw(new Rect(safe.xMax - 520f, safe.yMax - 40f, 500f, 30f), TextAnchor.MiddleRight);
+            BuildInfo.Draw(new Rect(safe.xMax - 820f, safe.yMax - 40f, 800f, 30f), TextAnchor.MiddleRight);
             // A vintage "Greetings from" postcard over the attract-mode drive.
             var card = new Rect(60f, 60f, Mathf.Min(980f, W * 0.55f), 560f);
             ComicGui.Panel(card, new Color(0.96f, 0.9f, 0.76f), 8f);
@@ -414,7 +425,7 @@ namespace OneLastDrive.Game
                 else if (pick == "SETTINGS") { _settingsReturn = State.Title; Go(State.Settings); }
                 else Application.Quit();
             }
-            GUI.Label(new Rect(W - 620f, H - 50f, 600f, 40f), "Vertical slice: Level 3 (Springfield) and Level 8 (Under the Stars)", ComicGui.Style(false, 20, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleRight));
+            GUI.Label(new Rect(W - 820f, H - 50f, 800f, 40f), "Vertical slice: Levels 2 and 9 (side-on), 3 (Springfield) and 8 (Under the Stars)", ComicGui.Style(false, 20, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleRight));
         }
 
         private void DrawLevelSelect()
@@ -422,15 +433,18 @@ namespace OneLastDrive.Game
             ComicGui.Begin();
             float H = ComicGui.Height;
             ComicGui.Lettering(new Vector2(420f, 110f), "CHOOSE A ROAD", 80, ComicGui.Caption, -3f, 5f);
-            string[] items = { "3. SPRINGFIELD  (battle, afternoon)", "8. UNDER THE STARS  (leisure, night)", "BACK" };
-            if (Menu(items, out int c, 80f, 220f, 760f))
+            var levels = LevelRegistry.Slice;
+            var items = new string[levels.Length + 1];
+            for (int i = 0; i < levels.Length; i++)
+                items[i] = levels[i] + ". " + LevelRegistry.Name(levels[i]).ToUpperInvariant() + "  (" + LevelRegistry.Blurb(levels[i]) + ")";
+            items[levels.Length] = "BACK";
+            if (Menu(items, out int c, 80f, 200f, 900f))
             {
-                if (c == 0) StartLevel(3, LevelRegistry.StartRun(3), false);
-                else if (c == 1) StartLevel(8, LevelRegistry.StartRun(8), false);
+                if (c < levels.Length) StartLevel(levels[c], LevelRegistry.StartRun(levels[c]), false);
                 else Go(State.Title);
             }
             if (_input.BackPressed) Go(State.Title);
-            GUI.Label(new Rect(80f, H - 120f, 900f, 80f), "Springfield: the Rust Saints' barricade and their war-rig. Under the Stars: roof down in the Coronet, June names the constellations.", ComicGui.Style(false, 22, Color.white, TextAnchor.UpperLeft, true));
+            GUI.Label(new Rect(80f, H - 120f, 1100f, 80f), "Side-on roads are filmed alongside, like the colour script: the car steers itself, you drive, drift and boost.", ComicGui.Style(false, 22, Color.white, TextAnchor.UpperLeft, true));
         }
 
         private void DrawSettings()
@@ -438,7 +452,9 @@ namespace OneLastDrive.Game
             ComicGui.Begin();
             ComicGui.Lettering(new Vector2(320f, 110f), "SETTINGS", 80, ComicGui.Caption, -3f, 5f);
             var s = _save.Settings;
-            string tier = s.GraphicsTier < 0 ? "AUTO" : (s.GraphicsTier == 0 ? "LOW" : s.GraphicsTier == 1 ? "MEDIUM" : "HIGH");
+            // AUTO says what it chose, so a phone on the wrong tier shows it here.
+            string tier = s.GraphicsTier < 0 ? "AUTO (" + GraphicsTier.Name(GraphicsTier.AutoDetect()).ToUpperInvariant() + ")"
+                                             : GraphicsTier.Name(s.GraphicsTier).ToUpperInvariant();
             string[] items =
             {
                 "GRAPHICS: " + tier,
@@ -473,7 +489,7 @@ namespace OneLastDrive.Game
             float W = ComicGui.Width, H = ComicGui.Height;
             ComicGui.Rect(new Rect(0, 0, W, H), new Color(0f, 0f, 0f, 0.35f));
             ComicGui.Lettering(new Vector2(W * 0.5f, 200f), "PAUSED", 110, ComicGui.Caption, -3f, 6f);
-            BuildInfo.Draw(new Rect(W * 0.5f - 250f, 270f, 500f, 30f), TextAnchor.MiddleCenter);
+            BuildInfo.Draw(new Rect(W * 0.5f - 400f, 270f, 800f, 30f), TextAnchor.MiddleCenter);
             string[] items = { "KEEP DRIVING", "RESTART CHECKPOINT", "SETTINGS", "QUIT TO TITLE" };
             if (Menu(items, out int c, W * 0.5f - 260f, 340f))
             {
@@ -528,12 +544,24 @@ namespace OneLastDrive.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
         {
+            // Landscape only, either way round, whatever the phone's rotation lock says (owner, 29 Nov 2026: "The game
+            // should always open in landscape mode when phone orientation is locked in portrait mode"). The build
+            // declares no portrait orientation (ProjectSetup.ApplyLandscape), so the phone opens the game in landscape;
+            // this holds it there, and turns it to landscape if a build ever started in portrait.
+            if (Application.isMobilePlatform)
+            {
+                Screen.autorotateToPortrait = Screen.autorotateToPortraitUpsideDown = false;
+                Screen.autorotateToLandscapeLeft = Screen.autorotateToLandscapeRight = true;
+                Screen.orientation = Screen.width < Screen.height ? ScreenOrientation.LandscapeLeft : ScreenOrientation.AutoRotation;
+            }
             // Remove a default scene camera if one exists; the game brings its own.
             foreach (var cam in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
                 if (cam.GetComponentInParent<GameFlow>() == null && cam.gameObject.name == "Main Camera") UnityEngine.Object.Destroy(cam.gameObject);
             foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
                 if (l.type == LightType.Directional && l.GetComponentInParent<GameFlow>() == null) UnityEngine.Object.Destroy(l.gameObject);
-            GameFlow.Ensure();
+            // The look test's camera instead of the game (-lookCapture <folder>; see LookCapture).
+            if (LookCapture.Requested) LookCapture.Begin();
+            else GameFlow.Ensure();
         }
     }
 }

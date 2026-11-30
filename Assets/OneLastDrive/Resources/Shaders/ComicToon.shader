@@ -1,18 +1,16 @@
-// One Last Drive: the living-comic-book surface shader (Built-in Render Pipeline, forward).
+// One Last Drive: the models' surface shader (Built-in Render Pipeline, forward).
 //
 // Colour = vertex colour (sRGB, linearised here) x shared atlas (UV0). UV2.x is the part index:
 //   0 base, 1 paint (_PaintColor), 2 emissive (unlit glow), 3 glass, 4 skin (_SkinColor), 5 cloth (_ClothColor).
 // UV2.y = 1 marks a textured face (the Meshy models): it reads the model's own colour map, _BaseMap, through UV0
 // instead of the atlas. ComicMaterials binds _BaseMap per renderer from its ModelTexture. _TextureTint multiplies
 // textured faces only (a wrecked Meshy car darkens, a boss's weak point reddens as it takes damage); paint, skin
-// and cloth don't reach them, since their colour is already painted in.
-// Lighting is cel-banded into three steps. The middle band is a 45-degree Ben-Day halftone dot screen,
-// the darkest band gets hatching on the High tier, and an inverted-hull pass draws the ink outline.
-// Emissive parts write 1 into alpha: ComicPostFX uses that as its glow mask.
-//
-// Globals (set by ComicMaterials.SetGlobalLook / GraphicsTier):
-//   _OLD_InkColor _OLD_ShadowTint _OLD_AmbientSky _OLD_AmbientGround _OLD_FogColor _OLD_FogParams
-//   _OLD_NeonBoost _OLD_RimStrength _OLD_OutlineScale _OLD_HalftoneDensity _OLD_Hatch
+// and cloth don't reach them, since their colour is already painted in. Textured faces also read the model's normal
+// map (_NormalMap: rivets, seams, brick, tread) and its surface map (_SurfaceMap, glTF's packing: green roughness,
+// blue metal; only where _SurfaceOn is 1), so rust, chrome, rubber and paint each shine as they should.
+// Light falls as ComicLight.cginc says (realistic, as L1_key_art); the colour is HDR, tone-mapped and printed as a
+// comic by ComicPostFX. An inverted-hull pass draws the ink outline. Emissive parts glow past 1
+// and the post pass blooms them.
 // Fog is computed here from _OLD_FogParams (no fog keywords, so build-time fog stripping can't break it).
 
 Shader "OneLastDrive/ComicToon"
@@ -21,6 +19,9 @@ Shader "OneLastDrive/ComicToon"
     {
         _MainTex ("Atlas (greyscale detail)", 2D) = "white" {}
         _BaseMap ("Model texture (faces with UV2.y = 1)", 2D) = "white" {}
+        _NormalMap ("Model normal map (tangent space, +Y up; linear)", 2D) = "bump" {}
+        _SurfaceMap ("Model surface map (G roughness, B metal; linear)", 2D) = "white" {}
+        _SurfaceOn ("Has a surface map", Float) = 0
         _PaintColor ("Paint (part 1)", Color) = (1,1,1,1)
         _SkinColor ("Skin (part 4)", Color) = (1,1,1,1)
         _ClothColor ("Cloth (part 5)", Color) = (1,1,1,1)
@@ -33,6 +34,7 @@ Shader "OneLastDrive/ComicToon"
     #include "UnityCG.cginc"
     #include "Lighting.cginc"
     #include "AutoLight.cginc"
+    #include "ComicLight.cginc"
 
     // CGINCLUDE is compiled into every pass, but AutoLight only defines the legacy shadow macros and
     // UNITY_LIGHT_ATTENUATION in the lit passes' variants. The shadow caster (SHADOWS_DEPTH without
@@ -51,11 +53,26 @@ Shader "OneLastDrive/ComicToon"
     sampler2D _MainTex;
     float4 _MainTex_ST;
     sampler2D _BaseMap;
+    sampler2D _NormalMap;
+    sampler2D _SurfaceMap;
+    float _SurfaceOn;
 
     // The face's colour detail: the model's own texture where UV2.y = 1 (carried in colour alpha), else the atlas.
     float3 OLD_Detail(float2 uv, float textured)
     {
         return textured > 0.5 ? tex2D(_BaseMap, uv).rgb : tex2D(_MainTex, uv).rgb;
+    }
+
+    // A textured face's normal and material from the model's own maps; other faces keep the mesh's and their part's.
+    // Sampled outside any branch: the normal's frame needs screen derivatives, which a branch would break.
+    void OLD_ModelSurface(float2 uv, float textured, float part, float3 worldPos, inout float3 N, out float4 mat)
+    {
+        float3 nts = tex2D(_NormalMap, uv).xyz * 2.0 - 1.0;
+        float4 surface = tex2D(_SurfaceMap, uv);
+        float3 bent = OLD_NormalFromMap(N, worldPos, uv, nts);
+        float on = textured > 0.5 ? 1.0 : 0.0;
+        N = on > 0.5 ? bent : N;
+        mat = on * _SurfaceOn > 0.5 ? OLD_SurfaceMaterial(part, surface) : float4(OLD_Material(part), 0.0);
     }
 
     UNITY_INSTANCING_BUFFER_START(OLDProps)
@@ -67,17 +84,8 @@ Shader "OneLastDrive/ComicToon"
         UNITY_DEFINE_INSTANCED_PROP(float4, _TextureTint)
     UNITY_INSTANCING_BUFFER_END(OLDProps)
 
-    float4 _OLD_InkColor;
-    float4 _OLD_ShadowTint;
-    float4 _OLD_AmbientSky;
-    float4 _OLD_AmbientGround;
-    float4 _OLD_FogColor;
-    float4 _OLD_FogParams;      // x start, y end, z max amount (0 = no fog)
     float _OLD_NeonBoost;
-    float _OLD_RimStrength;
     float _OLD_OutlineScale;
-    float _OLD_HalftoneDensity; // dot cell size as a fraction of screen height
-    float _OLD_Hatch;           // 1 on the High tier
 
     struct appdata
     {
@@ -96,41 +104,11 @@ Shader "OneLastDrive/ComicToon"
         float4 color : TEXCOORD1;       // linear vertex colour with the part tint applied
         float3 worldNormal : TEXCOORD2;
         float3 worldPos : TEXCOORD3;
-        float4 screenPos : TEXCOORD4;
-        SHADOW_COORDS(5)
+        SHADOW_COORDS(4)
         UNITY_VERTEX_INPUT_INSTANCE_ID
     };
 
-    float OLD_FogAmount(float3 worldPos)
-    {
-        float dist = distance(worldPos, _WorldSpaceCameraPos.xyz);
-        float range = max(_OLD_FogParams.y - _OLD_FogParams.x, 0.001);
-        float f = saturate((dist - _OLD_FogParams.x) / range);
-        // Aerial perspective: rises quickly past the start, then eases toward the haze; never
-        // quite total, so far silhouettes stay faintly there.
-        return (1.0 - (1.0 - f) * (1.0 - f)) * 0.92 * _OLD_FogParams.z;
-    }
-
-    // 45-degree Ben-Day dot screen in screen pixels. coverage 0..1 -> fraction of the cell inked.
-    float OLD_Halftone(float2 pixel, float coverage)
-    {
-        float cell = max(3.0, _ScreenParams.y * _OLD_HalftoneDensity);
-        float2 p = float2(pixel.x + pixel.y, pixel.y - pixel.x) * (0.70710678 / cell);
-        float2 f = frac(p) - 0.5;
-        float d = length(f);
-        float r = sqrt(saturate(coverage)) * 0.6;
-        float aa = 0.75 / cell;
-        return (1.0 - smoothstep(r - aa, r + aa, d)) * saturate(coverage * 24.0);
-    }
-
-    // Single-direction hatching (the other diagonal to the dots), ~1.2 px lines.
-    float OLD_Hatch(float2 pixel, float amount)
-    {
-        float spacing = max(4.0, _ScreenParams.y * _OLD_HalftoneDensity * 1.25);
-        float v = frac((pixel.x - pixel.y) / spacing);
-        float dd = abs(v - 0.5) * spacing;
-        return (1.0 - smoothstep(0.6, 1.4, dd)) * saturate(amount);
-    }
+    float OLD_FogAmount(float3 worldPos) { return OLD_FogAmountAt(worldPos, _WorldSpaceCameraPos.xyz); }
 
     float3 OLD_PartTint(float part)
     {
@@ -166,7 +144,6 @@ Shader "OneLastDrive/ComicToon"
         vc.a = v.uv1.y;   // 1 on textured faces
         o.color = vc;
         o.uvPart = float4(TRANSFORM_TEX(v.uv0, _MainTex), part, OLD_FogAmount(wp));
-        o.screenPos = ComputeScreenPos(o.pos);
         TRANSFER_SHADOW(o);
         return o;
     }
@@ -178,64 +155,21 @@ Shader "OneLastDrive/ComicToon"
         float fog = i.uvPart.w;
         float3 albedo = i.color.rgb * OLD_Detail(i.uvPart.xy, i.color.a);
 
-        // Neon, lamps, tail lights: unlit glow, marked in alpha for the post glow.
+        // Neon, lamps, tail lights: they shine past white, marked in alpha too; the post pass blooms them.
         if (part > 1.5 && part < 2.5)
         {
-            float3 e = albedo * max(_OLD_NeonBoost, 1.0);
+            float3 e = albedo * max(_OLD_NeonBoost, 1.0) * 2.2;
             e = lerp(e, _OLD_FogColor.rgb, fog * 0.5);
             return float4(e, 1.0);
         }
 
-        float2 pixel = (i.screenPos.xy / max(i.screenPos.w, 0.00001)) * _ScreenParams.xy;
         float3 N = normalize(i.worldNormal);
+        float4 mat;
+        OLD_ModelSurface(i.uvPart.xy, i.color.a, part, i.worldPos, N, mat);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
-        float ndl = dot(N, L);
-        float lightAmt = saturate(ndl) * atten;
-
-        float3 ambient = lerp(_OLD_AmbientGround.rgb, _OLD_AmbientSky.rgb, N.y * 0.5 + 0.5);
-        float3 lightCol = _LightColor0.rgb;
-        float3 litCol = albedo * (lightCol + ambient);
-        float3 shadowCol = albedo * (ambient + _OLD_ShadowTint.rgb * 0.25);
-        float3 midCol = lerp(shadowCol, litCol, 0.5);
-
-        // Three cel bands; the middle one is a halftone fading into shadow.
-        const float t1 = 0.14;
-        const float t2 = 0.5;
-        float aa = fwidth(lightAmt) + 0.002;
-        float lower = smoothstep(t1 - aa, t1 + aa, lightAmt);
-        float upper = smoothstep(t2 - aa, t2 + aa, lightAmt);
-        float cover = 1.0 - saturate((lightAmt - t1) / (t2 - t1));
-        float dots = OLD_Halftone(pixel, cover * 0.85);
-        float3 col = lerp(shadowCol, lerp(midCol, shadowCol * 0.85, dots), lower);
-        col = lerp(col, litCol, upper);
-
-        // Hatching on surfaces turned well away from the light (High tier only).
-        float hatch = OLD_Hatch(pixel, _OLD_Hatch * smoothstep(-0.15, -0.45, ndl) * (1.0 - fog));
-        col = lerp(col, col * 0.72, hatch);
-
-        // Glossy paint and glass: a hard comic highlight.
-        float3 H = normalize(L + V);
-        float ndh = saturate(dot(N, H));
-        float ndv = saturate(dot(N, V));
-        float glossy = (part > 0.5 && part < 1.5) ? 1.0 : ((part > 2.5 && part < 3.5) ? 1.5 : 0.0);
-        float spec = smoothstep(0.955, 0.965, ndh) * atten * glossy;
-
-        if (part > 2.5 && part < 3.5)
-        {
-            // Glass: dark and tinted, reflecting the sky when it faces up, with a bright rim.
-            float3 R = reflect(-V, N);
-            col = albedo * 0.3 * (ambient + lightCol * 0.4);
-            col += _OLD_AmbientSky.rgb * smoothstep(0.15, 0.45, R.y) * 0.35;
-            col += _OLD_AmbientSky.rgb * pow(1.0 - ndv, 3.0) * 0.4;
-        }
-        col += lightCol * spec * 0.55;
-
-        // A thin rim so silhouettes separate from dark backgrounds at night.
-        float rim = smoothstep(0.62, 0.74, 1.0 - ndv) * _OLD_RimStrength;
-        col += _OLD_AmbientSky.rgb * rim;
-
+        float3 col = OLD_ShadeSurface(albedo, N, V, L, _LightColor0.rgb, atten, mat, part);
         col = lerp(col, _OLD_FogColor.rgb, fog);
         return float4(col, 0.0);
     }
@@ -246,20 +180,13 @@ Shader "OneLastDrive/ComicToon"
         float part = i.uvPart.z;
         if (part > 1.5 && part < 2.5) return float4(0, 0, 0, 0);
         float3 albedo = i.color.rgb * OLD_Detail(i.uvPart.xy, i.color.a);
-        float2 pixel = (i.screenPos.xy / max(i.screenPos.w, 0.00001)) * _ScreenParams.xy;
         float3 N = normalize(i.worldNormal);
+        float4 mat;
+        OLD_ModelSurface(i.uvPart.xy, i.color.a, part, i.worldPos, N, mat);
+        float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
-        float amt = saturate(dot(N, L)) * atten;
-
-        // Headlight pools and neon spill: two hard steps with a halftone fringe.
-        float aa = fwidth(amt) + 0.002;
-        float b1 = smoothstep(0.05 - aa, 0.05 + aa, amt);
-        float b2 = smoothstep(0.32 - aa, 0.32 + aa, amt);
-        float fringe = OLD_Halftone(pixel, saturate(amt / 0.05)) * (1.0 - b1);
-        float level = fringe * 0.35 + b1 * 0.55 + b2 * 0.45;
-        if (part > 2.5 && part < 3.5) level *= 0.5;
-        float3 col = albedo * _LightColor0.rgb * level;
+        float3 col = OLD_ShadeAdd(albedo, N, V, L, _LightColor0.rgb, atten, part);
         col *= 1.0 - i.uvPart.w;
         return float4(col, 0.0);
     }
@@ -292,7 +219,7 @@ Shader "OneLastDrive/ComicToon"
         float2 dir = mul((float2x2)UNITY_MATRIX_P, viewN.xy);
         float len = length(dir);
         dir = len > 0.00001 ? dir / len : float2(0.0, 0.0);
-        float px = width * 2.2 * (_ScreenParams.y / 1080.0);
+        float px = width * 1.5 * (_ScreenParams.y / 1080.0);
         float farK = lerp(1.0, 0.3, saturate(clip.w / 120.0));
         clip.xy += dir * (px * farK * 2.0 / _ScreenParams.xy) * clip.w;
         o.pos = clip;

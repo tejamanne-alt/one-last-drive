@@ -1,0 +1,18 @@
+{
+  "name": "store_corner",
+  "kit": "route66",
+  "display_name": "Corner Block",
+  "size": [12.16, 12.34, 23.551],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 12.7755]
+  },
+  "triangles": 2206,
+  "footprint": [12.0, 22.0],
+  "category": "building",
+  "solid": true,
+  "texture": "store_corner_color",
+  "source": "art/references/store_corner_views.png",
+  "method": "parts",
+  "town": true
+}

@@ -1,0 +1,18 @@
+{
+  "name": "store_buff",
+  "kit": "route66",
+  "display_name": "Buff Brick Store",
+  "size": [10.16, 8.94, 20.29],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 11.145]
+  },
+  "triangles": 1224,
+  "footprint": [10.0, 20.0],
+  "category": "building",
+  "solid": true,
+  "texture": "store_buff_color",
+  "source": "art/references/store_buff_views.png",
+  "method": "parts",
+  "town": true
+}

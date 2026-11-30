@@ -51,6 +51,15 @@ REQUIRED = {
     "wreck_vintage": ["Body", "Front"],
     "june": CHAR_NODES + ["Prop.Sketchbook"],
     "windmill": ["Body", "Rotor"],
+    "corn_patch": ["Leaves", "Leaves.LOD1", "Leaves.LOD2"],          # all leaf cards, no wood (r66_trees.py)
+    "verge_grass": ["Leaves", "Leaves.LOD1", "Leaves.LOD2"],
+    "grass_tuft": ["Leaves", "Leaves.LOD1", "Leaves.LOD2"],
+    "prairie_grass": ["Leaves", "Leaves.LOD1", "Leaves.LOD2"],
+    "grass_tuft_prairie": ["Leaves", "Leaves.LOD1", "Leaves.LOD2"],
+    "tree_cottonwood": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],
+    "tree_dead": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],
+    "tree_cedar": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],
+    "bush": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],
 }
 KIT_DEFAULT = {"cars": CAR_NODES, "characters": CHAR_NODES, "route66": ["Body"], "upgrades": ["Body"]}
 # Models fitted from Meshy (manifest "source"): cars have no windscreen swap (its glass is in the texture) and the
@@ -93,8 +102,9 @@ def check_model(kit, name):
     for n in required:
         if n not in objs:
             errors.append("missing node %s" % n)
-    if textured and not os.path.exists(os.path.join(K.MODELS_DIR, kit, man["texture"] + ".jpg")):
-        errors.append("texture %s.jpg not beside the model" % man["texture"])
+    # The colour map: a .jpg, or a .png where the model needs its alpha (the trees' and corn's leaf cards, r66_trees.py).
+    if textured and not any(os.path.exists(os.path.join(K.MODELS_DIR, kit, man["texture"] + e)) for e in (".jpg", ".png")):
+        errors.append("texture %s.jpg or .png not beside the model" % man["texture"])
     # Animated models (the infected): every clip the manifest lists goes out as a take ("Armature|<clip>").
     takes = {act.name.split("|")[-1] for act in bpy.data.actions}
     for clip in man.get("clips", {}):

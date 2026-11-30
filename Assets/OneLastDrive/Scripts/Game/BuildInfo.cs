@@ -22,10 +22,26 @@ namespace OneLastDrive.Game
             }
         }
 
-        /// <summary>A small, faint stamp: version and build, e.g. "v0.1.0 · 9197ccc · 27 Nov 14:02".</summary>
+        /// <summary>
+        /// What the device is drawing at: the tier, the resolution and the frame rate it's getting, e.g.
+        /// "High 85% 58 fps", so a screenshot from the phone says (owner testing on the phone, 29 Nov 2026).
+        /// </summary>
+        public static string Graphics
+        {
+            get
+            {
+                var p = Rendering.FramePacer.Active;
+                string fps = p != null && p.AverageFrameMs > 0.1f ? " " + Mathf.RoundToInt(1000f / p.AverageFrameMs) + " fps" : "";
+                string cap = Rendering.GraphicsTier.FrameTarget < 60 ? " (30 cap)" : "";
+                return Rendering.GraphicsTier.Name(Rendering.GraphicsTier.Current) + " " +
+                       Mathf.RoundToInt(Rendering.GraphicsTier.ResolutionScale * 100f) + "%" + fps + cap;
+            }
+        }
+
+        /// <summary>A small, faint stamp: version, build and graphics, e.g. "v0.1.0 · 9197ccc · 27 Nov 14:02 · High 100% 60 fps".</summary>
         public static void Draw(Rect r, TextAnchor anchor = TextAnchor.MiddleLeft)
         {
-            GUI.Label(r, "v" + Application.version + " · " + Stamp, ComicGui.Style(false, 16, new Color(1f, 1f, 1f, 0.6f), anchor));
+            GUI.Label(r, "v" + Application.version + " · " + Stamp + " · " + Graphics, ComicGui.Style(false, 16, new Color(1f, 1f, 1f, 0.6f), anchor));
         }
     }
 }

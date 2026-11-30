@@ -57,3 +57,8 @@ __pycache__/
 # Built prompt page and its data (tools/prompts/build_page.py)
 tools/prompts/out/
 tools/review/out/
+
+# The land preview (tools/preview): its build output and renders
+tools/preview/bin/
+tools/preview/obj/
+tools/preview/out/

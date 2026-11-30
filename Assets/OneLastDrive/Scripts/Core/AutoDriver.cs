@@ -17,6 +17,9 @@ namespace OneLastDrive.Core
         public bool UseGear = true;
         public bool StopAtOverlooks = true;
         public bool TakePhotos = true;
+        /// <summary>Hold the handbrake through tight bends at speed, braking less for them (attract mode on side-on roads,
+        /// and the look capture's drift shots).</summary>
+        public bool DriftBends;
         public int ChoiceStyle;          // 0 = kindest answer, 1 = first answer, 2 = coldest answer
 
         private int _targetPath;
@@ -247,11 +250,11 @@ namespace OneLastDrive.Core
             float err = MathX.WrapAngle(MathX.YawOf(to) - p.Yaw);
             float steer = MathX.Clamp(err * 2.6f - p.YawRate * 0.12f, -1f, 1f);
 
-            // Corner speed: keep lateral g sane.
-            RoadFrame f = path.Sample(MathX.Min(path.Length, s + 25f));
-            float curv = MathX.Abs(f.Curvature);
-            if (curv > 1e-4f) targetSpeed = MathX.Min(targetSpeed, MathX.Sqrt(9f / curv));
+            // Corner speed: keep lateral g sane, braking in time for the tightest bend in braking distance (drifting, a
+            // bend is taken half again as fast, with the handbrake held while the road is bending hard).
             float fwd = p.ForwardSpeed;
+            targetSpeed = MathX.Min(targetSpeed, CornerSpeed(path, s, fwd) * (DriftBends ? 1.25f : 1f));
+            bool drift = DriftBends && fwd > 15f && MathX.Abs(path.Sample(MathX.Min(path.Length, s + 3f)).Curvature) > 1f / 75f;
             float throttle = MathX.Clamp((targetSpeed - fwd) * 0.25f + 0.15f, 0f, 1f);
             float brake = fwd > targetSpeed + 3f ? MathX.Clamp((fwd - targetSpeed) * 0.12f, 0f, 1f) : 0f;
             if (brake > 0f) throttle = 0f;
@@ -259,8 +262,28 @@ namespace OneLastDrive.Core
             _jabTimer -= dt;
             if (_jabTimer > 0f) { steer = _jabDir * 0.85f; throttle = 1f; brake = 0f; }
             _lastSteer = steer;
-            cmd.Drive = new DriveInput { Throttle = throttle, Brake = brake, Steer = steer, Boost = _boostHold > 0f && throttle > 0.2f };
+            cmd.Drive = new DriveInput { Throttle = drift ? MathX.Max(throttle, 0.6f) : throttle, Brake = drift ? 0f : brake, Steer = steer,
+                                         Handbrake = drift, Boost = _boostHold > 0f && throttle > 0.2f && !drift };
             return cmd;
+        }
+
+        /// <summary>
+        /// The fastest the robot can go now and still be down to each bend's speed by the time it gets there (9 m/s^2
+        /// across in the bend, 9 m/s^2 of braking before it).
+        /// </summary>
+        public static float CornerSpeed(RoadPath path, float s, float speed)
+        {
+            const float lat = 9f, decel = 9f;
+            float best = float.MaxValue;
+            float reach = 24f + speed * speed / (2f * decel);
+            for (float x = 0f; x <= reach && s + x <= path.Length; x += 4f)
+            {
+                float c = MathX.Abs(path.Sample(s + x).Curvature);
+                if (c < 1e-4f) continue;
+                float vc = lat / c;
+                best = MathX.Min(best, MathX.Sqrt(vc + 2f * decel * MathX.Max(0f, x - 10f)));
+            }
+            return best;
         }
 
         private void ChoosePath(LevelSim sim)

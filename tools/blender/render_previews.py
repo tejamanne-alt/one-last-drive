@@ -103,8 +103,9 @@ def preview_material(manifest, night=False):
     if manifest.get("texture"):
         # A textured model (Meshy): faces with UVPart.y = 1 read its own colour map, as ComicToon does.
         mtex = n.new("ShaderNodeTexImage")
-        mtex.image = bpy.data.images.load(os.path.join(K.MODELS_DIR, manifest["kit"], manifest["texture"] + ".jpg"),
-                                          check_existing=True)
+        tex_path = os.path.join(K.MODELS_DIR, manifest["kit"], manifest["texture"])
+        tex_path += ".png" if os.path.exists(tex_path + ".png") else ".jpg"     # .png: leaf cards with alpha (r66_trees)
+        mtex.image = bpy.data.images.load(tex_path, check_existing=True)
         link(uv0.outputs["UV"], mtex.inputs["Vector"])
         pick = n.new("ShaderNodeMix")
         pick.data_type = "RGBA"
@@ -136,7 +137,20 @@ def preview_material(manifest, night=False):
     link(mask(2), mix_emit.inputs["Fac"])
     link(mix_glass.outputs[0], mix_emit.inputs[1])
     link(emit.outputs[0], mix_emit.inputs[2])
-    link(mix_emit.outputs[0], out.inputs["Surface"])
+    surface = mix_emit.outputs[0]
+    if manifest.get("texture") and tex_path.endswith(".png"):
+        # Cut out by the map's alpha at 0.5, as ComicFoliage cuts its cards.
+        cut = n.new("ShaderNodeMath")
+        cut.operation = "GREATER_THAN"
+        link(mtex.outputs["Alpha"], cut.inputs[0])
+        cut.inputs[1].default_value = 0.5
+        clear = n.new("ShaderNodeBsdfTransparent")
+        mix_cut = n.new("ShaderNodeMixShader")
+        link(cut.outputs[0], mix_cut.inputs["Fac"])
+        link(clear.outputs[0], mix_cut.inputs[1])
+        link(surface, mix_cut.inputs[2])
+        surface = mix_cut.outputs[0]
+    link(surface, out.inputs["Surface"])
     return mat
 
 
@@ -252,12 +266,23 @@ def render_model(fbx, manifest, out_png, damaged=False):
         if o.type == "MESH":
             o.data.materials.clear()
             o.data.materials.append(mat)
-            swap = o.name.endswith(".Damaged") or o.name.endswith(".Cracked")
+            swap = o.name.endswith(".Damaged") or o.name.endswith(".Cracked") or ".LOD" in o.name
             twin = (o.name + ".Damaged") in names or (o.name + ".Cracked") in names
             o.hide_render = (swap and not damaged) or (twin and damaged)
             if o.name == "Roof" and damaged:
                 o.hide_render = True
     setup_render(out_png)
+    # Leaf cards aren't inked along their square edges: the game's foliage has no ink hull either.
+    leaves = [o for o in objs if o.type == "MESH" and o.name.startswith("Leaves")]
+    if leaves:
+        coll = bpy.data.collections.new("NoInk")
+        bpy.context.scene.collection.children.link(coll)
+        for o in leaves:
+            coll.objects.link(o)
+        ls = bpy.context.scene.view_layers[0].freestyle_settings.linesets[0]
+        ls.select_by_collection = True
+        ls.collection = coll
+        ls.collection_negation = "EXCLUSIVE"
     frame_camera(objs)
     bpy.ops.render.render(write_still=True)
 

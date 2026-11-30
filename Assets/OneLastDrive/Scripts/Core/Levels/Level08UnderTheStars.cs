@@ -40,11 +40,34 @@ namespace OneLastDrive.Core.Levels
             };
             def.RadioStations.AddRange(Stations);
 
+            // Corners to drift and hills to climb (owner, 30 Nov 2026: "The roads are very straight. Instead have some
+            // steep corners, uphill, downhill, etc. The roads should be great for drifting."): sweeping bends over the
+            // swells, switchbacks up a rise to the overlook on its flat top, a crest to float over on the way down.
+            // Straight where the level lays things square to the road: the Wrench Giant's station, the two farms, the
+            // grain elevator, the overlook, the windmills and Hollis Bend.
             var b = new RoadBuilder("route66_ok", Vector2.Zero, 0f, 0f);
-            b.Straight(400).Meander(1400f, 4f, 500f, 21).Curve(12f, 400f).Straight(800f)
-             .Meander(1200f, 5f, 600f, 22).Curve(-15f, 400f).Straight(600f).Meander(900f, 3f, 450f, 23).Straight(300f);
-            b.ElevationAt(1000, 4f).ElevationAt(2000, 1f).ElevationAt(3000, 7f).ElevationAt(3300, 8.5f)
-             .ElevationAt(4200, 3f).ElevationAt(5200, 5f).ElevationAt(6400, 2f);
+            b.Straight(300).Bend(40f, 180f).Straight(120).Bend(-55f, 120f).Straight(160)          // out over the first swell
+             .Straight(180)                                                                     // the Wrench Giant
+             .Bend(-70f, 80f).Straight(120).Bend(80f, 65f).Straight(212)
+             .Straight(140)                                                                     // the first farm
+             .Bend(65f, 90f).Straight(150).Bend(-90f, 55f).Straight(342)
+             .Straight(220)                                                                     // the grain elevator
+             .Bend(-120f, 30f).Straight(100).Bend(150f, 28f).Straight(110).Bend(-90f, 40f).Straight(77)   // up the switchbacks
+             .Straight(180)                                                                     // the overlook on the top
+             .Bend(75f, 70f).Straight(200).Bend(-110f, 45f).Straight(150).Bend(60f, 100f).Straight(248)   // down off the rise
+             .Straight(140)                                                                     // the second farm
+             .Bend(-60f, 80f).Straight(120).Bend(55f, 90f).Straight(140)
+             .Straight(150)                                                                     // the windmills
+             .Bend(-40f, 150f).Straight(335)
+             .Straight(1160);                                                                   // Hollis Bend, and on
+            b.ElevationAt(300, 1f).ElevationAt(430, 6f).ElevationAt(520, 1f).ElevationAt(700, 3f).ElevationAt(1000, 3f)
+             .ElevationAt(1100, 9f).ElevationAt(1200, 12f).ElevationAt(1290, 5f).ElevationAt(1400, 3f).ElevationAt(1660, 3f)
+             .ElevationAt(1800, 9f).ElevationAt(1900, 4f).ElevationAt(2050, 10f).ElevationAt(2200, 4f).ElevationAt(2560, 4f)
+             .ElevationAt(2700, 14f).ElevationAt(2850, 24f).ElevationAt(3000, 32f).ElevationAt(3120, 36f).ElevationAt(3300, 36f)
+             .ElevationAt(3450, 28f).ElevationAt(3600, 18f).ElevationAt(3750, 12f).ElevationAt(3900, 10f).ElevationAt(4000, 14f)
+             .ElevationAt(4060, 6f).ElevationAt(4200, 8f).ElevationAt(4380, 6f).ElevationAt(4520, 6f).ElevationAt(4650, 12f)
+             .ElevationAt(4760, 6f).ElevationAt(4950, 4f).ElevationAt(5100, 4f).ElevationAt(5300, 9f).ElevationAt(5540, 3f)
+             .ElevationAt(6400, 2f);
             var main = b.Build();
             main.HalfWidth = 4.2f;
             main.Shoulder = 3f;
@@ -53,6 +76,20 @@ namespace OneLastDrive.Core.Levels
             var track = new TrackNetwork { TerrainSeed = 88, ScenicHillHeight = 6f, OffroadBumpiness = 0.12f };
             track.AddMain(main);
             def.Track = track;
+            // Western Oklahoma: red soil, wheat and pasture on the section lines (Route 66 runs with the grid out
+            // here), long swells, red buttes off toward Texas and a wind farm's red lights on the high ground.
+            def.Land = new LandDef
+            {
+                Style = LandStyle.RedPlains,
+                Seed = 8,
+                GridAngleDeg = 2f,
+                Relief = 7f,
+                FarmChance = 0.35f,
+                TreeLines = 0.12f,
+                WindFarm = true,
+                ButteHeight = 46f,
+            };
+            def.Land.Towns.Add(new TownZone { Name = "Hollis Bend", S0 = 5560f, S1 = 5860f, Depth = 180f });
 
             var k = new LevelKit(def, 8808);
 
@@ -125,6 +162,7 @@ namespace OneLastDrive.Core.Levels
 
             CommonBarks.AddTo(def.Barks);
             Story(def, k);
+            k.ClearBends();
             return def;
         }
 

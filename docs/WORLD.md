@@ -1,0 +1,163 @@
+# The world off the road
+
+The owner, 29 Nov 2026: "Create and place the assets by referencing the game drive-2099 ... build the world for the
+two levels we have built". drive-2099 bakes a whole island; our levels are a 6 km road, so the land is built round
+the road instead, by rule, from each level's `LandDef` (Level03Springfield.cs, Level08UnderTheStars.cs). Everything
+is a pure function of position and the level's seed, so the game, the tests and the previews agree.
+
+## The roads (Core/Track.cs)
+
+The owner, 30 Nov 2026: "The roads are very straight. Instead have some steep corners, uphill, downhill, etc. The
+roads should be great for drifting." Each level lays its road with `RoadBuilder`: straights, bends (`Bend(degrees,
+radius)`: under about 60 m they want the brakes or a drift) and height keys. The heights join in a smooth curve
+that runs on through a key on a climb or a descent and levels off only at a real top or bottom.
+
+- **Level 3:** a left sweep over the first rise and a tight right off it, an S through the corn and a crest to fly,
+  the long straight of the truck stop's loop, a switchback up a 19 m hill into Springfield, then long fast bends and
+  hills for the war-rig chase. The highest point is 19 m.
+- **Level 8:** bends over the swells, switchbacks up to the overlook on a flat top 36 m up, and a crest to float on
+  the way down.
+- **Levels 2 and 9** (side-on, [SIDE_ON.md](SIDE_ON.md)): bends, crests, switchbacks to a river and a draw.
+
+Straight wherever a level lays things square to the road: farms, ramps, detours, towns, landmarks.
+
+The car feels it (`Core/VehicleBody.cs`): hills pull on it, at g times the grade, and it tilts to the slope
+(`VehicleBody.Pitch`, which the views pose every car with, eased; it stood level, half in the road on a climb). In
+the air it keeps the attitude it took off with. Over a crest whose bend times the
+speed squared is more than g (with a little margin), the road falls away faster than gravity can bring the car down,
+and the car flies. It lands against the slope under it, so coming down onto a falling road is soft. The robot driver
+brakes in time for the tightest bend in braking distance. On phones, leisure drives have a DRIFT button (under PHOTO;
+RADIO moved beside pause). In a drift the chase camera swings toward where the car is going, so the slide shows.
+
+The tests `HillsSlowTheClimbAndSpeedTheDescent`, `ASharpCrestThrowsAFastCarButNotASlowOne`,
+`PropsLaidPastATightBendAreTakenUp` and `EveryRoadCanBeDriftedThrough` keep them honest.
+
+On tight bends:
+
+- **The other leg.** Scenery laid beside one stretch of road can reach past a bend's centre onto the road's other
+  leg. `LevelKit.ClearBends` takes up the level's own props that did. The verges and corn walls test each spot the
+  same way (`RoadIndex.Across`: nearer to another stretch than to its own).
+- **Streaming.** The road streams in 100 m chunks along the road, and also any chunk within 480 m of the camera, so a
+  hairpin's other leg is there however far back along the road it is (`WorldView`).
+- **The land between two legs** climbs smoothly from one to the other, and round the inside of a climbing bend,
+  instead of stepping where the nearer stretch changes (Level 8's hillsides stood in walls up to 83 degrees in the
+  first Unity check). Past the shoulder the land takes the roads' height from `RoadIndex.BlendY`: an 8 m grid, worked out
+  at load out to 100 m past the corridor, of every main-road sample within 130 m weighed by one over its distance past
+  the shoulder, squared. Right by the road it keeps the road's own height, which the car drives on. The test
+  `TheLandNeverStandsInWalls` keeps every level's land under 39 degrees. Props off the shoulders stand on the land as
+  drawn (`Track.PropGround`).
+- **Wrecks** aren't scattered into bends under 100 m radius (`LevelKit.Wrecks`): the line is narrow there, and a car
+  running wide has nowhere to go.
+- **A town's ground** belongs to its own stretch of road: a switchback climbing to Springfield was paved over.
+- **The fine ground beside the road** (`RoadStrip`) reaches out only as far as its own stretch is the nearest road:
+  it stops at a tight bend's centre, and where a switchback's other leg is nearer, at the meeting point found by
+  halving, so the two legs' strips meet with no gap. It used to run on and lay land over the road
+  (`TheRoadsideStripNeverLaysLandOverTheRoad`, `TheRoadsideStripLeavesNoHoleInTheGround`). It draws the land as the
+  tiles and props have it.
+
+## The land (Core/Land.cs, Core/LandMesh.cs)
+
+- **Height.** Inside the drivable corridor the ground is the simulation's own (the road and its verge bumps), so
+  the car sits on what is drawn. From the corridor's edge it rises over 90 m into the land's relief: gentle swells
+  in Illinois, long swells in Oklahoma with red buttes past a kilometre. The relief rides on the lie of the land
+  (`Landscape.Lie`): the road's own climbs and descents carried out into the country round it, weighted by nearness
+  out to 320 m, and fading to the road's mean height far off, joined smoothly across its 64 m grid. So a hill the
+  road goes over is a hill in the fields too, not an embankment.
+- **Fields.** The survey's section-line grid, turned to the level (36 degrees across Route 66 in Illinois, with it
+  in Oklahoma): quarter-mile cells cut into one to three strips, each a crop from the style's table (corn, soy,
+  stubble, plowed, pasture, fallow; wheat, red dirt, scrub), rows the long way of the strip, a grass margin and an
+  ink line round each, gravel section roads with their wheel tracks on every mile line.
+- **Masks** over the fields: the highway's mown verge (a concrete pavement in a town), farmyard and house lawns, town
+  ground and gravel pads, rough country on the buttes.
+- **Tiles.** A quadtree of square tiles round the camera, 64 m (4 m cells) near it and coarser out to 2.6 km, with
+  skirts; a hole along the highway where the strip beside the road is drawn finely instead (WorldView).
+- **The horizon.** Three layers of silhouettes drawn with the sky (`HorizonPlan`): tree lines, woodlots and a
+  town's elevator or water tower in Illinois; swells, then buttes and mesas in Oklahoma (flat caprock over cliffs
+  and talus, rims notched by erosion). Day fog ends at 2.2 km, night at 1.2 km. Each ring is lit as the land it
+  stands for (`ComicHorizon.shader`, `ComicHorizonPaint.cginc`, since 29 Nov 2026; they were flat cut-outs): the
+  buttes' talus pale, their walls banded with strata and cut by gullies under a dark caprock, tree lines in lumpy
+  crowns lit on top, swells in patchy fields; lit or shaded by the way each faces the sun, rimmed when it's behind
+  them, then hazed by distance.
+
+The ground has relief for the light to rake across (since 29 Nov 2026; flat colour under a low sun read as paint):
+rows and furrows are ridges as well as colour, the soil has clods and grit close by, grass (pasture, margins, verges,
+lawns) has blades and clumps, all fading out by their size on screen; the mottle is gentler, at more sizes. Rows
+and furrows wander and rise and fall along their length as a plough leaves them, dust lies pale on their crests,
+and close by the soil has clods and pebbles.
+
+The shader is `ComicGround.shader`, painting from `ComicGroundPaint.cginc` with the same numbers as
+`Landscape.FieldAt` (keep the two in step). `tools/shaders/check_ground.sh` compiles its HLSL. If it can't run on a
+device, the land falls back to ComicToon with the fields' colours in its vertices.
+
+## The scenery (Core/Scenery.cs)
+
+Farmsteads, all laid out one way (Core/Farmstead.cs), as real ones are (owner, 29 Nov 2026: "Even the farm houses
+are just placed randomly"):
+- the house faces its road, set back behind a front lawn with a shade tree or two;
+- a gravel drive runs from the road past the house into the barnyard, with a gap in the roadside fence where it comes out;
+- round the barnyard, square to the road, stand the barn, the machine shed and the grain bins in a row (in Illinois
+  often a stave silo), with a yard light and now and then a windmill;
+- a windbreak runs along the back and down one side.
+
+They stand on the gravel section roads, every kilometre or so along the highway itself (fewer out west), and where a
+level places them by hand (`LevelKit.Farmstead`: Level 3's two). Corn, verge grass and bushes don't grow on their lawns,
+drives or yards (`Landscape.Cleared`). The scenery also has hedgerows, woodlots, pole lines, round bales; in Illinois
+piles of granite fieldstones at a third of the fields' corners (`rock_granite`); and in Oklahoma a wind farm, pumpjacks,
+red sandstone outcrops (a boulder or two with smaller rocks round them, most on the rough ground), and eastern red
+cedars (`tree_cedar`), half of every hedgerow's trees and a few standing alone in each pasture. Nothing stands in the
+corridor, near a level's own roadside buildings, or in a town; just past it, at the fence line, `Core/Verges.cs` puts
+a fieldstone pile every few hundred metres in Illinois and a lone cedar in Oklahoma, so the photographs reach the
+roadside.
+`SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier, each plant fading in and out and
+handing over between its versions smoothly (with the level's own trees, bushes and corn); rotors turn, pumpjacks nod and
+the wind farm's lights blink at night. The trees, shrubs and corn are grown models with leaf cards and three
+levels of detail (see ASSET_CONTRACT.md, "Trees, shrubs and corn"); they were balls on sticks until 29 Nov 2026, and
+carry the owner's photographed leaves, bark and corn plants since.
+
+Two things match the owner's key art (L1, L2, L10), where the game had bare ground and bare poles:
+
+- **The verges' grass** (`Core/Verges.cs`), each state's own, from the owner's photographs: in Illinois brome and
+  fescue gone to seed, giant foxtail, Queen Anne's lace and chicory (`verge_grass`) over mown grass grown back and dry
+  straw tufts (`grass_tuft`); in Oklahoma little bluestem gone copper, sideoats grama, soapweed yucca and broom
+  snakeweed (`prairie_grass`) over buffalo grass and blue grama (`grass_tuft_prairie`). The tall runs stand every
+  2.4 m down both sides of the main road, 0.8 to 3 m past its shoulders, with a gap here and there; none in a town,
+  on a detour or cross street, or against the level's own props. Under and round them, patches of short grass
+  out to 11 m, thinning outward, drawn only within 70 m of the camera: from a car the ground beside
+  the road is grass standing up, which no painting on flat ground can show. Both draw from their own random
+  sequences.
+  ![The verges before and with the short grass](previews/verge_grass.jpg)
+  ![The trees, corn and verges before and with the owner's photographs](previews/vegetation_photos.jpg)
+- **The cornfields** (`Core/Crops.cs`): in L1 and L10 the corn stands in walls taller than a man; the land's own
+  fields are painted on the ground, so along both sides of the main road the first cornfield out (to 600 m) is
+  planted with `corn_patch` two deep, turned to the field's rows (nothing beyond a field's first rows shows over
+  2.7 m corn from a car). None in towns, on rough ground or section roads, or where the level planted its own corn.
+  ![The corn, the trees and the plowed soil, before and now](previews/vegetation_soil.jpg)
+- **The far towns' landmarks** (Illinois): a grain elevator, often with a water tower beside it, a kilometre or more
+  off the road, standing in the haze as L1 and L10 have them (the Meshy models). They were cut into the horizon's
+  ring, where they came out as sloped green humps.
+- **The wires** (`Core/PowerLines.cs`): four on every pole line, the scenery's and the level's own
+  (`telephone_pole` props, one line per road and side), from the crossarms' insulators, each span sagging 2.5% of
+  its length; a gap in the line (over 75 m) leaves that span bare. `WireView` meshes them per 384 m cell and
+  `ComicWire` draws each at its true width, never thinner than a pixel, fading where it would be.
+
+Props stand on `Track.PropGround`: the road's surface on the road, the simulation's terrain beside it, the land beyond.
+
+![Before and after: the vegetation](previews/vegetation_before_after.jpg)
+
+## The towns (Core/Towns.cs)
+
+Each `TownZone`: a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
+own businesses, detours and cross streets leave room; cross streets every 90 m and back streets parallel to the
+highway; rows of stores and frame houses on lawns behind, a yard tree here and there, one church, street lights.
+Springfield is a downtown 800 m long; Oklahoma's Hollis Bend is a few blocks at the motel.
+
+## The models
+
+Built from parts like the rest of the route66 kit: `tools/blender/r66_land.py` (grain bin, stave silo, machine
+shed, round hay bale, wind turbine, pumpjack, yard light) and `tools/blender/r66_town.py` (four stores, two houses,
+a church). See [ASSET_CONTRACT.md](ASSET_CONTRACT.md) and `docs/previews/route66.png`.
+
+## Seeing it without Unity
+
+`tools/preview` draws a level's land from the chase camera, from above, or at a farmstead, with the real ground
+shader and the scenery, towns and the levels' own props (see its README).

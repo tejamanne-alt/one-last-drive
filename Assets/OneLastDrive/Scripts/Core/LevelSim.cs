@@ -77,6 +77,11 @@ namespace OneLastDrive.Core
         public readonly List<SimEvent> Events = new List<SimEvent>(64);
         public LevelProgress Progress;
 
+        private readonly SideSteer _sideSteer = new SideSteer();
+        private bool _sliding;
+        /// <summary>The side of the road a side-on level's camera stands on: 1 right (as the L2 frames), -1 left.</summary>
+        public int CameraSide => Def.Land != null && Def.Land.OpenSide != 0 ? Def.Land.OpenSide : 1;
+
         public float Time;
         public float Rush;
         public float Gum;
@@ -139,7 +144,16 @@ namespace OneLastDrive.Core
             _rng = new Rng(def.Seed);
 
             if (def.ForcedVehicle != null && run.VehicleId != def.ForcedVehicle)
-                Garage.SwitchVehicle(run, def.ForcedVehicle, new CarDamage(), run.Fuel, true, def.Location);
+            {
+                // Back into the car left in storage, as it was left (the Stallion after the Coronet), else a new one.
+                int kept = run.Stored.FindIndex(v => v.VehicleId == def.ForcedVehicle);
+                var back = kept >= 0 ? run.Stored[kept] : null;
+                if (back != null) run.Stored.RemoveAt(kept);
+                Garage.SwitchVehicle(run, def.ForcedVehicle, back != null ? back.Damage.Clone() : new CarDamage(), run.Fuel, true, def.Location);
+                if (back != null)
+                    foreach (var id in back.Upgrades)
+                        if (!run.Upgrades.Contains(id) && run.Upgrades.Count < run.Spec.UpgradeSlots) run.Upgrades.Add(id);
+            }
             run.Fuel = MathX.Clamp(MathX.Max(run.Fuel, def.MinStartFuel), 0f, run.Spec.FuelCapacity);
 
             Player = new VehicleBody(run.Spec);
@@ -269,6 +283,7 @@ namespace OneLastDrive.Core
                 else { drive.Throttle = 0f; drive.Brake = 1f; drive.Boost = false; }
             }
             if (OutOfFuel) { drive.Throttle = 0f; drive.Boost = false; }
+            if (Def.SideOn) drive.Steer = _sideSteer.Steer(this, drive);   // side-on: the wheel is steered for the player
             bool canBoost = Rush > 0.02f;
             drive.Boost = drive.Boost && canBoost;
             bool wasBoosting = Player.Boosting;
@@ -282,6 +297,15 @@ namespace OneLastDrive.Core
                 Rush = MathX.Max(0f, Rush - 0.28f * dt);
                 if (!wasBoosting) Emit(new SimEvent(SimEventType.BoostStart, Player.Position, 0, 0, "VRRRM"));
             }
+            // A slide (drifting, the car well across its line) fills the Rush meter as rams do, and each one starts with
+            // a squeal (owner, 30 Nov 2026: "The roads should be great for drifting").
+            bool sliding = Player.Drifting && Player.Grounded && MathX.Abs(Player.SlipAngle) > 0.22f && Player.Speed > 12f;
+            if (sliding)
+            {
+                AddRush(0.06f * dt);
+                if (!_sliding) Emit(new SimEvent(SimEventType.DriftStart, Player.Position, Player.Speed, 0, "SKRRRT"));
+            }
+            _sliding = sliding;
             if (wasGrounded && !Player.Grounded) Emit(new SimEvent(SimEventType.Airborne, Player.Position, Player.VerticalVelocity));
             if (!wasGrounded && Player.Grounded) OnLanded();
             if (Player.WallScrapeSpeed > 5f)
@@ -1096,9 +1120,12 @@ namespace OneLastDrive.Core
                 Vector3 w = Track.Paths[lm.Path].WorldAt(lm.S, lm.D);
                 Vector2 to = MathX.XZ(w) - Player.Pos2;
                 float dist = to.Length();
-                if (dist < 10f || dist > 170f) continue;
-                float cos = Vector2.Dot(to / dist, Player.Forward);
-                if (cos < 0.5f) continue;
+                // From 260 m: at 170 a landmark was in view for under four seconds at the speeds the owner drove
+                // Level 8 (160 km/h; playtest, 29 Nov 2026).
+                if (dist < 10f || dist > 260f) continue;
+                // Ahead of the car; side-on, across the road from the camera, abreast of the car or a little either way.
+                float cos = Def.SideOn ? Vector2.Dot(to / dist, -Player.Right * CameraSide) : Vector2.Dot(to / dist, Player.Forward);
+                if (cos < (Def.SideOn ? 0.35f : 0.5f)) continue;
                 if (dist < best) { best = dist; LandmarkInView = lm; }
             }
             if (cmd.Photo)

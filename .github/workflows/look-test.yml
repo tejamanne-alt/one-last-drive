@@ -1,0 +1,82 @@
+name: Look test (the game against the look references)
+
+# The look test against the game itself (owner, 29 Nov 2026: "prepare Look Art Reference Look Test against the actual game
+# visuals. Make it a utility to run at the required time and ad hoc"): Unity takes the game's own frames (Game/LookCapture.cs)
+# and tools/preview/look_test.py measures them against art/references/look. The same command as by hand:
+# tools/look/look_test.sh (docs/RENDERING.md, "The look test").
+#
+# When: by hand (Actions > Look test > Run workflow, with its shots and gate), every Monday, and on main when what the
+# look is made of changes. It needs a Unity licence in the repository's secrets: UNITY_LICENSE (the .ulf file's text) or
+# UNITY_EMAIL and UNITY_PASSWORD (Personal, activated for the run). Without them it says so and stops, green.
+on:
+  workflow_dispatch:
+    inputs:
+      shots:
+        description: "level:metres on the main road"
+        default: "3:700,3:1600,3:4200,8:900,8:2400"
+      max_off:
+        description: "fail when more measures than this are off (-1: never)"
+        default: "-1"
+  schedule:
+    - cron: "17 5 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "Assets/OneLastDrive/Resources/**"
+      - "Assets/OneLastDrive/Scripts/Game/**"
+      - "Assets/OneLastDrive/Scripts/Core/Scenery.cs"
+      - "Assets/OneLastDrive/Scripts/Core/Crops.cs"
+      - "Assets/OneLastDrive/Scripts/Core/Verges.cs"
+      - "tools/preview/look_test.py"
+      - "tools/look/**"
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    steps:
+      - name: Licence present?
+        id: licence
+        run: |
+          if [ -n "$UNITY_LICENSE" ] || { [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; }; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "No Unity licence in the repository's secrets (UNITY_LICENSE, or UNITY_EMAIL and UNITY_PASSWORD): the look test needs Unity to draw the game's frames, so it didn't run." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.licence.outputs.ok == 'true'
+      - name: Room for Unity's image
+        if: steps.licence.outputs.ok == 'true'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/cache@v4
+        if: steps.licence.outputs.ok == 'true'
+        with:
+          path: Library
+          key: unity-library-${{ hashFiles('Assets/**/*.meta', 'Packages/manifest.json', 'ProjectSettings/**') }}
+          restore-keys: unity-library-
+      - name: Python for the measures
+        if: steps.licence.outputs.ok == 'true'
+        run: python3 -m pip install --quiet numpy pillow
+      - name: Take the game's frames and measure them
+        if: steps.licence.outputs.ok == 'true'
+        env:
+          UNITY_HOME: ${{ runner.temp }}/unity
+        run: |
+          tools/look/look_test.sh --source unity --out look-report \
+            --shots "${{ github.event.inputs.shots || '3:700,3:1600,3:4200,8:900,8:2400' }}" \
+            --max-off "${{ github.event.inputs.max_off || '-1' }}"
+      - name: The report on the run's page
+        if: always() && steps.licence.outputs.ok == 'true'
+        run: |
+          [ -f look-report/summary.md ] && cat look-report/summary.md >> "$GITHUB_STEP_SUMMARY" || echo "No report: see the uploaded logs." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.licence.outputs.ok == 'true'
+        with:
+          name: look-report
+          path: look-report
+          retention-days: 30

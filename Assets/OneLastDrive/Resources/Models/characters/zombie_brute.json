@@ -32,11 +32,11 @@
   "texture": "zombie_brute_color",
   "source": "art/meshy/characters/zombie_brute.fbx",
   "clips": {
-    "WalkSlow": 23.8,
+    "WalkSlow": 19.983,
     "Walk": 1.033,
     "Run": 0.633,
     "Hit": 1.2,
-    "Thrown": 2.667,
+    "Thrown": 2.183,
     "Fall": 4.667,
     "Attack": 2.8
   },

@@ -143,45 +143,107 @@
     },
     {
       "name": "tree_cottonwood",
+      "kit": "route66",
       "display_name": "Cottonwood",
-      "size": [6.524, 9.39, 5.907],
-      "footprint": [0.8, 0.8],
-      "category": "vegetation"
+      "size": [15.974, 14.612, 15.446],
+      "nodes": {
+        "Body": [0.0, 0.0, 0.0],
+        "Body.LOD1": [0.0, 0.0, 0.0],
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 10464,
+      "footprint": [1.0, 1.0],
+      "category": "vegetation",
+      "solid": true,
+      "texture": "tree_cottonwood_color",
+      "method": "grown"
     },
     {
       "name": "tree_dead",
+      "kit": "route66",
       "display_name": "Dead Tree",
-      "size": [3.0, 6.0, 2.81],
-      "footprint": [0.5, 0.5],
-      "category": "vegetation"
+      "size": [9.347, 10.367, 8.74],
+      "nodes": {
+        "Body": [0.0, 0.0, 0.0],
+        "Body.LOD1": [0.0, 0.0, 0.0],
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 4266,
+      "footprint": [0.6, 0.6],
+      "category": "vegetation",
+      "solid": true,
+      "texture": "tree_dead_color",
+      "method": "grown"
     },
     {
       "name": "bush",
-      "display_name": "Sagebrush",
-      "size": [1.673, 0.968, 1.321],
-      "footprint": [1.673, 1.321],
-      "category": "vegetation"
+      "kit": "route66",
+      "display_name": "Roadside Shrub",
+      "size": [2.9, 2.9, 2.828],
+      "nodes": {
+        "Body": [0.0, 0.0, 0.0],
+        "Body.LOD1": [0.0, 0.0, 0.0],
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 900,
+      "footprint": [1.6, 1.6],
+      "category": "vegetation",
+      "solid": false,
+      "texture": "bush_color",
+      "method": "grown"
     },
     {
       "name": "corn_patch",
+      "kit": "route66",
       "display_name": "Corn Patch",
-      "size": [6.104, 2.064, 6.291],
-      "footprint": [6.104, 6.291],
-      "category": "vegetation"
+      "size": [6.619, 6.4, 6.402],
+      "nodes": {
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 294,
+      "footprint": [6.0, 6.0],
+      "category": "vegetation",
+      "solid": false,
+      "texture": "corn_patch_color",
+      "method": "grown"
     },
     {
       "name": "rock_large",
+      "kit": "route66",
       "display_name": "Large Rock",
-      "size": [4.224, 2.93, 4.059],
-      "footprint": [4.224, 4.059],
-      "category": "rock"
+      "size": [4.051, 2.364, 4.003],
+      "nodes": {
+        "Body": [0.0, 0.0, 0.0]
+      },
+      "triangles": 2400,
+      "footprint": [4.05, 4.0],
+      "category": "rock",
+      "solid": true,
+      "texture": "rock_large_color",
+      "method": "sculpted"
     },
     {
       "name": "rock_small",
+      "kit": "route66",
       "display_name": "Small Rock",
-      "size": [1.543, 0.929, 1.341],
-      "footprint": [1.543, 1.341],
-      "category": "rock"
+      "size": [1.559, 0.91, 1.236],
+      "nodes": {
+        "Body": [0.0, 0.0, 0.0]
+      },
+      "triangles": 900,
+      "footprint": [1.56, 1.24],
+      "category": "rock",
+      "solid": true,
+      "texture": "rock_small_color",
+      "method": "sculpted"
     },
     {
       "name": "windmill",
@@ -245,6 +307,214 @@
       "size": [1.901, 0.093, 1.794],
       "footprint": [2.0, 2.0],
       "category": "hazard"
+    },
+    {
+      "name": "grain_bin",
+      "display_name": "Grain Bin",
+      "size": [10.544, 9.09, 9.56],
+      "footprint": [9.6, 9.6],
+      "category": "farm"
+    },
+    {
+      "name": "stave_silo",
+      "display_name": "Stave Silo",
+      "size": [7.25, 20.45, 6.3],
+      "footprint": [6.4, 6.4],
+      "category": "farm"
+    },
+    {
+      "name": "machine_shed",
+      "display_name": "Machine Shed",
+      "size": [18.7, 7.0, 12.7],
+      "footprint": [18.0, 12.0],
+      "category": "farm"
+    },
+    {
+      "name": "hay_bale",
+      "kit": "route66",
+      "display_name": "Round Hay Bale",
+      "size": [1.56, 1.55, 1.632],
+      "nodes": {
+        "Body": [0.0, 0.0, 0.0]
+      },
+      "triangles": 880,
+      "footprint": [1.5, 1.6],
+      "category": "farm",
+      "solid": true,
+      "texture": "hay_bale_color",
+      "method": "modelled"
+    },
+    {
+      "name": "wind_turbine",
+      "display_name": "Wind Turbine",
+      "size": [76.51, 124.0, 13.0],
+      "footprint": [4.6, 4.6],
+      "category": "landmark"
+    },
+    {
+      "name": "pumpjack",
+      "display_name": "Oil Pumpjack",
+      "size": [1.66, 5.447, 8.77],
+      "footprint": [1.6, 7.2],
+      "category": "prop"
+    },
+    {
+      "name": "yard_light",
+      "display_name": "Yard Light",
+      "size": [0.815, 9.0, 2.41],
+      "footprint": [0.4, 0.4],
+      "category": "prop"
+    },
+    {
+      "name": "store_brick",
+      "display_name": "Brick Store",
+      "size": [8.16, 8.94, 19.551],
+      "footprint": [8.0, 18.0],
+      "category": "building"
+    },
+    {
+      "name": "store_buff",
+      "display_name": "Buff Brick Store",
+      "size": [10.16, 8.94, 20.29],
+      "footprint": [10.0, 20.0],
+      "category": "building"
+    },
+    {
+      "name": "store_corner",
+      "display_name": "Corner Block",
+      "size": [12.16, 12.34, 23.551],
+      "footprint": [12.0, 22.0],
+      "category": "building"
+    },
+    {
+      "name": "store_low",
+      "display_name": "One-Storey Shop",
+      "size": [14.16, 5.54, 17.551],
+      "footprint": [14.0, 16.0],
+      "category": "building"
+    },
+    {
+      "name": "house_bungalow",
+      "display_name": "Bungalow",
+      "size": [9.86, 6.6, 14.645],
+      "footprint": [9.0, 13.3],
+      "category": "building"
+    },
+    {
+      "name": "house_foursquare",
+      "display_name": "Foursquare House",
+      "size": [9.86, 9.45, 13.145],
+      "footprint": [9.0, 11.8],
+      "category": "building"
+    },
+    {
+      "name": "church",
+      "display_name": "Church",
+      "size": [9.69, 24.1, 23.98],
+      "footprint": [9.0, 21.6],
+      "category": "landmark"
+    },
+    {
+      "name": "verge_grass",
+      "kit": "route66",
+      "display_name": "Verge Grass",
+      "size": [3.873, 3.2, 2.771],
+      "nodes": {
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 54,
+      "footprint": [3.0, 1.2],
+      "category": "vegetation",
+      "solid": false,
+      "texture": "verge_grass_color",
+      "method": "grown"
+    },
+    {
+      "name": "grass_tuft",
+      "kit": "route66",
+      "display_name": "Grass Tuft",
+      "size": [2.4, 2.4, 2.089],
+      "nodes": {
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 90,
+      "footprint": [2.0, 1.6],
+      "category": "vegetation",
+      "solid": false,
+      "texture": "grass_tuft_color",
+      "method": "grown"
+    },
+    {
+      "name": "prairie_grass",
+      "kit": "route66",
+      "display_name": "Prairie Grass",
+      "size": [3.898, 3.2, 2.771],
+      "nodes": {
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 54,
+      "footprint": [3.0, 1.2],
+      "category": "vegetation",
+      "solid": false,
+      "texture": "prairie_grass_color",
+      "method": "grown"
+    },
+    {
+      "name": "grass_tuft_prairie",
+      "kit": "route66",
+      "display_name": "Prairie Tuft",
+      "size": [2.4, 2.4, 2.078],
+      "nodes": {
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 90,
+      "footprint": [2.0, 1.6],
+      "category": "vegetation",
+      "solid": false,
+      "texture": "grass_tuft_prairie_color",
+      "method": "grown"
+    },
+    {
+      "name": "tree_cedar",
+      "kit": "route66",
+      "display_name": "Eastern Red Cedar",
+      "size": [8.6, 8.845, 7.448],
+      "nodes": {
+        "Body": [0.0, 0.0, 0.0],
+        "Body.LOD1": [0.0, 0.0, 0.0],
+        "Leaves": [0.0, 0.0, 0.0],
+        "Leaves.LOD1": [0.0, 0.0, 0.0],
+        "Leaves.LOD2": [0.0, 0.0, 0.0]
+      },
+      "triangles": 2736,
+      "footprint": [0.5, 0.5],
+      "category": "vegetation",
+      "solid": true,
+      "texture": "tree_cedar_color",
+      "method": "grown"
+    },
+    {
+      "name": "rock_granite",
+      "kit": "route66",
+      "display_name": "Granite Fieldstone",
+      "size": [1.494, 0.96, 1.509],
+      "nodes": {
+        "Body": [0.0, 0.0, 0.0]
+      },
+      "triangles": 1000,
+      "footprint": [1.49, 1.51],
+      "category": "rock",
+      "solid": true,
+      "texture": "rock_granite_color",
+      "method": "sculpted"
     }
   ]
 }

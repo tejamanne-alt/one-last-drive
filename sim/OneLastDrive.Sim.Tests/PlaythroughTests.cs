@@ -124,6 +124,56 @@ public class PlaythroughTests
     }
 
     [Fact]
+    public void Level2SideOnLeisureDriveCompletes()
+    {
+        var bot = new AutoDriver();
+        var r = Play(Level02JolietToPontiac.Build(), Level03Springfield.FreshRun(), bot, 600f, "l2");
+        Report("L2 side-on", r);
+        Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
+        Assert.True(r.Sim.Run.Photos.Count >= 3, "photos " + r.Sim.Run.Photos.Count);
+    }
+
+    [Fact]
+    public void Level9SideOnBattleIsCompletable()
+    {
+        var bot = new AutoDriver();
+        // As a run reaches it: out of Level 8 in the Coronet, the Stallion in storage.
+        var run = Level08UnderTheStars.StandaloneRun();
+        run.Stored.Add(new StoredVehicle { VehicleId = VehicleCatalog.Stallion, Damage = new CarDamage { Armor = 0.8f } });
+        var r = Play(Level09ShamrockToAmarillo.Build(), run, bot, 900f, "l9");
+        Report("L9 side-on", r);
+        Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
+        Assert.Equal(VehicleCatalog.Stallion, r.Sim.Run.VehicleId);
+        Assert.DoesNotContain(r.Sim.Run.Stored, v => v.VehicleId == VehicleCatalog.Stallion);
+        Assert.True(r.Count(SimEventType.ZombieKilled) > 30, "kills " + r.Count(SimEventType.ZombieKilled));
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(8)]
+    [InlineData(9)]
+    public void EveryRoadCanBeDriftedThrough(int level)
+    {
+        // A robot that holds the handbrake through every tight bend still gets to the end, and spends a good while sideways.
+        var bot = new AutoDriver { DriftBends = true, Detours = { "truck_stop" } };
+        var def = LevelRegistry.Build(level);
+        var sim = new LevelSim(def, LevelRegistry.StartRun(level));
+        float sideways = 0f;
+        var events = new List<SimEvent>();
+        for (int i = 0; i < 60 * 900 && sim.Outcome == LevelOutcome.Running; i++)
+        {
+            sim.Tick(LevelSim.FixedDt, bot.Drive(sim, LevelSim.FixedDt));
+            sim.DrainEvents(events);
+            if (sim.Player.Drifting && MathX.Abs(sim.Player.SlipAngle) > 0.15f) sideways += LevelSim.FixedDt;
+            if (sim.Outcome == LevelOutcome.Failed) sim = sim.RestartFromCheckpoint();
+        }
+        _out.WriteLine($"L{level} drifting: {sim.Outcome} at {sim.Player.Loc.MainS:0} m, {sideways:0.0} s sideways, integrity {sim.Damage.Integrity:0.00}");
+        Assert.Equal(LevelOutcome.Complete, sim.Outcome);
+        Assert.True(sideways > 8f, "sideways " + sideways);
+    }
+
+    [Fact]
     public void WholeSliceCarriesTheRunThroughTheSafeStop()
     {
         var run = Level03Springfield.FreshRun();

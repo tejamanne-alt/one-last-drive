@@ -1,0 +1,347 @@
+using System.Collections.Generic;
+using OneLastDrive.Core;
+using OneLastDrive.Game.Rendering;
+using UnityEngine;
+using N = System.Numerics;
+
+namespace OneLastDrive.Game
+{
+    /// <summary>
+    /// ComicGround's globals: the land's survey grid, its crop table and its colours (ComicGroundPaint.cginc), so the
+    /// shader paints the same fields <see cref="Landscape.FieldAt"/> lays out.
+    /// </summary>
+    public static class LandPainter
+    {
+        private static readonly int GridId = Shader.PropertyToID("_OLD_LandGrid");
+        private static readonly int UpToId = Shader.PropertyToID("_OLD_CropUpTo");
+        private static readonly int BaseId = Shader.PropertyToID("_OLD_CropBase");
+        private static readonly int RowId = Shader.PropertyToID("_OLD_CropRow");
+        private static readonly int VergeId = Shader.PropertyToID("_OLD_LandVerge");
+        private static readonly int GravelId = Shader.PropertyToID("_OLD_LandGravel");
+        private static readonly int MarginId = Shader.PropertyToID("_OLD_LandMargin");
+        private static readonly int LawnId = Shader.PropertyToID("_OLD_LandLawn");
+        private static readonly int LotId = Shader.PropertyToID("_OLD_LandLot");
+        private static readonly int WildId = Shader.PropertyToID("_OLD_LandWild");
+        private static readonly int DetailId = Shader.PropertyToID("_OLD_LandDetail");
+
+        public static void Bind(Landscape land, LandColors c, int tier, bool night)
+        {
+            Shader.SetGlobalVector(GridId, new Vector4(land.Cos, land.Sin, Landscape.Section, land.Def.Seed));
+            var table = Landscape.CropTable(land.Def.Style);
+            var upTo = new Vector4[8];
+            var bases = new Vector4[8];
+            var rows = new Vector4[8];
+            var photos = new Vector4[8];
+            for (int i = 0; i < 8; i++)
+            {
+                int t = Mathf.Min(i, table.Length - 1);
+                int crop = (int)table[t].crop;
+                // The last real entry takes whatever rounding leaves over; the unused ones are never reached.
+                upTo[i] = new Vector4(i < table.Length - 1 ? table[i].upTo : (i == table.Length - 1 ? 1.5f : 2f), 0f, 0f, 0f);
+                bases[i] = Linear(c.CropBase[crop], c.RowSpacing[crop]);
+                rows[i] = Linear(c.CropRow[crop], c.Mottle[crop]);
+                photos[i] = new Vector4(GroundPlan.ForCrop(table[t].crop, land.Def.Style), 0f, 0f, 0f);
+            }
+            GroundPhotos.Bind(land.Def.Style, photos);
+            Shader.SetGlobalVectorArray(UpToId, upTo);
+            Shader.SetGlobalVectorArray(BaseId, bases);
+            Shader.SetGlobalVectorArray(RowId, rows);
+            // SetGlobalColor linearises rgb and leaves alpha alone, so alpha can carry a number.
+            Shader.SetGlobalColor(VergeId, WithA(c.Verge, c.VergeMottle));
+            Shader.SetGlobalColor(GravelId, WithA(c.Gravel, Landscape.FarmRoadHalf));
+            Shader.SetGlobalColor(MarginId, c.Margin);
+            Shader.SetGlobalColor(LawnId, c.Lawn);
+            Shader.SetGlobalColor(LotId, c.Lot);
+            Shader.SetGlobalColor(WildId, c.Wild);
+            // The ground's close detail (rows, clods, grass) on every tier: the shader works it out either way, so off it
+            // saved nothing and left the phone's ground one flat colour (owner, 29 Nov 2026: "The grass, soil ... Their
+            // textures are very bad").
+            Shader.SetGlobalVector(DetailId, new Vector4(1f, night ? 0.45f : 1f, 1f, 0f));
+        }
+
+        private static Color WithA(Color c, float a) => new Color(c.r, c.g, c.b, a);
+
+        /// <summary>A colour for a vector array (no automatic conversion there), with a number in w.</summary>
+        private static Vector4 Linear(Color c, float w)
+        {
+            Color l = QualitySettings.activeColorSpace == ColorSpace.Linear ? c.linear : c;
+            return new Vector4(l.r, l.g, l.b, w);
+        }
+
+        /// <summary>
+        /// The colour of the ground at a point without the shader's detail: the vertex colour ComicToon shows if
+        /// ComicGround can't run, so the land still reads as fields.
+        /// </summary>
+        public static Color Fallback(Landscape land, LandColors c, float x, float z, N.Vector4 mask)
+        {
+            var f = land.FieldAt(x, z);
+            int crop = (int)f.Crop;
+            Color col = Color.Lerp(c.CropBase[crop], c.CropRow[crop], c.RowSpacing[crop] > 0f ? 0.5f : 0.2f) * (0.93f + 0.12f * f.Id);
+            if (f.EdgeDist < 2.6f) col = c.Margin;
+            if (f.RoadDist < Landscape.FarmRoadHalf + 2.5f) col = f.RoadDist < Landscape.FarmRoadHalf ? c.Gravel : c.Verge;
+            col = Color.Lerp(col, c.Wild, mask.W);
+            col = Color.Lerp(col, c.Lot, mask.Z);
+            col = Color.Lerp(col, c.Lawn, mask.Y);
+            col = Color.Lerp(col, Color.Lerp(c.Verge, c.Lot * 1.3f, mask.Z), mask.X);
+            col.a = 1f;
+            return col;
+        }
+    }
+
+    /// <summary>Ground geometry (Core's <see cref="GroundData"/>) into a Unity mesh for ComicGround, and its object.</summary>
+    public static class GroundMesh
+    {
+        // ComicToon (the fallback) reads the atlas through UV0: point every vertex at its plain white cell.
+        private static readonly Vector2 FlatUv = new Vector2(1f / 16f, 1f - 1f / 16f);
+
+        public static Mesh ToMesh(GroundData g, string name, Landscape land, LandColors colors)
+        {
+            int n = g.V.Count;
+            var v = new List<Vector3>(n);
+            var nrm = new List<Vector3>(n);
+            var col = new List<Color32>(n);
+            var uv0 = new List<Vector2>(n);
+            var uv1 = new List<Vector2>(n);
+            var mask = new List<Vector4>(n);
+            for (int i = 0; i < n; i++)
+            {
+                var p = g.V[i];
+                var m = g.Mask[i];
+                v.Add(new Vector3(p.X, p.Y, p.Z));
+                nrm.Add(new Vector3(g.N[i].X, g.N[i].Y, g.N[i].Z));
+                col.Add(LandPainter.Fallback(land, colors, p.X, p.Z, m));
+                uv0.Add(FlatUv);
+                uv1.Add(Vector2.zero);
+                mask.Add(new Vector4(m.X, m.Y, m.Z, m.W));
+            }
+            var mesh = new Mesh { name = "OLD_" + name };
+            if (n > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(v);
+            mesh.SetNormals(nrm);
+            mesh.SetColors(col);
+            mesh.SetUVs(0, uv0);
+            mesh.SetUVs(1, uv1);
+            mesh.SetUVs(2, mask);
+            mesh.SetTriangles(g.T, 0);
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        public static GameObject Attach(Transform parent, string name, Mesh mesh, Material mat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = true;
+            mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            return go;
+        }
+    }
+
+    /// <summary>
+    /// The land to the horizon (after drive-2099's island, whose 8 m grid has no far detail; here the far tiles are
+    /// coarse instead): streams <see cref="LandTiles"/> round the camera, a couple a frame, nearest first, keeping the
+    /// old tiles up until the new ones over their ground are built.
+    /// </summary>
+    public sealed class LandTerrain
+    {
+        public float MaxDistance = 2600f;
+
+        private readonly Landscape _land;
+        private readonly LandColors _colors;
+        private readonly LandTiles _tiles;
+        private readonly Transform _root;
+        private readonly Material _mat;
+        private readonly Dictionary<long, GameObject> _built = new Dictionary<long, GameObject>();
+        private readonly Dictionary<long, float> _lastWanted = new Dictionary<long, float>();
+        private readonly List<long> _wanted = new List<long>();
+        private readonly HashSet<long> _show = new HashSet<long>();
+        private readonly List<long> _scratch = new List<long>();
+        private Vector2 _lastCam = new Vector2(1e9f, 1e9f);
+
+        public LandTerrain(Landscape land, LandColors colors, Transform parent, Material mat, float holeReach)
+        {
+            _land = land;
+            _colors = colors;
+            _mat = mat;
+            _tiles = new LandTiles(land, holeReach);
+            _root = new GameObject("Land").transform;
+            _root.SetParent(parent, false);
+        }
+
+        /// <summary>Builds everything round a point at once (level start, checkpoint restart).</summary>
+        public void BuildAround(Vector3 cam)
+        {
+            _lastCam = new Vector2(1e9f, 1e9f);
+            Tick(cam, int.MaxValue);
+        }
+
+        public void Tick(Vector3 cam, int budget = 2)
+        {
+            var c = new Vector2(cam.x, cam.z);
+            if ((c - _lastCam).sqrMagnitude > 64f)
+            {
+                _lastCam = c;
+                _tiles.Collect(c.x, c.y, MaxDistance, _wanted);
+            }
+            int made = 0;
+            float now = Time.time;
+            foreach (long k in _wanted)
+            {
+                _lastWanted[k] = now;
+                if (_built.ContainsKey(k) || made >= budget) continue;
+                Build(k);
+                made++;
+            }
+
+            // A wanted tile shows once built; until then, whatever built tiles cover its ground stay up.
+            _show.Clear();
+            foreach (long k in _wanted)
+            {
+                if (_built.ContainsKey(k)) { _show.Add(k); continue; }
+                LandTiles.Decode(k, out int l, out int ix, out int iz);
+                for (int up = 1; up <= l; up++)
+                {
+                    long a = LandTiles.Key(l - up, ix >> up, iz >> up);
+                    if (_built.ContainsKey(a)) { _show.Add(a); break; }
+                }
+                foreach (var kv in _built)
+                {
+                    LandTiles.Decode(kv.Key, out int l2, out int jx, out int jz);
+                    if (l2 > l && (jx >> (l2 - l)) == ix && (jz >> (l2 - l)) == iz) _show.Add(kv.Key);
+                }
+            }
+            _scratch.Clear();
+            foreach (var kv in _built)
+            {
+                bool on = _show.Contains(kv.Key);
+                if (kv.Value.activeSelf != on) kv.Value.SetActive(on);
+                if (!on && _lastWanted.TryGetValue(kv.Key, out float t) && now - t > 4f) _scratch.Add(kv.Key);
+            }
+            foreach (long k in _scratch) Free(k);
+        }
+
+        public void Clear()
+        {
+            _scratch.Clear();
+            _scratch.AddRange(_built.Keys);
+            foreach (long k in _scratch) Free(k);
+            _lastCam = new Vector2(1e9f, 1e9f);
+        }
+
+        private void Free(long k)
+        {
+            if (_built.TryGetValue(k, out var go) && go != null)
+            {
+                var mf = go.GetComponent<MeshFilter>();
+                if (mf != null && mf.sharedMesh != null) Object.Destroy(mf.sharedMesh);
+                Object.Destroy(go);
+            }
+            _built.Remove(k);
+            _lastWanted.Remove(k);
+        }
+
+        private void Build(long key)
+        {
+            LandTiles.Decode(key, out int level, out int ix, out int iz);
+            string name = "Land " + level + "/" + ix + "/" + iz;
+            var g = _tiles.Build(key);
+            if (g.T.Count == 0)
+            {
+                // All under the strip beside the road: an empty marker, so it counts as built.
+                var empty = new GameObject(name + " (under the road strip)");
+                empty.transform.SetParent(_root, false);
+                _built[key] = empty;
+                return;
+            }
+            _built[key] = GroundMesh.Attach(_root, name, GroundMesh.ToMesh(g, "Land", _land, _colors), _mat);
+        }
+    }
+
+    /// <summary>
+    /// The horizon past the land's last tile: <see cref="HorizonPlan"/>'s three layers of silhouettes, each further and
+    /// paler in the haze. They're drawn just after the sky, as part of it: rings 50 m round the camera, scaled to look
+    /// kilometres off, so no far clip has to reach them and everything in the world draws over them.
+    /// </summary>
+    public sealed class Horizon
+    {
+        private const float Radius = 50f;
+        private readonly GameObject _go;
+        private readonly float _baseY;
+
+        public Horizon(Landscape land, LandColors colors, LookPreset look, Transform parent)
+        {
+            _baseY = land.BaseY;
+            _go = new GameObject("Horizon");
+            _go.transform.SetParent(parent, false);
+            var layers = HorizonPlan.For(land.Def);
+            for (int li = 0; li < layers.Length; li++)
+            {
+                var L = layers[li];
+                // The silhouette's own colour: ComicHorizon lights it as the land it stands for, then hazes it.
+                Color target = colors.Silhouettes[Mathf.Min(L.Shade, colors.Silhouettes.Length - 1)];
+                target.a = 1f;
+                var go = new GameObject("Horizon " + Mathf.RoundToInt(L.Dist) + " m");
+                go.transform.SetParent(_go.transform, false);
+                go.AddComponent<MeshFilter>().sharedMesh = Ring(L, target);
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = ComicMaterials.HorizonLayer(li, L.Kind, L.Haze, L.Dist);
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            }
+        }
+
+        public void Follow(Vector3 cam)
+        {
+            // The land's base sits a little below the eye; the rings are scaled by Radius / distance, so it barely moves.
+            _go.transform.position = new Vector3(cam.x, cam.y + (_baseY - cam.y) * (Radius / 3500f), cam.z);
+        }
+
+        private static Mesh Ring(HorizonPlan.Layer L, Color c)
+        {
+            int seg = HorizonPlan.Segments;
+            float k = Radius / L.Dist;
+            float step = Mathf.PI * 2f / seg * L.Dist;      // metres along the ring at its true distance, per segment
+            var v = new List<Vector3>(seg * 2 + 2);
+            var cols = new List<Color>(seg * 2 + 2);
+            var uv0 = new List<Vector2>(seg * 2 + 2);
+            var uv1 = new List<Vector2>(seg * 2 + 2);
+            var t = new List<int>(seg * 6);
+            for (int i = 0; i <= seg; i++)
+            {
+                float az = i / (float)seg * Mathf.PI * 2f;
+                var dir = new Vector3(Mathf.Sin(az), 0f, Mathf.Cos(az));
+                float top = L.Height[i];
+                float slope = (L.Height[Mathf.Min(seg, i + 1)] - L.Height[Mathf.Max(0, i - 1)]) / (step * ((i > 0 && i < seg) ? 2f : 1f));
+                v.Add(dir * Radius + Vector3.up * (top * k));
+                v.Add(dir * Radius + Vector3.down * (60f * k));
+                cols.Add(c);
+                cols.Add(c);
+                uv0.Add(new Vector2(i / (float)seg, top));
+                uv0.Add(new Vector2(i / (float)seg, -60f));
+                uv1.Add(new Vector2(top, slope));
+                uv1.Add(new Vector2(top, slope));
+            }
+            for (int i = 0; i < seg; i++)
+            {
+                int a = i * 2, b = a + 1, cc = a + 2, d = a + 3;
+                t.Add(a); t.Add(cc); t.Add(b);
+                t.Add(b); t.Add(cc); t.Add(d);
+            }
+            var m = new Mesh { name = "OLD_Horizon" };
+            m.SetVertices(v);
+            m.SetColors(cols);
+            m.SetUVs(0, uv0);
+            m.SetUVs(1, uv1);
+            m.SetTriangles(t, 0);
+            m.bounds = new Bounds(Vector3.zero, Vector3.one * (Radius * 2f + 10f));
+            return m;
+        }
+    }
+}

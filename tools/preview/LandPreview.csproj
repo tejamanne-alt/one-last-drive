@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Exports a chase-cam view of a level's land from the game's own Core code and palette, for
+       render_land.py to draw with the real ComicGround shader (no Unity in the cloud). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>LandPreview</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/OneLastDrive/Scripts/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="../../Assets/OneLastDrive/Scripts/Game/Palette.cs" Link="Game/Palette.cs" />
+    <Compile Include="UnityStubs.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

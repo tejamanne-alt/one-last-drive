@@ -20,10 +20,10 @@ namespace OneLastDrive.EditorTools
         public const string MainScene = "Assets/OneLastDrive/Scenes/Boot.unity";
         private const string Marker = "Library/OneLastDrive.setup";
 
-        // Project identity and signing. These are enforced: re-applied on every editor load and
-        // before every build, and written into the generated Xcode project, so a Build Profile
-        // override or an appended Xcode project can't lose them. Change them here.
-        // SetupVersion only re-runs the one-time defaults in Run (orientation, backends, ...).
+        // Project identity, signing and the landscape-only orientation. These are enforced: re-applied
+        // on every editor load and before every build, and written into the generated Xcode project,
+        // so a Build Profile override or an appended Xcode project can't lose them. Change them here.
+        // SetupVersion only re-runs the one-time defaults in Run (version, backends, ...).
         public const string SetupVersion = "2";
         public const string CompanyName = "Astradite";
         public const string ProductName = "One Last Drive";
@@ -46,7 +46,7 @@ namespace OneLastDrive.EditorTools
                 if (EditorApplication.isPlayingOrWillChangePlaymode) return;
                 EnsureBuildScenes();
                 if (!SetUpCurrent) Run(false);
-                EnsureIdentity();
+                EnsureEnforced();
                 CheckInputHandling(true);
                 OpenBootSceneIfUntitled();
             };
@@ -68,11 +68,6 @@ namespace OneLastDrive.EditorTools
             PlayerSettings.iOS.buildNumber = "1";
             PlayerSettings.Android.bundleVersionCode = 1;
             PlayerSettings.colorSpace = ColorSpace.Linear;
-            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
-            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
-            PlayerSettings.allowedAutorotateToLandscapeRight = true;
-            PlayerSettings.allowedAutorotateToPortrait = false;
-            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.runInBackground = false;
 
 #if UNITY_2021_2_OR_NEWER
@@ -126,13 +121,38 @@ namespace OneLastDrive.EditorTools
             TickOverrideIdentifierBoxes();
         }
 
-        /// <summary>Applies the identity if anything differs; true if it changed something.</summary>
-        public static bool EnsureIdentity()
+        /// <summary>
+        /// Landscape only, either way round (owner, 29 Nov 2026: "The game should always open in landscape mode when
+        /// phone orientation is locked in portrait mode"). A phone's rotation lock only holds apps that allow
+        /// portrait, so an app that declares no portrait orientation opens in landscape whatever the lock says.
+        /// iPad honours that list only for a full-screen app, so the game is full screen there too.
+        /// </summary>
+        public static bool LandscapeCurrent() =>
+            PlayerSettings.defaultInterfaceOrientation == UIOrientation.AutoRotation &&
+            PlayerSettings.allowedAutorotateToLandscapeLeft && PlayerSettings.allowedAutorotateToLandscapeRight &&
+            !PlayerSettings.allowedAutorotateToPortrait && !PlayerSettings.allowedAutorotateToPortraitUpsideDown &&
+            PlayerSettings.iOS.requiresFullScreen;
+
+        public static void ApplyLandscape()
         {
-            if (IdentityCurrent()) return false;
-            ApplyIdentity();
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.iOS.requiresFullScreen = true;
+        }
+
+        /// <summary>Applies the identity and the landscape-only orientation where they differ; true if it changed something.</summary>
+        public static bool EnsureEnforced()
+        {
+            bool identity = !IdentityCurrent(), landscape = !LandscapeCurrent();
+            if (!identity && !landscape) return false;
+            if (identity) ApplyIdentity();
+            if (landscape) ApplyLandscape();
             AssetDatabase.SaveAssets();
-            Debug.Log("[OneLastDrive] Package name / bundle identifier set to " + BundleId + ", iOS automatic signing with team " + AppleTeamId + ".");
+            if (identity) Debug.Log("[OneLastDrive] Package name / bundle identifier set to " + BundleId + ", iOS automatic signing with team " + AppleTeamId + ".");
+            if (landscape) Debug.Log("[OneLastDrive] Orientation set to landscape only, either way round (full screen on iPad).");
             return true;
         }
 
@@ -224,10 +244,13 @@ namespace OneLastDrive.EditorTools
 
     /// <summary>
     /// Import rules for the Blender-built models, the textured models' colour maps and the shared atlas
-    /// (docs/ASSET_CONTRACT.md). Skinned characters import with no rig type: the game poses their bones itself.
+    /// (docs/ASSET_CONTRACT.md). Every character imports with a legacy rig, so its skin follows the bones the game poses.
     /// </summary>
     public sealed class OneLastDriveImport : AssetPostprocessor
     {
+        // Raised whenever the rules change, so Unity imports the models again under them (2: the heroes' and riders' rig).
+        public override uint GetVersion() => 2;
+
         private void OnPreprocessModel()
         {
             string p = assetPath.Replace('\\', '/');
@@ -248,13 +271,18 @@ namespace OneLastDrive.EditorTools
             mi.useFileScale = true;
             mi.preserveHierarchy = true;   // keep named nodes (Wheel.FL, Attach.*) even on single-mesh props
             mi.addCollider = false;
-            // The infected carry their clips (WalkSlow, Walk, Run, Hit, Thrown, Fall, Attack; manifest "clips"):
+            // Every character has a rig, so it imports as a skinned mesh whose skin follows the bones CharacterPuppet
+            // poses. With no rig type Cal, June and the gang rider came in as rigid meshes standing in their rest pose:
+            // seated in the car, their legs hung through its floor, which the side-on camera showed (found in the Linux
+            // player, 30 Nov 2026: their renderers were MeshRenderers, the feet 0.62 m under the car).
+            if (p.Contains("/Models/characters/") && !p.Contains("characters_kit"))
+                mi.animationType = ModelImporterAnimationType.Legacy;
+            // The infected also carry their clips (WalkSlow, Walk, Run, Hit, Thrown, Fall, Attack; manifest "clips"):
             // legacy animation, so the game plays them by name on the model's Animation component with no
-            // controller asset (CharacterPuppet steps them on twos).
+            // controller asset (CharacterPuppet sets their time each frame).
             if (p.Contains("/Models/characters/zombie_"))
             {
                 mi.importAnimation = true;
-                mi.animationType = ModelImporterAnimationType.Legacy;
                 mi.animationCompression = ModelImporterAnimationCompression.KeyframeReduction;
                 mi.resampleCurves = true;
             }
@@ -265,16 +293,43 @@ namespace OneLastDrive.EditorTools
             string p = assetPath.Replace('\\', '/');
             if (p.Contains("OneLastDrive/Resources/Models/"))
             {
-                // A textured model's colour map (<name>_color, the Meshy models): mipmapped, clamped, at most 2048.
+                // A textured model's maps (<name>_color, _normal, _surface: the Meshy models): mipmapped, clamped, at
+                // most 2048. The normal and surface maps are data, read as they are (not sRGB); the normal map stays a
+                // plain texture (ComicToon unpacks it itself, as the cloud preview does).
                 var mt = (TextureImporter)assetImporter;
                 mt.textureType = TextureImporterType.Default;
-                mt.sRGBTexture = true;
+                mt.sRGBTexture = !(p.Contains("_normal.") || p.Contains("_surface."));
                 mt.mipmapEnabled = true;
                 mt.wrapMode = TextureWrapMode.Clamp;
                 mt.filterMode = FilterMode.Bilinear;
                 mt.anisoLevel = 2;
                 mt.maxTextureSize = 2048;
                 mt.textureCompression = TextureImporterCompression.Compressed;
+                if (p.EndsWith(".png"))
+                {
+                    // Leaf and corn cards (r66_trees.py) are cut out by alpha at 0.5: keep each mip's coverage, so a far
+                    // crown or field doesn't thin to nothing as its leaves are averaged with the gaps.
+                    mt.alphaSource = TextureImporterAlphaSource.FromInput;
+                    mt.alphaIsTransparency = false;      // the gaps' colour is the leaves' own already (bleed)
+                    mt.mipMapsPreserveCoverage = true;
+                    mt.alphaTestReferenceValue = 0.5f;
+                }
+                return;
+            }
+            if (p.Contains("OneLastDrive/Resources/Ground/"))
+            {
+                // The ground's photo tiles (tools/textures/ground_tiles.py), built into texture arrays at run time
+                // (GroundPhotos): repeating, mipmapped, the relief maps as data; all of one size and format.
+                var gt = (TextureImporter)assetImporter;
+                gt.textureType = TextureImporterType.Default;
+                gt.sRGBTexture = !p.Contains("_normal.");
+                gt.mipmapEnabled = true;
+                gt.wrapMode = TextureWrapMode.Repeat;
+                gt.filterMode = FilterMode.Trilinear;
+                gt.anisoLevel = 4;
+                gt.maxTextureSize = 1024;
+                gt.textureCompression = TextureImporterCompression.Compressed;
+                gt.isReadable = false;
                 return;
             }
             if (!p.Contains("OneLastDrive/Resources/Atlases/")) return;
@@ -302,8 +357,8 @@ namespace OneLastDrive.EditorTools
 
         private static void Build(BuildTarget target, string path)
         {
-            // The one-time defaults if this checkout hasn't had them; identity and signing are
-            // applied again by IdentityBuildStep.
+            // The one-time defaults if this checkout hasn't had them; identity, signing and the
+            // orientation are applied again by IdentityBuildStep.
             ProjectSetup.EnsureSetUp();
             ProjectSetup.EnsureBuildScenes();
             var options = new BuildPlayerOptions
@@ -321,20 +376,20 @@ namespace OneLastDrive.EditorTools
     }
 
     /// <summary>
-    /// Every build, from any menu or Build Profile: re-applies the package name / bundle identifier
-    /// and signing before it starts, and for iOS writes the bundle identifier, team and automatic
-    /// signing into the generated Xcode project, including one Unity appended to rather than replaced.
+    /// Every build, from any menu or Build Profile: re-applies the package name / bundle identifier,
+    /// signing and the landscape-only orientation before it starts, and for iOS writes them into the
+    /// generated Xcode project, including one Unity appended to rather than replaced.
     /// </summary>
     public sealed class IdentityBuildStep : IPreprocessBuildWithReport, IPostprocessBuildWithReport
     {
         public int callbackOrder => 0;
 
-        public void OnPreprocessBuild(BuildReport report) => ProjectSetup.EnsureIdentity();
+        public void OnPreprocessBuild(BuildReport report) => ProjectSetup.EnsureEnforced();
 
         public void OnPostprocessBuild(BuildReport report)
         {
 #if UNITY_IOS
-            if (report.summary.platform == BuildTarget.iOS) XcodeSigning.Apply(report.summary.outputPath);
+            if (report.summary.platform == BuildTarget.iOS) XcodeProject.Apply(report.summary.outputPath);
 #endif
         }
     }

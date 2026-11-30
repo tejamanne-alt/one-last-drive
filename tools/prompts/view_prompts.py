@@ -772,6 +772,11 @@ PROPS = [
     ("pickup_scrap", "pile", "Salvage scrap (pickup)",
      "a small heap of salvage scrap: bent steel plates, a gear, a spring, a few bolts and a short pipe",
      ""),
+]
+# Trees, plants, crops and rocks (docs/art: the "Trees, plants, crops and rocks" group). The view sheets: what Meshy can
+# model (rocks, the hay bale), and the trees' shapes for the tree builder (tools/blender/r66_trees.py grows the trees,
+# sagebrush and corn; owner, 29 Nov 2026: "Why do we have lollipop trees? I said everything should be realistic").
+NATURE = [
     ("tree_cottonwood", "tree", "Cottonwood tree",
      "a big Midwestern cottonwood tree: a thick grey trunk and a broad, rounded canopy of dense, real leaves in "
      "summer green",
@@ -779,16 +784,40 @@ PROPS = [
     ("tree_dead", "tree", "Dead tree",
      "a dead, leafless desert tree with a twisted grey trunk and gnarled bare branches",
      ""),
+    ("tree_cedar", "tree", "Eastern red cedar",
+     "an eastern red cedar of the western Oklahoma plains: a dense, narrow, cone-shaped evergreen whose crown starts "
+     "low, broad at the base and narrowing to a ragged point, of dark green scale-like foliage with a dull bronze-brown "
+     "cast, a short, fluted, reddish-brown trunk showing at its foot with bark peeling in long thin strips, and a few "
+     "dead grey twigs poking out low down",
+     ""),
     ("bush", "plant", "Roadside bush",
      "a round, scrubby roadside bush of small, dense, dusty-green leaves",
      ""),
     ("rock_large", "rock", "Large rock",
-     "a big, faceted red-sandstone boulder with faint layered bands",
-     ""),
+     "a big, weathered boulder of the red sandstone of western Oklahoma: rounded, wind-worn edges and shoulders, "
+     "horizontal bedding layers in brick-red, rust and pale buff showing as fine bands round its sides, split by two "
+     "deep vertical cracks into blocks, its faces pitted and sand-blasted, with pale chalky streaks of gypsum, patches "
+     "of crusty orange and grey-green lichen, and red dust settled in its cracks; its flat underside sits down in the "
+     "ground",
+     "Not faceted: real weathered stone, its edges rounded by wind and rain."),
     ("rock_small", "rock", "Small rock",
-     "a small, faceted red-sandstone rock",
+     "a weathered chunk of the same red sandstone, broken from a ledge: rough, rounded edges, thin bedding bands in "
+     "brick-red and buff, a crack across one face, a few spots of orange and grey-green lichen, and red dust in its "
+     "hollows",
+     "Not faceted: real weathered stone."),
+    ("rock_granite", "rock", "Field boulder",
+     "a glacial boulder at the edge of an Illinois cornfield, the kind farmers drag out of their fields: a rounded, "
+     "smooth-worn lump of speckled pink-grey granite flecked with black and dark grey, a few rusty iron stains running "
+     "down its sides, grey-green lichen on its top, and dark soil caked round its foot",
+     ""),
+    ("hay_bale", "bale", "Round hay bale",
+     "a big round hay bale left in a field after harvest: a fat cylinder of rolled hay, sun-faded gold-brown, its two "
+     "round ends showing the spiral of the roll with loose wisps sticking out, its curved side bound by a few strands "
+     "of weathered twine, the outer layer bleached grey on top and darker and damp-looking where it rests on the "
+     "ground",
      ""),
 ]
+
 # Cal's cars in the order he drives them, then everything else.
 _ROUTE = ["vance_stallion_gt", "dominion_brigand", "meridian_kestrel", "coronet_skyliner", "stratos_r9",
           "vance_thoroughbred", "hoshi_kite"]
@@ -815,6 +844,13 @@ UPGRADES = [
 # Kept scripted (docs/MESHY_PROMPTS.md section 6): simple geometry, thin, or exact sizes. No sheet for these.
 KEEP_SCRIPTED = ["fence_segment", "jersey_barrier", "street_light", "telephone_pole", "route66_shield",
                  "oil_slick_decal", "caltrops", "radio_tower", "corn_patch"]
+# Built from parts in Blender with no sheet: the towns' buildings and the farmsteads' and oil field's pieces
+# (r66_town.py, r66_land.py), modelled from their real counterparts.
+# Grown in Blender with no sheet of its own: the verges' tall grass (its photo sheet, verge_weeds_illinois, will texture
+# it) and their short grass (grass_verge_tufts, in the ground group, will).
+GROWN_NO_SHEET = ["verge_grass", "grass_tuft", "prairie_grass", "grass_tuft_prairie"]
+PARTS_NO_SHEET = ["grain_bin", "stave_silo", "machine_shed", "yard_light", "wind_turbine", "pumpjack", "store_brick",
+                  "store_buff", "store_corner", "store_low", "house_bungalow", "house_foursquare", "church"]
 # Wide things get a landscape sheet; everything else is square (docs/MESHY_PROMPTS.md section 1).
 WIDE = {"motel_block", "diner", "barn", "billboard", "roadblock_junk", "gas_station", "garage", "plow_blade",
         "spiked_bumper"}
@@ -833,6 +869,15 @@ NOTES = {
     "windmill": "The fan spins in the game; I split it off after import, so it stays part of the one model here.",
     "halvorsen_trailer": "The game hitches it to the Titan 18; the landing legs stand on the ground here so it is "
                          "drawn level.",
+    "tree_cottonwood": "Not for Meshy: the tree builder grows the tree and follows this sheet for its shape. Its leaves "
+                       "and bark come from the photo sheets below it.",
+    "tree_dead": "Not for Meshy: the tree builder grows the tree and follows this sheet for its shape. Its twigs and "
+                 "bark come from the photo sheets below it.",
+    "tree_cedar": "Not for Meshy: a new tree for the Oklahoma levels, which the tree builder grows to this sheet's "
+                  "shape. Its foliage and bark come from the photo sheets below it.",
+    "bush": "Not for Meshy: the tree builder grows the bush and follows this sheet for its shape. Its leaves come from "
+            "the photo sheet below it.",
+    "rock_granite": "New: fieldstone for the Illinois farm edges and fence lines.",
 }
 
 GRID = ("Show it four times in a 2 by 2 grid, at exactly the same scale and standing on the same level: top left, the "
@@ -898,8 +943,10 @@ GUIDE = {
     "tree": "A tree looks much the same from every side: the same trunk, branches and crown, the crown about as deep "
             "as it is wide.",
     "plant": "It looks much the same from every side and is about as deep as it is wide.",
-    "rock": "It is one boulder: its sides and back are the same rock continued, faceted all round, about as deep as "
+    "rock": "It is one boulder: its sides and back are the same rock continued, weathered all round, about as deep as "
             "it is wide.",
+    "bale": "It lies on its curved side: the front and back views show its round, spiral ends; the side views show its "
+            "curved side, as wide as the bale, bound by the twine.",
     "upgrade": "It is a single car part on its own, not fitted to a car: the front view looks at it from the front of "
                "the car it bolts onto, the back view at it from behind, and the side views show its depth.",
 }
@@ -949,20 +996,37 @@ GROUPS = [
                                        "and rocks. One 2 by 2 sheet each. The simple, thin or exact-size pieces stay "
                                        "scripted and have no sheet: " + ", ".join(f"`{n}`" for n in KEEP_SCRIPTED)
                                        + "."),
+    ("nature", "Trees, plants, crops and rocks", "Two kinds of image. **View sheets** (2 by 2, light grey) for what "
+                                                 "Meshy can model, the rocks and the hay bale, and for the trees' "
+                                                 "shapes, which the tree builder follows. **Photo sheets** (magenta) "
+                                                 "for what Meshy can't model: leaves, twigs, bark, the corn plant and "
+                                                 "roadside grasses, which the tree builder cuts out and puts on its "
+                                                 "leaf cards and trunks. Photos are lit flat and plain, with no sun: "
+                                                 "the game lights them itself."),
+    ("ground", "Ground: soil, gravel and grass", "What the car drives past close up, all photographs lit flat with no "
+                                                 "sun (the game lights them itself). **Ground tiles**: the ground seen "
+                                                 "straight down, seamless, at a known size: the soils, the verges, "
+                                                 "lawns and stubble, the gravel and the old asphalt. The game paints "
+                                                 "its ground from rules today; these would give it real texture close "
+                                                 "to the car, blended over the painted ground, and set its colours. "
+                                                 "**Grass tufts** on magenta: the short grasses, cut out and put on "
+                                                 "the verges' grass cards. In order down the route: Illinois (Levels 1 "
+                                                 "to 3), Oklahoma (7 and 8), then the later levels."),
     ("upgrades", "Upgrades", "The four car upgrades worth trying in Meshy, each shown on its own, not on a car, in "
                              "the same realistic style as the vehicles. The rest stay scripted."),
     ("optional", "Optional: story characters", "Named in the story but not modelled yet. Make them only if you want "
                                                "them on screen; the heights are my suggestion."),
 ]
 KIT = {"people": "characters", "zombies": "characters", "optional": "characters", "vehicles": "cars",
-       "route66": "route66", "upgrades": "upgrades"}
+       "route66": "route66", "upgrades": "upgrades", "nature": "route66", "ground": "route66"}
 START = {"cal", "june", "zombie_shambler", "vance_stallion_gt"}
 
 
 # ------------------------------------------------------------------ helpers
 MESHY = ROOT / "art" / "meshy"
 STATUS = {"meshy": "In the game from Meshy", "parts": "In the game, built from parts", "scripted": "Scripted stand-in",
-          "wanted": "Not made yet"}
+          "grown": "In the game, grown in Blender", "sculpted": "In the game, sculpted in Blender", "wanted": "Not made yet", "photo": "Image made",
+          "used": "In the game"}
 
 
 def status(kit, name):
@@ -972,12 +1036,20 @@ def status(kit, name):
             return ("meshy", STATUS["meshy"], f"Your Meshy model is in the game (`art/meshy/{kit}/{name}{ext}`). The prompt "
                     "describes it as delivered, for a remake.")
     m = manifest(kit, name)
+    if m.get("method") == "grown":
+        return ("grown", STATUS["grown"], "In the game, grown in Blender (`tools/blender/r66_trees.py`): its wood by "
+                "branching growth, its leaves on cut-out cards. The photo sheets here give it real leaves and bark.")
+    if m.get("method") == "sculpted":
+        return ("sculpted", STATUS["sculpted"], "In the game, sculpted and baked in Blender after its reference sheet "
+                "(`tools/blender/r66_rocks.py`); a Meshy model of it would replace that.")
     if m.get("method") == "parts":
         return ("parts", STATUS["parts"], "In the game, modelled from parts after its reference sheet "
                 f"(`art/references/{name}_views.png`); a Meshy model of it would replace that.")
     if m:
         return ("scripted", STATUS["scripted"], "In the game as a simple scripted stand-in; a Meshy model would "
                 "replace it.")
+    if (ROOT / "art" / "references" / f"{name}_views.png").exists():
+        return ("photo", STATUS["photo"], f"Your sheet is in (`art/references/{name}_views.png`); not in the game yet.")
     return ("wanted", STATUS["wanted"], "Not in the game yet.")
 
 
@@ -1001,6 +1073,8 @@ SIZE_OVERRIDE = {
     "vance_thoroughbred": [1.85, 1.3, 4.75],
     "coronet_skyliner": [2.03, 1.45, 5.3],
     "stratos_r9": [2.03, 1.14, 4.78],
+    "tree_cedar": [4.2, 9.0, 4.0],
+    "rock_granite": [1.6, 1.0, 1.4],
 }
 
 
@@ -1054,6 +1128,8 @@ def polycount(group, name):
         return 6000
     if group == "vehicles":
         return 15000   # realistic shapes need the detail; I reduce them to the game's budget after import
+    if group == "nature":
+        return 3000 if name in ("rock_large", "rock_granite") else 1500
     if group == "route66":
         cat = manifest("route66", name).get("category")
         return {"building": 3000, "landmark": 3000, "pickup": 500}.get(cat, 1500)
@@ -1187,13 +1263,388 @@ def sheet(group, name, kind, title, what, extra):
                 note=NOTES.get(name, ""), attach=[src] if src else [], cuts=[f"{name}_{v}.png" for v in ("front", "left", "right", "back")])
 
 
+# ------------------------------------------------------------------ photo sheets (trees, plants, crops)
+# Cut-outs for the tree builder (tools/blender/r66_trees.py): it keys out the magenta and puts each spray, plant or
+# clump on a leaf card, and wraps the bark round the trunks. So: real photographs, not paintings; flat, even light
+# with no sun (the game lights them itself, and a baked-in sun would light them twice and from the wrong side); one
+# flat background colour nothing in a plant shares; sharp edges. Saved in art/references/nature/.
+NATURE_DIR = "art/references/nature/"
+
+PHOTO_STYLE = ("Style: a real photograph, like a botanical reference photo or a photogrammetry scan for a film's "
+               "visual effects: true-to-life colour, texture and detail, every leaf and twig its own, with the wear of "
+               "late summer by a dusty country road. Lit by soft, even, overcast daylight from all around, so each part "
+               "shows its own colour with only the soft shade the parts cast on each other: no direct sun, no hard "
+               "highlights, no colour cast, no vignette, no depth-of-field blur (all of it sharp). Not an illustration "
+               "or painting, not stylised, no outlines, halftone or comic effects. No text, labels, rulers, signatures, "
+               "borders or watermarks.")
+G_PHOTO_STYLE = ("Make it a real photograph, like a botanical reference photo or a photogrammetry scan for a film's "
+                 "visual effects, with true-to-life colour, texture and detail, every leaf and twig its own and worn by "
+                 "late summer beside a dusty country road. Light it with soft, even, overcast daylight from all around, "
+                 "so each part shows its own colour with only the soft shade the parts cast on each other, and keep it "
+                 "free of direct sun, hard highlights, colour casts, vignetting and blur: all of it is sharp. It is a "
+                 "photograph, never an illustration, painting or stylised drawing, and it carries no outlines, comic "
+                 "effects, text, labels, rulers, signatures, borders or watermarks.")
+CUTOUT = ("The background is one flat, solid, pure magenta (#FF00FF) everywhere: no gradient, texture, floor, pot or "
+          "shadow on it, and no magenta tint on the plant; every leaf, stem and twig has a clean, sharp edge against "
+          "it, with clear magenta in the gaps between the leaves.")
+G_CUTOUT = ("Set it on one flat, solid, pure magenta background (#FF00FF) that fills everything around the plant, "
+            "plain with no gradient, texture, floor, pot or shadow, and keep any magenta tint off the plant itself; "
+            "every leaf, stem and twig has a clean, sharp edge against it, with clear magenta showing in the gaps "
+            "between the leaves.")
+TILE = ("It fills the whole square edge to edge, seen straight on at a flat surface (the trunk unrolled), with no "
+        "perspective, curve, background or vignette, evenly lit so no part of the square is darker than another. It is "
+        "seamless: the left edge continues into the right edge and the top into the bottom, with no seam, and nothing "
+        "in it stands out enough to show when it repeats.")
+G_TILE = ("Let it fill the whole square edge to edge, seen straight on as a flat surface, as if the trunk were "
+          "unrolled, with no perspective, curve, background or vignette, and lit evenly so no part of the square is "
+          "darker than another. Make it seamless, so the left edge continues into the right and the top into the "
+          "bottom with no seam, and let nothing in it stand out enough to show when it repeats.")
+SPRAYS = ("Four separate sprays in a 2 by 2 grid, one in each quarter, all at the same scale (each quarter is about "
+          "60 cm across in life): each grows up from the bottom middle of its quarter, the cut end of its stem at the "
+          "bottom, and spreads out and up to fill most of its quarter, with clear background all round it, touching "
+          "neither another spray nor the edge. The four are the same plant, shaped differently. Seen straight on from "
+          "the front, flat, with no perspective.")
+G_SPRAYS = ("Arrange four separate sprays in a 2 by 2 grid, one in each quarter, all at the same scale, each quarter "
+            "being about 60 cm across in life. Each grows up from the bottom middle of its quarter, the cut end of its "
+            "stem at the bottom, and spreads out and up to fill most of its quarter, with clear background all round "
+            "it, touching neither another spray nor the edge. The four are the same plant, each shaped differently, "
+            "seen straight on from the front, flat and without perspective.")
+CLUMPS = ("Four separate plants in a 2 by 2 grid, one in each quarter, all at the same scale (each quarter is about "
+          "1.4 m tall in life): each stands on the bottom edge of its quarter, its base cut off clean at the soil "
+          "line with no soil showing, reaching up to fill most of its quarter, with clear background all round it, "
+          "touching neither another plant nor the edge. Seen straight on from the side at their own height, flat, with "
+          "no perspective.")
+G_CLUMPS = ("Arrange four separate plants in a 2 by 2 grid, one in each quarter, all at the same scale, each quarter "
+            "being about 1.4 m tall in life. Each stands on the bottom edge of its quarter, its base cut off clean at "
+            "the soil line with no soil showing, reaching up to fill most of its quarter, with clear background all "
+            "round it, touching neither another plant nor the edge. Show them straight on from the side at their own "
+            "height, flat and without perspective.")
+ROW = ("Four whole plants standing side by side in a row, evenly spaced, each in its own quarter-width column of the "
+       "square, all at the same scale (the square is about 2.6 m tall in life): each stands on the bottom edge, its "
+       "stalk cut off clean at the soil line with no soil showing, the tallest reaching nearly to the top edge, with "
+       "clear background all round each one, touching neither its neighbour nor the edge. Seen straight on from the "
+       "side at mid-height, flat, with no perspective. The four differ a little in height and in how their leaves "
+       "fall, as four plants in one field do.")
+G_ROW = ("Stand four whole plants side by side in a row, evenly spaced, each in its own quarter-width column of the "
+         "square and all at the same scale, the square being about 2.6 m tall in life. Each stands on the bottom edge, "
+         "its stalk cut off clean at the soil line with no soil showing, the tallest reaching nearly to the top edge, "
+         "with clear background all round each one, touching neither its neighbour nor the edge. Show them straight on "
+         "from the side at mid-height, flat and without perspective, differing a little in height and in how their "
+         "leaves fall, as four plants in one field do.")
+TUFTS = ("Four separate tufts in a 2 by 2 grid, one in each quarter, all at the same scale (each quarter is about 60 cm "
+         "tall in life): each grows up from the bottom middle of its quarter, its base cut off clean at the soil line "
+         "with no soil showing, its blades spreading up and out to fill most of its quarter, with clear background all "
+         "round it, touching neither another tuft nor the edge. Seen straight on from the side at their own height, "
+         "flat, with no perspective. The four are the same grass, each shaped differently.")
+G_TUFTS = ("Arrange four separate tufts in a 2 by 2 grid, one in each quarter, all at the same scale, each quarter being "
+           "about 60 cm tall in life. Each grows up from the bottom middle of its quarter, its base cut off clean at "
+           "the soil line with no soil showing, its blades spreading up and out to fill most of its quarter, with clear "
+           "background all round it, touching neither another tuft nor the edge. Show them straight on from the side "
+           "at their own height, flat and without perspective: the same grass, each tuft shaped differently.")
+# The ground seen straight down (the game samples it by its position in the world, so the size must be known and the
+# edges must meet).
+GROUND = ("Seen from straight above, looking straight down at level ground, as a photogrammetry scan of the ground: the "
+          "square is about 2 m across in life unless the description gives another size. It fills the whole square "
+          "edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the photographer's "
+          "shadow, evenly lit so no part of the square is darker than another. It is seamless: the left edge continues "
+          "into the right edge and the top into the bottom, with no seam, and nothing in it stands out enough to show "
+          "when it repeats (no single big stone, plant, patch or stain).")
+G_GROUND = ("Show it from straight above, looking straight down at level ground, as a photogrammetry scan of the ground, "
+            "the square being about 2 m across in life unless the description gives another size. Let it fill the "
+            "whole square edge to edge, with no horizon, sky, perspective, vignette, feet, tools, tyre marks or the "
+            "photographer's shadow, lit evenly so no part of the square is darker than another. Make it seamless, so "
+            "the left edge continues into the right and the top into the bottom with no seam, and let nothing in it "
+            "stand out enough to show when it repeats: no single big stone, plant, patch or stain.")
+LAYOUT = {"sprays": (SPRAYS, G_SPRAYS), "clumps": (CLUMPS, G_CLUMPS), "row": (ROW, G_ROW), "tile": (TILE, G_TILE),
+          "tufts": (TUFTS, G_TUFTS), "ground": (GROUND, G_GROUND)}
+
+GROUND_STYLE = ("Style: a real photograph, like a photogrammetry scan of the ground for a film's visual effects: "
+                "true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. Lit "
+                "by soft, even, overcast daylight from all around, so each thing shows its own colour, with only the "
+                "soft shade down in the gaps between stones, clods and blades: no direct sun, no cast shadows, no hard "
+                "highlights, no wet shine unless described, no colour cast, no vignette, no depth-of-field blur (all of "
+                "it sharp). Not an illustration or painting, not stylised, no outlines, halftone or comic effects. No "
+                "text, labels, rulers, coins or other things for scale, signatures, borders or watermarks; no litter, "
+                "cans, bottles, plastic or footprints.")
+G_GROUND_STYLE = ("Make it a real photograph, like a photogrammetry scan of the ground for a film's visual effects, with "
+                  "true-to-life colour, texture and detail at real scale, every stone, crumb, blade and leaf its own. "
+                  "Light it with soft, even, overcast daylight from all around, so each thing shows its own colour, "
+                  "with only the soft shade down in the gaps between stones, clods and blades, and keep it free of "
+                  "direct sun, cast shadows, hard highlights, wet shine unless described, colour casts, vignetting and "
+                  "blur: all of it is sharp. It is a photograph, never an illustration, painting or stylised drawing, "
+                  "and it carries no outlines, comic effects, text, labels, rulers, coins or other things for scale, "
+                  "signatures, borders or watermarks, and no litter, cans, bottles, plastic or footprints.")
+
+# (name, file, title, layout, after (sheet it belongs with), what, attach (a sheet the photo matches), used for)
+PHOTOS = [
+    ("tree_cottonwood_leaves", "tree_cottonwood_leaves.png", "Cottonwood leaves", "sprays", "tree_cottonwood",
+     "sprays of plains cottonwood leaves (Populus deltoides) in late summer, cut from the tips of the branches. Each is "
+     "a short, pale grey-brown twig with 20 to 35 leaves on long, flattened stalks, so the leaves hang and turn every "
+     "way: some face-on, some edge-on, some showing their paler undersides. The leaves are broad and triangular, 8 to "
+     "12 cm long, with a straight base, a long tapering point and coarse, rounded teeth along their edges; glossy "
+     "mid-green above, paler and duller beneath; a few yellowing, a few with brown spots, nibbled edges or a torn tip, "
+     "some filmed with road dust",
+     "tree_cottonwood_views.png", "The cottonwood's leaf cards, near and middle distance."),
+    ("tree_cottonwood_bark", "tree_cottonwood_bark.png", "Cottonwood bark", "tile", "tree_cottonwood",
+     "the bark of an old plains cottonwood's trunk, about 60 cm across: thick, deeply furrowed bark whose ridges run "
+     "straight up and down the whole image, flat-topped, ash-grey to pale grey-brown, broken into long blocks by short "
+     "cross-cracks, and parted by deep, dark brown-black furrows that wander and join in a loose net; a few patches of "
+     "pale grey-green lichen on the ridges and dust down in the furrows",
+     "", "The cottonwood's trunk and limbs."),
+    ("tree_dead_twigs", "tree_dead_twigs.png", "Dead tree twigs", "sprays", "tree_dead",
+     "sprays of the bare outer twigs of a tree that died years ago, as broken from the ends of its branches: each a "
+     "crooked grey stem forking again and again into thinner and thinner twigs, the last ones as fine as a pencil "
+     "lead; sun-bleached silver-grey, darker grey-brown where a little bark still clings, some tips snapped off short; "
+     "no leaves, buds or moss at all",
+     "tree_dead_views.png", "The dead tree's crown of bare twigs."),
+    ("tree_dead_bark", "tree_dead_bark.png", "Dead tree wood and bark", "tile", "tree_dead",
+     "the trunk of a tree dead for years, about 60 cm across: most of its bark fallen away and the bare wood beneath "
+     "bleached silver-grey by the sun, its grain running up and down the image with a slight twist, split by long, "
+     "deep cracks along the grain; a few remaining patches of thick, dark grey-brown furrowed bark, peeling at their "
+     "edges; small knots, beetle holes and a few spots of orange and grey lichen",
+     "", "The dead tree's trunk and limbs."),
+    ("tree_cedar_foliage", "tree_cedar_foliage.png", "Cedar foliage", "sprays", "tree_cedar",
+     "sprays of eastern red cedar foliage (Juniperus virginiana), cut from the branch tips: each a woody brown stem "
+     "dividing into dense, slightly flattened fans of tiny overlapping scale leaves, like braided green cords, dark "
+     "green with a dull bronze-brown cast on the older parts, and a few clusters of small round, waxy, blue-grey "
+     "berries",
+     "tree_cedar_views.png", "The cedar's foliage cards (a new tree for the Oklahoma levels)."),
+    ("tree_cedar_bark", "tree_cedar_bark.png", "Cedar bark", "tile", "tree_cedar",
+     "the bark of an eastern red cedar's trunk, about 40 cm across: thin, fibrous bark, reddish-brown to weathered "
+     "grey, peeling in long, narrow, stringy strips that run straight up and down the image, over the trunk's shallow "
+     "lengthwise flutes, with fresher red-brown showing where strips have come away",
+     "", "The cedar's trunk."),
+    ("bush_leaves", "bush_leaves.png", "Bush leaves", "sprays", "bush",
+     "sprays cut from a dense roadside shrub, matching the attached sheet: small oval leaves 2 to 4 cm long, crowded "
+     "on thin, wiry, grey-brown stems, dusty olive-green with paler grey-green undersides; some leaves yellowing, a "
+     "coat of road dust on the upper ones",
+     "bush_views.png", "The bush's leaf cards."),
+    ("corn_plants", "corn_plants.png", "Corn plants", "row", "",
+     "four whole field corn plants (maize) from an Illinois field in August, late summer. Each is a single stalk about "
+     "2.4 m tall, pale green and jointed every 20 cm, with a few brace roots at its foot; 12 to 14 long, ribbon-like "
+     "leaves, 70 to 90 cm long and 8 to 10 cm wide with a pale midrib, growing from alternate sides of the joints and "
+     "arching out and down; the lowest three or four dried to straw-brown and hanging, the others green going yellow "
+     "at their tips; one ear about halfway up, wrapped in green husks with a tuft of brown silk at its tip; and a tan, "
+     "branched tassel at the top",
+     "", "The corn patches' plant cards (each patch is 42 plants)."),
+    ("verge_weeds_illinois", "verge_weeds_illinois.png", "Roadside grasses and weeds (Illinois)", "clumps", "",
+     "the plants of an overgrown Illinois roadside verge in late summer, one in each quarter: top left, a clump of "
+     "tall roadside grass gone to seed (smooth brome and tall fescue), waist high, green at its base and straw-gold "
+     "above, with nodding seed heads; top right, a clump of giant foxtail with arching, bristly, golden seed heads; "
+     "bottom left, Queen Anne's lace, wiry stems about 1 m tall holding flat, lacy white flower heads, a few curled "
+     "into brown, dried \"bird's nests\"; bottom right, chicory, stiff and nearly leafless stems with sky-blue flowers "
+     "along them, beside a scruffy green ragweed",
+     "", "Illinois's verges (verge_grass), as L1's overgrown verges."),
+    ("prairie_grass_oklahoma", "prairie_grass_oklahoma.png", "Prairie grasses (Oklahoma)", "clumps", "",
+     "the plants of the western Oklahoma range in late summer, one in each quarter: top left, a bunch of little "
+     "bluestem, fine upright blades and stems turning from blue-green to copper and rust-red, with fluffy white seed "
+     "tufts; top right, sideoats grama, wiry tan stems with small seed spikes hanging all along one side; bottom left, "
+     "a soapweed yucca, a round rosette of stiff, narrow, sword-like blue-green leaves with curly white threads along "
+     "their edges and one tall, dry flower stalk of brown seed pods; bottom right, broom snakeweed, a low, rounded, "
+     "twiggy mound of thin green-yellow stems with a few tiny yellow flowers, over short, curly, grey-green buffalo "
+     "grass",
+     "", "Oklahoma's verges (prairie_grass)."),
+]
+
+
+# The ground close up (owner, 29 Nov 2026: "update prompt sheet for different types of soil and grass"), in order down
+# the route, as the trip's calendar has it (late September in Illinois to late October at the Pacific; docs/LEVEL_SHEET.md).
+# Saved in art/references/ground/. (name, title, layout, what, used for)
+GROUND_DIR = "art/references/ground/"
+GROUND_PHOTOS = [
+    # ---- Illinois (Levels 1 to 3): the corn belt
+    ("ground_soil_cornrows", "Soil between the corn rows (Illinois)", "ground",
+     "the bare soil between two rows of field corn in central Illinois in late September, seen straight down between "
+     "the plants (no stalks in the square): dark brown-black prairie loam, dry and crusted on top, broken into crumbs "
+     "and small clods 1 to 5 cm across with a few hairline cracks between them, pale grey-brown dust on their tops; "
+     "dead corn leaves lying flat on it, straw-brown, curled and torn, a few fallen bits of tassel and silk, tiny "
+     "green weed seedlings, and a few small pale pebbles of glacial gravel",
+     "New: the soil under the corn walls and in the cornfields close by (Level 3)."),
+    ("ground_soil_disked", "Disked field (Illinois)", "ground",
+     "a freshly disked Illinois field in early autumn: loose, dark brown-black soil turned into rough clods 2 to 10 cm "
+     "across with finer crumbs between them, the clods' tops dried a paler grey-brown, the gaps between them darker "
+     "and slightly moist; bits of chopped corn stalk, husk and leaf worked in, straw-tan and grey; a few small stones",
+     "New: the ploughed fields beside the road (Level 3's plowed crop)."),
+    ("ground_corn_stubble", "Harvested cornfield (Illinois)", "ground",
+     "a harvested Illinois cornfield in October: exactly three rows of cut corn stalk stubs running straight across the "
+     "square from left to right, evenly spaced, each stub 10 to 20 cm tall, seen from above as pale tan, splintered "
+     "rings; between and over them a thick tangle of chopped stalks, husks, cobs and dry leaves in straw-tan, "
+     "bleached grey and pale gold, with dark soil showing through in places",
+     "New: the stubble fields (Level 3's stubble crop; the harvest has begun)."),
+    ("ground_verge_mown", "Mown highway verge (Illinois)", "ground",
+     "the mown grass verge of an Illinois highway in late September: a dense mat of short roadside grass cut 10 cm high "
+     "a few weeks ago and grown back a little, tall fescue and smooth brome blades in mixed green, olive and straw-gold, "
+     "many dry and bleached, with cut stems and old clippings lying flat among them; patches of white clover and "
+     "broadleaf plantain, a few dandelion rosettes, a sprig of foxtail lying over, and here and there a small bare "
+     "patch of grey-brown soil and pale road dust",
+     "New: the highway's verges close by, under the grass tufts (Levels 1 to 3)."),
+    ("ground_lawn_farmyard", "Farmyard lawn (Illinois)", "ground",
+     "the lawn in front of an Illinois farmhouse in late September: Kentucky bluegrass mown 6 cm high, mostly green, "
+     "with straw-yellow patches where the summer burned it, white clover and creeping charlie through it, and a few "
+     "fallen cottonwood leaves, yellow and brown, lying on it",
+     "New: the farms' lawns (Farmstead)."),
+    ("ground_gravel_county", "County gravel road (Illinois)", "ground",
+     "a county gravel road in Illinois, about 1 m across: crushed pale grey and off-white limestone, stones 1 to 3 cm "
+     "packed into fine pale grit and dust, a few loose stones on top, faint darker grey where it is packed hardest; "
+     "evenly spread, with no ruts, edges or grass in the square",
+     "New: the section roads and the farms' drives."),
+    ("ground_shoulder_gravel", "Highway shoulder (Illinois)", "ground",
+     "the gravel shoulder of an old two-lane highway, about 1 m across: compacted dark grey crushed stone 1 to 4 cm, "
+     "black crumbs of broken asphalt from the road's edge, tan grit and dust packed between, a few dry weed stems and "
+     "grass blades lying flat",
+     "New: the road's shoulders close by (drawn from rules today: round stones in grit)."),
+    ("ground_asphalt_old", "Old two-lane blacktop", "ground",
+     "the asphalt of a two-lane highway laid decades ago, about 1 m across: grey to dark grey, the black binder worn "
+     "off its top so the stone of the mix shows, small grey, tan and black chips 0.5 to 1.5 cm set close together; a "
+     "few fine hairline cracks, a soft darker patch of newer sealing tar and a faint oil stain; no paint or lines",
+     "New: the road surface close to the car, under its painted lanes, cracks and patches."),
+    ("ground_town_lot", "Town lot cinders (Illinois)", "ground",
+     "the bare ground of a small-town lot behind a filling station: packed black and rust-brown cinders and grey "
+     "gravel, fine dust over it, two or three old dark oil stains soaked in, and a few weeds (plantain, crabgrass) "
+     "growing up through it",
+     "New: the towns' lots and back yards (Springfield)."),
+    # ---- Oklahoma (Levels 7 and 8): the red plains
+    ("ground_red_dirt", "Red dirt (Oklahoma)", "ground",
+     "the bare red dirt at the edge of a western Oklahoma field in early October: fine brick-red to rust-orange silty "
+     "soil, dry and powdery, a thin crust broken into small plates by hairline cracks, low wind ripples of loose red "
+     "dust in places, small chips of red sandstone and a few white flakes of gypsum, and dry grass stems lying flat",
+     "New: Oklahoma's red-dirt fields and bare verges (Level 8)."),
+    ("ground_red_plowed", "Ploughed red field (Oklahoma)", "ground",
+     "a ploughed field in western Oklahoma: exactly four low furrows of red-brown soil running straight across the "
+     "square from left to right, evenly spaced, rough clods 2 to 8 cm, rust-red with darker brick-red in the shade "
+     "between them, pale dusty tops, a few small red sandstone chips and old wheat straw worked in",
+     "New: Oklahoma's ploughed fields (Level 8's plowed crop)."),
+    ("ground_wheat_stubble", "Wheat stubble (Oklahoma)", "ground",
+     "a winter wheat field in western Oklahoma months after harvest: exactly ten rows of stubble running straight "
+     "across the square from left to right, evenly spaced, each stalk cut 15 to 20 cm high and seen from above as "
+     "pale gold, sun-bleached stubs; loose straw lying between the rows and red soil showing beneath, with a few green "
+     "volunteer wheat shoots",
+     "New: Oklahoma's stubble fields (Level 8)."),
+    ("ground_shortgrass", "Shortgrass range (Oklahoma)", "ground",
+     "the mixed-grass range of western Oklahoma in early October, seen straight down: low mats of short, curly, "
+     "grey-green buffalo grass and blue grama gone part straw-brown, a few sideoats grama stems lying over, small "
+     "patches of bare red soil between the mats, and a dry cow pie or two flattened and grey",
+     "New: Oklahoma's pastures and grassy verges (Levels 7 and 8)."),
+    # ---- the later levels
+    ("ground_ozark_forest", "Ozark forest floor (Missouri)", "ground",
+     "the floor of an Ozark oak and hickory wood in October: a layer of fallen oak leaves in brown, tan and rust, some "
+     "still red, a few hickory nut husks and acorns, small grey chert stones, and red-brown clay showing between "
+     "the leaves",
+     "Later: Level 5, the Ozarks' verges and woods."),
+    ("ground_caliche", "Caliche and grama (Texas Panhandle)", "ground",
+     "the dry ground of the Texas Panhandle beside the road: pale, chalky tan caliche soil, hard and dusty, with white "
+     "crumbs of lime, small pebbles, and low tufts of blue grama and buffalo grass gone straw-brown",
+     "Later: Levels 9 and 10, the Panhandle."),
+    ("ground_mesa_soil", "Mesa country (New Mexico)", "ground",
+     "the dry soil of the mesa country round Tucumcari: red-orange sandy soil with scattered pale sandstone and dark "
+     "basalt pebbles, a thin dark crust of desert moss in patches, and small tufts of blue grama and dry snakeweed "
+     "stems",
+     "Later: Level 11, Tucumcari and Santa Rosa."),
+    ("ground_badlands_clay", "Badlands clay (Arizona)", "ground",
+     "the bare clay of the Painted Desert's badlands, about 1 m across: swelling bentonite clay dried into a puffy, "
+     "cracked \"popcorn\" crust of little rounded lumps, a soft pale lavender-grey, with fine dust between the lumps "
+     "and a few small chips of red and white petrified wood",
+     "Later: Level 13, the Painted Desert (its hills' bands are coloured in the game)."),
+    ("ground_desert_pavement", "Desert pavement (California)", "ground",
+     "a desert pavement in the Colorado Desert: pebbles 1 to 4 cm packed tightly side by side, varnished dark brown to "
+     "black on top, a few paler pink and grey ones among them, set in pale tan silt that shows between them",
+     "Later: Level 18, Highway 78's flats."),
+    ("ground_wash_sand", "Dry wash sand (California)", "ground",
+     "the bed of a dry desert wash in Anza-Borrego: coarse, loose tan and grey granite sand with small rounded pebbles "
+     "and a few cobbles, swept into faint ripples by the last flash flood, with fine pale silt in the hollows",
+     "Later: Level 18, the Texas Dip's sand in San Felipe Wash."),
+    ("ground_dune_sand", "Dune sand (California)", "ground",
+     "the fine, clean sand of the Algodones Dunes, pale honey-gold, combed by the wind into small, even ripples a few "
+     "centimetres apart running across the square from left to right",
+     "Later: Level 18, the Glamis dunes and the drifts on the road."),
+    # ---- grass tufts, cut out
+    ("grass_verge_tufts", "Short verge grass (Illinois)", "tufts",
+     "the short grass of a mown Illinois highway verge in late September, grown back 20 to 40 cm since its last "
+     "mowing: fine blades, green at their base and turning olive and straw-gold above, a few stems with small nodding "
+     "seed heads, and dry, bent, bleached blades among the green",
+     "The verge's short grass (grass_tuft), close to the car."),
+    ("grass_dry_tufts", "Dry straw grass (Illinois and Texas)", "tufts",
+     "the dead, dry grass of a roadside in a dry autumn: whole tufts gone straw, bleached pale gold and tan with grey "
+     "tips, stiff and brittle, some blades broken and lying over, a few empty seed heads",
+     "The dry patches of the verges (grass_tuft), mixed in with the green tufts."),
+    ("grass_shortgrass_tufts", "Buffalo grass and blue grama (Oklahoma)", "tufts",
+     "tufts of the shortgrass prairie of western Oklahoma in early October: low, curly, grey-green buffalo grass 10 to "
+     "15 cm high, and blue grama with fine thin stems about 30 cm tall each carrying one curved, eyelash-shaped seed "
+     "head, the blades going straw-brown at their tips",
+     "Oklahoma's short grass close by (grass_tuft_prairie)."),
+    ("grass_desert_bunch", "Desert bunchgrass (Arizona and California)", "tufts",
+     "bunchgrasses of the desert Southwest in October: big galleta, a dense clump of stiff, woody, grey-green to "
+     "straw-coloured stems 50 to 70 cm tall, and desert needlegrass, a tuft of fine, wiry blades with long silvery "
+     "awns, both dry and pale after the summer",
+     "Later: Levels 13 to 18, the desert verges."),
+]
+
+
+def photo(name, file, title, layout, after, what, attach, used, group="nature"):
+    lay, g_lay = LAYOUT[layout]
+    path = (GROUND_DIR if group == "ground" else NATURE_DIR) + file
+    style, g_style = (GROUND_STYLE, G_GROUND_STYLE) if layout == "ground" else (PHOTO_STYLE, G_PHOTO_STYLE)
+    lead_c = f"Use the attached sheet ({attach}) for the kind and colour of the leaves, and match them. " if attach else ""
+    lead_g = (f"Use the uploaded sheet ({attach}) as the reference for the kind and colour of the leaves, and match "
+              f"them. ") if attach else ""
+    if layout in ("tile", "ground"):
+        chatgpt = f"Square 1:1 image.\n\n{lead_c}A seamless, tileable texture photograph of {what}. {lay}\n\n{style}"
+        gemini = (f"Create a 1:1 square image.\n\n{lead_g}A seamless, tileable texture photograph of {what}. {g_lay}"
+                  f"\n\n{g_style}")
+    else:
+        chatgpt = (f"Square 1:1 image.\n\n{lead_c}A cut-out reference photograph of {what}. {lay} {CUTOUT}"
+                   f"\n\n{style}")
+        gemini = (f"Create a 1:1 square image.\n\n{lead_g}A cut-out reference photograph of {what}. {g_lay} {G_CUTOUT}"
+                  f"\n\n{g_style}")
+    made = (ROOT / path).exists()
+    where = in_game(name) if made else ""
+    return dict(name=name, kind="photo", group=group, title=title, start=False, optional=False, file=path,
+                shape="Square 1:1", gshape="1:1 square", chatgpt=chatgpt, gemini=gemini, attach=[attach] if attach else [],
+                used=used, after=after, note="",
+                status="used" if where else ("photo" if made else "wanted"),
+                statusLabel=STATUS["used" if where else ("photo" if made else "wanted")],
+                statusText=(f"`{path}` is in the game: {where}." if where else
+                            f"`{path}` is in the repo, not in the game yet." if made else f"Save it as `{path}`."))
+
+
+def in_game(name):
+    """Where a photo is used, read from the repo: a ground tile the shaders lay (tools/textures/ground_tiles.py), or a
+    sheet the tree builder cuts onto its cards and bark (tools/blender/r66_trees.py); "" if neither."""
+    if (ROOT / "Assets/OneLastDrive/Resources/Ground" / (name + "_color.jpg")).exists():
+        return f"a ground tile (`Resources/Ground/{name}_color.jpg`), laid by the ground and road shaders near the car"
+    if f'"{name}"' in (ROOT / "tools/blender/r66_trees.py").read_text():
+        return "cut onto the models' cards and bark by `tools/blender/r66_trees.py`"
+    return ""
+
+
+# The trees' sheets are shapes for the tree builder, not for Meshy.
+NOT_MESHY = {"tree_cottonwood", "tree_dead", "tree_cedar", "bush"}
+
+
+def nature_records():
+    """The nature group: each view sheet followed by its photo sheets, then the corn and grasses, then the rocks."""
+    sheets = {n[0]: sheet("nature", *n) for n in NATURE}
+    for name, r in sheets.items():
+        r["meshy"] = name not in NOT_MESHY
+    photos = [photo(*p) for p in PHOTOS]
+    out = []
+    for n in NATURE:
+        out.append(sheets[n[0]])
+        out += [p for p in photos if p["after"] == n[0]]
+        if n[0] == "bush":
+            out += [p for p in photos if not p["after"]]
+    return out
+
+
 def records():
     recs = [character(c) for c in CHARACTERS]
     recs += [sheet("vehicles", *v) for v in VEHICLES]
     recs += [sheet("route66", *v) for v in PROPS]
     recs += [sheet("upgrades", *v) for v in UPGRADES]
+    recs += nature_records()
+    recs += [photo(n, n + ".png", t, lay, "", what, "", used, "ground") for n, t, lay, what, used in GROUND_PHOTOS]
     # Every model in the game has a sheet or is kept scripted (or is an upgrade that stays scripted).
-    have = {r["name"] for r in recs}
+    have = {r["name"] for r in recs} | set(PARTS_NO_SHEET) | set(GROWN_NO_SHEET)
     for kit in ("characters", "cars", "route66"):
         for p in sorted((MODELS / kit).glob("*.json")):
             if p.stem.endswith("_kit"):
@@ -1202,6 +1653,8 @@ def records():
     for name in KEEP_SCRIPTED:
         assert name not in have, name
     for r in recs:
+        if r["kind"] == "photo":
+            continue      # its status is its image's (photo())
         kit = r["model"].split("/")[2]
         r["status"], r["statusLabel"], r["statusText"] = status(kit, r["name"])
     order = {g[0]: i for i, g in enumerate(GROUPS)}
@@ -1244,6 +1697,17 @@ def howto(t):
     if t == "gemini":
         steps.append("If the shape comes out wrong, reply: *Make this same image in a 3:2 landscape shape* (or the "
                      "shape shown).")
+    steps.append(f"**Trees, plants, crops and rocks:** the rocks, the hay bale and the trees' shapes are view sheets "
+                 f"like the props. The rest are photo sheets on magenta: paste the prompt ({att} the sheet its card "
+                 "names, if any), check that the background is one flat magenta with sharp edges and no sunlight on "
+                 "the plant, and save it with the name shown in `art/references/nature/`. Commit them or upload them "
+                 "in the chat: I cut them out and build them into the trees, bushes, corn and verges.")
+    steps.append("**Ground (soil, gravel and grass):** the ground tiles are seen straight down and must repeat without a "
+                 "seam: before you save one, check that it has no horizon, no sun or cast shadows, no single thing that "
+                 "stands out, and edges that would meet if it were laid beside itself (regenerate it if not, or ask: "
+                 "*Make the edges continue into each other so it tiles seamlessly, and keep everything else the same*). "
+                 "Save each with the name shown in `art/references/ground/`. The grass tufts are photo sheets on magenta "
+                 "like the grasses above.")
     steps += [
         "Cut each sheet into `<name>_front.png`, `<name>_left.png`, `<name>_right.png` and `<name>_back.png` (the web "
         "version does it) and keep them beside it in `art/references/`.",
@@ -1329,16 +1793,21 @@ def markdown(recs, t):
     sheets = sum(1 for r in recs if r["kind"] == "sheet")
     chars = sum(1 for r in recs if r["kind"] == "character")
     lines += ["## Which assets", "",
-              f"{len(recs)} assets: {chars} people and zombies with four view prompts each ({count['people']} people, "
-              f"{count['zombies']} zombies, {count['optional']} optional story characters), and {sheets} 2 by 2 "
-              f"sheets ({count['vehicles']} vehicles, {count['route66']} props and buildings, {count['upgrades']} "
-              "upgrades). Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).", "",
+              f"{len(recs)} images: {chars} people and zombies with four view prompts each ({count['people']} people, "
+              f"{count['zombies']} zombies, {count['optional']} optional story characters), {sheets} 2 by 2 "
+              f"sheets ({count['vehicles']} vehicles, {count['route66']} props and buildings, "
+              f"{sum(1 for r in recs if r['group'] == 'nature' and r['kind'] == 'sheet')} trees, plants and rocks, "
+              f"{count['upgrades']} upgrades), and {sum(1 for r in recs if r['kind'] == 'photo')} photo sheets of "
+              "leaves, bark, crops, grasses and the ground. Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).", "",
               "Where they stand: " + ", ".join(f"{sum(1 for r in recs if r['status'] == k)} {w}" for k, w in (
                   ("meshy", "in the game from your Meshy models"), ("parts", "built from parts after their sheets"),
-                  ("scripted", "scripted stand-ins"), ("wanted", "not made yet"))) + ". Each asset says which below; "
+                  ("grown", "grown in Blender"), ("sculpted", "sculpted in Blender"), ("scripted", "scripted stand-ins"),
+                  ("used", "photos in the game"), ("photo", "images made, waiting to be built in"),
+                  ("wanted", "not made yet"))) + ". Each asset says which below; "
               "the prompts of the ones in the game from Meshy describe them as delivered.", "",
               "Kept scripted, with no sheet (Meshy won't do them better): " + ", ".join(f"`{n}`" for n in KEEP_SCRIPTED)
-              + ", and the upgrades " + ", ".join(f"`{n}`" for n in scripted_upgrades()) + ".", ""]
+              + ", and the upgrades " + ", ".join(f"`{n}`" for n in scripted_upgrades()) + ". Built from parts with "
+              "no sheet (the towns' and farms' pieces): " + ", ".join(f"`{n}`" for n in PARTS_NO_SHEET) + ".", ""]
     lines += ["## Meshy settings", "",
               "From [MESHY_PROMPTS.md](../MESHY_PROMPTS.md#7-meshy-settings): Meshy renames options between versions, "
               "so pick the closest one if a name differs.", "",
@@ -1369,8 +1838,15 @@ def markdown(recs, t):
                 continue
             shape = r["gshape"] if g else r["shape"]
             files = ", ".join(f"`{a}`" for a in r["attach"]) or "nothing"
-            lines += [f"{flag}Save as `{r['file']}` · {shape} · {att}: {files} · Meshy target {r['polycount']:,} "
-                      f"triangles · Model: `{r['model']}`", ""]
+            if r["kind"] == "photo":
+                lines += [f"Save as `{r['file']}` · {shape} · {att}: {files} · Used for: {r['used']}", "",
+                          "```text", r[key], "```", ""]
+                continue
+            if r.get("meshy", True):
+                lines += [f"{flag}Save as `{r['file']}` · {shape} · {att}: {files} · Meshy target {r['polycount']:,} "
+                          f"triangles · Model: `{r['model']}`", ""]
+            else:
+                lines += [f"{flag}Save as `{r['file']}` · {shape} · {att}: {files} · For the tree builder's shape, not Meshy", ""]
             if r["note"]:
                 lines += [f"Note: {r['note']}", ""]
             lines += ["```text", r[key], "```", ""]

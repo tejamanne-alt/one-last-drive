@@ -125,7 +125,7 @@ Gang and boss vehicles follow the same rules. The boss tow rig also has:
 ### Characters (`kit: characters`)
 
 Characters are **segmented puppets**, not skinned meshes, so the game can pose them
-procedurally and step their animation on twos. Each part is its own mesh, parented
+procedurally. Each part is its own mesh, parented
 directly to the root, with its origin at its joint:
 
 | Node | Joint |
@@ -145,6 +145,73 @@ and hands, comic proportions.
 A single mesh (or a few) per model. Moving sub-parts get their own named meshes
 (for example `Rotor` on the windmill). Upgrades have their origin at the attach
 point they bolt onto and face forward like the car.
+
+### Trees, shrubs and corn (grown, `tools/blender/r66_trees.py`)
+
+`tree_cottonwood`, `tree_dead`, `tree_cedar` (an eastern red cedar, Oklahoma's: a narrow cone on one leader),
+`bush` (a roadside shrub), `corn_patch`, `verge_grass` (a 3 m run of an Illinois
+verge's grass and weeds, eight plants) and `grass_tuft` (a 2 m patch of the short grass between them, fourteen tufts
+about half a metre high), and Oklahoma's `prairie_grass` and `grass_tuft_prairie` (the same, of its range grasses),
+are grown, not built from parts: the trees' wood by space colonisation, sized by the pipe model, their foliage as
+alpha-cut cards. Their leaves, twigs, bark, corn plants and grasses are the owner's photographs (29 Nov 2026,
+`art/references/nature/` and the ground group's tufts): keyed off their magenta, the part-magenta edges pulled to the
+plant's own colour and the image tool's pink cast taken back to straw and copper, the sprays fanned into clusters at
+their real size, the barks made seamless (`tools/textures/photo_lib.py`); the cottonwood's leaves toned to a summer
+cottonwood's mid green (the look test found them pale yellow-olive under the low sun). The rules they add:
+
+- **Parts.** `Body` is the wood (ComicToon, textured). `Leaves` are the cards (ComicFoliage: alpha cut at 0.5,
+  rising to all cut within 0.6 m of the camera and along the line from the camera to the car (1.6 m either side,
+  up to the car's tail; `ChaseCamera` shares the car's place as `_OLD_ViewFocus`), so the corn and tall grass the
+  car drives through never hide it or fill the screen; shadows keep every leaf; and where the car has driven off the
+  road, laid down flat, each plant its own way, and they stay down (`Game/Rendering/Trample.cs`: a 128 m map of the
+  ground it crushed, half a metre a cell, following the car),
+  both faces, light through the leaves; `ComicMaterials.For` picks it for any part named `Leaves...`, a copy of
+  `Resources/Materials/ComicFoliage.mat` so a build keeps its instanced variants). The corn is all `Leaves`.
+- **Levels of detail.** `Body.LOD1` and `Leaves.LOD1` hold the limbs and a third of the clusters, larger;
+  `Leaves.LOD2` is three crossed cards with a picture of the whole model. `SceneryView` picks by distance (the
+  whole model nearer than 14 of its heights, LOD1 to 45, LOD2 beyond; models under a thousand triangles whole,
+  the grass, corn and bush, skip LOD1 and stay whole to 50 heights), and nothing swaps outright: across a band 20%
+  of the distance wide both versions draw and `ComicFoliage` dissolves the leaves of one into the other, pixel for
+  pixel, shadows too; at its reach each plant fades out over the last fifth. The wood (`ComicToon`) changes at a
+  band's middle, or stays to its far end where only the picture follows (until 30 Nov 2026 every swap was outright,
+  a bush's at 15 and 52 m, and the owner saw the trees and bushes "glitching and re-rendering"). The level's own
+  plants (its `Props`) are drawn with the scenery too, a knocked-down tree hidden there; a model spawned on its own
+  still gets a `LODGroup` (`ModelLibrary.AddLods`).
+- **The corn** (`corn_patch`) is sown as a field is: eight rows 0.76 m apart, each card a rendered run of a row,
+  four or five plants 2.4 to 2.8 m tall with broad leaves (the lowest yellowed), ears and golden tassels. (One plant
+  a card, about one a square metre, left it see-through until 29 Nov 2026; a field has about seven.) Its cards'
+  normals lean up, each its own way, so patches side by side light alike.
+- **Bark** is a braided network of dark furrows between long pale plates (until 29 Nov 2026, black diamonds).
+- **The colour map** is `<name>_color.png` (1024 px, with alpha). Its pictures keep Blender's unpremultiplied colour
+  (a second division by alpha whitened every leaf's and blade's edge until 29 Nov 2026). Its clear pixels carry the leaves' own colour,
+  so mipmaps don't darken the edges, and the importer keeps each mip's alpha coverage. The manifest names it
+  (`"texture"`), and every face carries UV2 = (0, 1).
+- **The far picture** (`LOD2`) is rendered flat (map times vertex colour, unshaded) with its colour left as Blender
+  writes it, unpremultiplied. Until 29 Nov 2026 it was divided by alpha a second time, which turned the part-clear
+  pixels white: thin grass far off stood along the verges as a white band.
+
+### Rocks (sculpted and baked, `tools/blender/r66_rocks.py`)
+
+`rock_granite` is an Illinois fieldstone (`art/references/rock_granite_views.png`): the same sculpt made a rounded
+dome with no strata, pink and grey with black and white crystals in its bake, lichen on top, rust down its sides,
+1,000 triangles. `rock_large` and `rock_small` are red sandstone, as `art/references/rock_large_views.png` has them. Each is sculpted
+at about 160,000 vertices (a block split by fracture planes, its faces broken into cells set at small tilts, strata
+grooves, fine grit), coloured (strata, one pale band, desert varnish down the steep faces, sand on top, soil at the
+foot) and baked onto a game mesh of 2,400 or 900 triangles as a textured model's three maps (`_color` darkened by
+the sculpt's own ambient occlusion, `_normal`, `_surface`), lit by ComicToon as the Meshy models are. They were
+faceted gems of 80 and 160 triangles until 29 Nov 2026. A Meshy model of any of them would replace its sculpt.
+
+![The sheet, the large rock and the small one](previews/rocks.jpg)
+
+### The round hay bale (`tools/blender/r66_bale.py`)
+
+`hay_bale` is a textured model of about 900 triangles, a bale 1.6 m across lying on its side, barrelled and squashed
+where it sits. Its mesh is laid out so that every texel's place on the bale is known, and its three maps are worked
+out texel by texel: straw wound round its face with twine across it, greyed on top by the weather and stained where it
+sits; on its ends the rolled layers in a ragged spiral, straw sticking out; the relief of both in the normal map. It
+was a smooth drum with a painted spiral until 29 Nov 2026.
+
+![The bale in a field at golden hour, backlit](previews/hay_bale.jpg)
 
 ## Props and buildings modelled from parts
 
@@ -203,6 +270,16 @@ cars kit's `Front` marker. They all come from Meshy
   of the atlas. Parts added in Blender (lamp glow, June's sketchbook) use the atlas as usual. Paint,
   skin and cloth tints don't reach textured faces; `_TextureTint` does (a wrecked gang car darkens, the
   tow rig's weak points redden as they take damage).
+- **Their normal and surface maps** (since 29 Nov 2026; owner: "make use of them for great texture"). Beside the
+  colour map, at its size: `<name>_normal.jpg`, Meshy's tangent-space normal map (+Y up, as glTF writes it), and
+  `<name>_surface.jpg`, its metallic-roughness map as glTF packs it (green roughness, blue metal). Both are data,
+  imported linear. ComicToon bends a textured face's normal by the first (its frame from screen derivatives, so the
+  meshes carry no tangents) and lights it by the second, so seams, rivets, brick and tread show, and chrome, bare
+  steel, paint, rust and rubber each shine as they should. `wreck_compact` and `wreck_vintage` came with colour only.
+  The part-built buildings (stores, houses, farmhouse, barn, church, sheds, bins, silo) have a `_normal.jpg` derived
+  from their own colour map (`tools/blender/derived_normal.py`, written by `r66_common.build` on every rebuild). The
+  colour map's dark lines are the recesses (mortar, board edges, shingle rows, window gaps), so they shade under a
+  low sun instead of reading as paint (owner, 29 Nov 2026: "Their textures are very bad").
 - **Real-world sizes.** Each vehicle is scaled to its real counterpart's length, and its catalog size
   (`VehicleSpec` width, length, height and wheelbase) matches the model: the Stratos 4.78 m, the
   Volta 4.26 m, the Kestrel 4.72 m, the Stallion 4.7 m, the Thoroughbred 4.75 m, the Coronet 5.3 m,
@@ -230,18 +307,26 @@ cars kit's `Front` marker. They all come from Meshy
   Unity humanoid bone names (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftUpperArm`,
   `LeftLowerArm`, `LeftHand`, `LeftUpperLeg`, `LeftLowerLeg`, `LeftFoot`, and the `Right` ones).
   Rest pose is Meshy's relaxed A-pose, facing -Y, feet on the ground. The game turns the bones with
-  the same poses it gives the puppets (`CharacterPuppet`). June's `Prop.Sketchbook` rides on her
+  the same poses it gives the puppets (`CharacterPuppet`). Unity imports every character with a legacy rig
+  (`OneLastDriveImport`), so the skin follows those bones; with no rig, Cal, June and the rider came in as
+  rigid meshes standing in their rest pose, and seated in the car their legs hung through its floor (found
+  30 Nov 2026, when the side-on camera looked under the car). June's `Prop.Sketchbook` rides on her
   `RightHand` bone. Their manifests list the main joints under `nodes` and add `"skinned": true`
   and `"arm_clear"`: how far out from straight down, in degrees, the game hangs the upper arms so
-  the hands clear the body (7; the bloater 30, the brute 36). Heights: Cal and the rider 1.80, June
+  the hands clear the body (7; the bloater 30, the brute 36). One holding something modelled into its hand adds
+  `"holds"`, the hand (`"right"` for the attendant's fuel nozzle): the game keeps that arm low, so the hose isn't
+  stretched across the frame. Heights: Cal and the rider 1.80, June
   1.40, the shambler, runner and bloater 1.75, the waitress 1.68, the student 1.65, the brute 2.60.
 - **The infected carry clips** from their `*_animations.fbx`: `WalkSlow` (Walk_Slowly_and_Look_Around),
   `Walk`, `Run`, `Hit` (Hit_Reaction_to_Waist or Hit_Reaction_1, turned to face forward), `Thrown`
   (Shot_and_Blown_Back) and `Fall` (Shot_in_the_Back_and_Fall), both pinned in place since the game
-  moves the body, and `Attack` (Zombie_Scream). Each goes out as an FBX take, `Armature|<clip>`, keyed
+  moves the body, and `Attack` (Zombie_Scream; baked, but the game poses the blows at the car in code instead, [ZOMBIES.md](ZOMBIES.md)). Each goes out as an FBX take, `Armature|<clip>`, keyed
   15 times a second; Unity imports them as legacy animation and `CharacterPuppet` plays them by name,
-  stepped on twos. The manifest lists them with their length in seconds (`"clips"`) and adds
-  `"clip_source"`.
+  every frame. The manifest lists them with their length in seconds (`"clips"`) and adds
+  `"clip_source"`. Two are trimmed at the bake (`ZOMBIE_CLIPS` in `meshy_import.py`): `WalkSlow` keeps only
+  its stepping (Meshy's stands still for its first 2.2 s and last second, and a shambler sliding along in
+  that stretch looked stuck), cut where the pose comes round so it loops clean, and `Thrown` starts at the
+  blow (Meshy's walks backwards for 0.65 s first, so a thrown body flew up standing).
 - Every one adds `"source"`, the file in `art/meshy/` it came from.
 
 ## Manifests
@@ -269,7 +354,12 @@ Per model (`<name>.json`):
 ```
 
 `size` is the bounding box (width, height, length). `nodes` lists the origin of
-every named node. The last block is for cars only. Characters add `"height"` (and the Meshy ones
+every named node. The last block is for cars only. Every vehicle also has a `"deck"`: the top of its
+body every `step` (0.1) metres from `z0` forward, the first surface met looking straight down, along
+the centre line (`mid`) and at `side_x` either side (`side`, the lower of the two). The infected that
+get on lie along it and hang off its sides (`EntityViews.RiderPose`). The game can't measure a model
+itself, since meshes import unreadable. `kit_lib.deck_profile` writes it on export, and
+`tools/blender/car_decks.py` adds it to a car exported before it existed. Characters add `"height"` (and the Meshy ones
 `"skinned"`, `"arm_clear"`, `"texture"` and `"source"`).
 Props add `"footprint": [width, length]` for collision.
 

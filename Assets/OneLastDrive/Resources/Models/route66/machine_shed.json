@@ -1,0 +1,17 @@
+{
+  "name": "machine_shed",
+  "kit": "route66",
+  "display_name": "Machine Shed",
+  "size": [18.7, 7.0, 12.7],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 7.35]
+  },
+  "triangles": 290,
+  "footprint": [18.0, 12.0],
+  "category": "farm",
+  "solid": true,
+  "texture": "machine_shed_color",
+  "source": "art/references/machine_shed_views.png",
+  "method": "parts"
+}

@@ -1,0 +1,25 @@
+// Leaves as ComicFoliage.shader's fragLeaf draws them: cut out by their alpha, lit through bent normals, light
+// through the leaves toward the sun.
+#include "ComicLight.cginc"
+#include "common.hlsl"
+
+sampler2D _BaseMap;
+float _Cutoff;
+
+struct PSIn { float4 pos : SV_Position; float4 uvPart : TEXCOORD0; float4 color : TEXCOORD1; float3 wn : TEXCOORD2; float3 wp : TEXCOORD3; };
+
+float4 main(PSIn i) : SV_Target
+{
+    float4 tex = tex2D(_BaseMap, i.uvPart.xy);
+    float far = saturate(distance(i.wp, _CamPos.xyz) / 120.0);
+    clip(tex.a - lerp(_Cutoff, _Cutoff * 0.55, far));
+    float3 albedo = tex.rgb * i.color.rgb;
+    float fog = OLD_FogAmountAt(i.wp, _CamPos.xyz);
+    float3 V = normalize(_CamPos.xyz - i.wp);
+    float3 L = normalize(_LightDir.xyz);
+    float atten = OLD_PreviewShadow(i.wp);
+    float3 col = OLD_Shade(albedo, normalize(i.wn), V, L, _LightCol.rgb, atten, 5.0);
+    col += albedo * _LightCol.rgb * atten * pow(saturate(dot(V, -L)), 3.0) * 0.45;
+    col = lerp(col, _OLD_FogColor.rgb, fog);
+    return float4(col, 1.0);
+}

@@ -1050,6 +1050,54 @@ def triangle_count(objects):
     return tris
 
 
+def deck_profile(objs, step=0.1):
+    """
+    The top of a vehicle along its length, for whatever rides on it (the infected that leap on lie across the bonnet
+    and the boot, and hang off the doors): the height of the first surface met looking straight down, every ``step``
+    metres from the back to the front, along the centre line ("mid") and at ``side_x`` either side, the window line's
+    reach ("side", the lower of the two). Unity metres: z forward, y up, x across (``to_unity``).
+    The game can't measure the model itself (meshes import unreadable), so it reads this from the manifest.
+    """
+    from mathutils.bvhtree import BVHTree
+    import bmesh
+    dg = bpy.context.evaluated_depsgraph_get()
+    bm = bmesh.new()
+    for o in objs:
+        if o.type != "MESH":
+            continue
+        tmp = bmesh.new()
+        tmp.from_object(o, dg)
+        tmp.transform(o.matrix_world)
+        me = bpy.data.meshes.new("_deck")
+        tmp.to_mesh(me)
+        bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
+        tmp.free()
+    if not bm.verts:
+        bm.free()
+        return None
+    tree = BVHTree.FromBMesh(bm)
+    lo = Vector((min(v.co.x for v in bm.verts), min(v.co.y for v in bm.verts), min(v.co.z for v in bm.verts)))
+    hi = Vector((max(v.co.x for v in bm.verts), max(v.co.y for v in bm.verts), max(v.co.z for v in bm.verts)))
+    bm.free()
+    top = hi.z + 1.0
+
+    def down(bx, by):
+        hit = tree.ray_cast(Vector((bx, by, top)), Vector((0, 0, -1)), top - lo.z + 1.0)
+        return 0.0 if hit[0] is None else hit[0].z - lo.z
+
+    side_x = round(max(hi.x, -lo.x) * 0.72, 2)
+    # Unity z = -Blender y: walk Blender y from the front (lo.y) to the back, written back to front in Unity z.
+    z0 = math.floor(-hi.y / step) * step
+    n = int(math.ceil((-lo.y - z0) / step)) + 1
+    mid, side = [], []
+    for i in range(n):
+        by = -(z0 + i * step)
+        mid.append(round(down(0.0, by), 2))
+        side.append(round(min(down(side_x, by), down(-side_x, by)), 2))
+    return {"z0": round(z0, 2), "step": step, "side_x": side_x, "mid": mid, "side": side}
+
+
 def export_model(name, kit, display_name=None, extra=None, footprint=None, out_dir=None, smooth=False):
     """Write ``<kit>/<name>.fbx`` and ``<name>.json`` from the current scene.
 
@@ -1095,6 +1143,10 @@ def export_model(name, kit, display_name=None, extra=None, footprint=None, out_d
         manifest["footprint"] = _round(fp, 3)
     if extra:
         manifest.update(extra)
+    if kit == "cars":
+        deck = deck_profile(objs)
+        if deck:
+            manifest["deck"] = deck
 
     path = os.path.join(out_dir, name + ".fbx")
     for o in bpy.context.scene.objects:

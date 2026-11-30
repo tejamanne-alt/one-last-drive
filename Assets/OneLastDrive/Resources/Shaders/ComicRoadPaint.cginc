@@ -1,0 +1,141 @@
+// One Last Drive: the road, painted per pixel in its own metres (ComicRoad.shader). Plain HLSL with no Unity
+// includes, so tools/shaders compiles it on its own.
+//
+// The road fills half the screen, and it was one flat colour with plastic strips for lines (owner, 29 Nov 2026:
+// "cinema realistic with a comic tone"). Real two-lane blacktop, as drive-2099's roads research measured it:
+//   - tone patches where it was resurfaced, and rectangular repairs sealed in fresher, darker tar;
+//   - two tyre-polished tracks down each lane and an oil band between them;
+//   - hairline cracks across and along it, a crumbling edge, and the stone's grain close to the camera (the owner's
+//     photographs of old chip-seal and shoulder gravel, ComicGroundPhoto.cginc; 29 Nov 2026: "use them effectively");
+//   - white edge lines and the yellow centre dashes (3.5 m on, 5.5 m off), worn where the tyres cross them;
+//   - shoulders of mottled gravel with their own wheel ruts.
+// uv: x metres across from the centre line (right +), y metres along. kind: 0 asphalt, 1 shoulder.
+// halfWidth: the asphalt's half width, negative for a road with no centre line. slope: the surface's relief, dh/duv,
+// for OLD_RoadBend.
+
+#ifndef OLD_ROAD_PAINT_INCLUDED
+#define OLD_ROAD_PAINT_INCLUDED
+
+float4 _OLD_LaneLineC;     // the centre line's yellow (linear)
+float4 _OLD_RoadLayers;    // the ground photos of x the asphalt, y the shoulder (GroundPhotos.cs)
+
+#include "ComicGroundPhoto.cginc"
+
+float OLD_RoadHash(float2 p)
+{
+    float3 p3 = frac(float3(p.x, p.y, p.x) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return frac((p3.x + p3.y) * p3.z);
+}
+
+float OLD_RoadNoise(float2 p)
+{
+    float2 i = floor(p);
+    float2 f = p - i;
+    float2 u = f * f * (3.0 - 2.0 * f);
+    float a = OLD_RoadHash(i);
+    float b = OLD_RoadHash(i + float2(1.0, 0.0));
+    float c = OLD_RoadHash(i + float2(0.0, 1.0));
+    float d = OLD_RoadHash(i + float2(1.0, 1.0));
+    return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+}
+
+// A thin dark line where a noise field crosses its middle: a crack. width in noise units, anti-aliased.
+float OLD_Crack(float2 p, float width)
+{
+    float n = OLD_RoadNoise(p) * 0.65 + OLD_RoadNoise(p * 2.3 + 11.0) * 0.35;
+    float d = abs(n - 0.5);
+    float aa = fwidth(n) + 0.0001;
+    return 1.0 - smoothstep(width, width + aa * 1.5, d);
+}
+
+float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth, inout float2 slope)
+{
+    float across = uv.x, along = uv.y;
+    float hw = abs(halfWidth);
+    float2 dx = ddx(uv), dy = ddy(uv);
+    float px = 0.5 * (abs(dx.x) + abs(dy.x) + abs(dx.y) + abs(dy.y));  // metres a pixel covers here: detail fades with it
+    float pnear = OLD_PhotoNear(px);
+    float seed = OLD_RoadNoise(uv / 4.3);
+
+    if (kind > 0.5)
+    {
+        // The shoulder: gravel, mottled, with a wheel rut where cars have pulled over; its stones the photo's.
+        float g = OLD_RoadNoise(uv * float2(2.5, 1.2)) * 0.6 + OLD_RoadNoise(uv * 9.0) * 0.4;
+        float3 col = base * (0.82 + 0.32 * g);
+        float rut = 1.0 - smoothstep(0.15, 0.45, abs(abs(across) - (hw + 1.1)));
+        col *= 1.0 - 0.12 * rut;
+        return OLD_GroundPhoto(col, _OLD_RoadLayers.y, uv, dx, dy, pnear, seed, slope);
+    }
+
+    float3 col = base;
+    // Resurfaced in patches: broad tone shifts 30-80 m long.
+    float patch = OLD_RoadNoise(float2(along / 47.0, across / 6.0 + 3.0));
+    col *= 0.9 + 0.18 * smoothstep(0.42, 0.58, patch);
+    // Repairs: now and then a rectangle sealed in fresher, darker tar across part of a lane, the old road's grain
+    // still showing through, its saw-cut edge sealed with a thin line of crack sealer. (It was one flat tone with a
+    // knife-sharp edge, and read in the game's night frame as a rectangle laid on the road; 30 Nov 2026.)
+    float cell = floor(along / 23.0);
+    float h = OLD_RoadHash(float2(cell, 7.3));
+    if (h > 0.55)
+    {
+        float c0 = (OLD_RoadHash(float2(cell, 1.9)) - 0.5) * hw * 1.4;
+        float w0 = 0.8 + 1.6 * OLD_RoadHash(float2(cell, 4.1));
+        float a0 = cell * 23.0 + 4.0 + 10.0 * OLD_RoadHash(float2(cell, 9.7));
+        float l0 = 1.5 + 5.0 * OLD_RoadHash(float2(cell, 2.3));
+        // How far inside the rectangle (metres, negative outside), and a pixel's width in metres to soften its edge.
+        float inner = min(w0 - abs(across - c0), l0 * 0.5 - abs(along - a0 - l0 * 0.5));
+        float aa = fwidth(along) + fwidth(across) + 0.005;
+        float inside = smoothstep(-aa, aa, inner);
+        float seam = inside * (1.0 - smoothstep(0.03, 0.06 + aa, inner));
+        col *= lerp(1.0, 0.8 + 0.1 * OLD_RoadNoise(uv * 5.0), inside);
+        col *= 1.0 - 0.3 * seam;
+    }
+    // Two lanes, each with two tyre-polished tracks and an oil band between them.
+    float lane = hw * 0.5;
+    float lc = across >= 0.0 ? lane : -lane;
+    float t = abs(across - lc);
+    float tracks = 1.0 - smoothstep(0.25, 0.55, abs(t - 0.85));
+    col *= 1.0 - 0.13 * tracks;
+    float oil = (1.0 - smoothstep(0.15, 0.45, t)) * (0.6 + 0.4 * OLD_RoadNoise(float2(along / 3.0, across * 2.0)));
+    col *= 1.0 - 0.1 * oil;
+    // Cracks: long ones down the joints, short ones across, thin as a hair.
+    float cracks = OLD_Crack(float2(across * 0.9, along * 0.08), 0.012) * smoothstep(0.55, 0.7, OLD_RoadNoise(float2(along / 19.0, 1.3)));
+    cracks = max(cracks, OLD_Crack(float2(along * 0.35, across * 0.12 + 5.0), 0.01) * smoothstep(0.6, 0.75, OLD_RoadNoise(float2(along / 13.0, 8.1))));
+    col *= 1.0 - 0.35 * cracks * saturate(1.5 - px * 8.0);
+    // The edge crumbling into the shoulder.
+    float edge = smoothstep(hw - 0.35, hw, abs(across)) * OLD_RoadNoise(uv * 4.0);
+    col = lerp(col, base * 1.25, edge * 0.6);
+    // The stone in the asphalt, close to the camera: the photo's chips of aggregate, worn pale on top, in the binder.
+    col = OLD_GroundPhoto(col, _OLD_RoadLayers.x, uv, dx, dy, pnear, seed, slope);
+
+    // The lines: white at both edges, the yellow centre dashes, worn where the tyres cross them.
+    float wear = smoothstep(0.25, 0.7, OLD_RoadNoise(uv * float2(3.0, 0.7))) * 0.55 + 0.3 * OLD_RoadNoise(uv * 11.0);
+    float lineAa = fwidth(across) * 0.75 + 0.002;
+    float edgeLine = 1.0 - smoothstep(0.07 - lineAa, 0.07 + lineAa, abs(abs(across) - (hw - 0.37)));
+    col = lerp(col, float3(0.78, 0.77, 0.73), edgeLine * (1.0 - wear * 0.6));
+    if (halfWidth > 0.0)
+    {
+        float dash = step(frac(along / 9.0), 3.5 / 9.0);
+        float centre = (1.0 - smoothstep(0.09 - lineAa, 0.09 + lineAa, abs(across))) * dash;
+        col = lerp(col, _OLD_LaneLineC.rgb, centre * (1.0 - wear * 0.5));
+    }
+    return col;
+}
+
+// The road's normal bent by its relief (slope: dh/duv, uv in metres). The road's mesh has no tangents, so the
+// directions of uv's x and y on the surface come from how wp and uv change across the pixel.
+float3 OLD_RoadBend(float3 N, float3 wp, float2 uv, float2 slope)
+{
+    float3 dp1 = ddx(wp), dp2 = ddy(wp);
+    float2 du1 = ddx(uv), du2 = ddy(uv);
+    float3 p2 = cross(dp2, N), p1 = cross(N, dp1);
+    float side = dot(dp1, p2) < 0.0 ? -1.0 : 1.0;
+    float3 tx = (p2 * du1.x + p1 * du2.x) * side;      // the way uv's x grows along the surface
+    float3 ty = (p2 * du1.y + p1 * du2.y) * side;
+    tx *= rsqrt(max(dot(tx, tx), 1e-12));
+    ty *= rsqrt(max(dot(ty, ty), 1e-12));
+    return normalize(N - slope.x * tx - slope.y * ty);
+}
+
+#endif

@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace OneLastDrive.Core
+{
+    /// <summary>
+    /// The verges' overgrown grass (the route66 kit's verge_grass): in the owner's look references the road runs between
+    /// tall, dry grass and weeds (L1_key_art, L10), where the game had bare ground. Runs of grass every 2.4 m down both
+    /// sides of the main road, just beyond its shoulders, with a gap here and there; none in a town (lawns and
+    /// pavements there), on another road (a detour, a cross street) or against the level's own props. Under and
+    /// round them, the short grass that covers the verge (grass_tuft) in patches out to 11 m: from a car the ground
+    /// beside the road is grass standing up, which no painting on the ground can show (owner, 29 Nov 2026: "Each
+    /// and every tree, plant, grass ... should be cinematic and realistic"). Each state's own: Illinois's brome,
+    /// foxtail, Queen Anne's lace and chicory; Oklahoma's little bluestem, sideoats grama, yucca and snakeweed over
+    /// buffalo grass (from the owner's photographs, 29 Nov 2026). Past the grass, at the fence line where the drivable
+    /// corridor ends, what the owner's photographs bring to each state's roadside: in Illinois a pile of the granite
+    /// fieldstones the plough turns up, in Oklahoma a lone eastern red cedar ("use them effectively in the demo levels").
+    /// </summary>
+    public static class Verges
+    {
+        /// <summary>The verge's tall grass and short grass for the land's style.</summary>
+        public static string Tall(LandStyle style) => style == LandStyle.RedPlains ? "prairie_grass" : "verge_grass";
+        public static string Short(LandStyle style) => style == LandStyle.RedPlains ? "grass_tuft_prairie" : "grass_tuft";
+        public static bool IsShort(string model) => model == "grass_tuft" || model == "grass_tuft_prairie";
+
+        public static List<ScenePiece> Plan(LevelDef def, Landscape land)
+        {
+            var style = def.Land != null ? def.Land.Style : LandStyle.Cornbelt;
+            string tall = Tall(style), low = Short(style);
+            var pieces = new List<ScenePiece>();
+            var main = def.Track.Main;
+            var rng = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 61);
+            // The level's props, bucketed by 8 m, to keep the grass off them.
+            var props = new HashSet<(int, int)>();
+            foreach (var pp in def.Props)
+            {
+                var w = def.Track.Paths[pp.Path].WorldAt(pp.S, pp.D);
+                props.Add(((int)MathF.Floor(w.X / 8f), (int)MathF.Floor(w.Z / 8f)));
+            }
+            float edge = main.HalfWidth + main.Shoulder;
+            var across = new RoadIndex(def.Track, true);   // a tight bend's other leg (RoadIndex.Across)
+            int open = def.Land != null ? def.Land.OpenSide : 0;   // a side-on camera's side: only the short grass there
+            bool Clear(Vector3 w)
+            {
+                if (land.TownAt(w.X, w.Z) > 0.05f || land.Cleared(w.X, w.Z)) return false;   // (a farm's lawn, drive or yard)
+                if (props.Contains(((int)MathF.Floor(w.X / 8f), (int)MathF.Floor(w.Z / 8f)))) return false;
+                var loc = def.Track.Locate(new Vector2(w.X, w.Z), default);
+                return !(loc.Valid && loc.Path != 0 && MathF.Abs(loc.D) < def.Track.Paths[loc.Path].HalfWidth + def.Track.Paths[loc.Path].Shoulder + 1f);
+            }
+            for (float s = 2f; s < main.Length - 2f; s += 2.4f)
+            {
+                var f = main.Sample(s);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    if (rng.Chance(0.15f) || side == open) continue;      // a gap
+                    float d = side * (edge + 0.8f + rng.Range(0f, 2.2f));
+                    var w = main.WorldAt(s, d);
+                    if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;  // a town, a prop, a detour's own road, a bend
+                    float yaw = f.Yaw * MathX.Rad2Deg + rng.Range(-12f, 12f) + (rng.Chance(0.5f) ? 180f : 0f);
+                    pieces.Add(new ScenePiece(tall, w.X, w.Z, yaw, rng.Range(0.8f, 1.2f)));
+                }
+            }
+            // The short grass: patches 2 m by 1.6 m, about one every 1.8 m along and 1.5 m out, from the shoulder's
+            // edge to 11 m, thinning outward, from a sequence of its own (so the tall grass above stays where it was).
+            var rt = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 97);
+            for (float s = 1f; s < main.Length - 1f; s += 1.8f)
+            {
+                var f = main.Sample(s);
+                for (int side = -1; side <= 1; side += 2)
+                    for (float out_ = 0.3f; out_ < 11f; out_ += 1.5f)
+                    {
+                        if (rt.Chance(0.12f + out_ * 0.03f)) continue;      // gaps, more of them further out
+                        float d = side * (edge + out_ + rt.Range(-0.4f, 0.4f));
+                        var w = main.WorldAt(s + rt.Range(-0.7f, 0.7f), d);
+                        if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;
+                        pieces.Add(new ScenePiece(low, w.X, w.Z, f.Yaw * MathX.Rad2Deg + rt.Range(0f, 360f), rt.Range(0.7f, 1.25f)));
+                    }
+            }
+            // At the fence line, every few hundred metres, from a sequence of its own (the grass stays where it was).
+            var rf = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 131);
+            bool corn = style == LandStyle.Cornbelt;
+            for (float s = 60f + rf.Range(0f, 200f); s < main.Length - 60f; s += corn ? rf.Range(180f, 420f) : rf.Range(220f, 520f))
+            {
+                int side = rf.Chance(0.5f) ? 1 : -1;
+                if (side == open) continue;
+                // Past the corridor's edge (a pile's stones lie up to 2.6 m round its middle, so that is 3.5 m out at least).
+                float dd = side * (main.BoundsHalfWidth + (corn ? rf.Range(3.5f, 9f) : rf.Range(4f, 14f)));
+                var w = main.WorldAt(s, dd);
+                if (!Clear(w) || across.Across(w.X, w.Z, dd)) continue;
+                if (!corn)
+                {
+                    pieces.Add(new ScenePiece("tree_cedar", w.X, w.Z, rf.Range(0f, 360f), rf.Range(0.6f, 1.15f)));
+                    continue;
+                }
+                int n = rf.Range(1, 4);
+                for (int i = 0; i < n; i++)
+                {
+                    float a = rf.Range(0f, MathX.Pi * 2f), r = i == 0 ? 0f : rf.Range(1.1f, 2.6f);
+                    pieces.Add(new ScenePiece("rock_granite", w.X + MathF.Cos(a) * r, w.Z + MathF.Sin(a) * r, rf.Range(0f, 360f),
+                        i == 0 ? rf.Range(0.7f, 1.2f) : rf.Range(0.4f, 0.8f)));
+                }
+            }
+            return pieces;
+        }
+    }
+}

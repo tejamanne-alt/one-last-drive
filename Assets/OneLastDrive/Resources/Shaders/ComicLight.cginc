@@ -1,0 +1,160 @@
+// One Last Drive: how light falls, shared by ComicToon (models), ComicGround (the land) and ComicRoad (the road).
+//
+// Realistic light, as the owner's L1_key_art shows the world (art/references/look); the comic is printed over the
+// finished picture afterwards (ComicPrint.cginc, to L11_key_art_comic), so nothing here draws dots, hatching or ink.
+// The old model cut light into three flat bands with dots through the middle one, and a print over a cartoon reads
+// as a cartoon (owner, 29 Nov 2026: "cinema realistic with a comic tone"). Now:
+//   - light falls off across a form as it does on a real one;
+//   - the shade is lit by the sky and the ground (cooler, toward the state's shadow tint), never flat;
+//   - surfaces shine as their material does: glossy paint, glass and chrome reflect the sky and carry a highlight,
+//     cloth and dirt don't (GGX highlight, Schlick Fresnel).
+// Colours are linear and can go past 1: the camera renders HDR and ComicPostFX tone-maps it like film.
+//
+// Plain HLSL with no Unity includes, so tools/shaders/check_ground.sh and tools/preview compile it on its own.
+// Parts (UV2.x): 0 base, 1 paint, 2 emissive, 3 glass, 4 skin, 5 cloth; 6 the land and the road (their shaders pass it).
+
+#ifndef OLD_COMIC_LIGHT_INCLUDED
+#define OLD_COMIC_LIGHT_INCLUDED
+
+float4 _OLD_InkColor;
+float4 _OLD_ShadowTint;
+float4 _OLD_AmbientSky;
+float4 _OLD_AmbientGround;
+float4 _OLD_FogColor;
+float4 _OLD_FogParams;      // x start, y end, z max amount (0 = no fog)
+float4 _OLD_SkyTopC;        // the sky, for what shiny things reflect: overhead, at the horizon, below it
+float4 _OLD_SkyHorizonC;
+float4 _OLD_SkyBelowC;
+float _OLD_RimStrength;
+
+float OLD_FogAmountAt(float3 worldPos, float3 camPos)
+{
+    float dist = distance(worldPos, camPos);
+    float range = max(_OLD_FogParams.y - _OLD_FogParams.x, 0.001);
+    float f = saturate((dist - _OLD_FogParams.x) / range);
+    // Aerial perspective: rises quickly past the start, then eases toward the haze; never total.
+    return (1.0 - (1.0 - f) * (1.0 - f)) * 0.9 * _OLD_FogParams.z;
+}
+
+// What a reflection sees: the sky overhead, its haze at the horizon, the land below.
+float3 OLD_SkyIn(float3 R)
+{
+    float y = R.y;
+    float3 up = lerp(_OLD_SkyHorizonC.rgb, _OLD_SkyTopC.rgb, smoothstep(0.0, 0.6, y));
+    float3 down = lerp(_OLD_SkyHorizonC.rgb * 0.7, _OLD_SkyBelowC.rgb, smoothstep(0.0, 0.25, -y));
+    return y >= 0.0 ? up : down;
+}
+
+// The material of a part: x roughness, y reflectance at normal incidence (F0), z how much it mirrors the sky.
+float3 OLD_Material(float part)
+{
+    if (part > 0.5 && part < 1.5) return float3(0.26, 0.05, 1.0);     // paint: clear-coated, glossy
+    if (part > 2.5 && part < 3.5) return float3(0.06, 0.06, 1.0);     // glass
+    if (part > 3.5 && part < 4.5) return float3(0.55, 0.028, 0.2);    // skin
+    if (part > 4.5 && part < 5.5) return float3(0.92, 0.02, 0.0);     // cloth
+    // Asphalt, dirt and grass: rough, all but matte. With the base's sky mirror the road took the lilac sky's colour
+    // at grazing angles and read magenta-grey (L1's road is warm brown-grey, #5A4234).
+    if (part > 5.5) return float3(0.9, 0.03, 0.04);
+    return float3(0.72, 0.04, 0.35);                                  // the rest: painted wood, brick, dirt, rubber
+}
+
+// A model's own surface map over its part's material (the Meshy models carry one; glTF's packing: green the
+// roughness, blue the metal). Returns x roughness, y F0, z how much it mirrors the sky, w metal. Glass keeps its own.
+// Owner, 29 Nov 2026: "I have provided you model right? make use of them for great texture" (until then the game
+// kept only the models' colour, so rust, bare steel, chrome and rubber all shone the same).
+float4 OLD_SurfaceMaterial(float part, float4 surface)
+{
+    float3 m = OLD_Material(part);
+    if (part > 2.5 && part < 3.5) return float4(m, 0.0);
+    float metal = surface.b;
+    return float4(clamp(surface.g, 0.06, 1.0), m.y, lerp(m.z, 1.0, metal), metal);
+}
+
+// A normal map's normal (tangent space, +Y up as glTF and Meshy write them) set onto the surface. The surface's frame
+// comes from the screen derivatives of its position and uv (Schueler 2013), so meshes need no tangents.
+float3 OLD_NormalFromMap(float3 N, float3 p, float2 uv, float3 nts)
+{
+    float3 dp1 = ddx(p), dp2 = ddy(p);
+    float2 duv1 = ddx(uv), duv2 = ddy(uv);
+    float3 dp2perp = cross(dp2, N);
+    float3 dp1perp = cross(N, dp1);
+    float3 T = dp2perp * duv1.x + dp1perp * duv2.x;
+    float3 B = dp2perp * duv1.y + dp1perp * duv2.y;
+    float k = rsqrt(max(max(dot(T, T), dot(B, B)), 1e-24));
+    float3 n = T * (k * nts.x) + B * (k * nts.y) + N * nts.z;
+    return dot(n, n) > 1e-12 ? normalize(n) : N;
+}
+
+// The light on a surface. albedo linear; N, V, L unit (L toward the light); lightCol the sun's colour times its
+// strength; atten its shadow (1 lit); mat as OLD_SurfaceMaterial gives it; part as above. A metal's reflection takes
+// its own colour and it has no diffuse light of its own.
+float3 OLD_ShadeSurface(float3 albedo, float3 N, float3 V, float3 L, float3 lightCol, float atten, float4 mat, float part)
+{
+    float rough = mat.x, mirror = mat.z, metal = mat.w;
+    float3 f0 = lerp(float3(mat.y, mat.y, mat.y), albedo, metal);
+    float3 diffAlbedo = albedo * (1.0 - metal);
+    float ndl = dot(N, L);
+    float ndv = saturate(dot(N, V));
+
+    float lit = saturate(ndl * 8.0) * atten;           // in the light at all (for the reflections below)
+    float diffuse = saturate(ndl) * atten;
+
+    // The shade, lit by the sky above and the ground below, cooled toward the shadow tint.
+    float3 amb = lerp(_OLD_AmbientGround.rgb, _OLD_AmbientSky.rgb, N.y * 0.5 + 0.5);
+    amb = lerp(amb, amb * (_OLD_ShadowTint.rgb * 1.5 + 0.25), 0.4);
+
+    float3 fresnel = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
+    float3 col = diffAlbedo * (lightCol * diffuse + amb) * (1.0 - fresnel * mirror * 0.6);
+
+    // The highlight (GGX), on the lit side only.
+    float3 H = normalize(L + V);
+    float ndh = saturate(dot(N, H));
+    float a = rough * rough;
+    float a2 = a * a;
+    float dd = ndh * ndh * (a2 - 1.0) + 1.0;
+    float D = a2 / (3.14159265 * dd * dd);
+    float3 fh = f0 + (1.0 - f0) * pow(1.0 - saturate(dot(V, H)), 5.0);
+    float3 spec = D * fh * 0.25 * saturate(ndl) * atten;
+    col += lightCol * min(spec, 24.0);
+
+    // The sky in shiny things (paint, glass, chrome), strongest at grazing angles. A rough one sees it blurred toward
+    // its average, the ambient light, rather than less of it: a brushed or weathered metal (the diner's stainless,
+    // a rusty bumper) has no light of its own but this, and went dark when the reflection just faded with roughness.
+    float3 R = reflect(-V, N);
+    float3 env = lerp(amb, OLD_SkyIn(R), 1.0 - rough);
+    col += env * fresnel * mirror * lerp(0.55, 1.0, lit);
+
+    if (part > 2.5 && part < 3.5)
+    {
+        // Glass: dark, showing a little of what's inside, mostly the sky.
+        col = albedo * 0.18 * (amb + lightCol * 0.25 * lit) + OLD_SkyIn(R) * max(fresnel, 0.14) + lightCol * min(spec, 24.0);
+    }
+
+    // A thin rim of sky light so silhouettes separate from dark backgrounds (strongest at night).
+    col += _OLD_AmbientSky.rgb * smoothstep(0.64, 0.8, 1.0 - ndv) * _OLD_RimStrength * 0.5;
+    return col;
+}
+
+// The light on a surface of one part's material throughout (everything but a textured model's own surface map).
+float3 OLD_Shade(float3 albedo, float3 N, float3 V, float3 L, float3 lightCol, float atten, float part)
+{
+    return OLD_ShadeSurface(albedo, N, V, L, lightCol, atten, float4(OLD_Material(part), 0.0), part);
+}
+
+// Headlights and other point lights (the additive pass).
+float3 OLD_ShadeAdd(float3 albedo, float3 N, float3 V, float3 L, float3 lightCol, float atten, float part)
+{
+    float3 mat = OLD_Material(part);
+    float ndl = dot(N, L);
+    float amt = saturate(ndl) * atten;
+    float3 col = albedo * lightCol * amt;
+    float3 H = normalize(L + V);
+    float ndh = saturate(dot(N, H));
+    float a = mat.x * mat.x;
+    float a2 = a * a;
+    float dd = ndh * ndh * (a2 - 1.0) + 1.0;
+    col += lightCol * min(a2 / (3.14159265 * dd * dd) * mat.y * 0.25 * amt, 8.0);
+    return col;
+}
+
+#endif

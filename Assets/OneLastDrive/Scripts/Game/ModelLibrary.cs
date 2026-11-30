@@ -21,7 +21,7 @@ namespace OneLastDrive.Game
     public static class ModelLibrary
     {
         private static readonly Dictionary<string, GameObject> _prefabs = new Dictionary<string, GameObject>();
-        private static readonly Dictionary<string, Texture2D> _textures = new Dictionary<string, Texture2D>();
+        private static readonly Dictionary<string, ModelMaps> _maps = new Dictionary<string, ModelMaps>();
         private static readonly HashSet<string> _missing = new HashSet<string>();
 
         public static GameObject Prefab(string kit, string name)
@@ -35,16 +35,22 @@ namespace OneLastDrive.Game
         }
 
         /// <summary>
-        /// A textured model's colour map, saved beside it as &lt;name&gt;_color (the Meshy models; see
+        /// A textured model's maps, saved beside it as &lt;name&gt;_color, _normal and _surface (the Meshy models; see
         /// docs/ASSET_CONTRACT.md). Null for the atlas-coloured models.
         /// </summary>
-        public static Texture2D TextureOf(string kit, string name)
+        public static ModelMaps MapsOf(string kit, string name)
         {
             string key = kit + "/" + name;
-            if (_textures.TryGetValue(key, out var t)) return t;
-            t = Resources.Load<Texture2D>("Models/" + key + "_color");
-            _textures[key] = t;
-            return t;
+            if (_maps.TryGetValue(key, out var m)) return m;
+            var color = Resources.Load<Texture2D>("Models/" + key + "_color");
+            m = color == null ? null : new ModelMaps
+            {
+                Color = color,
+                Normal = Resources.Load<Texture2D>("Models/" + key + "_normal"),
+                Surface = Resources.Load<Texture2D>("Models/" + key + "_surface"),
+            };
+            _maps[key] = m;
+            return m;
         }
 
         /// <summary>
@@ -57,6 +63,33 @@ namespace OneLastDrive.Game
             public float height;
             public bool skinned;
             public float arm_clear;   // degrees out from straight down that a skinned model's arms hang
+            public string holds;      // the hand ("left" or "right") holding something modelled in it, kept low
+            public Deck deck;         // vehicles: the top of the body along its length (riders lie on it)
+        }
+
+        /// <summary>
+        /// A vehicle's top, from the manifest (kit_lib.deck_profile): its height every <see cref="step"/> metres from
+        /// z0 forward, along the centre line and at <see cref="side_x"/> either side. The game can't measure the
+        /// model itself, as meshes import unreadable.
+        /// </summary>
+        [System.Serializable]
+        public sealed class Deck
+        {
+            public float z0, step, side_x;
+            public float[] mid, side;
+
+            public bool Valid => mid != null && mid.Length > 1 && step > 0f;
+
+            /// <summary>Height of the top at <paramref name="z"/> metres along (model space), on the centre line or the side.</summary>
+            public float At(float z, bool atSide = false)
+            {
+                var a = atSide && side != null && side.Length == mid.Length ? side : mid;
+                float f = Mathf.Clamp((z - z0) / step, 0f, a.Length - 1.001f);
+                int i = (int)f;
+                return Mathf.Lerp(a[i], a[i + 1], f - i);
+            }
+
+            public float Front => z0 + step * (mid.Length - 1);
         }
 
         private static readonly Dictionary<string, Meta> _meta = new Dictionary<string, Meta>();
@@ -118,14 +151,15 @@ namespace OneLastDrive.Game
             model.transform.localPosition = Vector3.zero;
             model.transform.localRotation = Quaternion.identity;
             Sanitize(model, fallbackSize);
-            var tex = TextureOf(kit, name);
+            var maps = MapsOf(kit, name);
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
-                if (tex != null) r.gameObject.AddComponent<ModelTexture>().Texture = tex;
+                if (maps != null) r.gameObject.AddComponent<ModelTexture>().Maps = maps;
                 if (r is SkinnedMeshRenderer smr) LooseBounds(smr);
                 ComicMaterials.ApplyDefault(r);
             }
             HideSwaps(model.transform);
+            AddLods(model);
             return root;
         }
 
@@ -199,6 +233,29 @@ namespace OneLastDrive.Game
                 string n = tr.name;
                 if (n.EndsWith(".Damaged") || n.EndsWith(".Cracked")) tr.gameObject.SetActive(false);
             }
+        }
+
+        /// <summary>
+        /// A model with far versions (the trees, the corn: parts named ".LOD1" and ".LOD2", r66_trees.py) switches between
+        /// them by its size on screen, as SceneryView switches the scenery's by distance (10 and 35 of its heights at the
+        /// chase camera's field of view).
+        /// </summary>
+        private static void AddLods(GameObject model)
+        {
+            var near = new List<Renderer>();
+            var mid = new List<Renderer>();
+            var far = new List<Renderer>();
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                string n = r.gameObject.name;
+                if (n.EndsWith(".LOD1")) mid.Add(r);
+                else if (n.EndsWith(".LOD2")) far.Add(r);
+                else near.Add(r);
+            }
+            if (mid.Count == 0 && far.Count == 0) return;
+            var group = model.AddComponent<LODGroup>();
+            group.SetLODs(new[] { new LOD(0.19f, near.ToArray()), new LOD(0.053f, mid.ToArray()), new LOD(0.004f, far.ToArray()) });
+            group.RecalculateBounds();
         }
 
         public static Transform Find(Transform root, string name)

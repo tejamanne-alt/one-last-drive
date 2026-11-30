@@ -29,13 +29,14 @@
   "height": 1.75,
   "skinned": true,
   "arm_clear": 7.0,
+  "holds": "right",
   "texture": "zombie_attendant_color",
   "source": "art/meshy/characters/zombie_attendant.fbx",
   "clips": {
-    "WalkSlow": 23.8,
+    "WalkSlow": 19.95,
     "Walk": 1.033,
     "Run": 0.633,
-    "Thrown": 2.667,
+    "Thrown": 2.017,
     "Attack": 2.8,
     "Hit": 1.633,
     "Fall": 4.667
