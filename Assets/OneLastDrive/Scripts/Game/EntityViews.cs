@@ -307,10 +307,13 @@ namespace OneLastDrive.Game
             {
                 float side = z.LatchSlot == 1 ? -1f : 1f;
                 float zs = z.LatchSlot == 1 ? 0.25f : -0.25f;
-                // Facing the car, leaning in over the door, feet just off the road.
-                local = Quaternion.Euler(0f, side > 0f ? -90f : 90f, 0f) * Quaternion.Euler(18f, 0f, 0f);
-                root = new Vector3(side * (hw + 0.38f), 0.12f, zs + jitter);
+                // Facing the car, feet on the road, leaning in over the door (the roof is below its shoulders).
+                local = Quaternion.Euler(0f, side > 0f ? -90f : 90f, 0f) * Quaternion.Euler(24f, 0f, 0f);
+                root = new Vector3(side * (hw + 0.45f), 0f, zs + jitter);
                 p.Pose = PuppetPose.Hang;
+                // Dragged along, its legs trail behind it: the car's backward, across the rider (+ to its right).
+                Vector3 trail = Quaternion.Inverse(local) * Vector3.back;
+                p.Drag = trail.x * Mathf.Clamp01(_sim.Player.Speed / 12f);
             }
             pos = _car.TransformPoint(root);
             rot = _car.rotation * local;
@@ -321,7 +324,8 @@ namespace OneLastDrive.Game
         /// Meshy's scream, the only attack clip the infected have). Posed by code, each blow landing as the simulation's
         /// does: over a bonnet or boot it leans in deep and beats down on it, at a door it hammers the window and roof.
         /// Some swing both fists together (and every brute, down onto the roof, it being taller than the car); the rest
-        /// take turns, one hand braced on the car while the other comes down.
+        /// take turns, one hand braced on the car while the other comes down. One with no place at the car (the places
+        /// all taken) is pressed in behind the others and reaches over them.
         /// </summary>
         private void AttackPose(Zombie z, CharacterPuppet p)
         {
@@ -331,7 +335,8 @@ namespace OneLastDrive.Game
             var body = _sim.Player;
             var local = body.ToLocal(z.Pos2);   // the car's frame: x right, y forward
             float hl = body.Spec.HalfLength;
-            p.Reach = brute ? 0f : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(hl - 0.5f, hl + 0.1f, Mathf.Abs(local.Y)));
+            p.Reach = brute ? 0.4f : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(hl - 0.5f, hl + 0.1f, Mathf.Abs(local.Y)));
+            p.Behind = z.Place < 0 && !brute;
             bool both = brute || (z.Id % 3) == 0;
             p.Lead = both ? 0 : ((z.Blows & 1) == 0 ? 1 : -1);
         }

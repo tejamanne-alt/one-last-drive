@@ -39,6 +39,12 @@ namespace OneLastDrive.Game
         public float Reach = 1f;
         /// <summary>Pound: the arm that swings, -1 the left, 1 the right (the other hand braced on the car), 0 both together.</summary>
         public int Lead;
+        /// <summary>Pound: pressed in behind the ones at the car, reaching over them.</summary>
+        public bool Behind;
+        /// <summary>Hang: how hard its legs trail, dragged along by the car, -1 to 1 (to its left to its right).</summary>
+        public float Drag;
+        /// <summary>The hand that holds something modelled in it (manifest "holds": the attendant's fuel nozzle), -1 the left, 1 the right, 0 none: that arm stays low, or the hose stretches across the frame.</summary>
+        public int Holds;
 
         private Transform _torso, _head, _armL, _armR, _legL, _legR, _prop;
         private Vector3 _torsoRest;
@@ -82,6 +88,7 @@ namespace OneLastDrive.Game
             var go = ModelLibrary.Spawn("characters", model, parent, new Vector3(0.6f, h, 0.4f));
             var p = go.AddComponent<CharacterPuppet>();
             p.ArmClear = meta.arm_clear;
+            p.Holds = meta.holds == "right" ? 1 : meta.holds == "left" ? -1 : 0;
             p.Bind();
             return p;
         }
@@ -394,58 +401,78 @@ namespace OneLastDrive.Game
                     break;
                 case PuppetPose.Cling:
                 {
-                    // Body frame: "up" runs along the panel to the glass. Arms reach past the head and claw at it in
-                    // turn, the head is lifted to look in, the back arches and the legs kick for a hold.
-                    // The forearms bend down so the hands lie on the glass (straight, they stuck up in the air off a
-                    // sloping window; the playtest of 30 Nov 2026), one beating on it as the other claws.
+                    // Body frame: "up" runs along the panel to the glass. Both hands down on the glass ahead of the head (the
+                    // arms angled into the panel: along the body's line they rose off a sloping window into the air, the
+                    // Unity check of 30 Nov 2026), one clawing, the other beating on it; the head lifted to look in, the
+                    // legs kicking for a hold.
                     float claw = t * 8.5f;
-                    float beat = Mathf.Repeat(t * 1.3f, 1f);
-                    armL = XYZ(-150f + Mathf.Sin(claw) * 10f, 0f, 34f + Mathf.Cos(claw) * 6f);
-                    armR = XYZ(-140f - 30f * Mathf.Sin(beat * Mathf.PI), 0f, -30f);
-                    elbowL = 40f + Mathf.Sin(claw) * 15f;
-                    elbowR = 30f + 60f * Mathf.Sin(beat * Mathf.PI);
-                    head = X(-52f + Mathf.Sin(t * 3.1f) * 6f);
-                    torso = XYZ(-10f, 0f, Mathf.Sin(t * 2.3f) * 4f);
+                    armL = XYZ(-122f + Mathf.Sin(claw) * 6f, 0f, 26f);
+                    elbowL = 28f + Mathf.Sin(claw) * 10f;
+                    Swing(Mathf.Repeat(t * 1.3f + Seed, 1f), -122f, -148f, 70f, out float arm, out float bend, out _);
+                    armR = XYZ(arm, 0f, -26f);
+                    elbowR = bend;
+                    head = X(-46f + Mathf.Sin(t * 3.1f) * 6f);
+                    torso = XYZ(-6f, 0f, Mathf.Sin(t * 2.3f) * 4f);
                     // Thighs swung toward the face, which is down: the legs hang over the end of the car, kicking.
                     legL = XYZ(-48f + Mathf.Sin(t * 5.3f) * 12f, 0f, 9f);
                     legR = XYZ(-48f - Mathf.Sin(t * 4.7f) * 12f, 0f, -9f);
+                    if (Holds != 0) HoldLow(ref armL, ref armR, ref elbowL, ref elbowR, -60f);
                     break;
                 }
                 case PuppetPose.Hang:
                 {
-                    // Hands up over the roof line, one gripping, one clawing; feet scrabbling at the road.
-                    // The left hand hooked over the roof line (elbow bent over it), the right beating on the window.
+                    // At a door, feet on the road, leaning over the car (the caller leans the root in): the roof is below
+                    // its shoulders, so one arm reaches over it and grips, the other beats down on the window. They stood
+                    // upright with both arms raised over the roof, as if surrendering (the Unity check of 30 Nov 2026).
+                    // Dragged along, its legs trail behind it (Drag).
                     float claw = t * 7.5f;
-                    float beat = Mathf.Repeat(t * 1.4f, 1f);
-                    armL = XYZ(-150f + Mathf.Sin(claw) * 6f, 0f, 14f);
-                    elbowL = 70f;
-                    Swing(beat, -95f, out float swing, out float bend, out _);
-                    armR = XYZ(swing * 0.7f - 30f, 0f, -14f);
-                    elbowR = bend * 0.8f;
-                    head = X(-14f + Mathf.Sin(t * 2.7f) * 5f);
-                    torso = XYZ(4f, 0f, Mathf.Sin(t * 3.3f) * 5f);
-                    legL = X(18f + Mathf.Sin(t * 9f) * 22f);
-                    legR = X(18f - Mathf.Sin(t * 9f) * 22f);
+                    armL = XYZ(-100f + Mathf.Sin(claw) * 5f, 0f, 10f);
+                    elbowL = 45f;
+                    Swing(Mathf.Repeat(t * 1.4f + Seed, 1f), -72f, -125f, 95f, out float arm, out float bend, out float body);
+                    armR = XYZ(arm, 0f, -10f);
+                    elbowR = bend;
+                    head = X(10f + Mathf.Sin(t * 2.7f) * 5f - body * 0.5f);
+                    torso = XYZ(6f + body * 0.5f, 0f, Mathf.Sin(t * 3.3f) * 4f);
+                    float drag = Mathf.Clamp(Drag, -1f, 1f), scrabble = Mathf.Sin(t * 9f) * 18f * (1f - Mathf.Abs(drag));
+                    legL = XYZ(4f + scrabble, 0f, drag * 35f + 4f);
+                    legR = XYZ(4f - scrabble, 0f, drag * 35f - 4f);
+                    if (Holds != 0) HoldLow(ref armL, ref armR, ref elbowL, ref elbowR, -30f);
                     break;
                 }
                 case PuppetPose.Pound:
                 {
                     // At the car beating on it (owner, 30 Nov 2026: "the attacks are not realistic"; they stood at the car
-                    // playing a scream). Feet planted, leaning over what it beats on, deeper over a bonnet than at a door;
-                    // the swinging arm (or both) goes up, cocks and comes down hard on the panel or glass as the blow lands;
-                    // the other hand braced flat on the car.
+                    // playing a scream). Feet planted, leaning over what it beats on, deeper over a bonnet than at a door.
+                    // Most of the time its hands are on the car, clawing and shoving; then the swinging arm (or both) comes
+                    // back up to the ear and down hard on the panel or glass as the blow lands, the other hand braced on
+                    // the car. Pressed in behind the ones at the car (Behind), it reaches over them and claws instead.
+                    if (Behind)
+                    {
+                        float reach = t * 6.5f + Seed;
+                        torso = XYZ(16f, 0f, Mathf.Sin(reach * 0.5f) * 4f);
+                        head = X(6f + Mathf.Sin(reach * 0.7f) * 4f);
+                        armL = XYZ(-118f + Mathf.Sin(reach) * 14f, 0f, 14f);
+                        armR = XYZ(-118f + Mathf.Sin(reach + 2.3f) * 14f, 0f, -14f);
+                        elbowL = 20f + Mathf.Sin(reach) * 15f;
+                        elbowR = 20f + Mathf.Sin(reach + 2.3f) * 15f;
+                        legL = X(-15f); legR = X(14f);
+                        if (Holds != 0) HoldLow(ref armL, ref armR, ref elbowL, ref elbowR, -25f);
+                        break;
+                    }
                     float lean = Mathf.Lerp(34f, 20f, Reach), strike = Mathf.Lerp(-58f, -90f, Reach);
-                    Swing(Phase, strike, out float arm, out float bend, out float body);
+                    Swing(Phase, strike, -135f, 100f, out float arm, out float bend, out float body);
+                    int lead = Holds != 0 ? -Holds : Lead;   // a hand holding something stays low; the other swings
                     float shake = Mathf.Sin(t * 23f) * 2f;
-                    torso = XYZ(lean + body, Lead * 9f * Mathf.Clamp01(-body / 14f), Lead * -3f);
+                    torso = XYZ(lean + body, lead * 9f * Mathf.Clamp01(-body / 12f), lead * -3f);
                     head = XYZ(12f - body * 0.9f + shake, 0f, shake * 0.6f);
                     float braced = strike + 10f;
-                    armL = XYZ(Lead <= 0 ? arm : braced, 0f, Lead <= 0 ? 12f : 8f);
-                    armR = XYZ(Lead >= 0 ? arm : braced, 0f, Lead >= 0 ? -12f : -8f);
-                    elbowL = Lead <= 0 ? bend : 30f;
-                    elbowR = Lead >= 0 ? bend : 30f;
+                    armL = XYZ(lead <= 0 ? arm : braced, 0f, lead <= 0 ? 12f : 8f);
+                    armR = XYZ(lead >= 0 ? arm : braced, 0f, lead >= 0 ? -12f : -8f);
+                    elbowL = lead <= 0 ? bend : 30f;
+                    elbowR = lead >= 0 ? bend : 30f;
                     legL = X(-13f); legR = X(11f);
                     torsoOff = new Vector3(0f, -0.03f, 0f);
+                    if (Holds != 0) HoldLow(ref armL, ref armR, ref elbowL, ref elbowR, -25f);
                     break;
                 }
                 case PuppetPose.Flung:
@@ -505,43 +532,60 @@ namespace OneLastDrive.Game
         }
 
         /// <summary>
-        /// One blow's swing, from the last blow landing (u = 0) to the next (u = 1): the fists bounce off, the arm goes back
-        /// up and bends till the fist is by the ear, holds there straining, then comes down hard, fastest as it lands.
-        /// Arm and elbow in degrees (the arm's swing as the poses give it, the elbow's bend), and how far the body rises
-        /// back from its lean with it.
+        /// One blow's swing, from the last blow landing (u = 0) to the next (u = 1). The fist bounces off; the hands stay on
+        /// the car for a while, clawing; then the arm goes back up to <paramref name="up"/> and bends by
+        /// <paramref name="cocked"/> till the fist is by the ear, holds there a moment, and comes down hard, fastest as it
+        /// lands. (With the arm up most of the time, a crowd at the car looked like it had its hands up; the Unity check
+        /// of 30 Nov 2026.) Arm and elbow in degrees (the arm's swing as the poses give it, the elbow's bend), and how far
+        /// the body rises back from its lean with it.
         /// </summary>
-        private static void Swing(float u, float strike, out float arm, out float elbow, out float body)
+        private static void Swing(float u, float strike, float up, float cocked, out float arm, out float elbow, out float body)
         {
-            const float up = -165f, cocked = 105f, hit = 15f;
-            if (u < 0.12f)
+            const float hit = 18f;
+            if (u < 0.1f)
             {
-                float k = u / 0.12f;
-                arm = strike - 7f * Mathf.Sin(k * Mathf.PI);
-                elbow = hit + 10f * k;
+                float k = u / 0.1f;
+                arm = strike - 6f * Mathf.Sin(k * Mathf.PI);
+                elbow = hit + 8f * k;
                 body = 6f * (1f - k);
             }
-            else if (u < 0.6f)
+            else if (u < 0.5f)
             {
-                float k = Mathf.SmoothStep(0f, 1f, (u - 0.12f) / 0.48f);
-                arm = Mathf.Lerp(strike, up, k);
-                elbow = Mathf.Lerp(hit + 10f, cocked, k);
-                body = -14f * k;
+                float k = (u - 0.1f) / 0.4f;
+                arm = strike - 3f * Mathf.Sin(k * Mathf.PI * 3f);
+                float c = Mathf.Sin(k * Mathf.PI * 2f);
+                elbow = hit + 8f + 10f * c * c;
+                body = 0f;
             }
-            else if (u < 0.84f)
+            else if (u < 0.8f)
             {
-                float k = (u - 0.6f) / 0.24f;
-                arm = up - 6f * k;
-                elbow = cocked + 8f * k;
-                body = -14f - 3f * k;
+                float k = Mathf.SmoothStep(0f, 1f, (u - 0.5f) / 0.3f);
+                arm = Mathf.Lerp(strike, up, k);
+                elbow = Mathf.Lerp(hit + 8f, cocked, k);
+                body = -10f * k;
+            }
+            else if (u < 0.88f)
+            {
+                float k = (u - 0.8f) / 0.08f;
+                arm = up - 4f * k;
+                elbow = cocked + 6f * k;
+                body = -10f - 2f * k;
             }
             else
             {
-                float k = (u - 0.84f) / 0.16f;
+                float k = (u - 0.88f) / 0.12f;
                 k *= k;
-                arm = Mathf.Lerp(up - 6f, strike, k);
-                elbow = Mathf.Lerp(cocked + 8f, hit, k);
-                body = Mathf.Lerp(-17f, 6f, k);
+                arm = Mathf.Lerp(up - 4f, strike, k);
+                elbow = Mathf.Lerp(cocked + 6f, hit, k);
+                body = Mathf.Lerp(-12f, 6f, k);
             }
+        }
+
+        /// <summary>The arm whose hand holds something (Holds) kept low, at <paramref name="angle"/>, so what it holds stays by the body.</summary>
+        private void HoldLow(ref Quaternion armL, ref Quaternion armR, ref float elbowL, ref float elbowR, float angle)
+        {
+            if (Holds < 0) { armL = XYZ(angle, 0f, 10f); elbowL = 20f; }
+            else { armR = XYZ(angle, 0f, -10f); elbowR = 20f; }
         }
 
         /// <summary>How far a pose swings a leg forward of hanging straight down, degrees.</summary>

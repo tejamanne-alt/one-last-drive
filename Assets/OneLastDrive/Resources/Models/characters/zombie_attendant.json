@@ -29,6 +29,7 @@
   "height": 1.75,
   "skinned": true,
   "arm_clear": 7.0,
+  "holds": "right",
   "texture": "zombie_attendant_color",
   "source": "art/meshy/characters/zombie_attendant.fbx",
   "clips": {

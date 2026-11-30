@@ -21,8 +21,9 @@ The simulation is `Core/Zombies.cs`, and the view is `Game/EntityViews.cs` and `
     stood about for good.
   - In the test `ACrowdFromOneSideClosesRoundAParkedCar`, twelve of them come from one side. All twelve are at the car
     within 12 s, four of them round the far side. Before the change, five stayed standing.
-- **The second rank.** When every place is taken, the rest press in behind the first rank and beat on the car over
-  it. A blow only does damage from within reach of the car.
+- **The second rank.** When every place is taken, the rest press in behind the first rank. They reach over it and
+  claw at the car, and their blows don't land. Before the Unity check of 30 Nov 2026 they swung the overhead blow
+  too, into the air behind the first rank's heads.
 - **The din.** While any of them is beating on the car, the rest of the crowd notices it from 1.6 times as far.
 - **Grabbing a crawling car.** A car brushing past at 4 to 11 m/s gets grabbed: one try a second, at even odds at a
   crawl and one in ten near 11 m/s (`GrabSpeed`). The one that grabs it rides the bonnet, the boot or a door,
@@ -39,21 +40,27 @@ At the car, each one stands at its place facing the car and beats on it:
   lands), and the test `EachBlowLandsAsTheSwingComesRound` holds the blow to that moment.
 
 The view poses the blow in code (`PuppetPose.Pound`), because the Meshy animation files have no strike in them:
-- The swing: the arm goes up and bends until the fist is by the ear, holds there straining, then comes down hard,
-  fastest as it lands, and the fist bounces off.
+- The swing: for half the time from one blow to the next, the hands are on the car, clawing and shoving. Then the arm
+  comes back up and bends until the fist is by the ear, holds there a moment, and comes down hard, fastest as it lands,
+  and the fist bounces off. In the first version the arm was up most of the time, and in the Unity frames a crowd at
+  the car looked like it had its hands up.
 - The body: the feet are planted, the body rises back as the arm goes up and leans into the blow.
 - Where it stands: over a bonnet or boot it leans deep and beats down on the panel; at a door it hammers the window
   and the roof.
 - Every third one, and every brute, swings both fists together. A brute brings them down onto the roof, being taller
   than the car. The rest take turns: one hand braced flat on the car while the other comes down, swapping each blow.
+- A hand that holds something modelled in it is kept low: the gas station attendant's fuel nozzle (manifest
+  `"holds": "right"`). Raised, the nozzle's hose stretched across the frame.
 
 Each blow rocks the car on its springs (`VehicleView.Knock`): about half a degree for a fist and three for a brute's
 slam, away from the side that was struck. A crowd sets the car rocking.
 
 The riders got the same elbows:
-- On the bonnet or boot, the hands lie on the glass, one beating on it while the other claws. Before, the arms stuck
-  straight up off a sloping window.
-- At a door, one hand is hooked over the roof line and the other beats on the window.
+- On the bonnet or boot, both hands are down on the glass ahead of the head, one beating on it while the other claws.
+  At first the arms followed the body's line, and off a sloping window that rose into the air.
+- At a door, the rider stands with its feet on the road and leans over the door, since the Stallion's roof is below
+  its shoulders. One arm reaches over the roof and grips, and the other beats down on the window. When the car drags
+  it along, its legs trail behind. At first it stood upright with both arms raised over the roof, as if surrendering.
 
 The puppet fades over 0.2 s from whatever it was doing into its next pose or clip. Before, a body snapped from its walk
 into its blows, and from its blows into its fall.
@@ -69,6 +76,8 @@ into its blows, and from its blows into its fall.
   - The car's crowd resistance (a car built to part crowds, or the ram plate) turns some of the loss aside: it is cut
     by 0.3 × the resistance.
   - A body clipped by the car's side as it goes by is spun aside at 0.3 of the car's pace and costs less.
+  - A body goes up a metre or two, about as one hit by a car does: 2.5 to 6 m/s upward. At up to 9 m/s they went 6 to
+    10 m up, over the trees.
   - A hit off centre pulls the car round a little.
   - In the test `RammingACrowdCostsSpeedByHowManyAreHit`, coasting into the dead at 180 km/h, one shambler costs the
     Stallion 5.8 km/h and ten cost 50 km/h. Before, the loss was capped and halved, so a crowd taken at 180 km/h
@@ -83,7 +92,8 @@ into its blows, and from its blows into its fall.
 ## Seeing it in Unity
 
 The look capture can stage a crowd at a stopped car (`Game/LookCapture.cs`, [tools/look/README.md](../tools/look/README.md)):
-- `-lookCrowd 16` parks the car where the shot starts and brings 16 of the dead at it from 4 to 9 m round it.
+- `-lookCrowd 16` parks the car where the shot starts and brings 16 of the dead at it from 4 to 9 m round it. The
+  car is held on the handbrake. On the brake pedal it backed away: from a standstill, the brake reverses.
 - `-lookRiders 1` puts one on the bonnet, one on the boot and one at each door. They hold on about five seconds, so
   keep the settle short.
 - `-lookOrbit 0,90,180,270` renders each frame from those angles round the car. 0 is behind it, and the angles go
