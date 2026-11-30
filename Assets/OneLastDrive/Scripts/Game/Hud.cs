@@ -36,6 +36,7 @@ namespace OneLastDrive.Game
         public Camera Cam;
         public bool Minimal;   // leisure drives
         public bool SideOn;    // side-on (2.5D) drives: no steering; DRIFT under the left thumb
+        public bool Lights;    // a lights-off page: LIGHTS beside RADIO (LevelDef.LightsRule)
         /// <summary>
         /// A silent page (LevelDef.Silent, page 2): the HUD cut to the fuel needle, June's doodles in the corner when
         /// she draws them, and the controls. Nothing else, not a word.
@@ -162,7 +163,8 @@ namespace OneLastDrive.Game
                     .Replace("{HANDBRAKE}", Map("SPACE", "B", "DRIFT"))
                     .Replace("{GEAR}", Map("E", "X", "tapping the gear panel"))
                     .Replace("{PHOTO}", Map("C", "BACK", "PHOTO"))
-                    .Replace("{RADIO}", Map("T", "Y", "RADIO"));
+                    .Replace("{RADIO}", Map("T", "Y", "RADIO"))
+                    .Replace("{LIGHTS}", Map("L", "the right stick", "LIGHTS OFF"));
         }
 
         public void Tick(float dt)
@@ -215,6 +217,7 @@ namespace OneLastDrive.Game
         private Rect _inv, _pause, _sketch, _junePortrait, _fix, _flare, _dash;
         private Rect _steerL, _steerR, _gas, _brake, _boost, _drift;
         private Rect _radio;          // RADIO on leisure drives with touch: a pill beside pause
+        private Rect _lights;         // LIGHTS on a lights-off page: a pill beside RADIO
         private Rect _hood;      // the tappable "pop the hood" caption this frame (zero when none)
         private float _topL, _topR, _topY;     // top-centre column and its cursor (stacks down)
         private float _bandL, _bandR, _bandY;  // bottom-centre strip and its cursor (stacks up)
@@ -250,12 +253,13 @@ namespace OneLastDrive.Game
             // Leisure drives: DRIFT under PHOTO, where it is on every drive, for their bends too (owner, 30 Nov 2026: "The
             // roads should be great for drifting"); RADIO moves up beside pause.
             _radio = new Rect(_pause.xMax + 18f, _T, 170f, 64f);
+            _lights = Lights ? new Rect(_radio.xMax + 14f, _T, 170f, 64f) : new Rect(_radio.xMax, _T, 0f, 64f);
             _sketch = new Rect(_L + 14f, _inv.yMax + 32f, 120f, 230f);
             _junePortrait = new Rect(_R - 140f, _T, 140f, 140f);
             _fix = new Rect(_R - Btn, _junePortrait.yMax + 48f, Btn, 96f);
             _flare = new Rect(_R - Btn, _fix.yMax + 16f, Btn, 96f);
 
-            float leftOfTop = _touch ? (Minimal ? _radio.xMax : _pause.xMax) : (Minimal ? _L - Pad : _inv.xMax);
+            float leftOfTop = _touch ? (Minimal ? _lights.xMax : _pause.xMax) : (Minimal ? _L - Pad : _inv.xMax);
             _topL = leftOfTop + 30f;
             _topR = _junePortrait.x - 40f;
             _topY = _T + 78f;
@@ -939,6 +943,13 @@ namespace OneLastDrive.Game
                 ComicGui.Outline(_radio, Line(TouchButton.Radio, ComicGui.ControlLine), 3f);
                 ComicGui.GhostLettering(_radio.center, "RADIO", 28, Line(TouchButton.Radio, ComicGui.ControlText));
                 b[TouchButton.Radio] = ToScreen(_radio);
+                if (Lights)
+                {
+                    ComicGui.Rect(_lights, Wash(TouchButton.Lights));
+                    ComicGui.Outline(_lights, Line(TouchButton.Lights, ComicGui.ControlLine), 3f);
+                    ComicGui.GhostLettering(_lights.center, sim.LightsOff ? "LIGHTS ON" : "LIGHTS OFF", 26, Line(TouchButton.Lights, ComicGui.ControlText));
+                    b[TouchButton.Lights] = ToScreen(_lights);
+                }
             }
         }
     }

@@ -26,7 +26,7 @@ tools/look/look_test.sh --source frames Builds/LookTest/frames-<time>    # frame
 tools/look/look_test.sh --source preview              # the cloud preview, when no Unity can run (a stand-in)
 ```
 
-Options: `--shots 3:700,3:1600,3:4200,8:900,8:2400` (level:metres on the main road; these by default), `--out <dir>`,
+Options: `--shots 3:700,3:1600,3:4200,6:1300,6:2700` (level:metres on the main road; these by default), `--out <dir>`,
 `--tier 0|1|2` (the graphics tier; High by default), `--max-off <n>` (exit 1 when more than n measures are off: a gate).
 The report goes to `Builds/LookTest/<date>-<source>/` (not in git): `summary.md`, `look_test_day.jpg`,
 `look_test_night.jpg`, `look_test.json` and the frames. Exit: 0 done, 1 too many measures off, 2 no frames taken.

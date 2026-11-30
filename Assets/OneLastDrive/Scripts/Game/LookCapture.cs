@@ -23,7 +23,7 @@ namespace OneLastDrive.Game
     /// &lt;folder&gt;/&lt;level&gt;_&lt;metres&gt;.png. It writes &lt;folder&gt;/manifest.json (each frame, and whether it is
     /// day or night) and quits (in the editor: leaves play mode, or exits in batch mode).
     ///
-    /// Options: <c>-lookShots 3:700,3:1600,3:4200,8:900,8:2400</c> (level:metres on the main road; these by default, the
+    /// Options: <c>-lookShots 3:700,3:1600,3:4200,6:1300,6:2700</c> (level:metres on the main road; these by default, the
     /// look test's standing set), <c>-lookSize 2868x1320</c> (iPhone 17 Pro Max), <c>-lookTier 2</c> (High),
     /// <c>-lookSettle 4</c> (seconds driven before each frame), <c>-lookTimeout 900</c> (seconds before it gives up),
     /// <c>-lookBurst 6</c> and <c>-lookEvery 0.5</c> (a run of frames a shot, so many seconds apart, as
@@ -46,7 +46,7 @@ namespace OneLastDrive.Game
     /// </summary>
     public sealed class LookCapture : MonoBehaviour
     {
-        public const string DefaultShots = "3:700,3:1600,3:4200,8:900,8:2400";
+        public const string DefaultShots = "3:700,3:1600,3:4200,6:1300,6:2700";
 
         public static string OutDir
         {

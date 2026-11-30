@@ -201,7 +201,7 @@ public class CoreTests
     [InlineData(2)]
     [InlineData(3)]
     [InlineData(5)]
-    [InlineData(8)]
+    [InlineData(6)]
     public void TheLandNeverStandsInWalls(int level)
     {
         // Off the road the land climbs between a switchback's legs and round climbing bends; it never steps (Level 8's
@@ -232,7 +232,7 @@ public class CoreTests
     [InlineData(2)]
     [InlineData(3)]
     [InlineData(5)]
-    [InlineData(8)]
+    [InlineData(6)]
     public void TheRoadsideStripNeverLaysLandOverTheRoad(int level)
     {
         // The fine ground beside the road stops at a bend's centre and short of another stretch (it ran on across tight
@@ -263,7 +263,7 @@ public class CoreTests
     [InlineData(2)]
     [InlineData(3)]
     [InlineData(5)]
-    [InlineData(8)]
+    [InlineData(6)]
     public void TheRoadsideStripLeavesNoHoleInTheGround(int level)
     {
         // The land's tiles leave the ground within the corridor and 44 m of the main road to the strip; where the strip
@@ -620,6 +620,31 @@ public class CoreTests
         var pumps = road.WorldAt(def.Donut.S, def.Donut.D);
         var land = new Landscape(def);
         Assert.True(land.LotAt(pumps.X, pumps.Z) > 0.5f, "the pumps stand on the forecourt");
+    }
+
+    [Fact]
+    public void Page6EndsFacingTheMilkyWayWithNothingInFront()
+    {
+        // docs/NINE_LEVELS.md, frame 5: the Milky Way rising from the right-hand horizon. The night sky's band (NightSky,
+        // the night look's SkyTurn) stands from the horizon south-south-east up through the east, so the panel's camera,
+        // on the car's right, looks south-east: the road ends heading south-west. Nothing between the camera and the car.
+        var def = Level06Caprock.Build();
+        var road = def.Track.Main;
+        var end = road.Sample(def.EndMainS);
+        float heading = end.Yaw * 180f / MathF.PI;
+        _out.WriteLine($"the road ends heading {heading:0} degrees");
+        Assert.InRange(heading, -145f, -125f);
+        var panel = def.Panel;
+        var right = new Vector2(end.Right.X, end.Right.Y) * panel.Side;
+        var eye = new Vector2(end.Position.X, end.Position.Z) + right * panel.Distance;
+        float half = MathF.Tan(panel.HFov * 0.5f * MathF.PI / 180f);
+        foreach (var p in def.Props)
+        {
+            var w = def.Track.Paths[p.Path].WorldAt(p.S, p.D);
+            var to = new Vector2(w.X, w.Z) - eye;
+            float depth = -Vector2.Dot(to, right), side = Vector2.Dot(to, new Vector2(-right.Y, right.X));
+            Assert.False(depth > 0f && depth < panel.Distance - 1f && MathF.Abs(side) < depth * half + 2f, $"{p.Model} at {p.S:0} stands between the camera and the car");
+        }
     }
 
     [Fact]
@@ -1142,8 +1167,8 @@ public class CoreTests
     [Fact]
     public void LeisureDriveHasNoFailState()
     {
-        var def = Level08UnderTheStars.Build();
-        var sim = new LevelSim(def, Level08UnderTheStars.StandaloneRun());
+        var def = Level06Caprock.Build();
+        var sim = new LevelSim(def, Level06Caprock.StandaloneRun());
         Assert.Equal(VehicleCatalog.Coronet, sim.Run.VehicleId);
         sim.DamagePlayer(5f, HitZone.Front, true);
         sim.Run.Fuel = 0f;
@@ -1157,7 +1182,7 @@ public class CoreTests
     public void ForcedCoronetStoresTheOldCar()
     {
         var run = Level03Springfield.FreshRun();
-        var sim = new LevelSim(Level08UnderTheStars.Build(), run);
+        var sim = new LevelSim(Level06Caprock.Build(), run);
         Assert.Equal(VehicleCatalog.Coronet, run.VehicleId);
         Assert.Contains(run.Stored, v => v.VehicleId == VehicleCatalog.Stallion);
     }
@@ -1165,7 +1190,7 @@ public class CoreTests
     [Fact]
     public void AllPropModelsHaveFootprintsOrAreScenery()
     {
-        foreach (var def in new[] { Level03Springfield.Build(), Level08UnderTheStars.Build() })
+        foreach (var def in new[] { Level03Springfield.Build(), Level06Caprock.Build() })
             foreach (var p in def.Props)
                 if (p.Collides) Assert.True(PropCatalog.TryGet(p.Model, out _), "no footprint for " + p.Model);
     }
@@ -1272,7 +1297,7 @@ public class CoreTests
         // Illinois's brome, foxtail and weeds; Oklahoma's bluestem, grama, yucca and buffalo grass (29 Nov 2026).
         // At the fence line, Illinois's fieldstones and Oklahoma's cedars, just past the drivable corridor.
         foreach (var (def, tall, low, fence) in new[] { (Level03Springfield.Build(), "verge_grass", "grass_tuft", "rock_granite"),
-                                                       (Level08UnderTheStars.Build(), "prairie_grass", "grass_tuft_prairie", "tree_cedar") })
+                                                       (Level06Caprock.Build(), "prairie_grass", "grass_tuft_prairie", "tree_cedar") })
         {
             var pieces = Verges.Plan(def, new Landscape(def));
             Assert.Contains(pieces, p => p.Model == tall);
@@ -1291,7 +1316,7 @@ public class CoreTests
     public void OklahomaGrowsCedarsAndIllinoisPilesFieldstones()
     {
         var l3 = new SceneryPlan(new Landscape(Level03Springfield.Build())).Pieces;
-        var l8 = new SceneryPlan(new Landscape(Level08UnderTheStars.Build())).Pieces;
+        var l8 = new SceneryPlan(new Landscape(Level06Caprock.Build())).Pieces;
         int Count(List<ScenePiece> ps, string m) => ps.FindAll(p => p.Model == m).Count;
         _out.WriteLine($"L3: {Count(l3, "rock_granite")} fieldstones; L8: {Count(l8, "tree_cedar")} cedars");
         Assert.True(Count(l8, "tree_cedar") > 20);

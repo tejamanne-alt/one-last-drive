@@ -2,7 +2,7 @@
 
 The owner, 29 Nov 2026: "Create and place the assets by referencing the game drive-2099 ... build the world for the
 two levels we have built". drive-2099 bakes a whole island; our levels are a 6 km road, so the land is built round
-the road instead, by rule, from each level's `LandDef` (Level03Springfield.cs, Level08UnderTheStars.cs). Everything
+the road instead, by rule, from each level's `LandDef` (Level03Springfield.cs, Level06Caprock.cs and the other pages). Everything
 is a pure function of position and the level's seed, so the game, the tests and the previews agree.
 
 ## The roads (Core/Track.cs)
@@ -15,9 +15,10 @@ that runs on through a key on a climb or a descent and levels off only at a real
 - **Level 3:** a left sweep over the first rise and a tight right off it, an S through the corn and a crest to fly,
   the long straight of the truck stop's loop, a switchback up a 19 m hill into Springfield, then long fast bends and
   hills for the war-rig chase. The highest point is 19 m.
-- **Level 8:** bends over the swells, switchbacks up to the overlook on a flat top 36 m up, and a crest to float on
-  the way down.
-- **Levels 2 and 9** (side-on, [SIDE_ON.md](SIDE_ON.md)): bends, crests, switchbacks to a river and a draw.
+- **Page 6** (the caprock): long, gentle bends over the high plain 40 to 48 m up, then three switchbacks down the
+  caprock's edge to the plain below.
+- **Pages 2 and 5** (side-on, [SIDE_ON.md](SIDE_ON.md)): bends, crests, switchbacks to a river, a draw, and a hairpin
+  turning the road back for the panel.
 
 Straight wherever a level lays things square to the road: farms, ramps, detours, towns, landmarks.
 

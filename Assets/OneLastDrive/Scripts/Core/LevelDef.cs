@@ -176,6 +176,10 @@ namespace OneLastDrive.Core
         public BossDef Boss;
         public string GangBike = VehicleCatalog.SaintsBike, GangRaider = VehicleCatalog.SaintsRaider;   // whose gang
         public DonutDef Donut;
+        // Lights off (page 6): the player switches the headlights, and with them off June names the constellations,
+        // these conversations in order, one every few seconds of dark driving.
+        public bool LightsRule;
+        public List<string> StarTalk = new List<string>();
         public List<PickupDef> Pickups = new List<PickupDef>();
         public List<CheckpointDef> Checkpoints = new List<CheckpointDef>();
         public List<Landmark> Landmarks = new List<Landmark>();

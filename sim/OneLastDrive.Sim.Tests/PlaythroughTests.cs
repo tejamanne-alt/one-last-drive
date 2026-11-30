@@ -109,18 +109,27 @@ public class PlaythroughTests
     }
 
     [Fact]
-    public void Level8LeisureDriveCompletesWithStoryBeats()
+    public void Page6LightsOffCompletesWithTheStarsAndTheOverlook()
     {
+        // docs/NINE_LEVELS.md page 6: driving dark on the plain, June names the constellations one by one; the overlook
+        // on the caprock's edge (the gear lesson, Cal's hour of sleep); lights on for the switchbacks down; the page ends
+        // in its panel, driven dark.
         var bot = new AutoDriver();
-        var run = Level08UnderTheStars.StandaloneRun();
+        var run = Level06Caprock.StandaloneRun();
         float bond0 = run.Bond;
-        var r = Play(Level08UnderTheStars.Build(), run, bot, 900f, "l8");
-        Report("L8 under the stars", r);
+        var r = Play(Level06Caprock.Build(), run, bot, 900f, "p6");
+        Report("P6 lights off", r);
+        int off = r.Events.FindAll(e => e.Type == SimEventType.LightsSwitched && e.Index == 1).Count;
+        _out.WriteLine($"  lights off {off} times, stars named {r.Sim.Progress.StarsNamed}, ticks: arrived {r.Sim.Grade.Arrived}, ink {r.Sim.Grade.Ink}, kept {r.Sim.Grade.Kept}");
         Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
-        Assert.True(r.Sim.Run.Photos.Count >= 3, "photos " + r.Sim.Run.Photos.Count);
-        Assert.Contains(r.Events, e => e.Type == SimEventType.OverlookStop);
+        Assert.True(off >= 2, "the lights went off on the plain and into the frame");
+        Assert.True(r.Sim.Progress.StarsNamed >= 4, "stars named " + r.Sim.Progress.StarsNamed);
         Assert.Contains(r.Events, e => e.Type == SimEventType.Line && e.Text != null && e.Text.Contains("Cassiopeia"));
-        Assert.True(r.Sim.Run.Bond > bond0 + 15f, "bond " + r.Sim.Run.Bond);
+        Assert.Contains(r.Events, e => e.Type == SimEventType.OverlookStop);
+        Assert.Contains(r.Events, e => e.Type == SimEventType.Line && e.Text != null && e.Text.Contains("It crunched"));
+        Assert.True(r.Sim.Run.Photos.Count >= 3, "photos " + r.Sim.Run.Photos.Count);
+        Assert.True(r.Sim.Run.Bond > bond0 + 8f, "bond " + r.Sim.Run.Bond);
+        Assert.True(r.Sim.LightsOff, "driven dark into the frame");
     }
 
     [Fact]
@@ -146,7 +155,7 @@ public class PlaythroughTests
         // docs/NINE_LEVELS.md page 5: in the Kestrel, side-on, the Dust Kings whipped off by the car's tail, the tank
         // filled circling the pumps under siege, the grader brought down by three whips in its back wheels.
         var bot = new AutoDriver();
-        var run = Level08UnderTheStars.StandaloneRun();
+        var run = Level06Caprock.StandaloneRun();
         var r = Play(Level05Shamrock.Build(), run, bot, 900f, "p5");
         Report("P5 tail-whip", r);
         Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
@@ -163,7 +172,7 @@ public class PlaythroughTests
     [InlineData(2)]
     [InlineData(3)]
     [InlineData(5)]
-    [InlineData(8)]
+    [InlineData(6)]
     public void EveryRoadCanBeDriftedThrough(int level)
     {
         // A robot that holds the handbrake through every tight bend still gets to the end, and spends a good while sideways.
@@ -205,7 +214,7 @@ public class PlaythroughTests
         Assert.True(coronet.Take(run, true, stop.Name), coronet.CanTake(run) ?? "");
         _out.WriteLine($"  safe stop: took the Coronet, scrap left {run.Scrap}, stored {run.Stored.Count}");
 
-        var r8 = Play(Level08UnderTheStars.Build(), run, new AutoDriver(), 900f);
+        var r8 = Play(Level06Caprock.Build(), run, new AutoDriver(), 900f);
         Report("slice L8", r8);
         Assert.Equal(LevelOutcome.Complete, r8.Sim.Outcome);
         Assert.True(run.Bond >= June.FuelSpotBond);

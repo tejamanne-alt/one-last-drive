@@ -23,7 +23,7 @@ static class LandPreview
         float mainS = float.Parse(a[1], CultureInfo.InvariantCulture);
         string outDir = a[2];
         Directory.CreateDirectory(outDir);
-        LevelDef def = level == 8 ? Level08UnderTheStars.Build() : Level03Springfield.Build();
+        LevelDef def = level == 6 ? Level06Caprock.Build() : Level03Springfield.Build();
         // PREVIEW_TIME=Afternoon (any TimeOfDay) draws the level at another hour: to see its land by daylight.
         var hour = Environment.GetEnvironmentVariable("PREVIEW_TIME");
         if (!string.IsNullOrEmpty(hour)) def.Time = (TimeOfDay)Enum.Parse(typeof(TimeOfDay), hour);
