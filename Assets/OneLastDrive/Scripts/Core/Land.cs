@@ -272,7 +272,7 @@ namespace OneLastDrive.Core
             float bump = _track.OffroadBumpiness * Noise.Value2D(x * 0.35f, z * 0.35f, _track.TerrainSeed) - 0.15f;
             float edge = n.Half + n.Shoulder;
             if (n.Dist <= edge) return n.Y - 0.05f;
-            float verge = n.Y + MathX.SmoothStep(edge, edge + 4f, n.Dist) * bump;
+            float verge = _roads.BlendY(x, z, n.Y) + MathX.SmoothStep(edge, edge + 4f, n.Dist) * bump;
             float w = MathX.SmoothStep(n.Bounds + 6f, n.Bounds + 96f, n.Dist);
             return MathX.LerpUnclamped(verge, land, w);
         }
@@ -323,11 +323,21 @@ namespace OneLastDrive.Core
             if (_lie == null) return BaseY;
             float u = (x - _lieMin.X) / LieCell, v = (z - _lieMin.Y) / LieCell;
             if (u < 0f || v < 0f || u >= _lieW - 1 || v >= _lieH - 1) return BaseY;
+            // Catmull-Rom both ways (bilinear left 64 m facets with creases between them, which raking moonlight showed
+            // as flat slabs; 30 Nov 2026).
             int i = (int)u, j = (int)v;
             float fu = u - i, fv = v - j;
-            float a = _lie[j * _lieW + i], b = _lie[j * _lieW + i + 1], c = _lie[(j + 1) * _lieW + i], d = _lie[(j + 1) * _lieW + i + 1];
-            return MathX.Lerp(MathX.Lerp(a, b, fu), MathX.Lerp(c, d, fu), fv);
+            float Row(int jj)
+            {
+                jj = Math.Max(0, Math.Min(_lieH - 1, jj));
+                float L(int ii) => _lie[jj * _lieW + Math.Max(0, Math.Min(_lieW - 1, ii))];
+                return CatmullRom(L(i - 1), L(i), L(i + 1), L(i + 2), fu);
+            }
+            return CatmullRom(Row(j - 1), Row(j), Row(j + 1), Row(j + 2), fv);
         }
+
+        private static float CatmullRom(float a, float b, float c, float d, float t) =>
+            b + 0.5f * t * (c - a + t * (2f * a - 5f * b + 4f * c - d + t * (3f * (b - c) + d - a)));
 
         /// <summary>The land's own rise and fall, metres about <see cref="Lie"/>.</summary>
         public float Relief(float x, float z)
@@ -407,8 +417,15 @@ namespace OneLastDrive.Core
                     float u = MathX.Clamp01(Vector2.Dot(p - a, ab) / MathX.Max(1e-4f, ab.LengthSquared()));
                     bestD = MathX.Min(bestD, Vector2.Distance(p, a + ab * u));
                 }
-                float depth = Def.Towns[ti].Depth;
-                best = MathX.Max(best, 1f - MathX.SmoothStep(depth - 40f, depth, bestD));
+                var town = Def.Towns[ti];
+                float depth = town.Depth;
+                float k = 1f - MathX.SmoothStep(depth - 40f, depth, bestD);
+                if (k <= best) continue;
+                // Only the town's own stretch of road: ground nearer another stretch (a switchback climbing to the town,
+                // 30 Nov 2026, was paved over) isn't the town's. Past the town's ends it fades over 80 m.
+                var n = _roads.Nearest(x, z, MathX.Min(bestD + 2f, 120f));
+                if (n.Found && n.Path == 0) k *= 1f - MathX.SmoothStep(0f, 80f, MathX.Max(town.S0 - n.MainS, n.MainS - town.S1));
+                best = MathX.Max(best, k);
             }
             return best;
         }
@@ -478,6 +495,50 @@ namespace OneLastDrive.Core
             MeanY = _pts.Count > 0 ? sumY / _pts.Count : 0f;
             Min = min;
             Max = max;
+            // The buckets where two stretches of the main road come within two buckets of each other (a switchback's
+            // legs, a hairpin's): the land between them blends their heights there (BlendY).
+            foreach (var kv in _cells)
+            {
+                long k = kv.Key;
+                int cx = (int)(k >> 32), cz = (int)(uint)k;
+                float lo = float.MaxValue, hi = float.MinValue;
+                for (int ix = -2; ix <= 2; ix++)
+                    for (int iz = -2; iz <= 2; iz++)
+                        if (_cells.TryGetValue(Key(cx + ix, cz + iz), out var list))
+                            foreach (int i in list)
+                                if (_path[i] == 0) { lo = Math.Min(lo, _mainS[i]); hi = Math.Max(hi, _mainS[i]); }
+                if (hi - lo > 220f) _meeting.Add(k);
+            }
+        }
+
+        private readonly HashSet<long> _meeting = new HashSet<long>();
+
+        /// <summary>
+        /// The roads' height round a point off the road: where two stretches meet (the buckets found above), each road
+        /// sample weighed by one over its distance past its shoulder, squared, so the land climbs smoothly from one leg
+        /// to the other instead of stepping where the nearer leg changes (Level 8's switchbacks, 30 Nov 2026: the
+        /// hillsides between the legs stood as walls); elsewhere just <paramref name="nearestY"/>.
+        /// </summary>
+        public float BlendY(float x, float z, float nearestY)
+        {
+            int cx = (int)Math.Floor(x / Bucket), cz = (int)Math.Floor(z / Bucket);
+            if (!_meeting.Contains(Key(cx, cz))) return nearestY;
+            float sw = 0f, sy = 0f;
+            for (int ix = -2; ix <= 2; ix++)
+                for (int iz = -2; iz <= 2; iz++)
+                {
+                    if (!_cells.TryGetValue(Key(cx + ix, cz + iz), out var list)) continue;
+                    foreach (int i in list)
+                    {
+                        var path = _track.Paths[_path[i]];
+                        float dx = _pts[i].X - x, dz = _pts[i].Z - z;
+                        float past = MathX.Max(0.5f, MathX.Sqrt(dx * dx + dz * dz) - path.HalfWidth - path.Shoulder);
+                        float w = 1f / (past * past);
+                        sw += w;
+                        sy += w * _pts[i].Y;
+                    }
+                }
+            return sw > 0f ? sy / sw : nearestY;
         }
 
         private static long Key(int cx, int cz) => ((long)cx << 32) ^ (uint)cz;
@@ -523,16 +584,17 @@ namespace OneLastDrive.Core
         }
 
         /// <summary>
-        /// True when a point laid out <paramref name="d"/> metres off the road (beside one stretch of it) has come
-        /// nearer to another stretch than to its own: past a tight bend's centre, on or beside the road's other leg
-        /// (owner, 30 Nov 2026: "steep corners"). Its own stretch is never nearer than |d|, so 2 m under that is
-        /// another one.
+        /// True when a point laid out <paramref name="d"/> metres off the road (beside one stretch of it) has come onto
+        /// or beside another stretch: past a tight bend's centre, on the road's other leg (owner, 30 Nov 2026: "steep
+        /// corners"). Its own stretch is never nearer than |d|, so a road sample 2 m nearer than that, within 40 m of
+        /// the point, is another stretch. (Only within 40 m: a whole search out to |d| cost Level 8's verges and corn
+        /// ten times their time to lay.)
         /// </summary>
         public bool Across(float x, float z, float d)
         {
             float r = Math.Abs(d);
             if (r < 6f) return false;
-            var n = Nearest(x, z, r);
+            var n = Nearest(x, z, Math.Min(r - 2f, 40f));
             return n.Found && n.Dist < r - 2f;
         }
 

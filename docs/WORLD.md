@@ -37,6 +37,12 @@ On tight bends:
   same way (`RoadIndex.Across`: nearer to another stretch than to its own).
 - **Streaming.** The road streams in 100 m chunks along the road, and also any chunk within 480 m of the camera, so a
   hairpin's other leg is there however far back along the road it is (`WorldView`).
+- **The land between two legs** climbs smoothly from one to the other (`RoadIndex.BlendY`, where two stretches of the
+  main road come within 64 m), instead of stepping where the nearer leg changes. Props off the shoulders stand on the
+  land as drawn (`Track.PropGround`).
+- **Wrecks** aren't scattered into bends under 100 m radius (`LevelKit.Wrecks`): the line is narrow there, and a car
+  running wide has nowhere to go.
+- **A town's ground** belongs to its own stretch of road: a switchback climbing to Springfield was paved over.
 
 ## The land (Core/Land.cs, Core/LandMesh.cs)
 
@@ -44,8 +50,8 @@ On tight bends:
   the car sits on what is drawn. From the corridor's edge it rises over 90 m into the land's relief: gentle swells
   in Illinois, long swells in Oklahoma with red buttes past a kilometre. The relief rides on the lie of the land
   (`Landscape.Lie`): the road's own climbs and descents carried out into the country round it, weighted by nearness
-  out to 320 m, and fading to the road's mean height far off. So a hill the road goes over is a hill in the fields
-  too, not an embankment.
+  out to 320 m, and fading to the road's mean height far off, joined smoothly across its 64 m grid. So a hill the
+  road goes over is a hill in the fields too, not an embankment.
 - **Fields.** The survey's section-line grid, turned to the level (36 degrees across Route 66 in Illinois, with it
   in Oklahoma): quarter-mile cells cut into one to three strips, each a crop from the style's table (corn, soy,
   stubble, plowed, pasture, fallow; wheat, red dirt, scrub), rows the long way of the strip, a grass margin and an

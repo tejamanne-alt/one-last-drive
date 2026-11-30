@@ -130,6 +130,16 @@ namespace OneLastDrive.Game
                 case "texas":
                     p.GradeTint = Hex("#FFE7B8");
                     p.Grass = Hex("#B59A52");
+                    if (time == TimeOfDay.Morning)
+                    {
+                        // Near noon on the high plains, as L2's Texas frame has it: a clear pale-blue sky going white at
+                        // the horizon, the sun high and hard, the land bleached white-gold. (The warm tint over the
+                        // morning's blue sky turned it green-grey in the Unity check of 30 Nov 2026.)
+                        p.SkyTop = Hex("#6F9FD2"); p.SkyHorizon = Hex("#E4E3DA"); p.SkyGround = Hex("#A89A80");
+                        p.SunColor = Hex("#FFF3DE"); p.SunIntensity = 1.6f; p.AmbientColor = Hex("#A8A9A8"); p.ShadowTint = Hex("#6A6672");
+                        p.SunDirection = new Vector3(-0.3f, -0.85f, 0.43f); p.FogColor = Hex("#DDD8C6");
+                        p.GradeTint = Hex("#FFF6E8"); p.GradeSaturation = 0.85f; p.Exposure = 0.95f; p.Contrast = 1.1f;
+                    }
                     break;
                 case "new_mexico":
                     p.GradeTint = Hex("#E4F4F0");

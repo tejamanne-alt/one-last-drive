@@ -149,7 +149,7 @@ namespace OneLastDrive.Core.Levels
             for (int i = 0; i < count; i++)
             {
                 float s = _rng.Range(from, to);
-                if (NearRamp(s, path)) continue;
+                if (NearRamp(s, path) || InTightBend(s, path)) continue;
                 bool inLane = _rng.Chance(laneChance);
                 float side = _rng.Chance(0.5f) ? 1f : -1f;
                 float d = inLane ? side * _rng.Range(1.5f, road.HalfWidth - 1f) : side * _rng.Range(road.HalfWidth + 1.5f, road.HalfWidth + road.Shoulder + 3f);
@@ -172,6 +172,18 @@ namespace OneLastDrive.Core.Levels
                 var p = Prop(m, s, _rng.Range(-dMax, dMax), _rng.Range(0f, 360f), true, 1f, path);
                 p.Pushable = true;
             }
+        }
+
+        /// <summary>
+        /// A tight bend (under 100 m radius) within 25 m: wrecks are kept out of them, where the line is narrow and a car
+        /// running wide has nowhere to go (Level 3's switchback, 30 Nov 2026: four wrecks in one bend, the robot wedged).
+        /// </summary>
+        private bool InTightBend(float s, int path)
+        {
+            var road = _def.Track.Paths[path];
+            for (float x = s - 25f; x <= s + 25f; x += 5f)
+                if (x >= 0f && x <= road.Length && MathX.Abs(road.Sample(x).Curvature) > 1f / 100f) return true;
+            return false;
         }
 
         /// <summary>Keeps random clutter off the run-up and landing of jump ramps.</summary>

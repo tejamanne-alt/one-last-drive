@@ -22,10 +22,13 @@ namespace OneLastDrive.Game
     /// </summary>
     public sealed class SideRig
     {
+        // As L1 puts its camera, "low at the side of the road, level with the car's door handles": the horizon near the
+        // middle of the frame with the sky above, as the L2 frames have it (from 2.1 m the Unity check of 30 Nov 2026
+        // found the horizon high, little sky, and the near grass filling the bottom third).
         public float Distance = 21f;      // alongside: from the car's lane, metres
-        public float Height = 2.1f;       // above the road
-        public float HFov = 36f;          // across the screen, degrees, standing still (wider with speed)
-        public float CarLow = 0.30f;      // the car's wheels, share of the screen height up from the bottom
+        public float Height = 1.4f;       // above the road
+        public float HFov = 34f;          // across the screen, degrees, standing still (wider with speed)
+        public float CarLow = 0.33f;      // the car's wheels, share of the screen height up from the bottom
         public float CarShare = 0.30f;    // trackside: the car's length as a share of the screen width
 
         private readonly TrackNetwork _track;
@@ -62,11 +65,12 @@ namespace OneLastDrive.Game
             aspect = aspect > 0.1f ? aspect : 16f / 9f;
             int side = _sim.CameraSide;   // the camera's side of the road (the L2 frames: the right, the car going left to right)
 
-            // Alongside: square to the road a little ahead of the car, so the car sits left of the middle (a quarter of
-            // the way out standing, two fifths at speed) with the road it's going to ahead of it; its wheels CarLow up.
+            // Alongside: square to the road a little ahead of the car, so the car sits a little left of the middle (a
+            // tenth of the half-width standing, a quarter at speed: the L2 frames keep it near the middle) with the
+            // road it's going to ahead of it; its wheels CarLow up.
             float speed01 = Mathf.Clamp01(speed / 50f);
             float railFov = HFov + speed01 * 10f;
-            float lead = (0.25f + 0.15f * speed01) * Distance * Mathf.Tan(railFov * 0.5f * Mathf.Deg2Rad);
+            float lead = (0.1f + 0.15f * speed01) * Distance * Mathf.Tan(railFov * 0.5f * Mathf.Deg2Rad);
             float sa = Mathf.Clamp(s + lead, 0f, road.Length);
             var f = road.Sample(sa);
             var right = new Vector3(f.Right.X, 0f, f.Right.Y) * side;
