@@ -242,7 +242,8 @@ namespace OneLastDrive.Core
                     var smp = land.Sample(w.X, w.Z);
                     // The road's edge, then the land as the tiles and the props have it (Landscape.Height: beside one
                     // stretch the simulation's own verge, between two climbing smoothly from one to the other).
-                    float y = ci == 0 ? w.Y - 0.08f : smp.Height;
+                    // (On a bridge the land, all the way in: the strip's edge at the road hung a curtain from the deck.)
+                    float y = ci == 0 && land.BridgeAt(s) == null ? w.Y - 0.08f : smp.Height;
                     idx[r, k] = g.Add(new Vector3(w.X, y, w.Z), Vector3.UnitY, smp.Mask);
                 }
             }
@@ -300,6 +301,16 @@ namespace OneLastDrive.Core
         public static Layer[] For(LandDef def)
         {
             int seed = def.Seed * 31 + 7;
+            if (def.SkylineTo > def.SkylineFrom)
+            {
+                float a0 = def.SkylineFrom * MathX.Deg2Rad, a1 = def.SkylineTo * MathX.Deg2Rad;
+                return new[]
+                {
+                    Make(5200f, 0.76f, 2, 1, az => 3f + 4f * Wave(az, seed + 3, 18f)),
+                    Make(3200f, 0.6f, 2, 2, az => MathX.Max(5f + 6f * Wave(az, seed + 2, 14f), Towers(az, a0, a1, seed + 5))),
+                    Make(2000f, 0.42f, 0, 1, az => TreeLine(az, seed + 1)),
+                };
+            }
             if (def.Style == LandStyle.RedPlains)
                 return new[]
                 {
@@ -329,6 +340,21 @@ namespace OneLastDrive.Core
             float x = MathX.Sin(az) * r, z = MathX.Cos(az) * r;
             float n = 0.65f * Noise.Value2D(x, z, seed) + 0.35f * Noise.Value2D(x * 2.7f, z * 2.7f, seed + 1);
             return n * 0.5f + 0.5f;
+        }
+
+        /// <summary>
+        /// A city's towers between bearings a0 and a1 (radians): flat-topped blocks of 30 to 90 m, taller toward the
+        /// middle of the range where downtown is, a few of them reaching 300 m.
+        /// </summary>
+        private static float Towers(float az, float a0, float a1, int seed)
+        {
+            if (az < a0 || az > a1) return 0f;
+            float t = (az - a0) / (a1 - a0);
+            float core = MathX.SmoothStep(0f, 0.35f, t) * MathX.SmoothStep(1f, 0.6f, t);
+            int slot = (int)System.Math.Floor(az / (0.9f * MathX.Deg2Rad));
+            float h = Landscape.Hash12(slot * 1.7f, seed * 0.37f);
+            if (h < 0.18f) return 0f;   // a gap between towers
+            return 30f + 60f * h + core * (120f + 200f * Landscape.Hash12(slot * 3.1f, seed * 0.11f + 5f));
         }
 
         /// <summary>A tree line: hedgerows and shelterbelts with woodlots standing above them.</summary>

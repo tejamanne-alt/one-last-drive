@@ -94,6 +94,14 @@ namespace OneLastDrive.Core
         private readonly HashSet<int> _whipped = new HashSet<int>();
         /// <summary>The car is in a slide: drifting, well across its line (a drift for Ink, Rush and the tail-whip).</summary>
         public bool Sliding => _sliding;
+        /// <summary>Where each tornado's funnel is (LevelDef.Tornadoes), xz; NaN before it starts or after it's gone.</summary>
+        public readonly List<Vector2> Funnels = new List<Vector2>();
+        private readonly List<float> _funnelT = new List<float>();
+        private float _nextFlash = 4f, _thunderAt = -1f;
+        private int _flashes;
+        /// <summary>A collapsing bridge's front (LevelDef.Collapse): main-road metres behind which the deck is down; -1 before.</summary>
+        public float CollapseFront { get; private set; } = -1f;
+        private int _spansDown;
         /// <summary>The headlights switched off by the player, on a page whose rule it is (LevelDef.LightsRule).</summary>
         public bool LightsOff { get; private set; }
         private float _darkTime;
@@ -192,6 +200,7 @@ namespace OneLastDrive.Core
             Player = new VehicleBody(run.Spec);
             float lane = Track.Main.HalfWidth * 0.5f;
             Player.PlaceOnTrack(Track, 0, MathX.Max(6f, startMainS), lane);
+            if (startMainS <= 0f && def.StartSpeed > 0f) Player.Velocity = Player.Forward * def.StartSpeed;   // already running
             RecomputeMods();
 
             // Solid props.
@@ -312,6 +321,8 @@ namespace OneLastDrive.Core
             RunScript();
             UpdatePlayerModifiers();
             Lights(cmd.Lights, dt);
+            Collapse(dt);
+            Storm(dt);
 
             DriveInput drive = cmd.Drive;
             Circle(drive, dt);
@@ -636,7 +647,7 @@ namespace OneLastDrive.Core
             int latched = Zombies?.LatchedCount ?? 0;
             Player.AccelMul = d.AccelMultiplier * Mods.AccelMul * (1f - Gum * 0.5f);
             Player.TopSpeedMul = d.TopSpeedMultiplier * Mods.TopSpeedMul * (1f - Gum * 0.45f) * (1f - 0.04f * latched);
-            Player.GripMul = d.GripMultiplier(Mods.MinTireHealth);
+            Player.GripMul = d.GripMultiplier(Mods.MinTireHealth) * (Def.Wet ? 0.84f : 1f);
             Player.SteerWobble = d.SteerWobble;
             Player.BoostMul = Mods.BoostMul;
             Player.ExtraDrag = 0.015f * latched;
@@ -875,6 +886,97 @@ namespace OneLastDrive.Core
             if (closing > 6f) ShakeAllLatched = true;
             Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(c.Point, Player.Position.Y + 0.6f), closing, u.Id, closing > 14f ? "KRUNCH" : "SLAM"));
             if (closing > 16f) Moment(ComicMoment.BigRam, "KRUNCH!");
+        }
+
+        /// <summary>
+        /// Lightning sight and the tornado (docs/NINE_LEVELS.md page 4). A flash every LightningEvery seconds or so, a
+        /// little more or less, its thunder one to four seconds after; June counts the seconds out loud (the player's
+        /// timer to the next flash, roughly). Each tornado crosses the road when the car comes up to it: inside its funnel
+        /// the car is shoved with the wind, lifted and battered, and the dead are taken up.
+        /// </summary>
+        private void Storm(float dt)
+        {
+            if (Def.LightningEvery > 0f)
+            {
+                if (Time >= _nextFlash)
+                {
+                    var rng = new Rng(Def.Seed * 31 + _flashes * 7);
+                    float delay = rng.Range(1f, 4f);
+                    Emit(new SimEvent(SimEventType.Lightning, Player.Position, delay, _flashes, null));
+                    _thunderAt = Time + delay;
+                    int count = (int)System.Math.Round(delay);
+                    if (!Dialogue.Busy)
+                        Dialogue.PlayBark(new DialogueLine { Who = Speaker.June, Text = count <= 1 ? "One!" : count == 2 ? "One... two." : count == 3 ? "One... two... three." : "One... two... three... four." });
+                    _flashes++;
+                    _nextFlash = Time + Def.LightningEvery * rng.Range(0.7f, 1.3f);
+                }
+                if (_thunderAt > 0f && Time >= _thunderAt) { _thunderAt = -1f; Emit(new SimEvent(SimEventType.Thunder, Player.Position, 1f, 0, "KRAKOOM")); }
+            }
+            for (int i = 0; i < Def.Tornadoes.Count; i++)
+            {
+                var tw = Def.Tornadoes[i];
+                while (Funnels.Count <= i) { Funnels.Add(new Vector2(float.NaN)); _funnelT.Add(-1f); }
+                if (_funnelT[i] < 0f)
+                {
+                    if (Player.Loc.Path != 0 || Player.Loc.MainS < tw.TriggerS) continue;
+                    _funnelT[i] = 0f;
+                }
+                _funnelT[i] += dt;
+                float d = tw.FromD + MathX.Sign(-tw.FromD) * tw.Speed * _funnelT[i];
+                if (MathX.Abs(d) > MathX.Abs(tw.FromD) + 1f) { Funnels[i] = new Vector2(float.NaN); continue; }
+                var w = Track.Main.WorldAt(tw.CrossS, d);
+                var at = new Vector2(w.X, w.Z);
+                Funnels[i] = at;
+                foreach (var z in Zombies.All)
+                    if (z.Alive && Vector2.Distance(z.Pos2, at) < tw.Radius) z.Removed = true;
+                float r = Vector2.Distance(Player.Pos2, at);
+                if (r > tw.Radius) continue;
+                float k = 1f - r / tw.Radius;
+                if (!Progress.Called.Contains("funnel" + i))
+                {
+                    // Into its wall of debris: a hit the first time.
+                    Progress.Called.Add("funnel" + i);
+                    DamagePlayer(0.06f, HitZone.Top, true, "tornado");
+                    Emit(new SimEvent(SimEventType.CarImpact, Player.Position, 12f, -1, "WHAM"));
+                }
+                var across = Track.Main.Sample(tw.CrossS).Right * MathX.Sign(-tw.FromD);
+                var round = new Vector2(-(Player.Pos2 - at).Y, (Player.Pos2 - at).X) / MathX.Max(1f, r);
+                Player.Velocity += (across * 9f + round * 7f) * (k * dt);
+                DamagePlayer(0.14f * k * dt, HitZone.Top, false, "tornado");
+                if (k > 0.5f) ShakeAllLatched = true;
+            }
+        }
+
+        /// <summary>
+        /// The road eats itself (docs/NINE_LEVELS.md page 3; LevelDef.Collapse): the bridge falls in behind the car, span
+        /// by span, at a steady pace, so speed is life. The dead and the gangs on a span go down with it; the car too, and
+        /// that's the page failed. In the Panel Run the collapse closes right up behind the car, as frame 3 has the last
+        /// span dropping away behind its rear wheels, and never catches it.
+        /// </summary>
+        private void Collapse(float dt)
+        {
+            var c = Def.Collapse;
+            if (c == null) return;
+            float s = Player.Loc.Path == 0 ? Player.Loc.MainS : -1f;
+            if (CollapseFront < 0f)
+            {
+                if (s < c.TriggerS) return;
+                CollapseFront = MathX.Max(c.S0, s - c.Lead);
+            }
+            CollapseFront = MathX.Min(c.S1, CollapseFront + c.Speed * dt);
+            if (InPanelRun) CollapseFront = MathX.Clamp(MathX.Max(CollapseFront, s - 14f), c.S0, s - 9f);
+            while (_spansDown < (int)((CollapseFront - c.S0) / c.Span))
+            {
+                var at = Track.Main.Sample(c.S0 + (_spansDown + 0.5f) * c.Span).Position;
+                Emit(new SimEvent(SimEventType.SpanFell, at, 0f, _spansDown, _spansDown == 0 ? "KRRRAKK" : "KRAKK"));
+                _spansDown++;
+            }
+            float front = CollapseFront;
+            foreach (var z in Zombies.All)
+                if (z.Alive && z.Loc.Path == 0 && z.Loc.MainS > c.S0 && z.Loc.MainS < front) z.Removed = true;   // gone with the span
+            foreach (var u in Gangs.Units)
+                if (u.Active && u.Body.Loc.Path == 0 && u.Body.Loc.MainS > c.S0 && u.Body.Loc.MainS < front) Gangs.Wreck(u);
+            if (s > c.S0 && s < front - 1f && !InPanelRun) Fail("The bridge went down under you.");
         }
 
         /// <summary>

@@ -51,6 +51,12 @@ namespace OneLastDrive.Core
         public readonly List<TownZone> Towns = new List<TownZone>();
         /// <summary>Rivers through the country (RiverDef): the land carved down to their beds, water drawn on them (WaterView).</summary>
         public readonly List<RiverDef> Rivers = new List<RiverDef>();
+        /// <summary>
+        /// A city's skyline on the horizon (page 1's Chicago, until it has a model of its own; docs/MODELS_NEEDED.md):
+        /// towers in silhouette across SkylineFrom to SkylineTo degrees of bearing (from north toward east), at the
+        /// horizon's own distance, so it stands at that bearing wherever the car is. Both 0: none.
+        /// </summary>
+        public float SkylineFrom, SkylineTo;
     }
 
     /// <summary>
@@ -170,10 +176,13 @@ namespace OneLastDrive.Core
             return false;
         }
 
+        private readonly List<BridgeDef> _bridges;
+
         public Landscape(LevelDef level)
         {
             Def = level.Land ?? new LandDef();
             _track = level.Track;
+            _bridges = level.Bridges ?? new List<BridgeDef>();
             float a = Def.GridAngleDeg * MathX.Pi / 180f;
             Cos = MathX.Cos(a);
             Sin = MathX.Sin(a);
@@ -317,8 +326,44 @@ namespace OneLastDrive.Core
 
         private float HeightNear(RoadNear n, float x, float z)
         {
+            n.Y = GroundY(n);
             float h = HeightNearRoad(n, x, z);
-            return Def.Rivers.Count > 0 && (!n.Found || n.Dist > n.Half + n.Shoulder) ? Carve(n, x, z, h) : h;
+            return Def.Rivers.Count > 0 && (!n.Found || n.Dist > n.Half + n.Shoulder || OnBridge(n)) ? Carve(n, x, z, h) : h;
+        }
+
+        /// <summary>The bridge on the main road at mainS, if there is one (its ends' approaches included).</summary>
+        public BridgeDef BridgeAt(float mainS)
+        {
+            foreach (var b in _bridges) if (mainS >= b.S0 - 2f && mainS <= b.S1 + 2f) return b;
+            return null;
+        }
+
+        private bool OnBridge(RoadNear n) => n.Found && n.Path == 0 && BridgeAt(n.MainS) != null;
+
+        /// <summary>
+        /// The height the land takes from a road: the road's own, or under a bridge the ground the bridge spans, at its
+        /// ends' height or its own (BridgeDef.Ground; the deck may climb over it), so nothing is held up to the deck.
+        /// </summary>
+        private float GroundY(RoadNear n) => n.Found && n.Path == 0 ? GroundAt(n.MainS, n.Y) : n.Y;
+
+        /// <summary>
+        /// The ground under the main road at s whose own height is roadY. Under a bridge it falls from the road at each end
+        /// to the ground the bridge spans, over at least 40 m and four times the drop (an abutment's slope; page 3's 9 m
+        /// over 30 m stood at 0.95 m a metre), and stays there between.
+        /// </summary>
+        private float GroundAt(float s, float roadY)
+        {
+            var b = BridgeAt(s);
+            if (b == null) return roadY;
+            var main = _track.Main;
+            float y0 = main.Sample(MathX.Max(0f, b.S0)).Position.Y, y1 = main.Sample(MathX.Min(main.Length, b.S1)).Position.Y;
+            float t = MathX.Clamp01((s - b.S0) / MathX.Max(1f, b.S1 - b.S0));
+            float under = float.IsNaN(b.Ground) ? MathX.Lerp(y0, y1, t) - b.Deck - 0.5f : b.Ground;
+            float l0 = MathX.Max(40f, 4f * MathX.Abs(y0 - under)), l1 = MathX.Max(40f, 4f * MathX.Abs(y1 - under));
+            // (A bridge running off either end of the road, as page 1's does into its panel, has no abutment there.)
+            float ramp = (b.S0 <= 1f ? 1f : MathX.SmoothStep(b.S0, b.S0 + l0, s))
+                       * (b.S1 >= main.Length - 1f ? 1f : 1f - MathX.SmoothStep(b.S1 - l1, b.S1, s));
+            return MathX.Lerp(roadY - 0.05f, MathX.Min(roadY - b.Deck - 0.5f, under), ramp);
         }
 
         /// <summary>
@@ -339,7 +384,7 @@ namespace OneLastDrive.Core
                 // land's height needs (a bank of fixed width stood in walls where the land is 8 m over the water), meeting
                 // the land in a soft crest.
                 float cut = d <= r.Half ? r.Level - r.Depth * (1f - u * u) - 0.3f : SoftMin(h, edge + RiverDef.BankSlope * (d - r.Half), 1.5f);
-                if (n.Found) cut = MathX.Max(cut, n.Y - 0.05f - 0.5f * MathX.Max(0f, n.Dist - n.Half - n.Shoulder - 1f));
+                if (n.Found && !OnBridge(n)) cut = MathX.Max(cut, n.Y - 0.05f - 0.5f * MathX.Max(0f, n.Dist - n.Half - n.Shoulder - 1f));
                 h = MathX.Min(h, cut);
             }
             return h;
@@ -360,7 +405,7 @@ namespace OneLastDrive.Core
             if (n.Dist <= edge) return n.Y - 0.05f;
             // Right by the road its own height (what the car drives on off the tarmac, the simulation's terrain); from 4 m
             // past the shoulder the roads' height carried out into the land (RoadIndex.BlendY), smooth between stretches.
-            float roadY = MathX.Lerp(n.Y, _roads.BlendY(x, z, n.Y), MathX.SmoothStep(edge + 4f, edge + 18f, n.Dist));
+            float roadY = OnBridge(n) ? n.Y : MathX.Lerp(n.Y, _roads.BlendY(x, z, n.Y), MathX.SmoothStep(edge + 4f, edge + 18f, n.Dist));
             float verge = roadY + MathX.SmoothStep(edge, edge + 4f, n.Dist) * bump;
             float w = MathX.SmoothStep(n.Bounds + 6f, n.Bounds + 96f, n.Dist);
             return MathX.LerpUnclamped(verge, land, w);
@@ -381,7 +426,11 @@ namespace OneLastDrive.Core
         {
             var main = _track.Main;
             var pts = new List<Vector3>();
-            for (float s = 0f; s <= main.Length; s += 16f) pts.Add(main.Sample(s).Position);
+            for (float s = 0f; s <= main.Length; s += 16f)
+            {
+                var p = main.Sample(s).Position;
+                pts.Add(new Vector3(p.X, GroundAt(s, p.Y), p.Z));   // (under a bridge, the ground it spans, not its deck)
+            }
             if (pts.Count == 0) return;
             _lieMin = Min - new Vector2(LieReach + LieCell);
             _lieW = (int)Math.Ceiling((Max.X - Min.X + 2f * (LieReach + LieCell)) / LieCell) + 1;

@@ -52,13 +52,20 @@ namespace OneLastDrive.Core
             p.Panel("cal_driving", 0.52f, 0.42f, 0.46f, 0.3f, PanelMotion.SlideLeft).Say(Speaker.Cal, "Twenty-three hundred miles to go.");
             p.Panel("car_wide", 0.02f, 0.75f, 0.96f, 0.22f, PanelMotion.SlideUp, "Then the radio crackled.").Sfx = "KSSHHH";
 
+            // Page 1 (docs/NINE_LEVELS.md): The Find and The Hire, Friday evening, Chicago burning.
+            p = Page("l1_intro", "The long way out");
+            p.Panel("road_ahead", 0.02f, 0.03f, 0.96f, 0.36f, PanelMotion.Zoom, "Chicago. Friday, 17:40. The city is burning, and every road west is jammed solid.");
+            p.Panel("june_seat", 0.02f, 0.42f, 0.46f, 0.3f, PanelMotion.SlideRight, "The Find: a girl in a clinic basement, and a doctor's note.").Say(Speaker.June, "...");
+            p.Panel("cal_driving", 0.52f, 0.42f, 0.46f, 0.3f, PanelMotion.SlideLeft, "The Hire.").Say(Speaker.Kessler, "Santa Monica pier. Sunset Sunday. Fifty hours.");
+            p.Panel("car_wide", 0.02f, 0.75f, 0.96f, 0.22f, PanelMotion.SlideUp, "So he went the wrong way: east, over the Skyway.").Sfx = "VRRRM";
+
             p = Page("l3_outro", "The Mother Road Garage");
             p.Panel("garage_wide", 0.02f, 0.03f, 0.96f, 0.45f, PanelMotion.Zoom, "The Mother Road Garage. Doors still roll. Lights still hum.");
             p.Panel("june_seat", 0.02f, 0.51f, 0.46f, 0.46f, PanelMotion.SlideRight).Say(Speaker.June, "Is there food?");
             p.Panel("cal_driving", 0.52f, 0.51f, 0.46f, 0.46f, PanelMotion.SlideLeft).Say(Speaker.Cal, "There's a vending machine. Same thing.");
 
-            p = Page("l8_intro", "Under the Stars");
-            p.Panel("sky_stars", 0.02f, 0.03f, 0.96f, 0.4f, PanelMotion.Fade, "Western Oklahoma. No cities left to drown out the sky.", 3.6f);
+            p = Page("l6_intro", "Lights off");
+            p.Panel("sky_stars", 0.02f, 0.03f, 0.96f, 0.4f, PanelMotion.Fade, "A barn near Adrian, Texas. The Kestrel's tyres are shredded. In the barn, the only thing that runs.", 3.6f);
             p.Panel("car_wide", 0.02f, 0.46f, 0.58f, 0.51f, PanelMotion.SlideRight).Say(Speaker.June, "The roof comes OFF?", true);
             p.Panel("cal_driving", 0.63f, 0.46f, 0.35f, 0.51f, PanelMotion.SlideLeft).Say(Speaker.Cal, "Bought her for the stars. Long time ago.");
 
@@ -116,18 +123,20 @@ namespace OneLastDrive.Core
     {
         /// <summary>
         /// The levels built so far, in the order a run plays them. The pages of docs/NINE_LEVELS.md are numbered by the
-        /// road: 2 (Pontiac), 5 (Shamrock) and 6 (the caprock) are pages; 3 (Springfield) is the old plan's level until
-        /// page 3 replaces it.
+        /// road: 1 (the Skyway), 2 (Pontiac), 3 (the Chain of Rocks), 4 (the storm), 5 (Shamrock) and 6 (the caprock). The old plan's
+        /// Level 3, Springfield, is kept for its run state and tests (Level03Springfield), not played.
         /// </summary>
-        public static readonly int[] Slice = { 2, 3, 5, 6 };
+        public static readonly int[] Slice = { 1, 2, 3, 4, 5, 6 };
 
         public static LevelDef Build(int number)
         {
             switch (number)
             {
+                case 1: return Level01Skyway.Build();
                 case 2: return Level02Pontiac.Build();
-                case 3: return Level03Springfield.Build();
+                case 3: return Level03ChainOfRocks.Build();
                 case 6: return Level06Caprock.Build();
+                case 4: return Level04Storm.Build();
                 case 5: return Level05Shamrock.Build();
                 default: return null;
             }
@@ -137,9 +146,11 @@ namespace OneLastDrive.Core
         {
             switch (number)
             {
+                case 1: return "The long way out";
                 case 2: return "Silence";
-                case 3: return "Springfield";
+                case 3: return "The road eats itself";
                 case 6: return "Lights off";
+                case 4: return "Lightning sight";
                 case 5: return "Tail-whip";
                 default: return "Level " + number;
             }
@@ -150,9 +161,11 @@ namespace OneLastDrive.Core
         {
             switch (number)
             {
+                case 1: return "Chicago, Friday sunset: the wrong way out, over the Skyway";
                 case 2: return "Pontiac, Saturday dawn: side-on, not a word";
-                case 3: return "battle, afternoon";
+                case 3: return "Chain of Rocks, Saturday morning rain: the bridge falls behind you";
                 case 6: return "The caprock, Saturday night: lights off for the stars";
+                case 4: return "The turnpike, Saturday's storm: the road only by lightning";
                 case 5: return "Shamrock, Saturday last light: side-on, the tail's your weapon";
                 default: return "";
             }

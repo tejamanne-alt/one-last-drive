@@ -227,6 +227,30 @@ namespace OneLastDrive.Core.Levels
             return w;
         }
 
+        /// <summary>
+        /// A bridge on the main road from s0 to s1 (LevelDef.Bridges), the drivable width held to its deck. The view draws
+        /// its deck, piers, and concrete parapets or a truss's girders (WorldView.BuildBridge).
+        /// </summary>
+        public BridgeDef Bridge(float s0, float s1, bool truss = false, string name = null)
+        {
+            var b = new BridgeDef { S0 = s0, S1 = s1, Truss = truss, Name = name };
+            _def.Bridges.Add(b);
+            var main = _def.Track.Main;
+            main.Narrows.Add(new Vector3(s0 - 4f, s1 + 4f, main.HalfWidth + main.Shoulder + 0.3f));
+            return b;
+        }
+
+        /// <summary>
+        /// Words painted on the road, big enough to read from the car ("words"; docs/NINE_LEVELS.md page 1: the survivors'
+        /// own instructions, "BRAKE", "HANDBRAKE", "GO WEST"), reading along the road, size metres tall.
+        /// </summary>
+        public PropPlacement Words(float s, float d, string text, float size = 2.4f)
+        {
+            var p = Prop("words", s, d, 0f, false, size);
+            p.Text = text;
+            return p;
+        }
+
         public void Checkpoint(float s, string name) => _def.Checkpoints.Add(new CheckpointDef { MainS = s, Name = name });
 
         public void Prompt(float s, string text, float duration = 5f) => _def.Prompts.Add(new PromptDef { MainS = s, Text = text, Duration = duration });

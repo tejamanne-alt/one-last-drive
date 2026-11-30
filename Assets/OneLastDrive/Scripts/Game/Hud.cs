@@ -167,8 +167,35 @@ namespace OneLastDrive.Game
                     .Replace("{LIGHTS}", Map("L", "the right stick", "LIGHTS OFF"));
         }
 
+        private float _forkX, _forkAge = 99f;
+        private int _forkSeed;
+
+        /// <summary>A lightning fork in the sky at x across the screen (0..1), for a quarter of a second (page 4).</summary>
+        public void Fork(float x) { _forkX = x; _forkAge = 0f; _forkSeed++; }
+
+        /// <summary>A jagged bolt from the cloud down toward the horizon, branching once, at x (GUI units) (page 4; the panel's too).</summary>
+        public static void DrawFork(float x, float top, float bottom, int seed, float alpha)
+        {
+            var rng = new Rng(seed * 977 + 13);
+            var c = new Color(0.9f, 0.95f, 1f, alpha);
+            Vector2 p = new Vector2(x, top);
+            int steps = 9;
+            for (int i = 1; i <= steps; i++)
+            {
+                var q = new Vector2(x + rng.Range(-38f, 38f) * (1f - i / (float)steps * 0.3f), Mathf.Lerp(top, bottom, i / (float)steps));
+                ComicGui.Line(p, q, 5f, c);
+                if (i == 4)
+                {
+                    var b = q;
+                    for (int j = 1; j <= 3; j++) { var bq = b + new Vector2(rng.Range(14f, 40f), rng.Range(30f, 60f)); ComicGui.Line(b, bq, 3f, c); b = bq; }
+                }
+                p = q;
+            }
+        }
+
         public void Tick(float dt)
         {
+            _forkAge += dt;
             for (int i = 0; i < _doodles.Count; i++) _doodles[i] = (_doodles[i].Kind, _doodles[i].Age + dt);
             for (int i = _words.Count - 1; i >= 0; i--)
             {
@@ -308,6 +335,7 @@ namespace OneLastDrive.Game
             ComicGui.Begin();
             float W = ComicGui.Width, H = ComicGui.Height;
             Layout(W);
+            if (_forkAge < 0.25f) DrawFork(_forkX * W, 0f, H * 0.42f, _forkSeed, 1f - _forkAge / 0.25f);
             if (Silent)
             {
                 DrawWords();

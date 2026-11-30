@@ -71,6 +71,35 @@ Tests (`sim/OneLastDrive.Sim.Tests/CoreTests.cs`):
 - `InkTakesALongCleanDriftThroughABend`: a 2.8 s drift counts, and the same drift with a crash in it doesn't.
 - `KeptTakesJuneUnhurtAndHeard`.
 
+## Page 1: The long way out
+
+`Core/Levels/Level01Skyway.cs` (the script's page 1). The chase camera; the Stallion.
+
+- **The road** is 4,600 m. The South Side's streets (0 to 840 m) come first, with two corners to drift. Then the
+  jam (840 to 2,270 m), the ramp (2,270 to 2,510 m), an S down to the toll plaza, and the high bridge
+  (`LevelKit.Bridge`) from 3,050 m, climbing 24 m over the Calumet River to the end.
+- **It starts in motion** (`LevelDef.StartSpeed`, 16 m/s), the dead in the street. Kessler is on the radio: the
+  Santa Monica pier, sunset on Sunday, fifty hours. The comic page before it is The Find and The Hire (`l1_intro`).
+- **No tutorial text.** The survivors painted their own instructions on the road (`LevelKit.Words`, white road
+  paint): "GO WEST", "BRAKE" at the jam, "FLOOR IT" at its first open stretch, "HANDBRAKE" and an arrow at the ramp.
+  Cal reads each out; June, in the back, says nothing.
+- **The jam:** four lanes of abandoned cars all facing you. A row every 14 m, with a gap that moves a lane at a time
+  to weave through, and now and then a second gap. Runners and shamblers are among them. A crane rises over the jam
+  at its start.
+- **The ramp:** a tight bend round a jackknifed truck, drifted. **The bridge:** open road, the chaos falling away;
+  June turns and looks back. A look-back shot at 3,600 m.
+- **The Panel Run** runs from 4,100 m to the end of the road at 4,600 m, at the top of the bridge.
+  - The road ends heading north-north-east, so the panel's camera, on the car's right, looks west-north-west (295°).
+    The sun sets in the west at 0.14 across. The city's towers, the horizon's skyline at 285° to 325° (until Chicago
+    has a model; [MODELS_NEEDED.md](MODELS_NEEDED.md)), run from 0.37 to 0.91
+    (`CoreTests.Page1EndsOnTheBridgeWithTheSkylineAcrossTheFrame`).
+  - The camera ends 13 m from the car's lane, 2.6 m up (over the near parapet), with a 70-degree lens. The car is at
+    0.42 across, its wheels 0.2 up. The ground is 25 m below the deck.
+- **The light** is a Friday sunset over a burning city (`Palette.For("chicago", GoldenHour)`): a lilac-grey sky going to a
+  smoky orange low in the west, the sun 4 degrees up, a warm brown haze for the skyline to stand in.
+- **Test:** `PlaythroughTests.Page1TheLongWayOutIsCompletable`: about 2.5 minutes. The robot weaves the whole jam
+  almost unmarked. Drifting, it spends 11 s sideways.
+
 ## Page 2: Silence
 
 `Core/Levels/Level02Pontiac.cs` (the script's page 2):
@@ -120,6 +149,66 @@ Tests (`sim/OneLastDrive.Sim.Tests/CoreTests.cs`):
   on the bluff are gone too: they stood between the hairpins and the water.
 - **Test:** `PlaythroughTests.Page2SilenceIsCompletable`. The robot refuels at the pump, finishes in about 2.5 minutes,
   says nothing, and earns all three ticks (a 4.1 s best drift).
+
+## Page 3: The road eats itself
+
+`Core/Levels/Level03ChainOfRocks.cs` (the script's page 3; the old Level 3, Springfield, is kept for its run state and
+tests, not played). The chase camera; the Stallion.
+
+- **The road** is 4,500 m. The floodplain (0 to 1,600 m) has three wet corners to drift. The toll is at 2,000 m,
+  with an approach climbing 8 m. Then the Chain of Rocks Bridge (`LevelKit.Bridge`, a truss) runs from 2,400 m to the
+  end, with its 22-degree bend over the Mississippi at 3,236 m.
+- **Rain** (`LevelDef.Wet`): the road's grip is down a sixth, so drifts start earlier. The view rains: thin grey
+  streaks round the camera (`DriveSession.Rain`). The "rain" light is a low grey sky with no sun to speak of, the far
+  bank lost in the rain's haze and the colour drained.
+- **The toll:** the Rust Saints' barricade, four rusted vans across the road for the buses
+  ([MODELS_NEEDED.md](MODELS_NEEDED.md)). The weak one in the middle is a junk roadblock: BOOST through it. Their bikes
+  chase onto the bridge. A long lens holds on the barricade as you come.
+- **The road eats itself** (`LevelDef.Collapse`, `CollapseDef`, `LevelSim.Collapse`):
+  - Once the car is 80 m onto the bridge, the collapse runs along the deck behind it at 21 m/s (75 km/h), starting
+    70 m back.
+  - Each 40 m span goes down as it passes (`SpanFell`), the first in slow motion. The dead and the gang bikes on a span
+    go with it.
+  - A car on a fallen span is the page failed: "The bridge went down under you"
+    (`PlaythroughTests.TheCollapseCatchesACarThatDawdles`).
+  - In the view each span is its own piece, its deck, girders and road, and drops and tips into the river
+    (`WorldView.BuildSpans`, `FallSpans`). The piers stay standing.
+- **The Panel Run** runs from 4,000 m to the end at 4,500 m. The collapse closes right up behind the car, never
+  catching it there, so the last span drops away just behind the rear wheels as the panel freezes, as frame 3 has
+  it.
+  - The camera stands just outside the near truss, 8 m from the road's middle and 1.6 m up, looking through its
+    girders at the car (`CoreTests.Page3EndsLookingThroughTheTrussOverTheRiver`). The lens is 70 degrees.
+  - The car is at 0.45 across, its wheels 0.22 up.
+- **Test:** `PlaythroughTests.Page3TheRoadEatsItselfIsCompletable`: about 2.3 minutes. 52 spans go down, the last
+  right behind the car.
+
+## Page 4: Lightning sight
+
+`Core/Levels/Level04Storm.cs` (the script's page 4). The chase camera; the storm chasers' Meridian Kestrel.
+
+- **The road** is 4,800 m of the Turner Turnpike. The storm chasers' garage at Catoosa comes first (0 to 600 m), the
+  Stallion left steaming beside it. Then the dark (600 to 3,000 m), six bends, four of them tight enough to drift. Then
+  the funnel's straight (3,000 to 4,200 m), and the run into frame 4.
+- **Lightning sight** (`LevelDef.LightningEvery`, `LevelSim.Storm`):
+  - The "storm" look turns the afternoon to night: a dark green-black sky, the plain dim and close, the haze 260 m
+    off, the headlights on, the road wet.
+  - Every seven seconds or so, a little more or less, lightning lights the plain for a moment (`StormView`, the look
+    eased toward `Palette.StormFlash`). The frame stutters like a flash photograph, and a fork is drawn in the sky.
+  - The thunder comes one to four seconds after, and June counts it out loud: "One... two... three." That's the
+    player's rough timer to the next flash.
+- **The funnel** (`LevelDef.Tornadoes`, `TornadoDef`):
+  - The tornado crosses the road ahead at 3,400 m when the car comes up to it, at 12 m/s, and again at 3,980 m.
+  - Inside it the car is shoved with the wind and round, battered (a hit as it enters the debris, then more the
+    nearer the middle), and the dead are taken up
+    (`PlaythroughTests.ATornadoShovesAndBattersACarInItsPath`).
+  - What the first crossing threw down lies across the road. A drone looks straight down as it crosses. June grabs
+    Cal's arm.
+  - The funnel is a stand-in until it has an effect of its own: a dark turning column with dust round its foot
+    ([MODELS_NEEDED.md](MODELS_NEEDED.md)).
+- **The Panel Run** runs from 4,200 m to the end at 4,800 m. The storm is passing: the plain stays a little lit. The
+  panel keeps a fork of lightning on the right, as frame 4 has it. The camera is low (1.3 m), 13 m off, with a 70-degree
+  lens; the car is at 0.44 across.
+- **Test:** `PlaythroughTests.Page4LightningSightIsCompletable`: about 2.6 minutes, 22 flashes, each with its thunder.
 
 ## Page 5: Tail-whip
 

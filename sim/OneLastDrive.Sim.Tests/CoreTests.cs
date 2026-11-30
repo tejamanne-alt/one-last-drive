@@ -198,8 +198,10 @@ public class CoreTests
     }
 
     [Theory]
+    [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(4)]
     [InlineData(5)]
     [InlineData(6)]
     public void TheLandNeverStandsInWalls(int level)
@@ -229,8 +231,10 @@ public class CoreTests
     }
 
     [Theory]
+    [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(4)]
     [InlineData(5)]
     [InlineData(6)]
     public void TheRoadsideStripNeverLaysLandOverTheRoad(int level)
@@ -260,8 +264,10 @@ public class CoreTests
     }
 
     [Theory]
+    [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(4)]
     [InlineData(5)]
     [InlineData(6)]
     public void TheRoadsideStripLeavesNoHoleInTheGround(int level)
@@ -645,6 +651,85 @@ public class CoreTests
             float depth = -Vector2.Dot(to, right), side = Vector2.Dot(to, new Vector2(-right.Y, right.X));
             Assert.False(depth > 0f && depth < panel.Distance - 1f && MathF.Abs(side) < depth * half + 2f, $"{p.Model} at {p.S:0} stands between the camera and the car");
         }
+    }
+
+    [Fact]
+    public void ABridgeStandsOverTheRiverAndHoldsTheCarToItsDeck()
+    {
+        // Pages 1 and 3 cross rivers on bridges (LevelDef.Bridges, LevelKit.Bridge): the land falls away under the deck
+        // to the water, nothing is held up to the deck, and the car can't drive off its edge.
+        var def = new LevelDef { Number = 96, Title = "Bridge", Type = LevelType.Battle, Time = TimeOfDay.Afternoon, EndMainS = 560f, Seed = 5 };
+        var rb = new RoadBuilder("bridge", Vector2.Zero, 0f);
+        rb.Straight(600);
+        var main = rb.Build();
+        main.HalfWidth = 4.4f;
+        main.Shoulder = 1.6f;
+        main.BoundsHalfWidth = 16f;
+        def.Track = new TrackNetwork();
+        def.Track.AddMain(main);
+        def.Land = new LandDef { Style = LandStyle.Cornbelt };
+        var river = new RiverDef { Width = 60f, Level = -9f, Depth = 3f, Banks = 14f };
+        for (float x = -400f; x <= 400f; x += 50f) river.Points.Add(new Vector2(x, 300f));
+        def.Land.Rivers.Add(river);
+        var k = new LevelKit(def, 96);
+        k.Bridge(230f, 370f, true, "Test");
+        var land = new Landscape(def);
+        var mid = main.Sample(300f).Position;
+        float under = land.Height(mid.X, mid.Z);
+        _out.WriteLine($"deck {mid.Y:0.0}, the ground under its middle {under:0.0}, the water {river.Level}");
+        Assert.True(under < river.Level, "the river bed under the deck's middle");
+        var bank = main.Sample(262f).Position;   // past the abutment's slope
+        Assert.True(land.Height(bank.X, bank.Z) < bank.Y - 1.5f, "nothing held up to the deck on the bank");
+        // The road's strip of fine ground meets the land under the deck, not the deck's edge.
+        var strip = RoadStrip.Build(def.Track, land, 280f, 320f);
+        foreach (var v in strip.V) Assert.True(v.Y < mid.Y - 1.5f, $"strip ground at {v.Y:0.0} hangs from the deck");
+        // The car is held to the deck: past its edge is out of the corridor, as wide as the road and shoulder.
+        var edge = main.WorldAt(300f, main.HalfWidth + main.Shoulder + 1.5f);
+        var loc = def.Track.Locate(new Vector2(edge.X, edge.Z), default);
+        Assert.True(def.Track.CorridorPenetration(new Vector2(edge.X, edge.Z), loc, out _) > 0.5f, "off the deck's edge is out");
+        var verge = main.WorldAt(100f, main.HalfWidth + main.Shoulder + 1.5f);
+        loc = def.Track.Locate(new Vector2(verge.X, verge.Z), default);
+        Assert.Equal(0f, def.Track.CorridorPenetration(new Vector2(verge.X, verge.Z), loc, out _));
+    }
+
+    [Fact]
+    public void Page1EndsOnTheBridgeWithTheSkylineAcrossTheFrame()
+    {
+        // docs/NINE_LEVELS.md, frame 1: from the top of the bridge, the city's towers across the middle and right of the
+        // frame and the sun setting in the west (bearing 268, the "chicago" look) near its left edge; the car on the deck,
+        // the ground far below.
+        var def = Level01Skyway.Build();
+        var road = def.Track.Main;
+        var end = road.Sample(def.EndMainS);
+        var panel = def.Panel;
+        float look = MathF.Atan2(-end.Right.X * panel.Side, -end.Right.Y * panel.Side) * 180f / MathF.PI;   // the camera's bearing
+        if (look < 0f) look += 360f;
+        float half = MathF.Atan(MathF.Tan(panel.HFov * 0.5f * MathF.PI / 180f)) * 180f / MathF.PI;
+        float Across(float bearing) => 0.5f + MathF.Tan((bearing - look) * MathF.PI / 180f) / (2f * MathF.Tan(half * MathF.PI / 180f));
+        _out.WriteLine($"camera bearing {look:0}; skyline {Across(def.Land.SkylineFrom):0.00} to {Across(def.Land.SkylineTo):0.00}, sun {Across(268f):0.00}");
+        Assert.InRange(Across(def.Land.SkylineFrom), 0.25f, 0.5f);
+        Assert.InRange(Across(def.Land.SkylineTo), 0.8f, 1.05f);
+        Assert.InRange(Across(268f), 0f, 0.25f);
+        var land = new Landscape(def);
+        Assert.True(land.Height(end.Position.X, end.Position.Z) < end.Position.Y - 15f, "the ground far below the deck");
+    }
+
+    [Fact]
+    public void Page3EndsLookingThroughTheTrussOverTheRiver()
+    {
+        // docs/NINE_LEVELS.md, frame 3: the camera just outside the bridge's near truss, looking through its girders at the
+        // car; the bridge's deck over the river and its floodplain far below.
+        var def = Level03ChainOfRocks.Build();
+        var main = def.Track.Main;
+        var panel = def.Panel;
+        float lane = main.HalfWidth * 0.5f, edge = main.HalfWidth + main.Shoulder;
+        float eye = lane + panel.Distance;
+        _out.WriteLine($"the camera {eye:0.0} m from the road's middle, the truss at {edge + 0.35f:0.0}");
+        Assert.InRange(eye, edge + 1f, edge + 4f);
+        Assert.Contains(def.Bridges, b => b.Truss && b.S0 <= panel.StartS && b.S1 >= def.EndMainS);
+        var land = new Landscape(def);
+        var end = main.Sample(def.EndMainS).Position;
+        Assert.True(land.Height(end.X, end.Z) < end.Y - 6f, "the bridge high over the ground");
     }
 
     [Fact]

@@ -133,6 +133,82 @@ public class PlaythroughTests
     }
 
     [Fact]
+    public void Page1TheLongWayOutIsCompletable()
+    {
+        // docs/NINE_LEVELS.md page 1: from a running start on the South Side, through four lanes of abandoned cars facing
+        // the car, round the jackknifed truck on the ramp, and up over the Calumet on the bridge into the panel.
+        var r = Play(Level01Skyway.Build(), Level03Springfield.FreshRun(), new AutoDriver(), 600f, "p1");
+        Report("P1 the long way out", r);
+        Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
+        Assert.Equal(VehicleCatalog.Stallion, r.Sim.Run.VehicleId);
+        Assert.True(r.Sim.Damage.Integrity > 0.4f, "integrity " + r.Sim.Damage.Integrity);
+        Assert.Contains(r.Events, e => e.Type == SimEventType.Line && e.Text != null && e.Text.Contains("Handbrake"));
+    }
+
+    [Fact]
+    public void Page3TheRoadEatsItselfIsCompletable()
+    {
+        // docs/NINE_LEVELS.md page 3: through the Rust Saints' toll, onto the Chain of Rocks Bridge, which falls in behind
+        // the car span by span; through its bend on a wet deck and into the panel, the last span dropping behind.
+        var r = Play(Level03ChainOfRocks.Build(), Level03Springfield.FreshRun(), new AutoDriver(), 600f, "p3");
+        Report("P3 the road eats itself", r);
+        Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
+        int spans = r.Count(SimEventType.SpanFell);
+        _out.WriteLine($"  spans down {spans}, the front {r.Sim.CollapseFront:0} m at the end");
+        Assert.True(spans >= 20, "spans down " + spans);
+        Assert.True(r.Sim.CollapseFront > Level03ChainOfRocks.End - 20f, "the last span went down right behind the car");
+    }
+
+    [Fact]
+    public void TheCollapseCatchesACarThatDawdles()
+    {
+        // The road eats itself: a car crawling across the bridge goes down with it.
+        var def = Level03ChainOfRocks.Build();
+        var sim = new LevelSim(def, Level03Springfield.FreshRun(), 2470f);
+        for (int i = 0; i < 60 * 40 && sim.Outcome == LevelOutcome.Running; i++)
+            sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = sim.Player.Speed > 8f ? 0f : 0.4f } });
+        _out.WriteLine($"{sim.Outcome}: {sim.FailReason} at {sim.Player.Loc.MainS:0} m, the front at {sim.CollapseFront:0}");
+        Assert.Equal(LevelOutcome.Failed, sim.Outcome);
+    }
+
+    [Fact]
+    public void Page4LightningSightIsCompletable()
+    {
+        // docs/NINE_LEVELS.md page 4: the Kestrel from the storm chasers' garage, the dark turnpike lit only by lightning
+        // (June counting to the thunder), the tornado crossing the road twice.
+        var r = Play(Level04Storm.Build(), Level03Springfield.FreshRun(), new AutoDriver(), 600f, "p4");
+        Report("P4 lightning sight", r);
+        Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
+        Assert.Equal(VehicleCatalog.Kestrel, r.Sim.Run.VehicleId);
+        int flashes = r.Count(SimEventType.Lightning), thunder = r.Count(SimEventType.Thunder);
+        _out.WriteLine($"  {flashes} flashes, {thunder} thunderclaps");
+        Assert.True(flashes >= 10, "flashes " + flashes);
+        Assert.True(thunder >= flashes - 1, "thunder after each flash");
+        Assert.Contains(r.Events, e => e.Type == SimEventType.Line && e.Text != null && e.Text.StartsWith("One"));
+    }
+
+    [Fact]
+    public void ATornadoShovesAndBattersACarInItsPath()
+    {
+        // The funnel crossing the road (LevelDef.Tornadoes): a car sitting where it crosses is shoved and hurt.
+        var def = Level04Storm.Build();
+        var sim = new LevelSim(def, Level03Springfield.FreshRun(), 3399f);
+        var tw = def.Tornadoes[0];
+        float before = sim.Damage.Integrity;
+        var start = sim.Player.Pos2;
+        bool met = false;
+        for (int i = 0; i < 60 * 40 && sim.Outcome == LevelOutcome.Running; i++)
+        {
+            sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = -1, Drive = new DriveInput { Brake = 1f } });
+            if (sim.Funnels.Count > 0 && !float.IsNaN(sim.Funnels[0].X) && System.Numerics.Vector2.Distance(sim.Funnels[0], sim.Player.Pos2) < tw.Radius) met = true;
+        }
+        _out.WriteLine($"met the funnel {met}; shoved {System.Numerics.Vector2.Distance(sim.Player.Pos2, start):0.0} m; integrity {before:0.00} -> {sim.Damage.Integrity:0.00}");
+        Assert.True(met, "the funnel crossed over the car");
+        Assert.True(sim.Damage.Integrity < before - 0.02f, "it was battered");
+        Assert.True(System.Numerics.Vector2.Distance(sim.Player.Pos2, start) > 3f, "it was shoved");
+    }
+
+    [Fact]
     public void Page2SilenceIsCompletable()
     {
         // Page 2, Silence (docs/NINE_LEVELS.md): the tank starts nearly dry, so the robot has to fill it at the diner's
@@ -169,8 +245,10 @@ public class PlaythroughTests
     }
 
     [Theory]
+    [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(4)]
     [InlineData(5)]
     [InlineData(6)]
     public void EveryRoadCanBeDriftedThrough(int level)

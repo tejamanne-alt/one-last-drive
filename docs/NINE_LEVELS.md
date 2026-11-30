@@ -167,7 +167,7 @@ Bishop's **Mojave Syndicate** holds New Mexico, Arizona and the passes into Los 
 
 ---
 
-## Page 1: The long way out (Chicago, Friday 18:20 CDT, sunset)
+## Page 1: The long way out (Chicago, Friday 18:20 CDT, sunset) **built** (`Level01Skyway`; what's in it: [PAGES.md](PAGES.md#page-1-the-long-way-out))
 
 **Frame 1:** the skyline burning at sunset, seen from an elevated highway, the sun low to the left of the towers,
 smoke from the stacks.
@@ -239,7 +239,7 @@ it with a grin.
 
 ---
 
-## Page 3: The road eats itself (Chain of Rocks Bridge, Saturday 10:00 CDT, rain)
+## Page 3: The road eats itself (Chain of Rocks Bridge, Saturday 10:00 CDT, rain) **built** (`Level03ChainOfRocks`; what's in it: [PAGES.md](PAGES.md#page-3-the-road-eats-itself))
 
 **Frame 3:** the car crossing the bridge side-on, the steel truss framing it, rain on the river.
 
@@ -272,7 +272,7 @@ steaming. Kessler: the storm chasers' garage at Catoosa has a car.
 
 ---
 
-## Page 4: Lightning sight (Tulsa to Oklahoma City, Saturday 16:00 CDT, storm)
+## Page 4: Lightning sight (Tulsa to Oklahoma City, Saturday 16:00 CDT, storm) **built** (`Level04Storm`; what's in it: [PAGES.md](PAGES.md#page-4-lightning-sight))
 
 **Frame 4:** a black-green supercell over the plains, a fork of lightning, the car small on a wet road.
 

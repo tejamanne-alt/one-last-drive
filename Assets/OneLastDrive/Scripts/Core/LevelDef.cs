@@ -23,6 +23,7 @@ namespace OneLastDrive.Core
         public bool Breakable;
         public float BreakMomentum;  // kg*m/s needed to smash through (roadblocks)
         public string Tag;           // for scripted lookups ("roadblock", "safe_stop")
+        public string Text;          // words painted on the road ("words": LevelKit.Words)
     }
 
     public sealed class ZombieGroup
@@ -56,6 +57,45 @@ namespace OneLastDrive.Core
         // tanks and winch), and the word its fall makes.
         public int Whips;
         public string FallWord = "KA-BLAM!";
+    }
+
+    /// <summary>
+    /// A bridge on the main road (pages 1 and 3: the Skyway over the Calumet, the Chain of Rocks over the Mississippi),
+    /// from S0 to S1. The road's own profile is the deck; the land under it lies at the bridge ends' height, carved to
+    /// any river below, with nothing held up to the deck. Its piers stand every PierEvery metres; a truss bridge has its
+    /// steel girders over the deck, a plain one concrete parapets (LevelKit.Bridge).
+    /// </summary>
+    public sealed class BridgeDef
+    {
+        public float S0, S1;
+        public float Deck = 1.4f;        // the deck's depth under the road, metres
+        public float PierEvery = 36f;
+        public bool Truss;
+        public string Name;
+        public float Ground = float.NaN; // the ground under it, if not its ends' height (a bridge climbing high over flats)
+    }
+
+    /// <summary>
+    /// A bridge that falls in behind the car, span by span (docs/NINE_LEVELS.md page 3, "The road eats itself"): from
+    /// when the car passes TriggerS the collapse runs along the main road from S0 toward S1 at Speed m/s, starting Lead
+    /// metres behind the car, each Span metres of deck going down as it passes. On a fallen span the car goes with it.
+    /// In the Panel Run it closes right up behind the car, which is never caught there.
+    /// </summary>
+    public sealed class CollapseDef
+    {
+        public float S0, S1, TriggerS;
+        public float Span = 40f, Speed = 21f, Lead = 80f;
+    }
+
+    /// <summary>
+    /// A tornado crossing the road (docs/NINE_LEVELS.md page 4): when the car passes TriggerS, a funnel Radius metres
+    /// across starts across the main road at CrossS, from FromD metres off it to the other side, at Speed m/s. Inside
+    /// it the car is shoved, lifted and battered, and the dead are taken up.
+    /// </summary>
+    public sealed class TornadoDef
+    {
+        public float TriggerS, CrossS;
+        public float FromD = -220f, Speed = 11f, Radius = 24f;
     }
 
     /// <summary>
@@ -178,8 +218,16 @@ namespace OneLastDrive.Core
         public DonutDef Donut;
         // Lights off (page 6): the player switches the headlights, and with them off June names the constellations,
         // these conversations in order, one every few seconds of dark driving.
+        public float StartSpeed;   // the page starts in motion, at this many m/s (page 1)
+        public bool Wet;           // rain: the road's grip down a sixth, drifts start earlier (page 3); the view rains
+        // Lightning sight (page 4): the storm's dark broken by lightning every LightningEvery seconds or so (the view
+        // lights the plain for a flash), thunder after it, June counting the seconds between.
+        public float LightningEvery;
+        public List<TornadoDef> Tornadoes = new List<TornadoDef>();
+        public CollapseDef Collapse;
         public bool LightsRule;
         public List<string> StarTalk = new List<string>();
+        public List<BridgeDef> Bridges = new List<BridgeDef>();
         public List<PickupDef> Pickups = new List<PickupDef>();
         public List<CheckpointDef> Checkpoints = new List<CheckpointDef>();
         public List<Landmark> Landmarks = new List<Landmark>();

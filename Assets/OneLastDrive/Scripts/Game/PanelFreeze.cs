@@ -94,6 +94,8 @@ namespace OneLastDrive.Game
             ComicGui.Rect(new Rect(0f, m, m, H - 2f * m), ComicGui.Paper);
             ComicGui.Rect(new Rect(W - m, m, m, H - 2f * m), ComicGui.Paper);
             if (k < 0.99f) return;
+            // A storm page's panel keeps its fork of lightning on the right, as frame 4 has it.
+            if (_session.Def.LightningEvery > 0f) Hud.DrawFork(panel.x + panel.width * 0.8f, panel.y + panel.height * 0.18f, panel.y + panel.height * 0.5f, 4, 0.95f);
             ComicGui.Outline(panel, ComicGui.Ink, 6f);
             PencilLines(panel);
 

@@ -97,6 +97,8 @@ namespace OneLastDrive.Game
                 _bot.Detours.Add("truck_stop");
             }
             Hud = new Hud { Input = input, Cam = cam.Cam, Minimal = def.IsLeisure, SideOn = def.SideOn, Silent = def.Silent, Lights = def.LightsRule };
+            if (def.Wet) _rain = Rain(cam.transform);
+            if (def.LightningEvery > 0f || def.Tornadoes.Count > 0) _storm = new StormView(this, _sky, _root.transform);
             Bind();
             Trample.Begin(Conv.V(Sim.Player.Position));
             _world.BuildAround(Sim.Player.Loc.MainS);
@@ -181,6 +183,7 @@ namespace OneLastDrive.Game
 
         private void Render(float alpha, float dt)
         {
+            _storm?.Tick();
             var body = Sim.Player;
             PlayerView.Pose(_prev, body, alpha, dt);
             PlayerView.ShowDamage(Sim.Damage);
@@ -361,6 +364,25 @@ namespace OneLastDrive.Game
                     break;
                 case SimEventType.JuneLook: _juneLook = e.Index; _juneLookUntil = Time.time + (e.Index > 0 ? 2.2f : 3f); break;
                 case SimEventType.Refuelled: a?.Sfx(SfxKind.Fuel); break;
+                case SimEventType.Lightning:
+                    // Lightning sight (page 4): the plain lit for a moment, the frame stuttering like a flash photograph,
+                    // a fork in the sky.
+                    _storm?.Flash();
+                    if (_post != null) _post.Flash = Mathf.Max(_post.Flash, 0.3f);
+                    SlowMo(0.07f);
+                    Hud.Fork(Random.Range(0.12f, 0.88f));
+                    break;
+                case SimEventType.Thunder:
+                    a?.Sfx(SfxKind.BigCrash, 0.55f);
+                    _cam.Shake(0.35f);
+                    break;
+                case SimEventType.SpanFell:
+                    // The road eats itself (page 3): a span goes into the river; the first in slow motion.
+                    _world.SpanFell(e.Index);
+                    a?.SfxAt(SfxKind.BigCrash, Conv.V(e.Position), 1f);
+                    _cam.Shake(e.Index == 0 ? 1.2f : 0.5f);
+                    if (e.Index == 0) SlowMo(0.9f);
+                    break;
                 case SimEventType.LightsSwitched:
                     // Lights off (page 6): the headlights out, the stars up; lights on, the named ones' lines put away.
                     PlayerView.SetHeadlights(e.Index == 0);
@@ -504,6 +526,40 @@ namespace OneLastDrive.Game
             }
         }
 
+        private GameObject _rain;
+        private StormView _storm;
+
+        /// <summary>
+        /// Rain (LevelDef.Wet; page 3): long thin streaks falling round the camera and moving with it, grey-white and
+        /// faint, slanting a little with the wind. Soft streaks, not dots (ComicMaterials.FXChip stretched).
+        /// </summary>
+        private static GameObject Rain(Transform camera)
+        {
+            var go = new GameObject("Rain");
+            go.transform.SetParent(camera, false);
+            go.transform.localPosition = new Vector3(0f, 6f, 8f);
+            go.transform.localRotation = Quaternion.Euler(80f, 0f, 8f);
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.startLifetime = 0.9f;
+            main.startSpeed = 22f;
+            main.startSize = 0.035f;
+            main.startColor = new Color(0.86f, 0.88f, 0.9f, 0.32f);
+            main.maxParticles = 1400;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var em = ps.emission;
+            em.rateOverTime = 1300f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(34f, 22f, 0.5f);
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.Stretch;
+            r.velocityScale = 0.05f;
+            r.lengthScale = 2f;
+            ComicMaterials.UseEffect(r, ComicMaterials.FXChip, 0.5f);
+            return go;
+        }
+
         /// <summary>Where the car is on the screen now, in ComicGui's units (for a balloon over it); null off screen.</summary>
         public Vector2? CarOnScreen()
         {
@@ -517,6 +573,7 @@ namespace OneLastDrive.Game
         {
             _cam.Side = null;
             _cam.Panel = null;
+            if (_rain != null) Object.Destroy(_rain);   // (it rides on the camera, which outlives the session)
             Trample.End();
             Time.timeScale = 1f;
             AudioDirector.Instance?.StopEngine();
