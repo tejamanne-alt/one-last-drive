@@ -120,6 +120,12 @@ namespace OneLastDrive.Game
                 // session's update, and the frame that renders must queue them again.
                 Debug.Log($"[LookCapture] {name}: settled after {Time.realtimeSinceStartup - started:F0} s; rendering");   // DIAG
                 yield return null;
+                if (Arg("-fxCapture") != null)   // DIAG: the fire-squares test
+                {
+                    yield return FxCapture(session, cam.Cam, outDir, name, w, h);
+                    session.Dispose();
+                    break;
+                }
                 string file = Path.Combine(outDir, name + ".png");
                 try
                 {
@@ -153,6 +159,50 @@ namespace OneLastDrive.Game
             Debug.Log($"[LookCapture] done: {done} frames, {failed} failed");
             Time.captureDeltaTime = 0f;
             Finish(failed == 0 && done > 0 ? 0 : 1);
+        }
+
+        // DIAG (diag-grass-capture only): the fire particles drawn as big hard squares on the owner's iPhone. With the sim
+        // held (dt 0: the car and camera stay put) and Unity's clock running, blow up EntityViews.Explode(pos, 2.4) 8 m
+        // ahead and take frames at 0.05, 0.2, 0.4 and 0.7 s, then set the player's engine on fire and take one more.
+        private IEnumerator FxCapture(DriveSession session, Camera cam, string outDir, string name, int w, int h)
+        {
+            var t = cam.transform;
+            Vector3 pos = t.position + Vector3.ProjectOnPlane(t.forward, Vector3.up).normalized * 8f + Vector3.up * 0.5f;
+            File.WriteAllBytes(Path.Combine(outDir, name + "_fx_before.png"), Render(cam, w, h));
+            session.DiagEntities.Explode(pos, 2.4f);
+            LogFx("after Explode");
+            float since = 0f;
+            foreach (float at in new[] { 0.05f, 0.2f, 0.4f, 0.7f })
+            {
+                while (since + 0.001f < at) { yield return null; since += Time.captureDeltaTime; session.Update(0f, false); }
+                File.WriteAllBytes(Path.Combine(outDir, $"{name}_fx_{Mathf.RoundToInt(at * 100):000}.png"), Render(cam, w, h));
+                Debug.Log($"[FxDiag] frame at {since:F2} s");
+            }
+            LogFx("at 0.7 s");
+            session.Sim.Damage.Engine = 0.1f;
+            for (int i = 0; i < 30; i++) { yield return null; session.Sim.Damage.Engine = 0.1f; session.Update(0f, false); }
+            File.WriteAllBytes(Path.Combine(outDir, name + "_fx_engine_fire.png"), Render(cam, w, h));
+            LogFx("engine on fire");
+        }
+
+        private static void LogFx(string when)
+        {
+            var streams = new List<ParticleSystemVertexStream>();
+            foreach (var r in FindObjectsByType<ParticleSystemRenderer>(FindObjectsSortMode.None))
+            {
+                var ps = r.GetComponent<ParticleSystem>();
+                var m = r.sharedMaterial;
+                if (ps == null || m == null || ps.particleCount == 0) continue;
+                streams.Clear();
+                r.GetActiveVertexStreams(streams);
+                var tex = m.mainTexture;
+                Debug.Log($"[FxDiag] {when}: {r.name} particles={ps.particleCount} renderMode={r.renderMode} alignment={r.alignment} " +
+                          $"streams=[{string.Join(",", streams)}] maxParticleSize={r.maxParticleSize} minParticleSize={r.minParticleSize} " +
+                          $"shader={m.shader.name} supported={m.shader.isSupported} instancing={m.enableInstancing} queue={m.renderQueue} " +
+                          $"mainTex={(tex != null ? $"{tex.name} {tex.width}x{tex.height} mips={(tex is Texture2D t2 ? t2.mipmapCount : -1)} fmt={(tex is Texture2D t3 ? t3.format.ToString() : "?")}" : "null")} " +
+                          $"_MainTex_ST={m.GetVector("_MainTex_ST")} _Radial={m.GetFloat("_Radial")} _NearFade={m.GetFloat("_NearFade")} _Additive={m.GetFloat("_Additive")} " +
+                          $"keywords=[{string.Join(",", m.shaderKeywords)}] tsa={ps.textureSheetAnimation.enabled} customData={ps.customData.enabled}");
+            }
         }
 
         /// <summary>The camera's frame as the screen would get it, film and all, as a PNG.</summary>

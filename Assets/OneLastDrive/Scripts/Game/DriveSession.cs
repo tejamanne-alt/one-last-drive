@@ -25,6 +25,7 @@ namespace OneLastDrive.Game
         private readonly GameObject _root;
         private readonly WorldView _world;
         private readonly EntityViews _entities;
+        public EntityViews DiagEntities => _entities;   // DIAG (diag-grass-capture only)
         private readonly ChaseCamera _cam;
         private readonly ComicPostFX _post;
         private readonly SkyRig _sky;
