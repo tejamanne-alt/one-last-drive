@@ -1,0 +1,6 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0.1 s settle, into /home/user/one-last-drive/Builds/LookTest/page1a/bridge_orbit/frames
+[LookCapture] L1_3700_a0: /home/user/one-last-drive/Builds/LookTest/page1a/bridge_orbit/frames/L1_3700_a0.png
+[LookCapture] L1_3700_a90: /home/user/one-last-drive/Builds/LookTest/page1a/bridge_orbit/frames/L1_3700_a90.png
+[LookCapture] L1_3700_a180: /home/user/one-last-drive/Builds/LookTest/page1a/bridge_orbit/frames/L1_3700_a180.png
+[LookCapture] L1_3700_a270: /home/user/one-last-drive/Builds/LookTest/page1a/bridge_orbit/frames/L1_3700_a270.png
+[LookCapture] done: 4 frames, 0 failed
