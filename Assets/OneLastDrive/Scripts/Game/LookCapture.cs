@@ -120,6 +120,25 @@ namespace OneLastDrive.Game
                 // session's update, and the frame that renders must queue them again.
                 Debug.Log($"[LookCapture] {name}: settled after {Time.realtimeSinceStartup - started:F0} s; rendering");   // DIAG
                 yield return null;
+                if (Arg("-trampleCapture") != null)   // DIAG: the corn and grass the car drives through
+                {
+                    if (!_diagTrampled)
+                    {
+                        yield return TrampleCapture(session, cam.Cam, outDir, name, w, h);
+                        session.Dispose();
+                        Debug.Log($"[TrampleDiag] after Dispose (menus): _OLD_TrampleArea={Shader.GetGlobalVector("_OLD_TrampleArea")}");
+                        _diagTrampled = true;
+                        yield return null;
+                        continue;
+                    }
+                    Debug.Log($"[TrampleDiag] the level started again: _OLD_TrampleArea={Shader.GetGlobalVector("_OLD_TrampleArea")}");
+                    for (int i = 0; i < 20; i++) { yield return null; session.Update(0f, false); }
+                    cam.Cam.transform.SetPositionAndRotation(_diagView, Quaternion.LookRotation(_diagLook - _diagView));
+                    File.WriteAllBytes(Path.Combine(outDir, name + "_trample_restart_raised.png"), Render(cam.Cam, w, h));
+                    Debug.Log($"[TrampleDiag] restart frame rendered; _OLD_TrampleArea={Shader.GetGlobalVector("_OLD_TrampleArea")}");
+                    session.Dispose();
+                    break;
+                }
                 if (Arg("-cornCapture") != null)   // DIAG: the car in the corn and the tall grass
                 {
                     yield return CornCapture(session, cam.Cam, outDir, name, w, h);
@@ -445,6 +464,100 @@ namespace OneLastDrive.Game
             Debug.LogError("[PhotoDiag] built without the Input System package");
             yield break;
 #endif
+        }
+
+        // DIAG (diag-grass-capture only): the trampled lane. The car moved by small steps per frame (the sim held, so the
+        // road bounds don't stop it) from the road ~20 m into Level 3's corn, then through tall verge grass; StampPlants
+        // runs on each frame's render as in play. Frames from the chase camera and from a raised side view.
+        private static bool _diagTrampled;
+        private static Vector3 _diagView, _diagLook;
+
+        private IEnumerator TrampleCapture(DriveSession session, Camera cam, string outDir, string name, int w, int h)
+        {
+            var def = session.Def;
+            var land = new Landscape(def);
+            var main = def.Track.Main;
+            var corn = Crops.Plan(def, land);
+            foreach (var pp in def.Props)
+                if (pp.Model == "corn_patch") { var wp = def.Track.Paths[pp.Path].WorldAt(pp.S, pp.D); corn.Add(new ScenePiece("corn_patch", wp.X, wp.Z, 0f)); }
+            var grass = Verges.Plan(def, land).FindAll(p => p.Model == "verge_grass");
+            float s0 = session.Sim.Player.Loc.MainS;
+            // The corn nearest the road 30..330 m ahead (as -cornCapture), and a verge_grass clump.
+            float cs = -1f, cd = 0f; int cside = 1; float best = 1e9f;
+            foreach (var q in corn)
+            {
+                float bs = -1f, bdist = 1e9f;
+                for (float t = s0 + 30f; t < s0 + 330f && t < main.Length - 2f; t += 2f)
+                { var c = main.WorldAt(t, 0f); float dx = q.X - c.X, dz = q.Z - c.Z, dd = dx * dx + dz * dz; if (dd < bdist) { bdist = dd; bs = t; } }
+                if (bs <= s0 + 31f || bs >= s0 + 328f) continue;
+                if (bdist < best)
+                {
+                    best = bdist; cs = bs; cd = Mathf.Sqrt(bdist);
+                    var r = main.WorldAt(bs, 10f); var c0 = main.WorldAt(bs, 0f);
+                    cside = (q.X - c0.X) * (r.X - c0.X) + (q.Z - c0.Z) * (r.Z - c0.Z) > 0f ? 1 : -1;
+                }
+            }
+            bool Near(List<ScenePiece> list, float x, float z, float rad)
+            { foreach (var q in list) { float dx = q.X - x, dz = q.Z - z; if (dx * dx + dz * dz < rad * rad) return true; } return false; }
+            float gs = -1f, gd = 0f; int gside = 0;
+            for (float s = s0 + 30f; s < s0 + 250f && gs < 0f; s += 3f)
+                for (int side = -1; side <= 1 && gs < 0f; side += 2)
+                    for (float d = 5f; d < 16f; d += 0.5f)
+                    { var p = main.WorldAt(s, side * d); if (Near(grass, p.X, p.Z, 1.2f)) { gs = s; gd = d; gside = side; break; } }
+            Debug.Log($"[TrampleDiag] corn edge at s={cs:F0} side={cside} d={cd:F1}; verge_grass at s={gs:F0} side={gside} d={gd:F1}");
+
+            // Drive (s, d) from a to b in steps of `step` m, a frame each, facing along the path; then stop.
+            IEnumerator Drive(float sa, float da, float sb, float db, float step)
+            {
+                var a = main.WorldAt(sa, da); var b = main.WorldAt(sb, db);
+                float len = Mathf.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Z - a.Z) * (b.Z - a.Z));
+                int n = Mathf.Max(1, Mathf.CeilToInt(len / step));
+                for (int i = 0; i <= n; i++)
+                {
+                    float k = i / (float)n;
+                    float s = Mathf.Lerp(sa, sb, k), d = Mathf.Lerp(da, db, k);
+                    var p = main.WorldAt(s, d);
+                    var q = main.WorldAt(Mathf.Lerp(sa, sb, k + 0.01f), Mathf.Lerp(da, db, k + 0.01f));
+                    float yaw = Mathf.Atan2(q.X - p.X, q.Z - p.Z);
+                    session.DiagTeleport(new System.Numerics.Vector3(p.X, land.Height(p.X, p.Z), p.Z), yaw);
+                    yield return null;
+                    session.Update(0f, false);
+                }
+                for (int i = 0; i < 45; i++) { yield return null; session.Update(0f, false); }   // the chase camera settles
+            }
+            void Raised(string tag, float sa, float da, float sb, float db)
+            {
+                // From the side of the lane, 12 m off it and 9 m up, looking down at its middle.
+                var a = main.WorldAt(sa, da); var b = main.WorldAt(sb, db);
+                var mid = new Vector3((a.X + b.X) * 0.5f, 0f, (a.Z + b.Z) * 0.5f);
+                mid.y = land.Height(mid.x, mid.z) + 0.5f;
+                var along = new Vector3(b.X - a.X, 0f, b.Z - a.Z).normalized;
+                var side = Vector3.Cross(Vector3.up, along);
+                _diagView = mid - side * 12f - along * 4f + Vector3.up * 9f; _diagLook = mid;
+                var keep = cam.transform.position; var keepR = cam.transform.rotation;
+                cam.transform.SetPositionAndRotation(_diagView, Quaternion.LookRotation(_diagLook - _diagView));
+                File.WriteAllBytes(Path.Combine(outDir, $"{name}_trample_{tag}_raised.png"), Render(cam, w, h));
+                cam.transform.SetPositionAndRotation(keep, keepR);
+            }
+
+            if (cs > 0f)
+            {
+                float sa = cs - 30f, da = cside * 3f, sb = cs + 6f, db = cside * (cd + 20f);
+                yield return Drive(sa, da, sb, db, 0.35f);
+                Debug.Log($"[TrampleDiag] corn: drove ({sa:F0},{da:F1}) -> ({sb:F0},{db:F1}); _OLD_TrampleArea={Shader.GetGlobalVector("_OLD_TrampleArea")}");
+                File.WriteAllBytes(Path.Combine(outDir, name + "_trample_corn_chase.png"), Render(cam, w, h));
+                Raised("corn", sa + 12f, da + cside * 9f, sb, db);
+                var cornView = _diagView; var cornLook = _diagLook;
+                if (gs > 0f)
+                {
+                    float ga = gs - 18f, gda = gside * 2.5f, gb = gs + 4f, gdb = gside * (gd + 3f);
+                    yield return Drive(ga, gda, gb, gdb, 0.35f);
+                    Debug.Log($"[TrampleDiag] verge grass: drove ({ga:F0},{gda:F1}) -> ({gb:F0},{gdb:F1})");
+                    File.WriteAllBytes(Path.Combine(outDir, name + "_trample_grass_chase.png"), Render(cam, w, h));
+                    Raised("grass", ga, gda, gb, gdb);
+                }
+                _diagView = cornView; _diagLook = cornLook;   // the restart frame looks at the corn lane again
+            }
         }
 
         private static void LogFx(string when)

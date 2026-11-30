@@ -32,6 +32,7 @@ namespace OneLastDrive.Game
         {
             var b = Sim.Player;
             b.Position = pos; b.Yaw = yaw; b.Velocity = System.Numerics.Vector2.Zero; b.YawRate = 0f; b.VerticalVelocity = 0f;
+            b.Loc = Sim.Track.Locate(new System.Numerics.Vector2(pos.X, pos.Z), b.Loc);
             _prev = Copy(b);
         }
         private readonly ChaseCamera _cam;
