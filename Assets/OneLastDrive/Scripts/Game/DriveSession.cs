@@ -26,6 +26,7 @@ namespace OneLastDrive.Game
         private readonly WorldView _world;
         private readonly EntityViews _entities;
         public EntityViews DiagEntities => _entities;   // DIAG (diag-grass-capture only)
+        public int DiagPhotoCmds;   // DIAG: steps whose command carried Photo
         /// <summary>DIAG (diag-grass-capture only): put the player's car at a world point, stopped, as if it had always been there.</summary>
         public void DiagTeleport(System.Numerics.Vector3 pos, float yaw)
         {
@@ -129,6 +130,7 @@ namespace OneLastDrive.Game
                 _entities.BeforeStepBoss();
                 _input.SteerFor = Sim.Player;
                 var cmd = Attract ? _bot.Drive(Sim, LevelSim.FixedDt) : _input.Consume();
+                if (cmd.Photo) { DiagPhotoCmds++; Debug.Log($"[PhotoDiag] frame {Time.frameCount}: Consume() returned Photo=true; LandmarkInView={(Sim.LandmarkInView != null ? Sim.LandmarkInView.Name : "null")}"); }   // DIAG
                 Sim.Tick(LevelSim.FixedDt, cmd);
                 _acc -= LevelSim.FixedDt;
                 steps++;

@@ -99,7 +99,7 @@ namespace OneLastDrive.Game
                 string name = $"L{level}_{Mathf.RoundToInt(metres)}";
                 try
                 {
-                    session = new DriveSession(LevelRegistry.Build(level), LevelRegistry.StartRun(level), metres, cam, post, sky, input, true);
+                    session = new DriveSession(LevelRegistry.Build(level), LevelRegistry.StartRun(level), metres, cam, post, sky, input, Arg("-photoCapture") == null);   // DIAG: played, not attract, for the photo test
                 }
                 catch (Exception e)
                 {
@@ -129,6 +129,13 @@ namespace OneLastDrive.Game
                 if (Arg("-wreckCapture") != null)   // DIAG: a wreck's smoke and fire after ShowWrecked repaints it
                 {
                     yield return WreckCapture(session, cam.Cam, outDir, name, w, h);
+                    session.Dispose();
+                    break;
+                }
+                if (Arg("-photoCapture") != null)   // DIAG: the PHOTO button in Level 8
+                {
+                    yield return PhotoCapture(session, input, cam.Cam, outDir, name, w, h);
+                    _diagHud = null;
                     session.Dispose();
                     break;
                 }
@@ -315,6 +322,100 @@ namespace OneLastDrive.Game
             }
             File.WriteAllBytes(Path.Combine(outDir, name + "_wreck_1s.png"), Render(cam, w, h));
             Debug.Log("[WreckDiag] rendered");
+        }
+
+        // DIAG (diag-grass-capture only): the owner's PHOTO taps in Level 8 that never took a photo. The level played (not
+        // attract), the HUD drawn from OnGUI as GameFlow draws it, touch UI on as on a phone, the car 150 m short of the
+        // first landmark facing it; then a real tap on PHOTO through the Input System's Touchscreen, alone, then with a
+        // second finger already on GAS. Every frame logged.
+        private DriveSession _diagHud;
+        private InputRouter _diagInput;
+
+        private void OnGUI()
+        {
+            if (_diagHud == null) return;
+            _diagHud.DrawHud();
+            if (Event.current.type == EventType.Repaint && _diagInput != null)
+            {
+                bool has = _diagInput.Buttons.TryGetValue(TouchButton.Photo, out Rect r);
+                Debug.Log($"[PhotoDiag] frame {Time.frameCount}: OnGUI Repaint drew the HUD; Buttons[Photo]={(has ? r.ToString() : "none")} ({_diagInput.Buttons.Count} buttons)");
+            }
+        }
+
+        private IEnumerator PhotoCapture(DriveSession session, InputRouter input, Camera cam, string outDir, string name, int w, int h)
+        {
+#if ENABLE_INPUT_SYSTEM && OLD_INPUTSYSTEM_PACKAGE
+            var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            typeof(InputRouter).GetField("_touchSeen", bf).SetValue(input, true);
+            var latchedField = typeof(InputRouter).GetField("_latched", bf);
+            bool Latched() => ((PlayerCommands)latchedField.GetValue(input)).Photo;
+            _diagHud = session; _diagInput = input;
+            var ts = UnityEngine.InputSystem.Touchscreen.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Touchscreen>();
+            Debug.Log($"[PhotoDiag] Touchscreen {ts.name} added={UnityEngine.InputSystem.Touchscreen.current == ts}; screen {Screen.width}x{Screen.height}; TouchUi={input.TouchUi}; mobile={Application.isMobilePlatform}");
+            void Touch(int id, UnityEngine.InputSystem.TouchPhase ph, Vector2 p) =>
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(ts, new UnityEngine.InputSystem.LowLevel.TouchState { touchId = id, phase = ph, position = p, pressure = 1f });
+
+            var def = session.Def;
+            var lm = def.Landmarks.Count > 0 ? def.Landmarks[0] : null;
+            if (lm == null) { Debug.LogError("[PhotoDiag] no landmarks"); yield break; }
+            var path = def.Track.Paths[lm.Path];
+            void Place()
+            {
+                float s = Mathf.Max(5f, lm.S - 150f);
+                var at = path.WorldAt(s, 2f); var a1 = path.WorldAt(s + 1f, 2f);
+                session.DiagTeleport(at, Mathf.Atan2(a1.X - at.X, a1.Z - at.Z));
+            }
+            Debug.Log($"[PhotoDiag] landmark 0: {lm.Name} id={lm.Id} path={lm.Path} s={lm.S:F0} d={lm.D:F0}; landmarks={def.Landmarks.Count}");
+
+            IEnumerator Frames(int n, string label)
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    yield return null;   // InputSystem update, InputRouter.Update (order -100) and the rest have run this frame
+                    bool heldPhoto = input.Held.Contains(TouchButton.Photo), heldGas = input.Held.Contains(TouchButton.Gas);
+                    bool latchedBefore = Latched();
+                    int cmds = session.DiagPhotoCmds;
+                    session.Update(Time.captureDeltaTime, false);   // as GameFlow.Update does in Driving
+                    var t0 = ts.touches[0]; var t1 = ts.touches[1];
+                    Debug.Log($"[PhotoDiag] frame {Time.frameCount} {label}: touch0 pressed={t0.press.isPressed} pos={t0.position.ReadValue()} touch1 pressed={t1.press.isPressed}; " +
+                              $"RawInput.TouchCount={RawInput.TouchCount}; Held=[{string.Join(",", input.Held)}] photo={heldPhoto} gas={heldGas}; _latched.Photo after Router.Update={latchedBefore}; " +
+                              $"Photo consumed this frame={session.DiagPhotoCmds > cmds}; LandmarkInView={(session.Sim.LandmarkInView != null ? session.Sim.LandmarkInView.Name : "null")}; Photos={session.Sim.Run.Photos.Count}; speed={session.Sim.Player.ForwardSpeed:F1}");
+                }
+            }
+
+            Place();
+            yield return Frames(20, "warm-up");
+            if (!input.Buttons.TryGetValue(TouchButton.Photo, out Rect photo)) { Debug.LogError("[PhotoDiag] no PHOTO button registered"); yield break; }
+            input.Buttons.TryGetValue(TouchButton.Gas, out Rect gas);
+            var pPhoto = new Vector2(photo.center.x, Screen.height - photo.center.y);
+            var pGas = new Vector2(gas.center.x, Screen.height - gas.center.y);
+            Debug.Log($"[PhotoDiag] PHOTO rect {photo} -> tap at {pPhoto} (bottom-left px); GAS rect {gas} -> {pGas}");
+
+            // A: a tap on PHOTO alone.
+            Touch(1, UnityEngine.InputSystem.TouchPhase.Began, pPhoto);
+            yield return Frames(6, "A tap held");
+            Touch(1, UnityEngine.InputSystem.TouchPhase.Ended, pPhoto);
+            yield return Frames(8, "A released");
+            File.WriteAllBytes(Path.Combine(outDir, name + "_photo_A.png"), Render(cam, w, h));
+
+            // B: GAS held by one thumb, then a tap on PHOTO with the other.
+            session.Sim.Run.Photos.Remove(lm.Id);
+            Place();
+            yield return Frames(5, "B reset");
+            Touch(2, UnityEngine.InputSystem.TouchPhase.Began, pGas);
+            yield return Frames(5, "B gas held");
+            Touch(3, UnityEngine.InputSystem.TouchPhase.Began, pPhoto);
+            yield return Frames(6, "B gas+photo held");
+            Touch(3, UnityEngine.InputSystem.TouchPhase.Ended, pPhoto);
+            yield return Frames(6, "B photo released");
+            Touch(2, UnityEngine.InputSystem.TouchPhase.Ended, pGas);
+            yield return Frames(4, "B all released");
+            File.WriteAllBytes(Path.Combine(outDir, name + "_photo_B.png"), Render(cam, w, h));
+            Debug.Log($"[PhotoDiag] done: photos={session.Sim.Run.Photos.Count}, photo commands consumed={session.DiagPhotoCmds}");
+#else
+            Debug.LogError("[PhotoDiag] built without the Input System package");
+            yield break;
+#endif
         }
 
         private static void LogFx(string when)
