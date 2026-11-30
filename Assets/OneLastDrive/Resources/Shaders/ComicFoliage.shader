@@ -32,15 +32,26 @@ Shader "OneLastDrive/ComicFoliage"
     sampler2D _BaseMap;
     float _Cutoff;
 
+    float4 _OLD_ViewFocus;   // the car the chase camera looks at (xyz), and 1 while it does (ChaseCamera)
+
     // Far off, mipmapping averages a card's leaves into its gaps and the alpha thins: the cut eases so a distant
-    // crown stays as full as a near one. Close to the camera the cut rises, so leaves thin from their edges inward
-    // and are gone by 0.6 m: driven off the road into the corn or the tall verge grass, the chase camera stood among
-    // the cards and they filled the screen (owner's playtest at High, 30 Nov 2026).
-    void OLD_CutLeaf(float alpha, float3 worldPos)
+    // crown stays as full as a near one. Where the camera looks (view > 0) the cut rises to all cut in two places,
+    // so leaves thin from their edges inward and are gone: close to the camera (by 0.6 m), and along the line from
+    // the camera to the car, out to 1.6 m either side and up to the car's tail, so it is never lost behind the
+    // cards it drives through. Driven off the road into the corn or the tall verge grass, the camera stood among
+    // the cards and they filled the screen; past the camera's own metre or two, the corn between it and the car still
+    // did (owner's playtests at High, 30 Nov 2026). The shadows keep every leaf.
+    void OLD_CutLeaf(float alpha, float3 worldPos, float view)
     {
-        float d = distance(worldPos, _WorldSpaceCameraPos.xyz);
+        float3 cam = _WorldSpaceCameraPos.xyz;
+        float d = distance(worldPos, cam);
         float cut = lerp(_Cutoff, _Cutoff * 0.55, saturate(d / 120.0));
-        clip(alpha - lerp(cut, 1.01, 1.0 - saturate((d - 0.6) / 1.9)));
+        float near = 1.0 - saturate((d - 0.6) / 1.9);
+        float3 ab = _OLD_ViewFocus.xyz - cam;
+        float t = saturate(dot(worldPos - cam, ab) / max(dot(ab, ab), 0.0001));
+        float sight = _OLD_ViewFocus.w * (1.0 - smoothstep(0.9, 1.6, distance(worldPos, cam + ab * t)))
+                    * (1.0 - smoothstep(0.75, 0.95, t));
+        clip(alpha - lerp(cut, 1.01, saturate(max(near, sight) * view)));
     }
 
     struct appdata
@@ -87,7 +98,7 @@ Shader "OneLastDrive/ComicFoliage"
     {
         UNITY_SETUP_INSTANCE_ID(i);
         float4 tex = tex2D(_BaseMap, i.uvFog.xy);
-        OLD_CutLeaf(tex.a, i.worldPos);
+        OLD_CutLeaf(tex.a, i.worldPos, 1.0);
         float3 albedo = tex.rgb * i.color;
         float3 N = normalize(i.worldNormal);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
@@ -104,7 +115,7 @@ Shader "OneLastDrive/ComicFoliage"
     {
         UNITY_SETUP_INSTANCE_ID(i);
         float4 tex = tex2D(_BaseMap, i.uvFog.xy);
-        OLD_CutLeaf(tex.a, i.worldPos);
+        OLD_CutLeaf(tex.a, i.worldPos, 1.0);
         float3 albedo = tex.rgb * i.color;
         float3 N = normalize(i.worldNormal);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
@@ -143,7 +154,7 @@ Shader "OneLastDrive/ComicFoliage"
 
     float4 fragShadow(v2fShadow i) : SV_Target
     {
-        OLD_CutLeaf(tex2D(_BaseMap, i.uv).a, i.worldPos);
+        OLD_CutLeaf(tex2D(_BaseMap, i.uv).a, i.worldPos, 0.0);
         SHADOW_CASTER_FRAGMENT(i)
     }
     ENDCG
