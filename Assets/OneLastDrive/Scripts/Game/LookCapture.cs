@@ -358,7 +358,13 @@ namespace OneLastDrive.Game
             var latchedField = typeof(InputRouter).GetField("_latched", bf);
             bool Latched() => ((PlayerCommands)latchedField.GetValue(input)).Photo;
             _diagHud = session; _diagInput = input;
+            // Under Xvfb the window never has focus, and by default the Input System resets and disables devices while the
+            // app is in the background, dropping the queued touches: let it ignore focus, as a phone in the hand has it.
+            var bb = UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior;
+            UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
             var ts = UnityEngine.InputSystem.Touchscreen.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Touchscreen>();
+            if (!ts.enabled) UnityEngine.InputSystem.InputSystem.EnableDevice(ts);
+            Debug.Log($"[PhotoDiag] backgroundBehavior was {bb}, now IgnoreFocus; Touchscreen enabled={ts.enabled}; focused={Application.isFocused}; updateMode={UnityEngine.InputSystem.InputSystem.settings.updateMode}");
             Debug.Log($"[PhotoDiag] Touchscreen {ts.name} added={UnityEngine.InputSystem.Touchscreen.current == ts}; screen {Screen.width}x{Screen.height}; TouchUi={input.TouchUi}; mobile={Application.isMobilePlatform}");
             void Touch(int id, UnityEngine.InputSystem.TouchPhase ph, Vector2 p) =>
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(ts, new UnityEngine.InputSystem.LowLevel.TouchState { touchId = id, phase = ph, position = p, pressure = 1f });
