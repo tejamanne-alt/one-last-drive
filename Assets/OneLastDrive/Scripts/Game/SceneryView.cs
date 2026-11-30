@@ -150,14 +150,15 @@ namespace OneLastDrive.Game
         public void ShowAll() => _hidden.Clear();
 
         /// <summary>
-        /// Where each of a kind's parts is drawn, by the tier: its leaves across the bands where versions hand over (30%
-        /// of the distance wide) and fading out at its reach (20%); its wood (ComicToon, which can't fade) changing at a
+        /// Where each of a kind's parts is drawn, by the tier: its leaves across the bands where versions hand over (20%
+        /// of the distance wide: at 30% the dissolve's stipple stood in a crown for two seconds at speed) and fading out
+        /// at its reach (20%); its wood (ComicToon, which can't fade) changing at a
         /// band's middle, or kept to the band's far end where no wood follows (the far picture has its own).
         /// </summary>
         private void SetWindows(Kind k)
         {
             float s = _reachScale, reach = k.Reach * s, wR = reach * 0.2f;
-            float near = k.LodNear * s, mid = k.LodMid * s, wN = near * 0.3f, wM = mid * 0.3f;
+            float near = k.LodNear * s, mid = k.LodMid * s, wN = near * 0.2f, wM = mid * 0.2f;
             foreach (var p in k.Parts)
             {
                 // The range: lo, its band, hi, its band (no band: a hard edge).
