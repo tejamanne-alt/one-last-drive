@@ -146,6 +146,20 @@ namespace OneLastDrive.Core
         public string Name;
         /// <summary>A fuel pump, not a view: stopped here the car holds while the tank fills (no talk, no looking up at the sky).</summary>
         public bool Pump;
+        /// <summary>The car is brought to a stop here whatever the player does (page 7: they hide in the garage).</summary>
+        public bool Forced;
+        /// <summary>When the stop is over, the car is this one (page 7: the Stratos found in the locked garage).</summary>
+        public string SwapTo;
+    }
+
+    /// <summary>
+    /// A searchlight sweeping the lanes from a truck (docs/NINE_LEVELS.md page 7, "Hunted"): where it stands (main-road
+    /// metres, metres off the road), the middle of its sweep (degrees from the road's way), how far either side it swings
+    /// and in how many seconds, how far it reaches and how wide its beam is (half-angle, degrees).
+    /// </summary>
+    public sealed class SearchlightDef
+    {
+        public float S, D, Aim, Sweep = 50f, Period = 9f, Range = 75f, Cone = 9f;
     }
 
     public sealed class SalvageSpotDef
@@ -224,6 +238,15 @@ namespace OneLastDrive.Core
         // lights the plain for a flash), thunder after it, June counting the seconds between.
         public float LightningEvery;
         public List<TornadoDef> Tornadoes = new List<TornadoDef>();
+        // Hunted (page 7): searchlights sweeping the lanes, and the shadows of walls to hide in (x main-road metres, y off
+        // the road, z radius). Caught in a beam and not hidden, the alarm rises; full, the Syndicate's trucks come.
+        public List<SearchlightDef> Searchlights = new List<SearchlightDef>();
+        public List<Vector3> Shadows = new List<Vector3>();
+        // The light changing along the road (page 7's first light): from LookFromS to LookToS the view eases from the
+        // page's own look to this one.
+        public string LookTo;
+        public TimeOfDay LookToTime;
+        public float LookFromS, LookToS;
         public CollapseDef Collapse;
         public bool LightsRule;
         public List<string> StarTalk = new List<string>();

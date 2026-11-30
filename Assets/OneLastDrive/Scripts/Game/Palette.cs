@@ -136,6 +136,18 @@ namespace OneLastDrive.Game
                         p.Stars = 0f; p.FogStart = 60f; p.FogEnd = 1500f;
                     }
                     break;
+                case "albuquerque":
+                    if (time == TimeOfDay.Dawn)
+                    {
+                        // Page 7's first light (docs/NINE_LEVELS.md, frame 7 re-lit from dusk): a pink dawn over the
+                        // Sandias, the mountains black against it, the adobe walls glowing pink, the shade still blue.
+                        p.SkyTop = Hex("#6878A6"); p.SkyHorizon = Hex("#F0A4A0"); p.SkyGround = Hex("#5E4E58");
+                        p.SunColor = Hex("#FFB4A0"); p.SunIntensity = 0.9f; p.AmbientColor = Hex("#8A7C98"); p.ShadowTint = Hex("#4A4A78");
+                        p.SunDirection = new Vector3(-0.85f, -0.12f, 0.5f); p.FogColor = Hex("#D8A0A4");
+                        p.GradeTint = Hex("#FFF0F2"); p.GradeSaturation = 0.9f; p.Exposure = 1.05f; p.Contrast = 1.05f;
+                        p.Stars = 0.05f; p.Moon = false; p.Headlights = true; p.FogStart = 60f; p.FogEnd = 1800f; p.PrintLut = "day";
+                    }
+                    break;
                 case "storm":
                     // Page 4 under the supercell (docs/NINE_LEVELS.md, frame 4): the afternoon gone dark green-black, a
                     // little light left low at the horizon, the plain dim and close, the headlights doing what they can.
@@ -229,7 +241,7 @@ namespace OneLastDrive.Game
             return p;
         }
 
-        /// <summary>Between two looks, a share t of the way (colours, light, haze and film; the rest as a has them).</summary>
+        /// <summary>Between two looks, a share t of the way (colours, light, haze, stars and film; the rest as a has them).</summary>
         public static LookPreset Lerp(LookPreset a, LookPreset b, float t)
         {
             var p = a;
@@ -240,6 +252,10 @@ namespace OneLastDrive.Game
             p.SunDirection = Vector3.Slerp(a.SunDirection, b.SunDirection, t);
             p.FogStart = Mathf.Lerp(a.FogStart, b.FogStart, t); p.FogEnd = Mathf.Lerp(a.FogEnd, b.FogEnd, t);
             p.Exposure = Mathf.Lerp(a.Exposure, b.Exposure, t);
+            p.Contrast = Mathf.Lerp(a.Contrast, b.Contrast, t);
+            p.ShadowTint = Color.Lerp(a.ShadowTint, b.ShadowTint, t); p.GradeTint = Color.Lerp(a.GradeTint, b.GradeTint, t);
+            p.GradeSaturation = Mathf.Lerp(a.GradeSaturation, b.GradeSaturation, t);
+            p.Stars = Mathf.Lerp(a.Stars, b.Stars, t);
             return p;
         }
 

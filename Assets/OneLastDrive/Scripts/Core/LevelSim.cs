@@ -94,6 +94,12 @@ namespace OneLastDrive.Core
         private readonly HashSet<int> _whipped = new HashSet<int>();
         /// <summary>The car is in a slide: drifting, well across its line (a drift for Ink, Rush and the tail-whip).</summary>
         public bool Sliding => _sliding;
+        /// <summary>Hunted (page 7): how near the searchlights are to raising the alarm, 0..1; each beam's world yaw (radians).</summary>
+        public float Alarm { get; private set; }
+        public readonly List<float> BeamYaw = new List<float>();
+        private float _spottedCool;
+        private bool _forceStop;
+        private Overlook _holding;
         /// <summary>Where each tornado's funnel is (LevelDef.Tornadoes), xz; NaN before it starts or after it's gone.</summary>
         public readonly List<Vector2> Funnels = new List<Vector2>();
         private readonly List<float> _funnelT = new List<float>();
@@ -323,8 +329,11 @@ namespace OneLastDrive.Core
             Lights(cmd.Lights, dt);
             Collapse(dt);
             Storm(dt);
+            Searchlights(dt);
 
             DriveInput drive = cmd.Drive;
+            if (_forceStop) { drive.Throttle = 0f; drive.Brake = 1f; drive.Boost = false; drive.Handbrake = false; }
+            _forceStop = false;
             Circle(drive, dt);
             if (HoldingAtOverlook)
             {
@@ -335,8 +344,15 @@ namespace OneLastDrive.Core
                     Run.Fuel = MathX.Min(Spec.FuelCapacity, Run.Fuel + Spec.FuelCapacity * 0.4f * dt);
                     if (Run.Fuel >= Spec.FuelCapacity - 0.5f) Emit(new SimEvent(SimEventType.Refuelled, Player.Position, Run.Fuel, 0, "GLUG"));
                 }
-                if (drive.Throttle > 0.6f) _leaveOverlookTimer += dt; else _leaveOverlookTimer = 0f;
-                if (_leaveOverlookTimer > 1.2f || (Dialogue.Current == null && !filling)) { HoldingAtOverlook = false; if (Dialogue.Current != null && Dialogue.Current.HoldCar) Dialogue.Stop(); }
+                // A forced stop (page 7's garage) plays out: the throttle doesn't pull away from it.
+                if (drive.Throttle > 0.6f && !_holding.Forced) _leaveOverlookTimer += dt; else _leaveOverlookTimer = 0f;
+                if (_leaveOverlookTimer > 1.2f || (Dialogue.Current == null && !filling))
+                {
+                    HoldingAtOverlook = false;
+                    if (Dialogue.Current != null && Dialogue.Current.HoldCar) Dialogue.Stop();
+                    if (_holding != null && _holding.SwapTo != null) SwapCar(_holding.SwapTo);
+                    _holding = null;
+                }
                 // Held on the handbrake: at a standstill the brake pedal backs the car up (VehicleBody), and the car
                 // crept away backwards from the pump while "held".
                 else { drive.Throttle = 0f; drive.Brake = 0f; drive.Handbrake = true; drive.Boost = false; }
@@ -889,6 +905,84 @@ namespace OneLastDrive.Core
         }
 
         /// <summary>
+        /// The car changed mid-page (Overlook.SwapTo; page 7's Stratos): a fresh car where the old one stands, facing the
+        /// same way, the old one left behind. The view rebuilds the car (DriveSession).
+        /// </summary>
+        public void SwapCar(string id)
+        {
+            var old = Player;
+            Garage.SwitchVehicle(Run, id, new CarDamage(), MathX.Max(Run.Fuel, VehicleCatalog.Get(id).FuelCapacity * 0.8f), false, null);
+            Player = new VehicleBody(Run.Spec);
+            Player.PlaceOnTrack(Track, old.Loc.Path, old.Loc.S, old.Loc.D);
+            Player.Yaw = old.Yaw;
+            RecomputeMods();
+            Emit(new SimEvent(SimEventType.CarSwapped, Player.Position, 0f, 0, id));
+            Moment(ComicMoment.VehicleReveal, Run.Spec.DisplayName.ToUpperInvariant());
+        }
+
+        /// <summary>
+        /// Hunted (docs/NINE_LEVELS.md page 7): searchlights sweep the lanes from the Syndicate's trucks. In a beam and not
+        /// hidden, or showing headlights in a lamp's reach, the alarm rises; hidden is stopped in a wall's shadow with the
+        /// lights off ("lights and engine off, and they pass"). Full, the Syndicate's trucks come for the car from behind,
+        /// and the alarm rests a while. The hardest skill on this page is standing still.
+        /// </summary>
+        private void Searchlights(float dt)
+        {
+            if (Def.Searchlights.Count == 0) return;
+            _spottedCool -= dt;
+            for (int i = 0; i < Def.Searchlights.Count; i++)
+            {
+                var l = Def.Searchlights[i];
+                var f = Track.Main.Sample(MathX.Clamp(l.S, 0f, Track.Main.Length));
+                while (BeamYaw.Count <= i) BeamYaw.Add(0f);
+                BeamYaw[i] = f.Yaw + (l.Aim + l.Sweep * MathX.Sin(Time * MathX.TwoPi / l.Period + i * 1.7f)) * MathX.Deg2Rad;
+            }
+            // How fast they notice: moving in a beam, at once (a third of a second); stopped in one in the open, in two
+            // thirds; headlights anywhere in a lamp's reach, in under two seconds. Stopped in a shadow, dark: never.
+            float rise = 0f;
+            if (!(LightsOff && Player.Speed < 1f && InShadow(Player.Pos2)))
+            {
+                if (InBeam(Player.Pos2, 0f)) rise = Player.Speed > 1f ? 3f : 1.5f;
+                else if (!LightsOff && InBeam(Player.Pos2, 180f)) rise = 0.6f;
+            }
+            Alarm = rise > 0f ? MathX.Min(1f, Alarm + dt * rise) : MathX.Max(0f, Alarm - dt * 0.3f);
+            if (Alarm < 1f || _spottedCool > 0f) return;
+            Alarm = 0f;
+            _spottedCool = 20f;
+            Emit(new SimEvent(SimEventType.Spotted, Player.Position, 0f, 0, "SPOTTED!"));
+            Gangs.SpawnWave(new GangWave { FromAhead = false, SpawnGap = 70f, Units = { GangRole.Raider, GangRole.Raider }, Announce = "They've seen us!" });
+        }
+
+        /// <summary>
+        /// Whether a point is in a searchlight's beam, as the beams stand now (within its range, and within its cone
+        /// widened by margin degrees: the bot asks with a margin, to see a beam coming).
+        /// </summary>
+        public bool InBeam(Vector2 p, float marginDeg)
+        {
+            for (int i = 0; i < Def.Searchlights.Count && i < BeamYaw.Count; i++)
+            {
+                var l = Def.Searchlights[i];
+                var at = Track.Main.WorldAt(l.S, l.D);
+                var to = p - new Vector2(at.X, at.Z);
+                float dist = to.Length();
+                if (dist > l.Range || dist < 1f) continue;
+                if (MathX.Abs(MathX.WrapAngle(MathX.YawOf(to) - BeamYaw[i])) < (l.Cone + marginDeg) * MathX.Deg2Rad) return true;
+            }
+            return false;
+        }
+
+        /// <summary>In the shadow of a wall (LevelDef.Shadows), where a searchlight passing over doesn't show the car.</summary>
+        public bool InShadow(Vector2 p)
+        {
+            foreach (var sh in Def.Shadows)
+            {
+                var w = Track.Main.WorldAt(sh.X, sh.Y);
+                if (Vector2.DistanceSquared(p, new Vector2(w.X, w.Z)) < sh.Z * sh.Z) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
         /// Lightning sight and the tornado (docs/NINE_LEVELS.md page 4). A flash every LightningEvery seconds or so, a
         /// little more or less, its thunder one to four seconds after; June counts the seconds out loud (the player's
         /// timer to the next flash, roughly). Each tornado crosses the road when the car comes up to it: inside its funnel
@@ -1435,6 +1529,7 @@ namespace OneLastDrive.Core
                 Vector3 w = Track.Main.WorldAt(ov.S, ov.D);
                 if (Vector2.DistanceSquared(MathX.XZ(w), Player.Pos2) > ov.Radius * ov.Radius) continue;
                 NearOverlook = ov;
+                if (ov.Forced && Player.Speed >= 1.6f && !HoldingAtOverlook) _forceStop = true;
                 if (!Progress.Called.Contains("ov_" + ov.Id))
                 {
                     Progress.Called.Add("ov_" + ov.Id);
@@ -1444,6 +1539,7 @@ namespace OneLastDrive.Core
                 {
                     Progress.UsedOverlooks.Add(ov.Id);
                     HoldingAtOverlook = true;
+                    _holding = ov;
                     _holdPump = ov.Pump;
                     if (!ov.Pump) Progress.JuneHeard = true;   // pulled over where she asked (Kept)
                     _leaveOverlookTimer = 0f;

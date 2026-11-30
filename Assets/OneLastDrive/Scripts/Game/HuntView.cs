@@ -1,0 +1,146 @@
+using OneLastDrive.Core;
+using OneLastDrive.Game.Rendering;
+using UnityEngine;
+
+namespace OneLastDrive.Game
+{
+    /// <summary>
+    /// Page 7's searchlights in the view (docs/NINE_LEVELS.md, "Hunted"; owner, 30 Nov 2026: "get the best"). Each of the
+    /// Syndicate's trucks (LevelDef.Searchlights) has a lamp on a mast throwing a pale shaft and a pool of light on
+    /// the road, turned where the sim sweeps it (LevelSim.BeamYaw). As the alarm rises (LevelSim.Alarm), every beam
+    /// goes red, so the player can see they've been caught before the trucks come. The walls' shadows to stop in
+    /// (LevelDef.Shadows) lie on the road as pools of ink the beams don't light. The lamp is a stand-in until the
+    /// searchlight truck has a model of its own (docs/MODELS_NEEDED.md).
+    /// </summary>
+    public sealed class HuntView
+    {
+        private const float LampHeight = 4.5f;
+        private static readonly Color Pale = new Color(0.95f, 0.95f, 0.85f), Caught = new Color(1f, 0.25f, 0.18f);
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
+
+        private readonly DriveSession _session;
+        private readonly Transform[] _lamps;
+        private readonly Light[] _lights;
+        private readonly Renderer[] _shafts;
+        private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
+
+        public HuntView(DriveSession session, Transform root)
+        {
+            _session = session;
+            var lights = session.Def.Searchlights;
+            _lamps = new Transform[lights.Count];
+            _lights = new Light[lights.Count];
+            _shafts = new Renderer[lights.Count];
+            var road = session.Sim.Track.Main;
+            for (int i = 0; i < lights.Count; i++)
+            {
+                var l = lights[i];
+                var go = new GameObject("Searchlight");
+                go.transform.SetParent(root, false);
+                var at = road.WorldAt(Mathf.Clamp(l.S, 0f, road.Length), l.D);
+                go.transform.position = new Vector3(at.X, at.Y + LampHeight, at.Z);
+                _lamps[i] = go.transform;
+
+                // Pitched down so the beam's middle meets the road about two thirds of its range out.
+                var beam = new GameObject("Beam");
+                beam.transform.SetParent(go.transform, false);
+                beam.transform.localRotation = Quaternion.Euler(Mathf.Atan2(LampHeight, l.Range * 0.65f) * Mathf.Rad2Deg, 0f, 0f);
+                var light = beam.AddComponent<Light>();
+                light.type = LightType.Spot;
+                light.spotAngle = l.Cone * 2.6f;
+                light.range = l.Range + 15f;
+                light.intensity = 7f;
+                light.shadows = LightShadows.None;
+                light.renderMode = LightRenderMode.ForcePixel;
+                _lights[i] = light;
+                beam.AddComponent<MeshFilter>().sharedMesh = Shaft(l.Range, l.Cone);
+                var r = beam.AddComponent<MeshRenderer>();
+                r.sharedMaterial = ComicMaterials.FXAdditiveFlat;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _shafts[i] = r;
+            }
+            var ink = ComicMaterials.Unlit(new Color(0.035f, 0.04f, 0.07f));
+            foreach (var sh in session.Def.Shadows)
+            {
+                var pool = new GameObject("Shadow");
+                pool.transform.SetParent(root, false);
+                var at = road.WorldAt(Mathf.Clamp(sh.X, 0f, road.Length), sh.Y);
+                pool.transform.position = new Vector3(at.X, at.Y + 0.03f, at.Z);
+                pool.transform.rotation = Conv.Yaw(road.Sample(Mathf.Clamp(sh.X, 0f, road.Length)).Yaw);
+                pool.AddComponent<MeshFilter>().sharedMesh = Pool(sh.Z);
+                var pr = pool.AddComponent<MeshRenderer>();
+                pr.sharedMaterial = ink;
+                pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
+        public void Tick()
+        {
+            var sim = _session.Sim;
+            Color c = Color.Lerp(Pale, Caught, Mathf.Clamp01(sim.Alarm * 1.4f));
+            var car = Conv.V(sim.Player.Position);
+            for (int i = 0; i < _lamps.Length; i++)
+            {
+                // Only the lamps near the car are lit (a lit spotlight costs a pass on the phone); the trucks are 300 m apart.
+                bool near = (_lamps[i].position - car).sqrMagnitude < 170f * 170f;
+                _lamps[i].gameObject.SetActive(near);
+                if (!near) continue;
+                if (i < sim.BeamYaw.Count) _lamps[i].rotation = Conv.Yaw(sim.BeamYaw[i]);
+                _lights[i].color = c;
+                _block.SetColor(ColorId, c * 0.5f);
+                _shafts[i].SetPropertyBlock(_block);
+            }
+        }
+
+        /// <summary>A wall's shadow on the road: a ragged-edged pool, longer along the lane than across it.</summary>
+        private static Mesh Pool(float radius)
+        {
+            const int n = 20;
+            var v = new Vector3[n + 1];
+            var tri = new int[n * 3];
+            for (int i = 0; i < n; i++)
+            {
+                float a = i / (float)n * Mathf.PI * 2f, wob = 1f + 0.08f * Mathf.Sin(a * 5f + 1.3f);
+                v[i + 1] = new Vector3(Mathf.Cos(a) * radius * 0.55f * wob, 0f, Mathf.Sin(a) * radius * wob);
+                tri[i * 3] = 0; tri[i * 3 + 1] = (i + 1) % n + 1; tri[i * 3 + 2] = i + 1;
+            }
+            var mesh = new Mesh { name = "OLD_WallShadow", vertices = v, triangles = tri };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        /// <summary>
+        /// The beam's shaft: an open cone from the lamp along +Z, its radius at the end the beam's half-angle, brightest at
+        /// the lamp and gone by the end (vertex alpha; FXAdditiveFlat).
+        /// </summary>
+        private static Mesh Shaft(float range, float coneDeg)
+        {
+            const int sides = 16, rings = 6;
+            float end = range * Mathf.Tan(coneDeg * Mathf.Deg2Rad);
+            var v = new Vector3[(rings + 1) * (sides + 1)];
+            var col = new Color[v.Length];
+            var tri = new int[rings * sides * 6];
+            for (int r = 0, k = 0; r <= rings; r++)
+            {
+                float u = r / (float)rings, rad = Mathf.Lerp(0.35f, end, u);
+                for (int s = 0; s <= sides; s++, k++)
+                {
+                    float a = s / (float)sides * Mathf.PI * 2f;
+                    v[k] = new Vector3(Mathf.Cos(a) * rad, Mathf.Sin(a) * rad, u * range);
+                    col[k] = new Color(1f, 1f, 1f, 0.45f * (1f - u) * (1f - u));
+                }
+            }
+            for (int r = 0, t = 0; r < rings; r++)
+                for (int s = 0; s < sides; s++)
+                {
+                    int a = r * (sides + 1) + s, b = a + sides + 1;
+                    tri[t++] = a; tri[t++] = b; tri[t++] = a + 1;
+                    tri[t++] = a + 1; tri[t++] = b; tri[t++] = b + 1;
+                }
+            var mesh = new Mesh { name = "OLD_SearchlightShaft", vertices = v, colors = col, triangles = tri };
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+    }
+}

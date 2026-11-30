@@ -69,6 +69,12 @@ namespace OneLastDrive.Core
             p.Panel("car_wide", 0.02f, 0.46f, 0.58f, 0.51f, PanelMotion.SlideRight).Say(Speaker.June, "The roof comes OFF?", true);
             p.Panel("cal_driving", 0.63f, 0.46f, 0.35f, 0.51f, PanelMotion.SlideLeft).Say(Speaker.Cal, "Bought her for the stars. Long time ago.");
 
+            // Page 7 (docs/NINE_LEVELS.md): Old Town Albuquerque before dawn, the Syndicate's searchlights in the lanes.
+            p = Page("l7_intro", "Hunted");
+            p.Panel("road_ahead", 0.02f, 0.03f, 0.96f, 0.4f, PanelMotion.Zoom, "Old Town, Albuquerque. Sunday, 02:30. Searchlights in every lane.", 3.6f);
+            p.Panel("june_seat", 0.02f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideRight).Say(Speaker.June, "They're looking for me.");
+            p.Panel("cal_driving", 0.52f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideLeft).Say(Speaker.Cal, "Lights off. We go wall to wall.");
+
             p = Page("l8_outro", "The Constellations");
             p.Panel("sky_stars", 0.02f, 0.03f, 0.6f, 0.36f, PanelMotion.Fade, "She taught him the names of the stars.", 3.4f);
             p.Panel("june_seat", 0.65f, 0.03f, 0.33f, 0.36f, PanelMotion.SlideLeft).Say(Speaker.June, "That's Vega. Your turn.");
@@ -123,10 +129,11 @@ namespace OneLastDrive.Core
     {
         /// <summary>
         /// The levels built so far, in the order a run plays them. The pages of docs/NINE_LEVELS.md are numbered by the
-        /// road: 1 (the Skyway), 2 (Pontiac), 3 (the Chain of Rocks), 4 (the storm), 5 (Shamrock) and 6 (the caprock). The old plan's
+        /// road: 1 (the Skyway), 2 (Pontiac), 3 (the Chain of Rocks), 4 (the storm), 5 (Shamrock), 6 (the caprock) and 7
+        /// (Albuquerque). The old plan's
         /// Level 3, Springfield, is kept for its run state and tests (Level03Springfield), not played.
         /// </summary>
-        public static readonly int[] Slice = { 1, 2, 3, 4, 5, 6 };
+        public static readonly int[] Slice = { 1, 2, 3, 4, 5, 6, 7 };
 
         public static LevelDef Build(int number)
         {
@@ -138,6 +145,7 @@ namespace OneLastDrive.Core
                 case 6: return Level06Caprock.Build();
                 case 4: return Level04Storm.Build();
                 case 5: return Level05Shamrock.Build();
+                case 7: return Level07OldTown.Build();
                 default: return null;
             }
         }
@@ -152,6 +160,7 @@ namespace OneLastDrive.Core
                 case 6: return "Lights off";
                 case 4: return "Lightning sight";
                 case 5: return "Tail-whip";
+                case 7: return "Hunted";
                 default: return "Level " + number;
             }
         }
@@ -167,11 +176,13 @@ namespace OneLastDrive.Core
                 case 6: return "The caprock, Saturday night: lights off for the stars";
                 case 4: return "The turnpike, Saturday's storm: the road only by lightning";
                 case 5: return "Shamrock, Saturday last light: side-on, the tail's your weapon";
+                case 7: return "Old Town Albuquerque, Sunday before dawn: hide from the searchlights";
                 default: return "";
             }
         }
 
-        public static RunState StartRun(int number) => number == 6 ? Level06Caprock.StandaloneRun() : Level03Springfield.FreshRun();
+        /// <summary>A run to start a page on its own: pages 6 and 7 start from the caprock's (the Coronet, the bond grown).</summary>
+        public static RunState StartRun(int number) => number >= 6 ? Level06Caprock.StandaloneRun() : Level03Springfield.FreshRun();
 
         /// <summary>The safe stop reached at the end of a level, if any.</summary>
         public static SafeStop SafeStopAfter(int number, RunState run)

@@ -292,6 +292,51 @@ tests, not played). The chase camera; the Stallion.
   and into the frame, with the lights on for the switchbacks. June names all five, the robot stops at the overlook, and
   it finishes in about 4.7 minutes, earning Kept.
 
+## Page 7: Hunted
+
+`Core/Levels/Level07OldTown.cs` (the script's page 7):
+
+- **The road** is 4,400 m: Old Town Albuquerque's lanes, walled on both sides with right-angle corners, then the plaza
+  and the garage at 1,860 m. The road out of the old town has five fast corners for the chase, and the last straight
+  runs north into frame 7.
+- **The cars:** the Coronet into the garage, and the Stratos R9 out of it.
+- **The light** goes from night to first light: it eases from the night look to the pink dawn (`LevelDef.LookTo`,
+  the "albuquerque" palette's Dawn) between 2,300 m and 3,300 m (`DriveSession.ShiftLook`).
+- **Hunted** (`LevelDef.Searchlights` and `Shadows`, `LevelSim.Searchlights`):
+  - A Syndicate truck stands in a side street off the middle of each of the seven lanes. Its lamp sweeps across the
+    lane and along it, 60 m out (`HuntView` draws the shafts and the pools of light; they go red as the alarm rises).
+  - A wall's shadow lies either side of each truck, inside the beam's reach. On the road they're pools of ink the
+    beams don't light.
+  - The alarm rises if the car moves in a beam (a third of a second) or stands in one in the open (two thirds). It also
+    rises if the car shows its headlights anywhere in a lamp's reach (under two seconds).
+  - Stopped in a shadow with the lights off, the car is never seen.
+  - Full, the alarm brings two Syndicate trucks from behind ("They've seen us!"), and it rests for 20 seconds.
+- **The garage** is a forced stop (`Overlook.Forced`):
+  - Driving within 30 m of it brakes the car. The scene plays out, and the throttle can't cut it short.
+  - In it: the Stratos under a sheet, Cal's two hours' sleep, and Kessler's last transmission cut off at 04:10. June
+    writes 14 on the tape under Cal's watch, and Cal makes it 15.
+  - At 06:00 headlights fill the plaza, and they drive out in the Stratos (`Overlook.SwapTo`, `LevelSim.SwapCar`; the
+    view rebuilds the car).
+- **The break:** three waves of the Syndicate's trucks (the Rust Saints' raiders stand in) and runners, out of the
+  old town as the sky goes pink.
+- **The Panel Run** runs from 3,800 m to the end of the road at 4,400 m, with a row of walls along the road's east
+  side.
+  - The camera is on the car's left, looking east past it to the walls and to the Sandias, black against the dawn
+    behind them (`CoreTests.Page7EndsBesideTheAdobeWallsWithNothingInFront`).
+  - It ends 18 m from the car's lane, 1.6 m up, with a 60-degree lens, so the car is small beside the walls. The car
+    is at 0.6 across, its wheels 0.18 up.
+- **Tests:**
+  - `PlaythroughTests.Page7HuntedEndsInTheStratosAtFirstLight`: the robot hops shadow to shadow, takes the garage
+    stop and finishes in the Stratos in about 4.6 minutes, seen once.
+  - `CoreTests.Page7HidingInAShadowLetsTheBeamPassAndTheOpenRoadGetsSeen`: stopped in a swept shadow in the dark,
+    the car is never seen. At the same spot with the lights on, it is. Driven through the lanes lit and never stopping,
+    it's seen seven times (the test asks for four or more).
+- **Not built yet:**
+  - June's seat-height shots looking up at the beam, and her sketch lines while hidden.
+  - The low side shot for the Stratos reveal.
+  - The engine-off silent drift.
+  - The wall clock's 03:40, 04:55, 05:50 page. The garage scene tells the hours in its lines.
+
 ## Seeing it in Unity
 
 `-lookPanel 1` on the look capture (`Game/LookCapture.cs`, [tools/look/README.md](../tools/look/README.md)):

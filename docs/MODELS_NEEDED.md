@@ -36,6 +36,11 @@ Models come from Meshy or the part-built kit, which are online services and need
 | 4, Lightning sight | Downed power lines sagging across the lanes | Wrecks in the lanes | `Level04Storm.cs`: `k.Wrecks(800, 2900, ...)` |
 | 4, Lightning sight | The storm chasers' garage at Catoosa, their gear on it | The Route 66 garage | `Level04Storm.cs`: `k.Building("garage", ...)` |
 | 4, Lightning sight | Hail cracking the windshield | None yet | |
+| 7, Hunted | Adobe buildings and walls: Old Town Albuquerque's lanes, a doorway for frame 7 | The buff and low stores, door to door along the lanes (`Walls`) | `Level07OldTown.cs`: `Walls(...)` |
+| 7, Hunted | The Mojave Syndicate's searchlight truck: a black pickup with a lamp on a mast | The Rust Saints' raider, with a lamp and its shaft drawn by the game (`HuntView`) | `Level07OldTown.cs`: the lamps; `HuntView.cs` |
+| 7, Hunted | The Syndicate's chase trucks | The Rust Saints' bikes and raiders | `Level07OldTown.cs`: `GangBike`, `GangRaider` |
+| 7, Hunted | The locked garage off the plaza, the Stratos under a sheet | The Route 66 garage | `Level07OldTown.cs`: `k.Building("garage", ...)` |
+| 7, Hunted | The Sandia Mountains, black against the dawn | The land's own buttes on the horizon (`ButteHeight`) | `Level07OldTown.cs`: `def.Land` |
 
 ## Pages still to build: what they'll need
 
@@ -44,6 +49,5 @@ built, and move to the table above.
 
 | Page | Needed | Likely stand-in |
 | --- | --- | --- |
-| 7, Hunted | Adobe buildings and walls in Old Town Albuquerque, the Sandia Mountains behind; the Syndicate's searchlight trucks; a locked garage | The brick and buff stores; the raider with a light |
 | 8, The watch | Saguaro cacti; the Verde Valley's red cliffs; Bishop's Dominion Prelate, a heavy armoured luxury car | Dead trees and red rocks; the Bulwark M7 |
 | 9, Hand-off | The Santa Monica Pier with its Ferris wheel and roller coaster; the boat at the end of it; a dealership's lot in San Bernardino | The radio tower and water tower; a wreck |

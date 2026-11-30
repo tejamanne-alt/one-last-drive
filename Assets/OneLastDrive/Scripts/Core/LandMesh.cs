@@ -236,8 +236,10 @@ namespace OneLastDrive.Core
                 {
                     int ci = k < cols ? cols - 1 - k : k - cols;
                     float sign = k < cols ? -1f : 1f;
-                    // Past the meeting point: folded onto it.
-                    float d = sign * (edge + MathX.Min(Across[ci], reach[k < cols ? 0 : 1]));
+                    // Past the meeting point: folded onto it. The edge tucks a quarter metre under the shoulder: the strip's
+                    // rows are 4 m apart and the road's 2 m, so on the inside of a bend their chords part by up to 0.2 m
+                    // (page 7's 14 m corners) and left a hairline of sky between them (30 Nov 2026).
+                    float d = sign * (ci == 0 ? edge - 0.25f : edge + MathX.Min(Across[ci], reach[k < cols ? 0 : 1]));
                     var w = main.WorldAt(s, d);
                     var smp = land.Sample(w.X, w.Z);
                     // The road's edge, then the land as the tiles and the props have it (Landscape.Height: beside one

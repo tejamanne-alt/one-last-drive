@@ -20,7 +20,7 @@ namespace OneLastDrive.Core
         /// <summary>Hold the handbrake through tight bends at speed, braking less for them (attract mode on side-on roads,
         /// and the look capture's drift shots).</summary>
         public bool DriftBends;
-        private float _whipFor, _whipCool, _circledFull;
+        private float _whipFor, _whipCool, _circledFull, _hideFor;
         public int ChoiceStyle;          // 0 = kindest answer, 1 = first answer, 2 = coldest answer
 
         private int _targetPath;
@@ -276,12 +276,37 @@ namespace OneLastDrive.Core
                 _overlookWait -= dt;
             }
 
-            // Lights off (page 6): dark on the plain and into the frame, on for the switchbacks down.
+            // Lights off: on page 6 dark on the plain and into the frame, on for the switchbacks down; on page 7 dark
+            // wherever the searchlights hunt.
+            var lamps = sim.Def.Searchlights;
             if (sim.Def.LightsRule && p.Loc.Path == 0)
             {
                 float ms = p.Loc.MainS;
-                bool dark = ms > 200f && (ms < 3460f || ms > 4100f);
+                bool dark = lamps.Count > 0 ? ms < lamps[lamps.Count - 1].S + 120f : ms > 200f && (ms < 3460f || ms > 4100f);
                 if (dark != sim.LightsOff) cmd.Lights = true;
+            }
+
+            // Hunted (page 7): shadow to shadow. With a beam coming, make for the next wall's shadow and stop in it until
+            // the beam has passed (a while at most: a beam that never leaves is driven through).
+            if (lamps.Count > 0 && p.Loc.Path == 0 && !sim.InPanelRun && !sim.HoldingAtOverlook && p.Loc.MainS < lamps[lamps.Count - 1].S + 120f)
+            {
+                float ms = p.Loc.MainS;
+                bool coming = sim.InBeam(p.Pos2, 30f);
+                if (sim.InShadow(p.Pos2) && coming && _hideFor < 12f)
+                {
+                    _hideFor += dt;
+                    cmd.Drive = new DriveInput { Brake = p.Speed > 1.5f ? 1f : 0f, Handbrake = true };   // at a standstill the brake reverses
+                    return cmd;
+                }
+                if (!coming) _hideFor = 0f;
+                foreach (var sh in sim.Def.Shadows)
+                {
+                    float ahead = sh.X - ms;
+                    if (ahead < -sh.Z * 0.5f || ahead > 35f) continue;
+                    if (coming) { targetD = sh.Y; targetSpeed = MathX.Min(targetSpeed, MathX.Sqrt(2f * 6f * MathX.Max(0f, ahead))); }
+                    break;
+                }
+                targetSpeed = MathX.Min(targetSpeed, 13f);   // slow enough to stop in the next shadow
             }
 
             if (sim.QuickFixAvailable && June.CanQuickFix(sim.Run.Bond) && sim.Damage.Integrity < 0.55f) cmd.QuickFix = true;

@@ -56,6 +56,9 @@ On tight bends:
   tight S fans its rows out (page 2's pump island, with the return leg 116 m off). It used to run on and lay land over
   the road (`TheRoadsideStripNeverLaysLandOverTheRoad`, `TheRoadsideStripLeavesNoHoleInTheGround`). It draws the land
   as the tiles and props have it.
+- **The strip's edge tucks 0.25 m under the shoulder.** Its rows are 4 m apart and the road's 2 m, so on the inside
+  of a bend their edges cut the curve differently and part by up to 0.2 m on page 7's 14 m corners. That left a
+  hairline of sky between them.
 
 ## The land (Core/Land.cs, Core/LandMesh.cs)
 

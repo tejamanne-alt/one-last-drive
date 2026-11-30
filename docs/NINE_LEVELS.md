@@ -378,7 +378,7 @@ Kessler's signal is breaking up. Albuquerque at 02:30, and the Syndicate's searc
 
 ---
 
-## Page 7: Hunted (Albuquerque, Old Town, Sunday 02:30 to 06:45 MDT, to first light)
+## Page 7: Hunted (Albuquerque, Old Town, Sunday 02:30 to 06:45 MDT, to first light) **built** (`Level07OldTown`; what's in it: [PAGES.md](PAGES.md#page-7-hunted))
 
 **Frame 7:** adobe walls glowing pink, mountains behind, the car small beside a doorway. In this script it's re-lit to
 first light: the Sandia Mountains black against a pink dawn.
