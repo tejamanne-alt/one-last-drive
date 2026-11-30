@@ -42,6 +42,12 @@ namespace OneLastDrive.Core
         public float TreeLines = 0.3f;     // share of field edges with a hedge of trees
         public bool WindFarm;              // rows of wind turbines on the high ground
         public float ButteHeight;          // red buttes and mesas far off the road (0: none)
+        /// <summary>
+        /// In a side-on level, the side of the road the camera stands on (1 right, -1 left, 0 none): no corn, trees or
+        /// tall grass grow there by the road, so nothing stands between the camera and the car, and the country behind
+        /// the road is the picture, as in the L2 colour script's frames.
+        /// </summary>
+        public int OpenSide;
         public readonly List<TownZone> Towns = new List<TownZone>();
     }
 
@@ -128,6 +134,7 @@ namespace OneLastDrive.Core
             BaseY = _roads.MeanY;
             Min = _roads.Min;
             Max = _roads.Max;
+            BuildLie();
             foreach (var t in Def.Towns)
             {
                 var line = new List<Vector2>();
@@ -260,7 +267,7 @@ namespace OneLastDrive.Core
 
         private float HeightNear(RoadNear n, float x, float z)
         {
-            float land = BaseY + Relief(x, z);
+            float land = Lie(x, z) + Relief(x, z);
             if (!n.Found) return land;
             float bump = _track.OffroadBumpiness * Noise.Value2D(x * 0.35f, z * 0.35f, _track.TerrainSeed) - 0.15f;
             float edge = n.Half + n.Shoulder;
@@ -270,7 +277,59 @@ namespace OneLastDrive.Core
             return MathX.LerpUnclamped(verge, land, w);
         }
 
-        /// <summary>The land's own rise and fall, metres about <see cref="BaseY"/>.</summary>
+        // ------------------------------------------------------------------ the lie of the land
+
+        // The road's climbs and descents carried out into the country round it, so a hill the road goes over is a hill
+        // in the fields too, not an embankment (owner, 30 Nov 2026: "Instead have some steep corners, uphill, downhill").
+        // A grid of the main road's heights every 16 m, each weighted by nearness out to LieReach, fading to BaseY
+        // where little road is near; the land's relief rides on it.
+        private const float LieCell = 64f, LieReach = 320f;
+        private float[] _lie;
+        private int _lieW, _lieH;
+        private Vector2 _lieMin;
+
+        private void BuildLie()
+        {
+            var main = _track.Main;
+            var pts = new List<Vector3>();
+            for (float s = 0f; s <= main.Length; s += 16f) pts.Add(main.Sample(s).Position);
+            if (pts.Count == 0) return;
+            _lieMin = Min - new Vector2(LieReach + LieCell);
+            _lieW = (int)Math.Ceiling((Max.X - Min.X + 2f * (LieReach + LieCell)) / LieCell) + 1;
+            _lieH = (int)Math.Ceiling((Max.Y - Min.Y + 2f * (LieReach + LieCell)) / LieCell) + 1;
+            _lie = new float[_lieW * _lieH];
+            // Beside a straight road the weights add up to about (16/15) * LieReach / 16; most of that counts as "near".
+            float full = 0.75f * (16f / 15f) * LieReach / 16f, r2 = LieReach * LieReach;
+            for (int j = 0; j < _lieH; j++)
+                for (int i = 0; i < _lieW; i++)
+                {
+                    float x = _lieMin.X + i * LieCell, z = _lieMin.Y + j * LieCell, sw = 0f, sy = 0f;
+                    foreach (var p in pts)
+                    {
+                        float dx = p.X - x, dz = p.Z - z, d2 = dx * dx + dz * dz;
+                        if (d2 >= r2) continue;
+                        float k = 1f - d2 / r2;
+                        k *= k;
+                        sw += k;
+                        sy += k * (p.Y - BaseY);
+                    }
+                    _lie[j * _lieW + i] = BaseY + sy / Math.Max(sw, full);
+                }
+        }
+
+        /// <summary>The land's base height at a point: the road's rises and falls nearby, the road's mean height far off.</summary>
+        public float Lie(float x, float z)
+        {
+            if (_lie == null) return BaseY;
+            float u = (x - _lieMin.X) / LieCell, v = (z - _lieMin.Y) / LieCell;
+            if (u < 0f || v < 0f || u >= _lieW - 1 || v >= _lieH - 1) return BaseY;
+            int i = (int)u, j = (int)v;
+            float fu = u - i, fv = v - j;
+            float a = _lie[j * _lieW + i], b = _lie[j * _lieW + i + 1], c = _lie[(j + 1) * _lieW + i], d = _lie[(j + 1) * _lieW + i + 1];
+            return MathX.Lerp(MathX.Lerp(a, b, fu), MathX.Lerp(c, d, fu), fv);
+        }
+
+        /// <summary>The land's own rise and fall, metres about <see cref="Lie"/>.</summary>
         public float Relief(float x, float z)
         {
             int seed = Def.Seed * 13 + 5;
@@ -314,6 +373,14 @@ namespace OneLastDrive.Core
         }
 
         public RoadNear NearestRoad(float x, float z, float radius) => _roads.Nearest(x, z, radius);
+
+        /// <summary>True on the camera's side of the main road (LandDef.OpenSide) within <paramref name="reach"/> metres of it.</summary>
+        public bool OnOpenSide(float x, float z, float reach)
+        {
+            if (Def.OpenSide == 0) return false;
+            var loc = _track.Locate(new Vector2(x, z), default);
+            return loc.Valid && loc.Path == 0 && Math.Sign(loc.D) == Def.OpenSide && Math.Abs(loc.D) < reach;
+        }
 
         /// <summary>The town a point on the main road is in, or null.</summary>
         public TownZone TownAt(float mainS)
@@ -382,13 +449,14 @@ namespace OneLastDrive.Core
         public readonly float MeanY;
         public readonly Vector2 Min, Max;
 
-        public RoadIndex(TrackNetwork track)
+        /// <param name="mainOnly">Just the main road (for <see cref="Across"/>): the detours left out.</param>
+        public RoadIndex(TrackNetwork track, bool mainOnly = false)
         {
             _track = track;
             float sumY = 0f;
             var min = new Vector2(float.MaxValue);
             var max = new Vector2(float.MinValue);
-            for (int pi = 0; pi < track.Paths.Count; pi++)
+            for (int pi = 0; pi < (mainOnly ? Math.Min(1, track.Paths.Count) : track.Paths.Count); pi++)
             {
                 var p = track.Paths[pi];
                 for (float s = 0f; s <= p.Length; s += Step)
@@ -452,6 +520,20 @@ namespace OneLastDrive.Core
                 Path = _path[bi],
                 MainS = _mainS[bi],
             };
+        }
+
+        /// <summary>
+        /// True when a point laid out <paramref name="d"/> metres off the road (beside one stretch of it) has come
+        /// nearer to another stretch than to its own: past a tight bend's centre, on or beside the road's other leg
+        /// (owner, 30 Nov 2026: "steep corners"). Its own stretch is never nearer than |d|, so 2 m under that is
+        /// another one.
+        /// </summary>
+        public bool Across(float x, float z, float d)
+        {
+            float r = Math.Abs(d);
+            if (r < 6f) return false;
+            var n = Nearest(x, z, r);
+            return n.Found && n.Dist < r - 2f;
         }
 
         /// <summary>Distance to the main road from points every 100 m along it: for the far country.</summary>

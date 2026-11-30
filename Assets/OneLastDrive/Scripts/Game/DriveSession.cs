@@ -19,6 +19,8 @@ namespace OneLastDrive.Game
         public VehicleView PlayerView { get; private set; }
         public Hud Hud { get; private set; }
         public bool Attract { get; private set; }
+        /// <summary>The robot at the wheel in attract mode (and the look capture), else null.</summary>
+        public AutoDriver Bot => _bot;
         public WorldView World => _world;
         public System.Action<SimEvent> OnEvent;
 
@@ -60,12 +62,14 @@ namespace OneLastDrive.Game
             _world.OnDebris = (p, w) => _entities.Burst(p, new Color(0.5f, 0.4f, 0.3f), 24);
 
             Sim = new LevelSim(def, run, startS);
+            // Side-on levels: the camera alongside (SideRig); the rest behind the car.
+            _cam.Side = def.SideOn ? new SideRig(def.Track, _world.LandHeight) : null;
             if (attract)
             {
-                _bot = new AutoDriver { ChoiceStyle = 0, TakePhotos = false, StopAtOverlooks = false };
+                _bot = new AutoDriver { ChoiceStyle = 0, TakePhotos = false, StopAtOverlooks = false, DriftBends = def.SideOn };
                 _bot.Detours.Add("truck_stop");
             }
-            Hud = new Hud { Input = input, Cam = cam.Cam, Minimal = def.IsLeisure };
+            Hud = new Hud { Input = input, Cam = cam.Cam, Minimal = def.IsLeisure, SideOn = def.SideOn };
             Bind();
             Trample.Begin(Conv.V(Sim.Player.Position));
             _world.BuildAround(Sim.Player.Loc.MainS);
@@ -75,6 +79,7 @@ namespace OneLastDrive.Game
 
         private void Bind()
         {
+            _cam.Side?.Bind(Sim);
             _world.Bind(Sim);
             _entities.Bind(Sim);
             BuildPlayerView();
@@ -97,10 +102,19 @@ namespace OneLastDrive.Game
             PlayerView.SetHeadlights(Def.HeadlightsOn);
             PlayerView.EnableBoostFlame();
             _cam.Target = PlayerView.transform;
+            _cam.GroundAt = GroundUnder;
             _cam.NearWheel = spec.Wheelbase * 0.5f;
             _cam.CarWidth = carSize.x > 0.5f ? carSize.x : spec.Width;
             _cam.RearReach = carSize.y > 1f ? carSize.y - 0.3f : spec.Length * 0.5f - 0.3f;
             _lastPlayerBody = Sim.Player;
+        }
+
+        /// <summary>The drivable ground's height under a point near the car (the camera's).</summary>
+        private float GroundUnder(Vector3 p)
+        {
+            var xz = new System.Numerics.Vector2(p.x, p.z);
+            var loc = Sim.Track.Locate(xz, Sim.Player.Loc);
+            return loc.Valid ? Sim.Track.GroundHeight(xz, loc) : p.y - 10f;
         }
 
         private static VehicleBody Copy(VehicleBody b) => new VehicleBody(b.Spec) { Position = b.Position, Yaw = b.Yaw, Steer = b.Steer, Velocity = b.Velocity };
@@ -158,7 +172,8 @@ namespace OneLastDrive.Game
             DialogueActions();
 
             float ground = Conv.V(body.Position).y;
-            _cam.Follow(body.ForwardSpeed, body.Boosting, ground, dt > 0f ? dt : 0.016f);
+            float travel = body.Speed > 1f ? MathX.YawOf(body.Velocity) * Mathf.Rad2Deg : float.NaN;
+            _cam.Follow(body.ForwardSpeed, body.Boosting, ground, dt > 0f ? dt : 0.016f, travel);
             if (_sky != null) _sky.Follow(_cam.transform.position);
             if (_post != null)
             {
@@ -385,6 +400,7 @@ namespace OneLastDrive.Game
 
         public void Dispose()
         {
+            _cam.Side = null;
             Trample.End();
             Time.timeScale = 1f;
             AudioDirector.Instance?.StopEngine();

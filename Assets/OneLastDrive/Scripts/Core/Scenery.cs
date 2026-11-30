@@ -81,6 +81,7 @@ namespace OneLastDrive.Core
             if (_def.Style == LandStyle.Cornbelt) Landmarks(cells);
             if (_def.Style == LandStyle.RedPlains) Cedars(cells);
             if (_def.Style == LandStyle.Cornbelt) Fieldstones(cells);
+            if (_def.OpenSide != 0) Pieces.RemoveAll(p => _land.OnOpenSide(p.X, p.Z, 60f));   // the side-on camera's side
         }
 
         // ------------------------------------------------------------------ where things may stand

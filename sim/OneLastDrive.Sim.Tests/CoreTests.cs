@@ -134,6 +134,88 @@ public class CoreTests
         Assert.True(car.Grounded);
     }
 
+    private static TrackNetwork HillTrack(params (float s, float y)[] keys)
+    {
+        var b = new RoadBuilder("hill", Vector2.Zero, 0f);
+        b.Straight(3000f);
+        foreach (var k in keys) b.ElevationAt(k.s, k.y);
+        var main = b.Build();
+        main.BoundsHalfWidth = 30f;
+        var t = new TrackNetwork();
+        t.AddMain(main);
+        return t;
+    }
+
+    [Fact]
+    public void HillsSlowTheClimbAndSpeedTheDescent()
+    {
+        // A 30 m rise over 400 m and back down: coasting at 25 m/s, the climb costs speed and the descent gives it back.
+        var flat = HillTrack();
+        var hill = HillTrack((100f, 0f), (500f, 30f), (900f, 0f));
+        float SpeedAt(TrackNetwork t, float stopS)
+        {
+            var car = Car(t, s: 100f);
+            car.Velocity = car.Forward * 25f;
+            for (int i = 0; i < 6000 && car.Loc.S < stopS; i++) car.Step(LevelSim.FixedDt, new DriveInput { Throttle = 0.5f }, t);
+            return car.ForwardSpeed;
+        }
+        float flatTop = SpeedAt(flat, 500f), hillTop = SpeedAt(hill, 500f);
+        float flatEnd = SpeedAt(flat, 900f), hillEnd = SpeedAt(hill, 900f);
+        _out.WriteLine($"at the top {hillTop:0.0} m/s (flat {flatTop:0.0}); at the bottom {hillEnd:0.0} (flat {flatEnd:0.0})");
+        Assert.True(hillTop < flatTop - 3f, "the climb should cost speed");
+        Assert.True(hillEnd > hillTop + 3f, "the descent should give it back");
+    }
+
+    [Fact]
+    public void ASharpCrestThrowsAFastCarButNotASlowOne()
+    {
+        // 8 m up in 60 m and over, the road falling on away beyond: at 35 m/s it falls away faster than gravity, at
+        // 15 m/s it doesn't; and the flying car comes down onto the falling road the way it's going, softly.
+        var t = HillTrack((300f, 0f), (360f, 8f), (400f, 1f), (600f, -14f));
+        float Air(float speed)
+        {
+            // Coasting from just short of the top, so the speed is what it is told.
+            var car = Car(t, s: 345f);
+            car.Velocity = car.Forward * speed;
+            float air = 0f, most = 0f, fall = 0f;
+            for (int i = 0; i < 600 && car.Loc.S < 520f; i++)
+            {
+                if (!car.Grounded) fall = -car.VerticalVelocity;
+                car.Step(LevelSim.FixedDt, new DriveInput(), t);
+                if (!car.Grounded) { air += LevelSim.FixedDt; most = MathX.Max(most, air); } else air = 0f;
+            }
+            if (most > 0f)
+            {
+                _out.WriteLine($"  came down at {fall:0.0} m/s, {car.LastLandingSpeed:0.0} m/s into the falling road");
+                Assert.True(car.LastLandingSpeed < fall - 2f, "the falling road takes some of the landing");
+            }
+            return most;
+        }
+        float fast = Air(35f), slow = Air(15f);
+        _out.WriteLine($"airtime at 35 m/s {fast:0.00}s, at 15 m/s {slow:0.00}s");
+        Assert.True(fast > 0.25f);
+        Assert.True(slow < 0.05f);
+    }
+
+    [Fact]
+    public void PropsLaidPastATightBendAreTakenUp()
+    {
+        // A hairpin: trees laid 40 m inside it would stand on the road's other leg.
+        var def = new LevelDef { Track = new TrackNetwork() };
+        var b = new RoadBuilder("pin", Vector2.Zero, 0f);
+        b.Straight(200).Bend(-180f, 25f).Straight(200);
+        var main = b.Build();
+        def.Track.AddMain(main);
+        var k = new LevelKit(def, 1);
+        var inside = k.Prop("tree_cottonwood", 150f, -40f);
+        var outside = k.Prop("tree_cottonwood", 150f, 40f);
+        var near = k.Prop("tree_cottonwood", 150f, -12f);
+        k.ClearBends();
+        Assert.DoesNotContain(inside, def.Props);
+        Assert.Contains(outside, def.Props);
+        Assert.Contains(near, def.Props);
+    }
+
     [Fact]
     public void CorridorKeepsTheCarOnTheRoad()
     {
@@ -175,6 +257,62 @@ public class CoreTests
         dress?.Invoke(k);
         CommonBarks.AddTo(def.Barks);
         return def;
+    }
+
+    /// <summary>A side-on level: 200 m straight, a 90 degree left on a 40 m radius, then straight on.</summary>
+    private static LevelSim SideOnBend()
+    {
+        var def = new LevelDef { Number = 98, Title = "Side", Type = LevelType.Battle, Time = TimeOfDay.Afternoon, EndMainS = 900f, Seed = 5, View = ViewStyle.Side };
+        var b = new RoadBuilder("side", Vector2.Zero, 0f);
+        b.Straight(200).Bend(-90f, 40f).Straight(800);
+        var main = b.Build();
+        main.HalfWidth = 4.4f;
+        main.Shoulder = 2.4f;
+        main.BoundsHalfWidth = 16f;
+        def.Track = new TrackNetwork();
+        def.Track.AddMain(main);
+        def.Land = new LandDef { OpenSide = 1 };
+        CommonBarks.AddTo(def.Barks);
+        var sim = new LevelSim(def, Level03Springfield.FreshRun(), 120f);
+        return sim;
+    }
+
+    [Fact]
+    public void SideOnWheelTakesTheBendButNotFlatOut()
+    {
+        // No steering from the player: the wheel holds the lane. Flat out it runs wide; braking holds the lane;
+        // drifting carries more speed round than braking does, and stays on the road.
+        float Through(Func<LevelSim, DriveInput> drive, out float widest, out float exit)
+        {
+            var sim = SideOnBend();
+            sim.Player.Velocity = sim.Player.Forward * 30f;
+            widest = 0f;
+            float scraped = 0f;
+            exit = 0f;
+            for (int i = 0; i < 60 * 12 && sim.Player.Loc.MainS < 400f; i++)
+            {
+                sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = -1, Drive = drive(sim) });
+                if (sim.Player.Loc.MainS > 190f && sim.Player.Loc.MainS < 290f) widest = MathX.Max(widest, MathX.Abs(sim.Player.Loc.D));
+                if (sim.Player.Loc.MainS > 262f && exit == 0f) exit = sim.Player.ForwardSpeed;
+                scraped += sim.Player.WallScrapeSpeed > 0f ? LevelSim.FixedDt : 0f;
+            }
+            return scraped;
+        }
+        float bendStart = 200f;
+        Through(s => new DriveInput { Throttle = 1f }, out float flatWide, out _);
+        Through(s => new DriveInput { Throttle = 1f, Brake = s.Player.Loc.MainS > bendStart - 60f && s.Player.ForwardSpeed > 19f ? 1f : 0f, Steer = 1f },
+            out float brakeWide, out float brakeExit);
+        Through(s =>
+        {
+            float ms = s.Player.Loc.MainS;
+            bool inBend = ms > bendStart - 8f && ms < bendStart + 55f;
+            return new DriveInput { Throttle = 1f, Brake = ms > bendStart - 45f && ms < bendStart && s.Player.ForwardSpeed > 26f ? 1f : 0f, Handbrake = inBend };
+        }, out float driftWide, out float driftExit);
+        _out.WriteLine($"flat out widest {flatWide:0.0} m; braking widest {brakeWide:0.0} m, out at {brakeExit:0.0} m/s; drifting widest {driftWide:0.0} m, out at {driftExit:0.0} m/s");
+        Assert.True(flatWide > 7f, "flat out runs wide of the road");
+        Assert.True(brakeWide < 4.4f, "braking for it keeps it on the tarmac (the player's steer is ignored)");
+        Assert.True(driftWide < 6.8f, "a drift stays on the road");
+        Assert.True(driftExit > brakeExit, "a drift carries more speed round than braking does");
     }
 
     private static void Run(LevelSim sim, float seconds, Func<LevelSim, PlayerCommands> input)

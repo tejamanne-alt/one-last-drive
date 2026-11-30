@@ -425,7 +425,7 @@ namespace OneLastDrive.Game
                 else if (pick == "SETTINGS") { _settingsReturn = State.Title; Go(State.Settings); }
                 else Application.Quit();
             }
-            GUI.Label(new Rect(W - 620f, H - 50f, 600f, 40f), "Vertical slice: Level 3 (Springfield) and Level 8 (Under the Stars)", ComicGui.Style(false, 20, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleRight));
+            GUI.Label(new Rect(W - 820f, H - 50f, 800f, 40f), "Vertical slice: Levels 2 and 9 (side-on), 3 (Springfield) and 8 (Under the Stars)", ComicGui.Style(false, 20, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleRight));
         }
 
         private void DrawLevelSelect()
@@ -433,15 +433,18 @@ namespace OneLastDrive.Game
             ComicGui.Begin();
             float H = ComicGui.Height;
             ComicGui.Lettering(new Vector2(420f, 110f), "CHOOSE A ROAD", 80, ComicGui.Caption, -3f, 5f);
-            string[] items = { "3. SPRINGFIELD  (battle, afternoon)", "8. UNDER THE STARS  (leisure, night)", "BACK" };
-            if (Menu(items, out int c, 80f, 220f, 760f))
+            var levels = LevelRegistry.Slice;
+            var items = new string[levels.Length + 1];
+            for (int i = 0; i < levels.Length; i++)
+                items[i] = levels[i] + ". " + LevelRegistry.Name(levels[i]).ToUpperInvariant() + "  (" + LevelRegistry.Blurb(levels[i]) + ")";
+            items[levels.Length] = "BACK";
+            if (Menu(items, out int c, 80f, 200f, 900f))
             {
-                if (c == 0) StartLevel(3, LevelRegistry.StartRun(3), false);
-                else if (c == 1) StartLevel(8, LevelRegistry.StartRun(8), false);
+                if (c < levels.Length) StartLevel(levels[c], LevelRegistry.StartRun(levels[c]), false);
                 else Go(State.Title);
             }
             if (_input.BackPressed) Go(State.Title);
-            GUI.Label(new Rect(80f, H - 120f, 900f, 80f), "Springfield: the Rust Saints' barricade and their war-rig. Under the Stars: roof down in the Coronet, June names the constellations.", ComicGui.Style(false, 22, Color.white, TextAnchor.UpperLeft, true));
+            GUI.Label(new Rect(80f, H - 120f, 1100f, 80f), "Side-on roads are filmed alongside, like the colour script: the car steers itself, you drive, drift and boost.", ComicGui.Style(false, 22, Color.white, TextAnchor.UpperLeft, true));
         }
 
         private void DrawSettings()

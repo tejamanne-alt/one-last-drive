@@ -25,7 +25,10 @@ namespace OneLastDrive.Game
     ///
     /// Options: <c>-lookShots 3:700,3:1600,3:4200,8:900,8:2400</c> (level:metres on the main road; these by default, the
     /// look test's standing set), <c>-lookSize 2868x1320</c> (iPhone 17 Pro Max), <c>-lookTier 2</c> (High),
-    /// <c>-lookSettle 4</c> (seconds driven before each frame), <c>-lookTimeout 900</c> (seconds before it gives up).
+    /// <c>-lookSettle 4</c> (seconds driven before each frame), <c>-lookTimeout 900</c> (seconds before it gives up),
+    /// <c>-lookBurst 6</c> and <c>-lookEvery 0.5</c> (a run of frames a shot, so many seconds apart, as
+    /// &lt;level&gt;_&lt;metres&gt;_&lt;n&gt;.png: how the camera moves through a bend or a drift), <c>-lookDrift 1</c> (the
+    /// robot holds the handbrake through tight bends, AutoDriver.DriftBends).
     /// Time steps by a fixed 1/30 s a frame (Time.captureDeltaTime), so a slow machine takes the same frames as a fast one.
     /// Silent: it makes no audio director and mutes the listener.
     /// </summary>
@@ -74,6 +77,9 @@ namespace OneLastDrive.Game
                 if (p.Length == 2) { int.TryParse(p[0], out w); int.TryParse(p[1], out h); }
             }
             float settle = FloatArg("-lookSettle", 4f);
+            int burst = Mathf.Max(1, (int)FloatArg("-lookBurst", 1f));
+            float every = FloatArg("-lookEvery", 0.5f);
+            bool drift = FloatArg("-lookDrift", 0f) > 0.5f;
             float timeout = FloatArg("-lookTimeout", 900f);
             int tier = (int)FloatArg("-lookTier", GraphicsTier.High);
             var shots = ParseShots(Arg("-lookShots") ?? Environment.GetEnvironmentVariable("OLD_LOOK_SHOTS") ?? DefaultShots);
@@ -107,34 +113,39 @@ namespace OneLastDrive.Game
                     failed++;
                     continue;
                 }
-                int frames = Mathf.Max(1, Mathf.RoundToInt(settle * 30f));
-                for (int f = 0; f < frames; f++)
+                if (session.Bot != null) session.Bot.DriftBends = drift;
+                for (int n = 0; n < burst; n++)
                 {
-                    session.Update(Time.captureDeltaTime, false);
+                    int frames = Mathf.Max(1, Mathf.RoundToInt((n == 0 ? settle : every) * 30f));
+                    for (int f = 0; f < frames; f++)
+                    {
+                        session.Update(Time.captureDeltaTime, false);
+                        yield return null;
+                        if (Time.realtimeSinceStartup - started > timeout) break;
+                    }
+                    // Not WaitForEndOfFrame: in a batch-mode editor (Unity in Docker, 29 Nov 2026) it never resumed and the
+                    // capture hung an hour before its first shot. Render() draws the camera into its own target, so the
+                    // next frame will do, after one more update: the scenery queues its instanced draws during the
+                    // session's update, and the frame that renders must queue them again.
                     yield return null;
-                    if (Time.realtimeSinceStartup - started > timeout) break;
-                }
-                // Not WaitForEndOfFrame: in a batch-mode editor (Unity in Docker, 29 Nov 2026) it never resumed and the
-                // capture hung an hour before its first shot. Render() draws the camera into its own target, so the
-                // next frame will do, after one more update: the scenery queues its instanced draws during the
-                // session's update, and the frame that renders must queue them again.
-                yield return null;
-                string file = Path.Combine(outDir, name + ".png");
-                try
-                {
-                    session.Update(Time.captureDeltaTime, false);
-                    File.WriteAllBytes(file, Render(cam.Cam, w, h));
-                    bool night = session.Def.Time == TimeOfDay.Night;
-                    if (done > 0) manifest.Append(",\n");
-                    manifest.Append($"  {{\"path\": \"{name}.png\", \"group\": \"{(night ? "night" : "day")}\", \"level\": {level}, " +
-                                    $"\"metres\": {metres.ToString(CultureInfo.InvariantCulture)}, \"title\": \"{(session.Def.Title ?? "").Replace("\"", "'")}\"}}");
-                    done++;
-                    Debug.Log($"[LookCapture] {name}: {file}");
-                }
-                catch (Exception e)
-                {
-                    Debug.LogError($"[LookCapture] {name}: could not render or save: {e}");
-                    failed++;
+                    string frame = burst > 1 ? name + "_" + n : name;
+                    string file = Path.Combine(outDir, frame + ".png");
+                    try
+                    {
+                        session.Update(Time.captureDeltaTime, false);
+                        File.WriteAllBytes(file, Render(cam.Cam, w, h));
+                        bool night = session.Def.Time == TimeOfDay.Night;
+                        if (done > 0) manifest.Append(",\n");
+                        manifest.Append($"  {{\"path\": \"{frame}.png\", \"group\": \"{(night ? "night" : "day")}\", \"level\": {level}, " +
+                                        $"\"metres\": {metres.ToString(CultureInfo.InvariantCulture)}, \"title\": \"{(session.Def.Title ?? "").Replace("\"", "'")}\"}}");
+                        done++;
+                        Debug.Log($"[LookCapture] {frame}: {file}");
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogError($"[LookCapture] {frame}: could not render or save: {e}");
+                        failed++;
+                    }
                 }
                 session.Dispose();
                 yield return null;

@@ -77,6 +77,10 @@ namespace OneLastDrive.Core
         public readonly List<SimEvent> Events = new List<SimEvent>(64);
         public LevelProgress Progress;
 
+        private readonly SideSteer _sideSteer = new SideSteer();
+        /// <summary>The side of the road a side-on level's camera stands on: 1 right (as the L2 frames), -1 left.</summary>
+        public int CameraSide => Def.Land != null && Def.Land.OpenSide != 0 ? Def.Land.OpenSide : 1;
+
         public float Time;
         public float Rush;
         public float Gum;
@@ -139,7 +143,16 @@ namespace OneLastDrive.Core
             _rng = new Rng(def.Seed);
 
             if (def.ForcedVehicle != null && run.VehicleId != def.ForcedVehicle)
-                Garage.SwitchVehicle(run, def.ForcedVehicle, new CarDamage(), run.Fuel, true, def.Location);
+            {
+                // Back into the car left in storage, as it was left (the Stallion after the Coronet), else a new one.
+                int kept = run.Stored.FindIndex(v => v.VehicleId == def.ForcedVehicle);
+                var back = kept >= 0 ? run.Stored[kept] : null;
+                if (back != null) run.Stored.RemoveAt(kept);
+                Garage.SwitchVehicle(run, def.ForcedVehicle, back != null ? back.Damage.Clone() : new CarDamage(), run.Fuel, true, def.Location);
+                if (back != null)
+                    foreach (var id in back.Upgrades)
+                        if (!run.Upgrades.Contains(id) && run.Upgrades.Count < run.Spec.UpgradeSlots) run.Upgrades.Add(id);
+            }
             run.Fuel = MathX.Clamp(MathX.Max(run.Fuel, def.MinStartFuel), 0f, run.Spec.FuelCapacity);
 
             Player = new VehicleBody(run.Spec);
@@ -269,6 +282,7 @@ namespace OneLastDrive.Core
                 else { drive.Throttle = 0f; drive.Brake = 1f; drive.Boost = false; }
             }
             if (OutOfFuel) { drive.Throttle = 0f; drive.Boost = false; }
+            if (Def.SideOn) drive.Steer = _sideSteer.Steer(this, drive);   // side-on: the wheel is steered for the player
             bool canBoost = Rush > 0.02f;
             drive.Boost = drive.Boost && canBoost;
             bool wasBoosting = Player.Boosting;
@@ -1099,8 +1113,9 @@ namespace OneLastDrive.Core
                 // From 260 m: at 170 a landmark was in view for under four seconds at the speeds the owner drove
                 // Level 8 (160 km/h; playtest, 29 Nov 2026).
                 if (dist < 10f || dist > 260f) continue;
-                float cos = Vector2.Dot(to / dist, Player.Forward);
-                if (cos < 0.5f) continue;
+                // Ahead of the car; side-on, across the road from the camera, abreast of the car or a little either way.
+                float cos = Def.SideOn ? Vector2.Dot(to / dist, -Player.Right * CameraSide) : Vector2.Dot(to / dist, Player.Forward);
+                if (cos < (Def.SideOn ? 0.35f : 0.5f)) continue;
                 if (dist < best) { best = dist; LandmarkInView = lm; }
             }
             if (cmd.Photo)

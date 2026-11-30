@@ -114,14 +114,17 @@ namespace OneLastDrive.Core
     /// <summary>The levels in the build, and how the vertical slice strings them together.</summary>
     public static class LevelRegistry
     {
-        public static readonly int[] Slice = { 3, 8 };
+        /// <summary>The levels built so far, in the order a run plays them. 2 and 9 are side-on (2.5D).</summary>
+        public static readonly int[] Slice = { 2, 3, 8, 9 };
 
         public static LevelDef Build(int number)
         {
             switch (number)
             {
+                case 2: return Level02JolietToPontiac.Build();
                 case 3: return Level03Springfield.Build();
                 case 8: return Level08UnderTheStars.Build();
+                case 9: return Level09ShamrockToAmarillo.Build();
                 default: return null;
             }
         }
@@ -130,9 +133,24 @@ namespace OneLastDrive.Core
         {
             switch (number)
             {
+                case 2: return "Joliet to Pontiac";
                 case 3: return "Springfield";
                 case 8: return "Under the Stars";
+                case 9: return "Shamrock to Amarillo";
                 default: return "Level " + number;
+            }
+        }
+
+        /// <summary>One line for the level select: what kind of drive, and when.</summary>
+        public static string Blurb(int number)
+        {
+            switch (number)
+            {
+                case 2: return "side-on, leisure, dawn";
+                case 3: return "battle, afternoon";
+                case 8: return "leisure, night";
+                case 9: return "side-on, battle, midday";
+                default: return "";
             }
         }
 
