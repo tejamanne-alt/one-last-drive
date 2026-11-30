@@ -61,7 +61,6 @@ namespace OneLastDrive.Game
             ComicMaterials.SetGlobalLook(Look);
             if (_sky != null) _sky.Configure(Look);
             if (_post != null) _post.ApplyLook(Look);
-            if (_cam != null) _cam.Height = Look.ChaseHeight > 0f ? Look.ChaseHeight : ChaseCamera.DefaultHeight;
 
             _world = _root.AddComponent<WorldView>();
             _world.Init(def, Look);
@@ -77,6 +76,7 @@ namespace OneLastDrive.Game
             }
             Hud = new Hud { Input = input, Cam = cam.Cam, Minimal = def.IsLeisure };
             Bind();
+            Trample.Begin(Conv.V(Sim.Player.Position));
             _world.BuildAround(Sim.Player.Loc.MainS);
             Render(1f, 0f);
             _cam.Snap();
@@ -149,6 +149,7 @@ namespace OneLastDrive.Game
             var body = Sim.Player;
             PlayerView.Pose(_prev, body, alpha, dt);
             PlayerView.ShowDamage(Sim.Damage);
+            StampPlants(body);
             _entities.Render(alpha, dt);
             _world.Tick(body.Loc.MainS, _cam.transform.position, dt);
 
@@ -376,8 +377,25 @@ namespace OneLastDrive.Game
             return best;
         }
 
+        /// <summary>
+        /// Off the road (any of the car past the shoulder), the car flattens the corn and grass it drives over
+        /// (Trample, ComicFoliage).
+        /// </summary>
+        private void StampPlants(VehicleBody body)
+        {
+            var path = Sim.Track.Paths[body.Loc.Path];
+            float halfWidth = body.Spec.Width * 0.5f;
+            if (Mathf.Abs(body.Loc.D) + halfWidth > path.HalfWidth + path.Shoulder)
+            {
+                var t = PlayerView.transform;
+                Trample.Stamp(t.position, t.forward, halfWidth + 0.15f, body.Spec.Length * 0.5f);
+            }
+            Trample.Flush();
+        }
+
         public void Dispose()
         {
+            Trample.End();
             Time.timeScale = 1f;
             AudioDirector.Instance?.StopEngine();
             if (_root != null) Object.Destroy(_root);

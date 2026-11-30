@@ -162,7 +162,9 @@ cottonwood's mid green (the look test found them pale yellow-olive under the low
 - **Parts.** `Body` is the wood (ComicToon, textured). `Leaves` are the cards (ComicFoliage: alpha cut at 0.5,
   rising to all cut within 0.6 m of the camera and along the line from the camera to the car (1.6 m either side,
   up to the car's tail; `ChaseCamera` shares the car's place as `_OLD_ViewFocus`), so the corn and tall grass the
-  car drives through never hide it or fill the screen; shadows keep every leaf,
+  car drives through never hide it or fill the screen; shadows keep every leaf; and where the car has driven off the
+  road, laid down flat, each plant its own way, and they stay down (`Game/Rendering/Trample.cs`: a 128 m map of the
+  ground it crushed, half a metre a cell, following the car),
   both faces, light through the leaves; `ComicMaterials.For` picks it for any part named `Leaves...`, a copy of
   `Resources/Materials/ComicFoliage.mat` so a build keeps its instanced variants). The corn is all `Leaves`.
 - **Levels of detail.** `Body.LOD1` and `Leaves.LOD1` hold the limbs and a third of the clusters, larger;

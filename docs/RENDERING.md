@@ -16,7 +16,7 @@ So the game draws a realistic picture (no dots, bands or hatching in the materia
 | --- | --- |
 | `Resources/Shaders/ComicLight.cginc` | How light falls on everything: soft, realistic, materials that shine as they should |
 | `Resources/Shaders/ComicToon.shader` | Every model: colour, parts, light, the ink hull |
-| `Resources/Shaders/ComicFoliage.shader` | Leaves and corn: alpha-cut cards, both faces, light through the leaves |
+| `Resources/Shaders/ComicFoliage.shader` | Leaves and corn: alpha-cut cards, both faces, light through the leaves; laid flat where the car has driven over them (`Game/Rendering/Trample.cs`) |
 | `Resources/Shaders/ComicGround.shader`, `ComicGroundPaint.cginc` | The land, painted per pixel from world position |
 | `Resources/Shaders/ComicRoad.shader`, `ComicRoadPaint.cginc` | The road in its own metres: blacktop, repairs, cracks, lines |
 | `Resources/Shaders/ComicGroundPhoto.cginc` | The owner's ground photographs laid over the land and road near the car |
@@ -61,7 +61,7 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    at 0.24 and the film at 1.0; the land keeps its own colours and the moon lights it, as it lights the grass and the
    cars). The night's light and grade were violet until the look test (below) found them too blue and too magenta.
 6. **The camera** is a longer lens from lower down (64 degrees across, 1.9 m up), as a film's car shots are framed.
-   At night it sits at 1.5 m (`LookPreset.ChaseHeight`), so the sky is a third of the frame, as in the references.
+   (Lowered to 1.5 m at night for more sky, 29 Nov 2026, the car hid the road ahead; it was put back the next day.)
 
 ## Matching the key art (29 Nov 2026)
 
@@ -116,8 +116,8 @@ preview again. What was off, and what changed:
   chroma 12 against 7): the moonlight, fill, shade and grade were violet, Oklahoma's night dirt purple. They are a
   neutral grey-blue now, the dirt a dark brown-grey as L7's (`Palette.cs`; how bright, from the game's own frames below).
 - **The Milky Way ran up behind the car**, out of the chase camera's view, where both references fill their skies
-  with it. The whole night sky turns (`LookPreset.SkyTurn`) so it rises across the view ahead, and the camera sits
-  lower at night (1.5 m) so the sky is a third of the frame. The band was violet and its clumps, laid on the sky's
+  with it. The whole night sky turns (`LookPreset.SkyTurn`) so it rises across the view ahead. (The camera also sat
+  lower at night, 1.5 m, for more sky; the car then hid the road ahead and it went back to 1.9 m.) The band was violet and its clumps, laid on the sky's
   x and z, stood up near the horizon as vertical streaks: it is grey-white with a warm heart now, clumped along its
   own length (`ComicSkyPaint.cginc`). The preview draws the game's river of stars along it too (it drew none).
 - **The cottonwoods were pale yellow-olive** (Level 3 at 700 m, b* off): their leaf photos are lit brighter and

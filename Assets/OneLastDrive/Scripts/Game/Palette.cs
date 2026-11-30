@@ -18,7 +18,6 @@ namespace OneLastDrive.Game
         public float Stars;              // 0..1 visibility
         public bool Moon;
         public Vector3 SkyTurn;          // the night sky's stars, constellations and Milky Way turned (Euler degrees; NightSky)
-        public float ChaseHeight;        // the chase camera's height over the car, metres (0: its own, 1.9; lower: more sky)
         public Color Paper, Ink;         // the print's card and ink (sRGB), as L11_key_art_comic has them
         public Color GradeTint;          // multiplied over the frame
         public float GradeSaturation;
@@ -268,9 +267,9 @@ namespace OneLastDrive.Game
                     // ahead. Turned so the band rises from the horizon 24 degrees left of the road at 36 degrees across the
                     // view, every constellation still 17 degrees or more above the horizon (June's shots turn to them).
                     p.SkyTurn = new Vector3(5f, -30f, -30f);
-                    // And lower behind the car, so the sky is a third of the frame, as the references' skies are (at
-                    // 1.9 m the horizon sat 15% down the screen; the night drive has no fight to frame for).
-                    p.ChaseHeight = 1.5f;
+                    // (The camera stays at its own height at night: lowered to 1.5 m to show more sky, the car stood
+                    // in front of the road ahead; owner, 30 Nov 2026: "the road ahead is not visible, the car is
+                    // blocking the view. It was good before.")
                     p.FogStart = 60f; p.FogEnd = 1100f;
                     p.Exposure = 1.0f;
                     p.PrintLut = "night";

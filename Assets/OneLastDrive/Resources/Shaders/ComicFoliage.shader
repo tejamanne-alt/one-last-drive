@@ -54,6 +54,30 @@ Shader "OneLastDrive/ComicFoliage"
         clip(alpha - lerp(cut, 1.01, saturate(max(near, sight) * view)));
     }
 
+    sampler2D _OLD_TrampleMap;
+    float4 _OLD_TrampleArea;   // the map's corner (world x, z), one over its size, and 1 while there is one (Trample)
+
+    // Where the car has driven over them (Trample's map), the plants lie down: a card's every point drops to a
+    // seventh of its height above the plant's foot and falls over, each plant its own way, its face turned to the
+    // sky (owner, 30 Nov 2026: "Upon driving into corn field or grass, they should get crushed and stamped down").
+    // Returns how flat, for the normal.
+    float OLD_Trample(inout float4 vertex)
+    {
+        if (_OLD_TrampleArea.w < 0.5) return 0.0;
+        float3 wp = mul(unity_ObjectToWorld, vertex).xyz;
+        float2 uv = (wp.xz - _OLD_TrampleArea.xy) * _OLD_TrampleArea.z;
+        if (uv.x <= 0.0 || uv.y <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0) return 0.0;
+        float flat = tex2Dlod(_OLD_TrampleMap, float4(uv, 0.0, 0.0)).r;
+        if (flat < 0.004) return 0.0;
+        float3 root = float3(unity_ObjectToWorld[0].w, unity_ObjectToWorld[1].w, unity_ObjectToWorld[2].w);
+        float h = max(wp.y - root.y, 0.0);
+        float a = frac(sin(dot(root.xz, float2(12.9898, 78.233))) * 43758.5453) * 6.2831853;
+        wp.y -= h * 0.86 * flat;
+        wp.xz += float2(cos(a), sin(a)) * h * 0.55 * flat;
+        vertex = mul(unity_WorldToObject, float4(wp, 1.0));
+        return flat;
+    }
+
     struct appdata
     {
         float4 vertex : POSITION;
@@ -80,10 +104,11 @@ Shader "OneLastDrive/ComicFoliage"
         UNITY_SETUP_INSTANCE_ID(v);
         UNITY_INITIALIZE_OUTPUT(v2f, o);
         UNITY_TRANSFER_INSTANCE_ID(v, o);
+        float flat = OLD_Trample(v.vertex);
         o.pos = UnityObjectToClipPos(v.vertex);
         float3 wp = mul(unity_ObjectToWorld, v.vertex).xyz;
         o.worldPos = wp;
-        o.worldNormal = UnityObjectToWorldNormal(v.normal);
+        o.worldNormal = normalize(lerp(UnityObjectToWorldNormal(v.normal), float3(0.0, 1.0, 0.0), 0.7 * flat));
         float3 c = v.color.rgb;
         #ifndef UNITY_COLORSPACE_GAMMA
             c = GammaToLinearSpace(c);
@@ -146,6 +171,7 @@ Shader "OneLastDrive/ComicFoliage"
         UNITY_SETUP_INSTANCE_ID(v);
         UNITY_INITIALIZE_OUTPUT(v2fShadow, o);
         UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+        OLD_Trample(v.vertex);
         TRANSFER_SHADOW_CASTER_NORMALOFFSET(o)
         o.uv = v.uv0;
         o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
