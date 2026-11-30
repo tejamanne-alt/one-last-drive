@@ -144,6 +144,19 @@ namespace OneLastDrive.Game
             transform.rotation = Quaternion.LookRotation(look - pos + shake, Vector3.up);
             Cam.fieldOfView = fov;
             if (k < 0.999f) Frame(1f - k);
+            ShareFocus(true);
+        }
+
+        private static readonly int ViewFocusId = Shader.PropertyToID("_OLD_ViewFocus");
+
+        /// <summary>
+        /// Tells ComicFoliage where the car is (its middle, a little up), so the leaf cards between the camera and the
+        /// car dissolve and it is never lost in the corn or tall grass it drives through; off for fixed shots.
+        /// </summary>
+        private void ShareFocus(bool on)
+        {
+            Vector3 c = Target != null ? Target.position + Vector3.up * 0.8f : Vector3.zero;
+            Shader.SetGlobalVector(ViewFocusId, new Vector4(c.x, c.y, c.z, on && Target != null ? 1f : 0f));
         }
 
         /// <summary>
@@ -207,6 +220,7 @@ namespace OneLastDrive.Game
         {
             transform.SetPositionAndRotation(pos, Quaternion.LookRotation(look - pos, Vector3.up));
             Cam.fieldOfView = fov;
+            ShareFocus(false);
         }
     }
 }
