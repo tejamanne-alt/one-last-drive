@@ -55,7 +55,8 @@ cedars (`tree_cedar`), half of every hedgerow's trees and a few standing alone i
 corridor, near a level's own roadside buildings, or in a town; just past it, at the fence line, `Core/Verges.cs` puts
 a fieldstone pile every few hundred metres in Illinois and a lone cedar in Oklahoma, so the photographs reach the
 roadside.
-`SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier; rotors turn, pumpjacks nod and
+`SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier, each plant fading in and out and
+handing over between its versions smoothly (with the level's own trees, bushes and corn); rotors turn, pumpjacks nod and
 the wind farm's lights blink at night. The trees, shrubs and corn are grown models with leaf cards and three
 levels of detail (see ASSET_CONTRACT.md, "Trees, shrubs and corn"); they were balls on sticks until 29 Nov 2026, and
 carry the owner's photographed leaves, bark and corn plants since.
