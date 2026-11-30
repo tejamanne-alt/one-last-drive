@@ -1270,10 +1270,14 @@ def char_rider():
                             texture_px=1024)
 
 
-def zombie(name, height, display, max_tris, arm_clear=7.0, borrow=None):
-    """The infected: textures at 1024 and lean meshes, since dozens share the screen."""
+def zombie(name, height, display, max_tris, arm_clear=7.0, borrow=None, holds=None):
+    """The infected: textures at 1024 and lean meshes, since dozens share the screen. ``holds``: the hand ("left" or
+    "right") holding something modelled in it, which the game keeps low (manifest ``holds``)."""
     def build():
-        return import_character(name, height, display, {"kind": "zombie", "skin": "#FFFFFF", "cloth": "#FFFFFF"},
+        extra = {"kind": "zombie", "skin": "#FFFFFF", "cloth": "#FFFFFF"}
+        if holds:
+            extra["holds"] = holds
+        return import_character(name, height, display, extra,
                                 texture_px=1024, max_tris=max_tris, arm_clear=arm_clear, clips=ZOMBIE_CLIPS,
                                 borrow=borrow)
     return build
@@ -1317,8 +1321,9 @@ OVERRIDES = {
     ("characters", "zombie_student"): zombie("zombie_student", 1.65, "Runner (student)", 3500),
     # The gas station attendant (a shambler); Meshy gave him only his walks and run, so his hit, thrown, fall and
     # attack are the shambler's (the same rig).
+    # His fuel nozzle is in his right hand: raised, its hose stretched across the frame (Unity check, 30 Nov 2026).
     ("characters", "zombie_attendant"): zombie("zombie_attendant", 1.75, "Shambler (attendant)", 3500,
-                                               borrow="zombie_shambler"),
+                                               borrow="zombie_shambler", holds="right"),
     # Abandoned vehicles beside the burnt-out sedan (Meshy built them nose to -X, and stubby: the van is fitted to a
     # van's height and the taxi to a sedan's width, so neither comes out too wide)
     ("cars", "wreck_van"): import_static("wreck_van", "Rusted Van", "wreck", ("height", 2.0), 9000, kit="cars", turn=90.0,

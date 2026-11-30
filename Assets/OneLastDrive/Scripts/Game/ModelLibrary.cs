@@ -63,6 +63,7 @@ namespace OneLastDrive.Game
             public float height;
             public bool skinned;
             public float arm_clear;   // degrees out from straight down that a skinned model's arms hang
+            public string holds;      // the hand ("left" or "right") holding something modelled in it, kept low
             public Deck deck;         // vehicles: the top of the body along its length (riders lie on it)
         }
 

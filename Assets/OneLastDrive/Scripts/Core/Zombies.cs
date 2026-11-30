@@ -558,10 +558,19 @@ namespace OneLastDrive.Core
                 z.State = ZombieState.Chase;   // the car got away: after it
                 return false;
             }
-            // Lean in to stay at its place (or the car), facing the car.
+            // One pressed in behind the ones at the car (no place left for it) stands a body back, reaching over them
+            // (it used to lean in to the car through their backs; the Unity check of 30 Nov 2026), and steps into the
+            // first place that comes free.
+            bool behind = z.Place < 0 && (z.Type == ZombieType.Shambler || z.Type == ZombieType.Runner);
+            if (behind && player.Speed < RingSpeed)
+            {
+                TakePlace(z);
+                if (z.Place >= 0) { z.State = ZombieState.Chase; return false; }
+            }
+            // Lean in to stay at its place (or the car, or a body back from it), facing the car.
             Vector2 spot = z.Place >= 0 ? player.ToWorld(_ring[z.Place]) : edge;
             Vector2 to = spot - zp;
-            float off = to.Length() - (z.Place >= 0 ? 0f : 0.12f);
+            float off = to.Length() - (z.Place >= 0 ? 0f : behind ? 0.8f : 0.12f);
             Vector2 want = off > 0.06f ? to / MathX.Max(1e-3f, to.Length()) * MathX.Min(brute ? 1.2f : 1.6f, off * 4f) : Vector2.Zero;
             // A place moves with a creeping car: it keeps up as fast as it can lunge.
             if (z.Place >= 0) want += player.Velocity;
@@ -828,7 +837,9 @@ namespace OneLastDrive.Core
             Vector2 v = fwd * (along * carry + MathX.Max(0f, Vector2.Dot(normal, fwd)) * 1.5f) + lateral * 0.8f
                       + right * sign * (4f + speed * 0.3f);
             z.State = ZombieState.Flung;
-            z.FlingVelocity = new Vector3(v.X, MathX.Clamp(2.5f + speed * 0.18f, 3f, 9f) * (z.Type == ZombieType.Brute ? 0.5f : 1f), v.Y);
+            // Up about as a body hit by a car goes: a metre or two over the bonnet, not over the trees (thrown at up to
+            // 9 m/s they went 6 to 10 m up; the Unity check of 30 Nov 2026).
+            z.FlingVelocity = new Vector3(v.X, MathX.Clamp(1.8f + speed * 0.11f, 2.5f, 6f) * (z.Type == ZombieType.Brute ? 0.5f : 1f), v.Y);
             // Facing back the way it was hit from, so the blown-back clip throws it the way it flies.
             z.Yaw = MathX.YawOf(MathX.SafeNormalize(by.Velocity - v, -fwd));
             z.Spin = _rng.Range(-10f, 10f) * 0.25f;

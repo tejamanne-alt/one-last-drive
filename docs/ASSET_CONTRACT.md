@@ -313,7 +313,9 @@ cars kit's `Front` marker. They all come from Meshy
   30 Nov 2026, when the side-on camera looked under the car). June's `Prop.Sketchbook` rides on her
   `RightHand` bone. Their manifests list the main joints under `nodes` and add `"skinned": true`
   and `"arm_clear"`: how far out from straight down, in degrees, the game hangs the upper arms so
-  the hands clear the body (7; the bloater 30, the brute 36). Heights: Cal and the rider 1.80, June
+  the hands clear the body (7; the bloater 30, the brute 36). One holding something modelled into its hand adds
+  `"holds"`, the hand (`"right"` for the attendant's fuel nozzle): the game keeps that arm low, so the hose isn't
+  stretched across the frame. Heights: Cal and the rider 1.80, June
   1.40, the shambler, runner and bloater 1.75, the waitress 1.68, the student 1.65, the brute 2.60.
 - **The infected carry clips** from their `*_animations.fbx`: `WalkSlow` (Walk_Slowly_and_Look_Around),
   `Walk`, `Run`, `Hit` (Hit_Reaction_to_Waist or Hit_Reaction_1, turned to face forward), `Thrown`

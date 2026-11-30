@@ -21,7 +21,10 @@ namespace OneLastDrive.Game
         public bool Attract { get; private set; }
         /// <summary>The robot at the wheel in attract mode (and the look capture), else null.</summary>
         public AutoDriver Bot => _bot;
-        /// <summary>The robot holds the car stopped on the brake (the look test's crowd at a stopped car).</summary>
+        /// <summary>
+        /// The robot holds the car stopped on the handbrake (the look test's crowd at a stopped car). Not the brake: at a
+        /// standstill the brake pedal backs the car up (it ran off at 12 m/s; the Unity check of 30 Nov 2026).
+        /// </summary>
         public bool Parked;
         public WorldView World => _world;
         public System.Action<SimEvent> OnEvent;
@@ -147,7 +150,7 @@ namespace OneLastDrive.Game
                 _entities.BeforeStep();
                 _entities.BeforeStepBoss();
                 _input.SteerFor = Sim.Player;
-                var cmd = DiagCmd ?? (Parked ? new PlayerCommands { Choice = -1, Drive = new DriveInput { Handbrake = true } }   // DIAG: art has Brake = 1f, which reverses a stopped car
+                var cmd = DiagCmd ?? (Parked ? new PlayerCommands { Choice = -1, Drive = new DriveInput { Handbrake = true } }
                         : Attract ? _bot.Drive(Sim, LevelSim.FixedDt) : _input.Consume());   // DIAG: DiagCmd
                 if (cmd.Photo) { DiagPhotoCmds++; Debug.Log($"[PhotoDiag] frame {Time.frameCount}: Consume() returned Photo=true; LandmarkInView={(Sim.LandmarkInView != null ? Sim.LandmarkInView.Name : "null")}"); }   // DIAG
                 Sim.Tick(LevelSim.FixedDt, cmd);
