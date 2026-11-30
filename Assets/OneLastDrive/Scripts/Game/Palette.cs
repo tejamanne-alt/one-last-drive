@@ -223,9 +223,12 @@ namespace OneLastDrive.Game
                     p.FogStart = 60f; p.FogEnd = 1500f;
                     // The look test against L1, L10 and L2's Illinois frame (tools/preview/look_test.py, 29 Nov 2026):
                     // the frame came out half again as saturated as they are (chroma 28 against 15 to 21), too yellow
-                    // and too red, and its shadows a little lifted. Saturation down, contrast up: every measure then
-                    // falls within the references' own spread of each other.
-                    p.Exposure = 0.86f; p.GradeSaturation = 0.78f; p.Contrast = 1.075f;
+                    // and too red, and its shadows a little lifted. Saturation down, contrast up. Then measured in the
+                    // game's own frames (a Linux player at Medium, 30 Nov 2026), which the preview had read too contrasty:
+                    // still flat (the brightest twentieth L* 69 against the references' 74 to 81, spread 17 to 18 against
+                    // 20 to 22). Of the exposures and contrasts tried there, 0.90 and 1.2 put both inside the references'
+                    // spread (1.3 overshot to 84); 7 measures off of 36 became 4.
+                    p.Exposure = 0.90f; p.GradeSaturation = 0.78f; p.Contrast = 1.2f;
                     break;
                 case TimeOfDay.GoldenHour:
                 case TimeOfDay.Dusk:
@@ -239,11 +242,15 @@ namespace OneLastDrive.Game
                     // Under the Milky Way, as L7 and L2's Oklahoma frame have it: a dark navy sky (L7 #090B11 overhead
                     // to #10141A at the horizon) over a dark warm-grey land, moonlight cool and faint. In the game's own
                     // frame (29 Nov 2026) a brighter moon and film (0.55, 1.9) lit the land like a grey day and washed
-                    // the sky lilac; the look test then found the violet light and grade that followed (0.32, 1.15) too
-                    // dark (L* 6 at the middle against the references' 10), too blue and too magenta (b* -10 and a* 5
-                    // against -5 and 2). Neutral grey-blue light and grade, the moon at 0.36 and the film at 1.3.
+                    // the sky lilac; the look test then found the violet light and grade that followed too blue and too
+                    // magenta (b* -10 and a* 5 against -5 and 2): the light and grade are a neutral grey-blue now. How
+                    // bright is from the game's own frames (a Linux player at Medium, 30 Nov 2026), not the cloud
+                    // preview, which has no headlights and lit the land a third as bright as the game does (tuned to
+                    // it, at 0.36, #474A52 and 1.3, the game's land was L* 30 against the references' 10 to 15 and its
+                    // middle 20 against 10). Of three tried in the game, the moon at 0.26, this fill and the film at 1.0
+                    // came nearest: middle 11 to 12, the brightest twentieth 26 against 27, the land 15 to 16.
                     p.SkyTop = Hex("#13161D"); p.SkyHorizon = Hex("#2B3039"); p.SkyGround = Hex("#0A0B0E");
-                    p.SunColor = Hex("#BCC3D2"); p.SunIntensity = 0.36f; p.AmbientColor = Hex("#474A52"); p.ShadowTint = Hex("#1C1E25");
+                    p.SunColor = Hex("#BCC3D2"); p.SunIntensity = 0.26f; p.AmbientColor = Hex("#2A2C32"); p.ShadowTint = Hex("#1C1E25");
                     p.SunDirection = new Vector3(-0.3f, -0.6f, -0.74f); p.FogColor = Hex("#1B1E24"); p.GradeTint = Hex("#ECEEF2");
                     p.Stars = 1f; p.Moon = true; p.Headlights = true;
                     // The look test (owner, 29 Nov 2026: "Run a look test against the key art references and fix all the
@@ -256,7 +263,7 @@ namespace OneLastDrive.Game
                     // 1.9 m the horizon sat 15% down the screen; the night drive has no fight to frame for).
                     p.ChaseHeight = 1.5f;
                     p.FogStart = 60f; p.FogEnd = 1100f;
-                    p.Exposure = 1.3f;
+                    p.Exposure = 1.0f;
                     p.PrintLut = "night";
                     p.NeonBoost = new Color(2.2f, 2.2f, 2.2f, 1f);
                     break;
