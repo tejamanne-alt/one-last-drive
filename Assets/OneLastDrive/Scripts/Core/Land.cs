@@ -272,7 +272,10 @@ namespace OneLastDrive.Core
             float bump = _track.OffroadBumpiness * Noise.Value2D(x * 0.35f, z * 0.35f, _track.TerrainSeed) - 0.15f;
             float edge = n.Half + n.Shoulder;
             if (n.Dist <= edge) return n.Y - 0.05f;
-            float verge = _roads.BlendY(x, z, n.Y) + MathX.SmoothStep(edge, edge + 4f, n.Dist) * bump;
+            // Right by the road its own height (what the car drives on off the tarmac); from 2 m past the shoulder the
+            // roads' height carried out into the land (RoadIndex.BlendY), smooth between stretches.
+            float roadY = MathX.Lerp(n.Y, _roads.BlendY(x, z, n.Y), MathX.SmoothStep(edge + 2f, edge + 14f, n.Dist));
+            float verge = roadY + MathX.SmoothStep(edge, edge + 4f, n.Dist) * bump;
             float w = MathX.SmoothStep(n.Bounds + 6f, n.Bounds + 96f, n.Dist);
             return MathX.LerpUnclamped(verge, land, w);
         }
@@ -495,50 +498,100 @@ namespace OneLastDrive.Core
             MeanY = _pts.Count > 0 ? sumY / _pts.Count : 0f;
             Min = min;
             Max = max;
-            // The buckets where two stretches of the main road come within two buckets of each other (a switchback's
-            // legs, a hairpin's): the land between them blends their heights there (BlendY).
-            foreach (var kv in _cells)
-            {
-                long k = kv.Key;
-                int cx = (int)(k >> 32), cz = (int)(uint)k;
-                float lo = float.MaxValue, hi = float.MinValue;
-                for (int ix = -2; ix <= 2; ix++)
-                    for (int iz = -2; iz <= 2; iz++)
-                        if (_cells.TryGetValue(Key(cx + ix, cz + iz), out var list))
-                            foreach (int i in list)
-                                if (_path[i] == 0) { lo = Math.Min(lo, _mainS[i]); hi = Math.Max(hi, _mainS[i]); }
-                if (hi - lo > 220f) _meeting.Add(k);
-            }
+            BuildBlend();
         }
 
-        private readonly HashSet<long> _meeting = new HashSet<long>();
+        // The road's height carried out into the land round it (BlendY): on an 8 m grid out to 100 m past the drivable
+        // corridor, every main-road sample within 130 m weighed by one over its distance past its shoulder, squared,
+        // fading to nothing by 120 m. Near one stretch of road that's its own height; between a switchback's legs, or
+        // across the inside of a climbing bend, it climbs smoothly from one to the other, where the nearest stretch's
+        // height stood the land in walls (Level 8, 30 Nov 2026). Worked out once, read back bilinearly.
+        private const float BlendReach = 130f, BlendCell = 8f;
+        private float[] _blendY;
+        private int _blendW, _blendH;
+        private Vector2 _blendMin;
 
-        /// <summary>
-        /// The roads' height round a point off the road: where two stretches meet (the buckets found above), each road
-        /// sample weighed by one over its distance past its shoulder, squared, so the land climbs smoothly from one leg
-        /// to the other instead of stepping where the nearer leg changes (Level 8's switchbacks, 30 Nov 2026: the
-        /// hillsides between the legs stood as walls); elsewhere just <paramref name="nearestY"/>.
-        /// </summary>
-        public float BlendY(float x, float z, float nearestY)
+        private void BuildBlend()
+        {
+            if (_track.Paths.Count == 0 || _pts.Count == 0) return;
+            var main = _track.Main;
+            float edge = main.HalfWidth + main.Shoulder, band = main.BoundsHalfWidth + 100f;
+            _blendMin = Min - new Vector2(band + BlendCell);
+            _blendW = (int)Math.Ceiling((Max.X - Min.X + 2f * (band + BlendCell)) / BlendCell) + 1;
+            _blendH = (int)Math.Ceiling((Max.Y - Min.Y + 2f * (band + BlendCell)) / BlendCell) + 1;
+            _blendY = new float[_blendW * _blendH];
+            for (int i = 0; i < _blendY.Length; i++) _blendY[i] = float.NaN;
+            // The cells within the band of the road, then each one's weighed height.
+            var want = new bool[_blendY.Length];
+            int reach = (int)Math.Ceiling(band / BlendCell);
+            for (int i = 0; i < _pts.Count; i += 2)
+            {
+                if (_path[i] != 0) continue;
+                int ci = (int)((_pts[i].X - _blendMin.X) / BlendCell), cj = (int)((_pts[i].Z - _blendMin.Y) / BlendCell);
+                for (int dj = -reach; dj <= reach; dj++)
+                    for (int di = -reach; di <= reach; di++)
+                    {
+                        int a = ci + di, b = cj + dj;
+                        if (a >= 0 && b >= 0 && a < _blendW && b < _blendH) want[b * _blendW + a] = true;
+                    }
+            }
+            var near = new List<int>();
+            for (int j = 0; j < _blendH; j++)
+                for (int i = 0; i < _blendW; i++)
+                {
+                    if (!want[j * _blendW + i]) continue;
+                    float x = _blendMin.X + i * BlendCell, z = _blendMin.Y + j * BlendCell;
+                    near.Clear();
+                    Gather(x, z, BlendReach, near);
+                    float sw = 0f, sy = 0f;
+                    foreach (int k in near)
+                    {
+                        float dx = _pts[k].X - x, dz = _pts[k].Z - z;
+                        float past = MathX.Max(0.5f, MathX.Sqrt(dx * dx + dz * dz) - edge);
+                        if (past >= 120f) continue;
+                        float fade = 1f - (past / 120f) * (past / 120f);
+                        float w = fade * fade / (past * past);
+                        sw += w;
+                        sy += w * _pts[k].Y;
+                    }
+                    if (sw > 0f) _blendY[j * _blendW + i] = sy / sw;
+                }
+        }
+
+        /// <summary>The main road's samples within <paramref name="radius"/> of a point.</summary>
+        private void Gather(float x, float z, float radius, List<int> into)
         {
             int cx = (int)Math.Floor(x / Bucket), cz = (int)Math.Floor(z / Bucket);
-            if (!_meeting.Contains(Key(cx, cz))) return nearestY;
-            float sw = 0f, sy = 0f;
-            for (int ix = -2; ix <= 2; ix++)
-                for (int iz = -2; iz <= 2; iz++)
+            int rings = (int)Math.Ceiling(radius / Bucket);
+            float r2 = radius * radius;
+            for (int ix = -rings; ix <= rings; ix++)
+                for (int iz = -rings; iz <= rings; iz++)
                 {
                     if (!_cells.TryGetValue(Key(cx + ix, cz + iz), out var list)) continue;
                     foreach (int i in list)
                     {
-                        var path = _track.Paths[_path[i]];
+                        if (_path[i] != 0) continue;
                         float dx = _pts[i].X - x, dz = _pts[i].Z - z;
-                        float past = MathX.Max(0.5f, MathX.Sqrt(dx * dx + dz * dz) - path.HalfWidth - path.Shoulder);
-                        float w = 1f / (past * past);
-                        sw += w;
-                        sy += w * _pts[i].Y;
+                        if (dx * dx + dz * dz <= r2) into.Add(i);
                     }
                 }
-            return sw > 0f ? sy / sw : nearestY;
+        }
+
+        /// <summary>
+        /// The roads' height round a point off the road (above): smooth from one stretch to another, where the land
+        /// takes it from; <paramref name="nearestY"/> where the grid doesn't reach.
+        /// </summary>
+        public float BlendY(float x, float z, float nearestY)
+        {
+            if (_blendY == null) return nearestY;
+            float u = (x - _blendMin.X) / BlendCell, v = (z - _blendMin.Y) / BlendCell;
+            if (u < 0f || v < 0f || u >= _blendW - 1 || v >= _blendH - 1) return nearestY;
+            int i = (int)u, j = (int)v;
+            float a = _blendY[j * _blendW + i], b = _blendY[j * _blendW + i + 1];
+            float c = _blendY[(j + 1) * _blendW + i], d = _blendY[(j + 1) * _blendW + i + 1];
+            if (float.IsNaN(a) || float.IsNaN(b) || float.IsNaN(c) || float.IsNaN(d)) return nearestY;
+            float fu = u - i, fv = v - j;
+            return MathX.Lerp(MathX.Lerp(a, b, fu), MathX.Lerp(c, d, fu), fv);
         }
 
         private static long Key(int cx, int cz) => ((long)cx << 32) ^ (uint)cz;

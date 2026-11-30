@@ -197,6 +197,37 @@ public class CoreTests
         Assert.True(slow < 0.05f);
     }
 
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(8)]
+    [InlineData(9)]
+    public void TheLandNeverStandsInWalls(int level)
+    {
+        // Off the road the land climbs between a switchback's legs and round climbing bends; it never steps (Level 8's
+        // hillsides stood in walls, 30 Nov 2026). Steepest allowed: 0.8 m a metre, about 39 degrees.
+        var def = LevelRegistry.Build(level);
+        var land = new Landscape(def);
+        var roads = new RoadIndex(def.Track);
+        var main = def.Track.Main;
+        float worst = 0f;
+        for (float s = 0f; s < main.Length; s += 80f)
+        {
+            var c = main.Sample(s).Position;
+            for (float dx = -96f; dx <= 96f; dx += 8f)
+                for (float dz = -96f; dz <= 96f; dz += 8f)
+                {
+                    float x = c.X + dx, z = c.Z + dz;
+                    var n = roads.Nearest(x, z, 200f);
+                    if (!n.Found || n.Dist < n.Half + n.Shoulder + 2f) continue;
+                    float h = land.Height(x, z), hx = land.Height(x + 2f, z), hz = land.Height(x, z + 2f);
+                    worst = MathX.Max(worst, MathX.Sqrt((hx - h) * (hx - h) + (hz - h) * (hz - h)) / 2f);
+                }
+        }
+        _out.WriteLine($"L{level}: steepest land off the road {worst:0.00} m/m");
+        Assert.True(worst < 0.8f, $"steepest {worst:0.00} m/m");
+    }
+
     [Fact]
     public void PropsLaidPastATightBendAreTakenUp()
     {
