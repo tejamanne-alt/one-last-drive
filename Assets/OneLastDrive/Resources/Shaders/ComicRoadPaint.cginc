@@ -72,7 +72,9 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth, inout 
     // Resurfaced in patches: broad tone shifts 30-80 m long.
     float patch = OLD_RoadNoise(float2(along / 47.0, across / 6.0 + 3.0));
     col *= 0.9 + 0.18 * smoothstep(0.42, 0.58, patch);
-    // Repairs: now and then a rectangle sealed in fresher, darker tar across part of a lane.
+    // Repairs: now and then a rectangle sealed in fresher, darker tar across part of a lane, the old road's grain
+    // still showing through, its saw-cut edge sealed with a thin line of crack sealer. (It was one flat tone with a
+    // knife-sharp edge, and read in the game's night frame as a rectangle laid on the road; 30 Nov 2026.)
     float cell = floor(along / 23.0);
     float h = OLD_RoadHash(float2(cell, 7.3));
     if (h > 0.55)
@@ -81,8 +83,13 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth, inout 
         float w0 = 0.8 + 1.6 * OLD_RoadHash(float2(cell, 4.1));
         float a0 = cell * 23.0 + 4.0 + 10.0 * OLD_RoadHash(float2(cell, 9.7));
         float l0 = 1.5 + 5.0 * OLD_RoadHash(float2(cell, 2.3));
-        float inside = step(abs(across - c0), w0) * step(abs(along - a0 - l0 * 0.5), l0 * 0.5);
-        col = lerp(col, base * 0.72, inside);
+        // How far inside the rectangle (metres, negative outside), and a pixel's width in metres to soften its edge.
+        float inner = min(w0 - abs(across - c0), l0 * 0.5 - abs(along - a0 - l0 * 0.5));
+        float aa = fwidth(along) + fwidth(across) + 0.005;
+        float inside = smoothstep(-aa, aa, inner);
+        float seam = inside * (1.0 - smoothstep(0.03, 0.06 + aa, inner));
+        col *= lerp(1.0, 0.8 + 0.1 * OLD_RoadNoise(uv * 5.0), inside);
+        col *= 1.0 - 0.3 * seam;
     }
     // Two lanes, each with two tyre-polished tracks and an oil band between them.
     float lane = hw * 0.5;
