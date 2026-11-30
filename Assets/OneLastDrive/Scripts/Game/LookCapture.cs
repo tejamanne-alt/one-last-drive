@@ -183,6 +183,16 @@ namespace OneLastDrive.Game
             for (int i = 0; i < 30; i++) { yield return null; session.Sim.Damage.Engine = 0.1f; session.Update(0f, false); }
             File.WriteAllBytes(Path.Combine(outDir, name + "_fx_engine_fire.png"), Render(cam, w, h));
             LogFx("engine on fire");
+            var dmg = session.Sim.Damage;
+            for (int i = 0; i < 10; i++)
+            {
+                dmg.Engine = dmg.Armor = dmg.Tires = dmg.FuelTank = dmg.Lights = 0.1f;   // Integrity 0.1: Hurt 0.8
+                yield return null;
+                session.Update(0f, false);
+            }
+            var post = cam.GetComponent<ComicPostFX>();
+            Debug.Log($"[FxDiag] hurt frame: Integrity={dmg.Integrity:F2} Hurt={(post != null ? post.Hurt : -1f):F2}");
+            File.WriteAllBytes(Path.Combine(outDir, name + "_fx_hurt.png"), Render(cam, w, h));
         }
 
         private static void LogFx(string when)
