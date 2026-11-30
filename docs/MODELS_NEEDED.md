@@ -13,6 +13,14 @@ for something new, a model we have stands in for it, and it's listed here. Each 
 Models come from Meshy or the part-built kit, which are online services and need the owner's go-ahead
 ([ASSET_CONTRACT.md](ASSET_CONTRACT.md), [MESHY_PROMPTS.md](MESHY_PROMPTS.md)).
 
+**The prompts for their images** (front, left, right and back, for ChatGPT and for Gemini) are under *New for the
+nine pages*, numbers 102 to 125, at the end of [art/prompt-sheet-3d.md](art/prompt-sheet-3d.md) and
+[art/prompt-sheet-3d-gemini.md](art/prompt-sheet-3d-gemini.md), and on the Asset View Prompts page
+(`tools/prompts/view_prompts.py` writes them all). The ones the colour script paints are drawn from their frame:
+attach `art/references/look/L2_colour_script.png` with those. The effects and land the game draws itself (smoke,
+rain, lightning, the tornado, hail, heat shimmer, steam, the skyline, the mountains and cliffs, Los Angeles'
+interchanges, the truss, Bishop's roll) need no image.
+
 ## Built pages: stand-ins in use
 
 | Page | Needed | Standing in now | Set in |
