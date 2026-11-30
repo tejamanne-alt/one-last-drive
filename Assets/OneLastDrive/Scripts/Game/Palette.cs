@@ -159,13 +159,20 @@ namespace OneLastDrive.Game
         // DIAG (diag-grass-capture only, not for art): the look sweep. -diagLook "night:<sun>,<ambient hex>,<exposure>[,<grade tint hex>]" sets
         // those on the Night preset, -diagLook "day:<exposure>,<contrast>[,<ambient hex>,<grade saturation>]" those on the Afternoon preset, exactly as
         // editing the values in Base would.
-        private static void DiagOverride(TimeOfDay time, ref LookPreset p)
+        private static readonly string DiagLook = DiagLookArg();   // read once, not on every palette fetch
+
+        private static string DiagLookArg()
         {
             var args = System.Environment.GetCommandLineArgs();
             int i = System.Array.IndexOf(args, "-diagLook");
-            if (i < 0 || i + 1 >= args.Length) return;
+            return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+        }
+
+        private static void DiagOverride(TimeOfDay time, ref LookPreset p)
+        {
+            if (DiagLook == null) return;
             var ci = System.Globalization.CultureInfo.InvariantCulture;
-            string a = args[i + 1];
+            string a = DiagLook;
             if (a.StartsWith("night:") && time == TimeOfDay.Night)
             {
                 var v = a.Substring(6).Split(',');

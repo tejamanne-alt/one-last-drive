@@ -59,6 +59,12 @@ namespace OneLastDrive.Game
 
         public static bool Requested => !string.IsNullOrEmpty(OutDir);
 
+        /// <summary>
+        /// Whether this run is a look capture, read once. The Unity checks' diagnostic logs (DIAG: load times, scenery
+        /// counts, PHOTO presses) run only then, never in the game itself.
+        /// </summary>
+        public static readonly bool Active = Requested;
+
         public static void Begin(Transform parent = null)
         {
             var go = new GameObject("Look Capture");

@@ -98,6 +98,26 @@ namespace OneLastDrive.Game
         public static long DiagDrawn;
         public static long DiagDrawnRead() { long n = DiagDrawn; DiagDrawn = 0; return n; }
 
+        /// <summary>DIAG (look captures only): the plan's pieces per kind, and each kind's parts, materials and LODs.</summary>
+        private void LogKinds(SceneryPlan plan)
+        {
+            var perKind = new SortedDictionary<string, int>();
+            foreach (var piece in plan.Pieces) perKind[piece.Model] = (perKind.TryGetValue(piece.Model, out int c) ? c : 0) + 1;
+            var sbk = new System.Text.StringBuilder();
+            foreach (var kv in perKind)
+                sbk.Append(kv.Key).Append('=').Append(kv.Value).Append(_kinds.TryGetValue(kv.Key, out var kk) && kk == null ? " (NULL PREFAB)" : "").Append(", ");
+            Debug.Log("[SceneryDiag] plan pieces per kind: " + sbk);
+            foreach (var kv in _kinds)
+            {
+                if (kv.Value == null) { Debug.Log("[SceneryDiag] kind " + kv.Key + ": prefab null"); continue; }
+                var k = kv.Value;
+                var sbp = new System.Text.StringBuilder();
+                foreach (var p in k.Parts)
+                    sbp.Append($"[{p.Mesh.name} sm{p.Submesh} v{p.Mesh.vertexCount} lod{p.Lod} mat={(p.Material != null ? p.Material.name + "/" + p.Material.shader.name + " supported=" + p.Material.shader.isSupported + " inst=" + p.Material.enableInstancing : "null->Toon")} boundsY={p.Mesh.bounds.size.y:F2}] ");
+                Debug.Log($"[SceneryDiag] kind {k.Name}: reach {k.Reach} lods={k.Lods} near={k.LodNear:F0} mid={k.LodMid:F0} parts {k.Parts.Count}: {sbp}");
+            }
+        }
+
         /// <param name="props">The level's own plants (WorldView), each with its index in the level's Props.</param>
         public SceneryView(SceneryPlan plan, System.Func<float, float, float> ground, bool night, IList<(ScenePiece piece, int placement)> props = null)
         {
@@ -127,21 +147,7 @@ namespace OneLastDrive.Game
                 if (bounds.TryGetValue(key, out var have)) { have.Encapsulate(b); bounds[key] = have; } else bounds[key] = b;
                 PieceCount++;
             }
-            var perKind = new SortedDictionary<string, int>();
-            foreach (var piece in plan.Pieces) perKind[piece.Model] = (perKind.TryGetValue(piece.Model, out int c) ? c : 0) + 1;
-            var sbk = new System.Text.StringBuilder();
-            foreach (var kv in perKind)
-                sbk.Append(kv.Key).Append('=').Append(kv.Value).Append(_kinds.TryGetValue(kv.Key, out var kk) && kk == null ? " (NULL PREFAB)" : "").Append(", ");
-            Debug.Log("[SceneryDiag] plan pieces per kind: " + sbk);
-            foreach (var kv in _kinds)
-            {
-                if (kv.Value == null) { Debug.Log("[SceneryDiag] kind " + kv.Key + ": prefab null"); continue; }
-                var k = kv.Value;
-                var sbp = new System.Text.StringBuilder();
-                foreach (var p in k.Parts)
-                    sbp.Append($"[{p.Mesh.name} sm{p.Submesh} v{p.Mesh.vertexCount} lod{p.Lod} mat={(p.Material != null ? p.Material.name + "/" + p.Material.shader.name + " supported=" + p.Material.shader.isSupported + " inst=" + p.Material.enableInstancing : "null->Toon")} boundsY={p.Mesh.bounds.size.y:F2}] ");
-                Debug.Log($"[SceneryDiag] kind {k.Name}: reach {k.Reach} lods={k.Lods} near={k.LodNear:F0} mid={k.LodMid:F0} parts {k.Parts.Count}: {sbp}");
-            }
+            if (LookCapture.Active) LogKinds(plan);   // DIAG: captures only
             foreach (var kv in byCell)
             {
                 var cell = new Cell { Bounds = bounds[kv.Key], Center = bounds[kv.Key].center };

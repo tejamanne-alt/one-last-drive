@@ -155,7 +155,7 @@ namespace OneLastDrive.Game
                 _input.SteerFor = Sim.Player;
                 var cmd = DiagCmd ?? (Parked ? new PlayerCommands { Choice = -1, Drive = new DriveInput { Handbrake = true } }
                         : Attract ? _bot.Drive(Sim, LevelSim.FixedDt) : _input.Consume());   // DIAG: DiagCmd
-                if (cmd.Photo) { DiagPhotoCmds++; Debug.Log($"[PhotoDiag] frame {Time.frameCount}: Consume() returned Photo=true; LandmarkInView={(Sim.LandmarkInView != null ? Sim.LandmarkInView.Name : "null")}"); }   // DIAG
+                if (cmd.Photo && LookCapture.Active) { DiagPhotoCmds++; Debug.Log($"[PhotoDiag] frame {Time.frameCount}: Consume() returned Photo=true; LandmarkInView={(Sim.LandmarkInView != null ? Sim.LandmarkInView.Name : "null")}"); }   // DIAG
                 Sim.Tick(LevelSim.FixedDt, cmd);
                 _acc -= LevelSim.FixedDt;
                 steps++;

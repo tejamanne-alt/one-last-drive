@@ -120,9 +120,6 @@ namespace OneLastDrive.Game
             return t.press.isPressed || began;
         }
 
-        /// <summary>DIAG (diag-grass-capture only): no longer used; art counts quick taps itself (b0e46fc).</summary>
-        public static bool DiagCountQuickTaps;
-
         public static Vector3 Acceleration
         {
             get

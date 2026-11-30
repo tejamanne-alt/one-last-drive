@@ -58,7 +58,9 @@ namespace OneLastDrive.Game
             _look = look;
             _root = new GameObject("World").transform;
             _root.SetParent(transform, false);
-            var diagLandSw = System.Diagnostics.Stopwatch.StartNew(); _land = new Landscape(def); UnityEngine.Debug.Log($"[LoadDiag] landscape={diagLandSw.Elapsed.TotalMilliseconds:F1}ms"); // DIAG
+            var diagLandSw = System.Diagnostics.Stopwatch.StartNew();
+            _land = new Landscape(def);
+            if (LookCapture.Active) Debug.Log($"[LoadDiag] landscape={diagLandSw.Elapsed.TotalMilliseconds:F1}ms");   // DIAG: captures only
             // The scenery's plan and the towns' first: they lay the yards' lawns and the pumpjacks' pads into the land's
             // masks. The towns' buildings are drawn with the scenery; their streets are laid here.
             var plan = new SceneryPlan(_land);
