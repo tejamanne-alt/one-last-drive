@@ -111,9 +111,7 @@ namespace OneLastDrive.Game.Rendering
         /// <summary>
         /// A particle renderer drawn with an effect material: the material, the largest a particle may stand on screen
         /// (a share of its height), and the vertex data exactly as ComicUnlit reads it, position, colour, uv, nothing
-        /// else. With Unity's default streams (a normal between position and colour) the iPhone (Metal) read the
-        /// particles' corner normals as their colour and lost their uvs: every fire and smoke puff drew as a hard square
-        /// shaded corner to corner (owner's playtests, 29 and 30 Nov 2026); the same build on OpenGL drew them right.
+        /// else.
         /// </summary>
         public static void UseEffect(ParticleSystemRenderer r, Material material, float maxScreen)
         {
@@ -340,7 +338,10 @@ namespace OneLastDrive.Game.Rendering
         /// </summary>
         public static void Apply(Renderer r, Color paint, Color skin, Color cloth, float emission, float outlineWidth, Color textureTint)
         {
-            if (r == null) return;
+            // Models' meshes only. A wrecked car is repainted whole (ModelLibrary.Paint), and that reached the smoke
+            // and fire burning on it too: they took ComicToon, and every wreck's flames and smoke stood as opaque,
+            // sunlit squares (owner's playtests, 29 and 30 Nov 2026; a blast's fireball, on no car, was always soft).
+            if (r == null || !(r is MeshRenderer || r is SkinnedMeshRenderer)) return;
             var toon = For(r.gameObject.name);
             var mats = r.sharedMaterials;
             if (mats == null || mats.Length <= 1)
