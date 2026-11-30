@@ -316,7 +316,7 @@ def chase(car, fwd, width, rear, near_wheel, speed, height=1.9):
     vfov = 2 * math.degrees(math.atan(math.tan(math.radians(hfov / 2)) / aspect))
     t = min(1.0, max(0.0, speed / 22.0))
     size = 0.35 + (0.20 - 0.35) * (t * t * (3 - 2 * t))
-    up = height + k * 0.3                    # ChaseCamera.Height, the look's ChaseHeight
+    up = height + k * 0.3                    # ChaseCamera.Height
     tan_v = math.tan(math.radians(vfov / 2))
     tan_h = tan_v * aspect
     aim = math.atan((2 * 0.17 - 1) * tan_v)
@@ -489,8 +489,7 @@ def main():
     carm = load_model(car["model"])
     if view["view"] == "chase" and carm is not None:
         wheelbase = 2.75
-        eye, at, vfov = chase(car["pos"], car["fwd"], carm["width"], carm["rear"] - 0.3, wheelbase * 0.5, a.speed,
-                              view["look"].get("chaseHeight") or 1.9)
+        eye, at, vfov = chase(car["pos"], car["fwd"], carm["width"], carm["rear"] - 0.3, wheelbase * 0.5, a.speed)
     else:
         eye, at = np.array(view["eye"]), np.array(view["at"])
         vfov = 2 * math.degrees(math.atan(math.tan(math.radians(64 / 2)) / (W / H)))
