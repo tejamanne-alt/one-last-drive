@@ -1,0 +1,22 @@
+[LookCapture] 2 shots at 1434x660, tier 1, 4 s settle, into /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames
+[LookCapture] L2_650_0: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L2_650_0.png
+[LookCapture] L2_650_1: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L2_650_1.png
+[LookCapture] L2_650_2: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L2_650_2.png
+[LookCapture] L2_650_3: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L2_650_3.png
+[LookCapture] L2_650_4: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L2_650_4.png
+[LookCapture] L2_650_5: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L2_650_5.png
+[LookCapture] L2_650_6: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L2_650_6.png
+[LookCapture] L2_650_7: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L2_650_7.png
+[LookCapture] L2_650_8: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L2_650_8.png
+[LookCapture] L2_650_9: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L2_650_9.png
+[LookCapture] L9_1500_0: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L9_1500_0.png
+[LookCapture] L9_1500_1: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L9_1500_1.png
+[LookCapture] L9_1500_2: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L9_1500_2.png
+[LookCapture] L9_1500_3: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L9_1500_3.png
+[LookCapture] L9_1500_4: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L9_1500_4.png
+[LookCapture] L9_1500_5: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L9_1500_5.png
+[LookCapture] L9_1500_6: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L9_1500_6.png
+[LookCapture] L9_1500_7: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L9_1500_7.png
+[LookCapture] L9_1500_8: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L9_1500_8.png
+[LookCapture] L9_1500_9: /home/user/one-last-drive/Builds/LookTest/roads/side_bends/frames/L9_1500_9.png
+[LookCapture] done: 20 frames, 0 failed

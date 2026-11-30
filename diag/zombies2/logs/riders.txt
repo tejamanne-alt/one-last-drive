@@ -1,0 +1,17 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 1.5 s settle, into /home/user/one-last-drive/Builds/LookTest/zombies2/riders/frames
+[ZombieDiag] stage at simT=0.00 carPos=<2.3, 120> speed=0.00
+[ZombieDiag] L3_120_0 simT=1.53 carPos=<2.3, 120> parked=True active=11 total=11 within15m=4 carSpeed=0.00
+[ZombieDiag]   id=0 Runner Latched d=1.1 place=-1 slot=0 blows=0
+[ZombieDiag]   id=1 Shambler Latched d=1.1 place=-1 slot=1 blows=0
+[ZombieDiag]   id=2 Runner Latched d=1.1 place=-1 slot=2 blows=0
+[ZombieDiag]   id=3 Shambler Latched d=1.6 place=-1 slot=3 blows=0
+[ZombieDiag] L3_120_1 simT=1.87 carPos=<2.3, 120> parked=True active=11 total=11 within15m=4 carSpeed=0.00
+[ZombieDiag]   id=0 Runner Latched d=1.1 place=-1 slot=0 blows=0
+[ZombieDiag]   id=1 Shambler Latched d=1.1 place=-1 slot=1 blows=0
+[ZombieDiag]   id=2 Runner Latched d=1.1 place=-1 slot=2 blows=0
+[ZombieDiag]   id=3 Shambler Latched d=1.6 place=-1 slot=3 blows=0
+[ZombieDiag] L3_120_2 simT=2.20 carPos=<2.3, 120> parked=True active=11 total=11 within15m=4 carSpeed=0.00
+[ZombieDiag]   id=0 Runner Latched d=1.1 place=-1 slot=0 blows=0
+[ZombieDiag]   id=1 Shambler Latched d=1.1 place=-1 slot=1 blows=0
+[ZombieDiag]   id=2 Runner Latched d=1.1 place=-1 slot=2 blows=0
+[ZombieDiag]   id=3 Shambler Latched d=1.6 place=-1 slot=3 blows=0

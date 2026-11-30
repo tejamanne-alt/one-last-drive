@@ -1,0 +1,82 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 14 s settle, into /home/user/one-last-drive/Builds/LookTest/zombies2/crowd/frames
+[ZombieDiag] stage at simT=0.00 carPos=<2.3, 120> speed=0.00
+[ZombieDiag] stage crowd 0: id=0 active=1
+[ZombieDiag] stage crowd 1: id=1 active=2
+[ZombieDiag] stage crowd 2: id=2 active=3
+[ZombieDiag] stage crowd 3: id=3 active=4
+[ZombieDiag] stage crowd 4: id=4 active=5
+[ZombieDiag] stage crowd 5: id=5 active=6
+[ZombieDiag] stage crowd 6: id=6 active=7
+[ZombieDiag] stage crowd 7: id=7 active=8
+[ZombieDiag] stage crowd 8: id=8 active=9
+[ZombieDiag] stage crowd 9: id=9 active=10
+[ZombieDiag] stage crowd 10: id=10 active=11
+[ZombieDiag] stage crowd 11: id=11 active=12
+[ZombieDiag] stage crowd 12: id=12 active=13
+[ZombieDiag] stage crowd 13: id=13 active=14
+[ZombieDiag] stage crowd 14: id=14 active=15
+[ZombieDiag] stage crowd 15: id=15 active=16
+[ZombieDiag] L3_120_0 simT=14.03 carPos=<2.3, 120> parked=True active=22 total=23 within15m=15 carSpeed=0.00
+[ZombieDiag]   id=0 Shambler Attacking d=1.9 place=7 slot=-1 blows=10
+[ZombieDiag]   id=1 Shambler Attacking d=2.5 place=9 slot=-1 blows=10
+[ZombieDiag]   id=2 Shambler Attacking d=2.8 place=12 slot=-1 blows=9
+[ZombieDiag]   id=3 Shambler Attacking d=2.8 place=10 slot=-1 blows=13
+[ZombieDiag]   id=4 Shambler Attacking d=2.4 place=8 slot=-1 blows=10
+[ZombieDiag]   id=5 Shambler Attacking d=1.7 place=6 slot=-1 blows=9
+[ZombieDiag]   id=6 Runner Attacking d=1.4 place=4 slot=-1 blows=16
+[ZombieDiag]   id=7 Shambler Attacking d=1.7 place=2 slot=-1 blows=7
+[ZombieDiag]   id=8 Shambler Attacking d=2.3 place=0 slot=-1 blows=9
+[ZombieDiag]   id=9 Shambler Attacking d=2.8 place=11 slot=-1 blows=9
+[ZombieDiag]   id=10 Shambler Attacking d=2.9 place=13 slot=-1 blows=11
+[ZombieDiag]   id=11 Shambler Attacking d=2.4 place=1 slot=-1 blows=8
+[ZombieDiag]   id=12 Shambler Attacking d=1.7 place=3 slot=-1 blows=10
+[ZombieDiag]   id=14 Shambler Chase d=1.8 place=5 slot=-1 blows=0
+[ZombieDiag]   id=15 Shambler Attacking d=1.4 place=-1 slot=-1 blows=11
+[ZombieDiag] L3_120_1 simT=14.33 carPos=<2.3, 120> parked=True active=22 total=23 within15m=15 carSpeed=0.00
+[ZombieDiag]   id=0 Shambler Attacking d=1.9 place=7 slot=-1 blows=10
+[ZombieDiag]   id=1 Shambler Attacking d=2.5 place=9 slot=-1 blows=10
+[ZombieDiag]   id=2 Shambler Attacking d=2.8 place=12 slot=-1 blows=10
+[ZombieDiag]   id=3 Shambler Attacking d=2.8 place=10 slot=-1 blows=13
+[ZombieDiag]   id=4 Shambler Attacking d=2.4 place=8 slot=-1 blows=10
+[ZombieDiag]   id=5 Shambler Attacking d=1.7 place=6 slot=-1 blows=9
+[ZombieDiag]   id=6 Runner Attacking d=1.4 place=4 slot=-1 blows=16
+[ZombieDiag]   id=7 Shambler Attacking d=1.7 place=2 slot=-1 blows=8
+[ZombieDiag]   id=8 Shambler Attacking d=2.3 place=0 slot=-1 blows=9
+[ZombieDiag]   id=9 Shambler Attacking d=2.8 place=11 slot=-1 blows=9
+[ZombieDiag]   id=10 Shambler Attacking d=2.9 place=13 slot=-1 blows=11
+[ZombieDiag]   id=11 Shambler Attacking d=2.4 place=1 slot=-1 blows=8
+[ZombieDiag]   id=12 Shambler Attacking d=1.7 place=3 slot=-1 blows=10
+[ZombieDiag]   id=14 Shambler Chase d=1.8 place=5 slot=-1 blows=0
+[ZombieDiag]   id=15 Shambler Attacking d=1.4 place=-1 slot=-1 blows=12
+[ZombieDiag] L3_120_2 simT=14.63 carPos=<2.3, 120> parked=True active=22 total=23 within15m=15 carSpeed=0.00
+[ZombieDiag]   id=0 Shambler Attacking d=1.9 place=7 slot=-1 blows=10
+[ZombieDiag]   id=1 Shambler Attacking d=2.5 place=9 slot=-1 blows=10
+[ZombieDiag]   id=2 Shambler Attacking d=2.8 place=12 slot=-1 blows=10
+[ZombieDiag]   id=3 Shambler Attacking d=2.8 place=10 slot=-1 blows=14
+[ZombieDiag]   id=4 Shambler Attacking d=2.4 place=8 slot=-1 blows=10
+[ZombieDiag]   id=5 Shambler Attacking d=1.7 place=6 slot=-1 blows=10
+[ZombieDiag]   id=6 Runner Attacking d=1.4 place=4 slot=-1 blows=17
+[ZombieDiag]   id=7 Shambler Attacking d=1.7 place=2 slot=-1 blows=8
+[ZombieDiag]   id=8 Shambler Attacking d=2.3 place=0 slot=-1 blows=10
+[ZombieDiag]   id=9 Shambler Attacking d=2.8 place=11 slot=-1 blows=9
+[ZombieDiag]   id=10 Shambler Attacking d=2.9 place=13 slot=-1 blows=11
+[ZombieDiag]   id=11 Shambler Attacking d=2.4 place=1 slot=-1 blows=9
+[ZombieDiag]   id=12 Shambler Attacking d=1.7 place=3 slot=-1 blows=10
+[ZombieDiag]   id=14 Shambler Chase d=1.8 place=5 slot=-1 blows=0
+[ZombieDiag]   id=15 Shambler Attacking d=1.4 place=-1 slot=-1 blows=12
+[ZombieDiag] L3_120_3 simT=14.93 carPos=<2.3, 120> parked=True active=22 total=23 within15m=15 carSpeed=0.00
+[ZombieDiag]   id=0 Shambler Attacking d=1.9 place=7 slot=-1 blows=11
+[ZombieDiag]   id=1 Shambler Attacking d=2.5 place=9 slot=-1 blows=10
+[ZombieDiag]   id=2 Shambler Attacking d=2.8 place=12 slot=-1 blows=10
+[ZombieDiag]   id=3 Shambler Attacking d=2.8 place=10 slot=-1 blows=14
+[ZombieDiag]   id=4 Shambler Attacking d=2.4 place=8 slot=-1 blows=11
+[ZombieDiag]   id=5 Shambler Attacking d=1.7 place=6 slot=-1 blows=10
+[ZombieDiag]   id=6 Runner Attacking d=1.4 place=4 slot=-1 blows=17
+[ZombieDiag]   id=7 Shambler Attacking d=1.7 place=2 slot=-1 blows=8
+[ZombieDiag]   id=8 Shambler Attacking d=2.3 place=0 slot=-1 blows=10
+[ZombieDiag]   id=9 Shambler Attacking d=2.8 place=11 slot=-1 blows=10
+[ZombieDiag]   id=10 Shambler Attacking d=2.9 place=13 slot=-1 blows=12
+[ZombieDiag]   id=11 Shambler Attacking d=2.4 place=1 slot=-1 blows=9
+[ZombieDiag]   id=12 Shambler Attacking d=1.7 place=3 slot=-1 blows=10
+[ZombieDiag]   id=14 Shambler Chase d=1.8 place=5 slot=-1 blows=0
+[ZombieDiag]   id=15 Shambler Attacking d=1.4 place=-1 slot=-1 blows=12

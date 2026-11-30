@@ -1,0 +1,7 @@
+[
+  {"path": "L3_700.png", "group": "day", "level": 3, "metres": 700, "title": "Springfield"},
+  {"path": "L3_1600.png", "group": "day", "level": 3, "metres": 1600, "title": "Springfield"},
+  {"path": "L3_4200.png", "group": "day", "level": 3, "metres": 4200, "title": "Springfield"},
+  {"path": "L8_900.png", "group": "night", "level": 8, "metres": 900, "title": "Under the Stars"},
+  {"path": "L8_2400.png", "group": "night", "level": 8, "metres": 2400, "title": "Under the Stars"}
+]

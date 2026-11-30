@@ -1,0 +1,4 @@
+[182/188    2s] Csc Library/Bee/artifacts/2400b0aE.dag/OneLastDrive.Game.dll (+2 others)
+[DiagBuild] scenes: Assets/OneLastDrive/Scenes/Boot.unity; m_InstancingStripping=0
+[86/91      0s] Csc Library/Bee/artifacts/2400b0aP.dag/OneLastDrive.Game.dll (+2 others)
+[DiagBuild] result Succeeded, 0 errors, 416056932 bytes

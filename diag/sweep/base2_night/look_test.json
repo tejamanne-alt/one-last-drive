@@ -1,0 +1,198 @@
+{
+ "night": [
+  {
+   "frame": "L8_900.png",
+   "rows": [
+    {
+     "measure": "palette",
+     "game": 1.9704449050157018,
+     "references": 2.3909963804836094,
+     "ratio": 0.8241103671671616,
+     "verdict": "match"
+    },
+    {
+     "measure": "shadows (L* p5)",
+     "game": 1.4833154678344727,
+     "references": 0.8151454925537109,
+     "ratio": 1.8196941299245855,
+     "verdict": "off"
+    },
+    {
+     "measure": "middle (L* p50)",
+     "game": 2.8738269805908203,
+     "references": 0.48622894287109375,
+     "ratio": 5.910439974266841,
+     "verdict": "off"
+    },
+    {
+     "measure": "highlights (L* p95)",
+     "game": 1.1814041137695312,
+     "references": 0.5914535522460938,
+     "ratio": 1.9974588186731679,
+     "verdict": "off"
+    },
+    {
+     "measure": "contrast",
+     "game": 0.27277326583862305,
+     "references": 0.3542947769165039,
+     "ratio": 0.7699048465027388,
+     "verdict": "match"
+    },
+    {
+     "measure": "saturation",
+     "game": 1.5643846988677979,
+     "references": 3.1287693977355957,
+     "ratio": 0.5,
+     "verdict": "match"
+    },
+    {
+     "measure": "warmth (b*)",
+     "game": 2.5709694623947144,
+     "references": 5.141938924789429,
+     "ratio": 0.5,
+     "verdict": "match"
+    },
+    {
+     "measure": "red-green (a*)",
+     "game": 0.8498737812042236,
+     "references": 0.32627320289611816,
+     "ratio": 2.6047918543736923,
+     "verdict": "off"
+    },
+    {
+     "measure": "sky band",
+     "game": 4.98658013343811,
+     "references": 9.354357719421387,
+     "ratio": 0.533075629883711,
+     "verdict": "match"
+    },
+    {
+     "measure": "horizon band",
+     "game": 5.659100532531738,
+     "references": 10.95038890838623,
+     "ratio": 0.5167944791620853,
+     "verdict": "match"
+    },
+    {
+     "measure": "ground band",
+     "game": 4.583106637001038,
+     "references": 5.83455753326416,
+     "ratio": 0.785510574001831,
+     "verdict": "match"
+    },
+    {
+     "measure": "detail",
+     "game": 0.6612014776725803,
+     "references": 0.3336868460670314,
+     "ratio": 1.9815029734188483,
+     "verdict": "off"
+    }
+   ],
+   "direction": {
+    "middle (L* p50)": 2.8738269805908203,
+    "contrast": -0.27277326583862305,
+    "saturation": -0.5145895481109619,
+    "warmth (b*)": -0.3822416067123413,
+    "red-green (a*)": -0.8498737812042236,
+    "detail": -0.6612014776725803
+   }
+  },
+  {
+   "frame": "L8_2400.png",
+   "rows": [
+    {
+     "measure": "palette",
+     "game": 1.7704469508496894,
+     "references": 2.3909963804836094,
+     "ratio": 0.7404640865627717,
+     "verdict": "match"
+    },
+    {
+     "measure": "shadows (L* p5)",
+     "game": 0.9661264419555664,
+     "references": 0.8151454925537109,
+     "ratio": 1.1852196335268421,
+     "verdict": "close"
+    },
+    {
+     "measure": "middle (L* p50)",
+     "game": 1.7588367462158203,
+     "references": 0.48622894287109375,
+     "ratio": 3.6173016271516216,
+     "verdict": "off"
+    },
+    {
+     "measure": "highlights (L* p95)",
+     "game": 0.40731048583984375,
+     "references": 0.5914535522460938,
+     "ratio": 0.688660139571482,
+     "verdict": "match"
+    },
+    {
+     "measure": "contrast",
+     "game": 0.47635364532470703,
+     "references": 0.3542947769165039,
+     "ratio": 1.3445121869153847,
+     "verdict": "close"
+    },
+    {
+     "measure": "saturation",
+     "game": 1.5643846988677979,
+     "references": 3.1287693977355957,
+     "ratio": 0.5,
+     "verdict": "match"
+    },
+    {
+     "measure": "warmth (b*)",
+     "game": 2.5709694623947144,
+     "references": 5.141938924789429,
+     "ratio": 0.5,
+     "verdict": "match"
+    },
+    {
+     "measure": "red-green (a*)",
+     "game": 0.829963207244873,
+     "references": 0.32627320289611816,
+     "ratio": 2.543767615231105,
+     "verdict": "off"
+    },
+    {
+     "measure": "sky band",
+     "game": 4.82137393951416,
+     "references": 9.354357719421387,
+     "ratio": 0.5154147493744109,
+     "verdict": "match"
+    },
+    {
+     "measure": "horizon band",
+     "game": 5.680922746658325,
+     "references": 10.95038890838623,
+     "ratio": 0.5187873046506737,
+     "verdict": "match"
+    },
+    {
+     "measure": "ground band",
+     "game": 4.069295287132263,
+     "references": 5.83455753326416,
+     "ratio": 0.6974471095592546,
+     "verdict": "match"
+    },
+    {
+     "measure": "detail",
+     "game": 0.6129743730153376,
+     "references": 0.3336868460670314,
+     "ratio": 1.8369749369509238,
+     "verdict": "off"
+    }
+   ],
+   "direction": {
+    "middle (L* p50)": 1.7588367462158203,
+    "contrast": -0.47635364532470703,
+    "saturation": -0.6238071918487549,
+    "warmth (b*)": -0.10835492610931396,
+    "red-green (a*)": -0.829963207244873,
+    "detail": -0.6129743730153376
+   }
+  }
+ ]
+}

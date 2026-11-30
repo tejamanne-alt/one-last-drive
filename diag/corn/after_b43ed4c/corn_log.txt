@@ -1,0 +1,6 @@
+[CornDiag] corn: 2107 from Crops.Plan, 5108 from the level's props
+[CornDiag] at s=689: 7215 corn_patch, 2628 verge_grass in the plan
+[CornDiag] corn wall at s=791 side=1 first patch d=15.2; verge_grass at s=734 side=-1 d=8.5
+[CornDiag] corn_in_first_patch: car at (118.8, 1.2, 775.3) s=791 d=15.2 yaw=61; camera (113.26, 3.08, 772.19); _OLD_ViewFocus=(118.78, 1.98, 775.31, 1.00); corn within 6 m of the car: yes
+[CornDiag] corn_deep10m: car at (129.2, 1.2, 775.5) s=794 d=25.2 yaw=71; camera (123.28, 3.15, 773.41); _OLD_ViewFocus=(129.21, 2.05, 775.51, 1.00); corn within 6 m of the car: yes
+[CornDiag] verge_grass: car at (81.2, 1.7, 726.4) s=734 d=-8.5 yaw=-6; camera (81.86, 3.58, 720.12); _OLD_ViewFocus=(81.23, 2.48, 726.38, 1.00); corn within 6 m of the car: no

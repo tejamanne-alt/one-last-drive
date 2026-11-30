@@ -156,6 +156,32 @@ namespace OneLastDrive.Game
             return p;
         }
 
+        // DIAG (diag-grass-capture only, not for art): the look sweep. -diagLook "night:<sun>,<ambient hex>,<exposure>[,<grade tint hex>]" sets
+        // those on the Night preset, -diagLook "day:<exposure>,<contrast>[,<ambient hex>,<grade saturation>]" those on the Afternoon preset, exactly as
+        // editing the values in Base would.
+        private static void DiagOverride(TimeOfDay time, ref LookPreset p)
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(args, "-diagLook");
+            if (i < 0 || i + 1 >= args.Length) return;
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            string a = args[i + 1];
+            if (a.StartsWith("night:") && time == TimeOfDay.Night)
+            {
+                var v = a.Substring(6).Split(',');
+                p.SunIntensity = float.Parse(v[0], ci); p.AmbientColor = Hex(v[1]); p.Exposure = float.Parse(v[2], ci);
+                if (v.Length > 3) p.GradeTint = Hex(v[3]);
+                Debug.Log($"[DiagLook] night: SunIntensity {p.SunIntensity}, AmbientColor #{ColorUtility.ToHtmlStringRGB(p.AmbientColor)}, Exposure {p.Exposure}, GradeTint #{ColorUtility.ToHtmlStringRGB(p.GradeTint)}");
+            }
+            else if (a.StartsWith("day:") && time == TimeOfDay.Afternoon)
+            {
+                var v = a.Substring(4).Split(',');
+                p.Exposure = float.Parse(v[0], ci); p.Contrast = float.Parse(v[1], ci);
+                if (v.Length > 3) { p.AmbientColor = Hex(v[2]); p.GradeSaturation = float.Parse(v[3], ci); }
+                Debug.Log($"[DiagLook] day: Exposure {p.Exposure}, Contrast {p.Contrast}, AmbientColor #{ColorUtility.ToHtmlStringRGB(p.AmbientColor)}, GradeSaturation {p.GradeSaturation}");
+            }
+        }
+
         private static LookPreset Base(TimeOfDay time)
         {
             var p = new LookPreset
@@ -260,6 +286,7 @@ namespace OneLastDrive.Game
                     p.NeonBoost = new Color(2.2f, 2.2f, 2.2f, 1f);
                     break;
             }
+            DiagOverride(time, ref p);   // DIAG
             return p;
         }
     }

@@ -1,0 +1,13 @@
+[179/188    1s] Csc Library/Bee/artifacts/2400b0aE.dag/OneLastDrive.Core.dll (+2 others)
+[182/188    0s] Csc Library/Bee/artifacts/2400b0aE.dag/OneLastDrive.Game.dll (+2 others)
+[185/188    0s] Csc Library/Bee/artifacts/2400b0aE.dag/OneLastDrive.Editor.dll (+2 others)
+Start importing Assets/OneLastDrive/Resources/Models/characters/june.fbx using Guid(e4305bcbb96158a85923bbb5d949c782) (FBXImporter) -> (artifact id: '324695e58a27b313682f7427a13cd76b') in 0.097664971 seconds
+Start importing Assets/OneLastDrive/Resources/Models/characters/cal.fbx using Guid(28e7a29b4f039b908a7c73bfcab491bf) (FBXImporter) -> (artifact id: 'c9ab342b77c1090b0dab274ad54f9593') in 0.07837356 seconds
+Start importing Assets/OneLastDrive/Resources/Models/characters/gang_rider.fbx using Guid(9d08be90ad6cd0535acc3c30844979af) (FBXImporter) -> (artifact id: '7f9b0e8de48345d85e96c7ebdb71e0ad') in 0.100525646 seconds
+[DiagBuild] scenes: Assets/OneLastDrive/Scenes/Boot.unity; m_InstancingStripping=0
+[83/91      0s] Csc Library/Bee/artifacts/2400b0aP.dag/OneLastDrive.Core.dll (+2 others)
+[86/91      0s] Csc Library/Bee/artifacts/2400b0aP.dag/OneLastDrive.Game.dll (+2 others)
+ 753.8 kb	 0.2% Assets/OneLastDrive/Resources/Models/characters/cal.fbx
+ 584.9 kb	 0.1% Assets/OneLastDrive/Resources/Models/characters/june.fbx
+ 481.7 kb	 0.1% Assets/OneLastDrive/Resources/Models/characters/gang_rider.fbx
+[DiagBuild] result Succeeded, 0 errors, 416047716 bytes

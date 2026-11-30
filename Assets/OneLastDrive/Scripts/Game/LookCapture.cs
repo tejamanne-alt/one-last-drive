@@ -122,7 +122,9 @@ namespace OneLastDrive.Game
                 string name = $"L{level}_{Mathf.RoundToInt(metres)}";
                 try
                 {
-                    session = new DriveSession(LevelRegistry.Build(level), LevelRegistry.StartRun(level), metres, cam, post, sky, input, true);
+                    var diagSw = System.Diagnostics.Stopwatch.StartNew(); var diagLv = LevelRegistry.Build(level); long diagBuild = diagSw.ElapsedMilliseconds; // DIAG
+                    session = new DriveSession(diagLv, LevelRegistry.StartRun(level), metres, cam, post, sky, input, true);
+                    Debug.Log($"[LoadDiag] {name} build={diagBuild}ms session={diagSw.ElapsedMilliseconds - diagBuild}ms total={diagSw.ElapsedMilliseconds}ms"); // DIAG
                 }
                 catch (Exception e)
                 {
@@ -131,6 +133,14 @@ namespace OneLastDrive.Game
                     continue;
                 }
                 if (session.Bot != null) session.Bot.DriftBends = drift;
+                if (Arg("-driveCapture") != null)   // DIAG (diag-grass-capture only): every frame of a drive, timed
+                {
+                    for (int f = 0; f < Mathf.RoundToInt(settle * 30f); f++) { session.Update(Time.captureDeltaTime, false); yield return null; }
+                    yield return DriveCapture(session, cam.Cam, outDir, name, w, h, (int)FloatArg("-driveCapture", 150f));
+                    session.Dispose();
+                    yield return null;
+                    continue;
+                }
                 if (crowd > 0 || riders) Stage(session, crowd, riders);
                 for (int n = 0; n < burst; n++)
                 {
@@ -150,6 +160,7 @@ namespace OneLastDrive.Game
                     try
                     {
                         session.Update(Time.captureDeltaTime, false);
+                        SeatDiag(session, frame0);   // DIAG
                         int views = orbit.Count > 0 ? orbit.Count : 1;
                         for (int v = 0; v < views; v++)
                         {
@@ -239,6 +250,27 @@ namespace OneLastDrive.Game
             _freeze?.Draw();
         }
 
+        // DIAG (diag-grass-capture only): every frame of a drive at 30 fps, with the session update's time, the render's
+        // time, the instances handed to RenderMeshInstanced and each kind's per-version counts.
+        private IEnumerator DriveCapture(DriveSession session, Camera cam, string outDir, string name, int w, int h, int frames)
+        {
+            string dir = Path.Combine(outDir, name + "_drive");
+            Directory.CreateDirectory(dir);
+            for (int f = 0; f < frames; f++)
+            {
+                yield return null;
+                SceneryView.DiagDrawnRead();
+                float t0 = Time.realtimeSinceStartup;
+                session.Update(Time.captureDeltaTime, false);
+                float t1 = Time.realtimeSinceStartup;
+                long drawn = SceneryView.DiagDrawnRead();
+                File.WriteAllBytes(Path.Combine(dir, $"f{f:0000}.png"), Render(cam, w, h));
+                float t2 = Time.realtimeSinceStartup;
+                var b = session.Sim.Player;
+                Debug.Log($"[DriveDiag] {name} f={f} t={f / 30f:F2} s={b.Loc.MainS:F1} d={b.Loc.D:F1} kmh={b.ForwardSpeed * 3.6f:F0} drawn={drawn} updateMs={(t1 - t0) * 1000f:F1} renderMs={(t2 - t1) * 1000f:F0}");
+            }
+        }
+
         /// <summary>The camera's frame as the screen would get it, film and all, as a PNG.</summary>
         private static byte[] Render(Camera cam, int w, int h)
         {
@@ -274,12 +306,14 @@ namespace OneLastDrive.Game
             car.Velocity = System.Numerics.Vector2.Zero;
             car.YawRate = 0f;
             session.Parked = true;
+            Debug.Log($"[ZombieDiag] stage at simT={sim.Time:F2} carPos={car.Pos2} speed={car.Velocity.Length():F2}");   // DIAG
             var rng = new System.Random(7);
             for (int i = 0; i < crowd; i++)
             {
                 float a = (i + 0.5f) / crowd * Mathf.PI * 2f, r = 4f + (float)rng.NextDouble() * 5f;
                 var p = car.Pos2 + new System.Numerics.Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
                 var z = Add(sim, i % 7 == 6 ? ZombieType.Runner : ZombieType.Shambler, p);
+                Debug.Log($"[ZombieDiag] stage crowd {i}: {(z == null ? "NOT SPAWNED (cap)" : "id=" + z.Id)} active={sim.Zombies.CountActive()}");   // DIAG
                 if (z != null) z.State = ZombieState.Chase;
             }
             if (!riders) return;
@@ -331,6 +365,70 @@ namespace OneLastDrive.Game
 #else
             Application.Quit(code);
 #endif
+        }
+
+        // DIAG (diag-grass-capture only): -diagHide driver|passenger hides a hero; -diagSeat logs where their leg bones are
+        // in the car body's frame, against the body mesh's bounds, so legs below the floor show as numbers.
+        private static void SeatDiag(DriveSession session, string frame)
+        {
+            var view = session.PlayerView;
+            if (view == null) return;
+            string hide = Arg("-diagHide");
+            if (hide != null)
+            {
+                if (hide.Contains("driver") && view.Driver != null) view.Driver.gameObject.SetActive(false);
+                if (hide.Contains("passenger") && view.Passenger != null) view.Passenger.gameObject.SetActive(false);
+            }
+            if (Arg("-diagZombies") != null)   // DIAG: every zombie's state and distance from the car
+            {
+                var zs = session.Sim.Zombies.All; var cp = session.Sim.Player.Pos2; var zb = new StringBuilder();
+                int near = 0;
+                foreach (var z in zs)
+                {
+                    if (z.Removed) continue;
+                    float d = System.Numerics.Vector2.Distance(z.Pos2, cp);
+                    if (d < 15f) near++;
+                    if (d < 15f) zb.Append($"\n[ZombieDiag]   id={z.Id} {z.Type} {z.State} d={d:F1} place={z.Place} slot={z.LatchSlot} blows={z.Blows}");
+                }
+                Debug.Log($"[ZombieDiag] {frame} simT={session.Sim.Time:F2} carPos={session.Sim.Player.Pos2} parked={session.Parked} active={session.Sim.Zombies.CountActive()} total={zs.Count} within15m={near} carSpeed={session.Sim.Player.Velocity.Length():F2}" + zb);
+            }
+            if (Arg("-diagSeat") == null) return;
+            var body = view.Body;
+            var bb = ModelLibrary.MeshBounds(body);
+            var sb = new StringBuilder();
+            sb.Append($"[SeatDiag] {frame} car body bounds (body frame) min={bb.min:F3} max={bb.max:F3}");
+            foreach (var r in body.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.GetComponentInParent<CharacterPuppet>() != null) continue;
+                var lb = r.bounds; var lo = body.InverseTransformPoint(lb.min); var hi = body.InverseTransformPoint(lb.max);
+                sb.Append($"\n[SeatDiag]   car renderer {r.name} active={r.gameObject.activeInHierarchy} worldAABB(body) {lo:F2}..{hi:F2}");
+            }
+            foreach (var (who, p) in new[] { ("driver", view.Driver), ("passenger", view.Passenger) })
+            {
+                if (p == null) { sb.Append($"\n[SeatDiag]   {who}: none"); continue; }
+                var pt = p.transform;
+                sb.Append($"\n[SeatDiag]   {who}: {p.name} parent={pt.parent?.name} local={pt.localPosition:F3} inBody={body.InverseTransformPoint(pt.position):F3} active={p.gameObject.activeInHierarchy} pose={p.Pose} clip={p.Clip} hip={p.HipHeight:F3}");
+                foreach (var t in pt.GetComponentsInChildren<Transform>(true))
+                {
+                    string n = t.name;
+                    if (!(n.Contains("Leg") || n.Contains("Foot") || n.Contains("Toe") || n.Contains("Hips") || n.Contains("Knee") || n.Contains("Shin") || n.Contains("Thigh"))) continue;
+                    sb.Append($"\n[SeatDiag]     bone {n} inBody={body.InverseTransformPoint(t.position):F3}");
+                }
+                foreach (var r in pt.GetComponentsInChildren<Renderer>(true))
+                {
+                    var lb = r.bounds;
+                    sb.Append($"\n[SeatDiag]     mesh {r.name} {r.GetType().Name} worldMinY-bodyFloor: aabb(body) {body.InverseTransformPoint(lb.min):F3}..{body.InverseTransformPoint(lb.max):F3}");
+                    if (r is SkinnedMeshRenderer smr)
+                    {
+                        var m = new Mesh(); smr.BakeMesh(m, true); var v = m.vertices; float minY = 1e9f; Vector3 lowest = Vector3.zero;
+                        foreach (var q in v) { var b = body.InverseTransformPoint(smr.transform.TransformPoint(q)); if (b.y < minY) { minY = b.y; lowest = b; } }
+                        int below = 0; foreach (var q in v) if (body.InverseTransformPoint(smr.transform.TransformPoint(q)).y < bb.min.y + 0.15f) below++;
+                        sb.Append($"\n[SeatDiag]     baked {smr.name}: {v.Length} verts, lowest vert (body) {lowest:F3}, verts within 0.15 m of body min y: {below}");
+                        UnityEngine.Object.Destroy(m);
+                    }
+                }
+            }
+            Debug.Log(sb.ToString());
         }
     }
 }

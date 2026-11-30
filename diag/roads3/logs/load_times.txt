@@ -1,0 +1,12 @@
+[LoadDiag] landscape=343.3ms
+[LoadDiag] L3_2050 build=380ms session=6980ms total=7360ms
+[LoadDiag] landscape=176.4ms
+[LoadDiag] L2_2400 build=194ms session=2613ms total=2807ms
+[LoadDiag] landscape=307.9ms
+[LoadDiag] L8_2500 build=338ms session=7148ms total=7486ms
+[LoadDiag] landscape=329.8ms
+[LoadDiag] L8_2800 build=313ms session=7091ms total=7404ms
+[LoadDiag] landscape=240.1ms
+[LoadDiag] L8_3150 build=329ms session=6023ms total=6352ms
+[LoadDiag] landscape=326.5ms
+[LoadDiag] L8_2500 build=277ms session=7323ms total=7600ms
