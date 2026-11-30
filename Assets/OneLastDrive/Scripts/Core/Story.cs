@@ -81,6 +81,18 @@ namespace OneLastDrive.Core
             p.Panel("june_seat", 0.02f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideRight, "The tape under the watch says 7.").Say(Speaker.June, "Seven hours.");
             p.Panel("cal_driving", 0.52f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideLeft).Say(Speaker.Cal, "Then we don't brake.");
 
+            // Page 9 (docs/NINE_LEVELS.md): the dealership in San Bernardino, the last car.
+            p = Page("l9_intro", "Hand-off");
+            p.Panel("road_ahead", 0.02f, 0.03f, 0.96f, 0.4f, PanelMotion.Zoom, "San Bernardino. Sunday, 16:45. The Stratos's engine dies for good in front of a dead dealership.", 3.8f);
+            p.Panel("car_wide", 0.02f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideRight, "On the lot: a Vance Thoroughbred. Cal started in a Vance.").Say(Speaker.Cal, "Then I'll finish in one.");
+            p.Panel("june_seat", 0.52f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideLeft, "100 km. 100 minutes to sunset.").Say(Speaker.June, "The tape says 2.");
+
+            // The end (docs/NINE_LEVELS.md, "The Pier"): the boat, and June's drawing of the whole route.
+            p = Page("l9_outro", "The Pier");
+            p.Panel("car_wide", 0.02f, 0.03f, 0.96f, 0.4f, PanelMotion.Fade, "18:29. The boat is still there.", 3.6f);
+            p.Panel("sketchbook", 0.02f, 0.46f, 0.6f, 0.51f, PanelMotion.SlideRight, "June's last drawing: the whole road, Chicago to the sea.", 4f);
+            p.Panel("june_seat", 0.65f, 0.46f, 0.33f, 0.51f, PanelMotion.SlideLeft, "In the corner, the watch, and its strip of tape: 0.", 4f);
+
             p = Page("l8_outro", "The Constellations");
             p.Panel("sky_stars", 0.02f, 0.03f, 0.6f, 0.36f, PanelMotion.Fade, "She taught him the names of the stars.", 3.4f);
             p.Panel("june_seat", 0.65f, 0.03f, 0.33f, 0.36f, PanelMotion.SlideLeft).Say(Speaker.June, "That's Vega. Your turn.");
@@ -136,10 +148,10 @@ namespace OneLastDrive.Core
         /// <summary>
         /// The levels built so far, in the order a run plays them. The pages of docs/NINE_LEVELS.md are numbered by the
         /// road: 1 (the Skyway), 2 (Pontiac), 3 (the Chain of Rocks), 4 (the storm), 5 (Shamrock), 6 (the caprock), 7
-        /// (Albuquerque) and 8 (Black Canyon). The old plan's
+        /// (Albuquerque), 8 (Black Canyon) and 9 (the pier). The old plan's
         /// Level 3, Springfield, is kept for its run state and tests (Level03Springfield), not played.
         /// </summary>
-        public static readonly int[] Slice = { 1, 2, 3, 4, 5, 6, 7, 8 };
+        public static readonly int[] Slice = { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
 
         public static LevelDef Build(int number)
         {
@@ -153,6 +165,7 @@ namespace OneLastDrive.Core
                 case 5: return Level05Shamrock.Build();
                 case 7: return Level07OldTown.Build();
                 case 8: return Level08BlackCanyon.Build();
+                case 9: return Level09SantaMonica.Build();
                 default: return null;
             }
         }
@@ -169,6 +182,7 @@ namespace OneLastDrive.Core
                 case 5: return "Tail-whip";
                 case 7: return "Hunted";
                 case 8: return "The watch";
+                case 9: return "Hand-off";
                 default: return "Level " + number;
             }
         }
@@ -186,6 +200,7 @@ namespace OneLastDrive.Core
                 case 5: return "Shamrock, Saturday last light: side-on, the tail's your weapon";
                 case 7: return "Old Town Albuquerque, Sunday before dawn: hide from the searchlights";
                 case 8: return "Black Canyon, Sunday late morning: against the watch, Bishop on your tail";
+                case 9: return "Santa Monica, Sunday sunset: the last chase, and June takes the wheel";
                 default: return "";
             }
         }

@@ -99,6 +99,9 @@ On tight bends:
   - The view draws the deck's sides and underside, piers every 36 m down to the ground or the bed, and concrete
     parapets, or a truss bridge's steel girders (`WorldView.BuildBridge`).
   - Tested by `CoreTests.ABridgeStandsOverTheRiverAndHoldsTheCarToItsDeck`.
+- **The sea** (page 9's Pacific): a river 6 km wide past the shore (`LandDef.Rivers`). Between `LandDef.SeaFrom` and
+  `SeaTo` (bearings, degrees) the horizon's hills sink to the water's line, easing back up over 12 degrees either
+  side (`HorizonPlan.For`), so the sea runs flat to the sky.
 - **A city's skyline** on the horizon (`LandDef.SkylineFrom`, `SkylineTo`): tower silhouettes across a range of
   bearings, in the middle layer of the horizon, so the city stands at that bearing wherever the car is (page 1's
   Chicago, until it has a model).

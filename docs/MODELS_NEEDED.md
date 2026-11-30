@@ -46,12 +46,12 @@ Models come from Meshy or the part-built kit, which are online services and need
 | 8, The watch | The Verde Valley's red cliffs | The land's own red buttes (`ButteHeight = 120`) and red rock boulders | `Level08BlackCanyon.cs`: `def.Land` |
 | 8, The watch | Heat shimmer over the road | None yet | |
 | 8, The watch | Steam from the Stratos's engine after the ram | The car's own damage smoke | `VehicleView` |
+| 9, Hand-off | The Santa Monica Pier's Ferris wheel | Drawn by the game: a white steel wheel on A-frames, sixteen cabins kept level, turning (`Game/FerrisWheel.cs`) | `Level09SantaMonica.cs`: `k.Prop("ferris_wheel", ...)` |
+| 9, Hand-off | The pier's roller coaster | None yet | `Level09SantaMonica.cs` |
+| 9, Hand-off | The pier's timber deck, railings and arch sign | The game's plain bridge: a concrete deck and parapets on piers | `Level09SantaMonica.cs`: `k.Bridge(...)` |
+| 9, Hand-off | The boat waiting at the end of the pier | None yet | `Level09SantaMonica.cs` |
+| 9, Hand-off | A dead car dealership in San Bernardino, its lot of cars | The corner store and a lot of parked cars from the game's own | `Level09SantaMonica.cs`: the dealership |
+| 9, Hand-off | Palm trees along the boulevard | Street lights | `Level09SantaMonica.cs`: `street_light` |
+| 9, Hand-off | Los Angeles: freeway interchanges, the concrete river channel | Town buildings, wrecks, and jersey barriers for the channel's walls | `Level09SantaMonica.cs` |
+| 9, Hand-off | Bishop's Prelate rolling over | The boss's spin-out | `Gangs.cs`: `Defeat` |
 
-## Pages still to build: what they'll need
-
-From the script in [NINE_LEVELS.md](NINE_LEVELS.md). Each will get a stand-in from what we have when its page is
-built, and move to the table above.
-
-| Page | Needed | Likely stand-in |
-| --- | --- | --- |
-| 9, Hand-off | The Santa Monica Pier with its Ferris wheel and roller coaster; the boat at the end of it; a dealership's lot in San Bernardino | The radio tower and water tower; a wreck |

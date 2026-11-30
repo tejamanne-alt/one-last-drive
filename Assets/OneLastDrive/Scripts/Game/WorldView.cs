@@ -682,6 +682,16 @@ namespace OneLastDrive.Game
             if (_plantProps.ContainsKey(i)) return;      // drawn with the scenery
             var p = _def.Props[i];
             if (p.Model == "words") { PaintWords(p, parent); return; }
+            if (p.Model == "ferris_wheel")
+            {
+                // Drawn by the game (FerrisWheel) until there's a model: page 9's pier, standing at the deck's height.
+                var fp = _def.Track.Paths[p.Path];
+                var fw = fp.WorldAt(p.S, p.D);
+                float deck = fp.WorldAt(p.S, 0f).Y;
+                float sea = _def.Land != null && _def.Land.Rivers.Count > 0 ? _def.Land.Rivers[0].Level : 0f;
+                _propObjects[i] = FerrisWheel.Spawn(parent, new Vector3(fw.X, deck, fw.Z), fp.Sample(p.S).Yaw * Mathf.Rad2Deg + p.YawDeg, sea);
+                return;
+            }
             if (p.Model == "saguaro")
             {
                 // Drawn by the game (Saguaro) until there's a model: page 8's canyon and frame 8's foreground.

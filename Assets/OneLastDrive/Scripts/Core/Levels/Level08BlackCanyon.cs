@@ -7,8 +7,8 @@ namespace OneLastDrive.Core.Levels
     /// (docs/NINE_LEVELS.md; owner, 30 Nov 2026: "get the best"). The chase camera; the Stratos R9. Chaos, then calm.
     /// <list type="bullet">
     /// <item>The bent rule, the watch (LevelDef.Watch): the first page where time itself is the enemy. June reads Cal's
-    /// watch aloud at every checkpoint, ahead or behind; too far behind and they're too late. Every metre off the line
-    /// costs seconds, and a drift on the right line is quicker than braking.</item>
+    /// watch aloud at every checkpoint, ahead or behind, and far behind that they're losing it. Every metre off the line
+    /// costs seconds, and a drift on the right line is quicker than braking. A slow run never fails on time.</item>
     /// <item>The descent (0 - 2000): down the long grade past the red cliffs, Bishop's Prelate coming up behind, fast
     /// downhill (BossDef.Heavy).</item>
     /// <item>The canyon (2000 - 3600): bends and saguaros, and crests the Prelate wallows over.</item>
@@ -44,7 +44,7 @@ namespace OneLastDrive.Core.Levels
                 JuneFrontSeat = true,
                 // The watch: 11:15 at the top of the grade, noon at the Choice at the page's pace, 29 m/s (104 km/h) on
                 // average. A clean run with the Prelate on its tail is about 10 s ahead of it by the Choice; 20 s behind
-                // at a checkpoint and they're too late.
+                // at a checkpoint, June says they're losing it. It never fails a run (docs/NINE_LEVELS.md).
                 Watch = new WatchDef { Pace = 29f, Slack = 20f, StartMin = 11 * 60 + 15, SpanMin = 62 },
                 Pedal = new PedalChoiceDef { S = ChoiceS, Conversation = "l8_choice" },
             };

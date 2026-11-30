@@ -453,7 +453,7 @@ good, in front of a dead dealership.
 
 ---
 
-## Page 9: Hand-off (Santa Monica, Sunday 18:25 PDT, sunset)
+## Page 9: Hand-off (Santa Monica, Sunday 18:25 PDT, sunset) **built** (`Level09SantaMonica`; what's in it: [PAGES.md](PAGES.md#page-9-hand-off))
 
 **Frame 9:** the pier, its Ferris wheel and roller coaster at sunset, the sun on the water, the car side-on.
 

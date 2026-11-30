@@ -354,9 +354,11 @@ tests, not played). The chase camera; the Stallion.
   - The page has a pace, 29 m/s (104 km/h) on average.
   - At each of the four checkpoints June reads Cal's watch aloud. She gives the story's time (11:15 at the top of the
     grade, noon at the Choice at the page's pace) and says whether they're ahead of it, right on it or behind it.
-  - More than 20 s behind the pace at a checkpoint and they're too late: "Too slow. The boat won't wait." The run goes
-    back to the checkpoint before, the watch as it was there.
-  - A clean run is about 10 s ahead by the Choice. Held under 72 km/h, the car is too late by the second checkpoint.
+  - More than 20 s behind the pace, she says they're losing it. A slow run never fails on time (the script: "The game
+    clock is the story's, not a countdown the player can lose to").
+  - A restart from a checkpoint carries the watch over as it was there.
+  - A clean run is about 10 s ahead by the Choice. Held under 72 km/h, the car is losing it by the second
+    checkpoint.
 - **Bishop's Dominion Prelate** (`BossDef.Heavy`; the Bulwark's model stands in) comes up behind at 700 m:
   - It's fast down a grade (3 m/s more on the 3% descent, up to 8) and backs off over a crest. It sits on the car's tail and shoulders in
     from the side now and then.
@@ -381,11 +383,57 @@ tests, not played). The chase camera; the Stallion.
     floored, so it has already answered. June reads the watch four times, ahead of it. Then the ram, and Bishop is
     gone. It finishes in about 2.6 minutes.
   - `Page8BrakingAtTheChoiceLooksAtJune`: braking picks the other answer.
-  - `Page8TooSlowForTheWatchIsTooLate`: held under 20 m/s, it's too late at 2,000 m.
+  - `Page8ASlowRunIsBehindTheWatchButNeverFails`: held under 20 m/s, June says they're losing it, and the page
+    still finishes.
 - **Not built yet:**
   - The heat shimmer.
   - June's sketch lines across the Panel Run.
   - The canyon bend where the Prelate overshoots: it can happen, but it isn't scripted.
+
+## Page 9: Hand-off
+
+`Core/Levels/Level09SantaMonica.cs` (the script's page 9):
+
+- **The road** is 5,200 m:
+  - The dealership in San Bernardino (0 to 600 m).
+  - The last chase across Los Angeles (600 to 3,560 m): freeways with an interchange's ramps, wrecks, and the river
+    channel (1,820 to 2,150 m), 7 m down between concrete walls.
+  - The last drift at 3,560 m: an 80-degree bend onto the boulevard.
+  - The boulevard (3,600 to 4,400 m), straight to the sea.
+  - The pier: it leaves the bluff top at 4,520 m (a bridge over the beach) and runs out over the Pacific to the end.
+- **The car** is the Vance Thoroughbred, the last car, with a full tank (the page takes about 70 litres of its 90).
+- **The light:** golden hour for the chase. From the drift to the hand-off it eases to the sun touching the water
+  (the "california" palette's GoldenHour and Dusk).
+- **The sea** (`LandDef.Rivers`, `SeaFrom`/`SeaTo`): the Pacific is a river 6 km wide past the shore. The horizon's
+  hills sink to the water's line over 150 degrees facing it (`HorizonPlan.For`).
+- **Bishop's Prelate** comes up behind at 1,150 m:
+  - His last ram is 90 m before the drift, if he's within 30 m (`BossDef.RamAt`). It sets the `cal_hurt` flag and
+    June shouts for Cal.
+  - The Prelate rolls on the drift itself (`BossDef.RollAt`, "KRA-KOOM!").
+  - The Syndicate's trucks and bikes come in four waves, with the Rust Saints' models standing in.
+- **Hand-off** (`LevelDef.HandOffS`, `LevelSim.HandOff`) runs from 4,400 m to the end, about a minute:
+  - June holds the wheel. The player's inputs stay the same, but the car moves the way a ten-year-old steers: the
+    throttle eased in, the steering a little late, 12 m/s at most, with no boost and no handbrake.
+  - The HUD goes, leaving only what's said and the pedals (`Hud`). The Panel Run starts with it.
+- **The Panel Run** runs from 4,400 m to the end of the road at 5,200 m, down the ramp and onto the pier.
+  - The road ends heading 300 degrees. The camera, off the pier's north side over the water, looks south-south-west
+    across the car.
+  - The Ferris wheel stands behind the car on the frame's left, 34 m off, and the sun touches the sea to its right
+    (`CoreTests.Page9EndsOnThePierOverTheSeaWithTheWheelBehind`).
+  - It ends 18 m from the car's lane, 2.2 m up, with a 70-degree lens.
+- **The Ferris wheel** is drawn by the game (`Game/FerrisWheel.cs`) until there's a model:
+  - A white steel wheel 26 m across on two A-frames.
+  - Sixteen cabins in red, yellow and blue, kept level as it turns once a minute.
+  - Its own plank deck on piles off the pier's side.
+- **The end:** "18:29. The boat is still there." With a high Bond, a last line: years later, June drives Cal down the
+  coast. Then the closing comic page, "The Pier": June's drawing of the whole road, and the tape under the watch at 0.
+- **Test:** `PlaythroughTests.Page9HandOffJuneDrivesOntoThePier`. Bishop's last ram, his roll, then June at the wheel
+  for about 64 s. The player's pedal is held to the floor with boost all the way, but once she's eased it down the car
+  never goes past 12 m/s.
+- **Not built yet:**
+  - The roller coaster, and the boat at the end of the pier.
+  - Palm trees on the boulevard: street lights stand in.
+  - The last shot pulling back to the whole spread.
 
 ## Seeing it in Unity
 

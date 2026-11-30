@@ -203,14 +203,15 @@ public class PlaythroughTests
     }
 
     [Fact]
-    public void Page8TooSlowForTheWatchIsTooLate()
+    public void Page8ASlowRunIsBehindTheWatchButNeverFails()
     {
-        // Driven no faster than 20 m/s (72 km/h), the car falls behind the watch, and at a checkpoint June says they're
-        // too late.
+        // Driven no faster than 20 m/s (72 km/h), the car falls behind the watch, and June says they're losing it; but
+        // a slow run never fails on time (docs/NINE_LEVELS.md: "The game clock is the story's, not a countdown the
+        // player can lose to").
         var sim = new LevelSim(Level08BlackCanyon.Build(), LevelRegistry.StartRun(8));
         var bot = new AutoDriver();
         var events = new List<SimEvent>();
-        for (int i = 0; i < 60 * 400 && sim.Outcome == LevelOutcome.Running; i++)
+        for (int i = 0; i < 60 * 600 && sim.Outcome == LevelOutcome.Running; i++)
         {
             var cmd = bot.Drive(sim, LevelSim.FixedDt);
             if (sim.Player.Speed > 20f) { cmd.Drive.Throttle = 0f; cmd.Drive.Brake = 0.4f; }
@@ -218,10 +219,46 @@ public class PlaythroughTests
             sim.Tick(LevelSim.FixedDt, cmd);
             sim.DrainEvents(events);
         }
-        _out.WriteLine($"P8 slow: {sim.Outcome} at {sim.Player.Loc.MainS:0} m, {sim.FailReason}");
-        Assert.Equal(LevelOutcome.Failed, sim.Outcome);
-        Assert.Contains("Too slow", sim.FailReason);
-        Assert.Contains(events, e => e.Type == SimEventType.Line && e.Text != null && e.Text.Contains("too late"));
+        _out.WriteLine($"P8 slow: {sim.Outcome} at {sim.Player.Loc.MainS:0} m in {sim.Time / 60f:0.0} min");
+        Assert.Equal(LevelOutcome.Complete, sim.Outcome);
+        Assert.Contains(events, e => e.Type == SimEventType.Line && e.Text != null && e.Text.Contains("losing it"));
+    }
+
+    [Fact]
+    public void Page9HandOffJuneDrivesOntoThePier()
+    {
+        // docs/NINE_LEVELS.md page 9: the last chase across Los Angeles with Bishop behind, his last ram, the Prelate
+        // rolling on the last drift, the quiet boulevard, and June at the wheel down the ramp and onto the pier: gently,
+        // never in a hurry, however hard the pedal is pressed.
+        var sim = new LevelSim(Level09SantaMonica.Build(), LevelRegistry.StartRun(9));
+        var bot = new AutoDriver();
+        var events = new List<SimEvent>();
+        float handOff = 0f, fastest = 0f;
+        bool boosted = false;
+        for (int i = 0; i < 60 * 900 && sim.Outcome != LevelOutcome.Complete; i++)
+        {
+            var cmd = bot.Drive(sim, LevelSim.FixedDt);
+            if (sim.HandingOff) { cmd.Drive.Throttle = 1f; cmd.Drive.Boost = true; }   // floored: she still won't hurry
+            sim.Tick(LevelSim.FixedDt, cmd);
+            sim.DrainEvents(events);
+            if (sim.HandingOff)
+            {
+                handOff += LevelSim.FixedDt;
+                if (handOff > 6f) fastest = MathX.Max(fastest, sim.Player.Speed);   // once she's eased it down
+                boosted |= sim.Player.Boosting;
+            }
+            if (sim.Outcome == LevelOutcome.Failed) sim = sim.RestartFromCheckpoint();
+        }
+        _out.WriteLine($"P9 hand-off: {sim.Outcome} at {sim.Player.Loc.MainS:0} m in {sim.Time / 60f:0.0} min; June drove {handOff:0} s, fastest {fastest:0.0} m/s");
+        Assert.Equal(LevelOutcome.Complete, sim.Outcome);
+        Assert.Equal(VehicleCatalog.Thoroughbred, sim.Run.VehicleId);
+        Assert.Contains(events, e => e.Type == SimEventType.BossEntrance);
+        Assert.Contains(events, e => e.Type == SimEventType.CarImpact && e.Text == "KRUNCH" && e.Index == -1);   // his last ram
+        Assert.Contains(events, e => e.Type == SimEventType.BossDefeated && e.Text == "KRA-KOOM!");               // rolled on the drift
+        Assert.Contains(events, e => e.Type == SimEventType.Line && e.Text != null && e.Text.Contains("Take the wheel"));
+        Assert.True(handOff > 45f, "June drove " + handOff);
+        Assert.True(fastest < 14f, "fastest in her hands " + fastest);
+        Assert.False(boosted);
     }
 
     [Fact]
@@ -345,6 +382,7 @@ public class PlaythroughTests
     [InlineData(6)]
     [InlineData(7)]
     [InlineData(8)]
+    [InlineData(9)]
     public void EveryRoadCanBeDriftedThrough(int level)
     {
         // A robot that holds the handbrake through every tight bend still gets to the end, and spends a good while sideways.

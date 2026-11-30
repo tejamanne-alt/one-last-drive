@@ -100,7 +100,8 @@ namespace OneLastDrive.Core
         public float Alarm { get; private set; }
         public readonly List<float> BeamYaw = new List<float>();
         private float _spottedCool;
-        private float _watchSince, _pedalHold;
+        private float _watchSince, _pedalHold, _juneThrottle, _juneSteer;
+        private bool _rammed;
         private int _pedal;          // the Choice: 0 to come, 1 Bishop talking, 2 answered and rammed
         private bool _forceStop;
         private Overlook _holding;
@@ -364,6 +365,7 @@ namespace OneLastDrive.Core
             }
             if (OutOfFuel) { drive.Throttle = 0f; drive.Boost = false; }
             if (Def.SideOn || InPanelRun) drive.Steer = _sideSteer.Steer(this, drive);   // side-on: the wheel is steered for the player
+            HandOff(ref drive, dt);
             bool canBoost = Rush > 0.02f;
             drive.Boost = drive.Boost && canBoost;
             bool wasBoosting = Player.Boosting;
@@ -629,7 +631,7 @@ namespace OneLastDrive.Core
         private void TakeCheckpoint(int i)
         {
             var cp = Def.Checkpoints[i];
-            if (Def.Watch != null && !ReadTheWatch(cp.MainS)) return;
+            if (Def.Watch != null) ReadTheWatch(cp.MainS);
             if (!Def.IsLeisure && SectionDamage < 0.12f) AddBond(2f, "kept her safe");
             Progress.CheckpointIndex = i;
             Section = i + 1;
@@ -967,26 +969,18 @@ namespace OneLastDrive.Core
 
         /// <summary>
         /// The watch at a checkpoint (docs/NINE_LEVELS.md page 8: "June reads the watch aloud at every checkpoint"): she
-        /// says the time, and whether they're ahead or behind. Too far behind, they're too late, and it's back to the
-        /// checkpoint before; false then.
+        /// says the time, and whether they're ahead or behind. A slow run never fails on time ("The time is real but
+        /// kind"): far behind, she only says they're losing it.
         /// </summary>
-        private bool ReadTheWatch(float mainS)
+        private void ReadTheWatch(float mainS)
         {
             var w = Def.Watch;
             float late = Late(mainS);
             int min = w.StartMin + (int)(w.SpanMin * WatchTime / (Def.EndMainS / w.Pace));
-            string clock = $"{min / 60}:{min % 60:00}";
-            if (late > w.Slack)
-            {
-                Dialogue.PlayBark(new DialogueLine { Who = Speaker.June, Text = clock + ". We're too late, Cal." });
-                Fail("Too slow. The boat won't wait.");
-                return false;
-            }
-            string say = late < -8f ? ". We're ahead of it." : late < 8f ? ". Right on it." : ". We're behind.";
-            Dialogue.PlayBark(new DialogueLine { Who = Speaker.June, Text = clock + say });
+            string say = late < -8f ? ". We're ahead of it." : late < 8f ? ". Right on it." : late < w.Slack ? ". We're behind." : ". We're losing it, Cal.";
+            Dialogue.PlayBark(new DialogueLine { Who = Speaker.June, Text = $"{min / 60}:{min % 60:00}" + say });
             Progress.WatchAt = WatchTime;
             _watchSince = Time;
-            return true;
         }
 
         /// <summary>
@@ -1018,14 +1012,52 @@ namespace OneLastDrive.Core
             }
             // The talk is over: the ram, into the barrier on the right. The car limps on, steaming (frame 8).
             _pedal = 2;
+            BishopRams(0.35f);
+            if (Boss != null) Boss.Pattern = BossPattern.Leave;
+        }
+
+        /// <summary>
+        /// Bishop's Prelate rams the car from the left (page 8 after the Choice, page 9's last ram): shoved across to the
+        /// right, the left side dented, the engine down to engineTo.
+        /// </summary>
+        private void BishopRams(float engineTo)
+        {
             Player.Velocity += Player.Right * 7f;
             Player.YawRate += 0.5f;
             DamagePlayer(0.1f, HitZone.Left, true, "bishop_ram");
-            Run.Damage.Engine = MathX.Min(Run.Damage.Engine, 0.35f);
+            Run.Damage.Engine = MathX.Min(Run.Damage.Engine, engineTo);
             Run.Damage.DentLeft = 1f;
             Emit(new SimEvent(SimEventType.CarImpact, Player.Position, 18f, -1, "KRUNCH"));
             Moment(ComicMoment.BigRam, "KRUNCH!");
-            if (Boss != null) Boss.Pattern = BossPattern.Leave;
+        }
+
+        /// <summary>Page 9: June has the wheel (LevelDef.HandOffS).</summary>
+        public bool HandingOff => Def.HandOffS > 0f && Outcome == LevelOutcome.Running && Player.Loc.Path == 0 && Player.Loc.MainS >= Def.HandOffS;
+
+        /// <summary>
+        /// Hand-off (docs/NINE_LEVELS.md page 9): in the last minute June holds the wheel. The player's inputs stay the
+        /// same, but the car moves the way a ten-year-old steers: gently, a little late, never in a hurry (12 m/s at
+        /// most, no boost, no handbrake). Page 9's last ram, before it: Cal hurt.
+        /// </summary>
+        private void HandOff(ref DriveInput drive, float dt)
+        {
+            var b = Def.Boss;
+            if (b != null && b.RamAt > 0f && !_rammed && Player.Loc.MainS >= b.RamAt && Boss != null && Boss.Active && !Boss.Defeated
+                && Vector2.Distance(Boss.Body.Pos2, Player.Pos2) < 30f)
+            {
+                _rammed = true;
+                BishopRams(0.5f);
+                Run.SetFlag("cal_hurt");
+            }
+            if (!HandingOff) { _juneThrottle = drive.Throttle; _juneSteer = drive.Steer; return; }
+            float want = Player.Speed > 12f ? 0f : MathX.Min(drive.Throttle, 0.5f);
+            _juneThrottle = MathX.MoveTowards(_juneThrottle, want, dt * 0.8f);
+            _juneSteer = MathX.MoveTowards(_juneSteer, drive.Steer * 0.85f, dt * 1.5f);
+            drive.Throttle = _juneThrottle;
+            drive.Steer = _juneSteer;
+            drive.Brake = MathX.Min(drive.Brake, 0.4f) + (Player.Speed > 13.5f ? 0.35f : 0f);
+            drive.Boost = false;
+            drive.Handbrake = false;
         }
 
         /// <summary>

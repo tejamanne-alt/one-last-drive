@@ -1,0 +1,208 @@
+using System.Numerics;
+
+namespace OneLastDrive.Core.Levels
+{
+    /// <summary>
+    /// Page 9, "Hand-off": San Bernardino to the Santa Monica Pier, Sunday 16:45 to 18:29, sunset (docs/NINE_LEVELS.md;
+    /// owner, 30 Nov 2026: "get the best"). The Vance Thoroughbred. Chaos, then calm.
+    /// <list type="bullet">
+    /// <item>The bent rule, hand-off (LevelDef.HandOffS): in the last minute June drives. Bishop's last ram hurts Cal,
+    /// and June leans over and holds the wheel. The player's inputs stay the same, but the car moves the way a
+    /// ten-year-old steers: gently, a little late, never in a hurry. The drama is in letting go.</item>
+    /// <item>The dealership (0 - 600): San Bernardino, the last car, 100 km and 100 minutes to sunset.</item>
+    /// <item>The last chase (600 - 3600): Bishop and the Syndicate across Los Angeles: freeway wrecks, the river
+    /// channel, the Prelate in the mirror; his last ram (BossDef.RamAt).</item>
+    /// <item>The boulevard (3600 - 4400): the last drift onto it, the Prelate rolling behind (BossDef.RollAt). The road
+    /// goes quiet; the ocean at the end of it, the sun a hand's width above the water.</item>
+    /// <item>Hand-off (4400 - End): June holds the wheel down the ramp and onto the pier, side-on as frame 9, the Ferris
+    /// wheel turning and the sun touching the water. No HUD, no enemies. The panel draws itself.</item>
+    /// </list>
+    /// </summary>
+    public static class Level09SantaMonica
+    {
+        public const float End = 5200f;
+        public const float HandOffS = 4400f;
+        public const float DriftS = 3560f;
+        public const float ShoreS = 4700f;
+        public const float PierS = 4520f;   // the pier leaves the bluff top, over the beach and out to sea
+
+        public static LevelDef Build()
+        {
+            var def = new LevelDef
+            {
+                Number = 9,
+                Title = "Hand-off",
+                Location = "Santa Monica, California",
+                StateName = "California",
+                Chapter = "Act III: Arriving",
+                PaletteKey = "california",
+                Type = LevelType.Battle,
+                Time = TimeOfDay.GoldenHour,
+                Seed = 909,
+                Music = "battle",
+                ForcedVehicle = VehicleCatalog.Thoroughbred,
+                MinStartFuel = 90f,          // the last car, a full tank: the page's 5.2 km takes about 70 litres
+                EndMainS = End,
+                IntroCaption = "San Bernardino, California. Sunday, 16:45.",
+                JuneFrontSeat = true,
+                HandOffS = HandOffS,
+                // The sun goes down as they come to the sea: touching the water by the pier.
+                LookTo = "california", LookToTime = TimeOfDay.Dusk, LookFromS = DriftS, LookToS = HandOffS,
+                GangBike = VehicleCatalog.SaintsBike, GangRaider = VehicleCatalog.SaintsRaider,
+                OutroCutscene = "l9_outro",
+            };
+
+            // ---------------- the road: the dealership, the freeways, the last drift, the boulevard, the ramp, the pier
+            var b = new RoadBuilder("last_chase", Vector2.Zero, 245f, 40f);
+            b.Straight(600)                                                                // (600) the dealership
+             .Bend(-25f, 200f).Straight(350).Bend(60f, 60f).Straight(250).Bend(-45f, 70f)  // the freeways west, an interchange's ramps
+             .Straight(300).Bend(-20f, 220f).Straight(400)                                 // the river channel (1800 - 2150)
+             .Bend(35f, 60f).Straight(250).Bend(-30f, 60f)
+             .Straight(DriftS - 2499.93f)                                                 // (3560)
+             .Bend(80f, 32f)                                                              // the last drift
+             .Straight(End + 40f - 3604.68f);                                             // the boulevard, the ramp, the pier: heading 300
+            b.ElevationAt(1700, 30f).ElevationAt(1820, 23f).ElevationAt(2150, 23f).ElevationAt(2280, 30f)  // the river channel
+             .ElevationAt(3500, 24f).ElevationAt(HandOffS, 20f).ElevationAt(PierS, 15f).ElevationAt(ShoreS + 60f, 7f).ElevationAt(End + 40f, 7f);
+            var main = b.Build();
+            main.HalfWidth = 5.6f;
+            main.Shoulder = 1.5f;
+            main.BoundsHalfWidth = 14f;
+            main.Label = "To the pier";
+            var track = new TrackNetwork { TerrainSeed = 99, ScenicHillHeight = 5f };
+            track.AddMain(main);
+            def.Track = track;
+            def.Land = new LandDef
+            {
+                Style = LandStyle.Cornbelt,
+                Seed = 9,
+                GridAngleDeg = 0f,
+                Relief = 3f,
+                FarmChance = 0f,
+                TreeLines = 0.1f,
+                SeaFrom = 300f - 75f, SeaTo = 300f + 75f,   // the Pacific, flat to the horizon off the pier
+            };
+            def.Land.Towns.Add(new TownZone { Name = "Los Angeles", S0 = 700f, S1 = 3500f, Depth = 160f });
+            def.Land.Towns.Add(new TownZone { Name = "Santa Monica", S0 = 3620f, S1 = ShoreS - 120f, Depth = 140f, Downtown = true });
+            // The Pacific: everything past the shore, straight across the road's last heading.
+            var shore = main.Sample(ShoreS);
+            var sea = new RiverDef { Width = 6000f, Level = 0f, Depth = 10f, Banks = 24f };
+            var mid = new Vector2(shore.Position.X, shore.Position.Z) + shore.Tangent * 3000f;
+            for (float t = -7000f; t <= 7000f; t += 100f) sea.Points.Add(mid + shore.Right * t);
+            def.Land.Rivers.Add(sea);
+
+            var k = new LevelKit(def, 9909);
+
+            // ---------------- the dealership (0 - 600): the last car
+            k.Building("store_corner", 120f, -24f);
+            for (int i = 0; i < 12; i++)
+            {
+                string[] lot = { VehicleCatalog.Stallion, VehicleCatalog.Kite, VehicleCatalog.Coronet, VehicleCatalog.Ridgeback };
+                var car = k.Prop(lot[i % lot.Length], 60f + (i % 6) * 9f, -14f - (i / 6) * 7f, 90f);
+                car.Kind = ObstacleKind.Wreck;
+            }
+            k.Checkpoint(600, "The freeway");
+
+            // ---------------- the last chase (600 - 3600): the Syndicate, Bishop, the wrecks, the river channel
+            k.Wrecks(700, 3400, 22, 0.6f, 0.5f);
+            k.Wave(900f, false, 70f, GangRole.Raider, GangRole.Raider).Announce = "Trucks! Behind us!";
+            k.Wave(1500f, true, 120f, GangRole.Bike, GangRole.Bike, GangRole.Bike);
+            k.Wave(2500f, false, 70f, GangRole.Raider, GangRole.Bike, GangRole.Bike);
+            k.Wave(3100f, false, 60f, GangRole.Raider, GangRole.Raider);
+            k.Horde(ZombieType.Shambler, 1300, 2f, 10, 5f);
+            k.Horde(ZombieType.Runner, 2700, -2f, 6, 6f);
+            def.Boss = new BossDef
+            {
+                VehicleId = VehicleCatalog.BishopPrelate,
+                TriggerMainS = 1150f,
+                Name = "Bishop",
+                Intro = "Dominion Prelate",
+                Heavy = true,
+                RamAt = DriftS - 90f,        // his last ram, on the run into the drift
+                RollAt = DriftS + 40f,       // and over he goes, on the drift itself
+                FallWord = "KRA-KOOM!",
+            };
+            // The river channel: the freeway down in the concrete, walls each side.
+            for (float s = 1820f; s < 2150f; s += 4.2f)
+            {
+                k.Prop("jersey_barrier", s, main.HalfWidth + main.Shoulder + 0.7f, 0f);
+                k.Prop("jersey_barrier", s, -(main.HalfWidth + main.Shoulder + 0.7f), 0f);
+            }
+            def.Shots.Add(new ShotDef { MainS = 1210f, Kind = ShotKind.LookBack, Seconds = 3.5f });
+            def.Shots.Add(new ShotDef { MainS = DriftS - 30f, Kind = ShotKind.Trackside, Seconds = 5f, AtS = DriftS + 30f, AtD = 26f, Height = 7f, Fov = 55f });
+            k.Checkpoint(1780, "The river");
+            k.Checkpoint(3000, "Santa Monica");
+            k.Prompt(DriftS - 140f, "The last bend. {HANDBRAKE} and hold it.", 4f);
+
+            // ---------------- the boulevard (3600 - 4400): quiet, the sea at the end of it
+            for (float s = 3640f; s < HandOffS + 200f; s += 32f)
+            {
+                k.Prop("street_light", s, main.HalfWidth + main.Shoulder + 1.5f, 0f, false);
+                k.Prop("street_light", s + 16f, -(main.HalfWidth + main.Shoulder + 1.5f), 180f, false);
+            }
+            k.Checkpoint(3700, "The boulevard");
+
+            // ---------------- hand-off (4400 - End): the ramp down, the pier over the water, the Ferris wheel
+            k.Bridge(PierS, End + 40f, false, "Santa Monica Pier").Ground = 3f;   // the beach under it, the sea carved past the shore
+            k.Prop("ferris_wheel", End - 13f, -16f, 0f, false);
+            def.Panel = new PanelRunDef
+            {
+                StartS = HandOffS,
+                Frame = "frame9",
+                Caption = "Santa Monica Pier. Sunday, 18:29",
+                Side = 1,
+                // Frame 9's camera: off the pier's north side over the water, looking south-south-west across the car to
+                // the Ferris wheel behind it and the sun touching the sea to its right.
+                Distance = 18f,
+                Height = 2.2f,
+                HFov = 70f,
+                CarX = 0.44f,
+                CarLow = 0.2f,
+                StartX = 0.3f,
+                Who = Speaker.June,
+            };
+
+            CommonBarks.AddTo(def.Barks);
+            Story(def, k);
+            k.ClearBends();
+            return def;
+        }
+
+        private static void Story(LevelDef def, LevelKit k)
+        {
+            k.Talk("l9_intro")
+                .Say(Speaker.June, "A hundred kilometres.")
+                .Say(Speaker.Cal, "And a hundred minutes. Sunset's at half past six.");
+            k.On(TriggerKind.LevelStart, "l9_intro");
+
+            k.Talk("l9_bishop")
+                .Say(Speaker.Bishop, "Doctor Kessler's courier. You should have taken my offer.")
+                .Say(Speaker.June, "He's back, Cal.");
+            k.On(TriggerKind.BossEntrance, "l9_bishop");
+
+            k.Talk("l9_hurt")
+                .Say(Speaker.June, "Cal? CAL!")
+                .Say(Speaker.Cal, "...I'm fine. Hold on.");
+            k.At(DriftS - 60f, "l9_hurt");
+
+            k.Talk("l9_sea")
+                .Say(Speaker.June, "There. The sea.")
+                .Line(new DialogueLine { Who = Speaker.Narrator, Text = "The sun, a hand's width above the water.", Duration = 3f });
+            k.At(3760, "l9_sea");
+
+            // Hand-off (docs/NINE_LEVELS.md page 9): June takes the wheel.
+            var h = k.Talk("l9_handoff");
+            h.Interruptible = false;
+            h.Say(Speaker.Cal, "June. Take the wheel.")
+             .Say(Speaker.June, "I've got it. I've got it.")
+             .Line(new DialogueLine { Who = Speaker.Narrator, Text = "She steers the way she draws: carefully, a little wide, never in a hurry.", Duration = 4f });
+            k.At(HandOffS, "l9_handoff");
+
+            k.Talk("l9_end")
+                .Line(new DialogueLine { Who = Speaker.Narrator, Text = "18:29. The boat is still there.", Duration = 3f })
+                .Say(Speaker.June, "We made it.")
+                .Say(Speaker.Cal, "You made it.")
+                .Line(new DialogueLine { Who = Speaker.Narrator, Text = "Years later, June drives Cal down the coast.", Duration = 4f, MinBond = 75f });
+            k.On(TriggerKind.LevelEnd, "l9_end");
+        }
+    }
+}

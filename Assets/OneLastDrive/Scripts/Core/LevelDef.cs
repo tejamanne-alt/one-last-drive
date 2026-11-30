@@ -62,6 +62,7 @@ namespace OneLastDrive.Core
         // drift at RollAt metres (page 9; 0: never).
         public bool Heavy;
         public float RollAt;
+        public float RamAt;              // page 9: his last ram, when the car passes this metre with him close (0: none)
     }
 
     /// <summary>
@@ -177,8 +178,9 @@ namespace OneLastDrive.Core
     /// <summary>
     /// The watch (docs/NINE_LEVELS.md page 8): the pace, m/s, the page is to be driven at. At each checkpoint June reads
     /// Cal's watch aloud (the story's clock, StartMin minutes past midnight at the start and SpanMin minutes later at
-    /// the page's pace by its end), and says whether they're ahead or behind; more than Slack seconds behind, they're
-    /// too late, and the run goes back to the checkpoint before. Nothing on the HUD counts down.
+    /// the page's pace by its end), and says whether they're ahead or behind, and more than Slack seconds behind, that
+    /// they're losing it. Nothing on the HUD counts down, and a slow run never fails on time (the script: "The game
+    /// clock is the story's, not a countdown the player can lose to").
     /// </summary>
     public sealed class WatchDef
     {
@@ -272,6 +274,7 @@ namespace OneLastDrive.Core
         public List<SearchlightDef> Searchlights = new List<SearchlightDef>();
         public WatchDef Watch;                     // page 8: time itself is the enemy
         public PedalChoiceDef Pedal;               // page 8: the Choice, answered with the pedal
+        public float HandOffS;                     // page 9: from here June holds the wheel (0: never)
         public List<Vector3> Shadows = new List<Vector3>();
         // The light changing along the road (page 7's first light): from LookFromS to LookToS the view eases from the
         // page's own look to this one.

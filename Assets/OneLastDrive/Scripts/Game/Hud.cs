@@ -336,6 +336,15 @@ namespace OneLastDrive.Game
             float W = ComicGui.Width, H = ComicGui.Height;
             Layout(W);
             if (_forkAge < 0.25f) DrawFork(_forkX * W, 0f, H * 0.42f, _forkSeed, 1f - _forkAge / 0.25f);
+            if (sim.HandingOff)
+            {
+                // Hand-off (page 9): no HUD, only what's said; the panel draws itself.
+                DrawWords();
+                DrawDialogue(sim);
+                if (_touch) DrawTouch(sim);
+                else if (Input != null) Input.Buttons.Clear();
+                return;
+            }
             if (Silent)
             {
                 DrawWords();

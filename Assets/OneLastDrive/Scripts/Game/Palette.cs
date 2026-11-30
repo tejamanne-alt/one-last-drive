@@ -234,6 +234,26 @@ namespace OneLastDrive.Game
                     break;
                 case "california":
                     p.GradeTint = Hex("#FFE2C8");
+                    if (time == TimeOfDay.GoldenHour)
+                    {
+                        // Page 9's last chase across Los Angeles, 17:00 to 18:00: the sun low in the west-south-west, gold
+                        // through the haze, long shadows across the freeway.
+                        p.SkyTop = Hex("#5E86B8"); p.SkyHorizon = Hex("#F2C79A"); p.SkyGround = Hex("#9C8068");
+                        p.SunColor = Hex("#FFC98E"); p.SunIntensity = 1.9f; p.AmbientColor = Hex("#9A8E88"); p.ShadowTint = Hex("#5A5878");
+                        p.SunDirection = new Vector3(0.85f, -0.21f, 0.49f); p.FogColor = Hex("#E8C6A4");
+                        p.GradeTint = Hex("#FFF2E2"); p.GradeSaturation = 1f; p.Exposure = 1f; p.Contrast = 1.08f;
+                        p.FogStart = 150f; p.FogEnd = 2600f;
+                    }
+                    if (time == TimeOfDay.Dusk)
+                    {
+                        // The pier at 18:29 (docs/NINE_LEVELS.md, frame 9: "the sun on the water"): the sun touching the
+                        // sea to the south-west, orange going to rose overhead, the water a sheet of light under it.
+                        p.SkyTop = Hex("#5A5E92"); p.SkyHorizon = Hex("#FFB070"); p.SkyGround = Hex("#6E5A5A");
+                        p.SunColor = Hex("#FFB27A"); p.SunIntensity = 1.4f; p.AmbientColor = Hex("#8A7C8E"); p.ShadowTint = Hex("#4E4A72");
+                        p.SunDirection = new Vector3(0.7f, -0.04f, 0.71f); p.FogColor = Hex("#F0A880");
+                        p.GradeTint = Hex("#FFF0E6"); p.GradeSaturation = 1.05f; p.Exposure = 1.05f; p.Contrast = 1.05f;
+                        p.FogStart = 120f; p.FogEnd = 3600f; p.Headlights = true;
+                    }
                     break;
             }
             return p;

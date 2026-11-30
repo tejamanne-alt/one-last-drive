@@ -302,6 +302,24 @@ namespace OneLastDrive.Core
         /// <summary>The layers, far first (the order they're drawn in).</summary>
         public static Layer[] For(LandDef def)
         {
+            var layers = Plan(def);
+            if (def.SeaTo > def.SeaFrom)
+            {
+                // The sea's arc: the hills sink to the water's line, easing back up over 12 degrees either side.
+                foreach (var l in layers)
+                    for (int i = 0; i <= Segments; i++)
+                    {
+                        float az = i / (float)Segments * 360f;
+                        float d = ((az - def.SeaFrom) % 360f + 360f) % 360f, span = def.SeaTo - def.SeaFrom;
+                        float past = d <= span ? 0f : MathX.Min(d - span, 360f - d);   // degrees outside the arc
+                        l.Height[i] = MathX.Max(0.5f, l.Height[i] * MathX.Clamp01(past / 12f));
+                    }
+            }
+            return layers;
+        }
+
+        private static Layer[] Plan(LandDef def)
+        {
             int seed = def.Seed * 31 + 7;
             if (def.SkylineTo > def.SkylineFrom)
             {

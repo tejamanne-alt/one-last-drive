@@ -57,6 +57,8 @@ namespace OneLastDrive.Core
         /// horizon's own distance, so it stands at that bearing wherever the car is. Both 0: none.
         /// </summary>
         public float SkylineFrom, SkylineTo;
+        // The sea (page 9's Pacific): between these bearings, degrees, the horizon is the water's flat line, no hills.
+        public float SeaFrom, SeaTo;
     }
 
     /// <summary>
