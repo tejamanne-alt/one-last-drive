@@ -158,7 +158,7 @@ namespace OneLastDrive.Game
             _inSlice = inSlice;
             var def = LevelRegistry.Build(number);
             _session = new DriveSession(def, run, 0f, _cam, _post, _sky, _input, false);
-            AudioDirector.Instance?.SetMusic(def.IsLeisure ? MusicMode.Leisure : MusicMode.Cutscene, 0.4f);
+            AudioDirector.Instance?.SetMusic(def.Silent ? MusicMode.None : def.IsLeisure ? MusicMode.Leisure : MusicMode.Cutscene, 0.4f);
             AudioDirector.Instance?.SetRadio(-1);
             var pages = Cutscenes.Get("l" + number + "_intro");
             if (pages != null) { _cutscene = new CutscenePlayer(pages, _session, transform); Go(State.Intro); }
@@ -174,7 +174,8 @@ namespace OneLastDrive.Game
             if (a != null)
             {
                 a.Sfx(SfxKind.EngineStart);
-                if (def.IsLeisure) { a.SetMusic(MusicMode.Leisure, 0.3f); a.SetRadio(-1); }
+                if (def.Silent) { a.SetMusic(MusicMode.None, 0.6f); a.SetRadio(-1); }   // the silence rule: not even music
+                else if (def.IsLeisure) { a.SetMusic(MusicMode.Leisure, 0.3f); a.SetRadio(-1); }
                 else a.SetMusic(MusicMode.Battle, 0.3f);
             }
             Go(State.Driving);

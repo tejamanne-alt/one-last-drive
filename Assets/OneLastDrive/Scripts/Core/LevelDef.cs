@@ -87,6 +87,8 @@ namespace OneLastDrive.Core
         public float Radius = 16f;
         public string Conversation;
         public string Name;
+        /// <summary>A fuel pump, not a view: stopped here the car holds while the tank fills (no talk, no looking up at the sky).</summary>
+        public bool Pump;
     }
 
     public sealed class SalvageSpotDef
@@ -178,6 +180,15 @@ namespace OneLastDrive.Core
         public PanelRunDef Panel;
         /// <summary>How long the page's best drift has to be, seconds, for the Ink tick (Pages.cs).</summary>
         public float InkSeconds = 2.5f;
+        /// <summary>
+        /// The page's bent rule of silence (page 2, docs/NINE_LEVELS.md): no talk, no radio, no music, the HUD cut to
+        /// the fuel needle; June answers the driving instead (SilenceRule).
+        /// </summary>
+        public bool Silent;
+        /// <summary>The tank holds at most this when the page starts (its fuel reason: page 2 starts nearly dry).</summary>
+        public float MaxStartFuel = 9999f;
+        /// <summary>Authored camera shots held for a few seconds at marked metres (Pages.cs, ShotDef).</summary>
+        public List<ShotDef> Shots = new List<ShotDef>();
         public string SafeStopName;
         public string IntroCaption;
         public string OutroCutscene;

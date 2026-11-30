@@ -221,6 +221,24 @@ namespace OneLastDrive.Core
                 if (boss.Pattern == BossPattern.BarrelRun) targetD = bd + side * 5f;
             }
 
+            // A fuel pump with the tank under half: pull in and fill up, on any page (the look capture's robot too, or a
+            // page that starts nearly dry runs out before its end).
+            // It looks for the pump from well up the road: one only seen inside its radius came up too fast to stop at.
+            if (!sim.HoldingAtOverlook && sim.Run.Fuel < sim.Spec.FuelCapacity * 0.5f && p.Loc.Path == 0)
+            {
+                foreach (var stop in sim.Def.Overlooks)
+                {
+                    if (!stop.Pump || sim.Progress.UsedOverlooks.Contains(stop.Id)) continue;
+                    float ahead = stop.S - p.Loc.MainS;
+                    if (ahead < -stop.Radius * 0.5f || ahead > 90f) continue;
+                    targetD = stop.D;
+                    targetSpeed = MathX.Min(targetSpeed, MathX.Sqrt(2f * 5f * MathX.Max(0f, ahead)));   // brake to stop at it
+                    _overlookWait = 2f;
+                    break;
+                }
+            }
+            if (sim.AtPump) { cmd.Drive = new DriveInput { Handbrake = true }; return cmd; }
+
             // Leisure: photos, the overlook, the radio.
             if (sim.Def.IsLeisure)
             {

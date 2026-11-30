@@ -209,7 +209,7 @@ panel, June draws her first page without a word.
 
 ---
 
-## Page 2: Silence (Pontiac, Illinois, Saturday 06:45 CDT, morning) **built side-on**
+## Page 2: Silence (Pontiac, Illinois, Saturday 06:45 CDT, morning) **built** (`Level02Pontiac`; what's in it: [PAGES.md](PAGES.md#page-2-silence))
 
 **Frame 2:** the diner and water tower behind the gold corn, poles on the far side. In this script it's early morning,
 the sun lower than painted.
@@ -218,7 +218,7 @@ the sun lower than painted.
 to the fuel needle. Your driving is the conversation. Clean drifts make her look up from her sketchbook. Three in a row
 and she draws a doodle in the corner of the screen: the car, a cow, Cal's frown. If you crash, she looks away.
 
-The order is calm, chaos, calm. It's a side-on drive (built: `Level02JolietToPontiac`) with one unwelcome wake-up call.
+The order is calm, chaos, calm. It's a side-on drive (built: `Level02Pontiac`) with one unwelcome wake-up call.
 
 | Metres | Section | What happens |
 | --- | --- | --- |

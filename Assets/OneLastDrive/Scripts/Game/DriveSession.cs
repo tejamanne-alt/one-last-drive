@@ -55,6 +55,15 @@ namespace OneLastDrive.Game
         private DialogueLine _lastLine;
         private float _slowMoUntil;
         private float _juneCallUntil;
+        // A silent page (SilenceRule): June looking up at Cal after a clean drift (1), or away out of her window after a
+        // crash (-1), until the time.
+        private int _juneLook;
+        private float _juneLookUntil;
+        // An authored camera shot in progress (Core/Pages.cs ShotDef), from when, and where a long lens stands.
+        private ShotDef _shot;
+        private float _shotFrom;
+        private Vector3 _shotAnchor;
+        private float _lastMainS = -1f;
         private bool _overlookShot;
 
         public DriveSession(LevelDef def, RunState run, float startS, ChaseCamera cam, ComicPostFX post, SkyRig sky, InputRouter input, bool attract)
@@ -87,7 +96,7 @@ namespace OneLastDrive.Game
                 _bot = new AutoDriver { ChoiceStyle = 0, TakePhotos = false, StopAtOverlooks = false, DriftBends = def.SideOn };
                 _bot.Detours.Add("truck_stop");
             }
-            Hud = new Hud { Input = input, Cam = cam.Cam, Minimal = def.IsLeisure, SideOn = def.SideOn };
+            Hud = new Hud { Input = input, Cam = cam.Cam, Minimal = def.IsLeisure, SideOn = def.SideOn, Silent = def.Silent };
             Bind();
             Trample.Begin(Conv.V(Sim.Player.Position));
             _world.BuildAround(Sim.Player.Loc.MainS);
@@ -180,15 +189,27 @@ namespace OneLastDrive.Game
 
             // People in the car react.
             var june = PlayerView.Passenger;
+            bool stargazing = Sim.HoldingAtOverlook && !Sim.AtPump;   // a fuel stop is no time to look at the sky
             if (june != null)
             {
-                if (Sim.HoldingAtOverlook) june.Pose = PuppetPose.LookUp;
+                if (stargazing) june.Pose = PuppetPose.LookUp;
                 else if (Time.time < _juneCallUntil) june.Pose = PuppetPose.PassengerPoint;
                 else if (Def.IsLeisure && Sim.Dialogue.Current == null && Sim.Run.Bond > 45f && Sim.Player.Loc.MainS > Def.EndMainS * 0.8f) june.Pose = PuppetPose.PassengerSleep;
-                else june.Pose = Def.IsLeisure ? PuppetPose.PassengerSketch : PuppetPose.Passenger;
+                else june.Pose = Def.IsLeisure || Def.Silent ? PuppetPose.PassengerSketch : PuppetPose.Passenger;
                 june.ShowProp(june.Pose == PuppetPose.PassengerSketch);
+                // A silent page: she looks up at Cal from her sketchbook after a clean drift, away out of her window after
+                // a crash (SilenceRule), and back down to her drawing.
+                june.HasLook = Def.Silent && Time.time < _juneLookUntil;
+                if (june.HasLook)
+                {
+                    var car = PlayerView.transform;
+                    june.LookTarget = _juneLook > 0 && PlayerView.Driver != null
+                        ? PlayerView.Driver.transform.position + Vector3.up * 0.75f
+                        : june.transform.position + car.right * 4f + car.forward * 1.5f + Vector3.up * 0.4f;
+                }
             }
-            if (PlayerView.Driver != null) PlayerView.Driver.Pose = Sim.HoldingAtOverlook ? PuppetPose.LookUp : PuppetPose.Drive;
+            if (PlayerView.Driver != null) PlayerView.Driver.Pose = stargazing ? PuppetPose.LookUp : PuppetPose.Drive;
+            UpdateShot(body);
 
             DialogueActions();
 
@@ -243,8 +264,8 @@ namespace OneLastDrive.Game
                     else if (act == "stars_fade") { _sky.HideConstellations(); _sky.StarsBoost = 0f; }
                 }
             }
-            // The overlook: the camera drifts up to the sky while they talk.
-            bool want = Sim.HoldingAtOverlook;
+            // The overlook: the camera drifts up to the sky while they talk (not at a fuel pump).
+            bool want = Sim.HoldingAtOverlook && !Sim.AtPump;
             if (want && !_overlookShot)
             {
                 var t = PlayerView.transform;
@@ -337,6 +358,8 @@ namespace OneLastDrive.Game
                     a?.SfxAt(e.Text == "KRAK" ? SfxKind.Fence : SfxKind.BigCrash, pos);
                     if (e.Text != "KRAK") { _cam.Shake(0.7f); Flash(0.3f); }
                     break;
+                case SimEventType.JuneLook: _juneLook = e.Index; _juneLookUntil = Time.time + (e.Index > 0 ? 2.2f : 3f); break;
+                case SimEventType.Refuelled: a?.Sfx(SfxKind.Fuel); break;
                 case SimEventType.PickupCollected:
                     a?.Sfx(e.Index == (int)PickupKind.Scrap ? SfxKind.Scrap : (e.Index == (int)PickupKind.Fuel || e.Index == (int)PickupKind.FuelCache ? SfxKind.Fuel : SfxKind.Part));
                     break;
@@ -418,6 +441,54 @@ namespace OneLastDrive.Game
                 Trample.Stamp(t.position, t.forward, halfWidth + 0.15f, body.Spec.Length * 0.5f);
             }
             Trample.Flush();
+        }
+
+        /// <summary>
+        /// The page's authored shots (Core/Pages.cs ShotDef; docs/NINE_LEVELS.md, "Shot triggers"): as the car passes a
+        /// shot's metre, the camera takes the shot for its seconds, following the car, and eases back to the page's
+        /// camera (ChaseCamera's fixed-shot blend) while the player keeps driving. Not during the Panel Run.
+        /// </summary>
+        private void UpdateShot(VehicleBody body)
+        {
+            float ms = body.Loc.Path == 0 ? body.Loc.MainS : _lastMainS;
+            var t = PlayerView.transform;
+            if (_shot == null && _lastMainS >= 0f && !Sim.InPanelRun)
+                foreach (var sh in Def.Shots)
+                    if (_lastMainS < sh.MainS && ms >= sh.MainS)
+                    {
+                        _shot = sh;
+                        _shotFrom = Time.time;
+                        _shotAnchor = t.position + t.forward * 70f + Vector3.up * 1.6f;   // a long lens's spot up the road
+                        break;
+                    }
+            _lastMainS = ms;
+            if (_shot == null) return;
+            float k = Mathf.Clamp01((Time.time - _shotFrom) / Mathf.Max(0.5f, _shot.Seconds));
+            if (k >= 1f || Sim.InPanelRun)
+            {
+                _shot = null;
+                _cam.ClearShot();
+                return;
+            }
+            Vector3 p = t.position, f = t.forward, r = t.right, up = Vector3.up;
+            switch (_shot.Kind)
+            {
+                case ShotKind.Drone:
+                    _cam.SetShot(p + up * 24f - f * 7f + r * 5f, p + f * 5f, 56f);
+                    break;
+                case ShotKind.Crane:
+                    _cam.SetShot(p - f * (10f - 4f * k) + up * (1.5f + 10f * k) + r * 3f, p + f * 12f + up, 55f);
+                    break;
+                case ShotKind.LookBack:
+                    _cam.SetShot(p + f * 9f + up * 1.6f + r * 1.5f, p - f * 8f + up, 60f);
+                    break;
+                case ShotKind.LongLens:
+                    _cam.SetShot(_shotAnchor, p + up * 0.9f, 12f);
+                    break;
+                case ShotKind.LowSide:
+                    _cam.SetShot(p + r * 4.5f + up * 0.6f + f, p + f * 3f + up * 0.6f, 70f);
+                    break;
+            }
         }
 
         /// <summary>Where the car is on the screen now, in ComicGui's units (for a balloon over it); null off screen.</summary>

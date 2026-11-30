@@ -124,13 +124,20 @@ public class PlaythroughTests
     }
 
     [Fact]
-    public void Level2SideOnLeisureDriveCompletes()
+    public void Page2SilenceIsCompletable()
     {
-        var bot = new AutoDriver();
-        var r = Play(Level02JolietToPontiac.Build(), Level03Springfield.FreshRun(), bot, 600f, "l2");
-        Report("L2 side-on", r);
+        // Page 2, Silence (docs/NINE_LEVELS.md): the tank starts nearly dry, so the robot has to fill it at the diner's
+        // pump to finish; not a word is said; June answers the driving; the page ends in its panel.
+        var bot = new AutoDriver { DriftBends = true };
+        var r = Play(Level02Pontiac.Build(), Level03Springfield.FreshRun(), bot, 600f, "p2");
+        Report("P2 silence", r);
+        _out.WriteLine($"ticks: arrived {r.Sim.Grade.Arrived}, ink {r.Sim.Grade.Ink} (best drift {r.Sim.Grade.BestDrift:0.0} s), kept {r.Sim.Grade.Kept}; " +
+                       $"June looked up {r.Events.FindAll(e => e.Type == SimEventType.JuneLook && e.Index > 0).Count}, away {r.Events.FindAll(e => e.Type == SimEventType.JuneLook && e.Index < 0).Count}, drew {r.Count(SimEventType.JuneDoodle)}");
         Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
-        Assert.True(r.Sim.Run.Photos.Count >= 3, "photos " + r.Sim.Run.Photos.Count);
+        Assert.Contains(r.Events, e => e.Type == SimEventType.Refuelled);
+        Assert.DoesNotContain(r.Events, e => e.Type == SimEventType.Line);   // not a word
+        Assert.True(r.Sim.Grade.Arrived);
+        Assert.Contains(r.Events, e => e.Type == SimEventType.JuneLook);
     }
 
     [Fact]

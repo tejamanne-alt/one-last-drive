@@ -32,6 +32,7 @@ namespace OneLastDrive.Core
         // The page's score so far (PageScore): kept through a restart from a checkpoint.
         public float BestDrift;
         public bool JuneHurt, JuneHeard;
+        public int Doodles;   // a silent page: drawings June has made in the corner (SilenceRule)
 
         public LevelProgress Clone()
         {
@@ -49,6 +50,7 @@ namespace OneLastDrive.Core
                 BestDrift = BestDrift,
                 JuneHurt = JuneHurt,
                 JuneHeard = JuneHeard,
+                Doodles = Doodles,
             };
             if (Finds != null)
             {
@@ -126,6 +128,9 @@ namespace OneLastDrive.Core
         public Landmark LandmarkInView;
         public Overlook NearOverlook;
         public bool HoldingAtOverlook;
+        private bool _holdPump;
+        /// <summary>Stopped at a fuel pump (Overlook.Pump), the tank filling.</summary>
+        public bool AtPump => HoldingAtOverlook && _holdPump;
         private float _leaveOverlookTimer;
         public int RadioIndex = -1;
         public SalvageFind NearbyFind;
@@ -156,6 +161,7 @@ namespace OneLastDrive.Core
             Run = run;
             Progress = progress ?? new LevelProgress();
             Score = new PageScore(def.Track);
+            if (def.Silent) new SilenceRule(this);
             _rng = new Rng(def.Seed);
 
             if (def.ForcedVehicle != null && run.VehicleId != def.ForcedVehicle)
@@ -169,7 +175,7 @@ namespace OneLastDrive.Core
                     foreach (var id in back.Upgrades)
                         if (!run.Upgrades.Contains(id) && run.Upgrades.Count < run.Spec.UpgradeSlots) run.Upgrades.Add(id);
             }
-            run.Fuel = MathX.Clamp(MathX.Max(run.Fuel, def.MinStartFuel), 0f, run.Spec.FuelCapacity);
+            run.Fuel = MathX.Clamp(MathX.Min(MathX.Max(run.Fuel, def.MinStartFuel), def.MaxStartFuel), 0f, run.Spec.FuelCapacity);
 
             Player = new VehicleBody(run.Spec);
             float lane = Track.Main.HalfWidth * 0.5f;
@@ -297,9 +303,18 @@ namespace OneLastDrive.Core
             DriveInput drive = cmd.Drive;
             if (HoldingAtOverlook)
             {
+                // At a pump the tank fills in about two and a half seconds; Cal can pull away before it's full.
+                bool filling = _holdPump && Run.Fuel < Spec.FuelCapacity - 0.5f;
+                if (filling)
+                {
+                    Run.Fuel = MathX.Min(Spec.FuelCapacity, Run.Fuel + Spec.FuelCapacity * 0.4f * dt);
+                    if (Run.Fuel >= Spec.FuelCapacity - 0.5f) Emit(new SimEvent(SimEventType.Refuelled, Player.Position, Run.Fuel, 0, "GLUG"));
+                }
                 if (drive.Throttle > 0.6f) _leaveOverlookTimer += dt; else _leaveOverlookTimer = 0f;
-                if (_leaveOverlookTimer > 1.2f || Dialogue.Current == null) { HoldingAtOverlook = false; if (Dialogue.Current != null && Dialogue.Current.HoldCar) Dialogue.Stop(); }
-                else { drive.Throttle = 0f; drive.Brake = 1f; drive.Boost = false; }
+                if (_leaveOverlookTimer > 1.2f || (Dialogue.Current == null && !filling)) { HoldingAtOverlook = false; if (Dialogue.Current != null && Dialogue.Current.HoldCar) Dialogue.Stop(); }
+                // Held on the handbrake: at a standstill the brake pedal backs the car up (VehicleBody), and the car
+                // crept away backwards from the pump while "held".
+                else { drive.Throttle = 0f; drive.Brake = 0f; drive.Handbrake = true; drive.Boost = false; }
             }
             if (OutOfFuel) { drive.Throttle = 0f; drive.Boost = false; }
             if (Def.SideOn || InPanelRun) drive.Steer = _sideSteer.Steer(this, drive);   // side-on: the wheel is steered for the player
@@ -411,6 +426,7 @@ namespace OneLastDrive.Core
 
         public void Bark(string key, float cooldown)
         {
+            if (Def.Silent) return;   // the silence rule: not a word
             var line = Def.Barks.Pick(key, Run.Bond, Time, cooldown <= 0f ? 4f : cooldown);
             if (line != null) Dialogue.PlayBark(line);
         }
@@ -1183,7 +1199,8 @@ namespace OneLastDrive.Core
                 {
                     Progress.UsedOverlooks.Add(ov.Id);
                     HoldingAtOverlook = true;
-                    Progress.JuneHeard = true;   // pulled over where she asked (Kept)
+                    _holdPump = ov.Pump;
+                    if (!ov.Pump) Progress.JuneHeard = true;   // pulled over where she asked (Kept)
                     _leaveOverlookTimer = 0f;
                     AddBond(4f, "overlook");
                     Emit(new SimEvent(SimEventType.OverlookStop, w, 0, 0, ov.Name));

@@ -121,7 +121,7 @@ namespace OneLastDrive.Core
         {
             switch (number)
             {
-                case 2: return Level02JolietToPontiac.Build();
+                case 2: return Level02Pontiac.Build();
                 case 3: return Level03Springfield.Build();
                 case 8: return Level08UnderTheStars.Build();
                 case 9: return Level09ShamrockToAmarillo.Build();
@@ -133,7 +133,7 @@ namespace OneLastDrive.Core
         {
             switch (number)
             {
-                case 2: return "Joliet to Pontiac";
+                case 2: return "Silence";
                 case 3: return "Springfield";
                 case 8: return "Under the Stars";
                 case 9: return "Shamrock to Amarillo";
@@ -146,7 +146,7 @@ namespace OneLastDrive.Core
         {
             switch (number)
             {
-                case 2: return "side-on, leisure, dawn";
+                case 2: return "Pontiac, Saturday dawn: side-on, not a word";
                 case 3: return "battle, afternoon";
                 case 8: return "leisure, night";
                 case 9: return "side-on, battle, midday";

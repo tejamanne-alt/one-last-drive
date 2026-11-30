@@ -47,6 +47,10 @@ namespace OneLastDrive.Core
     public sealed class PageScore
     {
         public const float HurtImpact = 0.05f;
+        /// <summary>A drift has ended: how long it lasted, and whether it touched no wall or car (SilenceRule listens).</summary>
+        public System.Action<float, bool> DriftEnded;
+        /// <summary>The car hit something hard enough to jolt her: a car, a wall, a barricade, a brute (not the dead it throws).</summary>
+        public System.Action Crashed;
         private readonly List<RoadBend> _bends;
         private bool _drifting, _clean, _apex;
         private float _time, _from;
@@ -79,6 +83,7 @@ namespace OneLastDrive.Core
             }
             _drifting = false;
             if (_clean && _apex && _time > prog.BestDrift) prog.BestDrift = _time;
+            DriftEnded?.Invoke(_time, _clean);
         }
 
         /// <summary>Every hit on the car (LevelSim.DamagePlayer, leisure drives too).</summary>
@@ -87,6 +92,7 @@ namespace OneLastDrive.Core
             if (!impact) return;
             bool dead = source == "zombie_hit" || source == "zombie_blow" || source == "brute_slam";   // the dead, not a crash
             if (_drifting && !dead) _clean = false;
+            if (!dead && amount >= 0.01f) Crashed?.Invoke();
             if (amount >= HurtImpact) sim.Progress.JuneHurt = true;
         }
 
@@ -97,5 +103,66 @@ namespace OneLastDrive.Core
             Kept = !prog.JuneHurt && prog.JuneHeard,
             BestDrift = prog.BestDrift,
         };
+    }
+
+    public enum ShotKind
+    {
+        Crane,      // rises from low behind the car to high over it, looking down the road
+        Drone,      // high up, looking down on the car and what's round it
+        LookBack,   // ahead of the car looking back at it, and at what's behind it
+        LongLens,   // far up the road, a long lens on the car coming
+        LowSide,    // alongside at bumper height, close and wide
+    }
+
+    /// <summary>
+    /// An authored camera held for a few seconds as the car passes a marked metre on the main road (docs/NINE_LEVELS.md,
+    /// "Shot triggers"), easing back to the page's camera while the player keeps driving.
+    /// </summary>
+    public sealed class ShotDef
+    {
+        public float MainS;
+        public ShotKind Kind;
+        public float Seconds = 3f;
+    }
+
+    /// <summary>
+    /// Page 2's bent rule (docs/NINE_LEVELS.md, "Silence"): June hasn't said a word in twelve hours, and the driving is
+    /// the conversation.
+    /// <list type="bullet">
+    /// <item>A clean drift of a second or more (no wall or car touched) makes her look up from her sketchbook.</item>
+    /// <item>Three in a row and she draws something in the corner of the screen: the car, a cow, Cal's frown. A drawing
+    /// counts as her being heard (the Kept tick).</item>
+    /// <item>A crash makes her look away, and the run of clean drifts starts again.</item>
+    /// </list>
+    /// </summary>
+    public sealed class SilenceRule
+    {
+        public const float CleanDrift = 1f;
+        private const int RunOf = 3;
+        private int _run;
+        private float _lookedAway = -99f;
+
+        public SilenceRule(LevelSim sim)
+        {
+            sim.Score.DriftEnded = (seconds, clean) =>
+            {
+                if (seconds < CleanDrift) return;
+                if (!clean) { Away(sim); return; }
+                _run++;
+                sim.Emit(new SimEvent(SimEventType.JuneLook, sim.Player.Position, seconds, 1, null));
+                if (_run % RunOf != 0) return;
+                sim.Progress.JuneHeard = true;
+                sim.Emit(new SimEvent(SimEventType.JuneDoodle, sim.Player.Position, 0f, sim.Progress.Doodles++, null));
+            };
+            sim.Score.Crashed = () => Away(sim);
+        }
+
+        private void Away(LevelSim sim)
+        {
+            _run = 0;
+            if (sim.Time - _lookedAway < 2f) return;
+            _lookedAway = sim.Time;
+            sim.Emit(new SimEvent(SimEventType.JuneLook, sim.Player.Position, 0f, -1, null));
+        }
     }
 }

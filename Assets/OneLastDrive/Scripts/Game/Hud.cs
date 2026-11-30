@@ -36,6 +36,12 @@ namespace OneLastDrive.Game
         public Camera Cam;
         public bool Minimal;   // leisure drives
         public bool SideOn;    // side-on (2.5D) drives: no steering; DRIFT under the left thumb
+        /// <summary>
+        /// A silent page (LevelDef.Silent, page 2): the HUD cut to the fuel needle, June's doodles in the corner when
+        /// she draws them, and the controls. Nothing else, not a word.
+        /// </summary>
+        public bool Silent;
+        private readonly List<(int Kind, float Age)> _doodles = new List<(int, float)>();
         public float MomentTimeLeft => Mathf.Max(0f, 0.55f - _momentAge);
 
         // ------------------------------------------------------------ events in
@@ -62,6 +68,9 @@ namespace OneLastDrive.Game
                 case SimEventType.BossHooked:
                 case SimEventType.Landed:
                     if (e.Text != null) Word(e.Position + new System.Numerics.Vector3(0, 1.8f, 0), e.Text, 56 + Mathf.Clamp(e.Value * 1.2f, 0, 50), e.Type == SimEventType.BloaterExploded ? new Color(0.6f, 0.85f, 0.3f) : new Color(1f, 0.55f, 0.2f));
+                    break;
+                case SimEventType.JuneDoodle:
+                    _doodles.Add((e.Index, 0f));
                     break;
                 case SimEventType.DriftStart:
                     Word(e.Position + new System.Numerics.Vector3(0, 1.3f, 0), e.Text, 50, new Color(1f, 0.92f, 0.75f));
@@ -158,6 +167,7 @@ namespace OneLastDrive.Game
 
         public void Tick(float dt)
         {
+            for (int i = 0; i < _doodles.Count; i++) _doodles[i] = (_doodles[i].Kind, _doodles[i].Age + dt);
             for (int i = _words.Count - 1; i >= 0; i--)
             {
                 var w = _words[i];
@@ -294,6 +304,17 @@ namespace OneLastDrive.Game
             ComicGui.Begin();
             float W = ComicGui.Width, H = ComicGui.Height;
             Layout(W);
+            if (Silent)
+            {
+                DrawWords();
+                DrawFuelNeedle(sim);
+                DrawDoodles();
+                DrawClock(sim, W);
+                if (_touch) DrawTouch(sim);
+                else if (Input != null) Input.Buttons.Clear();
+                return;
+            }
+            DrawClock(sim, W);
 
             DrawWords();
             if (_photoFlash > 0f) ComicGui.Rect(new Rect(0, 0, W, H), new Color(1f, 1f, 1f, _photoFlash * 0.8f));
@@ -330,6 +351,140 @@ namespace OneLastDrive.Game
             BuildInfo.Draw(new Rect(_L, _sketch.yMax + 60f, 700f, 24f));   // room for the graphics state
             if (_touch) DrawTouch(sim);
             else if (Input != null) Input.Buttons.Clear();
+        }
+
+        /// <summary>
+        /// The page's time and place, as the script stamps it (docs/NINE_LEVELS.md: "Pontiac, Illinois. Saturday, 06:45"),
+        /// for its first six seconds.
+        /// </summary>
+        private void DrawClock(LevelSim sim, float W)
+        {
+            string text = sim.Def.IntroCaption;
+            if (string.IsNullOrEmpty(text) || sim.Time > 6f) return;
+            float a = Mathf.Clamp01(sim.Time / 0.4f) * Mathf.Clamp01((6f - sim.Time) / 0.8f);
+            var old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, a);
+            ComicGui.CaptionBox(new Rect(W * 0.5f - 330f, _T + 6f, 660f, 62f), text.ToUpperInvariant(), 28);
+            GUI.color = old;
+        }
+
+        /// <summary>
+        /// A silent page's only gauge: a fuel needle, where the dash would be. It flashes red near empty, and the pump
+        /// mark lights up when a fuel pump is in reach with the tank under half.
+        /// </summary>
+        private void DrawFuelNeedle(LevelSim sim)
+        {
+            var r = new Rect(_dash.xMax - 230f, _dash.y + _dash.height - 140f, 220f, 130f);
+            ComicGui.Panel(r, DashFace, 5f);
+            var c = new Vector2(r.center.x, r.yMax - 22f);
+            const float rad = 92f;
+            float fuel = Mathf.Clamp01(sim.Run.Fuel / Mathf.Max(1f, sim.Spec.FuelCapacity));
+            bool low = fuel < 0.22f, blink = low && Mathf.Repeat(Time.time * 2.5f, 1f) > 0.5f;
+            for (int i = 0; i <= 8; i++)
+            {
+                float a = Mathf.Lerp(170f, 10f, i / 8f) * Mathf.Deg2Rad;
+                var d = new Vector2(Mathf.Cos(a), -Mathf.Sin(a));
+                ComicGui.Line(c + d * (rad - (i % 4 == 0 ? 20f : 11f)), c + d * rad, i % 4 == 0 ? 4f : 2.5f, i < 2 ? ComicGui.Red : LcdOn);
+            }
+            GUI.Label(new Rect(r.x + 14f, r.yMax - 46f, 40f, 34f), "E", ComicGui.Style(true, 28, blink ? ComicGui.Red : LcdOn));
+            GUI.Label(new Rect(r.xMax - 40f, r.yMax - 46f, 40f, 34f), "F", ComicGui.Style(true, 28, LcdOn));
+            float na = Mathf.Lerp(170f, 10f, fuel) * Mathf.Deg2Rad;
+            ComicGui.Line(c, c + new Vector2(Mathf.Cos(na), -Mathf.Sin(na)) * (rad - 8f), 5f, low ? ComicGui.Red : Color.white);
+            ComicGui.Circle(new Rect(c.x - 9f, c.y - 9f, 18f, 18f), Color.white);
+            bool pump = fuel < 0.5f && (sim.NearOverlook != null && sim.NearOverlook.Pump || sim.AtPump);
+            if (pump || sim.AtPump)
+            {
+                float k = sim.AtPump ? 1f : 0.55f + 0.45f * Mathf.Sin(Time.time * 6f);
+                var pr = new Rect(r.center.x - 13f, r.y + 18f, 26f, 34f);
+                ComicGui.Rect(pr, new Color(1f, 0.83f, 0.24f, k));
+                ComicGui.Rect(new Rect(pr.x + 5f, pr.y + 5f, 16f, 10f), new Color(DashFace.r, DashFace.g, DashFace.b, k));
+                ComicGui.Line(new Vector2(pr.xMax, pr.y + 12f), new Vector2(pr.xMax + 10f, pr.y + 22f), 3f, new Color(1f, 0.83f, 0.24f, k));
+            }
+        }
+
+        /// <summary>
+        /// June's doodles on a silent page (SilenceRule), on a scrap of sketchbook paper in the top-left corner, each drawn
+        /// stroke by stroke as she draws it: the car, a cow, Cal's frown, then the water tower and the diner sign.
+        /// </summary>
+        private void DrawDoodles()
+        {
+            if (_doodles.Count == 0) return;
+            var pencil = new Color(0.25f, 0.24f, 0.26f);
+            for (int i = 0; i < _doodles.Count; i++)
+            {
+                var (kind, age) = _doodles[i];
+                var r = new Rect(_L + 8f + i * 178f, _T + 84f, 168f, 128f);
+                float tilt = (i % 2 == 0 ? -2.5f : 2f);
+                var m = GUI.matrix;
+                ComicGui.Rotate(tilt, r.center);
+                ComicGui.Rect(r, new Color(ComicGui.Paper.r, ComicGui.Paper.g, ComicGui.Paper.b, 0.94f));
+                var strokes = Doodle(kind % 5);
+                float shown = Mathf.Clamp01(age / 1.6f) * strokes.Length;
+                for (int s = 0; s < strokes.Length && s < shown; s++)
+                {
+                    var (a, b) = strokes[s];
+                    float part = Mathf.Clamp01(shown - s);
+                    var pa = new Vector2(r.x + a.x * r.width, r.y + a.y * r.height);
+                    var pb = new Vector2(r.x + b.x * r.width, r.y + b.y * r.height);
+                    ComicGui.Line(pa, Vector2.Lerp(pa, pb, part), 2.6f, pencil);
+                }
+                GUI.matrix = m;
+            }
+        }
+
+        /// <summary>A doodle's pencil strokes, in a unit box (x right, y down).</summary>
+        private static (Vector2, Vector2)[] Doodle(int kind)
+        {
+            var l = new List<(Vector2, Vector2)>();
+            void Poly(params float[] p) { for (int i = 0; i + 3 < p.Length; i += 2) l.Add((new Vector2(p[i], p[i + 1]), new Vector2(p[i + 2], p[i + 3]))); }
+            void Round(float cx, float cy, float rx, float ry, int n = 10, float a0 = 0f, float a1 = 360f)
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    float t0 = Mathf.Lerp(a0, a1, i / (float)n) * Mathf.Deg2Rad, t1 = Mathf.Lerp(a0, a1, (i + 1) / (float)n) * Mathf.Deg2Rad;
+                    l.Add((new Vector2(cx + Mathf.Cos(t0) * rx, cy + Mathf.Sin(t0) * ry), new Vector2(cx + Mathf.Cos(t1) * rx, cy + Mathf.Sin(t1) * ry)));
+                }
+            }
+            switch (kind)
+            {
+                case 0:   // the car: a low muscle coupe, side on
+                    Poly(0.08f, 0.66f, 0.1f, 0.52f, 0.3f, 0.48f, 0.42f, 0.34f, 0.66f, 0.33f, 0.78f, 0.47f, 0.92f, 0.5f, 0.93f, 0.66f, 0.08f, 0.66f);
+                    Round(0.27f, 0.68f, 0.08f, 0.1f); Round(0.75f, 0.68f, 0.08f, 0.1f);
+                    Poly(0.45f, 0.36f, 0.45f, 0.48f); Poly(0.62f, 0.35f, 0.62f, 0.48f);
+                    Poly(0.04f, 0.58f, 0.0f, 0.56f); Poly(0.04f, 0.62f, -0.01f, 0.63f);   // speed lines
+                    break;
+                case 1:   // a cow
+                    Round(0.48f, 0.5f, 0.27f, 0.17f, 12);
+                    Poly(0.28f, 0.62f, 0.27f, 0.86f); Poly(0.36f, 0.64f, 0.37f, 0.86f); Poly(0.58f, 0.64f, 0.57f, 0.86f); Poly(0.67f, 0.62f, 0.68f, 0.86f);
+                    Round(0.82f, 0.4f, 0.09f, 0.1f, 8);
+                    Poly(0.77f, 0.3f, 0.74f, 0.24f); Poly(0.87f, 0.3f, 0.9f, 0.24f);
+                    Round(0.42f, 0.46f, 0.06f, 0.05f, 6); Round(0.56f, 0.55f, 0.05f, 0.04f, 6);
+                    Poly(0.21f, 0.46f, 0.12f, 0.6f, 0.14f, 0.66f);
+                    break;
+                case 2:   // Cal's frown
+                    Round(0.5f, 0.5f, 0.24f, 0.36f, 14);
+                    Poly(0.36f, 0.36f, 0.46f, 0.4f); Poly(0.64f, 0.36f, 0.54f, 0.4f);   // the brows, down
+                    Poly(0.41f, 0.45f, 0.43f, 0.45f); Poly(0.57f, 0.45f, 0.59f, 0.45f);
+                    Round(0.5f, 0.78f, 0.1f, 0.06f, 6, 200f, 340f);                    // the frown
+                    Poly(0.33f, 0.68f, 0.34f, 0.7f); Poly(0.66f, 0.68f, 0.65f, 0.7f); Poly(0.4f, 0.82f, 0.41f, 0.84f); Poly(0.6f, 0.82f, 0.59f, 0.84f);
+                    break;
+                case 3:   // the water tower
+                    Round(0.5f, 0.28f, 0.18f, 0.1f, 10);
+                    Poly(0.32f, 0.28f, 0.32f, 0.4f, 0.68f, 0.4f, 0.68f, 0.28f);
+                    Poly(0.36f, 0.4f, 0.28f, 0.92f); Poly(0.64f, 0.4f, 0.72f, 0.92f); Poly(0.45f, 0.4f, 0.43f, 0.92f); Poly(0.55f, 0.4f, 0.57f, 0.92f);
+                    Poly(0.31f, 0.62f, 0.69f, 0.62f); Poly(0.29f, 0.8f, 0.71f, 0.8f);
+                    break;
+                default:  // the diner's sign
+                    Poly(0.12f, 0.3f, 0.88f, 0.3f, 0.88f, 0.62f, 0.12f, 0.62f, 0.12f, 0.3f);
+                    Poly(0.22f, 0.38f, 0.22f, 0.54f, 0.3f, 0.5f, 0.3f, 0.42f, 0.22f, 0.38f);           // D
+                    Poly(0.38f, 0.38f, 0.38f, 0.54f);                                                  // I
+                    Poly(0.46f, 0.54f, 0.46f, 0.38f, 0.56f, 0.54f, 0.56f, 0.38f);                       // N
+                    Poly(0.72f, 0.38f, 0.64f, 0.38f, 0.64f, 0.54f, 0.72f, 0.54f); Poly(0.64f, 0.46f, 0.7f, 0.46f);   // E
+                    Poly(0.78f, 0.54f, 0.78f, 0.38f, 0.85f, 0.4f, 0.78f, 0.46f, 0.85f, 0.54f);          // R
+                    Poly(0.3f, 0.62f, 0.3f, 0.9f); Poly(0.7f, 0.62f, 0.7f, 0.9f);
+                    break;
+            }
+            return l.ToArray();
         }
 
         private void DrawWords()
