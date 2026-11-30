@@ -87,8 +87,10 @@ Shader "OneLastDrive/ComicFoliage"
     // of its height above the plant's foot and falls over its own length, each plant its own way, its face turned to
     // the sky (owner, 30 Nov 2026: "Upon driving into corn field or grass, they should get crushed and stamped down").
     // (At a seventh and half its length, the lane read from above as a clearing with litter, not stalks laid flat.)
-    // Returns how flat, for the normal.
-    float OLD_Trample(inout float4 vertex)
+    // A card falls across its face (its normal, a little of the plant's own way mixed in), so it lies face up: falling
+    // one way for the whole plant, a corn row's long cards mostly slid along their own plane and lay edge-on, thin
+    // strips from any angle. Returns how flat, for the normal.
+    float OLD_Trample(inout float4 vertex, float3 normal)
     {
         if (_OLD_TrampleArea.w < 0.5) return 0.0;
         float3 wp = mul(unity_ObjectToWorld, vertex).xyz;
@@ -99,8 +101,11 @@ Shader "OneLastDrive/ComicFoliage"
         float3 root = float3(unity_ObjectToWorld[0].w, unity_ObjectToWorld[1].w, unity_ObjectToWorld[2].w);
         float h = max(wp.y - root.y, 0.0);
         float a = frac(sin(dot(root.xz, float2(12.9898, 78.233))) * 43758.5453) * 6.2831853;
+        float2 across = UnityObjectToWorldNormal(normal).xz;
+        float2 fall = (length(across) > 0.05 ? normalize(across) : 0.0) + float2(cos(a), sin(a)) * 0.4;
+        fall = length(fall) > 0.01 ? normalize(fall) : float2(cos(a), sin(a));
         wp.y -= h * 0.8 * flat;
-        wp.xz += float2(cos(a), sin(a)) * h * 0.9 * flat;
+        wp.xz += fall * h * 0.9 * flat;
         vertex = mul(unity_WorldToObject, float4(wp, 1.0));
         return flat;
     }
@@ -133,7 +138,7 @@ Shader "OneLastDrive/ComicFoliage"
         UNITY_INITIALIZE_OUTPUT(v2f, o);
         UNITY_TRANSFER_INSTANCE_ID(v, o);
         o.lodFade.xy = OLD_LodFadeAt(float3(unity_ObjectToWorld[0].w, unity_ObjectToWorld[1].w, unity_ObjectToWorld[2].w));
-        float flat = OLD_Trample(v.vertex);
+        float flat = OLD_Trample(v.vertex, v.normal);
         o.lodFade.z = flat;
         o.pos = UnityObjectToClipPos(v.vertex);
         float3 wp = mul(unity_ObjectToWorld, v.vertex).xyz;
@@ -205,7 +210,7 @@ Shader "OneLastDrive/ComicFoliage"
         UNITY_INITIALIZE_OUTPUT(v2fShadow, o);
         UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
         o.lodFade = OLD_LodFadeAt(float3(unity_ObjectToWorld[0].w, unity_ObjectToWorld[1].w, unity_ObjectToWorld[2].w));
-        OLD_Trample(v.vertex);
+        OLD_Trample(v.vertex, v.normal);
         TRANSFER_SHADOW_CASTER_NORMALOFFSET(o)
         o.uv = v.uv0;
         o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
