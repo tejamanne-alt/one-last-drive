@@ -276,6 +276,14 @@ namespace OneLastDrive.Core
                 _overlookWait -= dt;
             }
 
+            // Lights off (page 6): dark on the plain and into the frame, on for the switchbacks down.
+            if (sim.Def.LightsRule && p.Loc.Path == 0)
+            {
+                float ms = p.Loc.MainS;
+                bool dark = ms > 200f && (ms < 3460f || ms > 4100f);
+                if (dark != sim.LightsOff) cmd.Lights = true;
+            }
+
             if (sim.QuickFixAvailable && June.CanQuickFix(sim.Run.Bond) && sim.Damage.Integrity < 0.55f) cmd.QuickFix = true;
 
             // Steering: pure pursuit to a point ahead at the target offset.

@@ -144,7 +144,7 @@ namespace OneLastDrive.Game
             Cleanup();
             Time.timeScale = 1f;
             // Attract mode: the robot driver cruises the Oklahoma plains under the stars.
-            _session = new DriveSession(LevelRegistry.Build(8), LevelRegistry.StartRun(8), 300f, _cam, _post, _sky, _input, true);
+            _session = new DriveSession(LevelRegistry.Build(6), LevelRegistry.StartRun(6), 300f, _cam, _post, _sky, _input, true);
             AudioDirector.Instance?.SetMusic(MusicMode.Title, 0.5f);
             AudioDirector.Instance?.SetRadio(-1);
             Go(State.Title);

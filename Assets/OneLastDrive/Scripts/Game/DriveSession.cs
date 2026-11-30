@@ -96,7 +96,7 @@ namespace OneLastDrive.Game
                 _bot = new AutoDriver { ChoiceStyle = 0, TakePhotos = false, StopAtOverlooks = false, DriftBends = def.SideOn };
                 _bot.Detours.Add("truck_stop");
             }
-            Hud = new Hud { Input = input, Cam = cam.Cam, Minimal = def.IsLeisure, SideOn = def.SideOn, Silent = def.Silent };
+            Hud = new Hud { Input = input, Cam = cam.Cam, Minimal = def.IsLeisure, SideOn = def.SideOn, Silent = def.Silent, Lights = def.LightsRule };
             Bind();
             Trample.Begin(Conv.V(Sim.Player.Position));
             _world.BuildAround(Sim.Player.Loc.MainS);
@@ -361,6 +361,12 @@ namespace OneLastDrive.Game
                     break;
                 case SimEventType.JuneLook: _juneLook = e.Index; _juneLookUntil = Time.time + (e.Index > 0 ? 2.2f : 3f); break;
                 case SimEventType.Refuelled: a?.Sfx(SfxKind.Fuel); break;
+                case SimEventType.LightsSwitched:
+                    // Lights off (page 6): the headlights out, the stars up; lights on, the named ones' lines put away.
+                    PlayerView.SetHeadlights(e.Index == 0);
+                    a?.Sfx(SfxKind.UiConfirm);
+                    if (_sky != null) { _sky.StarsBoost = e.Index == 1 ? 1.6f : 0f; if (e.Index == 0) _sky.HideConstellations(); }
+                    break;
                 case SimEventType.PickupCollected:
                     a?.Sfx(e.Index == (int)PickupKind.Scrap ? SfxKind.Scrap : (e.Index == (int)PickupKind.Fuel || e.Index == (int)PickupKind.FuelCache ? SfxKind.Fuel : SfxKind.Part));
                     break;

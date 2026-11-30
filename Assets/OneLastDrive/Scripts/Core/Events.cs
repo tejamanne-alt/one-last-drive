@@ -18,6 +18,7 @@ namespace OneLastDrive.Core
         JuneLook,     // a silent page (SilenceRule): Index 1 she looks up from her sketchbook at a clean drift, -1 she looks away from a crash
         JuneDoodle,   // a silent page: three clean drifts in a row and she draws something in the corner; Index which drawing
         Refuelled,    // the tank filled at a pump stop
+        LightsSwitched,   // the headlights switched by the player (LevelDef.LightsRule); Index 1 off, 0 on
     }
 
     /// <summary>

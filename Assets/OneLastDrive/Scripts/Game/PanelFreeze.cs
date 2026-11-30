@@ -46,6 +46,9 @@ namespace OneLastDrive.Game
             if (_post != null) { _post.Flash = Mathf.Max(_post.Flash, 0.8f); _post.Desaturate = Pencil; }
             AudioDirector.Instance?.StopEngine();
             AudioDirector.Instance?.Sfx(SfxKind.CameraShutter);
+            // A lights-off page is driven dark into its frame, and the headlights come on by themselves for it, as frame
+            // 5 has them (docs/NINE_LEVELS.md page 6).
+            if (_session.Def.LightsRule && _session.PlayerView != null) _session.PlayerView.SetHeadlights(true);
         }
 
         private bool Earned(int i) => i == 0 ? _grade.Arrived : i == 1 ? _grade.Ink : _grade.Kept;

@@ -10,7 +10,7 @@ namespace OneLastDrive.Core
     public struct PlayerCommands
     {
         public DriveInput Drive;
-        public bool UseGear, CycleGear, QuickFix, Flare, Photo, RadioNext, AskJuneRadio, SkipLine;
+        public bool UseGear, CycleGear, QuickFix, Flare, Photo, RadioNext, AskJuneRadio, SkipLine, Lights;
         public int Choice; // -1 = none
 
         public static PlayerCommands None => new PlayerCommands { Choice = -1 };
@@ -33,6 +33,7 @@ namespace OneLastDrive.Core
         public float BestDrift;
         public bool JuneHurt, JuneHeard;
         public int Doodles;   // a silent page: drawings June has made in the corner (SilenceRule)
+        public int StarsNamed;   // a lights-off page: constellations June has named (LevelDef.StarTalk)
 
         public LevelProgress Clone()
         {
@@ -51,6 +52,7 @@ namespace OneLastDrive.Core
                 JuneHurt = JuneHurt,
                 JuneHeard = JuneHeard,
                 Doodles = Doodles,
+                StarsNamed = StarsNamed,
             };
             if (Finds != null)
             {
@@ -92,6 +94,9 @@ namespace OneLastDrive.Core
         private readonly HashSet<int> _whipped = new HashSet<int>();
         /// <summary>The car is in a slide: drifting, well across its line (a drift for Ink, Rush and the tail-whip).</summary>
         public bool Sliding => _sliding;
+        /// <summary>The headlights switched off by the player, on a page whose rule it is (LevelDef.LightsRule).</summary>
+        public bool LightsOff { get; private set; }
+        private float _darkTime;
         /// <summary>Circling a fuel stop under siege (LevelDef.Donut), June filling the tank.</summary>
         public bool Circling { get; private set; }
         /// <summary>The page's score as it's driven (Pages.cs), and its grade once it's finished.</summary>
@@ -306,6 +311,7 @@ namespace OneLastDrive.Core
 
             RunScript();
             UpdatePlayerModifiers();
+            Lights(cmd.Lights, dt);
 
             DriveInput drive = cmd.Drive;
             Circle(drive, dt);
@@ -869,6 +875,35 @@ namespace OneLastDrive.Core
             if (closing > 6f) ShakeAllLatched = true;
             Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(c.Point, Player.Position.Y + 0.6f), closing, u.Id, closing > 14f ? "KRUNCH" : "SLAM"));
             if (closing > 16f) Moment(ComicMoment.BigRam, "KRUNCH!");
+        }
+
+        /// <summary>
+        /// Lights off (docs/NINE_LEVELS.md page 6). The player switches the headlights; with them off the sky fills with
+        /// stars, and after a few seconds of dark driving June names the next constellation (LevelDef.StarTalk, in
+        /// order; each is kept, through a restart from a checkpoint). That counts as hearing her, for the Kept tick.
+        /// Lights back on stops her mid-sentence. The Panel Run is driven dark, as frame 5 is: the headlights come on
+        /// for the frame itself (the view's freeze).
+        /// </summary>
+        private void Lights(bool toggle, float dt)
+        {
+            if (!Def.LightsRule) return;
+            bool off = LightsOff;
+            if (toggle) off = !off;
+            if (InPanelRun) off = true;
+            if (off != LightsOff)
+            {
+                LightsOff = off;
+                Emit(new SimEvent(SimEventType.LightsSwitched, Player.Position, 0f, off ? 1 : 0, null));
+                if (!off && Dialogue.Current != null && Def.StarTalk.Contains(Dialogue.Current.Id)) Dialogue.Stop();
+                _darkTime = 0f;
+            }
+            if (!LightsOff || Progress.StarsNamed >= Def.StarTalk.Count || Dialogue.Busy || Player.Speed < 3f) return;
+            _darkTime += dt;
+            if (_darkTime < 6f) return;
+            _darkTime = 0f;
+            if (Def.Conversations.TryGetValue(Def.StarTalk[Progress.StarsNamed], out var talk)) Dialogue.Play(talk);
+            Progress.StarsNamed++;
+            Progress.JuneHeard = true;
         }
 
         /// <summary>

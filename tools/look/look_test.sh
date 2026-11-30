@@ -12,7 +12,7 @@
 #   tools/look/look_test.sh --source preview         the cloud preview's frames (tools/preview): when no Unity can run;
 #                                                    a stand-in for the game, not the game
 # Options:
-#   --shots 3:700,3:1600,3:4200,8:900,8:2400   level:metres on the main road (these by default)
+#   --shots 3:700,3:1600,3:4200,6:1300,6:2700   level:metres on the main road (these by default)
 #   --out <dir>        where the report goes (default Builds/LookTest/<date>-<source>)
 #   --max-off <n>      exit 1 when more than n measures are off in all (a gate for CI or before a build)
 #   --tier 0|1|2       the graphics tier the game draws at (default 2, High)
@@ -22,7 +22,7 @@ set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 SOURCE=unity
 ARG=""
-SHOTS="3:700,3:1600,3:4200,8:900,8:2400"
+SHOTS="3:700,3:1600,3:4200,6:1300,6:2700"
 OUT=""
 MAXOFF=-1
 TIER=2

@@ -170,6 +170,39 @@ Tests (`sim/OneLastDrive.Sim.Tests/CoreTests.cs`):
 - **Test:** `PlaythroughTests.Page5TailWhipIsCompletable`. The robot finishes in about 3.4 minutes. It whips five
   riders, fills the tank circling the pumps, and brings the grader down with three whips.
 
+## Page 6: Lights off
+
+`Core/Levels/Level06Caprock.cs` (the script's page 6; it was Level 8, Under the Stars):
+
+- **The road** is 5,200 m on the high plain, 40 to 48 m up. It runs from the barn where the Coronet waited, over the
+  plain past its landmarks, to the overlook on the caprock's edge at 3,440 m. Then come three switchbacks down to the
+  plain below, and the run south-west into frame 5.
+- **The car** is the Coronet Skyliner, roof down. The page is calm throughout: no fail state, the minimal HUD, and the
+  goals optional (photos, fuel caches, the radio, the overlook).
+- **Lights off** (`LevelDef.LightsRule`, `LevelSim.Lights`):
+  - LIGHTS (L on a keyboard; a pill beside RADIO on a phone) switches the headlights.
+  - With them off, the sky's stars come up. After six seconds of dark driving, June names the next constellation:
+    the Big Dipper and Polaris, Cassiopeia, Cygnus, Lyra, and then she asks Cal to name one (the Kite).
+  - Each one she names is kept (`LevelProgress.StarsNamed`) and counts as hearing her, for the Kept tick.
+  - Lights back on stops her mid-sentence and puts the constellations' lines away.
+  - The road is lit only by the night sky and the dash, so it's slower and harder to read. The page's prompts say to
+    turn the lights on for the switchbacks.
+  - Not built yet: the radio's beat for the rhythm drifts.
+- **The overlook** (stop there to start it): Cal teaches June to change gear in the empty car park. Then he sleeps
+  an hour, the first time since Pontiac, and June keeps watch under the whole sky, the dead moving far off on the plain
+  below. The overlook's camera drifts up to the sky while they talk.
+- **The Panel Run** runs from 4,600 m to the end of the road at 5,200 m, and it's driven dark: the lights go off
+  for it.
+  - The road ends heading south-west, so the panel's camera, on the car's right, looks south-east. That's where the
+    night sky's Milky Way stands from the horizon, low on the right and up out of the frame on the left, as frame 5
+    has it (`CoreTests.Page6EndsFacingTheMilkyWayWithNothingInFront`).
+  - The camera ends 14 m from the car's lane, 1.3 m up, with a 70-degree lens. The car is at 0.44 across, its wheels
+    0.17 up.
+  - The headlights come on by themselves for the frame (`PanelFreeze`).
+- **Test:** `PlaythroughTests.Page6LightsOffCompletesWithTheStarsAndTheOverlook`. The robot drives dark on the plain
+  and into the frame, with the lights on for the switchbacks. June names all five, the robot stops at the overlook, and
+  it finishes in about 4.7 minutes, earning Kept.
+
 ## Seeing it in Unity
 
 `-lookPanel 1` on the look capture (`Game/LookCapture.cs`, [tools/look/README.md](../tools/look/README.md)):
