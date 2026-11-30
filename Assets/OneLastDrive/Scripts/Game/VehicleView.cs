@@ -329,9 +329,8 @@ namespace OneLastDrive.Game
             g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
                       new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
             col.color = g;
-            var r = ps.GetComponent<ParticleSystemRenderer>();
-            if (mat != null) r.sharedMaterial = mat;
-            r.maxParticleSize = 0.25f;      // (of the screen: smoke trailing past the chase camera never fills it)
+            // (A quarter of the screen at most: smoke trailing past the chase camera never fills it.)
+            ComicMaterials.UseEffect(ps.GetComponent<ParticleSystemRenderer>(), mat, 0.25f);
             return ps;
         }
 
