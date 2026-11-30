@@ -1,0 +1,6 @@
+[TrampleDiag] corn edge at s=791 side=1 d=15.2; verge_grass at s=734 side=-1 d=8.5
+[TrampleDiag] corn: drove (761,3.0) -> (797,35.2); _OLD_TrampleArea=(71.00, 708.50, 0.01, 1.00)
+[TrampleDiag] verge grass: drove (716,-2.5) -> (738,-11.5)
+[TrampleDiag] after Dispose (menus): _OLD_TrampleArea=(0.00, 0.00, 0.00, 0.00)
+[TrampleDiag] the level started again: _OLD_TrampleArea=(1.00, 548.50, 0.01, 1.00)
+[TrampleDiag] restart frame rendered; _OLD_TrampleArea=(1.00, 548.50, 0.01, 1.00)
