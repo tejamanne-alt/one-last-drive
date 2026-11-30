@@ -126,6 +126,12 @@ namespace OneLastDrive.Game
                     session.Dispose();
                     break;
                 }
+                if (Arg("-wreckCapture") != null)   // DIAG: a wreck's smoke and fire after ShowWrecked repaints it
+                {
+                    yield return WreckCapture(session, cam.Cam, outDir, name, w, h);
+                    session.Dispose();
+                    break;
+                }
                 if (Arg("-fxCapture") != null)   // DIAG: the fire-squares test
                 {
                     yield return FxCapture(session, cam.Cam, outDir, name, w, h);
@@ -280,6 +286,35 @@ namespace OneLastDrive.Game
                 Debug.Log($"[CornDiag] {tag}: car at ({pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}) s={s:F0} d={side * d:F1} yaw={yaw * Mathf.Rad2Deg:F0}; camera {cam.transform.position}; _OLD_ViewFocus={focus}; corn within 6 m of the car: {(Near(corn, pos, 6f) ? "yes" : "no")}");
                 File.WriteAllBytes(Path.Combine(outDir, $"{name}_{tag}.png"), Render(cam, w, h));
             }
+        }
+
+        // DIAG (diag-grass-capture only): the fire squares over the wrecked tow-rig. A car's view 12 m ahead of the chase
+        // camera, broadside, wrecked as EntityViews wrecks one: ShowWrecked again each time its wreck amount moves (0.2,
+        // 0.6, 1), so the repaint after the first call finds the smoke and fire that the first call made. Frames 1 s after.
+        private IEnumerator WreckCapture(DriveSession session, Camera cam, string outDir, string name, int w, int h)
+        {
+            var spec = session.Sim.Player.Spec;
+            var v = VehicleView.Create(spec, transform, Palette.Hex(spec.PaintHex));
+            var t = cam.transform;
+            var fwd = Vector3.ProjectOnPlane(t.forward, Vector3.up).normalized;
+            var pos = t.position + fwd * 12f;
+            pos.y = session.PlayerView.transform.position.y;
+            v.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(Vector3.Cross(Vector3.up, fwd)));
+            foreach (float k in new[] { 0.2f, 0.6f, 1f })
+            {
+                v.ShowWrecked(k);
+                for (int i = 0; i < 15; i++) { yield return null; session.Update(0f, false); }
+            }
+            for (int i = 0; i < 30; i++) { yield return null; session.Update(0f, false); }
+            foreach (var r in v.GetComponentsInChildren<ParticleSystemRenderer>(true))
+            {
+                var m = r.sharedMaterial; var ps = r.GetComponent<ParticleSystem>();
+                Debug.Log($"[WreckDiag] {r.name} (under {r.transform.parent?.name}): particles={(ps != null ? ps.particleCount : -1)} " +
+                          $"material={(m != null ? m.name : "null")} shader={(m != null ? m.shader.name : "null")} " +
+                          $"mainTex={(m != null && m.mainTexture != null ? m.mainTexture.name : "null")}");
+            }
+            File.WriteAllBytes(Path.Combine(outDir, name + "_wreck_1s.png"), Render(cam, w, h));
+            Debug.Log("[WreckDiag] rendered");
         }
 
         private static void LogFx(string when)
