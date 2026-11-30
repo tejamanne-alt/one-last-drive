@@ -112,8 +112,11 @@ namespace OneLastDrive.Game
             var t = Touchscreen.current.touches[i];
             position = t.position.ReadValue();
             began = t.press.wasPressedThisFrame;
-            return t.press.isPressed;
+            return t.press.isPressed || (DiagCountQuickTaps && began);   // DIAG: the switch is branch-only
         }
+
+        /// <summary>DIAG (diag-grass-capture only): also count a touch that went down and up within one frame.</summary>
+        public static bool DiagCountQuickTaps;
 
         public static Vector3 Acceleration
         {

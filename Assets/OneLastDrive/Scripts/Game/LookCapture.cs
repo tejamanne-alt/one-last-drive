@@ -425,6 +425,21 @@ namespace OneLastDrive.Game
             Touch(2, UnityEngine.InputSystem.TouchPhase.Ended, pGas);
             yield return Frames(4, "B all released");
             File.WriteAllBytes(Path.Combine(outDir, name + "_photo_B.png"), Render(cam, w, h));
+
+            // C: a quick tap, down and up within one frame (one input update), as a brisk tap on a phone at 30 fps or in a
+            // slow frame can be. D: the same, with RawInput counting wasPressedThisFrame too.
+            foreach (bool quick in new[] { false, true })
+            {
+                string tag = quick ? "D" : "C";
+                RawInput.DiagCountQuickTaps = quick;
+                session.Sim.Run.Photos.Remove(lm.Id);
+                Place();
+                yield return Frames(5, tag + " reset");
+                Touch(4, UnityEngine.InputSystem.TouchPhase.Began, pPhoto);
+                Touch(4, UnityEngine.InputSystem.TouchPhase.Ended, pPhoto);
+                yield return Frames(6, tag + " quick tap (down+up in one frame)" + (quick ? ", counting wasPressedThisFrame" : ""));
+            }
+            RawInput.DiagCountQuickTaps = false;
             Debug.Log($"[PhotoDiag] done: photos={session.Sim.Run.Photos.Count}, photo commands consumed={session.DiagPhotoCmds}");
 #else
             Debug.LogError("[PhotoDiag] built without the Input System package");
