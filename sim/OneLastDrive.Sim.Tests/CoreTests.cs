@@ -543,6 +543,119 @@ public class CoreTests
     }
 
     [Fact]
+    public void ACrowdFromOneSideClosesRoundAParkedCar()
+    {
+        // Owner, 30 Nov 2026: "The zombies are not attacking the car sometimes." Twelve of them in a knot off the car's
+        // left front: the first few at the car used to hold the rest off behind them, five standing about for good.
+        var sim = new LevelSim(MiniLevel(null), Level03Springfield.FreshRun());
+        sim.Player.PlaceOnTrack(sim.Track, 0, 100f, 0f);
+        var rng = new Rng(3);
+        Vector2 knot = sim.Player.ToWorld(new Vector2(-7f, 1.5f));
+        for (int i = 0; i < 12; i++) sim.Zombies.Spawn(ZombieType.Shambler, knot + rng.InsideCircle(1.5f), 0);
+        foreach (var z in sim.Zombies.All) z.State = ZombieState.Chase;
+        Run(sim, 16f, s => new PlayerCommands { Choice = -1 });
+        int inReach = 0, farSide = 0;
+        foreach (var z in sim.Zombies.All)
+        {
+            if (z.State != ZombieState.Attacking) continue;
+            float gap = Vector2.Distance(z.Pos2, sim.Player.Box.ClosestPoint(z.Pos2)) - z.Radius;
+            if (gap < ZombieSystem.WalkerReach) inReach++;
+            if (sim.Player.ToLocal(z.Pos2).X > sim.Player.Spec.HalfWidth) farSide++;
+        }
+        _out.WriteLine($"at the car and in reach {inReach} of 12, round on the far side {farSide}");
+        Assert.Equal(12, inReach);
+        Assert.True(farSide >= 3, "the ones that find the near side full go round");
+    }
+
+    [Fact]
+    public void EachBlowLandsAsTheSwingComesRound()
+    {
+        // The view swings the fists down as Zombie.AttackPhase comes round to 1: the blow has to land then.
+        var sim = new LevelSim(MiniLevel(null), Level03Springfield.FreshRun());
+        sim.Player.PlaceOnTrack(sim.Track, 0, 100f, 0f);
+        sim.Zombies.Spawn(ZombieType.Shambler, sim.Player.ToWorld(new Vector2(-4f, 0f)), 0);
+        var z = sim.Zombies.All[0];
+        z.State = ZombieState.Chase;
+        var events = new List<SimEvent>();
+        int blows = 0;
+        float last = 0f;
+        Run(sim, 12f, s =>
+        {
+            s.DrainEvents(events);
+            bool blow = events.Exists(e => e.Type == SimEventType.ZombieBlow);
+            events.Clear();
+            if (blow)
+            {
+                blows++;
+                Assert.True(last > 0.9f && z.AttackPhase < 0.15f, $"the blow landed at phase {last:0.00} (now {z.AttackPhase:0.00})");
+            }
+            last = z.AttackPhase;
+            return new PlayerCommands { Choice = -1 };
+        });
+        Assert.True(blows >= 6);
+    }
+
+    [Fact]
+    public void RammingACrowdCostsSpeedByHowManyAreHit()
+    {
+        // Owner, 30 Nov 2026: "the car impact with number of zombies should affect the car speed accordingly". Coasting at
+        // 180 km/h through a line of shamblers in the lane: each costs its share of the car's momentum.
+        float Loss(int n, out int killed)
+        {
+            var sim = new LevelSim(MiniLevel(null), Level03Springfield.FreshRun());
+            sim.Player.PlaceOnTrack(sim.Track, 0, 200f, 0f);
+            sim.Player.Velocity = sim.Player.Forward * 50f;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 w = sim.Track.Main.WorldAt(262f + i * 3f, (i % 3 - 1) * 0.5f);
+                sim.Zombies.Spawn(ZombieType.Shambler, new Vector2(w.X, w.Z), 0);
+            }
+            Run(sim, 2.2f, s => new PlayerCommands { Choice = -1 });
+            killed = sim.Zombies.KillCount;
+            return (50f - sim.Player.Speed) * 3.6f;
+        }
+        float drag = Loss(0, out _);
+        float one = Loss(1, out int k1) - drag;
+        float ten = Loss(10, out int k10) - drag;
+        _out.WriteLine($"one hit costs {one:0.0} km/h, ten {ten:0.0} km/h (killed {k1} and {k10})");
+        Assert.Equal(1, k1);
+        Assert.Equal(10, k10);
+        Assert.InRange(one, 4f, 9f);
+        Assert.True(ten > 40f, "ten of them take a big bite out of the car's speed");
+        Assert.True(ten > one * 7f, "by how many are hit");
+    }
+
+    [Fact]
+    public void ACarCrawlingIntoACrowdIsHeldBackAndGrabbed()
+    {
+        // A car nosing into a crowd used to push them aside like skittles and lose nothing to them.
+        LevelSim Crowd(bool crowd) => new LevelSim(MiniLevel(crowd ? k => k.Horde(ZombieType.Shambler, 140, 0f, 14, 3f) : null), Level03Springfield.FreshRun());
+        // Rolling into them at a jog with the foot off: the bodies against the bumper stop it short.
+        float Rolled(bool crowd)
+        {
+            var sim = Crowd(crowd);
+            sim.Player.PlaceOnTrack(sim.Track, 0, 128f, 0f);
+            sim.Player.Velocity = sim.Player.Forward * 6f;
+            Run(sim, 8f, s => new PlayerCommands { Choice = -1 });
+            return sim.Player.Loc.MainS - 128f;
+        }
+        float clear = Rolled(false), packed = Rolled(true);
+        // Driving through at a jog: some grab hold.
+        var through = Crowd(true);
+        through.Player.PlaceOnTrack(through.Track, 0, 120f, 0f);
+        var events = new List<SimEvent>();
+        Run(through, 12f, s =>
+        {
+            s.DrainEvents(events);
+            return new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = s.Player.Speed < 6f ? 0.5f : 0f } };
+        });
+        int grabbed = events.FindAll(e => e.Type == SimEventType.ZombieLatched).Count;
+        _out.WriteLine($"rolled {clear:0.0} m on an empty road, {packed:0.0} m into the crowd; driving through, {grabbed} grabbed on");
+        Assert.True(packed < clear - 3f, "the crowd holds the car back");
+        Assert.True(grabbed >= 1, "and some of them grab hold of a car crawling through");
+    }
+
+    [Fact]
     public void ARunnerSprintingAtAParkedCarGoesForItInsteadOfBouncingOff()
     {
         var sim = new LevelSim(MiniLevel(k => k.Horde(ZombieType.Runner, 45, 0f, 1, 0.1f)), Level03Springfield.FreshRun());

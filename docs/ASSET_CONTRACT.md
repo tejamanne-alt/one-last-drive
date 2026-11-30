@@ -318,7 +318,7 @@ cars kit's `Front` marker. They all come from Meshy
 - **The infected carry clips** from their `*_animations.fbx`: `WalkSlow` (Walk_Slowly_and_Look_Around),
   `Walk`, `Run`, `Hit` (Hit_Reaction_to_Waist or Hit_Reaction_1, turned to face forward), `Thrown`
   (Shot_and_Blown_Back) and `Fall` (Shot_in_the_Back_and_Fall), both pinned in place since the game
-  moves the body, and `Attack` (Zombie_Scream). Each goes out as an FBX take, `Armature|<clip>`, keyed
+  moves the body, and `Attack` (Zombie_Scream; baked, but the game poses the blows at the car in code instead, [ZOMBIES.md](ZOMBIES.md)). Each goes out as an FBX take, `Armature|<clip>`, keyed
   15 times a second; Unity imports them as legacy animation and `CharacterPuppet` plays them by name,
   every frame. The manifest lists them with their length in seconds (`"clips"`) and adds
   `"clip_source"`. Two are trimmed at the bake (`ZOMBIE_CLIPS` in `meshy_import.py`): `WalkSlow` keeps only

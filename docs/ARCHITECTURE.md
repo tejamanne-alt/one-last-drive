@@ -35,7 +35,7 @@ tools/
 | `Vehicles.cs` | The nine fictional brands (the run starts in the Vance Stallion GT, Cal's own car) plus the Rust Saints' bike, raider and war-rig, with handling and survival numbers. |
 | `Damage.cs` | The five parts (engine, tires, armor, fuel tank, windshield/lights), hit zones, armor soak, and what damage does to handling. |
 | `Upgrades.cs` | The four upgrade trees and the chassis-family carry-over rule. |
-| `Zombies.cs` | Shamblers, runners (latch on, shake them off), bloaters (burst; push a wreck into them), brutes (stop small cars dead), night speed, headlight slowdown. |
+| `Zombies.cs` | Shamblers, runners (latch on, shake them off), bloaters (burst; push a wreck into them), brutes (stop small cars dead), night speed, headlight slowdown; places round a slow car, blows timed for the view, the speed each body hit costs ([ZOMBIES.md](ZOMBIES.md)). |
 | `Gangs.cs` | Rust Saints AI (approach, flank, side-swipe, ram, brake-check, retreat) and the boss war-rig with its hook, barrels, side rams and weak points. |
 | `LevelSim.cs` | One level being played: fixed 60 Hz `Tick`, collisions between everything, fuel, Rush, gear, June's abilities, photos, overlooks, radio, salvage, checkpoints, fail and finish. Emits `SimEvent`s. |
 | `Dialogue.cs` | Conversations with timed choices that never stop the car, and Bond-tiered barks. |

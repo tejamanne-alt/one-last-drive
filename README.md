@@ -94,7 +94,7 @@ the package is missing, the game falls back to the old Input Manager and the axe
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/WORLD.md](docs/WORLD.md) (the land, scenery and towns off the road),
 [docs/RENDERING.md](docs/RENDERING.md),
-[docs/AUDIO.md](docs/AUDIO.md), [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md), [docs/SIDE_ON.md](docs/SIDE_ON.md) (the side-on, 2.5D levels) and [docs/LEVEL_SHEET.md](docs/LEVEL_SHEET.md) (nine Route 66 levels: places, light, sections, cinematic moments).
+[docs/AUDIO.md](docs/AUDIO.md), [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md), [docs/SIDE_ON.md](docs/SIDE_ON.md) (the side-on, 2.5D levels), [docs/ZOMBIES.md](docs/ZOMBIES.md) (how the dead get at the car and what hitting them costs) and [docs/LEVEL_SHEET.md](docs/LEVEL_SHEET.md) (nine Route 66 levels: places, light, sections, cinematic moments).
 
 ## Checks that run without Unity
 

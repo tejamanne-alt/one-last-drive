@@ -9,6 +9,7 @@ namespace OneLastDrive.Game
         Shamble, Run, Waddle, Stomp, Latched, Flung, Down, Ride, Cheer,
         Cling,   // lying face down on a panel (the root is laid flat by the caller), clawing at the glass ahead
         Hang,    // hanging off a car's door, leaning in (the caller leans the root), hands over the roof line
+        Pound,   // standing at a car beating on it, each blow landing as Phase comes round to 1
     }
 
     /// <summary>
@@ -32,15 +33,30 @@ namespace OneLastDrive.Game
         public float Speed = 1f;      // animation speed multiplier
         public Vector3 LookTarget;    // world point for the head, when HasLook
         public bool HasLook;
+        /// <summary>Pound: how far through the swing to the next blow, 0 just after one lands to 1 as the next lands.</summary>
+        public float Phase;
+        /// <summary>Pound: how high what it beats on stands, 0 a bonnet or boot lid at its hips, 1 a roof or window at its chest.</summary>
+        public float Reach = 1f;
+        /// <summary>Pound: the arm that swings, -1 the left, 1 the right (the other hand braced on the car), 0 both together.</summary>
+        public int Lead;
 
         private Transform _torso, _head, _armL, _armR, _legL, _legR, _prop;
         private Vector3 _torsoRest;
 
         // Skinned humanoids: bones, and each one's rest rotation relative to this root (arms hanging down).
         private bool _skinned;
-        private Transform _hips, _shinL, _shinR;
-        private Quaternion _rHips, _rHead, _rArmL, _rArmR, _rLegL, _rLegR, _rShinL, _rShinR;
+        private Transform _hips, _shinL, _shinR, _foreL, _foreR;
+        private Quaternion _rHips, _rHead, _rArmL, _rArmR, _rLegL, _rLegR, _rShinL, _rShinR, _rForeL, _rForeR;
         private Vector3 _hipsRest;
+        // The whole skeleton and its rest: a pose turns only the main joints, so the rest (spine, neck, hands) go back to
+        // rest when a clip hands the bones back; and what was drawn last, to fade into a new pose or clip from.
+        private Transform[] _bones;
+        private Quaternion[] _boneRest, _boneFrom;
+        private Vector3 _hipsFrom;
+        private float _fade = 1f;
+        private PuppetPose _drawnPose;
+        private bool _drawnClip, _drawn;
+        private const float PoseFade = 0.2f;   // seconds to turn from one pose (or clip) into the next
         // Seated in a low car: shins angled well forward into the footwell and the back reclined a little, so the feet
         // stay above the floor and the head under the roof (a straight-down shin put the feet through the floor).
         private const float ShinForward = 72f;   // seated shin angle off vertical, degrees
@@ -112,9 +128,17 @@ namespace OneLastDrive.Game
             _rLegR = Rest(_legR);
             _rShinL = Rest(_shinL);
             _rShinR = Rest(_shinR);
-            _rArmL = HangDown(_armL, ModelLibrary.Find(t, "LeftLowerArm"));
-            _rArmR = HangDown(_armR, ModelLibrary.Find(t, "RightLowerArm"));
+            _foreL = ModelLibrary.Find(t, "LeftLowerArm");
+            _foreR = ModelLibrary.Find(t, "RightLowerArm");
+            _rArmL = HangDown(_armL, _foreL, out var hangL);
+            _rArmR = HangDown(_armR, _foreR, out var hangR);
+            _rForeL = hangL * Rest(_foreL);
+            _rForeR = hangR * Rest(_foreR);
             _hipsRest = _hips.localPosition;
+            _bones = _hips.GetComponentsInChildren<Transform>();
+            _boneRest = new Quaternion[_bones.Length];
+            _boneFrom = new Quaternion[_bones.Length];
+            for (int i = 0; i < _bones.Length; i++) _boneRest[i] = _bones[i].localRotation;
         }
 
         /// <summary>The model's clips by their short name ("Armature|Walk" plays as "Walk"); none for most models.</summary>
@@ -145,9 +169,15 @@ namespace OneLastDrive.Game
         /// <summary>Forget the clip in play (a pooled character taking a new part starts clean, with no fade).</summary>
         public void ResetClips()
         {
+            StopClips();
+            Clip = null;
+            _drawn = false;
+        }
+
+        private void StopClips()
+        {
             if (_anim != null) _anim.Stop();
             _clip = _prevClip = null;
-            Clip = null;
         }
 
         /// <summary>
@@ -160,7 +190,7 @@ namespace OneLastDrive.Game
             string want = HasClip(Clip) ? Clip : null;
             if (want == null)
             {
-                if (_clip != null) ResetClips();
+                if (_clip != null) StopClips();
                 return false;
             }
             if (want != _clip)
@@ -201,8 +231,9 @@ namespace OneLastDrive.Game
         /// hands clear the body (a few degrees for most; wide round the bloater's belly and the brute's bulk).
         /// The rest rotation that turns the upper arm that way.
         /// </summary>
-        private Quaternion HangDown(Transform upper, Transform lower)
+        private Quaternion HangDown(Transform upper, Transform lower, out Quaternion hang)
         {
+            hang = Quaternion.identity;
             if (upper == null) return Quaternion.identity;
             if (lower == null) return Rest(upper);
             var inv = Quaternion.Inverse(transform.rotation);
@@ -210,7 +241,8 @@ namespace OneLastDrive.Game
             float side = Mathf.Sign(transform.InverseTransformPoint(upper.position).x);
             float a = Mathf.Clamp(ArmClear, 0f, 60f) * Mathf.Deg2Rad;
             Vector3 down = new Vector3(side * Mathf.Sin(a), -Mathf.Cos(a), 0f);
-            return Quaternion.FromToRotation(dir, down) * Rest(upper);
+            hang = Quaternion.FromToRotation(dir, down);
+            return hang * Rest(upper);
         }
 
         /// <summary>Hip height above the model's feet, at rest: where a seat node puts the character.</summary>
@@ -232,9 +264,30 @@ namespace OneLastDrive.Game
 
         private void LateUpdate()
         {
-            _time += Time.deltaTime * Speed;
-            if (UpdateClips(Time.deltaTime)) return;
-            Apply(_time + Seed);
+            float dt = Time.deltaTime;
+            _time += dt * Speed;
+            bool clip = _anim != null && HasClip(Clip);
+            // A new pose, or a clip handing over to a pose or taking over from one: fade from what was drawn last (a body
+            // used to snap from its walk into its blows, or from its blows into its fall).
+            if (_skinned && _drawn && (clip != _drawnClip || (!clip && Pose != _drawnPose)))
+            {
+                for (int i = 0; i < _bones.Length; i++) _boneFrom[i] = _bones[i].localRotation;
+                _hipsFrom = _hips.localPosition;
+                _fade = 0f;
+                // The bones a pose leaves alone go back to rest, not to the clip's last frame.
+                if (!clip) for (int i = 0; i < _bones.Length; i++) _bones[i].localRotation = _boneRest[i];
+            }
+            _drawnClip = clip;
+            _drawnPose = Pose;
+            _drawn = true;
+            if (!UpdateClips(dt)) Apply(_time + Seed);
+            if (_skinned && _fade < 1f)
+            {
+                _fade = Mathf.Min(1f, _fade + dt / PoseFade);
+                float k = Mathf.SmoothStep(0f, 1f, _fade);
+                for (int i = 0; i < _bones.Length; i++) _bones[i].localRotation = Quaternion.Slerp(_boneFrom[i], _bones[i].localRotation, k);
+                _hips.localPosition = Vector3.Lerp(_hipsFrom, _hips.localPosition, k);
+            }
         }
 
         /// <summary>Forces the pose to update now (used when snapping a cutscene panel).</summary>
@@ -251,6 +304,7 @@ namespace OneLastDrive.Game
             Vector3 torsoOff = Vector3.zero;
             Quaternion torso = Quaternion.identity, head = Quaternion.identity;
             Quaternion armL = Quaternion.identity, armR = Quaternion.identity, legL = Quaternion.identity, legR = Quaternion.identity;
+            float elbowL = 0f, elbowR = 0f;   // skinned: forearms bent up from the line of the upper arm, degrees
 
             switch (Pose)
             {
@@ -342,9 +396,14 @@ namespace OneLastDrive.Game
                 {
                     // Body frame: "up" runs along the panel to the glass. Arms reach past the head and claw at it in
                     // turn, the head is lifted to look in, the back arches and the legs kick for a hold.
+                    // The forearms bend down so the hands lie on the glass (straight, they stuck up in the air off a
+                    // sloping window; the playtest of 30 Nov 2026), one beating on it as the other claws.
                     float claw = t * 8.5f;
-                    armL = XYZ(-168f + Mathf.Sin(claw) * 20f, 0f, 30f + Mathf.Cos(claw) * 6f);
-                    armR = XYZ(-168f + Mathf.Sin(claw + 2.2f) * 20f, 0f, -30f - Mathf.Cos(claw + 2.2f) * 6f);
+                    float beat = Mathf.Repeat(t * 1.3f, 1f);
+                    armL = XYZ(-150f + Mathf.Sin(claw) * 10f, 0f, 34f + Mathf.Cos(claw) * 6f);
+                    armR = XYZ(-140f - 30f * Mathf.Sin(beat * Mathf.PI), 0f, -30f);
+                    elbowL = 40f + Mathf.Sin(claw) * 15f;
+                    elbowR = 30f + 60f * Mathf.Sin(beat * Mathf.PI);
                     head = X(-52f + Mathf.Sin(t * 3.1f) * 6f);
                     torso = XYZ(-10f, 0f, Mathf.Sin(t * 2.3f) * 4f);
                     // Thighs swung toward the face, which is down: the legs hang over the end of the car, kicking.
@@ -355,13 +414,38 @@ namespace OneLastDrive.Game
                 case PuppetPose.Hang:
                 {
                     // Hands up over the roof line, one gripping, one clawing; feet scrabbling at the road.
+                    // The left hand hooked over the roof line (elbow bent over it), the right beating on the window.
                     float claw = t * 7.5f;
-                    armL = XYZ(-128f + Mathf.Sin(claw) * 16f, 0f, 14f);
-                    armR = XYZ(-138f + Mathf.Sin(claw + 2.6f) * 6f, 0f, -14f);
+                    float beat = Mathf.Repeat(t * 1.4f, 1f);
+                    armL = XYZ(-150f + Mathf.Sin(claw) * 6f, 0f, 14f);
+                    elbowL = 70f;
+                    Swing(beat, -95f, out float swing, out float bend, out _);
+                    armR = XYZ(swing * 0.7f - 30f, 0f, -14f);
+                    elbowR = bend * 0.8f;
                     head = X(-14f + Mathf.Sin(t * 2.7f) * 5f);
                     torso = XYZ(4f, 0f, Mathf.Sin(t * 3.3f) * 5f);
                     legL = X(18f + Mathf.Sin(t * 9f) * 22f);
                     legR = X(18f - Mathf.Sin(t * 9f) * 22f);
+                    break;
+                }
+                case PuppetPose.Pound:
+                {
+                    // At the car beating on it (owner, 30 Nov 2026: "the attacks are not realistic"; they stood at the car
+                    // playing a scream). Feet planted, leaning over what it beats on, deeper over a bonnet than at a door;
+                    // the swinging arm (or both) goes up, cocks and comes down hard on the panel or glass as the blow lands;
+                    // the other hand braced flat on the car.
+                    float lean = Mathf.Lerp(34f, 20f, Reach), strike = Mathf.Lerp(-58f, -90f, Reach);
+                    Swing(Phase, strike, out float arm, out float bend, out float body);
+                    float shake = Mathf.Sin(t * 23f) * 2f;
+                    torso = XYZ(lean + body, Lead * 9f * Mathf.Clamp01(-body / 14f), Lead * -3f);
+                    head = XYZ(12f - body * 0.9f + shake, 0f, shake * 0.6f);
+                    float braced = strike + 10f;
+                    armL = XYZ(Lead <= 0 ? arm : braced, 0f, Lead <= 0 ? 12f : 8f);
+                    armR = XYZ(Lead >= 0 ? arm : braced, 0f, Lead >= 0 ? -12f : -8f);
+                    elbowL = Lead <= 0 ? bend : 30f;
+                    elbowR = Lead >= 0 ? bend : 30f;
+                    legL = X(-13f); legR = X(11f);
+                    torsoOff = new Vector3(0f, -0.03f, 0f);
                     break;
                 }
                 case PuppetPose.Flung:
@@ -393,7 +477,7 @@ namespace OneLastDrive.Game
 
             if (_skinned)
             {
-                ApplySkinned(torso, head, armL, armR, legL, legR, torsoOff);
+                ApplySkinned(torso, head, armL, armR, legL, legR, torsoOff, elbowL, elbowR);
                 return;
             }
             Set(_torso, torso); Set(_head, head);
@@ -402,7 +486,8 @@ namespace OneLastDrive.Game
         }
 
         /// <summary>The puppet's turns on the bones: torso at the hips; head and arms ride the torso; legs from the root.</summary>
-        private void ApplySkinned(Quaternion torso, Quaternion head, Quaternion armL, Quaternion armR, Quaternion legL, Quaternion legR, Vector3 torsoOff)
+        private void ApplySkinned(Quaternion torso, Quaternion head, Quaternion armL, Quaternion armR, Quaternion legL, Quaternion legR, Vector3 torsoOff,
+                                  float elbowL, float elbowR)
         {
             Quaternion root = transform.rotation;
             if (Forward(legL) > SeatedThigh && Forward(legR) > SeatedThigh) torso = torso * Quaternion.Euler(-SeatRecline, 0f, 0f);
@@ -412,8 +497,51 @@ namespace OneLastDrive.Game
             if (_head != null) _head.rotation = root * torso * head * _rHead;
             if (_armL != null) _armL.rotation = root * torso * armL * _rArmL;
             if (_armR != null) _armR.rotation = root * torso * armR * _rArmR;
+            // The forearm bends at the elbow up from the line the arm hangs in (0: as modelled, straight down the arm).
+            if (_foreL != null) _foreL.rotation = root * torso * armL * X(-elbowL) * _rForeL;
+            if (_foreR != null) _foreR.rotation = root * torso * armR * X(-elbowR) * _rForeR;
             Leg(_legL, _shinL, legL, _rLegL, _rShinL, root);
             Leg(_legR, _shinR, legR, _rLegR, _rShinR, root);
+        }
+
+        /// <summary>
+        /// One blow's swing, from the last blow landing (u = 0) to the next (u = 1): the fists bounce off, the arm goes back
+        /// up and bends till the fist is by the ear, holds there straining, then comes down hard, fastest as it lands.
+        /// Arm and elbow in degrees (the arm's swing as the poses give it, the elbow's bend), and how far the body rises
+        /// back from its lean with it.
+        /// </summary>
+        private static void Swing(float u, float strike, out float arm, out float elbow, out float body)
+        {
+            const float up = -165f, cocked = 105f, hit = 15f;
+            if (u < 0.12f)
+            {
+                float k = u / 0.12f;
+                arm = strike - 7f * Mathf.Sin(k * Mathf.PI);
+                elbow = hit + 10f * k;
+                body = 6f * (1f - k);
+            }
+            else if (u < 0.6f)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, (u - 0.12f) / 0.48f);
+                arm = Mathf.Lerp(strike, up, k);
+                elbow = Mathf.Lerp(hit + 10f, cocked, k);
+                body = -14f * k;
+            }
+            else if (u < 0.84f)
+            {
+                float k = (u - 0.6f) / 0.24f;
+                arm = up - 6f * k;
+                elbow = cocked + 8f * k;
+                body = -14f - 3f * k;
+            }
+            else
+            {
+                float k = (u - 0.84f) / 0.16f;
+                k *= k;
+                arm = Mathf.Lerp(up - 6f, strike, k);
+                elbow = Mathf.Lerp(cocked + 8f, hit, k);
+                body = Mathf.Lerp(-17f, 6f, k);
+            }
         }
 
         /// <summary>How far a pose swings a leg forward of hanging straight down, degrees.</summary>
