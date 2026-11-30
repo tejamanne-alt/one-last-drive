@@ -65,6 +65,19 @@ namespace OneLastDrive.Game
             public float arm_clear;   // degrees out from straight down that a skinned model's arms hang
             public string holds;      // the hand ("left" or "right") holding something modelled in it, kept low
             public Deck deck;         // vehicles: the top of the body along its length (riders lie on it)
+            public Letters[] lettering;   // words on the model's faces (a sign's), set as lettering in front of them
+        }
+
+        /// <summary>
+        /// Words on a model, as its manifest gives them: the text, where its middle is (model space, metres, in front of
+        /// the face it's on), how tall a line of it is (metres) and its colour.
+        /// </summary>
+        [System.Serializable]
+        public sealed class Letters
+        {
+            public string text, color;
+            public float[] at;
+            public float size;
         }
 
         /// <summary>
@@ -160,7 +173,38 @@ namespace OneLastDrive.Game
             }
             HideSwaps(model.transform);
             AddLods(model);
+            Letter(root.transform, MetaOf(kit, name));
             return root;
+        }
+
+        /// <summary>
+        /// A model's lettering (Meta.lettering), in the comic's hand-lettered face: the part-built kit's faces are
+        /// material swatches, tiled, which can't carry words (the DINER sign stood blank in the Unity check of
+        /// 30 Nov 2026). Facing the way the model faces (+Z), as the root turns and scales it.
+        /// </summary>
+        private static void Letter(Transform root, Meta meta)
+        {
+            if (meta.lettering == null) return;
+            const int px = 96;
+            foreach (var l in meta.lettering)
+            {
+                if (string.IsNullOrEmpty(l.text) || l.at == null || l.at.Length < 3 || l.size <= 0f) continue;
+                var go = new GameObject("Lettering");
+                go.transform.SetParent(root, false);
+                go.transform.localPosition = new Vector3(l.at[0], l.at[1], l.at[2]);
+                go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);   // a text mesh reads from its -Z side
+                var tm = go.AddComponent<TextMesh>();
+                tm.font = Fonts.Display;
+                tm.fontSize = px;
+                tm.characterSize = l.size * 10f / px;   // a line of a text mesh is fontSize * characterSize / 10 metres
+                tm.anchor = TextAnchor.MiddleCenter;
+                tm.alignment = TextAlignment.Center;
+                tm.color = Palette.Hex(l.color ?? "#A8271E");
+                tm.text = l.text;
+                var mr = go.GetComponent<MeshRenderer>();
+                mr.sharedMaterial = tm.font.material;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
         }
 
         /// <summary>

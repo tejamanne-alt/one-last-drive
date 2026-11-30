@@ -244,6 +244,11 @@ water tower and the windmill.
 - **Manifest.** `"source"` names the sheet and `"method": "parts"`; the windmill's wheel is its own `Rotor`,
   spinning about its axle. Sizes follow the sheets' proportions at a realistic scale, and the collision footprints
   in `World.cs` follow the models.
+- **Lettering.** The swatches are tiled, so they can't carry words. A sign's words are in its manifest instead, as
+  `"lettering"`: each has `text`, `at` (its middle in model space, metres, just in front of the face), `size` (a
+  line's height, metres) and `color`. The game sets them in the comic's lettering (Bangers) facing the way the model
+  faces (`ModelLibrary.Letter`). The diner sign reads EAT in its round face and DINER on the board under it. It
+  stood blank until 30 Nov 2026.
 
 `docs/previews/route66_vs_sheets.jpg` sets each model (from Meshy or from parts) beside its sheet's front view; `docs/previews/route66.png` is
 the whole kit in the game's shading.

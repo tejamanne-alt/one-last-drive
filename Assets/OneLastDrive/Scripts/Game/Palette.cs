@@ -127,9 +127,11 @@ namespace OneLastDrive.Game
                         // dawn came out a third too dark and with no gold in it in the Unity check of 30 Nov 2026 (L* 39
                         // against frame 2's 55). The sun is up in the east-north-east, behind the panel's camera on the
                         // return leg, so it lights the side of the car the frame sees.
-                        p.SkyTop = Hex("#8C9DB6"); p.SkyHorizon = Hex("#E2C9AE"); p.SkyGround = Hex("#8E7458");
+                        // (The sky cooled and brightened after the second check: it measured cream, b* +6, against frame
+                        // 2's pale blue-white, b* -3; the land matched frame 2's gold exactly, so the grade stays.)
+                        p.SkyTop = Hex("#93ABCB"); p.SkyHorizon = Hex("#DDD8D2"); p.SkyGround = Hex("#8E7458");
                         p.SunColor = Hex("#FFCB8E"); p.SunIntensity = 2.3f; p.AmbientColor = Hex("#8E8072"); p.ShadowTint = Hex("#64544A");
-                        p.SunDirection = new Vector3(-0.74f, -0.26f, -0.62f); p.FogColor = Hex("#D8BE9E");
+                        p.SunDirection = new Vector3(-0.74f, -0.26f, -0.62f); p.FogColor = Hex("#DACBB6");
                         p.GradeTint = Hex("#FFF8EE"); p.GradeSaturation = 0.8f; p.Exposure = 0.95f; p.Contrast = 1.15f;
                         p.Stars = 0f; p.FogStart = 60f; p.FogEnd = 1500f;
                     }

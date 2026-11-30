@@ -38,9 +38,9 @@ namespace OneLastDrive.Game
     /// A page's end (docs/NINE_LEVELS.md): <c>-lookPanel 1</c> drives on after each shot's frames until the page is
     /// finished, taking a frame every <c>-lookEvery</c> seconds through its Panel Run (&lt;frame&gt;_run&lt;n&gt;.png), then
     /// freezes into June's panel and takes it, gutter, balloon and ticks and all, as they come in
-    /// (&lt;frame&gt;_panel&lt;n&gt;.png, at the screen's size: pass -screen-width and -screen-height). Start the shot a little
-    /// before the page's Panel Run. If nothing draws the panel over the frame (OnGUI never runs), it says so and keeps the
-    /// frame alone (&lt;frame&gt;_panel&lt;n&gt;_frame.png).
+    /// (&lt;frame&gt;_panel&lt;n&gt;.png). Start the shot a little before the page's Panel Run. The panel's drawing needs a run
+    /// with a screen (OnGUI never runs in batch mode): in batch mode it says so and keeps the frame alone
+    /// (&lt;frame&gt;_panel&lt;n&gt;_frame.png).
     /// Time steps by a fixed 1/30 s a frame (Time.captureDeltaTime), so a slow machine takes the same frames as a fast one.
     /// Silent: it makes no audio director and mutes the listener.
     /// </summary>
@@ -109,6 +109,9 @@ namespace OneLastDrive.Game
             Debug.Log($"[LookCapture] {shots.Count} shots at {w}x{h}, tier {tier}, {settle} s settle, into {outDir}");
 
             AudioListener.volume = 0f;
+            // Keep running without the window's focus: under a virtual screen (Xvfb) nothing gives it focus, and a
+            // player that pauses for it never takes a frame (a run with a screen hung, 30 Nov 2026).
+            Application.runInBackground = true;
             Time.captureDeltaTime = 1f / 30f;
             float started = Time.realtimeSinceStartup;
             GraphicsTier.Apply(tier);
@@ -212,7 +215,7 @@ namespace OneLastDrive.Game
                     var g = session.Sim.Grade;
                     Debug.Log($"[LookCapture] {name}: page {(session.Sim.Outcome == LevelOutcome.Complete ? "finished" : "not finished")}, " +
                               $"{runFrames} run frames; ticks Arrived {g.Arrived} Ink {g.Ink} (best drift {g.BestDrift:0.0} s) Kept {g.Kept}");
-                    if (session.Sim.Outcome == LevelOutcome.Complete) yield return PanelScreens(session, cam.Cam, post, outDir, name);
+                    if (session.Sim.Outcome == LevelOutcome.Complete) yield return PanelScreens(session, cam.Cam, post, outDir, name, w, h);
                 }
                 session.Dispose();
                 yield return null;
@@ -235,22 +238,23 @@ namespace OneLastDrive.Game
         private string _panelFile;
 
         /// <summary>
-        /// The panel's screens as the ticks come in. The camera's frame (pencil grey, colouring in) goes into a texture the
-        /// screen's size; OnGUI draws the panel's gutter, caption, balloon and ticks over it and reads it back. Nothing
-        /// waits for the end of a frame or reads the screen, so batch mode does: in the Unity check of 30 Nov 2026 a
-        /// batch-mode player skipped them, and one with a screen (Xvfb) hung. If OnGUI never draws, it says so and keeps
-        /// the frame alone.
+        /// The panel's screens as the ticks come in, at the capture's size. The camera's frame (pencil grey, colouring in)
+        /// goes into a texture; OnGUI draws the panel's gutter, caption, balloon and ticks over it in that texture's own
+        /// pixels (ComicGui.Canvas) and reads it back. Nothing waits for the end of a frame or reads the screen.
+        /// OnGUI never runs in batch mode (Unity check, 30 Nov 2026): there it says so and keeps the frame alone, so
+        /// the panel's drawing needs a run with a screen (Xvfb, no -batchmode).
         /// </summary>
-        private IEnumerator PanelScreens(DriveSession session, Camera cam, ComicPostFX post, string outDir, string name)
+        private IEnumerator PanelScreens(DriveSession session, Camera cam, ComicPostFX post, string outDir, string name, int w, int h)
         {
-            int w = Screen.width, h = Screen.height;
-            Debug.Log($"[LookCapture] {name}: the panel's screens at the screen's size, {w}x{h}");
+            Debug.Log($"[LookCapture] {name}: the panel's screens at {w}x{h} (batch mode {Application.isBatchMode})");
+            ComicGui.Canvas = new Vector2(w, h);
             _freeze = new PanelFreeze(session, post);
             float[] at = { 0.2f, 1.0f, 2.0f, 3.4f };
             float now = 0f;
             for (int i = 0; i < at.Length; i++)
             {
-                while (now < at[i]) { _freeze.Update(1f / 30f); now += 1f / 30f; yield return null; }
+                while (now < at[i]) { _freeze.Update(1f / 30f); now += 1f / 30f; session.Update(0f, true); yield return null; }
+                session.Update(0f, true);   // the scenery queued for this frame's render (WorldView.Hold)
                 var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
                 var prev = cam.targetTexture;
                 cam.targetTexture = rt;
@@ -269,6 +273,7 @@ namespace OneLastDrive.Game
             }
             _freeze.Dispose();
             _freeze = null;
+            ComicGui.Canvas = null;
         }
 
         private void OnGUI()
@@ -284,9 +289,7 @@ namespace OneLastDrive.Game
                 RenderTexture.active = active;
                 Debug.Log($"[LookCapture] {Path.GetFileNameWithoutExtension(_panelFile)}: {_panelFile}");
                 _panelShot = null;
-                return;
             }
-            _freeze.Draw();
         }
 
         // DIAG (diag-grass-capture only): every frame of a drive at 30 fps, with the session update's time, the render's

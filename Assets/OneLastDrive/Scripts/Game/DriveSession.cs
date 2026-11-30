@@ -149,10 +149,11 @@ namespace OneLastDrive.Game
 
         // ------------------------------------------------------------ frame
 
+        /// <summary>A frame of the drive; paused, nothing moves, but the scenery is still drawn (WorldView.Hold).</summary>
         public void Update(float dt, bool paused)
         {
             if (Time.unscaledTime > _slowMoUntil && Time.timeScale < 1f && !paused) Time.timeScale = 1f;
-            if (paused) return;
+            if (paused) { _world.Hold(_cam.transform.position); return; }
 
             _acc += dt;
             int steps = 0;
@@ -479,7 +480,8 @@ namespace OneLastDrive.Game
                     _cam.SetShot(p + up * 24f - f * 7f + r * 5f, p + f * 5f, 56f);
                     break;
                 case ShotKind.Crane:
-                    _cam.SetShot(p - f * (10f - 4f * k) + up * (1.5f + 10f * k) + r * 3f, p + f * 12f + up, 55f);
+                    // From 3 m up, over the verge grass (from 1.5 m it lost the car in it, Unity check of 30 Nov 2026).
+                    _cam.SetShot(p - f * (10f - 4f * k) + up * (3f + 8.5f * k) + r * 3f, p + f * 12f + up, 55f);
                     break;
                 case ShotKind.LookBack:
                     _cam.SetShot(p + f * 9f + up * 1.6f + r * 1.5f, p - f * 8f + up, 60f);
@@ -500,9 +502,9 @@ namespace OneLastDrive.Game
         public Vector2? CarOnScreen()
         {
             if (PlayerView == null || _cam.Cam == null) return null;
-            Vector3 p = _cam.Cam.WorldToScreenPoint(PlayerView.transform.position + Vector3.up * 1.2f);
+            Vector3 p = _cam.Cam.WorldToViewportPoint(PlayerView.transform.position + Vector3.up * 1.2f);
             if (p.z <= 0f) return null;
-            return ComicGui.ScreenToGui(new Vector2(p.x, p.y));
+            return new Vector2(p.x * ComicGui.Width, (1f - p.y) * ComicGui.Height);   // (whatever ComicGui draws into)
         }
 
         public void Dispose()

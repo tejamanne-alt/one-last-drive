@@ -221,6 +221,14 @@ namespace OneLastDrive.Game
             UpdateObstacles();
         }
 
+        /// <summary>
+        /// A still frame (the panel's freeze, the pause menu, a failed run, the salvage check): the instanced scenery
+        /// queued again as it stands, nothing built, dropped or moved. It is queued afresh every frame, so a frame
+        /// without Tick draws no corn, grass or trees (in the Unity check of 30 Nov 2026 the frozen panel stood the
+        /// diner on a bare field).
+        /// </summary>
+        public void Hold(Vector3 cameraPos) => _scenery.Render(cameraPos, Time.time);
+
         /// <summary>How far the camera is from a chunk's road and roadside, metres (0 inside).</summary>
         private float Gap(int c, Vector3 cam) =>
             c < 0 || c >= _chunkMid.Length ? float.MaxValue : Mathf.Max(0f, Vector3.Distance(cam, _chunkMid[c]) - _chunkReach[c]);

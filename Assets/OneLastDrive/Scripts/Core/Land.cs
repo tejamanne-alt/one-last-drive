@@ -299,15 +299,18 @@ namespace OneLastDrive.Core
 
         /// <summary>
         /// Height and masks in one look-up of the road: the highway's verge where the fields stop short of it, farmyard
-        /// lawns, town ground, and rough country.
+        /// lawns, town ground, and rough country. A gravel lot runs to the road's edge with no verge: the ground shader
+        /// paves a verge in town ground as a sidewalk, in its slabs, which laid page 2's car park out as a tiled floor
+        /// (Unity check, 30 Nov 2026).
         /// </summary>
         public LandSample Sample(float x, float z)
         {
             var n = _roads.Nearest(x, z, 140f);
+            float lot = LotAt(x, z);
             var mask = new Vector4(
-                n.Found ? 1f - MathX.SmoothStep(n.Bounds + 2f, n.Bounds + 14f, n.Dist) : 0f,
+                n.Found ? (1f - MathX.SmoothStep(n.Bounds + 2f, n.Bounds + 14f, n.Dist)) * (1f - lot) : 0f,
                 YardAt(x, z),
-                MathX.Max(TownAt(x, z), LotAt(x, z)),
+                MathX.Max(TownAt(x, z), lot),
                 Wild(x, z));
             return new LandSample { Height = HeightNear(n, x, z), Mask = mask, Road = n };
         }

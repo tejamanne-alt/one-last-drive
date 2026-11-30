@@ -123,11 +123,12 @@ namespace OneLastDrive.Core.Levels
             k.Prop("wreck_vintage", 285f, -24f, -70f);
             k.Prop("wreck_compact", 115f, -36f, 20f);
             k.Prop("tire_pile", 210f, -30f, 0f);
-            // The dead that found the diner in the night, all through the lot.
-            k.Horde(ZombieType.Shambler, 40f, -22f, 6, 8f, false);
-            k.Horde(ZombieType.Shambler, 165f, -16f, 9, 9f, false);
+            // The dead that found the diner in the night: a crowd at its back door, more round the pump island and the
+            // working pump. (Spread over the lot, the second Unity check of 30 Nov 2026 never saw more than ten at once.)
+            k.Horde(ZombieType.Shambler, 62f, -36f, 12, 6f, false);   // (clear of the water tower's legs)
+            k.Horde(ZombieType.Shambler, 170f, -14f, 10, 6f, false);
             k.Horde(ZombieType.Shambler, 215f, 2f, 7, 5f);
-            k.Horde(ZombieType.Shambler, 270f, -20f, 8, 10f, false);
+            k.Horde(ZombieType.Shambler, 262f, -15f, 9, 6f, false);
             k.Horde(ZombieType.Runner, 300f, -26f, 2, 4f, false);
             k.Horde(ZombieType.Shambler, 470f, 1f, 6, 5f);
             def.Shots.Add(new ShotDef { MainS = 150f, Kind = ShotKind.Drone, Seconds = 4f });
@@ -148,14 +149,19 @@ namespace OneLastDrive.Core.Levels
             k.Pickup(PickupKind.Scrap, 1020, 1.8f, 10f);
             k.Checkpoint(1990, "The bluff");
             // The script's trackside shots: a crane into the first hairpin, and a camera standing inside the third,
-            // 12 m in from its apex and 4 m up, turning with the car as it goes round with the river behind it.
-            def.Shots.Add(new ShotDef { MainS = 1975f, Kind = ShotKind.Crane, Seconds = 3.5f });
+            // 12 m in from its apex and 4 m up, turning with the car as it goes round with the river behind it. (The crane
+            // starts past the corn, which ends at 1950: from 1975 it rose through the verge grass with the corn's cut
+            // ends behind the car, Unity check of 30 Nov 2026.)
+            def.Shots.Add(new ShotDef { MainS = 1992f, Kind = ShotKind.Crane, Seconds = 3.5f });
             def.Shots.Add(new ShotDef { MainS = 2272f, Kind = ShotKind.Trackside, Seconds = 5f, AtS = 2318f, AtD = -14f, Height = 4f, Fov = 50f });
 
             // ---------------- back west, into frame 2 (2360 - 4348)
             k.Trees(2400, 2900, -14f, -45f, 12);
             k.Poles(2900, 4388, 46f, -11f);
-            k.Crop("corn_patch", 3000, 4388, -9f, -48f, 6f, 0.95f);   // the gold corn between the road and the diner
+            // The gold corn between the road and the diner, a little lower than the corn road's (2.3 m), so from the panel's
+            // camera the diner's upper half and windows stand over it as frame 2's do (at full height only its roof
+            // showed; second Unity check, 30 Nov 2026).
+            k.Crop("corn_patch", 3000, 4388, -9f, -48f, 5.3f, 0.95f, 0.88f);
             k.Pickup(PickupKind.Fuel, 3100, 1.8f, 10f);
             k.Checkpoint(3400, "Pontiac");
 
@@ -166,13 +172,14 @@ namespace OneLastDrive.Core.Levels
                 Frame = "frame2",
                 Caption = "Pontiac, Illinois. Saturday, 06:45",
                 Side = 1,
-                // Frame 2's camera: about the corn's height, so the corn's top runs near the middle of the frame (0.45
+                // Frame 2's camera: just over the corn's height, so the corn's top runs near the middle of the frame (0.45
                 // up) with the diner's upper half and the water tower over it, and frame 2's height of view (35 degrees,
                 // the car a sixth of the frame tall). A phone is wider than the painting: it shows more at the sides.
                 // (At 2 m with a 50-degree lens, the Unity check of 30 Nov 2026 found the corn's top and the horizon at
-                // 0.55 to 0.59, the car a quarter of the frame tall; lower, the corn hides the diner.)
+                // 0.55 to 0.59, the car a quarter of the frame tall; lower, the corn hides the diner. At 2.4 m the
+                // corn's top was at 0.48 and only the diner's roof cleared it.)
                 Distance = 13f,
-                Height = 2.4f,
+                Height = 2.6f,
                 HFov = 68f,
                 CarX = 0.45f,
                 CarLow = 0.18f,

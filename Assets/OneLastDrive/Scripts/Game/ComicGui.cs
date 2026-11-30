@@ -21,15 +21,25 @@ namespace OneLastDrive.Game
         private static GUIStyle _box;
         private static readonly Dictionary<long, GUIStyle> _styles = new Dictionary<long, GUIStyle>();
 
-        public static float Scale => Screen.height / 1080f;
-        public static float Width => Screen.width / Scale;
+        /// <summary>
+        /// The picture being drawn into, in pixels, when it isn't the screen: a look capture's panel stills
+        /// (LookCapture), drawn into a texture of the capture's size. Null: the screen.
+        /// </summary>
+        public static Vector2? Canvas;
+        private static Vector2 Size => Canvas ?? new Vector2(Screen.width, Screen.height);
+
+        public static float Scale => Size.y / 1080f;
+        public static float Width => Size.x / Scale;
         public const float Height = 1080f;
 
         public static Texture2D White => _white != null ? _white : (_white = Solid(Color.white));
 
         public static void Begin()
         {
-            GUI.matrix = Matrix4x4.Scale(new Vector3(Scale, Scale, 1f));
+            // IMGUI's pixels are the screen's, stretched over whatever it draws into: so a canvas of another size is
+            // drawn in its own pixels, scaled back to the screen's.
+            var size = Size;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(Scale * Screen.width / size.x, Scale * Screen.height / size.y, 1f));
         }
 
         /// <summary>Where a click or tap landed this frame (GUI space), until a button takes it.</summary>

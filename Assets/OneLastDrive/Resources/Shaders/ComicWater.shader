@@ -11,8 +11,8 @@ Shader "OneLastDrive/ComicWater"
 {
     Properties
     {
-        _Deep ("Body colour", Color) = (0.17, 0.2, 0.16, 1)
-        _Shallow ("By the banks", Color) = (0.42, 0.38, 0.29, 1)
+        _Deep ("Body colour", Color) = (0.12, 0.17, 0.13, 1)
+        _Shallow ("By the banks", Color) = (0.36, 0.35, 0.26, 1)
         _Flow ("Flow, m/s", Float) = 0.6
     }
 
@@ -79,9 +79,12 @@ Shader "OneLastDrive/ComicWater"
                 float n1 = Noise(p * 2.0), n2 = Noise(p * 5.3 + 17.0 + float2(t * 0.15, 0.0));
                 float3 N = normalize(float3((n1 - 0.5) * 0.28 + (n2 - 0.5) * 0.12, 1.0, (n2 - 0.5) * 0.3));
                 float facing = saturate(dot(N, V));
-                float fres = 0.06 + 0.86 * pow(1.0 - facing, 4.0);
+                // The mirror held to six parts in ten even at a grazing look, and the sky darkened in it, as a river's
+                // brown-green water darkens what it mirrors: at the full sky the Vermilion read from the crane as a pale
+                // grey wash, a gravel bed, not water (Unity check, 30 Nov 2026).
+                float fres = 0.05 + 0.55 * pow(1.0 - facing, 5.0);
                 float3 R = reflect(-V, N);
-                float3 sky = lerp(_OLD_SkyHorizonC.rgb, _OLD_SkyTopC.rgb, saturate(R.y * 1.6));
+                float3 sky = lerp(_OLD_SkyHorizonC.rgb, _OLD_SkyTopC.rgb, saturate(R.y * 1.6)) * 0.8;
                 float bank = smoothstep(0.3, 0.5, abs(i.uvFog.x - 0.5));
                 float3 body = lerp(_Deep.rgb, _Shallow.rgb, bank);
                 float3 col = lerp(body, sky, fres * (1.0 - bank * 0.6));

@@ -284,14 +284,17 @@ namespace OneLastDrive.Game
                     break;
                 case State.Panel:
                     _panel.Update(Time.unscaledDeltaTime);
+                    _session.Update(0f, true);
                     if (_input.AdvancePressed || _input.TapPressed) _panel.Advance();
                     if (_panel.Done) { _panel.Dispose(); _panel = null; LevelComplete(); }
                     break;
                 case State.Paused:
+                    _session?.Update(0f, true);
                     if (_input.PausePressed || _input.BackPressed) Pause(false);
                     MenuInput();
                     break;
                 case State.Failed:
+                    _session?.Update(0f, true);
                     if (_post != null) _post.Desaturate = Mathf.MoveTowards(_post.Desaturate, 0.85f, Time.unscaledDeltaTime);
                     MenuInput();
                     break;
@@ -304,6 +307,7 @@ namespace OneLastDrive.Game
                     if ((_input.AdvancePressed || _input.TapPressed) && _stateTime > 1.5f) EnterTitle();
                     break;
                 case State.Salvage:
+                    _session?.Update(0f, true);
                     MenuInput();
                     if (_input.BackPressed) CloseSalvage();
                     break;

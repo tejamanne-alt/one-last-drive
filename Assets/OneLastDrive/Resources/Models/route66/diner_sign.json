@@ -2,16 +2,53 @@
   "name": "diner_sign",
   "kit": "route66",
   "display_name": "Diner Sign",
-  "size": [3.7, 5.35, 0.554],
+  "size": [
+    3.7,
+    5.35,
+    0.554
+  ],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0],
-    "Front": [0.0, 0.0, 1.2771]
+    "Body": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Front": [
+      0.0,
+      0.0,
+      1.2771
+    ]
   },
   "triangles": 2978,
-  "footprint": [1.9, 0.4],
+  "footprint": [
+    1.9,
+    0.4
+  ],
   "category": "sign",
   "solid": true,
   "texture": "diner_sign_color",
   "source": "art/references/diner_sign_views.png",
-  "method": "parts"
+  "method": "parts",
+  "lettering": [
+    {
+      "text": "EAT",
+      "at": [
+        0.0,
+        4.29,
+        0.3
+      ],
+      "size": 0.95,
+      "color": "#A8271E"
+    },
+    {
+      "text": "DINER",
+      "at": [
+        0.0,
+        2.74,
+        0.3
+      ],
+      "size": 0.5,
+      "color": "#A8271E"
+    }
+  ]
 }

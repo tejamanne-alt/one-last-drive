@@ -67,7 +67,8 @@ namespace OneLastDrive.Core.Levels
         /// bot playthroughs and the checkpoint tests are tuned to that layout. Added 29 Nov 2026 to stand the corn in
         /// walls by the road, as in the owner's key art (L1).
         /// </summary>
-        public void Crop(string model, float from, float to, float dNear, float dFar, float spacing, float fill)
+        /// <summary>A field of a crop beside the road, its patches every spacing metres, fill of them sown, scale their size.</summary>
+        public void Crop(string model, float from, float to, float dNear, float dFar, float spacing, float fill, float scale = 1f)
         {
             var rng = new Rng(_seed * 7919 + (int)from * 31 + (int)(dNear * 10f));
             float sign = dNear < 0 ? -1f : 1f;
@@ -77,7 +78,7 @@ namespace OneLastDrive.Core.Levels
                     if (rng.Chance(fill))
                     {
                         float ps = s + rng.Range(-1f, 1f), pd = sign * (d + rng.Range(-0.8f, 0.8f)), yaw = rng.Range(-6f, 6f);
-                        if (!InFarmyard(ps, pd, 0)) Prop(model, ps, pd, yaw, false);
+                        if (!InFarmyard(ps, pd, 0)) Prop(model, ps, pd, yaw, false, scale);
                     }
         }
 
