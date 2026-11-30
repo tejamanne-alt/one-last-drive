@@ -111,9 +111,10 @@ float3 OLD_SkyDome(float3 d, float time)
         float lane = 1.0 - 0.8 * exp(-pow((across + wob * 1.6 - 0.012) / 0.02, 2.0));
         float river = core * lane * smoothstep(0.2, 0.8, clump);
         // (As bright as L7's and L2's long exposures show it: the look test found the night frames' highlights far
-        // short. Grey-white, not violet: the violet band made the night frames magenta, a* 5 against the references' 2.)
-        float3 milky = halo * 0.013 * float3(0.6, 0.64, 0.75)
-                     + river * 0.19 * lerp(float3(0.74, 0.74, 0.8), float3(1.0, 0.84, 0.66), smoothstep(0.55, 0.85, clump));
+        // short, and with the night's film down to 1.0 in the game (30 Nov 2026) the band was a dim haze barely above
+        // the sky. Grey-white, not violet: the violet band made the night frames magenta, a* 5 against the references' 2.)
+        float3 milky = halo * 0.018 * float3(0.6, 0.64, 0.75)
+                     + river * 0.32 * lerp(float3(0.74, 0.74, 0.8), float3(1.0, 0.84, 0.66), smoothstep(0.55, 0.85, clump));
         // Down to the horizon, as the references' long exposures show it: the chase camera sees only the lowest 12
         // degrees of sky, and a fade over the lowest 14 hid the Milky Way from it (look test, 29 Nov 2026).
         col += milky * _Stars * smoothstep(-0.005, 0.05, y);
