@@ -1,0 +1,2 @@
+Builds/LookTest/smooth_before/player.log frames=540 s 370->953 m, km/h median 118; instances drawn per frame median 3526 (min 3315, max 4438); update ms median 4.5 p95 23.4; render ms median 562
+Builds/LookTest/smooth_after/player.log frames=540 s 370->953 m, km/h median 118; instances drawn per frame median 3549 (min 3281, max 3664); update ms median 4.5 p95 22.2; render ms median 551

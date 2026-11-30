@@ -1,0 +1,18 @@
+Builds/LookTest/smooth_fade/player.log:[FadeDiag] cottonwood (148,872); bush (62,670)
+Builds/LookTest/smooth_fade/player.log:[FadeDiag] cottonwood_150m: tree_cottonwood at (148,872); camera 151 m from it (asked 150); zoom fov 10.9
+Builds/LookTest/smooth_fade/player.log:[FadeDiag] cottonwood_190m: tree_cottonwood at (148,872); camera 191 m from it (asked 190); zoom fov 8.6
+Builds/LookTest/smooth_fade/player.log:[FadeDiag] cottonwood_230m: tree_cottonwood at (148,872); camera 231 m from it (asked 230); zoom fov 7.1
+Builds/LookTest/smooth_fade/player.log:[FadeDiag] cottonwood_630m: tree_cottonwood at (148,872); camera 631 m from it (asked 630); zoom fov 2.6
+Builds/LookTest/smooth_fade/player.log:[FadeDiag] bush_60m: bush at (62,670); camera 61 m from it (asked 60); zoom fov 4.2
+Builds/LookTest/smooth_fade/player.log:[FadeDiag] bush_75m: bush at (62,670); camera 76 m from it (asked 75); zoom fov 3.4
+Builds/LookTest/smooth_fade/player.log:[FadeDiag] bush_90m: bush at (62,670); camera 91 m from it (asked 90); zoom fov 2.8
+Builds/LookTest/smooth_fade/player.log:[BreakDiag] no breakable tree found
+Builds/LookTest/smooth_fade2/player.log:[FadeDiag] cottonwood (148,872); bush (62,670)
+Builds/LookTest/smooth_fade2/player.log:[FadeDiag] cottonwood_150m: tree_cottonwood at (148,872); camera 151 m from it (asked 150); zoom fov 10.9
+Builds/LookTest/smooth_fade2/player.log:[FadeDiag] cottonwood_190m: tree_cottonwood at (148,872); camera 191 m from it (asked 190); zoom fov 8.6
+Builds/LookTest/smooth_fade2/player.log:[FadeDiag] cottonwood_230m: tree_cottonwood at (148,872); camera 231 m from it (asked 230); zoom fov 7.1
+Builds/LookTest/smooth_fade2/player.log:[FadeDiag] cottonwood_630m: tree_cottonwood at (148,872); camera 631 m from it (asked 630); zoom fov 2.6
+Builds/LookTest/smooth_fade2/player.log:[FadeDiag] bush_60m: bush at (62,670); camera 61 m from it (asked 60); zoom fov 4.2
+Builds/LookTest/smooth_fade2/player.log:[FadeDiag] bush_75m: bush at (62,670); camera 76 m from it (asked 75); zoom fov 3.4
+Builds/LookTest/smooth_fade2/player.log:[FadeDiag] bush_90m: bush at (62,670); camera 91 m from it (asked 90); zoom fov 2.8
+Builds/LookTest/smooth_fade2/player.log:[BreakDiag] no breakable tree found
