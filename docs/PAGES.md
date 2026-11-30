@@ -39,6 +39,7 @@ while the player keeps driving. There are no shots during the Panel Run.
 | **Look-back** | Ahead of the car, looking back at it and what's behind it. |
 | **Long lens** | Fixed 70 m up the road from where the shot starts: a 12-degree lens on the car coming. |
 | **Low side** | Alongside at bumper height, close and wide. |
+| **Trackside** | A camera standing at a marked spot by the road (`AtS`, `AtD`, `Height` up, a `Fov` lens), turning to follow the car past it. |
 
 ## Fuel stops
 
@@ -74,12 +75,14 @@ Tests (`sim/OneLastDrive.Sim.Tests/CoreTests.cs`):
 
 `Core/Levels/Level02Pontiac.cs` (the script's page 2):
 
-- **The road** is one loop of 3,980 m. It runs east out of the diner's car park, then down three hairpins to the
+- **The road** is one loop of 4,348 m. It runs east out of the diner's car park, then down three hairpins to the
   Vermilion, then back west on the far side of the corn. The return leg passes 62 m from the diner, so the Panel Run's
   frame sees the diner and its water tower across the corn. The diner faces that road.
-- **The car park** (0 to 740 m) has the dead in the lot. The road swings through the lot round the pump island, where
-  a drift clears them, then past the working pump. The tank starts at 18, about 1.3 km of driving, so you have to stop
-  and fill it. A drone shot plays over the fight.
+- **The car park** (0 to 300 m). The page starts in the diner's lot, where Cal slept: cinder and gravel from the
+  diner's back door to the pumps, with 32 of the dead all through it. The road swings through the lot round the pump
+  island, where a drift clears them, then past the working pump. The tank starts at 18, about 1.3 km of driving, so
+  you have to stop and fill it. A drone shot plays over the fight. (Until 30 Nov 2026 the diner stood 270 m past its
+  own pumps, and the lot didn't reach them.)
 - **The silence rule** (`LevelDef.Silent`, `SilenceRule` in `Core/Pages.cs`):
   - No talk, barks, radio or music.
   - The HUD is cut to a fuel needle, which flashes when a pump is in reach with the tank under half.
@@ -88,17 +91,28 @@ Tests (`sim/OneLastDrive.Sim.Tests/CoreTests.cs`):
   - Three clean drifts in a row and she draws something in the top-left corner: the car, a cow, Cal's frown, the water
     tower, the diner's sign. A drawing counts as her being heard, for the Kept tick.
 - **Ink** takes a three-second drift: the third hairpin over the river, held.
-- **The Panel Run** runs from 3,530 m to the end of the road at 3,980 m.
-  - The camera ends 12.5 m from the car's lane, 2 m up, with a 50-degree lens.
-  - At the freeze the car sits at 0.45 across the frame, its wheels 0.16 up.
-  - The diner is 25 m behind and 62 m beyond the road, and the water tower stands to its right.
+- **The switchbacks** have the script's trackside shots: a crane into the first hairpin, and a camera standing inside
+  the third, 12 m in from its apex and 4 m up, turning with the car as it goes round with the river behind it.
+- **The Panel Run** runs from 3,898 m to the end of the road at 4,348 m.
+  - The camera ends 13 m from the car's lane and 2.4 m up, about the corn's height, so the corn's top runs near the
+    middle of the frame with the diner's upper half and the water tower over it.
+  - Its lens is 68 degrees across, frame 2's height of view (35 degrees) on the phone's wider screen, which shows more
+    at the sides than the painting does.
+  - At the freeze the car sits at 0.45 across the frame, its wheels 0.18 up; the diner is at 0.13 and its water tower
+    at 0.29, as in frame 2 (`CoreTests.Page2EndsInFrame2WithTheDinerAndItsTowerBehindTheCar`).
+  - In the first Unity check (30 Nov 2026), from 2 m up with a 50-degree lens, the corn's top and the horizon sat at
+    0.55 to 0.59 and the car filled a quarter of the frame's height. Lower down, the corn hides the diner.
   - The panel's caption is "Pontiac, Illinois. Saturday, 06:45". June's first words: "You drive like a grandma."
     With Ink: "...A fast one."
 - **Every page's time and place** (`LevelDef.IntroCaption`) shows at the top of the screen for its first six seconds.
-- **The light** is the Illinois palette at dawn (`Palette.For("illinois", Dawn)`).
+- **The light** is frame 2's early morning (`Palette.For("illinois", Dawn)`). The sky is a pale, hazy blue-grey, and
+  the low sun from the east-north-east is gold on the corn tops and on the side of the car the panel sees. The lilac
+  dawn before it came out a third too dark, with no gold in it.
 - **The Vermilion** runs north to south past the outside of the third hairpin ([WORLD.md](WORLD.md#the-land-corelandcs-corelandmeshcs)).
-  Its water is 2.5 m under the hairpin's road and 22 m from the road's middle, so the hairpin hangs over it.
-- **Test:** `PlaythroughTests.Page2SilenceIsCompletable`. The robot refuels at the pump, finishes in about 2.3 minutes,
+  Its water is 4 m under the hairpin's road, its edge 16 m from the road's middle, so the hairpin hangs over it.
+  Cottonwoods line its far bank. At 22 m out and 2.5 m down, the first Unity check never saw it from the road. The trees
+  on the bluff are gone too: they stood between the hairpins and the water.
+- **Test:** `PlaythroughTests.Page2SilenceIsCompletable`. The robot refuels at the pump, finishes in about 2.5 minutes,
   says nothing, and earns all three ticks (a 4.1 s best drift).
 
 ## Seeing it in Unity
@@ -106,6 +120,10 @@ Tests (`sim/OneLastDrive.Sim.Tests/CoreTests.cs`):
 `-lookPanel 1` on the look capture (`Game/LookCapture.cs`, [tools/look/README.md](../tools/look/README.md)):
 - It drives the robot on from each shot until the page is finished, with a frame every `-lookEvery` seconds through the
   Panel Run.
-- Then it freezes into the panel and takes the whole screen as the ticks come in, including the gutter, the balloon and
-  the ticks.
+- Then it freezes into the panel and takes it as the ticks come in, gutter, balloon and ticks and all, at the screen's
+  size (pass `-screen-width` and `-screen-height` the same as the frames).
+- It works in batch mode: the camera's frame goes into a texture, the panel is drawn over it from `OnGUI`, and the
+  result is read back. It never waits for the end of a frame or reads the screen. The first check's batch-mode player
+  skipped the panel, and a run with a screen under Xvfb hung. If `OnGUI` never draws, it says so in the log and keeps
+  the frame alone (`_panel<n>_frame.png`).
 - Start the shot a little before the page's Panel Run.

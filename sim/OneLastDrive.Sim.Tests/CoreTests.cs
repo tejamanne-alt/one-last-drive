@@ -316,7 +316,7 @@ public class CoreTests
                     if (!n.Found || n.Path != 0 || n.Dist >= hole || n.Dist < n.Half + n.Shoulder + 0.3f) continue;
                     if (n.MainS < 6f || n.MainS > main.Length - 6f) continue;
                     holes++;
-                    if (!Covered(new Vector2(x, z))) gaps++;
+                    if (!Covered(new Vector2(x, z))) { gaps++; _out.WriteLine($"  bare at ({x:0}, {z:0}), {n.Dist:0} m from the road at {n.MainS:0}"); }
                 }
         }
         _out.WriteLine($"L{level}: {gaps} of {holes} points the strip should cover are bare");
@@ -496,8 +496,15 @@ public class CoreTests
         Assert.InRange(land.Height(apex.X, apex.Z), apex.Y - 0.2f, apex.Y + 0.1f);
         float toWater = r.Distance(apex.X, apex.Z) - r.Half;
         _out.WriteLine($"the hairpin's road {apex.Y - r.Level:0.0} m over the water, {toWater:0.0} m from its edge");
-        Assert.True(apex.Y > r.Level + 1.5f, "the hairpin stands over the water");
-        Assert.InRange(toWater, 15f, 30f);
+        // Close enough to see from the road, and far enough under it to look down on (the Unity check of 30 Nov 2026
+        // never saw it at 22 m and 2.5 m down).
+        Assert.True(apex.Y > r.Level + 3f, "the hairpin stands over the water");
+        Assert.InRange(toWater, 12f, 20f);
+        // The trackside camera inside the hairpin stands clear of the land, and the water is beyond the car from it.
+        var shot = def.Shots.Find(sh => sh.Kind == ShotKind.Trackside);
+        var eye = def.Track.Main.WorldAt(shot.AtS, shot.AtD, shot.Height);
+        Assert.True(land.Height(eye.X, eye.Z) < eye.Y - 2f, "the trackside camera is above the ground");
+        Assert.True(r.Distance(eye.X, eye.Z) > r.Distance(apex.X, apex.Z) + 10f, "the camera looks across the car to the water");
         var all = new List<ScenePiece>(new SceneryPlan(land).Pieces);
         all.AddRange(Crops.Plan(def, land));
         all.AddRange(Verges.Plan(def, land));
@@ -509,6 +516,46 @@ public class CoreTests
         var wet = all.FindAll(piece => r.Distance(piece.X, piece.Z) < r.Half + 2f);
         foreach (var w in wet) _out.WriteLine($"  in the water: {w.Model} at ({w.X:0}, {w.Z:0})");
         Assert.Empty(wet);
+    }
+
+    [Fact]
+    public void Page2EndsInFrame2WithTheDinerAndItsTowerBehindTheCar()
+    {
+        // docs/NINE_LEVELS.md, frame 2: from the far road, the diner at the frame's left (0.13 across), its water tower
+        // to its right (0.29), the car at 0.45, nothing tall between the camera and the car. The page starts in the
+        // diner's lot, the pumps in it.
+        var def = Level02Pontiac.Build();
+        var panel = def.Panel;
+        var road = def.Track.Main;
+        var end = road.Sample(def.EndMainS);
+        var right = new Vector2(end.Right.X, end.Right.Y) * panel.Side;
+        var eye = new Vector2(end.Position.X, end.Position.Z) + right * panel.Distance;
+        float half = MathF.Tan(panel.HFov * 0.5f * MathF.PI / 180f);
+        float Across(string model)
+        {
+            var pr = def.Props.Find(p => p.Model == model);
+            var w = def.Track.Paths[pr.Path].WorldAt(pr.S, pr.D);
+            var to = new Vector2(w.X, w.Z) - eye;
+            float depth = -Vector2.Dot(to, right), side = Vector2.Dot(to, new Vector2(-right.Y, right.X));
+            return 0.5f + side / depth / (2f * half);
+        }
+        float diner = Across("diner"), tower = Across("water_tower");
+        _out.WriteLine($"diner {diner:0.00} across, tower {tower:0.00}, car {panel.CarX:0.00}");
+        Assert.InRange(diner, 0.05f, 0.22f);
+        Assert.InRange(tower, 0.22f, 0.38f);
+        foreach (var p in def.Props)
+        {
+            if (p.Model != "corn_patch" && p.Model != "diner" && p.Model != "water_tower" && p.Model != "diner_sign") continue;
+            var w = def.Track.Paths[p.Path].WorldAt(p.S, p.D);
+            Assert.True(Vector2.Dot(new Vector2(w.X, w.Z) - eye, right) < -panel.Distance + 4f, $"{p.Model} stands between the camera and the car");
+        }
+        // The start, the diner and the pumps share the lot.
+        var land = new Landscape(def);
+        foreach (var (s, d) in new[] { (0f, 0f), (Level02Pontiac.DinerS, Level02Pontiac.DinerD + 8f), (249f, -3.5f), (190f, 9f) })
+        {
+            var w = road.WorldAt(s, d);
+            Assert.True(land.LotAt(w.X, w.Z) > 0.5f, $"({s}, {d}) is in the lot");
+        }
     }
 
     [Fact]

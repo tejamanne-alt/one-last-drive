@@ -51,9 +51,10 @@ On tight bends:
 - **A town's ground** belongs to its own stretch of road: a switchback climbing to Springfield was paved over.
 - **The fine ground beside the road** (`RoadStrip`) reaches out only as far as its own stretch is the nearest road:
   it stops at a tight bend's centre, and where a switchback's other leg is nearer, at the meeting point found by
-  halving, so the two legs' strips meet with no gap. It used to run on and lay land over the road
-  (`TheRoadsideStripNeverLaysLandOverTheRoad`, `TheRoadsideStripLeavesNoHoleInTheGround`). It draws the land as the
-  tiles and props have it.
+  halving. Each strip runs 3 m past that point, so the two overlap with no gap. Half a metre left slivers open where a
+  tight S fans its rows out (page 2's pump island, with the return leg 116 m off). It used to run on and lay land over
+  the road (`TheRoadsideStripNeverLaysLandOverTheRoad`, `TheRoadsideStripLeavesNoHoleInTheGround`). It draws the land
+  as the tiles and props have it.
 
 ## The land (Core/Land.cs, Core/LandMesh.cs)
 
@@ -74,7 +75,11 @@ On tight bends:
     water's edge at 0.45 m a metre. They reach as far out as the land's height needs, meeting it in a soft crest.
   - It is only ever lowered. By a road it falls at most half a metre a metre from the road's edge, so a road above a
     river stands on a bluff, not a wall.
-  - The banks count as rough country, so no corn, farm or tree line is planted in them (`Landscape.Wild`).
+  - The banks count as rough country, so no corn, farm or tree line is planted in them (`Landscape.Wild`), and no verge
+    grass grows in the water where a bend's verge runs down to it (`Landscape.InWater`).
+  - Cottonwoods, a dead one now and then, and scrub line both banks, as Illinois rivers run through the fields in a
+    ribbon of trees (`SceneryPlan.RiverTrees`). None stand within 40 m of a road, so the view of the water from the road
+    stays open.
   - `Game/WaterView.cs` draws the water: a ribbon along the line at the river's level, with `ComicWater.shader`. It
     mirrors the sky toward the horizon over a brown-green body, with ripples running downstream, sun glints, and paler
     water by the banks.

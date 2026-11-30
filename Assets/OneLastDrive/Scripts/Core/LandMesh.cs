@@ -258,13 +258,20 @@ namespace OneLastDrive.Core
             return g;
         }
 
-        /// <summary>True when another stretch of the main road is the nearest to the point <paramref name="d"/> off s.</summary>
+        /// <summary>
+        /// True when another stretch of the main road is nearer, by <see cref="Overlap"/>, to the point <paramref name="d"/>
+        /// off s. Each strip runs that far past the meeting line, so the two overlap: through a tight S the rows fan
+        /// out, and their ends zigzag by metres, which an overlap of half a metre left open in slivers (page 2's pump
+        /// island, with the return leg 116 m off; 30 Nov 2026). Where they overlap, both are the same land.
+        /// </summary>
         private static bool Owned(RoadPath main, Landscape land, float s, float d)
         {
             var w = main.WorldAt(s, d);
             var n = land.NearestRoad(w.X, w.Z, MathX.Abs(d) + 2f);
-            return n.Found && n.Path == 0 && MathX.Abs(n.MainS - s) > 12f;
+            return n.Found && n.Path == 0 && MathX.Abs(n.MainS - s) > 12f && n.Dist < MathX.Abs(d) - Overlap;
         }
+
+        private const float Overlap = 3f;
     }
 }
 

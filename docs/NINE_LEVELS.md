@@ -227,7 +227,8 @@ The order is calm, chaos, calm. It's a side-on drive (built: `Level02Pontiac`) w
 | 2,400-3,600 | The switchbacks | Down to the Vermilion River, drifting the hairpins. Trackside crane shots. |
 | 3,600-4,200 | **Panel Run** | Back past the diner from the far side, side-on as in frame 2, the water tower behind the corn. |
 
-**Camera.** Side-on throughout (SideRig, built). A *Drone* shot over the car park fight.
+**Camera.** Side-on throughout (SideRig, built). A *Drone* shot over the car park fight, a *Crane* into the first
+hairpin, and a *Trackside* camera inside the third, looking across the car to the river.
 
 **Drift moment.** The third hairpin over the river, held for three seconds.
 

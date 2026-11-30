@@ -463,6 +463,13 @@ namespace OneLastDrive.Core
             return MathX.Max(wet, far * MathX.SmoothStep(0.5f, 0.57f, m));
         }
 
+        /// <summary>True in a river's water, or within <paramref name="margin"/> metres of its edge.</summary>
+        public bool InWater(float x, float z, float margin = 0f)
+        {
+            foreach (var r in Def.Rivers) if (r.Distance(x, z) < r.Half + margin) return true;
+            return false;
+        }
+
         /// <summary>Roughly how far a point is from the main road's line (fine to a few metres near it, coarse far off).</summary>
         public float OffRoad(float x, float z)
         {

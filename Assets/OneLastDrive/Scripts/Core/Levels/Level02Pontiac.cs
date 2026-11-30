@@ -10,24 +10,29 @@ namespace OneLastDrive.Core.Levels
     /// <item>The bent rule, silence (SilenceRule): June hasn't said a word in twelve hours. No talk, no radio, no music,
     /// the HUD cut to the fuel needle. Clean drifts make her look up from her sketchbook; three in a row and she draws
     /// in the corner of the screen; a crash and she looks away.</item>
-    /// <item>The car park (0 - 740): the dead found the diner in the night. The road swings through the lot round the
-    /// pump island (drift it to clear them), past the working pump. The tank starts nearly dry, so stop and fill it.
-    /// A drone shot over the fight.</item>
+    /// <item>The car park (0 - 300): Cal slept in the diner's lot, and the dead found it in the night. The road swings
+    /// through the lot round the pump island (drift it to clear them), past the working pump. The tank starts nearly
+    /// dry, so stop and fill it. A drone shot over the fight.</item>
     /// <item>The corn road (740 - 1990): gentle bends to drift, a crest to fly.</item>
     /// <item>The switchbacks (1990 - 2360): three hairpins down the bluff to the Vermilion River, the third hanging over
-    /// the water, held three seconds for the Ink tick. Then the climb out, and back west on the far side of the corn.</item>
-    /// <item>The Panel Run (3530 - 3980): back past the diner from the far side, side-on as in frame 2: the car in front of
+    /// the water, held three seconds for the Ink tick; a crane shot into the first, a trackside camera inside the third
+    /// looking across the car to the water. Then the climb out, and back west on the far side of the corn.</item>
+    /// <item>The Panel Run (3898 - 4348): back past the diner from the far side, side-on as in frame 2: the car in front of
     /// the gold corn, the diner and its water tower behind it, the poles along the far side. At the panel June speaks,
     /// to insult Cal's driving (with a grin, if the page earned Ink).</item>
     /// </list>
-    /// The road is one loop (east out of Pontiac, down to the river, back west): the return leg passes 62 m north of the
-    /// diner, so frame 2 sees it across the corn. Nothing tall stands on the camera's side.
+    /// The road is one loop (east out of the diner's lot, down to the river, back west): the return leg passes 62 m north
+    /// of the diner, so frame 2 sees it across the corn. Nothing tall stands on the camera's side.
     /// </summary>
     public static class Level02Pontiac
     {
-        public const float End = 3980f;
-        public const float PanelStart = 3530f;
-        public const float DinerS = 420f, DinerD = -55f;   // on the first leg; the return leg passes 62 m beyond it
+        // The diner, on the first leg's left (north), where the page starts; the return leg passes 62 m beyond it. The
+        // road ends 37 m west of it, where the panel's camera has it 0.13 across the frame and its water tower 0.29, as
+        // frame 2 does, with the car at 0.45. (In the Unity check of 30 Nov 2026 the diner stood 270 m from its own pumps
+        // and lot, and the page started on an empty road: Cal slept in this lot.)
+        public const float DinerS = 60f, DinerD = -55f;
+        public const float End = 4348f;
+        public const float PanelStart = 3898f;
 
         public static LevelDef Build()
         {
@@ -54,7 +59,7 @@ namespace OneLastDrive.Core.Levels
 
             // ---------------- the road: one loop (docs/NINE_LEVELS.md page 2)
             var b = new RoadBuilder("route66_pontiac", Vector2.Zero, 90f, 0f);
-            b.Straight(150)                                            // into the diner's lot
+            b.Straight(150)                                            // out of the diner's lot
              .Bend(-40f, 26f).Bend(80f, 24f).Bend(-40f, 26f)            // round the pump island and back
              .Straight(520)                                            // past the pump, the diner and its tower
              .Bend(25f, 220f).Straight(260)                            // the corn road
@@ -65,11 +70,11 @@ namespace OneLastDrive.Core.Levels
              .Bend(-170f, 26f)                                         // the third, over the Vermilion
              .Straight(160).Bend(-15f, 200f).Straight(300)             // the climb out of the valley
              .Bend(-18f, 160f).Straight(40).Bend(18f, 160f)
-             .Straight(1010);                                          // back west past the diner, into frame 2
+             .Straight(1378);                                          // back west past the diner, into frame 2
             b.ElevationAt(0, 0f).ElevationAt(700, 0.5f).ElevationAt(1100, 2f).ElevationAt(1330, 7.5f).ElevationAt(1375, 1.5f)
              .ElevationAt(1700, 2f).ElevationAt(1990, 1.5f)
              .ElevationAt(2066, -2f).ElevationAt(2136, -4f).ElevationAt(2210, -7f).ElevationAt(2280, -9f).ElevationAt(2357, -10.5f)
-             .ElevationAt(2520, -6f).ElevationAt(2870, -1f).ElevationAt(3010, 0f).ElevationAt(3400, 0.5f).ElevationAt(4020, 0f);
+             .ElevationAt(2520, -6f).ElevationAt(2870, -1f).ElevationAt(3010, 0f).ElevationAt(3400, 0.5f).ElevationAt(4388, 0f);
             var main = b.Build();
             main.HalfWidth = 4.4f;
             main.Shoulder = 2.4f;
@@ -88,36 +93,42 @@ namespace OneLastDrive.Core.Levels
                 TreeLines = 0.3f,
                 OpenSide = 1,      // the camera's side: the right, as in L2's Illinois frame
             };
-            // The Vermilion, north to south past the outside of the third hairpin, its water 2 m under the road there and
-            // 22 m from the road's middle, so the hairpin hangs over it (RiverDef: the land carved to it, WaterView).
-            var river = new RiverDef { Width = 24f, Level = -12.5f, Depth = 2.5f, Banks = 12f };
-            for (float z = -500f; z <= 700f; z += 50f) river.Points.Add(new Vector2(2053f + 6f * MathX.Sin(z / 90f), z));
+            // The Vermilion, north to south past the outside of the third hairpin, its water 4 m under the road there and
+            // its edge 16 m from the road's middle, so the hairpin hangs over it (RiverDef: the land carved to it,
+            // WaterView). (Brought in from 22 m and 2.5 m down after the Unity check of 30 Nov 2026: from the road it
+            // never showed.)
+            var river = new RiverDef { Width = 24f, Level = -14f, Depth = 2.5f, Banks = 12f };
+            for (float z = -500f; z <= 700f; z += 50f) river.Points.Add(new Vector2(2047f + 6f * MathX.Sin(z / 90f), z));
             def.Land.Rivers.Add(river);
 
             var k = new LevelKit(def, 2202);
             // Everything to look at stands left of the road (d below 0), across it from the camera.
 
-            // ---------------- the diner's car park (0 - 740)
-            // The lot: gravel between the road and the diner.
-            def.Farmyards.Add(new FarmyardDef { Path = 0, S = 300f, D = -26f, Radius = 46f, Lawn = false });
-            // The diner faces the far road (the return leg, frame 2), its back to this lot; its water tower beside it.
+            // ---------------- the diner's car park (0 - 300)
+            // The lot: cinder and gravel from the diner's back door to the pumps, both sides of the road where it swings
+            // round the pump island (the S reaches 11 m north of the straight line).
+            void Lot(float ls, float ld, float r) => def.Farmyards.Add(new FarmyardDef { Path = 0, S = ls, D = ld, Radius = r, Lawn = false });
+            Lot(15f, -18f, 36f); Lot(70f, -30f, 36f); Lot(140f, -12f, 34f); Lot(205f, -6f, 34f); Lot(265f, -12f, 30f);
+            // The diner faces the far road (the return leg, frame 2), its back to this lot; its water tower behind it to the
+            // west, and its pole sign at the lot's edge facing this road.
             k.Prop("diner", DinerS, DinerD, -90f);
-            k.Prop("water_tower", DinerS - 2f, -12f, 0f);
-            k.Prop("diner_sign", 330f, -8f, 90f);
+            k.Prop("water_tower", DinerS - 12f, -40f, 0f);
+            k.Prop("diner_sign", 32f, -10f, 90f);
             // The pump island the road swings round, and the working pump just past it.
             k.Prop("gas_pump", 185f, 9f, 90f);
             k.Prop("gas_pump", 193f, 9.5f, 90f);
             k.Prop("gas_pump", 245f, -7.2f, 90f);
             k.Prop("gas_pump", 253f, -7.2f, 90f);
             def.Overlooks.Add(new Overlook { Id = "diner_pump", S = 249f, D = -3.5f, Radius = 9f, Pump = true, Name = "Fuel pump" });
-            k.Prop("wreck_vintage", 290f, -24f, -70f);
-            k.Prop("wreck_compact", 360f, -34f, 20f);
+            k.Prop("wreck_vintage", 285f, -24f, -70f);
+            k.Prop("wreck_compact", 115f, -36f, 20f);
             k.Prop("tire_pile", 210f, -30f, 0f);
-            // The dead that found the diner in the night.
+            // The dead that found the diner in the night, all through the lot.
+            k.Horde(ZombieType.Shambler, 40f, -22f, 6, 8f, false);
             k.Horde(ZombieType.Shambler, 165f, -16f, 9, 9f, false);
             k.Horde(ZombieType.Shambler, 215f, 2f, 7, 5f);
-            k.Horde(ZombieType.Shambler, 300f, -20f, 9, 12f, false);
-            k.Horde(ZombieType.Runner, 360f, -30f, 2, 4f, false);
+            k.Horde(ZombieType.Shambler, 270f, -20f, 8, 10f, false);
+            k.Horde(ZombieType.Runner, 300f, -26f, 2, 4f, false);
             k.Horde(ZombieType.Shambler, 470f, 1f, 6, 5f);
             def.Shots.Add(new ShotDef { MainS = 150f, Kind = ShotKind.Drone, Seconds = 4f });
 
@@ -130,18 +141,23 @@ namespace OneLastDrive.Core.Levels
             k.Prop("grain_elevator", 1560, -70f, 0f);
             k.Prop("stave_silo", 1600, -52f, 0f, false);
             k.Prop("billboard", 900, -16f, 15f);
-            k.Trees(1960, 2420, -14f, -40f, 16);   // cottonwoods on the bluff down to the river
+            // (No trees on the bluff: in the Unity check of 30 Nov 2026 they stood between the hairpins and the river. The
+            // river's own cottonwoods line its far bank, SceneryPlan.RiverTrees.)
             k.Horde(ZombieType.Shambler, 1250, -40f, 4, 7f, false);
             k.Horde(ZombieType.Shambler, 2140, 1.5f, 4, 4f);
             k.Pickup(PickupKind.Scrap, 1020, 1.8f, 10f);
             k.Checkpoint(1990, "The bluff");
+            // The script's trackside shots: a crane into the first hairpin, and a camera standing inside the third,
+            // 12 m in from its apex and 4 m up, turning with the car as it goes round with the river behind it.
+            def.Shots.Add(new ShotDef { MainS = 1975f, Kind = ShotKind.Crane, Seconds = 3.5f });
+            def.Shots.Add(new ShotDef { MainS = 2272f, Kind = ShotKind.Trackside, Seconds = 5f, AtS = 2318f, AtD = -14f, Height = 4f, Fov = 50f });
 
-            // ---------------- back west, into frame 2 (2360 - 3980)
+            // ---------------- back west, into frame 2 (2360 - 4348)
             k.Trees(2400, 2900, -14f, -45f, 12);
-            k.Poles(2900, 4020, 46f, -11f);
-            k.Crop("corn_patch", 3000, 4020, -9f, -48f, 6f, 0.95f);   // the gold corn between the road and the diner
+            k.Poles(2900, 4388, 46f, -11f);
+            k.Crop("corn_patch", 3000, 4388, -9f, -48f, 6f, 0.95f);   // the gold corn between the road and the diner
             k.Pickup(PickupKind.Fuel, 3100, 1.8f, 10f);
-            k.Checkpoint(3200, "Pontiac");
+            k.Checkpoint(3400, "Pontiac");
 
             // ---------------- the end: frame 2
             def.Panel = new PanelRunDef
@@ -150,11 +166,16 @@ namespace OneLastDrive.Core.Levels
                 Frame = "frame2",
                 Caption = "Pontiac, Illinois. Saturday, 06:45",
                 Side = 1,
-                Distance = 12.5f,
-                Height = 2.0f,
-                HFov = 50f,
+                // Frame 2's camera: about the corn's height, so the corn's top runs near the middle of the frame (0.45
+                // up) with the diner's upper half and the water tower over it, and frame 2's height of view (35 degrees,
+                // the car a sixth of the frame tall). A phone is wider than the painting: it shows more at the sides.
+                // (At 2 m with a 50-degree lens, the Unity check of 30 Nov 2026 found the corn's top and the horizon at
+                // 0.55 to 0.59, the car a quarter of the frame tall; lower, the corn hides the diner.)
+                Distance = 13f,
+                Height = 2.4f,
+                HFov = 68f,
                 CarX = 0.45f,
-                CarLow = 0.16f,
+                CarLow = 0.18f,
                 StartX = 0.3f,
                 Who = Speaker.June,
                 // First Words, after twelve hours.
