@@ -1,0 +1,225 @@
+using System.Numerics;
+
+namespace OneLastDrive.Core.Levels
+{
+    /// <summary>
+    /// Page 5, "Tail-whip": Shamrock, Texas, Saturday 19:20, the last blue light after sunset (docs/NINE_LEVELS.md; owner,
+    /// 30 Nov 2026: "get the best"). Side-on, as the colour script's Texas frame: the camera alongside on the right of the
+    /// road, the wheel steered for the player (SideSteer), the storm chasers' Meridian Kestrel. Calm, then chaos.
+    /// <list type="bullet">
+    /// <item>The bent rule, the tail-whip: no steering, so a slide is the weapon. DRIFT beside a Dust King's bike or buggy
+    /// and the nose turns away, the tail swings across the lane into it (LevelSim.Whipped); BOOST rams whatever is
+    /// ahead.</item>
+    /// <item>The flat (0 - 1510): dusk on the plain, the oil field's pumpjacks nodding, the dead in crowds to plough
+    /// through. The Kestrel rolls in on fumes.</item>
+    /// <item>The convoy (1510 - 3000): the Dust Kings ride out of the dusk on bikes and buggies.</item>
+    /// <item>The station (3000 - 3800): the shut filling station of frame 6, a fuel stop under siege. Hold DRIFT by the
+    /// pumps and the car circles them, its tail clearing the raiders, while June fills the tank; release to break out
+    /// (LevelDef.Donut). A camera overhead.</item>
+    /// <item>The grader (3800 - 4600): the Dust Kings' road grader, its blade across both lanes, brought down only by
+    /// three tail-whips into its back wheels, round the hairpin and back.</item>
+    /// <item>The Panel Run (4600 - 5200): back west to east past the station, side-on as in frame 6: the station behind
+    /// the car, the windmill ahead of it, black against the last light.</item>
+    /// </list>
+    /// The road is a loop: west out of Shamrock, past the station on the left, round a hairpin 870 m on, and back east
+    /// 80 m south of the way out, so the station stands between the two roads, across the road from the camera both
+    /// times. Nothing tall stands on the camera's side.
+    /// </summary>
+    public static class Level05Shamrock
+    {
+        public const float StationS = 3300f;     // on the way out: the station's middle
+        public const float Leg = 871f;           // from the station to the hairpin
+        public const float End = StationS + 2f * Leg + 157.7f;   // the return leg 32 m past the station (frame 6)
+        public const float PanelStart = End - 600f;
+
+        public static LevelDef Build()
+        {
+            var def = new LevelDef
+            {
+                Number = 5,
+                Title = "Tail-whip",
+                Location = "Shamrock, Texas",
+                StateName = "Texas",
+                Chapter = "Act II: Trusting",
+                PaletteKey = "texas",
+                Type = LevelType.Battle,
+                Time = TimeOfDay.Dusk,             // the last blue light, the sun gone at 19:05
+                View = ViewStyle.Side,
+                Seed = 505,
+                Music = "battle",
+                ForcedVehicle = VehicleCatalog.Kestrel,   // the storm chasers' coupe, from page 4
+                MaxStartFuel = 46f,                // about 3.8 km: on fumes by the station
+                EndMainS = End,
+                IntroCaption = "Shamrock, Texas. Saturday, 19:20.",
+                JuneFrontSeat = false,
+                GangBike = VehicleCatalog.KingsBike,
+                GangRaider = VehicleCatalog.KingsBuggy,
+            };
+
+            // ---------------- the road: west, a hairpin, back east (docs/NINE_LEVELS.md page 5)
+            var b = new RoadBuilder("route66_shamrock", Vector2.Zero, -90f, 0f);
+            b.Straight(280)                                           // out of Shamrock
+             .Bend(-40f, 140f).Straight(260)
+             .Bend(75f, 55f).Straight(110).Bend(-90f, 48f)            // round a draw
+             .Straight(300)                                           // the first crest
+             .Bend(55f, 80f).Straight(240)                            // (1510) the convoy
+             .Straight(420).Bend(-60f, 70f).Straight(120).Bend(60f, 70f)
+             .Straight(380).Bend(30f, 150f).Straight(160).Bend(-30f, 150f)
+             .Straight(StationS - 2896f + Leg)                         // past the station to the hairpin
+             .Bend(-180f, 40f)                                        // the hairpin, round to the south
+             .Straight(Leg + 32f + 40f);                               // back east past the station, into frame 6
+            b.ElevationAt(0, 0f).ElevationAt(280, 1f).ElevationAt(700, 2f).ElevationAt(900, -2f).ElevationAt(1000, 0f)
+             .ElevationAt(1120, 6f).ElevationAt(1170, -1f).ElevationAt(1300, 0f).ElevationAt(1700, 3f).ElevationAt(1950, -1f)
+             .ElevationAt(2200, 2f).ElevationAt(2400, 5f).ElevationAt(2445, -1f).ElevationAt(2600, 0f).ElevationAt(2950, 0f)
+             .ElevationAt(End + 40f, 0f);
+            var main = b.Build();
+            main.HalfWidth = 4.4f;
+            main.Shoulder = 2.6f;
+            main.BoundsHalfWidth = 19f;       // room by the station to circle the pumps
+            main.Label = "Route 66";
+            var track = new TrackNetwork { TerrainSeed = 55, ScenicHillHeight = 6f, OffroadBumpiness = 0.14f };
+            track.AddMain(main);
+            def.Track = track;
+            def.Land = new LandDef
+            {
+                Style = LandStyle.RedPlains,
+                Seed = 5,
+                GridAngleDeg = 0f,
+                Relief = 3f,
+                FarmChance = 0.25f,
+                TreeLines = 0.06f,
+                WindFarm = false,
+                ButteHeight = 34f,
+                OpenSide = 1,      // the camera's side: the right
+            };
+
+            var k = new LevelKit(def, 5505);
+            // Everything to look at stands left of the road (d below 0), across it from the camera.
+
+            // ---------------- the flat (0 - 1510)
+            k.Poles(20, 3100, 52f, -12f);
+            k.Fences(60, 3100, -13.5f, 0.45f);
+            k.Prop("store_low", 60, -18f, 90f, false);
+            k.Prop("store_buff", 110, -18f, 90f, false);
+            k.Prop("water_tower", 160, -62f, 0f);
+            k.Prop("route66_shield", 240, -6.8f);
+            for (int i = 0; i < 5; i++) k.Prop("pumpjack", 620 + i * 160f, -34f - (i % 2) * 24f, 90f, false);
+            k.Trees(850, 1050, -16f, -40f, 5, true);
+            k.Prop("billboard", 1250, -16f, 12f);
+            k.Horde(ZombieType.Shambler, 260, 2f, 8, 3.5f);
+            k.Horde(ZombieType.Shambler, 470, 2f, 10, 3.5f);
+            k.Horde(ZombieType.Shambler, 760, 2f, 9, 3.5f);
+            k.Horde(ZombieType.Runner, 980, -22f, 2, 4f, false);
+            k.Horde(ZombieType.Shambler, 1240, 2f, 10, 3.5f);
+            k.Pickup(PickupKind.Scrap, 1080, 1.8f, 10f);
+            k.Checkpoint(1510, "McLean");
+
+            // ---------------- the convoy (1510 - 3000): the Dust Kings ride out of the dusk
+            k.Prop("barn", 2050, -70f, 0f);
+            k.Prop("windmill", 2090, -38f, 50f);
+            k.Wave(1560, false, 60f, GangRole.Bike, GangRole.Bike).Announce = "Bikes. Behind us.";
+            k.Wave(1950, false, 50f, GangRole.Bike, GangRole.Raider);
+            k.Wave(2300, true, 90f, GangRole.Raider).Announce = "Buggy ahead!";
+            k.Wave(2650, false, 60f, GangRole.Bike, GangRole.Bike, GangRole.Bike);
+            k.Horde(ZombieType.Shambler, 1700, 2f, 8, 3.5f);
+            k.Horde(ZombieType.Shambler, 2560, 2f, 9, 3.5f);
+            k.Pickup(PickupKind.Fuel, 1900, 2.4f, 15f);
+            k.Pickup(PickupKind.Scrap, 2400, 2f, 15f);
+
+            // ---------------- the station (3000 - 3800): frame 6's shut filling station, a fuel stop under siege
+            // The station faces this road across its forecourt, its own canopy and pumps at its east end; a pump island
+            // stands out front, and the car circles it. Its windmill out back, between the two roads.
+            k.Building("gas_station", StationS, -24f);
+            foreach (float a in new[] { -4f, 0f, 4f }) k.Prop("gas_pump", StationS + a, -9f, 90f, false);
+            k.Prop("windmill", StationS - 55f, -40f, 20f);
+            k.Prop("wreck_vintage", StationS + 22f, -20f, -70f);
+            k.Prop("tire_pile", StationS - 20f, -22f, 0f);
+            def.Farmyards.Add(new FarmyardDef { Path = 0, S = StationS, D = -16f, Radius = 26f, Lawn = false });   // the forecourt
+            def.Donut = new DonutDef { S = StationS, D = -9f, Radius = 8f, FillPerSecond = 0.1f, Reach = 24f };
+            k.Wave(StationS - 40f, false, 45f, GangRole.Bike, GangRole.Bike, GangRole.Bike, GangRole.Bike).Announce = "They're waiting for us at the pumps!";
+            k.Horde(ZombieType.Shambler, StationS + 12f, -14f, 6, 5f, false);
+            // A camera over the forecourt for the circling: fixed, high, the station behind the car.
+            def.Shots.Add(new ShotDef { MainS = StationS - 30f, Kind = ShotKind.Trackside, Seconds = 9f, AtS = StationS, AtD = 8f, Height = 20f, Fov = 55f });
+            k.Checkpoint(StationS - 100f, "The station");
+
+            // ---------------- the grader (3800 - 4600), round the hairpin and back
+            def.Boss = new BossDef
+            {
+                VehicleId = VehicleCatalog.KingsGrader,
+                TriggerMainS = 3800f,
+                Name = "The Grader",
+                Intro = "Dust Kings road grader",
+                Whips = 3,
+                FallWord = "KRANG!",
+            };
+            k.Prompt(3830, "Its back wheels. {HANDBRAKE} beside it and the tail swings into them.", 5f);
+
+            // ---------------- back east, into frame 6 (4300 - End)
+            k.Horde(ZombieType.Shambler, 4420, 2f, 8, 3.5f);
+
+            // ---------------- the end: frame 6
+            def.Panel = new PanelRunDef
+            {
+                StartS = PanelStart,
+                Frame = "frame6",
+                Caption = "Shamrock, Texas. Saturday, 19:20",
+                Side = 1,
+                // Frame 6's camera: low (its horizon below the car's roof), 14 m off, its height of view (36 degrees) on
+                // the phone's wider screen; the car right of the middle, the station behind it and the windmill ahead.
+                Distance = 14f,
+                Height = 1.4f,
+                HFov = 70f,
+                CarX = 0.6f,
+                CarLow = 0.2f,
+                StartX = 0.4f,
+                Who = Speaker.June,
+            };
+
+            k.Prompt(20, "Side-on: the car steers itself. {HANDBRAKE} beside a rider and the tail swings into it. {BOOST} rams what's ahead.", 6f);
+            k.Prompt(StationS - 60f, "Hold {HANDBRAKE} by the pumps: circle them while June fills the tank. Let go to break out.", 6f);
+
+            CommonBarks.AddTo(def.Barks);
+            Story(def, k);
+            k.ClearBends();
+            return def;
+        }
+
+        private static void Story(LevelDef def, LevelKit k)
+        {
+            k.Talk("l5_intro")
+                .Say(Speaker.June, "The sun's gone.")
+                .Say(Speaker.Cal, "Ten minutes ago. We're driving on what's left of it.");
+            k.On(TriggerKind.LevelStart, "l5_intro");
+
+            k.Talk("l5_kessler")
+                .Say(Speaker.Kessler, "Cal. Panhandle's crawling with them. Dust Kings. They ride at dusk.")
+                .Say(Speaker.Cal, "It's dusk.")
+                .Say(Speaker.June, "They have flags. Who has flags?");
+            k.At(1400, "l5_kessler");
+
+            k.Talk("l5_station")
+                .Say(Speaker.June, "I've got the nozzle! Keep going round!")
+                .Say(Speaker.Cal, "Don't let go of it.");
+            k.At(StationS - 8f, "l5_station");
+
+            k.Talk("l5_grader")
+                .Say(Speaker.June, "That's a road grader.")
+                .Say(Speaker.Cal, "That's a wall with an engine.");
+            k.On(TriggerKind.BossEntrance, "l5_grader");
+
+            k.Talk("l5_down")
+                .Say(Speaker.June, "You knocked over a road.")
+                .Say(Speaker.Cal, "It started it.");
+            k.On(TriggerKind.BossDefeated, "l5_down");
+
+            // The Photograph (docs/NINE_LEVELS.md): in the car, after.
+            k.Talk("l5_end")
+                .Say(Speaker.June, "What's that? On the visor.")
+                .Say(Speaker.Cal, "A photo.")
+                .Say(Speaker.June, "Who is she?")
+                .Say(Speaker.Cal, "My daughter. Lily. She'd be about your age.")
+                .Say(Speaker.June, "...She has your frown.");
+            k.On(TriggerKind.LevelEnd, "l5_end");
+        }
+    }
+}

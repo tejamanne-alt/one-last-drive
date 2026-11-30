@@ -20,7 +20,7 @@ barricade move to page 3.
 | **The safe stop** | Repair the five parts with scrap, buy upgrades from the four trees (Ram, Armor, Engine, Gear), buy fuel and parts, and walk the salvage lot: pop the hood on a Coronet Skyliner, a Stratos R9 and a Ridgeback. |
 | **Level 8, Under the Stars** (leisure, night) | Roof down in the Coronet across western Oklahoma. No fail state, minimal HUD. Photograph five landmarks, find hidden fuel caches, let June pick the radio station, answer her questions, and pull over at the scenic overlook where she names the constellations. Ends with the "Constellations" comic page. |
 | **Page 2, Silence: Pontiac** (side-on, Saturday dawn) | The first page built to the nine-page plan ([docs/NINE_LEVELS.md](docs/NINE_LEVELS.md)): the dead in the diner's car park and a nearly dry tank to fill at its pump, the corn road, switchbacks down to the Vermilion, and back past the diner into the colour script's Illinois frame. June won't say a word: the HUD is cut to the fuel needle, clean drifts make her look up, three in a row and she draws in the corner. Ends in its panel and three ticks ([docs/PAGES.md](docs/PAGES.md)). |
-| **Level 9, Shamrock to Amarillo** (side-on, battle, midday) | The colour script's Texas frame: plough through crowds of the dead past the shut filling station and its windmill, drift the bends round the draws, fly the crests. |
+| **Page 5, Tail-whip: Shamrock** (side-on, Saturday last light) | In the storm chasers' Kestrel. No steering, so the tail is the weapon: DRIFT beside a Dust King's bike or buggy and the tail swings across into it. The shut filling station of the colour script's Texas frame is a fuel stop under siege: hold DRIFT and circle the pumps while June fills the tank. Then the Dust Kings' road grader, brought down by three tail-whips into its back wheels, and back past the station into the frame ([docs/PAGES.md](docs/PAGES.md#page-5-tail-whip)). |
 
 Systems: arcade driving with drift, boost and jumps; Rush meter; the five-part damage model that
 shows on the car and changes handling; fuel as the clock; detours; zombie types (shambler, runner,
@@ -97,7 +97,7 @@ the package is missing, the game falls back to the old Input Manager and the axe
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/WORLD.md](docs/WORLD.md) (the land, scenery and towns off the road),
 [docs/RENDERING.md](docs/RENDERING.md),
-[docs/AUDIO.md](docs/AUDIO.md), [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md), [docs/SIDE_ON.md](docs/SIDE_ON.md) (the side-on, 2.5D levels), [docs/ZOMBIES.md](docs/ZOMBIES.md) (how the dead get at the car and what hitting them costs) [docs/NINE_LEVELS.md](docs/NINE_LEVELS.md) (the game in nine pages: the plan being built), [docs/PAGES.md](docs/PAGES.md) (how every page ends in its panel, and its ticks) and [docs/LEVEL_SHEET.md](docs/LEVEL_SHEET.md) (the places, light and camera words the pages build on).
+[docs/AUDIO.md](docs/AUDIO.md), [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md), [docs/SIDE_ON.md](docs/SIDE_ON.md) (the side-on, 2.5D levels), [docs/ZOMBIES.md](docs/ZOMBIES.md) (how the dead get at the car and what hitting them costs) [docs/NINE_LEVELS.md](docs/NINE_LEVELS.md) (the game in nine pages: the plan being built), [docs/PAGES.md](docs/PAGES.md) (how every page ends in its panel, and its ticks), [docs/MODELS_NEEDED.md](docs/MODELS_NEEDED.md) (the models the pages need, and what stands in for them) and [docs/LEVEL_SHEET.md](docs/LEVEL_SHEET.md) (the places, light and camera words the pages build on).
 
 ## Checks that run without Unity
 

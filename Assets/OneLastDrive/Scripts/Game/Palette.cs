@@ -146,6 +146,19 @@ namespace OneLastDrive.Game
                 case "texas":
                     p.GradeTint = Hex("#FFE7B8");
                     p.Grass = Hex("#B59A52");
+                    if (time == TimeOfDay.Dusk)
+                    {
+                        // Page 5's last blue light (docs/NINE_LEVELS.md: frame 6 re-lit; the sun set at 19:05, the
+                        // station's last bulb coming on): a deep blue overhead going to an ember afterglow low in the west,
+                        // the land lit by the sky, cool and dim, the sun's last warm rim grazing in from behind the
+                        // horizon. The headlights on.
+                        p.SkyTop = Hex("#2E3B66"); p.SkyHorizon = Hex("#E39A72"); p.SkyGround = Hex("#5A4A46");
+                        p.SunColor = Hex("#FFA27A"); p.SunIntensity = 0.5f; p.AmbientColor = Hex("#646C8E"); p.ShadowTint = Hex("#3A3C5E");
+                        p.SunDirection = new Vector3(0.9f, -0.06f, 0.42f); p.FogColor = Hex("#9C8290");
+                        p.GradeTint = Hex("#F4EEF4"); p.GradeSaturation = 0.85f; p.Exposure = 1.15f; p.Contrast = 1.05f;
+                        p.Grass = Hex("#8E7E58"); p.Stars = 0.12f; p.Headlights = true;
+                        p.FogStart = 60f; p.FogEnd = 1400f; p.NeonBoost = new Color(1.6f, 1.6f, 1.6f, 1f);
+                    }
                     if (time == TimeOfDay.Morning)
                     {
                         // Near noon on the high plains, as L2's Texas frame has it: a clear pale-blue sky going white at

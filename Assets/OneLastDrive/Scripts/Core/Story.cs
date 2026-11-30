@@ -114,8 +114,12 @@ namespace OneLastDrive.Core
     /// <summary>The levels in the build, and how the vertical slice strings them together.</summary>
     public static class LevelRegistry
     {
-        /// <summary>The levels built so far, in the order a run plays them. 2 and 9 are side-on (2.5D).</summary>
-        public static readonly int[] Slice = { 2, 3, 8, 9 };
+        /// <summary>
+        /// The levels built so far, in the order a run plays them. The pages of docs/NINE_LEVELS.md are numbered by the
+        /// road: 2 (Pontiac) and 5 (Shamrock) are pages, side-on; 3 (Springfield) and 8 (Under the Stars) are the old plan's
+        /// levels until pages 3 and 6 replace them.
+        /// </summary>
+        public static readonly int[] Slice = { 2, 3, 5, 8 };
 
         public static LevelDef Build(int number)
         {
@@ -124,7 +128,7 @@ namespace OneLastDrive.Core
                 case 2: return Level02Pontiac.Build();
                 case 3: return Level03Springfield.Build();
                 case 8: return Level08UnderTheStars.Build();
-                case 9: return Level09ShamrockToAmarillo.Build();
+                case 5: return Level05Shamrock.Build();
                 default: return null;
             }
         }
@@ -136,7 +140,7 @@ namespace OneLastDrive.Core
                 case 2: return "Silence";
                 case 3: return "Springfield";
                 case 8: return "Under the Stars";
-                case 9: return "Shamrock to Amarillo";
+                case 5: return "Tail-whip";
                 default: return "Level " + number;
             }
         }
@@ -149,7 +153,7 @@ namespace OneLastDrive.Core
                 case 2: return "Pontiac, Saturday dawn: side-on, not a word";
                 case 3: return "battle, afternoon";
                 case 8: return "leisure, night";
-                case 9: return "side-on, battle, midday";
+                case 5: return "Shamrock, Saturday last light: side-on, the tail's your weapon";
                 default: return "";
             }
         }

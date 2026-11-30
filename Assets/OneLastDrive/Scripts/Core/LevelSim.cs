@@ -87,6 +87,13 @@ namespace OneLastDrive.Core
 
         private readonly SideSteer _sideSteer = new SideSteer();
         private bool _sliding;
+        private float _whipWindow, _whipCooldown, _whipSide;
+        private bool _handbrakeWas;
+        private readonly HashSet<int> _whipped = new HashSet<int>();
+        /// <summary>The car is in a slide: drifting, well across its line (a drift for Ink, Rush and the tail-whip).</summary>
+        public bool Sliding => _sliding;
+        /// <summary>Circling a fuel stop under siege (LevelDef.Donut), June filling the tank.</summary>
+        public bool Circling { get; private set; }
         /// <summary>The page's score as it's driven (Pages.cs), and its grade once it's finished.</summary>
         public readonly PageScore Score;
         public PageGrade Grade;
@@ -301,6 +308,7 @@ namespace OneLastDrive.Core
             UpdatePlayerModifiers();
 
             DriveInput drive = cmd.Drive;
+            Circle(drive, dt);
             if (HoldingAtOverlook)
             {
                 // At a pump the tank fills in about two and a half seconds; Cal can pull away before it's full.
@@ -325,6 +333,8 @@ namespace OneLastDrive.Core
             float prevFwd = Player.ForwardSpeed;
             bool wasGrounded = Player.Grounded;
             Player.Step(dt, drive, Track);
+            if (Circling) Orbit(drive, dt);
+            TailWhip(drive, dt);
             PlayerDecel = (prevFwd - Player.ForwardSpeed) / dt;
             if (Player.Boosting)
             {
@@ -861,6 +871,104 @@ namespace OneLastDrive.Core
             if (closing > 16f) Moment(ComicMoment.BigRam, "KRUNCH!");
         }
 
+        /// <summary>
+        /// The tail-whip (docs/NINE_LEVELS.md page 5; side-on there's no steering, so a slide is the weapon). DRIFT pulled
+        /// with a gang's rider, buggy or boss alongside kicks the car's tail across toward it; for 0.4 s whatever the
+        /// tail's corner reaches is hit, once: a bike goes down, a buggy spins out, a grader's back wheels take a whip.
+        /// (Left to the car's own slide and the contact solver, the tail never swept across a lane in the half second
+        /// the handbrake is held.)
+        /// </summary>
+        private void TailWhip(DriveInput drive, float dt)
+        {
+            _whipCooldown -= dt;
+            bool pressed = drive.Handbrake && !_handbrakeWas;
+            _handbrakeWas = drive.Handbrake;
+            if (pressed && _whipCooldown <= 0f && !Circling && Player.Speed > 8f && Player.Grounded)
+            {
+                float side = SideSteer.Alongside(this);
+                if (side != 0f)
+                {
+                    _whipSide = side;
+                    _whipWindow = 0.4f;
+                    _whipCooldown = 0.9f;
+                    _whipped.Clear();
+                    Player.YawRate -= side * 2.2f;                   // the nose away, the tail across,
+                    Player.Velocity += Player.Right * (side * 4f);    // and the car sliding over toward it
+                }
+            }
+            if (_whipWindow <= 0f) return;
+            _whipWindow -= dt;
+            var tail = Player.Pos2 - Player.Forward * (Player.Spec.HalfLength * 0.8f) + Player.Right * (_whipSide * Player.Spec.HalfWidth);
+            foreach (var u in Gangs.Units)
+            {
+                if (!u.Active || _whipped.Contains(u.Id) || !Reaches(u.Body, tail)) continue;
+                _whipped.Add(u.Id);
+                u.Body.SpinTimer = 1.8f;
+                u.Body.YawRate += _whipSide * 3.2f;
+                u.Body.Velocity += Player.Right * (_whipSide * 6f);
+                Gangs.DamageUnit(u, u.Role == GangRole.Bike ? u.MaxHp + 1f : u.MaxHp * 0.6f, "whip");
+                Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(tail, Player.Position.Y + 0.6f), 8f, u.Id, "WHAM"));
+                Moment(ComicMoment.BigRam, "WHIP!");
+                DamagePlayer(0.008f * Mods.RamTakenMul, _whipSide > 0f ? HitZone.Right : HitZone.Left, true, "whip");
+            }
+            var b = Boss;
+            if (b != null && !b.Removed && !b.Defeated && !_whipped.Contains(-1) && Reaches(b.Body, tail))
+            {
+                _whipped.Add(-1);
+                BossSys.Whip(b, tail);
+            }
+        }
+
+        private static bool Reaches(VehicleBody body, Vector2 point)
+        {
+            var local = body.ToLocal(point);
+            return MathX.Abs(local.X) < body.Spec.HalfWidth + 1.0f && MathX.Abs(local.Y) < body.Spec.HalfLength + 0.8f;
+        }
+
+        /// <summary>
+        /// A fuel stop under siege (LevelDef.Donut): with DRIFT held near the pumps the car circles them (SideSteer), and
+        /// June fills the tank as it goes round. Releasing DRIFT breaks out.
+        /// </summary>
+        private void Circle(DriveInput drive, float dt)
+        {
+            var dn = Def.Donut;
+            bool was = Circling;
+            Circling = false;
+            if (dn == null || Player.Loc.Path != 0 || !drive.Handbrake) return;
+            var c = Track.Main.WorldAt(dn.S, dn.D);
+            float r = Vector2.Distance(Player.Pos2, new Vector2(c.X, c.Z));
+            if (r > (was ? dn.Radius + 10f : dn.Reach)) return;
+            Circling = true;
+            if (Run.Fuel < Spec.FuelCapacity - 0.5f)
+            {
+                Run.Fuel = MathX.Min(Spec.FuelCapacity, Run.Fuel + Spec.FuelCapacity * dn.FillPerSecond * dt);
+                if (Run.Fuel >= Spec.FuelCapacity - 0.5f) Emit(new SimEvent(SimEventType.Refuelled, Player.Position, Run.Fuel, 0, "GLUG"));
+            }
+        }
+
+        /// <summary>
+        /// The circling held on its circle, as the drift assist holds a slide: the car carried round the pumps at the
+        /// stop's radius the way it's going, at a donut's pace (10 m/s with GAS, coasting down without), its nose turned
+        /// in. A raw handbrake slide at that radius spun out or ran wide off the forecourt.
+        /// </summary>
+        private void Orbit(DriveInput drive, float dt)
+        {
+            var dn = Def.Donut;
+            var c3 = Track.Main.WorldAt(dn.S, dn.D);
+            Vector2 out_ = Player.Pos2 - new Vector2(c3.X, c3.Z);
+            float r = MathX.Max(0.5f, out_.Length());
+            out_ /= r;
+            var v = Player.Velocity;
+            float dir = out_.X * v.Y - out_.Y * v.X >= 0f ? 1f : -1f;          // anticlockwise from above: 1
+            var tangent = dir > 0f ? new Vector2(-out_.Y, out_.X) : new Vector2(out_.Y, -out_.X);
+            float speed = drive.Throttle > 0.2f ? 10f : MathX.Max(0f, v.Length() - 4f * dt);
+            var want = tangent * speed - out_ * MathX.Clamp((r - dn.Radius) * 1.2f, -4f, 4f);
+            Player.Velocity = Vector2.Lerp(v, want, 1f - MathX.Exp(-3f * dt));
+            float yaw = MathX.YawOf(tangent) - dir * 0.6f;                      // nose in
+            Player.Yaw += MathX.WrapAngle(yaw - Player.Yaw) * (1f - MathX.Exp(-4f * dt));
+            Player.YawRate = -dir * speed / dn.Radius;
+        }
+
         private void BreakObstacle(Obstacle o)
         {
             o.Broken = true;
@@ -1314,7 +1422,8 @@ namespace OneLastDrive.Core
         {
             if (Outcome != LevelOutcome.Running) return;
             if (Player.Loc.Path != 0 || Player.Loc.MainS < Def.EndMainS) return;
-            bool bossAlive = Def.Boss != null && !Progress.BossDefeated;
+            // A page ends in its panel whatever is behind it (a boss left behind drops back in the Panel Run).
+            bool bossAlive = Def.Boss != null && !Progress.BossDefeated && Def.Panel == null;
             if (bossAlive)
             {
                 if (!_gatePrompted)

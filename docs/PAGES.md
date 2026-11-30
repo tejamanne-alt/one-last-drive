@@ -121,6 +121,55 @@ Tests (`sim/OneLastDrive.Sim.Tests/CoreTests.cs`):
 - **Test:** `PlaythroughTests.Page2SilenceIsCompletable`. The robot refuels at the pump, finishes in about 2.5 minutes,
   says nothing, and earns all three ticks (a 4.1 s best drift).
 
+## Page 5: Tail-whip
+
+`Core/Levels/Level05Shamrock.cs` (the script's page 5; it was Level 9, Shamrock to Amarillo):
+
+- **The road** is a loop of 5,200 m. It runs west out of Shamrock, past the station on the left, round a hairpin 870 m
+  on, and back east 80 m south of the way out. The station stands between the two roads, across the road from the
+  camera both times.
+- **The car** is the storm chasers' Meridian Kestrel (`VehicleCatalog.Kestrel`): light, quick off the line, and it lets
+  go in a slide sooner than the Stallion. The tank starts at 46 of 70, enough to reach the station on fumes.
+- **The tail-whip** (`LevelSim.TailWhip`, `SideSteer.Alongside`). Side-on there's no steering, so a slide is the
+  weapon.
+  - Pull DRIFT with a gang's bike, buggy or boss alongside, within a car's length of the car's middle and a lane
+    over. The car kicks its tail across toward it: the nose swings away and the car slides over.
+  - For 0.4 s, whatever the tail's corner reaches is hit once. A bike goes down; a buggy is knocked spinning and badly
+    hurt; a grader's back wheels take a whip.
+  - It takes 0.9 s to whip again. BOOST still rams whatever is ahead.
+  - Left to the car's own slide, the tail never swept across a lane in the half second the handbrake is held
+    (`CoreTests.TheTailWhipTakesDownABikeAlongside`, both sides).
+- **The flat** (0 to 1,510 m): dusk on the plain, the oil field's pumpjacks nodding, the dead in crowds.
+- **The convoy** (1,510 to 3,000 m): the Dust Kings ride out of the dusk on bikes and buggies, four waves, one
+  of them a buggy waiting ahead. Their own models aren't made yet ([MODELS_NEEDED.md](MODELS_NEEDED.md)).
+- **The station** (3,000 to 3,800 m), a fuel stop under siege (`LevelDef.Donut`, `DonutDef`).
+  - Hold DRIFT within 24 m of the pump island in the forecourt and the car circles it, 8 to 9 m out, at a donut's
+    pace (10 m/s with GAS), its nose turned in. Meanwhile June fills the tank: a tenth of it a second, about six
+    seconds from fumes.
+  - Four bikes come at the car as it arrives, and the tail clears them. A camera stands high over the forecourt for it.
+  - Release DRIFT to break out. Facing the wrong way, the wheel goes to full lock to turn back onto the road.
+  - The circling is held on its circle (`LevelSim.Orbit`), as the drift assist holds a slide. A raw handbrake slide
+    at that radius spun out or ran off the forecourt.
+- **The grader** (3,800 m on, round the hairpin; `BossDef.Whips`):
+  - The Dust Kings' road grader takes nothing from a ram. It's brought down by three tail-whips into its back wheels,
+    and falls with a KRANG.
+  - It rides beside the car's tail, where a whip can reach it, and now and then shoulders in with its blade.
+  - Its bar shows a mark for each whip it has to take.
+  - If it's still up when the Panel Run starts, it drops back and is left behind: a page always ends in its panel.
+- **The Panel Run** runs from 4,600 m to the end of the road at 5,200 m, heading east.
+  - The camera ends 14 m from the car's lane, 1.4 m up (frame 6 is low: its horizon is under the car's roof), with a
+    70-degree lens.
+  - At the freeze the car is at 0.6 across. The station is behind it at 0.17, and the windmill ahead of it at 0.8,
+    black against the last light (`CoreTests.Page5EndsInFrame6WithTheStationBehindAndTheWindmillAhead`).
+  - The panel is silent. The Photograph comes after, in the car: Cal's daughter, on the visor.
+- **The light** is frame 6 re-lit to the last blue light after sunset (`Palette.For("texas", Dusk)`):
+  - a deep blue overhead going to an ember afterglow low in the west;
+  - the land lit by the sky, cool and dim;
+  - the sun's last warm rim from below the horizon;
+  - the headlights on.
+- **Test:** `PlaythroughTests.Page5TailWhipIsCompletable`. The robot finishes in about 3.4 minutes. It whips five
+  riders, fills the tank circling the pumps, and brings the grader down with three whips.
+
 ## Seeing it in Unity
 
 `-lookPanel 1` on the look capture (`Game/LookCapture.cs`, [tools/look/README.md](../tools/look/README.md)):

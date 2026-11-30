@@ -18,12 +18,16 @@ namespace OneLastDrive.Core
     /// (VehicleBody.ThumbSteer), so a bend taken too fast runs wide into the verge and the fence unless the driver
     /// brakes or drifts. With DRIFT held it turns as a drift lets it and holds the nose inside the bend by the slip the
     /// bend needs, so the car slides round on its line ("this 2.5D also should have drift-able roads with curves").
+    /// Two more on page 5 (docs/NINE_LEVELS.md, "Tail-whip"): with DRIFT pulled beside a gang's vehicle the nose turns
+    /// away from it, so the tail swings across into it; and at a fuel stop under siege (LevelDef.Donut) DRIFT circles
+    /// the car round the pumps.
     /// </summary>
     public sealed class SideSteer
     {
         public float Steer(LevelSim sim, DriveInput input)
         {
             var p = sim.Player;
+            if (sim.Circling) return Circle(sim);
             var path = sim.Track.Paths[p.Loc.Path];
             float s = p.Loc.S, d = p.Loc.D, v = MathX.Max(0f, p.ForwardSpeed);
             float lane = path.HalfWidth * 0.45f;
@@ -87,9 +91,60 @@ namespace OneLastDrive.Core
                 float grip = MathX.Max(0.5f, p.Spec.DriftGrip * 0.8f);
                 want += MathX.Clamp(k * v / grip, -0.75f, 0.75f);
             }
+            if (input.Handbrake) want -= Alongside(sim) * 0.6f;
             float err = MathX.WrapAngle(want - p.Yaw);
             float steer = MathX.Clamp(err * 2.6f - p.YawRate * 0.12f, -1f, 1f);
+            // Facing well off the road (out of a fuel stop's circling, the wrong way round): full lock to turn back onto
+            // it. A thumb's limit is for driving along it.
+            if (MathX.Abs(err) > 0.8f) return steer;
             return steer * p.ThumbSteer(input.Handbrake);
+        }
+
+        /// <summary>
+        /// Which side a gang's bike, buggy or boss is riding alongside, close enough for the tail to reach (1 right, -1
+        /// left, 0 none): the nearest along the road, within a car's length or so of the car's middle.
+        /// </summary>
+        public static float Alongside(LevelSim sim)
+        {
+            var p = sim.Player;
+            var path = sim.Track.Paths[p.Loc.Path];
+            float s = p.Loc.S, d = p.Loc.D;
+            float best = float.MaxValue, side = 0f;
+            void Try(VehicleBody b)
+            {
+                int h = -1;
+                path.Project(b.Pos2, ref h, out float bs, out float bd);
+                float along = MathX.Abs(bs - s), across = bd - d;
+                if (along > p.Spec.HalfLength + b.Spec.HalfLength + 1.5f || MathX.Abs(across) > 6.5f || MathX.Abs(across) < 0.5f) return;
+                if (along < best) { best = along; side = MathX.Sign(across); }
+            }
+            foreach (var u in sim.Gangs.Units) if (u.Active) Try(u.Body);
+            if (sim.Boss != null && !sim.Boss.Removed && !sim.Boss.Defeated) Try(sim.Boss.Body);
+            return side;
+        }
+
+        /// <summary>
+        /// Round the pumps of a fuel stop under siege, at the stop's radius, the way the car is already turning, the nose
+        /// held inside the circle by the slip a drift that tight needs. Full lock: a thumb's limit is for the road.
+        /// </summary>
+        private static float Circle(LevelSim sim)
+        {
+            var p = sim.Player;
+            var dn = sim.Def.Donut;
+            var c3 = sim.Track.Main.WorldAt(dn.S, dn.D);
+            var c = new Vector2(c3.X, c3.Z);
+            Vector2 out_ = p.Pos2 - c;
+            float r = MathX.Max(0.5f, out_.Length());
+            out_ /= r;
+            float turn = Vector2.Dot(c - p.Pos2, p.Right) >= 0f ? 1f : -1f;          // the pumps on the right: turning right
+            var tangent = new Vector2(-out_.Y, out_.X) * -turn;                        // round the way it's turning
+            if (Vector2.Dot(tangent, p.Forward) < 0f) tangent = -tangent;
+            var aim = tangent - out_ * MathX.Clamp((r - dn.Radius) * 0.18f, -0.7f, 0.7f);
+            float want = MathX.YawOf(aim);
+            float grip = MathX.Max(0.5f, p.Spec.DriftGrip * 0.8f);
+            want += turn * MathX.Clamp(MathX.Max(0f, p.ForwardSpeed) / (dn.Radius * grip), 0f, 0.9f);
+            float err = MathX.WrapAngle(want - p.Yaw);
+            return MathX.Clamp(err * 2.8f - p.YawRate * 0.1f, -1f, 1f);
         }
     }
 

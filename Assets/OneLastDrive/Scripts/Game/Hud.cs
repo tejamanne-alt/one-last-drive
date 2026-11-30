@@ -659,6 +659,15 @@ namespace OneLastDrive.Game
             ComicGui.Lettering(new Vector2(r.center.x, r.y + 22), b.Def.Name.ToUpperInvariant(), 36, new Color(1f, 0.6f, 0.25f), 0f, 3f);
             float bw = (r.width - 80f) / 3f;
             var s = ComicGui.Style(false, 16, Color.white, TextAnchor.MiddleCenter);
+            if (b.Def.Whips > 0)
+            {
+                // A grader: a mark for each tail-whip it has to take in its back wheels.
+                float mw = (r.width - 40f - (b.Def.Whips - 1) * 16f) / b.Def.Whips;
+                for (int i = 0; i < b.Def.Whips; i++)
+                    ComicGui.Bar(new Rect(r.x + 20f + i * (mw + 16f), r.y + 52, mw, 18), i < b.Whips ? 0f : 1f, new Color(1f, 0.7f, 0.2f), new Color(0.15f, 0.1f, 0.1f));
+                GUI.Label(new Rect(r.x, r.y + 70, r.width, 20), "WHIP ITS BACK WHEELS: DRIFT INTO IT", s);
+                return;
+            }
             for (int i = 0; i < 3; i++)
             {
                 float bx = r.x + 20f + i * (bw + 20f);

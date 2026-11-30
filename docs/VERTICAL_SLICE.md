@@ -8,7 +8,7 @@ checked.
 
 Title postcard (with the robot driver cruising Oklahoma behind it) → **Page 2, Silence: Pontiac** (side-on) →
 **Level 3 intro page** → **Springfield** → outro page → **Mother Road Garage** safe stop → **Level 8 intro page** →
-**Under the Stars** → **"The Constellations"** page → **Shamrock to Amarillo** (side-on) → end card. Progress saves
+**Under the Stars** → **"The Constellations"** page → **Tail-whip** (page 5, Shamrock, side-on) → end card. Progress saves
 after each level. Every level is also playable on its own from **Choose a Road**. The side-on levels are in
 [SIDE_ON.md](SIDE_ON.md); the roads' bends and hills in [WORLD.md](WORLD.md#the-roads-coretrackcs).
 
