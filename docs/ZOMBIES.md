@@ -98,3 +98,15 @@ The look capture can stage a crowd at a stopped car (`Game/LookCapture.cs`, [too
   keep the settle short.
 - `-lookOrbit 0,90,180,270` renders each frame from those angles round the car. 0 is behind it, and the angles go
   clockwise seen from above. `-lookOrbitDist` and `-lookOrbitHeight` set how far off and how high the camera is.
+
+Checked in Unity on 30 Nov 2026 (Linux player, tier 1, 1434x660). The frames are on the `diag-grass-capture` branch,
+in `diag/zombies1` and `diag/zombies2`.
+- **The crowd:** 16 of the dead close round the parked car at every angle. The front rank leans in with its hands on
+  the window grilles, the roof and the bonnet. The second rank stands behind and reaches over. The attendant keeps his
+  nozzle at his hip.
+- **Riders:** on the bonnet and boot they lie on the glass. At the doors they lean in over the door with their feet
+  on the road.
+- **Ramming:** bodies go a metre or two up. In a horde at 116 km/h, the car fell to 86 km/h over about 1.5 s.
+- **Cal:** still sits right at the wheel after the elbow change.
+
+Not yet run: on a phone, or at the High graphics tier.
