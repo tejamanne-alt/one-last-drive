@@ -143,6 +143,7 @@ namespace OneLastDrive.Game
                     try
                     {
                         session.Update(Time.captureDeltaTime, false);
+                        SeatDiag(session, frame);   // DIAG
                         File.WriteAllBytes(file, Render(cam.Cam, w, h));
                         bool night = session.Def.Time == TimeOfDay.Night;
                         if (done > 0) manifest.Append(",\n");
@@ -241,6 +242,57 @@ namespace OneLastDrive.Game
 #else
             Application.Quit(code);
 #endif
+        }
+
+        // DIAG (diag-grass-capture only): -diagHide driver|passenger hides a hero; -diagSeat logs where their leg bones are
+        // in the car body's frame, against the body mesh's bounds, so legs below the floor show as numbers.
+        private static void SeatDiag(DriveSession session, string frame)
+        {
+            var view = session.PlayerView;
+            if (view == null) return;
+            string hide = Arg("-diagHide");
+            if (hide != null)
+            {
+                if (hide.Contains("driver") && view.Driver != null) view.Driver.gameObject.SetActive(false);
+                if (hide.Contains("passenger") && view.Passenger != null) view.Passenger.gameObject.SetActive(false);
+            }
+            if (Arg("-diagSeat") == null) return;
+            var body = view.Body;
+            var bb = ModelLibrary.MeshBounds(body);
+            var sb = new StringBuilder();
+            sb.Append($"[SeatDiag] {frame} car body bounds (body frame) min={bb.min:F3} max={bb.max:F3}");
+            foreach (var r in body.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.GetComponentInParent<CharacterPuppet>() != null) continue;
+                var lb = r.bounds; var lo = body.InverseTransformPoint(lb.min); var hi = body.InverseTransformPoint(lb.max);
+                sb.Append($"\n[SeatDiag]   car renderer {r.name} active={r.gameObject.activeInHierarchy} worldAABB(body) {lo:F2}..{hi:F2}");
+            }
+            foreach (var (who, p) in new[] { ("driver", view.Driver), ("passenger", view.Passenger) })
+            {
+                if (p == null) { sb.Append($"\n[SeatDiag]   {who}: none"); continue; }
+                var pt = p.transform;
+                sb.Append($"\n[SeatDiag]   {who}: {p.name} parent={pt.parent?.name} local={pt.localPosition:F3} inBody={body.InverseTransformPoint(pt.position):F3} active={p.gameObject.activeInHierarchy} pose={p.Pose} clip={p.Clip} hip={p.HipHeight:F3}");
+                foreach (var t in pt.GetComponentsInChildren<Transform>(true))
+                {
+                    string n = t.name;
+                    if (!(n.Contains("Leg") || n.Contains("Foot") || n.Contains("Toe") || n.Contains("Hips") || n.Contains("Knee") || n.Contains("Shin") || n.Contains("Thigh"))) continue;
+                    sb.Append($"\n[SeatDiag]     bone {n} inBody={body.InverseTransformPoint(t.position):F3}");
+                }
+                foreach (var r in pt.GetComponentsInChildren<Renderer>(true))
+                {
+                    var lb = r.bounds;
+                    sb.Append($"\n[SeatDiag]     mesh {r.name} {r.GetType().Name} worldMinY-bodyFloor: aabb(body) {body.InverseTransformPoint(lb.min):F3}..{body.InverseTransformPoint(lb.max):F3}");
+                    if (r is SkinnedMeshRenderer smr)
+                    {
+                        var m = new Mesh(); smr.BakeMesh(m, true); var v = m.vertices; float minY = 1e9f; Vector3 lowest = Vector3.zero;
+                        foreach (var q in v) { var b = body.InverseTransformPoint(smr.transform.TransformPoint(q)); if (b.y < minY) { minY = b.y; lowest = b; } }
+                        int below = 0; foreach (var q in v) if (body.InverseTransformPoint(smr.transform.TransformPoint(q)).y < bb.min.y + 0.15f) below++;
+                        sb.Append($"\n[SeatDiag]     baked {smr.name}: {v.Length} verts, lowest vert (body) {lowest:F3}, verts within 0.15 m of body min y: {below}");
+                        UnityEngine.Object.Destroy(m);
+                    }
+                }
+            }
+            Debug.Log(sb.ToString());
         }
     }
 }
