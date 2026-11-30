@@ -41,6 +41,11 @@ Models come from Meshy or the part-built kit, which are online services and need
 | 7, Hunted | The Syndicate's chase trucks | The Rust Saints' bikes and raiders | `Level07OldTown.cs`: `GangBike`, `GangRaider` |
 | 7, Hunted | The locked garage off the plaza, the Stratos under a sheet | The Route 66 garage | `Level07OldTown.cs`: `k.Building("garage", ...)` |
 | 7, Hunted | The Sandia Mountains, black against the dawn | The land's own buttes on the horizon (`ButteHeight`) | `Level07OldTown.cs`: `def.Land` |
+| 8, The watch | Saguaro cacti, frame 8's foreground one above all | Drawn by the game: a ribbed green column with two arms bent up (`Game/Saguaro.cs`) | `Level08BlackCanyon.cs`: `k.Prop("saguaro", ...)` |
+| 8, The watch | Bishop's Dominion Prelate: a heavy, black, armoured luxury car | The Bulwark M7, painted black | `Vehicles.cs`: `BishopPrelate`, `Model = Bulwark` |
+| 8, The watch | The Verde Valley's red cliffs | The land's own red buttes (`ButteHeight = 120`) and red rock boulders | `Level08BlackCanyon.cs`: `def.Land` |
+| 8, The watch | Heat shimmer over the road | None yet | |
+| 8, The watch | Steam from the Stratos's engine after the ram | The car's own damage smoke | `VehicleView` |
 
 ## Pages still to build: what they'll need
 
@@ -49,5 +54,4 @@ built, and move to the table above.
 
 | Page | Needed | Likely stand-in |
 | --- | --- | --- |
-| 8, The watch | Saguaro cacti; the Verde Valley's red cliffs; Bishop's Dominion Prelate, a heavy armoured luxury car | Dead trees and red rocks; the Bulwark M7 |
 | 9, Hand-off | The Santa Monica Pier with its Ferris wheel and roller coaster; the boat at the end of it; a dealership's lot in San Bernardino | The radio tower and water tower; a wreck |

@@ -219,6 +219,18 @@ namespace OneLastDrive.Game
                 case "arizona":
                     p.GradeTint = Hex("#F7DDE6");
                     p.Dirt = Hex("#C98A7A");
+                    if (time == TimeOfDay.Morning)
+                    {
+                        // Page 8's late morning in Black Canyon (docs/NINE_LEVELS.md, frame 8 re-lit: "hard sun, a white
+                        // sky at the horizon, heat shimmer"): a deep desert blue overhead bleaching to white low down, the
+                        // sun high in the south-east and hard, short blue shadows, the red rock and the saguaros' green
+                        // strong in it.
+                        p.SkyTop = Hex("#4C7FC0"); p.SkyHorizon = Hex("#F1EEE6"); p.SkyGround = Hex("#B08A6A");
+                        p.SunColor = Hex("#FFF6E6"); p.SunIntensity = 2.1f; p.AmbientColor = Hex("#A9A6A2"); p.ShadowTint = Hex("#5A607E");
+                        p.SunDirection = new Vector3(-0.32f, -0.82f, 0.47f); p.FogColor = Hex("#E8E2D6");
+                        p.GradeTint = Hex("#FFF8F0"); p.GradeSaturation = 1.05f; p.Exposure = 1f; p.Contrast = 1.12f;
+                        p.Grass = Hex("#A89A62"); p.Dirt = Hex("#B4734C"); p.FogStart = 200f; p.FogEnd = 3200f;
+                    }
                     break;
                 case "california":
                     p.GradeTint = Hex("#FFE2C8");

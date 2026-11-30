@@ -814,7 +814,7 @@ namespace OneLastDrive.Game
                     var slot = BandSlot(width, h + 36f);
                     var r = new Rect(slot.x, slot.y + 36f, slot.width, h);
                     ComicGui.Panel(r, new Color(0.85f, 0.92f, 0.95f), 4f);
-                    string who = line.Who == Speaker.Kessler ? "DR. KESSLER (RADIO)" : (line.Who == Speaker.Saint ? "RUST SAINT (CB)" : "RADIO");
+                    string who = line.Who == Speaker.Kessler ? "DR. KESSLER (RADIO)" : line.Who == Speaker.Saint ? "RUST SAINT (CB)" : line.Who == Speaker.Bishop ? "BISHOP (RADIO)" : "RADIO";
                     GUI.Label(new Rect(slot.x + 16, slot.y + 2, 400, 30), who, ComicGui.Style(true, 26, ComicGui.Ink));
                     GUI.Label(new Rect(slot.x + 14, slot.y, 400, 30), who, ComicGui.Style(true, 26, Color.white));
                     GUI.Label(new Rect(r.x + 16, r.y + 6, r.width - 32, r.height - 12), text, ComicGui.Style(false, size, ComicGui.Ink, TextAnchor.MiddleCenter, true));

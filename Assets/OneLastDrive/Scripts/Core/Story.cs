@@ -75,6 +75,12 @@ namespace OneLastDrive.Core
             p.Panel("june_seat", 0.02f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideRight).Say(Speaker.June, "They're looking for me.");
             p.Panel("cal_driving", 0.52f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideLeft).Say(Speaker.Cal, "Lights off. We go wall to wall.");
 
+            // Page 8 (docs/NINE_LEVELS.md): down off the plateau onto I-17, seven hours to the pier.
+            p = Page("l8_intro", "The watch");
+            p.Panel("road_ahead", 0.02f, 0.03f, 0.96f, 0.4f, PanelMotion.Zoom, "I-17, down off the plateau. Sunday, 11:15. The Syndicate holds I-40, so it's south, into the desert.", 3.8f);
+            p.Panel("june_seat", 0.02f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideRight, "The tape under the watch says 7.").Say(Speaker.June, "Seven hours.");
+            p.Panel("cal_driving", 0.52f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideLeft).Say(Speaker.Cal, "Then we don't brake.");
+
             p = Page("l8_outro", "The Constellations");
             p.Panel("sky_stars", 0.02f, 0.03f, 0.6f, 0.36f, PanelMotion.Fade, "She taught him the names of the stars.", 3.4f);
             p.Panel("june_seat", 0.65f, 0.03f, 0.33f, 0.36f, PanelMotion.SlideLeft).Say(Speaker.June, "That's Vega. Your turn.");
@@ -129,11 +135,11 @@ namespace OneLastDrive.Core
     {
         /// <summary>
         /// The levels built so far, in the order a run plays them. The pages of docs/NINE_LEVELS.md are numbered by the
-        /// road: 1 (the Skyway), 2 (Pontiac), 3 (the Chain of Rocks), 4 (the storm), 5 (Shamrock), 6 (the caprock) and 7
-        /// (Albuquerque). The old plan's
+        /// road: 1 (the Skyway), 2 (Pontiac), 3 (the Chain of Rocks), 4 (the storm), 5 (Shamrock), 6 (the caprock), 7
+        /// (Albuquerque) and 8 (Black Canyon). The old plan's
         /// Level 3, Springfield, is kept for its run state and tests (Level03Springfield), not played.
         /// </summary>
-        public static readonly int[] Slice = { 1, 2, 3, 4, 5, 6, 7 };
+        public static readonly int[] Slice = { 1, 2, 3, 4, 5, 6, 7, 8 };
 
         public static LevelDef Build(int number)
         {
@@ -146,6 +152,7 @@ namespace OneLastDrive.Core
                 case 4: return Level04Storm.Build();
                 case 5: return Level05Shamrock.Build();
                 case 7: return Level07OldTown.Build();
+                case 8: return Level08BlackCanyon.Build();
                 default: return null;
             }
         }
@@ -161,6 +168,7 @@ namespace OneLastDrive.Core
                 case 4: return "Lightning sight";
                 case 5: return "Tail-whip";
                 case 7: return "Hunted";
+                case 8: return "The watch";
                 default: return "Level " + number;
             }
         }
@@ -177,6 +185,7 @@ namespace OneLastDrive.Core
                 case 4: return "The turnpike, Saturday's storm: the road only by lightning";
                 case 5: return "Shamrock, Saturday last light: side-on, the tail's your weapon";
                 case 7: return "Old Town Albuquerque, Sunday before dawn: hide from the searchlights";
+                case 8: return "Black Canyon, Sunday late morning: against the watch, Bishop on your tail";
                 default: return "";
             }
         }

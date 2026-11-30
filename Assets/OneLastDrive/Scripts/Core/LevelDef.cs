@@ -57,6 +57,23 @@ namespace OneLastDrive.Core
         // tanks and winch), and the word its fall makes.
         public int Whips;
         public string FallWord = "KA-BLAM!";
+        // Bishop's Prelate (pages 8 and 9): heavy, so fast down a grade and clumsy over a crest, and armoured, so a ram
+        // doesn't hurt it. It leaves ahead after the Choice's ram (page 8, PedalChoiceDef), or rolls over on the last
+        // drift at RollAt metres (page 9; 0: never).
+        public bool Heavy;
+        public float RollAt;
+    }
+
+    /// <summary>
+    /// The Choice (docs/NINE_LEVELS.md page 8): at S, Bishop pulls alongside and makes his offer on the radio, and the
+    /// Conversation's choice is answered with the pedal: the brake is choice 0 (Cal looks at June), the throttle held to
+    /// the floor choice 1 (already answered). When the talk ends, his Prelate rams the car into the barrier on the
+    /// right, and is gone ahead.
+    /// </summary>
+    public sealed class PedalChoiceDef
+    {
+        public float S;
+        public string Conversation;
     }
 
     /// <summary>
@@ -157,6 +174,18 @@ namespace OneLastDrive.Core
     /// metres, metres off the road), the middle of its sweep (degrees from the road's way), how far either side it swings
     /// and in how many seconds, how far it reaches and how wide its beam is (half-angle, degrees).
     /// </summary>
+    /// <summary>
+    /// The watch (docs/NINE_LEVELS.md page 8): the pace, m/s, the page is to be driven at. At each checkpoint June reads
+    /// Cal's watch aloud (the story's clock, StartMin minutes past midnight at the start and SpanMin minutes later at
+    /// the page's pace by its end), and says whether they're ahead or behind; more than Slack seconds behind, they're
+    /// too late, and the run goes back to the checkpoint before. Nothing on the HUD counts down.
+    /// </summary>
+    public sealed class WatchDef
+    {
+        public float Pace, Slack = 25f;
+        public int StartMin, SpanMin;
+    }
+
     public sealed class SearchlightDef
     {
         public float S, D, Aim, Sweep = 50f, Period = 9f, Range = 75f, Cone = 9f;
@@ -241,6 +270,8 @@ namespace OneLastDrive.Core
         // Hunted (page 7): searchlights sweeping the lanes, and the shadows of walls to hide in (x main-road metres, y off
         // the road, z radius). Caught in a beam and not hidden, the alarm rises; full, the Syndicate's trucks come.
         public List<SearchlightDef> Searchlights = new List<SearchlightDef>();
+        public WatchDef Watch;                     // page 8: time itself is the enemy
+        public PedalChoiceDef Pedal;               // page 8: the Choice, answered with the pedal
         public List<Vector3> Shadows = new List<Vector3>();
         // The light changing along the road (page 7's first light): from LookFromS to LookToS the view eases from the
         // page's own look to this one.

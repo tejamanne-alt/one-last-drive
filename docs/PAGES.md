@@ -337,6 +337,56 @@ tests, not played). The chase camera; the Stallion.
   - The engine-off silent drift.
   - The wall clock's 03:40, 04:55, 05:50 page. The garage scene tells the hours in its lines.
 
+## Page 8: The watch
+
+`Core/Levels/Level08BlackCanyon.cs` (the script's page 8):
+
+- **The road** is 5,000 m of I-17, two lanes each way:
+  - The descent (0 to 2,000 m): 60 m down a long 3% grade past red rock, in three sweeping bends. (The land falls
+    away from a road at 0.8 m a metre at most, so the plateau is a modest one.)
+  - The canyon (2,000 to 3,600 m): five tighter bends over crests, with saguaros.
+  - The Choice (3,600 to 4,400 m): a long straight with a barrier on the right.
+  - The Panel Run (4,400 to 5,000 m): the road runs west into frame 8.
+- **The car** is the Stratos R9. **The light** is late morning: hard sun high in the south-east, the sky going white
+  at the horizon (the "arizona" palette's Morning).
+- **The watch** (`LevelDef.Watch`, `LevelSim.ReadTheWatch`): time itself is the enemy, and nothing on the HUD counts
+  down.
+  - The page has a pace, 29 m/s (104 km/h) on average.
+  - At each of the four checkpoints June reads Cal's watch aloud. She gives the story's time (11:15 at the top of the
+    grade, noon at the Choice at the page's pace) and says whether they're ahead of it, right on it or behind it.
+  - More than 20 s behind the pace at a checkpoint and they're too late: "Too slow. The boat won't wait." The run goes
+    back to the checkpoint before, the watch as it was there.
+  - A clean run is about 10 s ahead by the Choice. Held under 72 km/h, the car is too late by the second checkpoint.
+- **Bishop's Dominion Prelate** (`BossDef.Heavy`; the Bulwark's model stands in) comes up behind at 700 m:
+  - It's fast down a grade (3 m/s more on the 3% descent, up to 8) and backs off over a crest. It sits on the car's tail and shoulders in
+    from the side now and then.
+  - Rams don't hurt it. The page ends with it gone ahead, not beaten.
+- **The Choice** (`LevelDef.Pedal`) is at 3,600 m:
+  - The Prelate draws level on the left, door to door, and Bishop makes his offer on the radio.
+  - The pedal answers it. Hold the brake and Cal looks at June; she says "Floor it" (her line changes with Bond).
+  - Keep the throttle floored and you've already answered. Tapping the choice works too.
+  - When the talk ends, the Prelate rams the Stratos into the barrier on the right. The engine drops to 35% and the
+    left side is dented, so it limps on, steaming.
+  - Then the Prelate goes on ahead to wait at the coast. A Prelate already leaving keeps going through the Panel Run.
+- **Shots:** a look-back as Bishop comes up the grade, trackside in the canyon, and low side through the Choice.
+- **The Panel Run** runs from 4,400 m to the end of the road at 5,000 m. The road ends heading west.
+  - The camera is on the car's left, south of the road, looking north with the sun behind it. A saguaro stands in the
+    foreground at the frame's right, 5 m from the camera, beside the car and not over it
+    (`CoreTests.Page8EndsSideOnPastASaguaroWithTheSunBehindTheCamera`).
+  - It ends 14 m from the car's lane, 1.5 m up, with a 70-degree lens.
+- **Saguaros** are drawn by the game (`Game/Saguaro.cs`) until there's a model: a ribbed green column 7 m tall with two
+  arms bent up.
+- **Tests:**
+  - `PlaythroughTests.Page8TheWatchIsReadAtEveryCheckpointAndTheChoiceIsThePedal`: the robot keeps the throttle
+    floored, so it has already answered. June reads the watch four times, ahead of it. Then the ram, and Bishop is
+    gone. It finishes in about 2.6 minutes.
+  - `Page8BrakingAtTheChoiceLooksAtJune`: braking picks the other answer.
+  - `Page8TooSlowForTheWatchIsTooLate`: held under 20 m/s, it's too late at 2,000 m.
+- **Not built yet:**
+  - The heat shimmer.
+  - June's sketch lines across the Panel Run.
+  - The canyon bend where the Prelate overshoots: it can happen, but it isn't scripted.
+
 ## Seeing it in Unity
 
 `-lookPanel 1` on the look capture (`Game/LookCapture.cs`, [tools/look/README.md](../tools/look/README.md)):

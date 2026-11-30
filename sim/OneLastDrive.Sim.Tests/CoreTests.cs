@@ -205,6 +205,7 @@ public class CoreTests
     [InlineData(5)]
     [InlineData(6)]
     [InlineData(7)]
+    [InlineData(8)]
     public void TheLandNeverStandsInWalls(int level)
     {
         // Off the road the land climbs between a switchback's legs and round climbing bends; it never steps (Level 8's
@@ -239,6 +240,7 @@ public class CoreTests
     [InlineData(5)]
     [InlineData(6)]
     [InlineData(7)]
+    [InlineData(8)]
     public void TheRoadsideStripNeverLaysLandOverTheRoad(int level)
     {
         // The fine ground beside the road stops at a bend's centre and short of another stretch (it ran on across tight
@@ -273,6 +275,7 @@ public class CoreTests
     [InlineData(5)]
     [InlineData(6)]
     [InlineData(7)]
+    [InlineData(8)]
     public void TheRoadsideStripLeavesNoHoleInTheGround(int level)
     {
         // The land's tiles leave the ground within the corridor and 44 m of the main road to the strip; where the strip
@@ -750,6 +753,39 @@ public class CoreTests
         Assert.Equal(0, hidden);
         Assert.True(seen >= 1, "the lit car was seen");
         Assert.True(reckless >= 4, "driven through lit, seen " + reckless);
+    }
+
+    [Fact]
+    public void Page8EndsSideOnPastASaguaroWithTheSunBehindTheCamera()
+    {
+        // docs/NINE_LEVELS.md, frame 8: a saguaro in the foreground, red rock behind, the car side-on, the hard late
+        // morning sun. The road ends heading west, the camera south of it looking north with the sun (south-east, high)
+        // behind it; the foreground saguaro is in frame beside the car, not over it; nothing else stands between.
+        var def = Level08BlackCanyon.Build();
+        var road = def.Track.Main;
+        Assert.InRange(road.Length, def.EndMainS + 39f, def.EndMainS + 41f);
+        var end = road.Sample(def.EndMainS);
+        var panel = def.Panel;
+        var right = new Vector2(end.Right.X, end.Right.Y) * panel.Side;   // from the car toward the camera
+        var look = -right;
+        _out.WriteLine($"the panel's camera looks along ({look.X:0.00}, {look.Y:0.00})");
+        Assert.True(look.Y > 0.9f, "the camera looks north");
+        var eye = new Vector2(end.Position.X, end.Position.Z) + right * panel.Distance;
+        float half = MathF.Tan(panel.HFov * 0.5f * MathF.PI / 180f);
+        int fore = 0;
+        foreach (var p in def.Props)
+        {
+            var w = def.Track.Paths[p.Path].WorldAt(p.S, p.D);
+            var to = new Vector2(w.X, w.Z) - eye;
+            float depth = Vector2.Dot(to, look), side = Vector2.Dot(to, new Vector2(look.Y, -look.X));
+            if (depth <= 0f || depth >= panel.Distance - 1f) continue;
+            float across = 0.5f + side / depth / (2f * half);
+            if (across < -0.05f || across > 1.05f) continue;
+            Assert.True(p.Model == "saguaro", $"{p.Model} at {p.S:0} stands between the camera and the car");
+            Assert.True(MathF.Abs(across - 0.5f) > 0.2f, $"the saguaro at {across:0.00} covers the car");
+            fore++;
+        }
+        Assert.True(fore >= 1, "a saguaro in the foreground");
     }
 
     [Fact]

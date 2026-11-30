@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace OneLastDrive.Core
 {
-    public enum Speaker { Cal, June, Kessler, Radio, Saint, Narrator }
+    public enum Speaker { Cal, June, Kessler, Radio, Saint, Narrator, Bishop }   // Bishop: the Mojave Syndicate's, on the radio (pages 8, 9)
 
     public sealed class DialogueChoice
     {

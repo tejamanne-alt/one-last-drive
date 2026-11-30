@@ -34,6 +34,7 @@ namespace OneLastDrive.Core
         public bool JuneHurt, JuneHeard;
         public int Doodles;   // a silent page: drawings June has made in the corner (SilenceRule)
         public int StarsNamed;   // a lights-off page: constellations June has named (LevelDef.StarTalk)
+        public float WatchAt;    // the watch (page 8): the page's time when the last checkpoint was taken
 
         public LevelProgress Clone()
         {
@@ -53,6 +54,7 @@ namespace OneLastDrive.Core
                 JuneHeard = JuneHeard,
                 Doodles = Doodles,
                 StarsNamed = StarsNamed,
+                WatchAt = WatchAt,
             };
             if (Finds != null)
             {
@@ -98,6 +100,8 @@ namespace OneLastDrive.Core
         public float Alarm { get; private set; }
         public readonly List<float> BeamYaw = new List<float>();
         private float _spottedCool;
+        private float _watchSince, _pedalHold;
+        private int _pedal;          // the Choice: 0 to come, 1 Bishop talking, 2 answered and rammed
         private bool _forceStop;
         private Overlook _holding;
         /// <summary>Where each tornado's funnel is (LevelDef.Tornadoes), xz; NaN before it starts or after it's gone.</summary>
@@ -334,6 +338,7 @@ namespace OneLastDrive.Core
             DriveInput drive = cmd.Drive;
             if (_forceStop) { drive.Throttle = 0f; drive.Brake = 1f; drive.Boost = false; drive.Handbrake = false; }
             _forceStop = false;
+            Pedal(drive, dt);
             Circle(drive, dt);
             if (HoldingAtOverlook)
             {
@@ -624,6 +629,7 @@ namespace OneLastDrive.Core
         private void TakeCheckpoint(int i)
         {
             var cp = Def.Checkpoints[i];
+            if (Def.Watch != null && !ReadTheWatch(cp.MainS)) return;
             if (!Def.IsLeisure && SectionDamage < 0.12f) AddBond(2f, "kept her safe");
             Progress.CheckpointIndex = i;
             Section = i + 1;
@@ -951,6 +957,75 @@ namespace OneLastDrive.Core
             _spottedCool = 20f;
             Emit(new SimEvent(SimEventType.Spotted, Player.Position, 0f, 0, "SPOTTED!"));
             Gangs.SpawnWave(new GangWave { FromAhead = false, SpawnGap = 70f, Units = { GangRole.Raider, GangRole.Raider }, Announce = "They've seen us!" });
+        }
+
+        /// <summary>The watch (page 8): the page's time so far, carried over a restart from its checkpoint.</summary>
+        public float WatchTime => Progress.WatchAt + Time - _watchSince;
+
+        /// <summary>Seconds behind the watch's pace at a metre (negative: ahead).</summary>
+        public float Late(float mainS) => Def.Watch == null ? 0f : WatchTime - mainS / Def.Watch.Pace;
+
+        /// <summary>
+        /// The watch at a checkpoint (docs/NINE_LEVELS.md page 8: "June reads the watch aloud at every checkpoint"): she
+        /// says the time, and whether they're ahead or behind. Too far behind, they're too late, and it's back to the
+        /// checkpoint before; false then.
+        /// </summary>
+        private bool ReadTheWatch(float mainS)
+        {
+            var w = Def.Watch;
+            float late = Late(mainS);
+            int min = w.StartMin + (int)(w.SpanMin * WatchTime / (Def.EndMainS / w.Pace));
+            string clock = $"{min / 60}:{min % 60:00}";
+            if (late > w.Slack)
+            {
+                Dialogue.PlayBark(new DialogueLine { Who = Speaker.June, Text = clock + ". We're too late, Cal." });
+                Fail("Too slow. The boat won't wait.");
+                return false;
+            }
+            string say = late < -8f ? ". We're ahead of it." : late < 8f ? ". Right on it." : ". We're behind.";
+            Dialogue.PlayBark(new DialogueLine { Who = Speaker.June, Text = clock + say });
+            Progress.WatchAt = WatchTime;
+            _watchSince = Time;
+            return true;
+        }
+
+        /// <summary>
+        /// The Choice (LevelDef.Pedal; docs/NINE_LEVELS.md page 8): Bishop pulls alongside and makes his offer. The pedal
+        /// answers it: the brake held, Cal looks at June (choice 0); the throttle held to the floor, he's already answered
+        /// (choice 1). When the talk ends the Prelate rams the car into the barrier, and goes on ahead.
+        /// </summary>
+        private void Pedal(DriveInput drive, float dt)
+        {
+            var pc = Def.Pedal;
+            if (pc == null || _pedal == 2) return;
+            if (_pedal == 0)
+            {
+                if (Player.Loc.MainS < pc.S || Def.Boss == null) return;
+                _pedal = 1;
+                var b = Boss != null && !Boss.Removed ? Boss : BossSys.Spawn(Def.Boss);
+                b.Pattern = BossPattern.Alongside;
+                if (Def.Conversations.TryGetValue(pc.Conversation, out var talk)) Dialogue.Play(talk, true);
+                return;
+            }
+            if (Dialogue.Current != null && Dialogue.Current.Id == pc.Conversation)
+            {
+                if (!Dialogue.AwaitingChoice) return;
+                bool brake = drive.Brake > 0.5f, floor = drive.Throttle > 0.9f && drive.Brake < 0.1f;
+                _pedalHold = brake ? MathX.Min(0f, _pedalHold) - dt : floor ? MathX.Max(0f, _pedalHold) + dt : 0f;
+                if (_pedalHold < -0.4f) Dialogue.Choose(0);
+                else if (_pedalHold > 0.8f) Dialogue.Choose(1);
+                return;
+            }
+            // The talk is over: the ram, into the barrier on the right. The car limps on, steaming (frame 8).
+            _pedal = 2;
+            Player.Velocity += Player.Right * 7f;
+            Player.YawRate += 0.5f;
+            DamagePlayer(0.1f, HitZone.Left, true, "bishop_ram");
+            Run.Damage.Engine = MathX.Min(Run.Damage.Engine, 0.35f);
+            Run.Damage.DentLeft = 1f;
+            Emit(new SimEvent(SimEventType.CarImpact, Player.Position, 18f, -1, "KRUNCH"));
+            Moment(ComicMoment.BigRam, "KRUNCH!");
+            if (Boss != null) Boss.Pattern = BossPattern.Leave;
         }
 
         /// <summary>

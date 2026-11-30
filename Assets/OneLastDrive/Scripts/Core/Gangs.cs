@@ -287,7 +287,7 @@ namespace OneLastDrive.Core
         private float AvoidObstacles(float myS, float targetD, float speed) => _sim.AvoidLine(myS, targetD, speed, 1f, false);
     }
 
-    public enum BossPattern { Chase, HookWindup, HookSwing, BarrelRun, SideRam }
+    public enum BossPattern { Chase, HookWindup, HookSwing, BarrelRun, SideRam, Alongside, Leave }
 
     /// <summary>
     /// The Rust Saints tow-truck war-rig. Ram its exposed side tanks to bring it down; smash the rear
@@ -351,8 +351,9 @@ namespace OneLastDrive.Core
                 return;
             }
 
-            // A page's Panel Run is the car's alone (docs/PAGES.md): a boss still up drops back and is left behind.
-            if (_sim.InPanelRun)
+            // A page's Panel Run is the car's alone (docs/PAGES.md): a boss still up drops back and is left behind (one
+            // already leaving ahead, Bishop after the Choice, keeps going).
+            if (_sim.InPanelRun && b.Pattern != BossPattern.Leave)
             {
                 body.Step(dt, new DriveInput { Brake = 0.6f }, _sim.Track);
                 if (body.Speed < 1f) b.Removed = true;
@@ -371,7 +372,7 @@ namespace OneLastDrive.Core
             {
                 case BossPattern.Chase:
                     // (A grader rides beside the car's tail, where a whip can reach its back wheels.)
-                    targetRel = b.Def.Whips > 0 ? -2.5f : relS > 0 ? 10f : -3f;
+                    targetRel = b.Def.Whips > 0 ? -2.5f : b.Def.Heavy ? -7f : relS > 0 ? 10f : -3f;
                     targetD = pD + (myD > pD ? 3.6f : -3.6f);
                     if (b.PatternTimer <= 0f) NextPattern(b, relS);
                     break;
@@ -404,6 +405,22 @@ namespace OneLastDrive.Core
                     targetRel = 0f; targetD = pD + (myD > pD ? 0.5f : -0.5f);
                     if (b.PatternTimer <= 0f) { b.Pattern = BossPattern.Chase; b.PatternTimer = _rng.Range(3f, 5f); }
                     break;
+                case BossPattern.Alongside:
+                    // The Choice (page 8): level with the car on its left, door to door, while Bishop talks.
+                    targetRel = 0f; targetD = pD - 3.9f;
+                    break;
+                case BossPattern.Leave:
+                    // Gone ahead to wait at the coast.
+                    targetRel = 300f; targetD = pD - 3.5f;
+                    if (relS > 160f) b.Removed = true;
+                    break;
+            }
+            if (b.Def.RollAt > 0f && myS > b.Def.RollAt)
+            {
+                // Page 9: the Prelate rolls on the last drift.
+                body.YawRate = 3.2f;
+                Defeat(b);
+                return;
             }
             if (b.Pattern != BossPattern.HookWindup && b.Pattern != BossPattern.HookSwing)
                 b.HookAngle = MathX.MoveTowards(b.HookAngle, 0f, dt * 1.5f);
@@ -417,6 +434,15 @@ namespace OneLastDrive.Core
             float steer = MathX.Clamp(err * 2.2f, -1f, 1f);
             float desired = MathX.Max(0f, player.ForwardSpeed) + MathX.Clamp((targetRel - relS) * 0.8f, -12f, 22f);
             if (MathX.Abs(relS) < 30f) desired = MathX.Max(desired, 23f); // a war-rig on the highway never crawls
+            if (b.Def.Heavy && b.Pattern != BossPattern.Leave)
+            {
+                // Bishop's Prelate: heavy, fast down a grade (3 m/s more on page 8's 3% one) and clumsy over a crest,
+                // where it lifts and has to back off (the script: "use the crests").
+                float y0 = main.Sample(MathX.Clamp(myS - 25f, 0f, main.Length)).Position.Y, y1 = main.Sample(myS).Position.Y;
+                float y2 = main.Sample(MathX.Clamp(myS + 25f, 0f, main.Length)).Position.Y;
+                float crest = y1 - 0.5f * (y0 + y2);
+                desired += MathX.Clamp((y1 - y2) / 25f * 100f, -4f, 8f) - MathX.Max(0f, crest) * 9f;
+            }
             float sp = body.ForwardSpeed;
             float throttle = MathX.Clamp((desired - sp) * 0.3f + 0.25f, 0f, 1f);
             float brake = sp > desired + 4f ? 0.6f : 0f;
@@ -434,9 +460,9 @@ namespace OneLastDrive.Core
         private void NextPattern(BossUnit b, float relS)
         {
             float r = _rng.Value();
-            if (b.Def.Whips > 0)
+            if (b.Def.Whips > 0 || b.Def.Heavy)
             {
-                // A grader: no hook and no barrels. It shoulders in with its blade across the lanes, or rides alongside.
+                // A grader, or Bishop's Prelate: no hook and no barrels. It shoulders in from the side, or rides close.
                 if (r < 0.35f)
                 {
                     b.Pattern = BossPattern.SideRam; b.PatternTimer = 2.2f;
@@ -489,9 +515,10 @@ namespace OneLastDrive.Core
             float dmg = closing * 7f * ramMul;
             if (closing < 3f) return;
             b.LastHitTime = _sim.Time;
-            if (b.Def.Whips > 0)
+            if (b.Def.Whips > 0 || b.Def.Heavy)
             {
-                // A grader shrugs off a ram: only the tail-whip into its back wheels brings it down (Whip).
+                // A grader shrugs off a ram: only the tail-whip into its back wheels brings it down (Whip). Bishop's
+                // armoured Prelate shrugs off everything.
                 _sim.Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(c.Point, b.Body.Position.Y + 1f), closing, -1, "CLANK"));
                 return;
             }

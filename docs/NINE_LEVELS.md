@@ -413,7 +413,7 @@ Syndicate holds I-40 beyond Flagstaff, so Cal turns south on I-17, down off the 
 
 ---
 
-## Page 8: The watch (Black Canyon, Arizona, Sunday 11:15 MST, late morning)
+## Page 8: The watch (Black Canyon, Arizona, Sunday 11:15 MST, late morning) **built** (`Level08BlackCanyon`; what's in it: [PAGES.md](PAGES.md#page-8-the-watch))
 
 **Frame 8:** a saguaro in the foreground, red rock behind, the car side-on. In this script it's re-lit to late
 morning: hard sun, a white sky at the horizon, heat shimmer.

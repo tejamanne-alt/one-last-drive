@@ -152,6 +152,79 @@ public class PlaythroughTests
     }
 
     [Fact]
+    public void Page8TheWatchIsReadAtEveryCheckpointAndTheChoiceIsThePedal()
+    {
+        // docs/NINE_LEVELS.md page 8: down the grade with Bishop's Prelate behind, through the canyon against the watch
+        // (June reads it at every checkpoint), the Choice at noon answered with the pedal (the robot keeps it floored:
+        // already answered), the Prelate's ram into the barrier, and the Stratos limping on into the panel.
+        var r = Play(Level08BlackCanyon.Build(), LevelRegistry.StartRun(8), new AutoDriver(), 900f, "p8");
+        Report("P8 the watch", r);
+        var readings = r.Events.FindAll(e => e.Type == SimEventType.Line && e.Text != null && (e.Text.Contains("ahead of it") || e.Text.Contains("Right on it") || e.Text.Contains("behind.")));
+        foreach (var e in readings) _out.WriteLine("  June: " + e.Text);
+        int ci = r.Events.FindIndex(e => e.Type == SimEventType.ChoiceMade);
+        _out.WriteLine($"  the Choice: {(ci >= 0 ? r.Events[ci].Text : "none")}; engine {r.Sim.Run.Damage.Engine:0.00}");
+        Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
+        Assert.Equal(VehicleCatalog.Stratos, r.Sim.Run.VehicleId);
+        Assert.True(readings.Count >= 4, "watch readings " + readings.Count);
+        Assert.Contains(r.Events, e => e.Type == SimEventType.BossEntrance);
+        Assert.True(ci >= 0, "the Choice was made");
+        Assert.Equal(1, r.Events[ci].Index);   // floored it
+        Assert.Contains(r.Events, e => e.Type == SimEventType.Line && e.Text != null && e.Text.Contains("already answered"));
+        Assert.Contains(r.Events, e => e.Type == SimEventType.CarImpact && e.Text == "KRUNCH" && e.Index == -1);
+        Assert.True(r.Sim.Boss == null || r.Sim.Boss.Removed, "Bishop gone ahead");
+        Assert.True(r.Sim.Run.Damage.Engine <= 0.36f, "the Stratos steaming");
+        Assert.Contains(r.Events, e => e.Type == SimEventType.Line && e.Text != null && e.Text.Contains("Will we make it?"));
+    }
+
+    [Fact]
+    public void Page8BrakingAtTheChoiceLooksAtJune()
+    {
+        // The brake answers the Choice the other way: Cal looks at June, and she tells him to floor it.
+        var sim = new LevelSim(Level08BlackCanyon.Build(), LevelRegistry.StartRun(8));
+        var bot = new AutoDriver();
+        var events = new List<SimEvent>();
+        float braking = 0f;
+        for (int i = 0; i < 60 * 600 && sim.Outcome == LevelOutcome.Running; i++)
+        {
+            var cmd = bot.Drive(sim, LevelSim.FixedDt);
+            bool asked = sim.Dialogue.AwaitingChoice && sim.Dialogue.Current?.Id == "l8_choice";
+            if (asked || braking > 0f && braking < 1f) { cmd.Drive = new DriveInput { Brake = 1f, Steer = cmd.Drive.Steer }; braking += LevelSim.FixedDt; }
+            sim.Tick(LevelSim.FixedDt, cmd);
+            sim.DrainEvents(events);
+            if (sim.Outcome == LevelOutcome.Failed) sim = sim.RestartFromCheckpoint();
+        }
+        int ci = events.FindIndex(e => e.Type == SimEventType.ChoiceMade);
+        _out.WriteLine($"P8 braked: {sim.Outcome}, the Choice: {(ci >= 0 ? events[ci].Text : "none")}");
+        Assert.True(ci >= 0, "the Choice was made");
+        Assert.Equal(0, events[ci].Index);
+        Assert.Contains(events, e => e.Type == SimEventType.Line && e.Text != null && e.Text.Contains("Cal looks at June"));
+        Assert.Contains(events, e => e.Type == SimEventType.Line && e.Text != null && e.Text.Contains("Floor it"));
+        Assert.Equal(LevelOutcome.Complete, sim.Outcome);
+    }
+
+    [Fact]
+    public void Page8TooSlowForTheWatchIsTooLate()
+    {
+        // Driven no faster than 20 m/s (72 km/h), the car falls behind the watch, and at a checkpoint June says they're
+        // too late.
+        var sim = new LevelSim(Level08BlackCanyon.Build(), LevelRegistry.StartRun(8));
+        var bot = new AutoDriver();
+        var events = new List<SimEvent>();
+        for (int i = 0; i < 60 * 400 && sim.Outcome == LevelOutcome.Running; i++)
+        {
+            var cmd = bot.Drive(sim, LevelSim.FixedDt);
+            if (sim.Player.Speed > 20f) { cmd.Drive.Throttle = 0f; cmd.Drive.Brake = 0.4f; }
+            cmd.Drive.Boost = false;
+            sim.Tick(LevelSim.FixedDt, cmd);
+            sim.DrainEvents(events);
+        }
+        _out.WriteLine($"P8 slow: {sim.Outcome} at {sim.Player.Loc.MainS:0} m, {sim.FailReason}");
+        Assert.Equal(LevelOutcome.Failed, sim.Outcome);
+        Assert.Contains("Too slow", sim.FailReason);
+        Assert.Contains(events, e => e.Type == SimEventType.Line && e.Text != null && e.Text.Contains("too late"));
+    }
+
+    [Fact]
     public void Page1TheLongWayOutIsCompletable()
     {
         // docs/NINE_LEVELS.md page 1: from a running start on the South Side, through four lanes of abandoned cars facing
@@ -271,6 +344,7 @@ public class PlaythroughTests
     [InlineData(5)]
     [InlineData(6)]
     [InlineData(7)]
+    [InlineData(8)]
     public void EveryRoadCanBeDriftedThrough(int level)
     {
         // A robot that holds the handbrake through every tight bend still gets to the end, and spends a good while sideways.

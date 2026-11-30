@@ -195,7 +195,7 @@ namespace OneLastDrive.Core
 
             // The boss: get alongside, then turn into a tank that still has fuel in it.
             var boss = sim.Boss;
-            if (boss != null && boss.Active && !boss.Defeated)
+            if (boss != null && boss.Active && !boss.Defeated && !boss.Def.Heavy)   // Bishop's Prelate can't be hurt: just drive
             {
                 var bb = boss.Body;
                 Vector2 bl = p.ToLocal(bb.Pos2);
