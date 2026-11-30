@@ -145,8 +145,8 @@ namespace OneLastDrive.Game
             return p;
         }
 
-        // DIAG (diag-grass-capture only, not for art): the look sweep. -diagLook "night:<sun>,<ambient hex>,<exposure>" sets
-        // those three on the Night preset, -diagLook "day:<exposure>,<contrast>" those two on the Afternoon preset, exactly as
+        // DIAG (diag-grass-capture only, not for art): the look sweep. -diagLook "night:<sun>,<ambient hex>,<exposure>[,<grade tint hex>]" sets
+        // those on the Night preset, -diagLook "day:<exposure>,<contrast>[,<ambient hex>,<grade saturation>]" those on the Afternoon preset, exactly as
         // editing the values in Base would.
         private static void DiagOverride(TimeOfDay time, ref LookPreset p)
         {
@@ -159,13 +159,15 @@ namespace OneLastDrive.Game
             {
                 var v = a.Substring(6).Split(',');
                 p.SunIntensity = float.Parse(v[0], ci); p.AmbientColor = Hex(v[1]); p.Exposure = float.Parse(v[2], ci);
-                Debug.Log($"[DiagLook] night: SunIntensity {p.SunIntensity}, AmbientColor #{ColorUtility.ToHtmlStringRGB(p.AmbientColor)}, Exposure {p.Exposure}");
+                if (v.Length > 3) p.GradeTint = Hex(v[3]);
+                Debug.Log($"[DiagLook] night: SunIntensity {p.SunIntensity}, AmbientColor #{ColorUtility.ToHtmlStringRGB(p.AmbientColor)}, Exposure {p.Exposure}, GradeTint #{ColorUtility.ToHtmlStringRGB(p.GradeTint)}");
             }
             else if (a.StartsWith("day:") && time == TimeOfDay.Afternoon)
             {
                 var v = a.Substring(4).Split(',');
                 p.Exposure = float.Parse(v[0], ci); p.Contrast = float.Parse(v[1], ci);
-                Debug.Log($"[DiagLook] day: Exposure {p.Exposure}, Contrast {p.Contrast}");
+                if (v.Length > 3) { p.AmbientColor = Hex(v[2]); p.GradeSaturation = float.Parse(v[3], ci); }
+                Debug.Log($"[DiagLook] day: Exposure {p.Exposure}, Contrast {p.Contrast}, AmbientColor #{ColorUtility.ToHtmlStringRGB(p.AmbientColor)}, GradeSaturation {p.GradeSaturation}");
             }
         }
 
