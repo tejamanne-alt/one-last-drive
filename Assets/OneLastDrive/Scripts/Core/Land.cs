@@ -49,6 +49,53 @@ namespace OneLastDrive.Core
         /// </summary>
         public int OpenSide;
         public readonly List<TownZone> Towns = new List<TownZone>();
+        /// <summary>Rivers through the country (RiverDef): the land carved down to their beds, water drawn on them (WaterView).</summary>
+        public readonly List<RiverDef> Rivers = new List<RiverDef>();
+    }
+
+    /// <summary>
+    /// A river through the country: page 2's Vermilion under the third hairpin, page 3's Mississippi under the bridge
+    /// (docs/NINE_LEVELS.md). The land is carved down to it (Landscape.Height): a shallow bed under the water, and
+    /// banks sloping down to just under the water's edge, never under a road or its verge. Its banks are rough ground,
+    /// so no corn or farm stands in it (Landscape.Wild). The view draws the water at <see cref="Level"/> (WaterView).
+    /// </summary>
+    public sealed class RiverDef
+    {
+        public List<Vector2> Points = new List<Vector2>();   // its line, world x and z, a point every 50 m or so
+        public float Width = 24f;     // the water, bank to bank, metres
+        public float Level;           // the water's surface, metres
+        public float Depth = 2.5f;    // the bed's deepest, below the surface
+        public float Banks = 12f;     // rough ground beside the water each side, where nothing is planted
+        /// <summary>How steeply the banks fall to the water, metres a metre: they reach as far out as the land's height needs.</summary>
+        public const float BankSlope = 0.45f;
+        public float Half => Width * 0.5f;
+
+        private Vector2 _min, _max;
+        private int _boxed = -1;
+
+        /// <summary>Metres from a point to the river's line (a long way, cheaply, outside its box: the land asks for every vertex).</summary>
+        public float Distance(float x, float z)
+        {
+            if (_boxed != Points.Count)
+            {
+                _boxed = Points.Count;
+                _min = new Vector2(float.MaxValue);
+                _max = new Vector2(float.MinValue);
+                foreach (var q in Points) { _min = Vector2.Min(_min, q); _max = Vector2.Max(_max, q); }
+                float pad = Half + Banks + 45f;
+                _min -= new Vector2(pad);
+                _max += new Vector2(pad);
+            }
+            if (x < _min.X || z < _min.Y || x > _max.X || z > _max.Y) return 1e6f;
+            float best = float.MaxValue;
+            for (int i = 0; i + 1 < Points.Count; i++)
+            {
+                Vector2 a = Points[i], d = Points[i + 1] - a, p = new Vector2(x, z) - a;
+                float t = MathX.Clamp01(Vector2.Dot(p, d) / MathX.Max(1e-4f, d.LengthSquared()));
+                best = MathX.Min(best, (p - d * t).LengthSquared());
+            }
+            return MathX.Sqrt(best);
+        }
     }
 
     /// <summary>The field at a point: its crop, which way its rows run, and how near its edge and a farm road are.</summary>
@@ -267,6 +314,42 @@ namespace OneLastDrive.Core
 
         private float HeightNear(RoadNear n, float x, float z)
         {
+            float h = HeightNearRoad(n, x, z);
+            return Def.Rivers.Count > 0 && (!n.Found || n.Dist > n.Half + n.Shoulder) ? Carve(n, x, z, h) : h;
+        }
+
+        /// <summary>
+        /// The land cut down to a river (RiverDef): a shallow bed under the water, the banks down to just under its edge.
+        /// Only ever lower. By a road it falls from the road's edge at most half a metre a metre, so the third hairpin
+        /// stands on a bluff over the Vermilion, not a wall (fading the cut in by distance from the road stacked two
+        /// ramps there into slopes of 1.5 m a metre).
+        /// </summary>
+        private float Carve(RoadNear n, float x, float z, float h)
+        {
+            foreach (var r in Def.Rivers)
+            {
+                float d = r.Distance(x, z);
+                float edge = r.Level - 0.3f;
+                if (d > r.Half + MathX.Max(0f, h - edge) / RiverDef.BankSlope + 2f) continue;
+                float u = d / MathX.Max(0.1f, r.Half);
+                // The bed under the water; the banks up from just under its edge at a steady slope, as far out as the
+                // land's height needs (a bank of fixed width stood in walls where the land is 8 m over the water), meeting
+                // the land in a soft crest.
+                float cut = d <= r.Half ? r.Level - r.Depth * (1f - u * u) - 0.3f : SoftMin(h, edge + RiverDef.BankSlope * (d - r.Half), 1.5f);
+                if (n.Found) cut = MathX.Max(cut, n.Y - 0.05f - 0.5f * MathX.Max(0f, n.Dist - n.Half - n.Shoulder - 1f));
+                h = MathX.Min(h, cut);
+            }
+            return h;
+        }
+
+        private static float SoftMin(float a, float b, float k)
+        {
+            float g = MathX.Max(k - MathX.Abs(a - b), 0f) / k;
+            return MathX.Min(a, b) - g * g * k * 0.25f;
+        }
+
+        private float HeightNearRoad(RoadNear n, float x, float z)
+        {
             float land = Lie(x, z) + Relief(x, z);
             if (!n.Found) return land;
             float bump = _track.OffroadBumpiness * Noise.Value2D(x * 0.35f, z * 0.35f, _track.TerrainSeed) - 0.15f;
@@ -371,11 +454,13 @@ namespace OneLastDrive.Core
         /// </summary>
         public float Wild(float x, float z)
         {
-            if (Def.Style != LandStyle.RedPlains || Def.ButteHeight <= 0f) return 0f;
+            float wet = 0f;   // a river's banks and bed: rough ground, nothing planted in it
+            foreach (var r in Def.Rivers) wet = MathX.Max(wet, 1f - MathX.SmoothStep(r.Half + r.Banks * 0.6f, r.Half + r.Banks + 8f, r.Distance(x, z)));
+            if (Def.Style != LandStyle.RedPlains || Def.ButteHeight <= 0f) return wet;
             float far = MathX.SmoothStep(650f, 950f, OffRoad(x, z));
-            if (far <= 0f) return 0f;
+            if (far <= 0f) return wet;
             float m = Noise.Value2D(x / 520f, z / 520f, Def.Seed * 13 + 8) * 0.5f + 0.5f;
-            return far * MathX.SmoothStep(0.5f, 0.57f, m);
+            return MathX.Max(wet, far * MathX.SmoothStep(0.5f, 0.57f, m));
         }
 
         /// <summary>Roughly how far a point is from the main road's line (fine to a few metres near it, coarse far off).</summary>

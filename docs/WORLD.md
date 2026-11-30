@@ -68,7 +68,17 @@ On tight bends:
   stubble, plowed, pasture, fallow; wheat, red dirt, scrub), rows the long way of the strip, a grass margin and an
   ink line round each, gravel section roads with their wheel tracks on every mile line.
 - **Masks** over the fields: the highway's mown verge (a concrete pavement in a town), farmyard and house lawns, town
-  ground and gravel pads, rough country on the buttes.
+  ground and gravel pads, rough country on the buttes and along rivers' banks.
+- **Rivers** (`LandDef.Rivers`, `RiverDef`; since 30 Nov 2026, page 2's Vermilion, and page 3's Mississippi to come).
+  - The land is carved down to each river's line: a shallow bed under the water, and banks rising from just under the
+    water's edge at 0.45 m a metre. They reach as far out as the land's height needs, meeting it in a soft crest.
+  - It is only ever lowered. By a road it falls at most half a metre a metre from the road's edge, so a road above a
+    river stands on a bluff, not a wall.
+  - The banks count as rough country, so no corn, farm or tree line is planted in them (`Landscape.Wild`).
+  - `Game/WaterView.cs` draws the water: a ribbon along the line at the river's level, with `ComicWater.shader`. It
+    mirrors the sky toward the horizon over a brown-green body, with ripples running downstream, sun glints, and paler
+    water by the banks.
+  - Tested by `CoreTests.Page2sRiverRunsUnderTheThirdHairpinAndNothingStandsInIt` and the land-slope test.
 - **Tiles.** A quadtree of square tiles round the camera, 64 m (4 m cells) near it and coarser out to 2.6 km, with
   skirts; a hole along the highway where the strip beside the road is drawn finely instead (WorldView).
 - **The horizon.** Three layers of silhouettes drawn with the sky (`HorizonPlan`): tree lines, woodlots and a

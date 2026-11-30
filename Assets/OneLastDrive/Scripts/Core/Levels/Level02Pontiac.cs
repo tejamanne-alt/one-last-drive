@@ -88,6 +88,11 @@ namespace OneLastDrive.Core.Levels
                 TreeLines = 0.3f,
                 OpenSide = 1,      // the camera's side: the right, as in L2's Illinois frame
             };
+            // The Vermilion, north to south past the outside of the third hairpin, its water 2 m under the road there and
+            // 22 m from the road's middle, so the hairpin hangs over it (RiverDef: the land carved to it, WaterView).
+            var river = new RiverDef { Width = 24f, Level = -12.5f, Depth = 2.5f, Banks = 12f };
+            for (float z = -500f; z <= 700f; z += 50f) river.Points.Add(new Vector2(2053f + 6f * MathX.Sin(z / 90f), z));
+            def.Land.Rivers.Add(river);
 
             var k = new LevelKit(def, 2202);
             // Everything to look at stands left of the road (d below 0), across it from the camera.

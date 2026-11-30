@@ -79,6 +79,7 @@ namespace OneLastDrive.Game
             // The land's tiles leave a hole along the highway where the strip beside the road is drawn finely.
             _terrain = new LandTerrain(_land, _landColors, _root, ComicMaterials.Ground(0f), def.Track.Main.BoundsHalfWidth + 44f);
             _horizon = new Horizon(_land, _landColors, look, _root);
+            WaterView.Build(def.Land, _root);   // the rivers' water, over the land carved for them
             // The wires on the pole lines: the scenery's, and the level's own along the road.
             var wires = new List<N.Vector3[]>(plan.Wires);
             PowerLines.AddLevelLines(def, (x, z) => def.Track.PropGround(new N.Vector2(x, z), _land.Height), wires);

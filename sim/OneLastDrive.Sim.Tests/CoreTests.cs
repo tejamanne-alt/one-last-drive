@@ -483,6 +483,35 @@ public class CoreTests
     }
 
     [Fact]
+    public void Page2sRiverRunsUnderTheThirdHairpinAndNothingStandsInIt()
+    {
+        // docs/NINE_LEVELS.md page 2: "The third hairpin over the river". The land is carved down to the Vermilion; the
+        // road keeps its own height above it; nothing the land plants, or the page places, stands in the water.
+        var def = Level02Pontiac.Build();
+        var land = new Landscape(def);
+        var r = def.Land.Rivers[0];
+        var mid = r.Points[r.Points.Count / 2];
+        Assert.True(land.Height(mid.X, mid.Y) < r.Level - 0.5f, "the bed is under the water");
+        var apex = def.Track.Main.Sample(2318f).Position;
+        Assert.InRange(land.Height(apex.X, apex.Z), apex.Y - 0.2f, apex.Y + 0.1f);
+        float toWater = r.Distance(apex.X, apex.Z) - r.Half;
+        _out.WriteLine($"the hairpin's road {apex.Y - r.Level:0.0} m over the water, {toWater:0.0} m from its edge");
+        Assert.True(apex.Y > r.Level + 1.5f, "the hairpin stands over the water");
+        Assert.InRange(toWater, 15f, 30f);
+        var all = new List<ScenePiece>(new SceneryPlan(land).Pieces);
+        all.AddRange(Crops.Plan(def, land));
+        all.AddRange(Verges.Plan(def, land));
+        foreach (var pr in def.Props)
+        {
+            var w = def.Track.Paths[pr.Path].WorldAt(pr.S, pr.D);
+            all.Add(new ScenePiece(pr.Model, w.X, w.Z, 0f));
+        }
+        var wet = all.FindAll(piece => r.Distance(piece.X, piece.Z) < r.Half + 2f);
+        foreach (var w in wet) _out.WriteLine($"  in the water: {w.Model} at ({w.X:0}, {w.Z:0})");
+        Assert.Empty(wet);
+    }
+
+    [Fact]
     public void SideOnWheelTakesTheBendButNotFlatOut()
     {
         // No steering from the player: the wheel holds the lane. Flat out it runs wide; braking holds the lane;

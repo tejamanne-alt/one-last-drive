@@ -303,6 +303,17 @@ namespace OneLastDrive.Game.Rendering
 
         private static readonly Dictionary<int, Material> _horizon = new Dictionary<int, Material>();
 
+        private static Material _water;
+
+        /// <summary>A river's water (ComicWater; WaterView).</summary>
+        public static Material Water()
+        {
+            EnsureGlobals();
+            if (_water != null) return _water;
+            _water = new Material(LoadShader("ComicWater", "OneLastDrive/ComicWater")) { name = "ComicWater" };
+            return _water;
+        }
+
         public static Material Unlit(Color c)
         {
             EnsureGlobals();
