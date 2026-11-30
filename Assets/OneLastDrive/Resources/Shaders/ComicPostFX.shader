@@ -3,7 +3,7 @@
 //           ACES tone curve, the state's grade, vignette, grain), then the print (OLD_Comic, tuned to the owner's
 //           L11_key_art_comic: flat rich colour, ink lines from the picture and from depth and normals, hatching and
 //           solid black in the shadow, a dot screen, paper with a worn edge), then the game's beats over it: the
-//           colour plates jumping out of register on an impact, speed lines while boosting, the hurt vignette, the
+//           colour plates jumping out of register on an impact, speed lines while boosting, the hurt vignette (smooth), the
 //           impact flash, and the faded print for pause and fail.
 //   Pass 1  bloom prefilter: quarter-res downsample of what's brighter than the threshold (soft knee).
 //   Pass 2  bloom blur: 5-tap box at _BlurOffset texels.
@@ -140,15 +140,15 @@ Shader "Hidden/OneLastDrive/ComicPostFX"
             col = lerp(col, _InkColor.rgb, lineMask * saturate(_Speed) * 0.6);
         }
 
-        // Hurt: a halftone ink vignette closing in, tinged red.
+        // Hurt: the frame's edges darkening and reddening as the car is wrecked, smooth as a lens's, the middle clear.
+        // (It was a halftone ink vignette: on the phone its dots reached nearly to the middle and covered the whole
+        // frame in speckle while the engine smoked; owner's playtest at High, 30 Nov 2026.)
         if (_Hurt > 0.001)
         {
             float2 d = uv - 0.5;
             d.x *= aspect;
-            float r = length(d);
-            float v = smoothstep(0.38, 0.85, r) * saturate(_Hurt);
-            float dotsV = OLD_Dots(pixel, 0.785, max(3.0, _ScreenParams.y * 0.006), v, 5.0) * saturate(v * 24.0);
-            col = lerp(col, _InkColor.rgb * float3(1.6, 0.55, 0.5) + float3(0.12, 0.0, 0.0), dotsV * 0.9);
+            float v = smoothstep(0.55, 1.15, length(d)) * saturate(_Hurt);
+            col = lerp(col, col * float3(0.42, 0.12, 0.1), v * 0.8);
         }
 
         // The impact flash, and the faded print for pause and fail.

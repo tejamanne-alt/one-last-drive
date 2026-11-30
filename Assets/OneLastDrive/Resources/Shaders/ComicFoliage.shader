@@ -33,11 +33,14 @@ Shader "OneLastDrive/ComicFoliage"
     float _Cutoff;
 
     // Far off, mipmapping averages a card's leaves into its gaps and the alpha thins: the cut eases so a distant
-    // crown stays as full as a near one.
+    // crown stays as full as a near one. Close to the camera the cut rises, so leaves thin from their edges inward
+    // and are gone by 0.6 m: driven off the road into the corn or the tall verge grass, the chase camera stood among
+    // the cards and they filled the screen (owner's playtest at High, 30 Nov 2026).
     void OLD_CutLeaf(float alpha, float3 worldPos)
     {
-        float far = saturate(distance(worldPos, _WorldSpaceCameraPos.xyz) / 120.0);
-        clip(alpha - lerp(_Cutoff, _Cutoff * 0.55, far));
+        float d = distance(worldPos, _WorldSpaceCameraPos.xyz);
+        float cut = lerp(_Cutoff, _Cutoff * 0.55, saturate(d / 120.0));
+        clip(alpha - lerp(cut, 1.01, 1.0 - saturate((d - 0.6) / 1.9)));
     }
 
     struct appdata

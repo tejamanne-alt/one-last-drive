@@ -198,7 +198,9 @@ print against its comic patch by patch (colour as CIELAB delta E, detail at thre
   the corners, and the plates a hair out of register.
 
 The game's beats go over it: the plates jumping out of register on an impact, speed lines while boosting, the hurt
-vignette, the impact flash, the faded print for pause and fail.
+vignette, the impact flash, the faded print for pause and fail. The hurt vignette is the frame's edges darkening and
+reddening, smooth as a lens's (until 30 Nov 2026 a halftone of ink dots, which on the phone covered the whole frame
+in speckle while the engine smoked).
 
 ![Level 3 in the preview: the film, then printed](previews/look_level3.jpg)
 
