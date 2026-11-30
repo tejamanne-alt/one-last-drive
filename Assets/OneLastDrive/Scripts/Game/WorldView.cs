@@ -30,6 +30,8 @@ namespace OneLastDrive.Game
         private readonly List<Transform> _rotors = new List<Transform>();
         private readonly List<Renderer> _blinkers = new List<Renderer>();
         private readonly HashSet<int> _brokenShown = new HashSet<int>();
+        // The level's own plants, drawn with the scenery (SceneryView), not spawned: where each stands.
+        private readonly Dictionary<int, Vector3> _plantProps = new Dictionary<int, Vector3>();
         private Transform _root;
 
         // The land past the road (LandView.cs): its plan, colours, tiles to the horizon and the horizon itself.
@@ -56,8 +58,11 @@ namespace OneLastDrive.Game
             plan.Pieces.AddRange(towns.Pieces);
             plan.Pieces.AddRange(Verges.Plan(def, _land));
             plan.Pieces.AddRange(Crops.Plan(def, _land));
-            // Stood on the ground as drawn: the road's corridor near the road, the land beyond (Track.PropGround).
-            _scenery = new SceneryView(plan, (x, z) => def.Track.PropGround(new N.Vector2(x, z), _land.Height), def.Time == TimeOfDay.Night);
+            // Stood on the ground as drawn: the road's corridor near the road, the land beyond (Track.PropGround). The
+            // level's own trees, bushes and corn with them: as spawned models they came into being 900 m ahead and
+            // swapped versions outright (owner, 30 Nov 2026: "the assets are glitching and re-rendering").
+            System.Func<float, float, float> ground = (x, z) => def.Track.PropGround(new N.Vector2(x, z), _land.Height);
+            _scenery = new SceneryView(plan, ground, def.Time == TimeOfDay.Night, PlantProps(ground));
             BuildStreets(towns);
             _landColors = Palette.Land(def.Land != null ? def.Land.Style : LandStyle.Cornbelt, def.Time);
             BindLand();
@@ -133,6 +138,12 @@ namespace OneLastDrive.Game
             _dynamic.Clear();
             _brokenShown.Clear();
             // Props broken before a checkpoint restart stay broken; pushables snap back.
+            _scenery?.ShowAll();
+            foreach (var i in _plantProps.Keys)
+            {
+                bool solid = _def.Props[i].Collides;
+                if (solid && !_obstacleByPlacement.ContainsKey(i) && PropCatalog.TryGet(_def.Props[i].Model, out _)) { _scenery?.Hide(i); _brokenShown.Add(i); }
+            }
             foreach (var kv in _propObjects)
             {
                 if (kv.Value == null) continue;
@@ -415,8 +426,36 @@ namespace OneLastDrive.Game
 
         // ------------------------------------------------------------------ props
 
+        /// <summary>A plant: drawn with the scenery, every version handing over smoothly.</summary>
+        private static bool IsPlant(string model) =>
+            model.StartsWith("tree_") || model == "bush" || model == "corn_patch" || model == "verge_grass" || model == "prairie_grass" || Verges.IsShort(model);
+
+        /// <summary>
+        /// The level's plants for the scenery, where SpawnProp would have stood them: none on a farm's lawn, drive or
+        /// yard; the soft ones thinned on the lower tiers as before.
+        /// </summary>
+        private List<(ScenePiece, int)> PlantProps(System.Func<float, float, float> ground)
+        {
+            var list = new List<(ScenePiece, int)>();
+            int tier = GraphicsTier.Current < 0 ? GraphicsTier.High : GraphicsTier.Current;
+            for (int i = 0; i < _def.Props.Count; i++)
+            {
+                var p = _def.Props[i];
+                if (!IsPlant(p.Model)) continue;
+                var path = _def.Track.Paths[p.Path];
+                var w = path.WorldAt(p.S, p.D);
+                _plantProps[i] = new Vector3(w.X, ground(w.X, w.Z), w.Z);
+                bool soft = !p.Collides && (p.Model == "corn_patch" || p.Model == "bush");
+                if (soft && (tier == GraphicsTier.Low || (tier == GraphicsTier.Medium && (i % 2 == 1 || Mathf.Abs(p.D) > 36f)))) continue;
+                if (soft && _land.Cleared(w.X, w.Z)) continue;
+                list.Add((new ScenePiece(p.Model, w.X, w.Z, path.Sample(p.S).Yaw * Mathf.Rad2Deg + p.YawDeg, p.Scale), i));
+            }
+            return list;
+        }
+
         private void SpawnProp(int i, Transform parent)
         {
+            if (_plantProps.ContainsKey(i)) return;      // drawn with the scenery
             var p = _def.Props[i];
             if (p.Collides && PropCatalog.TryGet(p.Model, out _) && !_obstacleByPlacement.ContainsKey(i) && _sim != null)
                 return; // already broken before a restart
@@ -459,6 +498,13 @@ namespace OneLastDrive.Game
         private void UpdateObstacles()
         {
             if (_sim == null) return;
+            // The level's plants are drawn with the scenery: a tree knocked down is hidden there.
+            foreach (var kv in _obstacleByPlacement)
+            {
+                if (!kv.Value.Broken || !_plantProps.TryGetValue(kv.Key, out var at) || !_brokenShown.Add(kv.Key)) continue;
+                OnDebris?.Invoke(at + Vector3.up, "KRAK");
+                _scenery?.Hide(kv.Key);
+            }
             foreach (var kv in _propObjects)
             {
                 if (kv.Value == null || !_obstacleByPlacement.TryGetValue(kv.Key, out var o)) continue;

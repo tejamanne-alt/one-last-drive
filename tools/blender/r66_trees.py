@@ -18,8 +18,8 @@ The wood is the model's "Body" (ComicToon, textured faces); the clusters are its
 two-sided, light through the leaves). Faces carry UV2 = (0, 1): base part, textured.
 
 A level holds thousands of them (Level 3 over 5,000 cottonwoods), so each comes in three levels of detail, which the
-scenery picks by distance (SceneryView: nearer than 10 times the model's height the whole tree; to 35 times, ".LOD1";
-beyond, ".LOD2"):
+scenery picks by distance, dissolving one into the next across a band (SceneryView: nearer than 14 times the model's
+height the whole tree; to 45 times, ".LOD1"; beyond, ".LOD2"; the cheap models skip ".LOD1"):
   - the whole tree ("Body", "Leaves"), its twigs left to the leaf cards;
   - its limbs only and a third of the clusters, each larger ("Body.LOD1", "Leaves.LOD1");
   - three crossed cards carrying a picture of the whole tree, rendered with Cycles ("Leaves.LOD2"), so a far crown

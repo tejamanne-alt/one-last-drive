@@ -54,6 +54,28 @@ Shader "OneLastDrive/ComicFoliage"
         clip(alpha - lerp(cut, 1.01, saturate(max(near, sight) * view)));
     }
 
+    float4 _OLD_LodFade;       // this version's range of distances (SceneryView): lo, its band, hi, its band (metres)
+    float4 _OLD_ViewPos;       // the camera, for the range
+
+    // How far this version is in (x) and not yet out (y) at the plant's distance, from its foot, so a whole plant
+    // dissolves together: across a band where one version hands over to the next, both drawn (owner, 30 Nov 2026:
+    // "the assets are glitching and re-rendering... I meant the trees, bushes etc"). No band: no fade.
+    float2 OLD_LodFadeAt(float3 origin)
+    {
+        float d = distance(origin, _OLD_ViewPos.xyz);
+        float vin = _OLD_LodFade.y > 0.0 ? saturate((d - _OLD_LodFade.x) / _OLD_LodFade.y + 0.5) : 1.0;
+        float vout = _OLD_LodFade.w > 0.0 ? saturate((_OLD_LodFade.z - d) / _OLD_LodFade.w + 0.5) : 1.0;
+        return float2(vin, vout);
+    }
+
+    // A screen-door dissolve: a pixel shows while its noise is under how far out the version is not, and over how far
+    // in it is not, so at a hand-over the version coming in fills exactly the pixels the one going out leaves.
+    void OLD_LodDither(float2 fade, float2 pixel)
+    {
+        float n = frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715))));
+        clip(min(fade.x - (1.0 - n), fade.y - n));
+    }
+
     sampler2D _OLD_TrampleMap;
     float4 _OLD_TrampleArea;   // the map's corner (world x, z), one over its size, and 1 while there is one (Trample)
 
@@ -95,6 +117,7 @@ Shader "OneLastDrive/ComicFoliage"
         float3 worldNormal : TEXCOORD2;
         float3 worldPos : TEXCOORD3;
         SHADOW_COORDS(4)
+        float2 lodFade : TEXCOORD5;
         UNITY_VERTEX_INPUT_INSTANCE_ID
     };
 
@@ -104,6 +127,7 @@ Shader "OneLastDrive/ComicFoliage"
         UNITY_SETUP_INSTANCE_ID(v);
         UNITY_INITIALIZE_OUTPUT(v2f, o);
         UNITY_TRANSFER_INSTANCE_ID(v, o);
+        o.lodFade = OLD_LodFadeAt(float3(unity_ObjectToWorld[0].w, unity_ObjectToWorld[1].w, unity_ObjectToWorld[2].w));
         float flat = OLD_Trample(v.vertex);
         o.pos = UnityObjectToClipPos(v.vertex);
         float3 wp = mul(unity_ObjectToWorld, v.vertex).xyz;
@@ -123,6 +147,7 @@ Shader "OneLastDrive/ComicFoliage"
     {
         UNITY_SETUP_INSTANCE_ID(i);
         float4 tex = tex2D(_BaseMap, i.uvFog.xy);
+        OLD_LodDither(i.lodFade, i.pos.xy);
         OLD_CutLeaf(tex.a, i.worldPos, 1.0);
         float3 albedo = tex.rgb * i.color;
         float3 N = normalize(i.worldNormal);
@@ -140,6 +165,7 @@ Shader "OneLastDrive/ComicFoliage"
     {
         UNITY_SETUP_INSTANCE_ID(i);
         float4 tex = tex2D(_BaseMap, i.uvFog.xy);
+        OLD_LodDither(i.lodFade, i.pos.xy);
         OLD_CutLeaf(tex.a, i.worldPos, 1.0);
         float3 albedo = tex.rgb * i.color;
         float3 N = normalize(i.worldNormal);
@@ -162,6 +188,7 @@ Shader "OneLastDrive/ComicFoliage"
         V2F_SHADOW_CASTER;
         float2 uv : TEXCOORD1;
         float3 worldPos : TEXCOORD2;
+        float2 lodFade : TEXCOORD3;
         UNITY_VERTEX_OUTPUT_STEREO
     };
 
@@ -171,6 +198,7 @@ Shader "OneLastDrive/ComicFoliage"
         UNITY_SETUP_INSTANCE_ID(v);
         UNITY_INITIALIZE_OUTPUT(v2fShadow, o);
         UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+        o.lodFade = OLD_LodFadeAt(float3(unity_ObjectToWorld[0].w, unity_ObjectToWorld[1].w, unity_ObjectToWorld[2].w));
         OLD_Trample(v.vertex);
         TRANSFER_SHADOW_CASTER_NORMALOFFSET(o)
         o.uv = v.uv0;
@@ -180,6 +208,7 @@ Shader "OneLastDrive/ComicFoliage"
 
     float4 fragShadow(v2fShadow i) : SV_Target
     {
+        OLD_LodDither(i.lodFade, i.pos.xy);
         OLD_CutLeaf(tex2D(_BaseMap, i.uv).a, i.worldPos, 0.0);
         SHADOW_CASTER_FRAGMENT(i)
     }

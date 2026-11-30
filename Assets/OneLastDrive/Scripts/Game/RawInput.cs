@@ -106,16 +106,21 @@ namespace OneLastDrive.Game
             get { var ts = Touchscreen.current; return ts == null ? 0 : ts.touches.Count; }
         }
 
-        /// <summary>Touch slot i: false when the slot isn't pressed. Position is in screen pixels, bottom-left origin.</summary>
+        /// <summary>
+        /// Touch slot i: false when the slot isn't pressed. Position is in screen pixels, bottom-left origin. A touch
+        /// that went down this frame counts as pressed even if it has already lifted: a brisk tap's press and release
+        /// can land in one input update, and PHOTO, tapped not held, never registered on the phone (owner, 30 Nov 2026:
+        /// "Yes it's not working"; found by injecting taps in the Linux player).
+        /// </summary>
         public static bool Touch(int i, out Vector2 position, out bool began)
         {
             var t = Touchscreen.current.touches[i];
             position = t.position.ReadValue();
             began = t.press.wasPressedThisFrame;
-            return t.press.isPressed || (DiagCountQuickTaps && began);   // DIAG: the switch is branch-only
+            return t.press.isPressed || began;
         }
 
-        /// <summary>DIAG (diag-grass-capture only): also count a touch that went down and up within one frame.</summary>
+        /// <summary>DIAG (diag-grass-capture only): no longer used; art counts quick taps itself (b0e46fc).</summary>
         public static bool DiagCountQuickTaps;
 
         public static Vector3 Acceleration

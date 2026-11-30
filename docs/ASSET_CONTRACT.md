@@ -169,8 +169,14 @@ cottonwood's mid green (the look test found them pale yellow-olive under the low
   `Resources/Materials/ComicFoliage.mat` so a build keeps its instanced variants). The corn is all `Leaves`.
 - **Levels of detail.** `Body.LOD1` and `Leaves.LOD1` hold the limbs and a third of the clusters, larger;
   `Leaves.LOD2` is three crossed cards with a picture of the whole model. `SceneryView` picks by distance (the
-  whole model nearer than 10 of its heights, LOD1 to 35, LOD2 beyond). A model spawned on its own gets a
-  `LODGroup` at the same screen sizes (`ModelLibrary.AddLods`).
+  whole model nearer than 14 of its heights, LOD1 to 45, LOD2 beyond; models under a thousand triangles whole,
+  the grass, corn and bush, skip LOD1 and stay whole to 50 heights), and nothing swaps outright: across a band 30%
+  of the distance wide both versions draw and `ComicFoliage` dissolves the leaves of one into the other, pixel for
+  pixel, shadows too; at its reach each plant fades out over the last fifth. The wood (`ComicToon`) changes at a
+  band's middle, or stays to its far end where only the picture follows (until 30 Nov 2026 every swap was outright,
+  a bush's at 15 and 52 m, and the owner saw the trees and bushes "glitching and re-rendering"). The level's own
+  plants (its `Props`) are drawn with the scenery too, a knocked-down tree hidden there; a model spawned on its own
+  still gets a `LODGroup` (`ModelLibrary.AddLods`).
 - **The corn** (`corn_patch`) is sown as a field is: eight rows 0.76 m apart, each card a rendered run of a row,
   four or five plants 2.4 to 2.8 m tall with broad leaves (the lowest yellowed), ears and golden tassels. (One plant
   a card, about one a square metre, left it see-through until 29 Nov 2026; a field has about seven.) Its cards'

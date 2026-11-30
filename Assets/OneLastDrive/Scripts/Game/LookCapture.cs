@@ -158,6 +158,19 @@ namespace OneLastDrive.Game
                     session.Dispose();
                     break;
                 }
+                if (Arg("-fadeCapture") != null)   // DIAG: the crossfade bands, and a tree broken
+                {
+                    yield return FadeCapture(session, cam.Cam, outDir, name, w, h);
+                    yield return BreakCapture(session, cam.Cam, outDir, name, w, h);
+                    session.Dispose();
+                    break;
+                }
+                if (Arg("-driveCapture") != null)   // DIAG: every frame of a drive, for the pop check
+                {
+                    yield return DriveCapture(session, cam.Cam, outDir, name, w, h, (int)FloatArg("-driveCapture", 540f));
+                    session.Dispose();
+                    break;
+                }
                 if (Arg("-fxCapture") != null)   // DIAG: the fire-squares test
                 {
                     yield return FxCapture(session, cam.Cam, outDir, name, w, h);
@@ -558,6 +571,134 @@ namespace OneLastDrive.Game
                 }
                 _diagView = cornView; _diagLook = cornLook;   // the restart frame looks at the corn lane again
             }
+        }
+
+        // DIAG (diag-grass-capture only): the owner's "trees and bushes glitch and re-render". The robot driver drives
+        // the level on (the real sim, attract), and every frame is saved at 30 fps with what it cost: the time of the
+        // session's update and of the render, the instances handed to RenderMeshInstanced, and each kind's per-version
+        // counts (SceneryView.DiagReport).
+        private IEnumerator DriveCapture(DriveSession session, Camera cam, string outDir, string name, int w, int h, int frames)
+        {
+            string dir = Path.Combine(outDir, "drive");
+            Directory.CreateDirectory(dir);
+            for (int f = 0; f < frames; f++)
+            {
+                yield return null;
+                SceneryView.DiagDrawnRead();
+                SceneryView.DiagFrame = true;
+                float t0 = Time.realtimeSinceStartup;
+                session.Update(Time.captureDeltaTime, false);
+                float t1 = Time.realtimeSinceStartup;
+                long drawn = SceneryView.DiagDrawnRead();
+                File.WriteAllBytes(Path.Combine(dir, $"f{f:0000}.png"), Render(cam, w, h));
+                float t2 = Time.realtimeSinceStartup;
+                var b = session.Sim.Player;
+                Debug.Log($"[DriveDiag] f={f} t={f / 30f:F2} s={b.Loc.MainS:F1} d={b.Loc.D:F1} kmh={b.ForwardSpeed * 3.6f:F0} drawn={drawn} updateMs={(t1 - t0) * 1000f:F1} renderMs={(t2 - t1) * 1000f:F0} kinds: {SceneryView.DiagReport()}");
+            }
+        }
+
+        // DIAG (diag-grass-capture only): the screen-door crossfade between a plant's versions. The car is put so the chase
+        // camera stands at the distance asked from a cottonwood (190 m, 630 m) or a bush (75 m), facing it, with the sim
+        // held; a frame as the game shows it and one zoomed in (a narrow field of view: the versions go by distance, so the
+        // zoom shows the same choice larger).
+        private IEnumerator FadeCapture(DriveSession session, Camera cam, string outDir, string name, int w, int h)
+        {
+            var def = session.Def;
+            var land = new Landscape(def);
+            var plan = new SceneryPlan(land);
+            var all = new List<ScenePiece>(plan.Pieces);
+            foreach (var pp in def.Props) { var wp = def.Track.Paths[pp.Path].WorldAt(pp.S, pp.D); all.Add(new ScenePiece(pp.Model, wp.X, wp.Z, 0f)); }
+            var main = def.Track.Main;
+            float s0 = session.Sim.Player.Loc.MainS;
+            float Ground(float x, float z) => def.Track.PropGround(new System.Numerics.Vector2(x, z), land.Height);
+            // A plant near the road ahead, as alone as can be found: nothing of its kind within 25 m.
+            ScenePiece? Pick(string model, float minS)
+            {
+                ScenePiece? best = null; float bestD = 1e9f;
+                foreach (var q in all)
+                {
+                    if (q.Model != model) continue;
+                    bool lonely = true;
+                    foreach (var o in all) { if (o.Model != model || (o.X == q.X && o.Z == q.Z)) continue; float dx = o.X - q.X, dz = o.Z - q.Z; if (dx * dx + dz * dz < 625f) { lonely = false; break; } }
+                    if (!lonely) continue;
+                    for (float t = minS; t < minS + 1500f && t < main.Length - 2f; t += 25f)
+                    {
+                        var c = main.WorldAt(t, 0f); float dx = q.X - c.X, dz = q.Z - c.Z, dd = dx * dx + dz * dz;
+                        if (dd < 40f * 40f && dd < bestD) { bestD = dd; best = q; }
+                    }
+                }
+                return best;
+            }
+            IEnumerator Shot(string tag, ScenePiece p, float dist, float height)
+            {
+                var c = main.WorldAt(main.Length * 0.5f, 0f);   // look from the land's middle side of the plant
+                var dir = new Vector3(p.X - c.X, 0f, p.Z - c.Z).normalized;
+                float camBack = 5.5f;   // the chase camera sits about this far behind the car
+                var carAt = new Vector3(p.X, 0f, p.Z) - dir * (dist - camBack);
+                carAt.y = Ground(carAt.x, carAt.z);
+                session.DiagTeleport(new System.Numerics.Vector3(carAt.x, carAt.y, carAt.z), Mathf.Atan2(dir.x, dir.z));
+                for (int i = 0; i < 60; i++) { yield return null; session.DiagTeleport(new System.Numerics.Vector3(carAt.x, carAt.y, carAt.z), Mathf.Atan2(dir.x, dir.z)); session.Update(0f, false); }
+                var plantAt = new Vector3(p.X, Ground(p.X, p.Z) + height * 0.5f, p.Z);
+                float real = Vector3.Distance(cam.transform.position, new Vector3(p.X, cam.transform.position.y, p.Z));
+                File.WriteAllBytes(Path.Combine(outDir, $"{name}_fade_{tag}.png"), Render(cam, w, h));
+                float fov = cam.fieldOfView; var rot = cam.transform.rotation;
+                cam.transform.rotation = Quaternion.LookRotation(plantAt - cam.transform.position);
+                cam.fieldOfView = Mathf.Clamp(Mathf.Rad2Deg * 2f * Mathf.Atan(height * 0.9f / real), 0.5f, 60f);
+                File.WriteAllBytes(Path.Combine(outDir, $"{name}_fade_{tag}_zoom.png"), Render(cam, w, h));
+                cam.fieldOfView = fov; cam.transform.rotation = rot;
+                Debug.Log($"[FadeDiag] {tag}: {p.Model} at ({p.X:F0},{p.Z:F0}); camera {real:F0} m from it (asked {dist}); zoom fov {Mathf.Rad2Deg * 2f * Mathf.Atan(height * 0.9f / real):F1}");
+            }
+            var tree = Pick("tree_cottonwood", s0 + 50f);
+            var bush = Pick("bush", s0 + 50f);
+            Debug.Log($"[FadeDiag] cottonwood {(tree.HasValue ? $"({tree.Value.X:F0},{tree.Value.Z:F0})" : "none")}; bush {(bush.HasValue ? $"({bush.Value.X:F0},{bush.Value.Z:F0})" : "none")}");
+            if (tree.HasValue)
+            {
+                foreach (float d in new[] { 150f, 190f, 230f, 630f }) yield return Shot($"cottonwood_{d:F0}m", tree.Value, d, 16f);
+            }
+            if (bush.HasValue)
+            {
+                foreach (float d in new[] { 60f, 75f, 90f }) yield return Shot($"bush_{d:F0}m", bush.Value, d, 2.5f);
+            }
+        }
+
+        // DIAG: a roadside tree broken by driving into it (the real sim, full throttle, straight), then a checkpoint restart.
+        private IEnumerator BreakCapture(DriveSession session, Camera cam, string outDir, string name, int w, int h)
+        {
+            float s0 = session.Sim.Player.Loc.MainS;
+            Obstacle target = null;
+            foreach (var o in session.Sim.Obstacles)
+                if (o.Placement >= 0 && o.Breakable && !o.Broken && o.Model != null && o.Model.StartsWith("tree") && o.MainS > s0 - 200f && o.MainS < s0 + 2000f)
+                { target = o; break; }
+            if (target == null) { Debug.Log("[BreakDiag] no breakable tree found"); yield break; }
+            var main = session.Def.Track.Main;
+            var c = target.Center;
+            var on = main.WorldAt(target.MainS - 30f, 0f);
+            var dir = new Vector2(c.X - on.X, c.Y - on.Z).normalized;
+            var start = new System.Numerics.Vector3(c.X - dir.x * 22f, on.Y, c.Y - dir.y * 22f);
+            float yaw = Mathf.Atan2(dir.x, dir.y);
+            Debug.Log($"[BreakDiag] target {target.Model} placement={target.Placement} at ({c.X:F1},{c.Y:F1}) s={target.MainS:F0} momentum to break={target.BreakMomentum}");
+            session.DiagTeleport(start, yaw);
+            for (int i = 0; i < 30; i++) { yield return null; session.DiagTeleport(start, yaw); session.Update(0f, false); }
+            File.WriteAllBytes(Path.Combine(outDir, $"{name}_break_0_before.png"), Render(cam, w, h));
+            session.Sim.Player.Velocity = new System.Numerics.Vector2(dir.x, dir.y) * 26f;
+            session.DiagCmd = new PlayerCommands { Drive = new DriveInput { Throttle = 1f } };
+            bool shot = false;
+            for (int f = 0; f < 75; f++)
+            {
+                yield return null;
+                session.Update(Time.captureDeltaTime, false);
+                if (target.Broken && !shot) { shot = true; Debug.Log($"[BreakDiag] broken at frame {f}"); File.WriteAllBytes(Path.Combine(outDir, $"{name}_break_1_impact.png"), Render(cam, w, h)); }
+                if (f == 30) File.WriteAllBytes(Path.Combine(outDir, $"{name}_break_2_after1s.png"), Render(cam, w, h));
+            }
+            session.DiagCmd = null;
+            Debug.Log($"[BreakDiag] after the run: broken={target.Broken}; BrokenProps has it={session.Sim.Progress.BrokenProps.Contains(target.Placement)}");
+            session.RestartFromCheckpoint();
+            bool stillThere = false;
+            foreach (var o in session.Sim.Obstacles) if (o.Placement == target.Placement && !o.Broken) stillThere = true;
+            Debug.Log($"[BreakDiag] after RestartFromCheckpoint ({session.Sim.CheckpointName}): the tree's obstacle back={stillThere}");
+            session.DiagTeleport(start, yaw);
+            for (int i = 0; i < 45; i++) { yield return null; session.DiagTeleport(start, yaw); session.Update(0f, false); }
+            File.WriteAllBytes(Path.Combine(outDir, $"{name}_break_3_after_restart.png"), Render(cam, w, h));
         }
 
         private static void LogFx(string when)

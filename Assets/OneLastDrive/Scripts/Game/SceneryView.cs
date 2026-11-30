@@ -13,6 +13,12 @@ namespace OneLastDrive.Game
     /// Each kind has its own reach, shortened on the lower tiers; only cells near the camera cast shadows. The moving
     /// parts move: the turbines' and windmills' rotors turn, each at its own phase, the pumpjacks' beams nod; at night
     /// the wind farm's red lights blink together, as real ones do.
+    /// Nothing pops (owner, 30 Nov 2026: "the assets are glitching and re-rendering... I meant the trees, bushes etc"):
+    /// a plant's versions (whole, ".LOD1", ".LOD2") hand over across a band of distance, both drawn there and ComicFoliage
+    /// dissolving one into the other pixel by pixel; at its reach each plant fades out on its own, where a whole cell
+    /// of them used to appear at once. The cheap plants (grass, corn, the bush) skip the middle version and stay whole
+    /// until their picture. The level's own trees, bushes and corn (its Props) are drawn here too, so a knocked-down
+    /// tree is hidden (Hide).
     /// </summary>
     public sealed class SceneryView
     {
@@ -28,6 +34,8 @@ namespace OneLastDrive.Game
             public MaterialPropertyBlock Block;
             public Material Material;      // ComicToon, or ComicFoliage for its leaves
             public int Lod;                // 0 the whole model, 1 its ".LOD1" parts, 2 its ".LOD2" parts
+            public bool Leaves;            // drawn with ComicFoliage, which fades it
+            public Vector4 Window;         // metres: drawn from x to y; all of it (no fading) from z to w
         }
 
         private sealed class Kind
@@ -40,7 +48,8 @@ namespace OneLastDrive.Game
             public float Rate;             // degrees a second (spin) or nods a second
             public bool Beacon;            // its glow blinks at night
             public bool Lods;              // has far versions (the trees, r66_trees.py)
-            public float LodNear, LodMid;  // metres: the whole model nearer than LodNear, ".LOD1" to LodMid, ".LOD2" beyond
+            public bool SkipMid;           // cheap: the whole model until the picture
+            public float LodNear, LodMid;  // metres on the High tier: the whole model nearer than LodNear, ".LOD1" to LodMid, ".LOD2" beyond
         }
 
         private sealed class Bucket
@@ -48,9 +57,10 @@ namespace OneLastDrive.Game
             public Kind Kind;
             public Matrix4x4[] Instances;          // where each piece stands
             public float[] Phase;
+            public int[] Placements;               // the level's own props' indices (-1 for the scenery's), or null
             public Matrix4x4[][] PartMatrices;     // per still part: instance x part, in batches' worth
             public Matrix4x4[] Scratch;            // moving parts, rebuilt each frame
-            public Matrix4x4[][] LodScratch;       // per part: the instances at its level of detail this frame
+            public Matrix4x4[][] Picked;           // per part: the instances drawn this frame when not all are
         }
 
         private sealed class Cell
@@ -65,7 +75,10 @@ namespace OneLastDrive.Game
         private readonly Material _mat;
         private readonly bool _night;
         private float _reachScale = 1f;
+        private readonly HashSet<int> _hidden = new HashSet<int>();
         private static readonly int EmissionId = Shader.PropertyToID("_EmissionBoost");
+        private static readonly int FadeId = Shader.PropertyToID("_OLD_LodFade");
+        private static readonly int ViewPosId = Shader.PropertyToID("_OLD_ViewPos");
 
         public int PieceCount { get; private set; }
 
@@ -81,13 +94,21 @@ namespace OneLastDrive.Game
             return sb.ToString();
         }
 
-        public SceneryView(SceneryPlan plan, System.Func<float, float, float> ground, bool night)
+        // DIAG: instances submitted to RenderMeshInstanced since the last read, every frame (the performance comparison).
+        public static long DiagDrawn;
+        public static long DiagDrawnRead() { long n = DiagDrawn; DiagDrawn = 0; return n; }
+
+        /// <param name="props">The level's own plants (WorldView), each with its index in the level's Props.</param>
+        public SceneryView(SceneryPlan plan, System.Func<float, float, float> ground, bool night, IList<(ScenePiece piece, int placement)> props = null)
         {
             _mat = ComicMaterials.Toon;
             _night = night;
-            var byCell = new Dictionary<long, Dictionary<Kind, (List<Matrix4x4> m, List<float> p)>>();
+            var byCell = new Dictionary<long, Dictionary<Kind, (List<Matrix4x4> m, List<float> p, List<int> at)>>();
             var bounds = new Dictionary<long, Bounds>();
-            foreach (var piece in plan.Pieces)
+            var all = new List<(ScenePiece piece, int placement)>(plan.Pieces.Count + (props?.Count ?? 0));
+            foreach (var piece in plan.Pieces) all.Add((piece, -1));
+            if (props != null) all.AddRange(props);
+            foreach (var (piece, placement) in all)
             {
                 var kind = KindOf(piece.Model);
                 if (kind == null) continue;
@@ -95,10 +116,11 @@ namespace OneLastDrive.Game
                 var m = Matrix4x4.TRS(new Vector3(piece.X, y, piece.Z), Quaternion.Euler(0f, piece.Yaw, 0f), Vector3.one * piece.Scale);
                 int cx = Mathf.FloorToInt(piece.X / CellSize), cz = Mathf.FloorToInt(piece.Z / CellSize);
                 long key = ((long)cx << 32) ^ (uint)cz;
-                if (!byCell.TryGetValue(key, out var kinds)) byCell[key] = kinds = new Dictionary<Kind, (List<Matrix4x4>, List<float>)>();
-                if (!kinds.TryGetValue(kind, out var lists)) kinds[kind] = lists = (new List<Matrix4x4>(), new List<float>());
+                if (!byCell.TryGetValue(key, out var kinds)) byCell[key] = kinds = new Dictionary<Kind, (List<Matrix4x4>, List<float>, List<int>)>();
+                if (!kinds.TryGetValue(kind, out var lists)) kinds[kind] = lists = (new List<Matrix4x4>(), new List<float>(), new List<int>());
                 lists.m.Add(m);
                 lists.p.Add(piece.Phase);
+                lists.at.Add(placement);
                 bool turbine = piece.Model == "wind_turbine";
                 float tall = turbine ? 130f : 30f, wide = turbine ? 100f : 40f;
                 var b = new Bounds(new Vector3(piece.X, y + tall * 0.5f, piece.Z), new Vector3(wide, tall + 10f, wide) * piece.Scale);
@@ -127,7 +149,9 @@ namespace OneLastDrive.Game
                 {
                     var kind = kk.Key;
                     var inst = kk.Value.m.ToArray();
-                    var bucket = new Bucket { Kind = kind, Instances = inst, Phase = kk.Value.p.ToArray(), PartMatrices = new Matrix4x4[kind.Parts.Count][] };
+                    var bucket = new Bucket { Kind = kind, Instances = inst, Phase = kk.Value.p.ToArray(), PartMatrices = new Matrix4x4[kind.Parts.Count][],
+                                              Picked = new Matrix4x4[kind.Parts.Count][] };
+                    if (kk.Value.at.Exists(a => a >= 0)) bucket.Placements = kk.Value.at.ToArray();
                     for (int pi = 0; pi < kind.Parts.Count; pi++)
                     {
                         var part = kind.Parts[pi];
@@ -137,15 +161,52 @@ namespace OneLastDrive.Game
                         bucket.PartMatrices[pi] = arr;
                     }
                     if (kind.Motion != 0) bucket.Scratch = new Matrix4x4[inst.Length];
-                    if (kind.Lods) bucket.LodScratch = new Matrix4x4[kind.Parts.Count][];
                     cell.Buckets.Add(bucket);
                 }
                 _cells.Add(cell);
             }
         }
 
-        /// <summary>The tier's reach: the far kinds come in nearer on the lower tiers.</summary>
-        public void SetTier(int tier) => _reachScale = tier <= GraphicsTier.Low ? 0.55f : (tier == GraphicsTier.Medium ? 0.8f : 1f);
+        /// <summary>The tier's reach: the far kinds, and the far versions, come in nearer on the lower tiers.</summary>
+        public void SetTier(int tier)
+        {
+            _reachScale = tier <= GraphicsTier.Low ? 0.55f : (tier == GraphicsTier.Medium ? 0.8f : 1f);
+            foreach (var k in _kinds.Values) if (k != null) SetWindows(k);
+        }
+
+        /// <summary>A prop of the level's knocked down (a tree the car broke): no longer drawn.</summary>
+        public void Hide(int placement) => _hidden.Add(placement);
+
+        /// <summary>Every prop drawn again (a restart, before the broken ones are hidden again).</summary>
+        public void ShowAll() => _hidden.Clear();
+
+        /// <summary>
+        /// Where each of a kind's parts is drawn, by the tier: its leaves across the bands where versions hand over (30%
+        /// of the distance wide) and fading out at its reach (20%); its wood (ComicToon, which can't fade) changing at a
+        /// band's middle, or kept to the band's far end where no wood follows (the far picture has its own).
+        /// </summary>
+        private void SetWindows(Kind k)
+        {
+            float s = _reachScale, reach = k.Reach * s, wR = reach * 0.2f;
+            float near = k.LodNear * s, mid = k.LodMid * s, wN = near * 0.3f, wM = mid * 0.3f;
+            foreach (var p in k.Parts)
+            {
+                // The range: lo, its band, hi, its band (no band: a hard edge).
+                Vector4 r = !k.Lods ? new Vector4(0f, 0f, reach - wR * 0.5f, wR)
+                          : p.Lod == 0 ? new Vector4(0f, 0f, near, wN)
+                          : p.Lod == 1 ? (k.SkipMid ? new Vector4(1f, 0f, 0f, 0f) : new Vector4(near, wN, mid, wM))
+                          : new Vector4(mid, wM, reach - wR * 0.5f, wR);
+                p.Block.SetVector(FadeId, r);
+                if (p.Leaves)
+                    p.Window = new Vector4(r.x - r.y * 0.5f, r.z + r.w * 0.5f, r.x + r.y * 0.5f, r.z - r.w * 0.5f);
+                else
+                {
+                    bool woodEnds = !k.Lods || p.Lod == 1 || k.SkipMid;
+                    float hi = woodEnds ? r.z + r.w * 0.5f : r.z;
+                    p.Window = new Vector4(r.x, hi, r.x, hi);
+                }
+            }
+        }
 
         private Kind KindOf(string model)
         {
@@ -167,6 +228,7 @@ namespace OneLastDrive.Game
             var turn = front != null && front.localPosition.z < -0.05f && Mathf.Abs(front.localPosition.z) > Mathf.Abs(front.localPosition.x)
                 ? Matrix4x4.Rotate(Quaternion.Euler(0f, 180f, 0f)) : Matrix4x4.identity;
             float top = 0f;
+            int wholeTris = 0;
             foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (mf.sharedMesh == null || mf.GetComponent<MeshRenderer>() == null) continue;
@@ -185,17 +247,26 @@ namespace OneLastDrive.Game
                 maps?.BindTo(block);
                 var local = turn * root.worldToLocalMatrix * mf.transform.localToWorldMatrix;
                 bool moving = n == "Rotor" || (mf.transform.parent != null && mf.transform.parent.name == "Rotor");
+                var mat = ComicMaterials.For(n);
                 for (int sm = 0; sm < mf.sharedMesh.subMeshCount; sm++)
-                    k.Parts.Add(new Part { Mesh = mf.sharedMesh, Submesh = sm, Local = local, Moving = moving, Block = block, Material = ComicMaterials.For(n), Lod = lod });
+                {
+                    k.Parts.Add(new Part { Mesh = mf.sharedMesh, Submesh = sm, Local = local, Moving = moving, Block = block, Material = mat,
+                                           Lod = lod, Leaves = mat != _mat });
+                    if (lod == 0) wholeTris += (int)(mf.sharedMesh.GetIndexCount(sm) / 3);
+                }
             }
             if (k.Lods)
             {
-                // By the model's height: the whole tree nearer than 10 heights (140 m for a cottonwood), its limbs and
-                // larger clusters to 35, its picture beyond.
+                // By the model's height: the whole tree nearer than 14 heights (200 m for a cottonwood), its limbs and
+                // larger clusters to 45, its picture beyond (10 and 35 until 30 Nov 2026). The cheap ones, under a
+                // thousand triangles whole (grass, corn, the bush), stay whole to 50 heights, then the picture: a bush
+                // swapped versions 15 and 52 m from the camera.
                 float h = Mathf.Max(1f, top);
-                k.LodNear = h * 10f;
-                k.LodMid = h * 35f;
+                k.SkipMid = wholeTris <= 1000;
+                k.LodNear = h * (k.SkipMid ? 50f : 14f);
+                k.LodMid = k.SkipMid ? k.LodNear : h * 45f;
             }
+            SetWindows(k);
             _kinds[model] = k;
             return k;
         }
@@ -224,24 +295,24 @@ namespace OneLastDrive.Game
         public void Render(Vector3 cam, float time)
         {
             if (_mat == null) return;
+            Shader.SetGlobalVector(ViewPosId, cam);
             bool blinkOn = Mathf.Repeat(time, 1.6f) < 0.55f;
             foreach (var cell in _cells)
             {
                 float dist = Mathf.Sqrt(cell.Bounds.SqrDistance(cam));
+                float far = dist + cell.Bounds.extents.magnitude * 2f;
                 bool near = dist < 170f;
                 foreach (var b in cell.Buckets)
                 {
                     var k = b.Kind;
                     if (dist > k.Reach * _reachScale) continue;
+                    bool hide = b.Placements != null && _hidden.Count > 0;
                     var shadows = near && k.Casts ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-                    // A tree's version by its distance: one for the whole cell when all of it is past a threshold,
-                    // else each tree's own.
-                    float cellFar = dist + cell.Bounds.extents.magnitude * 2f;
-                    int cellLod = !k.Lods ? -1 : (dist > k.LodMid ? 2 : (dist > k.LodNear && cellFar < k.LodMid ? 1 : -2));
                     for (int pi = 0; pi < k.Parts.Count; pi++)
                     {
                         var part = k.Parts[pi];
-                        if (cellLod >= 0 && part.Lod != cellLod) continue;
+                        var w = part.Window;
+                        if (far < w.x || dist >= w.y) continue;
                         var rp = new RenderParams(part.Material ?? _mat)
                         {
                             worldBounds = cell.Bounds,
@@ -264,17 +335,18 @@ namespace OneLastDrive.Game
                             }
                         }
                         int count = arr.Length;
-                        if (cellLod == -2)
+                        if (hide || dist < w.z || far > w.w)
                         {
-                            // Each tree's own version: those of this part's.
-                            var dst = b.LodScratch[pi] ?? (b.LodScratch[pi] = new Matrix4x4[arr.Length]);
+                            // Not all of the cell in the part's window, or some knocked down: those that are, and stand.
+                            var dst = b.Picked[pi] ?? (b.Picked[pi] = new Matrix4x4[arr.Length]);
                             count = 0;
-                            for (int i = 0; i < b.Instances.Length; i++)
+                            for (int i = 0; i < arr.Length; i++)
                             {
-                                var m = b.Instances[i];
+                                var m = arr[i];
                                 float d = Vector3.Distance(cam, new Vector3(m.m03, m.m13, m.m23));
-                                int lod = d < k.LodNear ? 0 : (d < k.LodMid ? 1 : 2);
-                                if (lod == part.Lod) dst[count++] = arr[i];
+                                if (d < w.x || d >= w.y) continue;
+                                if (hide && b.Placements[i] >= 0 && _hidden.Contains(b.Placements[i])) continue;
+                                dst[count++] = m;
                             }
                             arr = dst;
                         }
@@ -285,6 +357,7 @@ namespace OneLastDrive.Game
                             st[0] += count;
                             for (int i = 0; i < count; i++) if (Vector3.Distance(cam, new Vector3(arr[i].m03, arr[i].m13, arr[i].m23)) < 40f) st[1]++;
                         }
+                        DiagDrawn += count;   // DIAG
                         for (int start = 0; start < count; start += Batch)
                             Graphics.RenderMeshInstanced(rp, part.Mesh, part.Submesh, arr, Mathf.Min(Batch, count - start), start);
                     }
