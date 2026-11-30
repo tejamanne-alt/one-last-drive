@@ -17,7 +17,9 @@ Models come from Meshy or the part-built kit, which are online services and need
 nine pages*, numbers 102 to 125, at the end of [art/prompt-sheet-3d.md](art/prompt-sheet-3d.md) and
 [art/prompt-sheet-3d-gemini.md](art/prompt-sheet-3d-gemini.md), and on the Asset View Prompts page
 (`tools/prompts/view_prompts.py` writes them all). The ones the colour script paints are drawn from their frame:
-attach `art/references/look/L2_colour_script.png` with those. The effects and land the game draws itself (smoke,
+attach `art/references/look/L2_colour_script.png` with those. All 24 images are in `art/references/` (30 Nov
+2026: `<name>_views.png`, the storm chasers' garage with a second take, `chaser_garage_views_alt.png`); the models
+are to come. The effects and land the game draws itself (smoke,
 rain, lightning, the tornado, hail, heat shimmer, steam, the skyline, the mountains and cliffs, Los Angeles'
 interchanges, the truss, Bishop's roll) need no image.
 

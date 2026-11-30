@@ -1240,10 +1240,14 @@ def status(kit, name):
         return ("parts", STATUS["parts"], "In the game, modelled from parts after its reference sheet "
                 f"(`art/references/{name}_views.png`); a Meshy model of it would replace that.")
     if m:
+        sheet_in = (ROOT / "art" / "references" / f"{name}_views.png").exists()
         return ("scripted", STATUS["scripted"], "In the game as a simple scripted stand-in; a Meshy model would "
-                "replace it.")
+                "replace it." + (f" Your sheet for it is in (`art/references/{name}_views.png`)." if sheet_in else ""))
     if (ROOT / "art" / "references" / f"{name}_views.png").exists():
         return ("photo", STATUS["photo"], f"Your sheet is in (`art/references/{name}_views.png`); not in the game yet.")
+    if (ROOT / "art" / "references" / f"{name}_front.png").exists():
+        return ("photo", STATUS["photo"], f"Your four views are in (`art/references/{name}_front.png`, `_left`, `_right` "
+                "and `_back`); not in the game yet.")
     return ("wanted", STATUS["wanted"], "Not in the game yet.")
 
 

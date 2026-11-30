@@ -32,7 +32,7 @@ Each person and zombie has its own fixes under its steps.
 
 125 images: 13 people and zombies with four view prompts each (3 people, 7 zombies, 3 optional story characters), 78 2 by 2 sheets (24 new for the nine pages, 21 vehicles, 21 props and buildings, 8 trees, plants and rocks, 4 upgrades), and 34 photo sheets of leaves, bark, crops, grasses and the ground. Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).
 
-Where they stand: 38 in the game from your Meshy models, 8 built from parts after their sheets, 4 grown in Blender, 3 sculpted in Blender, 10 scripted stand-ins, 26 photos in the game, 5 images made, waiting to be built in, 31 not made yet. Each asset says which below; the prompts of the ones in the game from Meshy describe them as delivered.
+Where they stand: 38 in the game from your Meshy models, 8 built from parts after their sheets, 4 grown in Blender, 3 sculpted in Blender, 10 scripted stand-ins, 26 photos in the game, 32 images made, waiting to be built in, 4 not made yet. Each asset says which below; the prompts of the ones in the game from Meshy describe them as delivered.
 
 Kept scripted, with no sheet (Meshy won't do them better): `fence_segment`, `jersey_barrier`, `street_light`, `telephone_pole`, `route66_shield`, `oil_slick_decal`, `caltrops`, `radio_tower`, `corn_patch`, and the upgrades `armor_plate_l`, `armor_plate_r`, `cage_windows`, `caltrop_dropper`, `nitrous_tanks`, `oil_dropper`, `reinforced_grille`, `smoke_canister`, `turbo_scoop`. Built from parts with no sheet (the towns' and farms' pieces): `grain_bin`, `stave_silo`, `machine_shed`, `yard_light`, `wind_turbine`, `pumpjack`, `store_brick`, `store_buff`, `store_corner`, `store_low`, `house_bungalow`, `house_foursquare`, `church`.
 
@@ -1136,7 +1136,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 ### 17. Hoshi Kite (compact, found on the road) · `hoshi_kite`
 
-**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
+**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it. Your sheet for it is in (`art/references/hoshi_kite_views.png`).
 
 Save as `hoshi_kite_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/hoshi_kite.glb`
 
@@ -1598,7 +1598,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 47. Junk roadblock · `roadblock_junk`
 
-**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
+**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it. Your sheet for it is in (`art/references/roadblock_junk_views.png`).
 
 Save as `roadblock_junk_views.png` · 3:2 landscape · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/roadblock_junk.glb`
 
@@ -1612,7 +1612,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 48. Tyre pile · `tire_pile`
 
-**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
+**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it. Your sheet for it is in (`art/references/tire_pile_views.png`).
 
 Save as `tire_pile_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/tire_pile.glb`
 
@@ -1668,7 +1668,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 52. Salvage scrap (pickup) · `pickup_scrap`
 
-**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
+**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it. Your sheet for it is in (`art/references/pickup_scrap_views.png`).
 
 Save as `pickup_scrap_views.png` · 1:1 square · Upload: nothing · Meshy target 500 triangles · Model: `art/meshy/route66/pickup_scrap.glb`
 
@@ -1934,7 +1934,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 70. Round hay bale · `hay_bale`
 
-**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
+**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it. Your sheet for it is in (`art/references/hay_bale_views.png`).
 
 Save as `hay_bale_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/hay_bale.glb`
 
@@ -2292,7 +2292,7 @@ The four car upgrades worth trying in Meshy, each shown on its own, not on a car
 
 ### 95. Plough blade · `plow_blade`
 
-**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
+**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it. Your sheet for it is in (`art/references/plow_blade_views.png`).
 
 Save as `plow_blade_views.png` · 3:2 landscape · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/upgrades/plow_blade.glb`
 
@@ -2306,7 +2306,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 ### 96. Spiked bumper · `spiked_bumper`
 
-**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
+**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it. Your sheet for it is in (`art/references/spiked_bumper_views.png`).
 
 Save as `spiked_bumper_views.png` · 3:2 landscape · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/upgrades/spiked_bumper.glb`
 
@@ -2320,7 +2320,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 ### 97. Roof spotlight · `roof_spotlight`
 
-**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
+**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it. Your sheet for it is in (`art/references/roof_spotlight_views.png`).
 
 Save as `roof_spotlight_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/upgrades/roof_spotlight.glb`
 
@@ -2334,7 +2334,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 ### 98. Harpoon launcher · `harpoon_launcher`
 
-**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it.
+**Scripted stand-in.** In the game as a simple scripted stand-in; a Meshy model would replace it. Your sheet for it is in (`art/references/harpoon_launcher_views.png`).
 
 Save as `harpoon_launcher_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/upgrades/harpoon_launcher.glb`
 
@@ -2352,7 +2352,7 @@ Named in the story but not modelled yet. Make them only if you want them on scre
 
 ### 99. "Saint Christopher", Rust Saints leader · `saint_christopher`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your four views are in (`art/references/saint_christopher_front.png`, `_left`, `_right` and `_back`); not in the game yet.
 
 Four images, one per view, given to Meshy as front, left, right and back. The front comes first, in the A-pose Meshy's auto-rig needs; the other three are made with it attached, so his scale, pose and details match. All four share one square frame and scale (head and feet at the same heights), orthographic, evenly lit with no shadows, on plain light grey. No model of him is in the game yet; 1.95 m is my suggested height.
 
@@ -2443,7 +2443,7 @@ Photorealistic film-quality character, true-to-life skin, fabric and leather, ev
 
 ### 100. Dr. Amara Kessler · `dr_kessler`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your four views are in (`art/references/dr_kessler_front.png`, `_left`, `_right` and `_back`); not in the game yet.
 
 Four images, one per view, given to Meshy as front, left, right and back. The front comes first, in the A-pose Meshy's auto-rig needs; the other three are made with it attached, so her scale, pose and details match. All four share one square frame and scale (head and feet at the same heights), orthographic, evenly lit with no shadows, on plain light grey. No model of her is in the game yet; 1.68 m is my suggested height.
 
@@ -2534,7 +2534,7 @@ Photorealistic film-quality character, true-to-life skin, fabric and leather, ev
 
 ### 101. "Bishop" Varga · `bishop_varga`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your four views are in (`art/references/bishop_varga_front.png`, `_left`, `_right` and `_back`); not in the game yet.
 
 Four images, one per view, given to Meshy as front, left, right and back. The front comes first, in the A-pose Meshy's auto-rig needs; the other three are made with it attached, so his scale, pose and details match. All four share one square frame and scale (head and feet at the same heights), orthographic, evenly lit with no shadows, on plain light grey. No model of him is in the game yet; 1.88 m is my suggested height.
 
@@ -2629,7 +2629,7 @@ The models the nine pages need (docs/NINE_LEVELS.md, docs/MODELS_NEEDED.md), mad
 
 ### 102. Dust Kings dirt bike (page 5, Shamrock) · `dust_kings_bike`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/dust_kings_bike_views.png`); not in the game yet.
 
 Save as `dust_kings_bike_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/dust_kings_bike.glb`
 
@@ -2645,7 +2645,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 ### 103. Dust Kings dune buggy (page 5, Shamrock) · `dust_kings_buggy`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/dust_kings_buggy_views.png`); not in the game yet.
 
 Save as `dust_kings_buggy_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/dust_kings_buggy.glb`
 
@@ -2661,7 +2661,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 ### 104. Dust Kings road grader (page 5, the boss) · `dust_kings_grader`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/dust_kings_grader_views.png`); not in the game yet.
 
 Save as `dust_kings_grader_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/dust_kings_grader.glb`
 
@@ -2677,7 +2677,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 ### 105. Dominion Prelate, Bishop's car (pages 8 and 9) · `dominion_prelate`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/dominion_prelate_views.png`); not in the game yet.
 
 Save as `dominion_prelate_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/dominion_prelate.glb`
 
@@ -2693,7 +2693,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 ### 106. Mojave Syndicate chase truck (pages 7 and 9) · `syndicate_truck`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/syndicate_truck_views.png`); not in the game yet.
 
 Save as `syndicate_truck_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/syndicate_truck.glb`
 
@@ -2709,7 +2709,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 ### 107. Mojave Syndicate searchlight truck (page 7, Old Town) · `syndicate_searchlight_truck`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/syndicate_searchlight_truck_views.png`); not in the game yet.
 
 Save as `syndicate_searchlight_truck_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/syndicate_searchlight_truck.glb`
 
@@ -2725,7 +2725,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 ### 108. Mojave Syndicate motorcycle (pages 7 and 9) · `syndicate_bike`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/syndicate_bike_views.png`); not in the game yet.
 
 Save as `syndicate_bike_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/syndicate_bike.glb`
 
@@ -2741,7 +2741,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 ### 109. Rusted school bus (page 3, the toll barricade) · `school_bus_wreck`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/school_bus_wreck_views.png`); not in the game yet.
 
 Save as `school_bus_wreck_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/school_bus_wreck.glb`
 
@@ -2757,7 +2757,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 ### 110. Abandoned city bus (page 1, Chicago) · `city_bus_wreck`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/city_bus_wreck_views.png`); not in the game yet.
 
 Save as `city_bus_wreck_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/city_bus_wreck.glb`
 
@@ -2773,7 +2773,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 ### 111. The boat at the end of the pier (page 9) · `pier_boat`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/pier_boat_views.png`); not in the game yet.
 
 Save as `pier_boat_views.png` · 3:2 landscape · Upload: nothing · Meshy target 15,000 triangles · Model: `art/meshy/cars/pier_boat.glb`
 
@@ -2789,7 +2789,7 @@ Render it in cinematic realism, as a photorealistic, film-quality vehicle: the r
 
 ### 112. The Pontiac diner (page 2, frame 2) · `diner_brick`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/diner_brick_views.png`); not in the game yet.
 
 Save as `diner_brick_views.png` · 3:2 landscape · Upload: `L2_colour_script.png` · Meshy target 3,000 triangles · Model: `art/meshy/route66/diner_brick.glb`
 
@@ -2803,7 +2803,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 113. The Shamrock filling station (page 5, frame 6) · `station_shamrock`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/station_shamrock_views.png`); not in the game yet.
 
 Save as `station_shamrock_views.png` · 3:2 landscape · Upload: `L2_colour_script.png` · Meshy target 3,000 triangles · Model: `art/meshy/route66/station_shamrock.glb`
 
@@ -2817,7 +2817,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 114. Skyway toll booth (page 1) · `toll_booth`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/toll_booth_views.png`); not in the game yet.
 
 Save as `toll_booth_views.png` · 1:1 square · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/toll_booth.glb`
 
@@ -2831,7 +2831,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 115. Downed power line (page 4, the storm) · `power_pole_down`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/power_pole_down_views.png`); not in the game yet.
 
 Save as `power_pole_down_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/power_pole_down.glb`
 
@@ -2845,7 +2845,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 116. The storm chasers' garage (page 4, Catoosa) · `chaser_garage`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/chaser_garage_views.png`); not in the game yet.
 
 Save as `chaser_garage_views.png` · 3:2 landscape · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/chaser_garage.glb`
 
@@ -2859,7 +2859,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 117. Old Town adobe (page 7, frame 7) · `adobe_house`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/adobe_house_views.png`); not in the game yet.
 
 Save as `adobe_house_views.png` · 3:2 landscape · Upload: `L2_colour_script.png` · Meshy target 3,000 triangles · Model: `art/meshy/route66/adobe_house.glb`
 
@@ -2873,7 +2873,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 118. Old Town wall with a doorway (page 7) · `adobe_wall`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/adobe_wall_views.png`); not in the game yet.
 
 Save as `adobe_wall_views.png` · 3:2 landscape · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/adobe_wall.glb`
 
@@ -2887,7 +2887,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 119. The locked garage off the plaza (page 7) · `old_town_garage`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/old_town_garage_views.png`); not in the game yet.
 
 Save as `old_town_garage_views.png` · 3:2 landscape · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/old_town_garage.glb`
 
@@ -2901,7 +2901,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 120. Saguaro (page 8, frame 8) · `saguaro`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/saguaro_views.png`); not in the game yet.
 
 Save as `saguaro_views.png` · 1:1 square · Upload: `L2_colour_script.png` · Meshy target 1,500 triangles · Model: `art/meshy/route66/saguaro.glb`
 
@@ -2915,7 +2915,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 121. Pier Ferris wheel (page 9, frame 9) · `ferris_wheel`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/ferris_wheel_views.png`); not in the game yet.
 
 Save as `ferris_wheel_views.png` · 1:1 square · Upload: `L2_colour_script.png` · Meshy target 3,000 triangles · Model: `art/meshy/route66/ferris_wheel.glb`
 
@@ -2929,7 +2929,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 122. Pier roller coaster (page 9, frame 9) · `roller_coaster`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/roller_coaster_views.png`); not in the game yet.
 
 Save as `roller_coaster_views.png` · 3:2 landscape · Upload: `L2_colour_script.png` · Meshy target 3,000 triangles · Model: `art/meshy/route66/roller_coaster.glb`
 
@@ -2943,7 +2943,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 123. Pier deck section (page 9, frame 9) · `pier_deck`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/pier_deck_views.png`); not in the game yet.
 
 Save as `pier_deck_views.png` · 3:2 landscape · Upload: `L2_colour_script.png` · Meshy target 3,000 triangles · Model: `art/meshy/route66/pier_deck.glb`
 
@@ -2957,7 +2957,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 124. The dead dealership (page 9, San Bernardino) · `dealership`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/dealership_views.png`); not in the game yet.
 
 Save as `dealership_views.png` · 3:2 landscape · Upload: nothing · Meshy target 3,000 triangles · Model: `art/meshy/route66/dealership.glb`
 
@@ -2971,7 +2971,7 @@ Render it in cinematic realism, as the reference for building a 3D model for a s
 
 ### 125. Mexican fan palm (page 9, the boulevard) · `palm_tree`
 
-**Not made yet.** Not in the game yet.
+**Image made.** Your sheet is in (`art/references/palm_tree_views.png`); not in the game yet.
 
 Save as `palm_tree_views.png` · 1:1 square · Upload: nothing · Meshy target 1,500 triangles · Model: `art/meshy/route66/palm_tree.glb`
 
