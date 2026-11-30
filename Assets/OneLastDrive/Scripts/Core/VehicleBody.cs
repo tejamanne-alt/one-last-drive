@@ -37,6 +37,9 @@ namespace OneLastDrive.Core
         public float DriftTime;
         public float SlipAngle;           // radians
         public bool Boosting;
+        /// <summary>The road's slope under the car the way it faces, radians, nose up positive: the view tilts the car to
+        /// it (it stood level on the hills, half in the road and half over it; 30 Nov 2026).</summary>
+        public float Pitch;
         public Surface Surface;
         public TrackLocation Loc;
 
@@ -257,6 +260,7 @@ namespace OneLastDrive.Core
                 }
             }
             Position = new Vector3(p2.X, y, p2.Y);
+            if (Loc.Valid) Pitch = MathX.Atan2(RoadGrade(track), 1f);
 
             // The corridor edge: ditches, fences and rock walls push the car back.
             float pen = track.CorridorPenetration(p2, Loc, out Vector2 push);

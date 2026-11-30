@@ -174,12 +174,14 @@ namespace OneLastDrive.Game
             Vector3 p0 = Conv.V(prev.Position), p1 = Conv.V(cur.Position);
             Vector3 pos = Vector3.Lerp(p0, p1, alpha);
             float yaw = Mathf.LerpAngle(prev.Yaw * Mathf.Rad2Deg, cur.Yaw * Mathf.Rad2Deg, alpha);
-            PoseRaw(pos, yaw, cur, dt);
+            float pitch = Mathf.Lerp(prev.Pitch, cur.Pitch, alpha) * Mathf.Rad2Deg;
+            PoseRaw(pos, yaw, cur, dt, pitch);
         }
 
-        public void PoseRaw(Vector3 pos, float yawDeg, VehicleBody body, float dt)
+        /// <param name="pitchDeg">The road's slope under the car, nose up positive (VehicleBody.Pitch).</param>
+        public void PoseRaw(Vector3 pos, float yawDeg, VehicleBody body, float dt, float pitchDeg = 0f)
         {
-            transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yawDeg, 0f));
+            transform.SetPositionAndRotation(pos, Quaternion.Euler(-pitchDeg, yawDeg, 0f));
             if (dt <= 0f) return;
 
             // Visual suspension: spring the body toward the felt acceleration.

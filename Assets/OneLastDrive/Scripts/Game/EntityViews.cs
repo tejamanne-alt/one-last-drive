@@ -94,7 +94,7 @@ namespace OneLastDrive.Game
             foreach (var u in _sim.Gangs.Units)
             {
                 if (u.Removed) continue;
-                var copy = new VehicleBody(u.Body.Spec) { Position = u.Body.Position, Yaw = u.Body.Yaw };
+                var copy = new VehicleBody(u.Body.Spec) { Position = u.Body.Position, Yaw = u.Body.Yaw, Pitch = u.Body.Pitch };
                 _gangPrev[u.Id] = (copy, _gangPrev.TryGetValue(u.Id, out var o) ? o.wreck : 0f);
             }
         }
@@ -392,7 +392,7 @@ namespace OneLastDrive.Game
                     _gangs[u.Id] = v;
                 }
                 if (_gangPrev.TryGetValue(u.Id, out var prev)) v.Pose(prev.prev, u.Body, alpha, dt);
-                else v.PoseRaw(Conv.V(u.Body.Position), u.Body.Yaw * Mathf.Rad2Deg, u.Body, dt);
+                else v.PoseRaw(Conv.V(u.Body.Position), u.Body.Yaw * Mathf.Rad2Deg, u.Body, dt, u.Body.Pitch * Mathf.Rad2Deg);
                 if (u.Destroyed)
                 {
                     float w = Mathf.MoveTowards(prev.wreck, 1f, dt * 0.7f);
@@ -412,7 +412,7 @@ namespace OneLastDrive.Game
         {
             var b = _sim?.Boss;
             if (b == null) return;
-            _bossPrev = new VehicleBody(b.Body.Spec) { Position = b.Body.Position, Yaw = b.Body.Yaw };
+            _bossPrev = new VehicleBody(b.Body.Spec) { Position = b.Body.Position, Yaw = b.Body.Yaw, Pitch = b.Body.Pitch };
         }
 
         private void RenderBoss(float alpha, float dt)
@@ -432,7 +432,7 @@ namespace OneLastDrive.Game
                 _bossUnit = b;
             }
             if (_bossPrev != null) _boss.Pose(_bossPrev, b.Body, alpha, dt);
-            else _boss.PoseRaw(Conv.V(b.Body.Position), b.Body.Yaw * Mathf.Rad2Deg, b.Body, dt);
+            else _boss.PoseRaw(Conv.V(b.Body.Position), b.Body.Yaw * Mathf.Rad2Deg, b.Body, dt, b.Body.Pitch * Mathf.Rad2Deg);
             _boss.ShowBoss(b);
             if (b.Defeated) _boss.ShowWrecked(Mathf.Clamp01(b.DefeatTimer / 3f));
         }
