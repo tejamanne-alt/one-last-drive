@@ -641,11 +641,14 @@ namespace OneLastDrive.Game
                 var plantAt = new Vector3(p.X, Ground(p.X, p.Z) + height * 0.5f, p.Z);
                 float real = Vector3.Distance(cam.transform.position, new Vector3(p.X, cam.transform.position.y, p.Z));
                 File.WriteAllBytes(Path.Combine(outDir, $"{name}_fade_{tag}.png"), Render(cam, w, h));
-                float fov = cam.fieldOfView; var rot = cam.transform.rotation;
+                float fov = cam.fieldOfView; var rot = cam.transform.rotation; var at = cam.transform.position;
+                // Raised 15 m over the corn walls between (the distance changes by under 1%; the versions were chosen
+                // for this spot in the update just run).
+                cam.transform.position = at + Vector3.up * 15f;
                 cam.transform.rotation = Quaternion.LookRotation(plantAt - cam.transform.position);
                 cam.fieldOfView = Mathf.Clamp(Mathf.Rad2Deg * 2f * Mathf.Atan(height * 0.9f / real), 0.5f, 60f);
                 File.WriteAllBytes(Path.Combine(outDir, $"{name}_fade_{tag}_zoom.png"), Render(cam, w, h));
-                cam.fieldOfView = fov; cam.transform.rotation = rot;
+                cam.fieldOfView = fov; cam.transform.rotation = rot; cam.transform.position = at;
                 Debug.Log($"[FadeDiag] {tag}: {p.Model} at ({p.X:F0},{p.Z:F0}); camera {real:F0} m from it (asked {dist}); zoom fov {Mathf.Rad2Deg * 2f * Mathf.Atan(height * 0.9f / real):F1}");
             }
             var tree = Pick("tree_cottonwood", s0 + 50f);
