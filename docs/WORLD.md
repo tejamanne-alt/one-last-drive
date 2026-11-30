@@ -102,9 +102,14 @@ On tight bends:
 - **The sea** (page 9's Pacific): a river 6 km wide past the shore (`LandDef.Rivers`). Between `LandDef.SeaFrom` and
   `SeaTo` (bearings, degrees) the horizon's hills sink to the water's line, easing back up over 12 degrees either
   side (`HorizonPlan.For`), so the sea runs flat to the sky.
+- **Two great mesas** (`LandDef.MesasFrom`, `MesasTo`): on a red-plains page, two flat-topped mesas 150 and 120 m up
+  on a ring 2.6 km out, one a fifth of the way in from each end of the arc (page 6's frame 5).
 - **A city's skyline** on the horizon (`LandDef.SkylineFrom`, `SkylineTo`): tower silhouettes across a range of
   bearings, in the middle layer of the horizon, so the city stands at that bearing wherever the car is (page 1's
   Chicago, until it has a model).
+- **The city is painted as a city** (kind 3 in `ComicHorizonPaint.cginc`): its towers stand on their own ring 2.4 km
+  out, with little haze. They have flat facades facing you, dark against the sky, with scattered lit windows. The
+  Unity check of 30 Nov 2026 found them drawn as rock walls (kind 2), small and washed out.
 - **Tiles.** A quadtree of square tiles round the camera, 64 m (4 m cells) near it and coarser out to 2.6 km, with
   skirts; a hole along the highway where the strip beside the road is drawn finely instead (WorldView).
 - **The horizon.** Three layers of silhouettes drawn with the sky (`HorizonPlan`): tree lines, woodlots and a

@@ -125,7 +125,7 @@ namespace OneLastDrive.Core.Levels
             k.Prop("tire_pile", 210f, -30f, 0f);
             // The dead that found the diner in the night: a crowd at its back door, more round the pump island and the
             // working pump. (Spread over the lot, the second Unity check of 30 Nov 2026 never saw more than ten at once.)
-            k.Horde(ZombieType.Shambler, 62f, -36f, 12, 6f, false);   // (clear of the water tower's legs)
+            k.Horde(ZombieType.Shambler, 62f, -36f, 12, 3.5f, false);   // (clear of the water tower's legs; bunched at the back door, Unity check of 30 Nov 2026)
             k.Horde(ZombieType.Shambler, 170f, -14f, 10, 6f, false);
             k.Horde(ZombieType.Shambler, 215f, 2f, 7, 5f);
             k.Horde(ZombieType.Shambler, 262f, -15f, 9, 6f, false);
@@ -153,7 +153,9 @@ namespace OneLastDrive.Core.Levels
             // starts past the corn, which ends at 1950: from 1975 it rose through the verge grass with the corn's cut
             // ends behind the car, Unity check of 30 Nov 2026.)
             def.Shots.Add(new ShotDef { MainS = 1992f, Kind = ShotKind.Crane, Seconds = 3.5f });
-            def.Shots.Add(new ShotDef { MainS = 2272f, Kind = ShotKind.Trackside, Seconds = 5f, AtS = 2318f, AtD = -14f, Height = 4f, Fov = 50f });
+            // Closer, higher and tighter, looking down past the car to the water (it read as a road beside a river from
+            // 14 m off and 4 m up behind the verge grass, Unity check of 30 Nov 2026; 11 m keeps the water beyond the car).
+            def.Shots.Add(new ShotDef { MainS = 2272f, Kind = ShotKind.Trackside, Seconds = 5f, AtS = 2318f, AtD = -11f, Height = 6f, Fov = 35f });
 
             // ---------------- back west, into frame 2 (2360 - 4348)
             k.Trees(2400, 2900, -14f, -45f, 12);
@@ -161,7 +163,7 @@ namespace OneLastDrive.Core.Levels
             // The gold corn between the road and the diner, a little lower than the corn road's (2.3 m), so from the panel's
             // camera the diner's upper half and windows stand over it as frame 2's do (at full height only its roof
             // showed; second Unity check, 30 Nov 2026).
-            k.Crop("corn_patch", 3000, 4388, -9f, -48f, 5.3f, 0.95f, 0.88f);
+            k.Crop("corn_patch", 3000, 4388, -9f, -48f, 5.3f, 0.95f, 0.8f);   // low enough for the diner's upper half and sign over it
             k.Pickup(PickupKind.Fuel, 3100, 1.8f, 10f);
             k.Checkpoint(3400, "Pontiac");
 

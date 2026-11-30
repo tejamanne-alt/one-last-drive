@@ -129,7 +129,8 @@ namespace OneLastDrive.Game
                         // return leg, so it lights the side of the car the frame sees.
                         // (The sky cooled and brightened after the second check: it measured cream, b* +6, against frame
                         // 2's pale blue-white, b* -3; the land matched frame 2's gold exactly, so the grade stays.)
-                        p.SkyTop = Hex("#93ABCB"); p.SkyHorizon = Hex("#DDD8D2"); p.SkyGround = Hex("#8E7458");
+                        // (Third check: still cream, b* +5; a bluer zenith and a whiter horizon.)
+                        p.SkyTop = Hex("#8CA9D4"); p.SkyHorizon = Hex("#D8D9DB"); p.SkyGround = Hex("#8E7458");
                         p.SunColor = Hex("#FFCB8E"); p.SunIntensity = 2.3f; p.AmbientColor = Hex("#8E8072"); p.ShadowTint = Hex("#64544A");
                         p.SunDirection = new Vector3(-0.74f, -0.26f, -0.62f); p.FogColor = Hex("#DACBB6");
                         p.GradeTint = Hex("#FFF8EE"); p.GradeSaturation = 0.8f; p.Exposure = 0.95f; p.Contrast = 1.15f;
@@ -194,10 +195,13 @@ namespace OneLastDrive.Game
                         // station's last bulb coming on): a deep blue overhead going to an ember afterglow low in the west,
                         // the land lit by the sky, cool and dim, the sun's last warm rim grazing in from behind the
                         // horizon. The headlights on.
-                        p.SkyTop = Hex("#2E3B66"); p.SkyHorizon = Hex("#E39A72"); p.SkyGround = Hex("#5A4A46");
-                        p.SunColor = Hex("#FFA27A"); p.SunIntensity = 0.5f; p.AmbientColor = Hex("#646C8E"); p.ShadowTint = Hex("#3A3C5E");
-                        p.SunDirection = new Vector3(0.9f, -0.06f, 0.42f); p.FogColor = Hex("#9C8290");
-                        p.GradeTint = Hex("#F4EEF4"); p.GradeSaturation = 0.85f; p.Exposure = 1.15f; p.Contrast = 1.05f;
+                        // (The Unity check of 30 Nov 2026 found a magenta-pink wash over the lower frame, a* 10 to 13, and the
+                        // ground still lit: the haze and the grade made blue-grey and neutral, the afterglow orange, the
+                        // ground darker, toward L* 20.)
+                        p.SkyTop = Hex("#26335E"); p.SkyHorizon = Hex("#E8955A"); p.SkyGround = Hex("#3E3836");
+                        p.SunColor = Hex("#FFA06A"); p.SunIntensity = 0.42f; p.AmbientColor = Hex("#545C7E"); p.ShadowTint = Hex("#30324E");
+                        p.SunDirection = new Vector3(0.9f, -0.06f, 0.42f); p.FogColor = Hex("#6C7088");
+                        p.GradeTint = Hex("#F2F2F6"); p.GradeSaturation = 0.85f; p.Exposure = 1f; p.Contrast = 1.05f;
                         p.Grass = Hex("#8E7E58"); p.Stars = 0.12f; p.Headlights = true;
                         p.FogStart = 60f; p.FogEnd = 1400f; p.NeonBoost = new Color(1.6f, 1.6f, 1.6f, 1f);
                     }

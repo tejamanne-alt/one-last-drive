@@ -59,6 +59,9 @@ namespace OneLastDrive.Core
         public float SkylineFrom, SkylineTo;
         // The sea (page 9's Pacific): between these bearings, degrees, the horizon is the water's flat line, no hills.
         public float SeaFrom, SeaTo;
+        // Two great mesas on the horizon between these bearings, degrees, one near each end (page 6's frame 5: the
+        // two mesa silhouettes under the Milky Way).
+        public float MesasFrom, MesasTo;
     }
 
     /// <summary>

@@ -293,7 +293,7 @@ namespace OneLastDrive.Core
             public float Dist;      // how far off it stands, metres
             public float Haze;      // how far into the haze its colour goes, 0..1
             public int Shade;       // which of the style's silhouette colours, 0 near .. 2 far
-            public int Kind;        // how ComicHorizon lights it: 0 swells, 1 a tree line, 2 buttes and mesas
+            public int Kind;        // how ComicHorizon lights it: 0 swells, 1 a tree line, 2 buttes and mesas, 3 a city
             public float[] Height;  // metres, at Segments + 1 azimuths round the circle
         }
 
@@ -327,17 +327,27 @@ namespace OneLastDrive.Core
                 return new[]
                 {
                     Make(5200f, 0.76f, 2, 1, az => 3f + 4f * Wave(az, seed + 3, 18f)),
-                    Make(3200f, 0.6f, 2, 2, az => MathX.Max(5f + 6f * Wave(az, seed + 2, 14f), Towers(az, a0, a1, seed + 5))),
+                    // The city: nearer and clearer than the hills, its towers painted as a city (kind 3), not rock.
+                    Make(3200f, 0.6f, 2, 0, az => 5f + 6f * Wave(az, seed + 2, 14f)),
+                    Make(2400f, 0.32f, 0, 3, az => Towers(az, a0, a1, seed + 5)),
                     Make(2000f, 0.42f, 0, 1, az => TreeLine(az, seed + 1)),
                 };
             }
             if (def.Style == LandStyle.RedPlains)
-                return new[]
+            {
+                var red = new List<Layer>
                 {
                     Make(7000f, 0.66f, 2, 2, az => Mesas(az, seed + 3, 30f, 120f, 5f)),
                     Make(4600f, 0.48f, 1, 2, az => Mesas(az, seed + 2, 14f, 70f, 9f)),
                     Make(3000f, 0.38f, 0, 0, az => 6f + 12f * Wave(az, seed + 1, 7f)),
                 };
+                if (def.MesasTo > def.MesasFrom)
+                {
+                    float m0 = def.MesasFrom * MathX.Deg2Rad, m1 = def.MesasTo * MathX.Deg2Rad;
+                    red.Insert(2, Make(2600f, 0.3f, 0, 2, az => TwoMesas(az, m0, m1)));
+                }
+                return red.ToArray();
+            }
             return new[]
             {
                 Make(5200f, 0.76f, 2, 1, az => 3f + 4f * Wave(az, seed + 3, 18f)),
@@ -375,6 +385,22 @@ namespace OneLastDrive.Core
             float h = Landscape.Hash12(slot * 1.7f, seed * 0.37f);
             if (h < 0.18f) return 0f;   // a gap between towers
             return 30f + 60f * h + core * (120f + 200f * Landscape.Hash12(slot * 3.1f, seed * 0.11f + 5f));
+        }
+
+        /// <summary>
+        /// Two great mesas between bearings a0 and a1 (radians), one a fifth of the way in from each end: flat tops 150
+        /// and 120 m up over steep flanks, nothing between them (LandDef.MesasFrom).
+        /// </summary>
+        private static float TwoMesas(float az, float a0, float a1)
+        {
+            if (az < a0 || az > a1) return 0f;
+            float t = (az - a0) / (a1 - a0), h = 0f;
+            foreach (var (c, top) in new[] { (0.2f, 150f), (0.8f, 120f) })
+            {
+                float off = MathX.Abs(t - c);
+                h = MathX.Max(h, top * MathX.Clamp01((0.13f - off) / 0.05f));   // the top 0.16 wide, its flanks 0.05
+            }
+            return h;
         }
 
         /// <summary>A tree line: hedgerows and shelterbelts with woodlots standing above them.</summary>

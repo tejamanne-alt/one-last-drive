@@ -297,6 +297,8 @@ tests, not played). The chase camera; the Stallion.
   - The road is lit only by the night sky and the dash, so it's slower and harder to read. The page's prompts say to
     turn the lights on for the switchbacks.
   - Not built yet: the radio's beat for the rhythm drifts.
+- **Frame 5's two mesas** stand on the horizon where the panel's camera looks (`LandDef.MesasFrom` 100 to
+  `MesasTo` 170 degrees). The first Unity check found the horizon a flat ridge there.
 - **The overlook** (stop there to start it): Cal teaches June to change gear in the empty car park. Then he sleeps
   an hour, the first time since Pontiac, and June keeps watch under the whole sky, the dead moving far off on the plain
   below. The overlook's camera drifts up to the sky while they talk.
@@ -465,6 +467,8 @@ tests, not played). The chase camera; the Stallion.
 - The camera's frame goes into a texture of the capture's size (`-lookSize`), with the scenery queued for it. The
   panel is drawn over it from `OnGUI` in that texture's own pixels (`ComicGui.Canvas`), and the result is read back. It
   never waits for the end of a frame or reads the screen.
+- **The freeze owns its frame:** it keeps the camera and the car as they froze and puts them back every frame
+  (`PanelFreeze.Hold`). The page 2 check of 30 Nov 2026 found the frozen panel jumping between two camera poses.
 - `OnGUI` never runs in batch mode, so the panel's drawing needs a run with a screen (Xvfb, no `-batchmode`; the
   capture keeps running without the window's focus). In batch mode the log says so and keeps the frame alone
   (`_panel<n>_frame.png`).

@@ -44,6 +44,7 @@ namespace OneLastDrive.Game
             _prev = Copy(b);
         }
         private readonly ChaseCamera _cam;
+        public ChaseCamera Camera => _cam;
         private readonly ComicPostFX _post;
         private readonly SkyRig _sky;
         private readonly InputRouter _input;
@@ -519,8 +520,9 @@ namespace OneLastDrive.Game
                     _cam.SetShot(p + up * 24f - f * 7f + r * 5f, p + f * 5f, 56f);
                     break;
                 case ShotKind.Crane:
-                    // From 3 m up, over the verge grass (from 1.5 m it lost the car in it, Unity check of 30 Nov 2026).
-                    _cam.SetShot(p - f * (10f - 4f * k) + up * (3f + 8.5f * k) + r * 3f, p + f * 12f + up, 55f);
+                    // From 4 m up, over the verge grass (from 1.5 m, then 3 m, it lost the car's wheels in it, Unity checks
+                    // of 30 Nov 2026).
+                    _cam.SetShot(p - f * (10f - 4f * k) + up * (4f + 7.5f * k) + r * 3f, p + f * 12f + up, 55f);
                     break;
                 case ShotKind.LookBack:
                     _cam.SetShot(p + f * 9f + up * 1.6f + r * 1.5f, p - f * 8f + up, 60f);

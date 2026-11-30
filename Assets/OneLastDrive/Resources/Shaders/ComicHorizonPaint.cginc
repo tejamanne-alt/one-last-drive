@@ -5,6 +5,8 @@
 // horizon's layers were flat cut-outs of one colour each, and Oklahoma's buttes read as cardboard. Each ring is still a
 // silhouette at its true distance (its profile's height by azimuth, HorizonPlan), but now lit as the land it stands
 // for, from the profile's height and slope at each point and the sun's direction:
+//   - a city's towers (kind 3; page 1's Chicago): flat facades facing the eye, dark against the sky, scattered lit
+//     windows, the sides turned to the sun a shade lighter (they drew as rock walls until 30 Nov 2026);
 //   - buttes and mesas (kind 2): a pale talus apron at the foot, cliff walls banded with strata and cut by gullies,
 //     a dark caprock at the top; flanks lit or shaded by which way they face the sun, a bright rim when it's behind;
 //   - tree lines (kind 1): lumpy crowns, lit on top and dark at their feet, gaps between them;
@@ -54,7 +56,15 @@ float3 OLD_HorizonColor(float3 base, float3 haze, float hazeAmt, float az01, flo
     float3 n;
     float rimEdge = smoothstep(0.9, 1.0, u);
 
-    if (kind > 1.5)
+    if (kind > 2.5)
+    {
+        // A city's towers: flat facades facing the eye; a tower's edge, where the profile steps, turned to the side.
+        n = normalize(-dir + along * clamp(-slope * 3.0, -1.2, 1.2));
+        float2 cell = float2(floor(s * 0.25), floor(h * 0.3));
+        float window = step(0.5, frac(s * 0.25)) * step(0.45, frac(h * 0.3)) * step(0.78, OLD_HNoise(cell));
+        albedo = base * 0.6 + float3(1.0, 0.8, 0.5) * window * 0.3 * (1.0 - rimEdge);
+    }
+    else if (kind > 1.5)
     {
         // Buttes and mesas. Only the high ground has walls: the low swells between them are all talus and grass.
         float cliff = smoothstep(14.0, 34.0, top);
