@@ -5,11 +5,47 @@ two levels we have built". drive-2099 bakes a whole island; our levels are a 6 k
 the road instead, by rule, from each level's `LandDef` (Level03Springfield.cs, Level08UnderTheStars.cs). Everything
 is a pure function of position and the level's seed, so the game, the tests and the previews agree.
 
+## The roads (Core/Track.cs)
+
+The owner, 30 Nov 2026: "The roads are very straight. Instead have some steep corners, uphill, downhill, etc. The
+roads should be great for drifting." Each level lays its road with `RoadBuilder`: straights, bends (`Bend(degrees,
+radius)`: under about 60 m they want the brakes or a drift) and height keys. The heights join in a smooth curve
+that runs on through a key on a climb or a descent and levels off only at a real top or bottom.
+
+- **Level 3:** a left sweep over the first rise and a tight right off it, an S through the corn and a crest to fly,
+  the long straight of the truck stop's loop, a switchback up a 19 m hill into Springfield, then long fast bends and
+  hills for the war-rig chase. The highest point is 19 m.
+- **Level 8:** bends over the swells, switchbacks up to the overlook on a flat top 36 m up, and a crest to float on
+  the way down.
+- **Levels 2 and 9** (side-on, [SIDE_ON.md](SIDE_ON.md)): bends, crests, switchbacks to a river and a draw.
+
+Straight wherever a level lays things square to the road: farms, ramps, detours, towns, landmarks.
+
+The car feels it (`Core/VehicleBody.cs`): hills pull on it, at g times the grade. Over a crest whose bend times the
+speed squared is more than g (with a little margin), the road falls away faster than gravity can bring the car down,
+and the car flies. It lands against the slope under it, so coming down onto a falling road is soft. The robot driver
+brakes in time for the tightest bend in braking distance. On phones, leisure drives have a DRIFT button (under PHOTO;
+RADIO moved beside pause). In a drift the chase camera swings toward where the car is going, so the slide shows.
+
+The tests `HillsSlowTheClimbAndSpeedTheDescent`, `ASharpCrestThrowsAFastCarButNotASlowOne`,
+`PropsLaidPastATightBendAreTakenUp` and `EveryRoadCanBeDriftedThrough` keep them honest.
+
+On tight bends:
+
+- **The other leg.** Scenery laid beside one stretch of road can reach past a bend's centre onto the road's other
+  leg. `LevelKit.ClearBends` takes up the level's own props that did. The verges and corn walls test each spot the
+  same way (`RoadIndex.Across`: nearer to another stretch than to its own).
+- **Streaming.** The road streams in 100 m chunks along the road, and also any chunk within 480 m of the camera, so a
+  hairpin's other leg is there however far back along the road it is (`WorldView`).
+
 ## The land (Core/Land.cs, Core/LandMesh.cs)
 
 - **Height.** Inside the drivable corridor the ground is the simulation's own (the road and its verge bumps), so
   the car sits on what is drawn. From the corridor's edge it rises over 90 m into the land's relief: gentle swells
-  in Illinois, long swells in Oklahoma with red buttes past a kilometre.
+  in Illinois, long swells in Oklahoma with red buttes past a kilometre. The relief rides on the lie of the land
+  (`Landscape.Lie`): the road's own climbs and descents carried out into the country round it, weighted by nearness
+  out to 320 m, and fading to the road's mean height far off. So a hill the road goes over is a hill in the fields
+  too, not an embankment.
 - **Fields.** The survey's section-line grid, turned to the level (36 degrees across Route 66 in Illinois, with it
   in Oklahoma): quarter-mile cells cut into one to three strips, each a crop from the style's table (corn, soy,
   stubble, plowed, pasture, fallow; wheat, red dirt, scrub), rows the long way of the strip, a grass margin and an

@@ -18,8 +18,12 @@ Leave Chicago about 25 September, when the sun sets straight down Adams Street, 
 - **Look-back**: turned round to the rear.
 - **Slow-mo**: the game's slow motion, as on a PIT or a boss entrance.
 - **Panel freeze**: the comic split panel with lettering.
+- **Side-on**: a whole level filmed alongside, as the colour script frames the car ([SIDE_ON.md](SIDE_ON.md)).
 
-_This is a design sheet. Nothing in it has been built or run in Unity. Levels 3 and 8 are the only levels in the game today; their sections and metres here come from their code._
+_This is a design sheet. Nothing in it has been built or run in Unity. Levels 3 and 8 are built, with the roads relaid
+with bends and hills on 30 Nov 2026 (so their metres here are the sections', not the corners'); Level 9 is built
+side-on as a first pass, without the Dust Kings and their boss, and so is Level 2, which sits between this sheet's
+levels ([SIDE_ON.md](SIDE_ON.md))._
 
 ## Level 1: Adams Street, Chicago
 

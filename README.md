@@ -5,7 +5,7 @@ Route 66, and the only cure for humanity riding in the passenger seat. Every thr
 the wheel. Built in **Unity 6** with every model made by script in **Blender**.
 
 The design is in [docs/GDD.md](docs/GDD.md). This repo holds the **vertical slice** the GDD asks
-for: two contrasting levels, one vehicle switch with a Salvage Check, and the first pass at the
+for: two contrasting levels (now four: two of them side-on), one vehicle switch with a Salvage Check, and the first pass at the
 living-comic-book look.
 
 ## What's in the slice
@@ -16,6 +16,8 @@ living-comic-book look.
 | **Level 3, Springfield** (battle, afternoon) | Cornfield outskirts full of shamblers, a dead truck stop detour (fuel, scrap, a battery, a pickup truck to salvage), the Rust Saints' first bike-and-raider attacks, their barricade (boost through it or swing through the motel lot), a brute, a bloater you can pop by shoving a wreck into it, and the boss: Saint Christopher's tow-truck war-rig. Ends at the Mother Road Garage. |
 | **The safe stop** | Repair the five parts with scrap, buy upgrades from the four trees (Ram, Armor, Engine, Gear), buy fuel and parts, and walk the salvage lot: pop the hood on a Coronet Skyliner, a Stratos R9 and a Ridgeback. |
 | **Level 8, Under the Stars** (leisure, night) | Roof down in the Coronet across western Oklahoma. No fail state, minimal HUD. Photograph five landmarks, find hidden fuel caches, let June pick the radio station, answer her questions, and pull over at the scenic overlook where she names the constellations. Ends with the "Constellations" comic page. |
+| **Level 2, Joliet to Pontiac** (side-on, leisure, dawn) | Filmed alongside like the colour script's Illinois frame: the car steers itself, you drive, drift and take photos. Bends, a crest to fly, switchbacks down to the Vermilion River. See [docs/SIDE_ON.md](docs/SIDE_ON.md). |
+| **Level 9, Shamrock to Amarillo** (side-on, battle, midday) | The colour script's Texas frame: plough through crowds of the dead past the shut filling station and its windmill, drift the bends round the draws, fly the crests. |
 
 Systems: arcade driving with drift, boost and jumps; Rush meter; the five-part damage model that
 shows on the car and changes handling; fuel as the clock; detours; zombie types (shambler, runner,
@@ -67,6 +69,9 @@ Builds: **One Last Drive > Build > Windows / macOS / Android / iOS**, or in batc
 | Answer June | 1 / 2 / 3 | | tap a choice |
 | Pause | Esc | Start | II |
 
+On side-on levels (2 and 9) the car steers itself: the same controls without steering, and on a phone DRIFT moves
+under the left thumb.
+
 Input goes through the Input System package (keyboard, any gamepad, touch, tilt, and the clicks and
 taps on the game's own buttons). The editor setup sets **Active Input Handling** to "Input System
 Package (New)" whenever the package is installed and offers to restart Unity once to apply it. If
@@ -89,7 +94,7 @@ the package is missing, the game falls back to the old Input Manager and the axe
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/WORLD.md](docs/WORLD.md) (the land, scenery and towns off the road),
 [docs/RENDERING.md](docs/RENDERING.md),
-[docs/AUDIO.md](docs/AUDIO.md), [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md) and [docs/LEVEL_SHEET.md](docs/LEVEL_SHEET.md) (nine Route 66 levels: places, light, sections, cinematic moments).
+[docs/AUDIO.md](docs/AUDIO.md), [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md), [docs/SIDE_ON.md](docs/SIDE_ON.md) (the side-on, 2.5D levels) and [docs/LEVEL_SHEET.md](docs/LEVEL_SHEET.md) (nine Route 66 levels: places, light, sections, cinematic moments).
 
 ## Checks that run without Unity
 

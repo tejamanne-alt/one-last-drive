@@ -29,7 +29,8 @@ tools/
 | File | What it owns |
 | --- | --- |
 | `Track.cs` | Roads as dense centreline polylines. `RoadBuilder` lays the main road with turtle steps (straight, curve, meander, elevation keys). Detours are authored in the main road's (s, d) frame. `TrackNetwork` answers "where am I" (`Locate`), ground height (including jump ramps), terrain height for scenery, and the drivable corridor. |
-| `VehicleBody.cs` | Arcade car physics: a bicycle model with weight, grip that breaks into a handbrake drift, boost, airtime and landings. Integrated by the simulation, not Unity physics. |
+| `VehicleBody.cs` | Arcade car physics: a bicycle model with weight, grip that breaks into a handbrake drift, boost, hills that pull on the car, airtime off ramps and crests, and landings. Integrated by the simulation, not Unity physics. |
+| `SideView.cs` | Side-on (2.5D) levels ([SIDE_ON.md](SIDE_ON.md)): `ViewStyle`, `SideSteer` (the wheel steered for the player), `RoadBends` (the bends the camera swings for). |
 | `Collision2D.cs` | Oriented boxes and circles on the ground plane, SAT contacts and impulse resolution with spin. |
 | `Vehicles.cs` | The nine fictional brands (the run starts in the Vance Stallion GT, Cal's own car) plus the Rust Saints' bike, raider and war-rig, with handling and survival numbers. |
 | `Damage.cs` | The five parts (engine, tires, armor, fuel tank, windshield/lights), hit zones, armor soak, and what damage does to handling. |
@@ -41,7 +42,7 @@ tools/
 | `Salvage.cs` | The Salvage Check: Ready, Needs a part, Needs fuel, Dead. |
 | `RunState.cs` | Everything that carries between levels (car, damage, fuel, scrap, parts, upgrades, Bond, flags). JsonUtility-friendly. |
 | `Story.cs` | Cutscene pages, safe stops, the level registry. |
-| `Levels/` | Level 3 Springfield and Level 8 Under the Stars, authored in code, plus shared barks. |
+| `Levels/` | Level 2 Joliet to Pontiac (side-on), Level 3 Springfield, Level 8 Under the Stars and Level 9 Shamrock to Amarillo (side-on), authored in code, plus shared barks. |
 | `AutoDriver.cs` | A robot driver for the tests and the title screen's attract mode. |
 
 The simulation is deterministic for a given seed and input stream (there is a test for it), so a
@@ -63,14 +64,16 @@ and HUD lettering. Views:
 - `CharacterPuppet` poses the segmented Blender characters procedurally and plays the Meshy
   characters' clips, every frame.
 - `EntityViews` pools zombie puppets and shows gangs, the boss, pickups and hazards.
-- `ChaseCamera`, `Hud` (IMGUI with generated textures, see `ComicGui`), `InputRouter`,
+- `ChaseCamera` (on side-on levels it takes its pose from `SideRig`), `Hud` (IMGUI with generated textures, see `ComicGui`), `InputRouter`,
   `CutscenePlayer` (comic pages built from live 3D shots), `SafeStopScreen`.
 
 ## Adding a level
 
 1. Add `Levels/LevelNNName.cs` with a `Build()` returning a `LevelDef`: lay the road with
-   `RoadBuilder`, add detours with `TrackNetwork.AddDetour`, dress it with `LevelKit`
-   (props, hordes, pickups, gang waves, prompts, checkpoints), write conversations and triggers.
-2. Register it in `LevelRegistry` and add a cutscene in `Cutscenes` if it has one.
+   `RoadBuilder` (bends and hills to drift and fly, straight where things stand square to it), add detours with
+   `TrackNetwork.AddDetour`, dress it with `LevelKit` (props, hordes, pickups, gang waves, prompts, checkpoints),
+   write conversations and triggers, and call `LevelKit.ClearBends()` last. For a side-on level set
+   `View = ViewStyle.Side` and `LandDef.OpenSide`, and put everything to look at across the road ([SIDE_ON.md](SIDE_ON.md)).
+2. Register it in `LevelRegistry` (with its name and blurb) and add a cutscene in `Cutscenes` if it has one.
 3. Add a playthrough test in `PlaythroughTests.cs`. If the robot can't finish it, a player
    will struggle too.
