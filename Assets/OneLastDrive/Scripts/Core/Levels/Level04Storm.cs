@@ -1,0 +1,159 @@
+using System.Numerics;
+
+namespace OneLastDrive.Core.Levels
+{
+    /// <summary>
+    /// Page 4, "Lightning sight": the turnpike from Tulsa toward Oklahoma City, Saturday 16:00, under a supercell
+    /// (docs/NINE_LEVELS.md; owner, 30 Nov 2026: "get the best"). The chase camera, pulled back; the storm chasers'
+    /// Meridian Kestrel. Chaos throughout.
+    /// <list type="bullet">
+    /// <item>The bent rule, lightning sight (LevelDef.LightningEvery): the storm turns the afternoon to night, the
+    /// headlights reach 40 m and beyond them is black, until lightning lights the plain for a moment. June counts the
+    /// seconds from flash to thunder out loud. The bends are learned from the flashes.</item>
+    /// <item>The garage (0 - 600): Catoosa, the storm chasers' garage. The dying Stallion is left; the Kestrel waits,
+    /// fuelled. Light, quick and nervous.</item>
+    /// <item>The dark (600 - 3000): the turnpike's bends in the dark; downed poles in the lanes; a stampede of the dead
+    /// running from the storm.</item>
+    /// <item>The funnel (3000 - 4200): the tornado crosses the road ahead (LevelDef.Tornadoes), and again behind
+    /// its debris. A drone looks straight down as it crosses. June grabs Cal's arm.</item>
+    /// <item>The Panel Run (4200 - 4800): the storm passes; side-on as frame 4, a lightning fork on the right.</item>
+    /// </list>
+    /// </summary>
+    public static class Level04Storm
+    {
+        public const float End = 4800f;
+        public const float PanelStart = 4200f;
+
+        public static LevelDef Build()
+        {
+            var def = new LevelDef
+            {
+                Number = 4,
+                Title = "Lightning sight",
+                Location = "Tulsa to Oklahoma City",
+                StateName = "Oklahoma",
+                Chapter = "Act II: Trusting",
+                PaletteKey = "storm",
+                Type = LevelType.Battle,
+                Time = TimeOfDay.Dusk,             // dark as dusk under the storm: the headlights on
+                Seed = 404,
+                Music = "battle",
+                ForcedVehicle = VehicleCatalog.Kestrel,
+                MinStartFuel = 70f,
+                EndMainS = End,
+                IntroCaption = "Catoosa, Oklahoma. Saturday, 16:00.",
+                JuneFrontSeat = false,
+                Wet = true,
+                LightningEvery = 7f,
+            };
+
+            // ---------------- the road: the garage, the dark turnpike, the funnel's straight, the run into frame 4
+            var b = new RoadBuilder("turnpike", Vector2.Zero, 250f, 0f);
+            b.Straight(600)                                                        // (600) out of the garage
+             .Bend(35f, 60f).Straight(300).Bend(-70f, 65f).Straight(260)           // the dark: bends learned from the flashes
+             .Bend(50f, 60f).Straight(320).Bend(-30f, 140f).Straight(220).Bend(45f, 70f)
+             .Straight(3000f - 1996.70f)                                           // (3000)
+             .Straight(1200)                                                       // (4200) the funnel
+             .Bend(-30f, 200f).Straight(End + 40f - 4304.7f);                       // into frame 4
+            b.ElevationAt(0, 0f).ElevationAt(1200, 3f).ElevationAt(2000, -1f).ElevationAt(2800, 2f).ElevationAt(End + 40f, 0f);
+            var main = b.Build();
+            main.HalfWidth = 5.6f;
+            main.Shoulder = 2f;
+            main.BoundsHalfWidth = 18f;
+            main.Label = "Turner Turnpike";
+            var track = new TrackNetwork { TerrainSeed = 44, ScenicHillHeight = 4f, OffroadBumpiness = 0.12f };
+            track.AddMain(main);
+            def.Track = track;
+            def.Land = new LandDef
+            {
+                Style = LandStyle.RedPlains,
+                Seed = 4,
+                GridAngleDeg = 0f,
+                Relief = 3f,
+                FarmChance = 0.3f,
+                TreeLines = 0.15f,
+                WindFarm = false,
+                ButteHeight = 0f,
+            };
+
+            var k = new LevelKit(def, 4404);
+
+            // ---------------- the garage (0 - 600): Catoosa
+            k.Building("garage", 60, -26f);
+            var stallion = k.Prop(VehicleCatalog.Stallion, 40, -14f, 70f);   // left behind, steaming
+            stallion.Kind = ObstacleKind.Wreck;
+            k.Prop("oil_drum", 80, -15f, 0f);
+            k.Prop("tire_pile", 95, -18f, 0f);
+            k.Poles(20, End + 40f, 48f, -12f);
+            k.Fences(100, End + 40f, -14f, 0.4f);
+            k.Fences(100, End + 40f, 14f, 0.45f);
+
+            // ---------------- the dark (600 - 3000): what the storm threw down, the stampede (the downed power lines have
+            // no model yet; docs/MODELS_NEEDED.md)
+            k.Wrecks(800, 2900, 9, 0.6f, 0.4f);
+            k.Horde(ZombieType.Runner, 1150, -24f, 6, 8f, false);
+            k.Horde(ZombieType.Shambler, 1650, 2f, 10, 5f);
+            k.Horde(ZombieType.Runner, 1900, 26f, 7, 8f, false);
+            k.Horde(ZombieType.Shambler, 2450, 2f, 10, 5f);
+            k.Horde(ZombieType.Runner, 2800, -24f, 6, 8f, false);
+            k.Pickup(PickupKind.Scrap, 1500, 2f, 15f);
+            k.Checkpoint(1300, "The turnpike");
+
+            // ---------------- the funnel (3000 - 4200): it crosses ahead, then again behind its debris
+            def.Tornadoes.Add(new TornadoDef { TriggerS = 3050f, CrossS = 3400f, FromD = -240f, Speed = 12f, Radius = 26f });
+            def.Tornadoes.Add(new TornadoDef { TriggerS = 3650f, CrossS = 3980f, FromD = 240f, Speed = 13f, Radius = 26f });
+            def.Shots.Add(new ShotDef { MainS = 3300f, Kind = ShotKind.Drone, Seconds = 4f });
+            k.Wrecks(3350, 3500, 5, 0.6f, 0.6f);          // what the first crossing threw down
+            k.Wrecks(3900, 4080, 6, 0.6f, 0.6f);
+            k.Checkpoint(3000, "The funnel");
+            k.Prompt(3100, "It's crossing ahead. {BOOST} through the gap before it reaches the road.", 4f);
+
+            // ---------------- the end: frame 4
+            def.Panel = new PanelRunDef
+            {
+                StartS = PanelStart,
+                Frame = "frame4",
+                Caption = "The Turner Turnpike. Saturday, 17:10",
+                Side = 1,
+                // Frame 4's camera: low, wide, the storm filling the sky over the plain, the fork on the right.
+                Distance = 13f,
+                Height = 1.3f,
+                HFov = 70f,
+                CarX = 0.44f,
+                CarLow = 0.2f,
+                StartX = 0.3f,
+                Who = Speaker.June,
+            };
+
+            CommonBarks.AddTo(def.Barks);
+            Story(def, k);
+            k.ClearBends();
+            return def;
+        }
+
+        private static void Story(LevelDef def, LevelKit k)
+        {
+            k.Talk("l4_garage")
+                .Say(Speaker.Cal, "She's done. The radiator's cooked.")
+                .Say(Speaker.June, "...Bye, car.")
+                .Say(Speaker.Cal, "The chasers left us theirs. Keys on the tyre. Get in.");
+            k.On(TriggerKind.LevelStart, "l4_garage");
+
+            k.Talk("l4_dark")
+                .Say(Speaker.Cal, "I can't see the road.")
+                .Say(Speaker.June, "Wait for the lightning. I'll count.");
+            k.At(700, "l4_dark");
+
+            k.Talk("l4_funnel")
+                .Say(Speaker.June, "CAL.")
+                .Line(new DialogueLine { Who = Speaker.Narrator, Text = "Her hand closes on his arm and stays there.", Duration = 3f })
+                .Say(Speaker.Cal, "I see it. Hold on.");
+            k.At(3120, "l4_funnel");
+
+            k.Talk("l4_end")
+                .Say(Speaker.Cal, "It's passing.")
+                .Line(new DialogueLine { Who = Speaker.Narrator, Text = "Neither of them mentions her hand.", Duration = 3f });
+            k.On(TriggerKind.LevelEnd, "l4_end");
+        }
+    }
+}

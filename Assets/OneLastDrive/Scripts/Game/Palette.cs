@@ -136,6 +136,16 @@ namespace OneLastDrive.Game
                         p.Stars = 0f; p.FogStart = 60f; p.FogEnd = 1500f;
                     }
                     break;
+                case "storm":
+                    // Page 4 under the supercell (docs/NINE_LEVELS.md, frame 4): the afternoon gone dark green-black, a
+                    // little light left low at the horizon, the plain dim and close, the headlights doing what they can.
+                    // Lightning lights it all for a moment (StormFlash).
+                    p.SkyTop = Hex("#232D2C"); p.SkyHorizon = Hex("#56645E"); p.SkyGround = Hex("#33352C");
+                    p.SunColor = Hex("#B4C2AE"); p.SunIntensity = 0.3f; p.AmbientColor = Hex("#46524C"); p.ShadowTint = Hex("#262E2C");
+                    p.SunDirection = new Vector3(0.3f, -0.8f, 0.5f); p.FogColor = Hex("#323C38");
+                    p.GradeTint = Hex("#E8F0EA"); p.GradeSaturation = 0.75f; p.Exposure = 1f; p.Contrast = 1.1f;
+                    p.FogStart = 20f; p.FogEnd = 260f; p.Stars = 0f; p.Headlights = true;
+                    break;
                 case "rain":
                     // Page 3's Saturday morning rain over the Mississippi (docs/NINE_LEVELS.md, frame 3): a low grey sky
                     // a little lighter at the horizon, no sun to speak of, the far bank lost in the rain's haze, the colour
@@ -202,6 +212,34 @@ namespace OneLastDrive.Game
                     p.GradeTint = Hex("#FFE2C8");
                     break;
             }
+            return p;
+        }
+
+        /// <summary>
+        /// A lightning flash's light (page 4): the storm's plain lit blue-white from above for a moment, the haze pushed
+        /// back to the horizon so the road ahead shows.
+        /// </summary>
+        public static LookPreset StormFlash(LookPreset storm)
+        {
+            var p = storm;
+            p.SkyTop = Hex("#8A96A8"); p.SkyHorizon = Hex("#C8D2DC"); p.SkyGround = Hex("#6A6E66");
+            p.SunColor = Hex("#E8F0FF"); p.SunIntensity = 1.8f; p.AmbientColor = Hex("#A8B4C4");
+            p.SunDirection = new Vector3(-0.2f, -0.95f, 0.2f); p.FogColor = Hex("#6E7A80");
+            p.FogStart = 200f; p.FogEnd = 3000f; p.Exposure = 1.25f;
+            return p;
+        }
+
+        /// <summary>Between two looks, a share t of the way (colours, light, haze and film; the rest as a has them).</summary>
+        public static LookPreset Lerp(LookPreset a, LookPreset b, float t)
+        {
+            var p = a;
+            p.SkyTop = Color.Lerp(a.SkyTop, b.SkyTop, t); p.SkyHorizon = Color.Lerp(a.SkyHorizon, b.SkyHorizon, t);
+            p.SkyGround = Color.Lerp(a.SkyGround, b.SkyGround, t); p.SunColor = Color.Lerp(a.SunColor, b.SunColor, t);
+            p.AmbientColor = Color.Lerp(a.AmbientColor, b.AmbientColor, t); p.FogColor = Color.Lerp(a.FogColor, b.FogColor, t);
+            p.SunIntensity = Mathf.Lerp(a.SunIntensity, b.SunIntensity, t);
+            p.SunDirection = Vector3.Slerp(a.SunDirection, b.SunDirection, t);
+            p.FogStart = Mathf.Lerp(a.FogStart, b.FogStart, t); p.FogEnd = Mathf.Lerp(a.FogEnd, b.FogEnd, t);
+            p.Exposure = Mathf.Lerp(a.Exposure, b.Exposure, t);
             return p;
         }
 

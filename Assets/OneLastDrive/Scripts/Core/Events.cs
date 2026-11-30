@@ -20,6 +20,8 @@ namespace OneLastDrive.Core
         Refuelled,    // the tank filled at a pump stop
         LightsSwitched,   // the headlights switched by the player (LevelDef.LightsRule); Index 1 off, 0 on
         SpanFell,         // a span of a collapsing bridge went down (LevelDef.Collapse); Index which, from 0
+        Lightning,        // a flash (LevelDef.LightningEvery); Value the seconds to its thunder; Index which
+        Thunder,          // its thunder
     }
 
     /// <summary>

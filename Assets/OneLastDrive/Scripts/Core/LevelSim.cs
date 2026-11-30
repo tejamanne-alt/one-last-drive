@@ -94,6 +94,11 @@ namespace OneLastDrive.Core
         private readonly HashSet<int> _whipped = new HashSet<int>();
         /// <summary>The car is in a slide: drifting, well across its line (a drift for Ink, Rush and the tail-whip).</summary>
         public bool Sliding => _sliding;
+        /// <summary>Where each tornado's funnel is (LevelDef.Tornadoes), xz; NaN before it starts or after it's gone.</summary>
+        public readonly List<Vector2> Funnels = new List<Vector2>();
+        private readonly List<float> _funnelT = new List<float>();
+        private float _nextFlash = 4f, _thunderAt = -1f;
+        private int _flashes;
         /// <summary>A collapsing bridge's front (LevelDef.Collapse): main-road metres behind which the deck is down; -1 before.</summary>
         public float CollapseFront { get; private set; } = -1f;
         private int _spansDown;
@@ -317,6 +322,7 @@ namespace OneLastDrive.Core
             UpdatePlayerModifiers();
             Lights(cmd.Lights, dt);
             Collapse(dt);
+            Storm(dt);
 
             DriveInput drive = cmd.Drive;
             Circle(drive, dt);
@@ -880,6 +886,65 @@ namespace OneLastDrive.Core
             if (closing > 6f) ShakeAllLatched = true;
             Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(c.Point, Player.Position.Y + 0.6f), closing, u.Id, closing > 14f ? "KRUNCH" : "SLAM"));
             if (closing > 16f) Moment(ComicMoment.BigRam, "KRUNCH!");
+        }
+
+        /// <summary>
+        /// Lightning sight and the tornado (docs/NINE_LEVELS.md page 4). A flash every LightningEvery seconds or so, a
+        /// little more or less, its thunder one to four seconds after; June counts the seconds out loud (the player's
+        /// timer to the next flash, roughly). Each tornado crosses the road when the car comes up to it: inside its funnel
+        /// the car is shoved with the wind, lifted and battered, and the dead are taken up.
+        /// </summary>
+        private void Storm(float dt)
+        {
+            if (Def.LightningEvery > 0f)
+            {
+                if (Time >= _nextFlash)
+                {
+                    var rng = new Rng(Def.Seed * 31 + _flashes * 7);
+                    float delay = rng.Range(1f, 4f);
+                    Emit(new SimEvent(SimEventType.Lightning, Player.Position, delay, _flashes, null));
+                    _thunderAt = Time + delay;
+                    int count = (int)System.Math.Round(delay);
+                    if (!Dialogue.Busy)
+                        Dialogue.PlayBark(new DialogueLine { Who = Speaker.June, Text = count <= 1 ? "One!" : count == 2 ? "One... two." : count == 3 ? "One... two... three." : "One... two... three... four." });
+                    _flashes++;
+                    _nextFlash = Time + Def.LightningEvery * rng.Range(0.7f, 1.3f);
+                }
+                if (_thunderAt > 0f && Time >= _thunderAt) { _thunderAt = -1f; Emit(new SimEvent(SimEventType.Thunder, Player.Position, 1f, 0, "KRAKOOM")); }
+            }
+            for (int i = 0; i < Def.Tornadoes.Count; i++)
+            {
+                var tw = Def.Tornadoes[i];
+                while (Funnels.Count <= i) { Funnels.Add(new Vector2(float.NaN)); _funnelT.Add(-1f); }
+                if (_funnelT[i] < 0f)
+                {
+                    if (Player.Loc.Path != 0 || Player.Loc.MainS < tw.TriggerS) continue;
+                    _funnelT[i] = 0f;
+                }
+                _funnelT[i] += dt;
+                float d = tw.FromD + MathX.Sign(-tw.FromD) * tw.Speed * _funnelT[i];
+                if (MathX.Abs(d) > MathX.Abs(tw.FromD) + 1f) { Funnels[i] = new Vector2(float.NaN); continue; }
+                var w = Track.Main.WorldAt(tw.CrossS, d);
+                var at = new Vector2(w.X, w.Z);
+                Funnels[i] = at;
+                foreach (var z in Zombies.All)
+                    if (z.Alive && Vector2.Distance(z.Pos2, at) < tw.Radius) z.Removed = true;
+                float r = Vector2.Distance(Player.Pos2, at);
+                if (r > tw.Radius) continue;
+                float k = 1f - r / tw.Radius;
+                if (!Progress.Called.Contains("funnel" + i))
+                {
+                    // Into its wall of debris: a hit the first time.
+                    Progress.Called.Add("funnel" + i);
+                    DamagePlayer(0.06f, HitZone.Top, true, "tornado");
+                    Emit(new SimEvent(SimEventType.CarImpact, Player.Position, 12f, -1, "WHAM"));
+                }
+                var across = Track.Main.Sample(tw.CrossS).Right * MathX.Sign(-tw.FromD);
+                var round = new Vector2(-(Player.Pos2 - at).Y, (Player.Pos2 - at).X) / MathX.Max(1f, r);
+                Player.Velocity += (across * 9f + round * 7f) * (k * dt);
+                DamagePlayer(0.14f * k * dt, HitZone.Top, false, "tornado");
+                if (k > 0.5f) ShakeAllLatched = true;
+            }
         }
 
         /// <summary>

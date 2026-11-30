@@ -123,10 +123,10 @@ namespace OneLastDrive.Core
     {
         /// <summary>
         /// The levels built so far, in the order a run plays them. The pages of docs/NINE_LEVELS.md are numbered by the
-        /// road: 1 (the Skyway), 2 (Pontiac), 3 (the Chain of Rocks), 5 (Shamrock) and 6 (the caprock). The old plan's
+        /// road: 1 (the Skyway), 2 (Pontiac), 3 (the Chain of Rocks), 4 (the storm), 5 (Shamrock) and 6 (the caprock). The old plan's
         /// Level 3, Springfield, is kept for its run state and tests (Level03Springfield), not played.
         /// </summary>
-        public static readonly int[] Slice = { 1, 2, 3, 5, 6 };
+        public static readonly int[] Slice = { 1, 2, 3, 4, 5, 6 };
 
         public static LevelDef Build(int number)
         {
@@ -136,6 +136,7 @@ namespace OneLastDrive.Core
                 case 2: return Level02Pontiac.Build();
                 case 3: return Level03ChainOfRocks.Build();
                 case 6: return Level06Caprock.Build();
+                case 4: return Level04Storm.Build();
                 case 5: return Level05Shamrock.Build();
                 default: return null;
             }
@@ -149,6 +150,7 @@ namespace OneLastDrive.Core
                 case 2: return "Silence";
                 case 3: return "The road eats itself";
                 case 6: return "Lights off";
+                case 4: return "Lightning sight";
                 case 5: return "Tail-whip";
                 default: return "Level " + number;
             }
@@ -163,6 +165,7 @@ namespace OneLastDrive.Core
                 case 2: return "Pontiac, Saturday dawn: side-on, not a word";
                 case 3: return "Chain of Rocks, Saturday morning rain: the bridge falls behind you";
                 case 6: return "The caprock, Saturday night: lights off for the stars";
+                case 4: return "The turnpike, Saturday's storm: the road only by lightning";
                 case 5: return "Shamrock, Saturday last light: side-on, the tail's your weapon";
                 default: return "";
             }

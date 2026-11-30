@@ -272,7 +272,7 @@ steaming. Kessler: the storm chasers' garage at Catoosa has a car.
 
 ---
 
-## Page 4: Lightning sight (Tulsa to Oklahoma City, Saturday 16:00 CDT, storm)
+## Page 4: Lightning sight (Tulsa to Oklahoma City, Saturday 16:00 CDT, storm) **built** (`Level04Storm`; what's in it: [PAGES.md](PAGES.md#page-4-lightning-sight))
 
 **Frame 4:** a black-green supercell over the plains, a fork of lightning, the car small on a wet road.
 

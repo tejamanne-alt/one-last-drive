@@ -98,6 +98,7 @@ namespace OneLastDrive.Game
             }
             Hud = new Hud { Input = input, Cam = cam.Cam, Minimal = def.IsLeisure, SideOn = def.SideOn, Silent = def.Silent, Lights = def.LightsRule };
             if (def.Wet) _rain = Rain(cam.transform);
+            if (def.LightningEvery > 0f || def.Tornadoes.Count > 0) _storm = new StormView(this, _sky, _root.transform);
             Bind();
             Trample.Begin(Conv.V(Sim.Player.Position));
             _world.BuildAround(Sim.Player.Loc.MainS);
@@ -182,6 +183,7 @@ namespace OneLastDrive.Game
 
         private void Render(float alpha, float dt)
         {
+            _storm?.Tick();
             var body = Sim.Player;
             PlayerView.Pose(_prev, body, alpha, dt);
             PlayerView.ShowDamage(Sim.Damage);
@@ -362,6 +364,18 @@ namespace OneLastDrive.Game
                     break;
                 case SimEventType.JuneLook: _juneLook = e.Index; _juneLookUntil = Time.time + (e.Index > 0 ? 2.2f : 3f); break;
                 case SimEventType.Refuelled: a?.Sfx(SfxKind.Fuel); break;
+                case SimEventType.Lightning:
+                    // Lightning sight (page 4): the plain lit for a moment, the frame stuttering like a flash photograph,
+                    // a fork in the sky.
+                    _storm?.Flash();
+                    if (_post != null) _post.Flash = Mathf.Max(_post.Flash, 0.3f);
+                    SlowMo(0.07f);
+                    Hud.Fork(Random.Range(0.12f, 0.88f));
+                    break;
+                case SimEventType.Thunder:
+                    a?.Sfx(SfxKind.BigCrash, 0.55f);
+                    _cam.Shake(0.35f);
+                    break;
                 case SimEventType.SpanFell:
                     // The road eats itself (page 3): a span goes into the river; the first in slow motion.
                     _world.SpanFell(e.Index);
@@ -513,6 +527,7 @@ namespace OneLastDrive.Game
         }
 
         private GameObject _rain;
+        private StormView _storm;
 
         /// <summary>
         /// Rain (LevelDef.Wet; page 3): long thin streaks falling round the camera and moving with it, grey-white and

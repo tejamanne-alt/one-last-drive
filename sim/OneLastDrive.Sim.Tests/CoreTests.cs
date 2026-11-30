@@ -201,6 +201,7 @@ public class CoreTests
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(4)]
     [InlineData(5)]
     [InlineData(6)]
     public void TheLandNeverStandsInWalls(int level)
@@ -233,6 +234,7 @@ public class CoreTests
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(4)]
     [InlineData(5)]
     [InlineData(6)]
     public void TheRoadsideStripNeverLaysLandOverTheRoad(int level)
@@ -265,6 +267,7 @@ public class CoreTests
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(4)]
     [InlineData(5)]
     [InlineData(6)]
     public void TheRoadsideStripLeavesNoHoleInTheGround(int level)

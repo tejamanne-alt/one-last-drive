@@ -172,6 +172,43 @@ public class PlaythroughTests
     }
 
     [Fact]
+    public void Page4LightningSightIsCompletable()
+    {
+        // docs/NINE_LEVELS.md page 4: the Kestrel from the storm chasers' garage, the dark turnpike lit only by lightning
+        // (June counting to the thunder), the tornado crossing the road twice.
+        var r = Play(Level04Storm.Build(), Level03Springfield.FreshRun(), new AutoDriver(), 600f, "p4");
+        Report("P4 lightning sight", r);
+        Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
+        Assert.Equal(VehicleCatalog.Kestrel, r.Sim.Run.VehicleId);
+        int flashes = r.Count(SimEventType.Lightning), thunder = r.Count(SimEventType.Thunder);
+        _out.WriteLine($"  {flashes} flashes, {thunder} thunderclaps");
+        Assert.True(flashes >= 10, "flashes " + flashes);
+        Assert.True(thunder >= flashes - 1, "thunder after each flash");
+        Assert.Contains(r.Events, e => e.Type == SimEventType.Line && e.Text != null && e.Text.StartsWith("One"));
+    }
+
+    [Fact]
+    public void ATornadoShovesAndBattersACarInItsPath()
+    {
+        // The funnel crossing the road (LevelDef.Tornadoes): a car sitting where it crosses is shoved and hurt.
+        var def = Level04Storm.Build();
+        var sim = new LevelSim(def, Level03Springfield.FreshRun(), 3399f);
+        var tw = def.Tornadoes[0];
+        float before = sim.Damage.Integrity;
+        var start = sim.Player.Pos2;
+        bool met = false;
+        for (int i = 0; i < 60 * 40 && sim.Outcome == LevelOutcome.Running; i++)
+        {
+            sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = -1, Drive = new DriveInput { Brake = 1f } });
+            if (sim.Funnels.Count > 0 && !float.IsNaN(sim.Funnels[0].X) && System.Numerics.Vector2.Distance(sim.Funnels[0], sim.Player.Pos2) < tw.Radius) met = true;
+        }
+        _out.WriteLine($"met the funnel {met}; shoved {System.Numerics.Vector2.Distance(sim.Player.Pos2, start):0.0} m; integrity {before:0.00} -> {sim.Damage.Integrity:0.00}");
+        Assert.True(met, "the funnel crossed over the car");
+        Assert.True(sim.Damage.Integrity < before - 0.02f, "it was battered");
+        Assert.True(System.Numerics.Vector2.Distance(sim.Player.Pos2, start) > 3f, "it was shoved");
+    }
+
+    [Fact]
     public void Page2SilenceIsCompletable()
     {
         // Page 2, Silence (docs/NINE_LEVELS.md): the tank starts nearly dry, so the robot has to fill it at the diner's
@@ -211,6 +248,7 @@ public class PlaythroughTests
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(4)]
     [InlineData(5)]
     [InlineData(6)]
     public void EveryRoadCanBeDriftedThrough(int level)

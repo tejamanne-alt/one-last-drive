@@ -31,6 +31,11 @@ Models come from Meshy or the part-built kit, which are online services and need
 | 3, The road eats itself | The Chain of Rocks Bridge's steel truss, with its famous bend | Drawn by the game: a Warren truss of steel girders over the deck (`WorldView.BuildBridge`), spans falling (`BuildSpans`) | `Level03ChainOfRocks.cs`: `k.Bridge(..., true, ...)` |
 | 3, The road eats itself | The Rust Saints' toll barricade of old school buses | Rusted vans across the road, a junk roadblock as the weak one | `Level03ChainOfRocks.cs`, the toll |
 | 3, The road eats itself | Rain on the windshield and the river; a wet road shine | Rain streaks round the camera (`DriveSession.Rain`); no wet shine yet | `DriveSession.cs` |
+| 4, Lightning sight | A tornado: the funnel, its debris cloud, and wrecks rolling across the road | A dark, turning, tapering column with dust round its foot (`StormView.Funnel`) | `StormView.cs` |
+| 4, Lightning sight | Lightning bolts in the 3D sky | Comic forks drawn over the sky for a quarter-second (`Hud.DrawFork`), and the plain lit by the flash | `Hud.cs`, `StormView.cs` |
+| 4, Lightning sight | Downed power lines sagging across the lanes | Wrecks in the lanes | `Level04Storm.cs`: `k.Wrecks(800, 2900, ...)` |
+| 4, Lightning sight | The storm chasers' garage at Catoosa, their gear on it | The Route 66 garage | `Level04Storm.cs`: `k.Building("garage", ...)` |
+| 4, Lightning sight | Hail cracking the windshield | None yet | |
 
 ## Pages still to build: what they'll need
 
@@ -39,7 +44,6 @@ built, and move to the table above.
 
 | Page | Needed | Likely stand-in |
 | --- | --- | --- |
-| 4, Lightning sight | The storm chasers' garage at Catoosa; sagging power lines; a tornado funnel and the debris it throws | The garage; telephone poles; particles |
 | 7, Hunted | Adobe buildings and walls in Old Town Albuquerque, the Sandia Mountains behind; the Syndicate's searchlight trucks; a locked garage | The brick and buff stores; the raider with a light |
 | 8, The watch | Saguaro cacti; the Verde Valley's red cliffs; Bishop's Dominion Prelate, a heavy armoured luxury car | Dead trees and red rocks; the Bulwark M7 |
 | 9, Hand-off | The Santa Monica Pier with its Ferris wheel and roller coaster; the boat at the end of it; a dealership's lot in San Bernardino | The radio tower and water tower; a wreck |

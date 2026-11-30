@@ -88,6 +88,17 @@ namespace OneLastDrive.Core
     }
 
     /// <summary>
+    /// A tornado crossing the road (docs/NINE_LEVELS.md page 4): when the car passes TriggerS, a funnel Radius metres
+    /// across starts across the main road at CrossS, from FromD metres off it to the other side, at Speed m/s. Inside
+    /// it the car is shoved, lifted and battered, and the dead are taken up.
+    /// </summary>
+    public sealed class TornadoDef
+    {
+        public float TriggerS, CrossS;
+        public float FromD = -220f, Speed = 11f, Radius = 24f;
+    }
+
+    /// <summary>
     /// A fuel stop under siege (docs/NINE_LEVELS.md, page 5): hold DRIFT by the pumps and the car circles them, its tail
     /// clearing the raiders, while June fills the tank. Release to break out. Main-road metres and metres off the road's
     /// middle for the pumps, and how far round them the car circles.
@@ -209,6 +220,10 @@ namespace OneLastDrive.Core
         // these conversations in order, one every few seconds of dark driving.
         public float StartSpeed;   // the page starts in motion, at this many m/s (page 1)
         public bool Wet;           // rain: the road's grip down a sixth, drifts start earlier (page 3); the view rains
+        // Lightning sight (page 4): the storm's dark broken by lightning every LightningEvery seconds or so (the view
+        // lights the plain for a flash), thunder after it, June counting the seconds between.
+        public float LightningEvery;
+        public List<TornadoDef> Tornadoes = new List<TornadoDef>();
         public CollapseDef Collapse;
         public bool LightsRule;
         public List<string> StarTalk = new List<string>();

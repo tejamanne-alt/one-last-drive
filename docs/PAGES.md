@@ -182,6 +182,34 @@ tests, not played). The chase camera; the Stallion.
 - **Test:** `PlaythroughTests.Page3TheRoadEatsItselfIsCompletable`: about 2.3 minutes. 52 spans go down, the last
   right behind the car.
 
+## Page 4: Lightning sight
+
+`Core/Levels/Level04Storm.cs` (the script's page 4). The chase camera; the storm chasers' Meridian Kestrel.
+
+- **The road** is 4,800 m of the Turner Turnpike. The storm chasers' garage at Catoosa comes first (0 to 600 m), the
+  Stallion left steaming beside it. Then the dark (600 to 3,000 m), six bends, four of them tight enough to drift. Then
+  the funnel's straight (3,000 to 4,200 m), and the run into frame 4.
+- **Lightning sight** (`LevelDef.LightningEvery`, `LevelSim.Storm`):
+  - The "storm" look turns the afternoon to night: a dark green-black sky, the plain dim and close, the haze 260 m
+    off, the headlights on, the road wet.
+  - Every seven seconds or so, a little more or less, lightning lights the plain for a moment (`StormView`, the look
+    eased toward `Palette.StormFlash`). The frame stutters like a flash photograph, and a fork is drawn in the sky.
+  - The thunder comes one to four seconds after, and June counts it out loud: "One... two... three." That's the
+    player's rough timer to the next flash.
+- **The funnel** (`LevelDef.Tornadoes`, `TornadoDef`):
+  - The tornado crosses the road ahead at 3,400 m when the car comes up to it, at 12 m/s, and again at 3,980 m.
+  - Inside it the car is shoved with the wind and round, battered (a hit as it enters the debris, then more the
+    nearer the middle), and the dead are taken up
+    (`PlaythroughTests.ATornadoShovesAndBattersACarInItsPath`).
+  - What the first crossing threw down lies across the road. A drone looks straight down as it crosses. June grabs
+    Cal's arm.
+  - The funnel is a stand-in until it has an effect of its own: a dark turning column with dust round its foot
+    ([MODELS_NEEDED.md](MODELS_NEEDED.md)).
+- **The Panel Run** runs from 4,200 m to the end at 4,800 m. The storm is passing: the plain stays a little lit. The
+  panel keeps a fork of lightning on the right, as frame 4 has it. The camera is low (1.3 m), 13 m off, with a 70-degree
+  lens; the car is at 0.44 across.
+- **Test:** `PlaythroughTests.Page4LightningSightIsCompletable`: about 2.6 minutes, 22 flashes, each with its thunder.
+
 ## Page 5: Tail-whip
 
 `Core/Levels/Level05Shamrock.cs` (the script's page 5; it was Level 9, Shamrock to Amarillo):
