@@ -28,6 +28,8 @@ namespace OneLastDrive.Game
         public int NextLevel = 3;
         public bool InSlice = true;
         public GameSettings Settings = new GameSettings();
+        // The spread's trophy case: each page's best ticks (index: the page; 0 not yet driven to its end, 1 to 3 ticks).
+        public int[] Ticks = new int[10];
     }
 
     /// <summary>
@@ -115,6 +117,7 @@ namespace OneLastDrive.Game
                 _save = new SaveGame();
             }
             if (_save.Settings == null) _save.Settings = new GameSettings();
+            if (_save.Ticks == null || _save.Ticks.Length < 10) System.Array.Resize(ref _save.Ticks, 10);
             if (_save.Settings.GraphicsVersion < GameSettings.CurrentGraphicsVersion)
             {
                 _save.Settings.GraphicsTier = -1;
@@ -286,7 +289,13 @@ namespace OneLastDrive.Game
                     _panel.Update(Time.unscaledDeltaTime);
                     _session.Update(0f, true);
                     if (_input.AdvancePressed || _input.TapPressed) _panel.Advance();
-                    if (_panel.Done) { _panel.Dispose(); _panel = null; LevelComplete(); }
+                    if (_panel.Done)
+                    {
+                        // The spread keeps each page's best (docs/NINE_LEVELS.md: "the save file and the trophy case").
+                        _save.Ticks[_level] = Mathf.Max(_save.Ticks[_level], _session.Sim.Grade.Ticks);
+                        WriteSave();
+                        _panel.Dispose(); _panel = null; LevelComplete();
+                    }
                     break;
                 case State.Paused:
                     _session?.Update(0f, true);
@@ -376,7 +385,8 @@ namespace OneLastDrive.Game
 
         private void MenuInput()
         {
-            int m = _input.MenuMove;
+            // On the spread, up and down move a row of three; left and right, a panel.
+            int m = _input.MenuMove * (_state == State.LevelSelect ? 3 : 1) + (_state == State.LevelSelect ? _input.MenuSide : 0);
             if (m != 0) { _menuIndex = Mathf.Max(0, _menuIndex + m); AudioDirector.Instance?.Sfx(SfxKind.UiMove); }
         }
 
@@ -442,26 +452,72 @@ namespace OneLastDrive.Game
                 else if (pick == "SETTINGS") { _settingsReturn = State.Title; Go(State.Settings); }
                 else Application.Quit();
             }
-            GUI.Label(new Rect(W - 820f, H - 50f, 800f, 40f), "Vertical slice: Levels 2 and 9 (side-on), 3 (Springfield) and 8 (Under the Stars)", ComicGui.Style(false, 20, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleRight));
+            GUI.Label(new Rect(W - 820f, H - 50f, 800f, 40f), "Nine pages, Chicago to the Santa Monica pier", ComicGui.Style(false, 20, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleRight));
         }
 
+        private Texture2D _spreadColour, _spreadPencil;
+
+        /// <summary>
+        /// The spread (docs/NINE_LEVELS.md: "The menu is the spread. The 3x3 colour script is the level select, the save
+        /// file and the trophy case."): each page in its frame's place on the colour script (pages 5 and 6 swap frames),
+        /// a pencil sketch until it's driven to its end, then coloured by its best ticks ("Three ticks colour the panel in
+        /// full; fewer leave pencil showing through"). Tap a panel, or pick it with the arrows, to drive that page.
+        /// </summary>
         private void DrawLevelSelect()
         {
             ComicGui.Begin();
-            float H = ComicGui.Height;
-            ComicGui.Lettering(new Vector2(420f, 110f), "CHOOSE A ROAD", 80, ComicGui.Caption, -3f, 5f);
-            var levels = LevelRegistry.Slice;
-            var items = new string[levels.Length + 1];
-            for (int i = 0; i < levels.Length; i++)
-                items[i] = levels[i] + ". " + LevelRegistry.Name(levels[i]).ToUpperInvariant() + "  (" + LevelRegistry.Blurb(levels[i]) + ")";
-            items[levels.Length] = "BACK";
-            if (Menu(items, out int c, 80f, 200f, 900f))
+            float W = ComicGui.Width, H = ComicGui.Height;
+            if (_spreadColour == null)
             {
-                if (c < levels.Length) StartLevel(levels[c], LevelRegistry.StartRun(levels[c]), false);
-                else Go(State.Title);
+                _spreadColour = Resources.Load<Texture2D>("Pages/colour_script");
+                _spreadPencil = Resources.Load<Texture2D>("Pages/colour_script_pencil");
             }
-            if (_input.BackPressed) Go(State.Title);
-            GUI.Label(new Rect(80f, H - 120f, 1100f, 80f), "Side-on roads are filmed alongside, like the colour script: the car steers itself, you drive, drift and boost.", ComicGui.Style(false, 22, Color.white, TextAnchor.UpperLeft, true));
+            ComicGui.Rect(new Rect(0f, 0f, W, H), new Color(0.13f, 0.12f, 0.11f));
+            ComicGui.Lettering(new Vector2(W * 0.5f, 62f), "THE ROAD", 64, ComicGui.Caption, -2f, 5f);
+            float gw = Mathf.Min(W - 120f, (H - 200f) * 1.5f), gh = gw / 1.5f;
+            var grid = new Rect((W - gw) * 0.5f, 112f, gw, gh);
+            _menuIndex = Mathf.Clamp(_menuIndex, 0, 8);
+            int drawn = 0, ticks = 0, chosen = -1;
+            for (int page = 1; page <= 9; page++)
+            {
+                int frame = page == 5 ? 6 : page == 6 ? 5 : page;
+                int col = (frame - 1) % 3, row = (frame - 1) / 3;
+                var cell = new Rect(grid.x + col * gw / 3f, grid.y + row * gh / 3f, gw / 3f, gh / 3f);
+                var r = new Rect(cell.x + 6f, cell.y + 6f, cell.width - 12f, cell.height - 12f);
+                // The frame's own part of the 1536x1024 sheet, inside its black gutters.
+                var uv = new Rect((col * 512f + 8f) / 1536f, 1f - ((row + 1) * 341.3f - 6f) / 1024f, 496f / 1536f, 329f / 1024f);
+                int t = _save.Ticks != null && page < _save.Ticks.Length ? _save.Ticks[page] : 0;
+                if (t > 0) { drawn++; ticks += t; }
+                bool sel = _menuIndex == frame - 1;
+                ComicGui.Panel(new Rect(r.x - 4f, r.y - 4f, r.width + 8f, r.height + 8f), sel ? ComicGui.Caption : new Color(0.93f, 0.89f, 0.8f), sel ? 7f : 4f);
+                if (_spreadPencil != null) GUI.DrawTextureWithTexCoords(r, _spreadPencil, uv);
+                if (_spreadColour != null && t > 0)
+                {
+                    var old = GUI.color;
+                    GUI.color = new Color(1f, 1f, 1f, t / 3f);
+                    GUI.DrawTextureWithTexCoords(r, _spreadColour, uv);
+                    GUI.color = old;
+                }
+                ComicGui.CaptionBox(new Rect(r.x + 8f, r.yMax - 52f, Mathf.Min(r.width - 16f, 380f), 44f), page + ". " + LevelRegistry.Name(page).ToUpperInvariant(), 24);
+                // The ticks in June's margin, red pen.
+                for (int k = 0; k < t; k++)
+                {
+                    var a = new Vector2(r.xMax - 30f - k * 34f, r.y + 30f);
+                    ComicGui.Line(a + new Vector2(-10f, -2f), a + new Vector2(-2f, 8f), 5f, ComicGui.Red);
+                    ComicGui.Line(a + new Vector2(-2f, 8f), a + new Vector2(14f, -14f), 5f, ComicGui.Red);
+                }
+                if (ComicGui.Hit(r)) chosen = page;
+                if (chosen < 0 && sel && _input.AdvancePressed) chosen = page;
+            }
+            // The trophy case.
+            string tally = drawn == 9 && ticks == 27 ? "The whole road, in colour." : $"{drawn} of 9 pages drawn. {ticks} of 27 ticks.";
+            GUI.Label(new Rect(grid.x, grid.yMax + 14f, gw, 40f), tally, ComicGui.Style(false, 26, new Color(1f, 1f, 1f, 0.85f), TextAnchor.MiddleLeft));
+            if (ComicGui.Button(new Rect(grid.xMax - 200f, grid.yMax + 12f, 200f, 56f), "BACK", false, 30) || _input.BackPressed) { Go(State.Title); return; }
+            if (chosen > 0)
+            {
+                AudioDirector.Instance?.Sfx(SfxKind.UiConfirm);
+                StartLevel(chosen, LevelRegistry.StartRun(chosen), false);
+            }
         }
 
         private void DrawSettings()

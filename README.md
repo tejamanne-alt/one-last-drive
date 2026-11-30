@@ -26,6 +26,7 @@ barricade move to page 3.
 | **Page 7, Hunted: Old Town Albuquerque** (Sunday before dawn) | The Syndicate's searchlights sweep the adobe lanes: lights off, stop in a wall's shadow and let the beam pass; caught, their trucks come. A forced stop in a locked garage off the plaza: Cal sleeps two hours, Kessler's radio goes quiet for good, June's tape says 15. Out in the Stratos R9 as the sky goes pink, into the colour script's seventh frame ([docs/PAGES.md](docs/PAGES.md#page-7-hunted)). |
 | **Page 8, The watch: Black Canyon** (Sunday late morning) | In the Stratos down off the plateau on I-17, against the clock: June reads Cal's watch aloud at every checkpoint, ahead or behind (a slow run never fails on time). Bishop's Prelate comes up the grade behind, fast downhill and clumsy over the crests. At noon he draws level with his offer, and the pedal is the answer. His ram puts the Stratos into the barrier, and it limps on through the saguaros into the colour script's eighth frame ([docs/PAGES.md](docs/PAGES.md#page-8-the-watch)). |
 | **Page 9, Hand-off: the pier** (Sunday sunset) | The last car, a Vance Thoroughbred, from a dead dealership in San Bernardino: a hundred kilometres and a hundred minutes to sunset. The last chase across Los Angeles with Bishop in the mirror, his last ram, and his Prelate rolling on the last drift. Then the quiet boulevard to the sea, and June takes the wheel: the car goes the way a ten-year-old steers, gently, never in a hurry, down onto the pier as the sun touches the water, into the colour script's last frame ([docs/PAGES.md](docs/PAGES.md#page-9-hand-off)). |
+| **The spread** | The level select is the colour script: each page a pencil sketch of its frame until you've driven it to its end, then coloured by its best ticks. It's the save file and the trophy case too ([docs/PAGES.md](docs/PAGES.md#the-spread)). |
 | **Page 5, Tail-whip: Shamrock** (side-on, Saturday last light) | In the storm chasers' Kestrel. No steering, so the tail is the weapon: DRIFT beside a Dust King's bike or buggy and the tail swings across into it. The shut filling station of the colour script's Texas frame is a fuel stop under siege: hold DRIFT and circle the pumps while June fills the tank. Then the Dust Kings' road grader, brought down by three tail-whips into its back wheels, and back past the station into the frame ([docs/PAGES.md](docs/PAGES.md#page-5-tail-whip)). |
 
 Systems: arcade driving with drift, boost and jumps; Rush meter; the five-part damage model that
@@ -116,6 +117,7 @@ python tools/blender/build_all.py               # rebuild models (needs pip inst
 python tools/blender/verify_exports.py          # re-import every FBX and check the contract
 python3 tools/shaders/check_unity_shaders.py   # every shader's passes against Unity stand-ins (needs glslang)
 bash tools/shaders/check_ground.sh             # the ground, road, light and print includes on their own
+python3 -I tools/spread/make_pencil.py <sheet.png> <colour.jpg> <pencil.jpg>   # the spread's two pictures (tools/spread/README.md)
 python3 -I tools/textures/ground_tiles.py      # the ground photos as game tiles (art/references/ground)
 ```
 

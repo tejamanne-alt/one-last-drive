@@ -71,6 +71,26 @@ Tests (`sim/OneLastDrive.Sim.Tests/CoreTests.cs`):
 - `InkTakesALongCleanDriftThroughABend`: a 2.8 s drift counts, and the same drift with a crash in it doesn't.
 - `KeptTakesJuneUnhurtAndHeard`.
 
+## The spread
+
+The level select is the colour script (docs/NINE_LEVELS.md: "The menu is the spread. The 3x3 colour script is the
+level select, the save file and the trophy case"). It's built into `GameFlow.DrawLevelSelect`.
+
+- **The grid:** each page sits in its frame's place on the colour script. Pages 5 and 6 swap frames: page 5 is frame
+  6, Shamrock, and page 6 is frame 5, the caprock.
+- **Pencil until it's done:** a page you haven't driven to its end is a pencil sketch of its frame. A finished page is
+  coloured by its best ticks: one tick a third of the way, three in full ("fewer leave pencil showing through"). The
+  ticks are drawn in red pen in the panel's corner.
+- **Choosing a page:** tap a panel, or move with the arrows (up and down a row, left and right a panel) and press
+  Enter. BACK returns to the title.
+- **The save file:** each page's best ticks are kept in the save (`SaveGame.Ticks`), written when the panel freezes.
+- **The trophy case:** under the grid, how many pages are drawn and ticks earned, out of 9 and 27. With everything:
+  "The whole road, in colour."
+- **The pictures:** `Resources/Pages/colour_script.jpg`, the colour script (`art/references/look/L2_colour_script.png`),
+  and `colour_script_pencil.jpg`, the same drawn in pencil on warm paper. `tools/spread/make_pencil.py` makes both;
+  run it again when the frames are repainted (`python3 -I tools/spread/make_pencil.py <sheet.png> <colour.jpg>
+  <pencil.jpg>`).
+
 ## Page 1: The long way out
 
 `Core/Levels/Level01Skyway.cs` (the script's page 1). The chase camera; the Stallion.

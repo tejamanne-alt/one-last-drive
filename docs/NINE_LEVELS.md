@@ -510,6 +510,7 @@ panel freeze. Three new pieces, used on every page:
 - **The time is real but kind.** The sun, the watch and the clocks follow the 50 hours exactly, but a slow run never
   fails on time. The game clock is the story's, not a countdown the player can lose to.
 - **The menu is the spread.** The 3x3 colour script is the level select, the save file and the trophy case.
+  **Built** ([PAGES.md](PAGES.md#the-spread)).
 
 ## From the current game to nine pages
 
