@@ -255,6 +255,7 @@ namespace OneLastDrive.Game
             {
                 while (now < at[i]) { _freeze.Update(1f / 30f); now += 1f / 30f; session.Update(0f, true); yield return null; }
                 session.Update(0f, true);   // the scenery queued for this frame's render (WorldView.Hold)
+                SeatDiag(session, $"{name}_panel{i}");   // DIAG: -diagLights at the freeze
                 var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
                 var prev = cam.targetTexture;
                 cam.targetTexture = rt;
@@ -453,6 +454,13 @@ namespace OneLastDrive.Game
                     Debug.Log($"[WaterDiag] {frame} river {n}: active={mr.gameObject.activeInHierarchy} enabled={mr.enabled} mat={(mr.sharedMaterial != null ? mr.sharedMaterial.shader.name + " supported=" + mr.sharedMaterial.shader.isSupported : "null")} bounds min={b.min:F1} max={b.max:F1} car={car:F1} closest={Vector3.Distance(b.ClosestPoint(car), car):F1} m, verts={mr.GetComponent<MeshFilter>().sharedMesh.vertexCount}");
                 }
                 if (n == 0) Debug.Log($"[WaterDiag] {frame} no River objects; car={car:F1}");
+            }
+            if (Arg("-diagLights") != null && session.PlayerView != null)   // DIAG: the car's lights at this frame
+            {
+                var lb = new StringBuilder($"[LightDiag] {frame}");
+                foreach (var l in session.PlayerView.GetComponentsInChildren<Light>(true))
+                    lb.Append($"\n[LightDiag]   {l.name} parent={(l.transform.parent != null ? l.transform.parent.name : "-")} active={l.gameObject.activeInHierarchy} enabled={l.enabled} type={l.type} intensity={l.intensity:F2} range={l.range:F1} angle={l.spotAngle:F0}");
+                Debug.Log(lb.ToString());
             }
             if (Arg("-diagSeat") == null) return;
             var body = view.Body;
