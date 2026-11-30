@@ -37,9 +37,13 @@ On tight bends:
   same way (`RoadIndex.Across`: nearer to another stretch than to its own).
 - **Streaming.** The road streams in 100 m chunks along the road, and also any chunk within 480 m of the camera, so a
   hairpin's other leg is there however far back along the road it is (`WorldView`).
-- **The land between two legs** climbs smoothly from one to the other (`RoadIndex.BlendY`, where two stretches of the
-  main road come within 64 m), instead of stepping where the nearer leg changes. Props off the shoulders stand on the
-  land as drawn (`Track.PropGround`).
+- **The land between two legs** climbs smoothly from one to the other, and round the inside of a climbing bend,
+  instead of stepping where the nearer stretch changes (Level 8's hillsides stood in walls up to 83 degrees in the
+  first Unity check). Past the shoulder the land takes the roads' height from `RoadIndex.BlendY`: an 8 m grid, worked out
+  at load out to 100 m past the corridor, of every main-road sample within 130 m weighed by one over its distance past
+  the shoulder, squared. Right by the road it keeps the road's own height, which the car drives on. The test
+  `TheLandNeverStandsInWalls` keeps every level's land under 39 degrees. Props off the shoulders stand on the land as
+  drawn (`Track.PropGround`).
 - **Wrecks** aren't scattered into bends under 100 m radius (`LevelKit.Wrecks`): the line is narrow there, and a car
   running wide has nowhere to go.
 - **A town's ground** belongs to its own stretch of road: a switchback climbing to Springfield was paved over.
