@@ -96,7 +96,7 @@ Tests (`sim/OneLastDrive.Sim.Tests/CoreTests.cs`):
     With Ink: "...A fast one."
 - **Every page's time and place** (`LevelDef.IntroCaption`) shows at the top of the screen for its first six seconds.
 - **The light** is the Illinois palette at dawn (`Palette.For("illinois", Dawn)`).
-- **The Vermilion** runs north to south past the outside of the third hairpin ([WORLD.md](WORLD.md#the-land-coreLandcs-coreLandMeshcs)).
+- **The Vermilion** runs north to south past the outside of the third hairpin ([WORLD.md](WORLD.md#the-land-corelandcs-corelandmeshcs)).
   Its water is 2.5 m under the hairpin's road and 22 m from the road's middle, so the hairpin hangs over it.
 - **Test:** `PlaythroughTests.Page2SilenceIsCompletable`. The robot refuels at the pump, finishes in about 2.3 minutes,
   says nothing, and earns all three ticks (a 4.1 s best drift).
