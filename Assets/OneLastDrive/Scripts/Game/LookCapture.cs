@@ -212,6 +212,14 @@ namespace OneLastDrive.Game
             var land = new Landscape(def);
             var main = def.Track.Main;
             var corn = Crops.Plan(def, land);
+            int planned = corn.Count;
+            foreach (var pp in def.Props)   // the level's own corn (Crops leaves those fields to it)
+                if (pp.Model == "corn_patch")
+                {
+                    var wp = def.Track.Paths[pp.Path].WorldAt(pp.S, pp.D);
+                    corn.Add(new ScenePiece("corn_patch", wp.X, wp.Z, 0f));
+                }
+            Debug.Log($"[CornDiag] corn: {planned} from Crops.Plan, {corn.Count - planned} from the level's props");
             var grass = Verges.Plan(def, land).FindAll(p => p.Model == "verge_grass");
             float s0 = session.Sim.Player.Loc.MainS;
             Debug.Log($"[CornDiag] at s={s0:F0}: {corn.Count} corn_patch, {grass.Count} verge_grass in the plan");
@@ -220,19 +228,25 @@ namespace OneLastDrive.Game
                 foreach (var q in list) { float dx = q.X - p.X, dz = q.Z - p.Z; if (dx * dx + dz * dz < r * r) return true; }
                 return false;
             }
-            float cs = -1f, cd = 0f; int cside = 0;
-            // The nearest corn wall to the shot along the road, ahead or behind (first ahead, then outwards both ways).
-            for (int k = 0; k < 400 && cs < 0f; k++)
+            // The corn patch nearest the road within 30..330 m ahead of the shot: its s and d by scanning the road.
+            float cs = -1f, cd = 0f; int cside = 0; float best = 1e9f;
+            foreach (var q in corn)
             {
-                float s = s0 + 30f + (k % 2 == 0 ? 1f : -1f) * (k / 2) * 5f;
-                if (s < 5f || s > main.Length - 5f) continue;
-                for (int side = -1; side <= 1 && cs < 0f; side += 2)
-                    for (float d = 8f; d < 80f; d += 1.5f)
-                        if (Near(corn, main.WorldAt(s, side * d), 2.5f)) { cs = s; cd = d; cside = side; break; }
+                float bs = -1f, bdist = 1e9f;
+                for (float t = s0 + 30f; t < s0 + 330f && t < main.Length - 2f; t += 2f)
+                {
+                    var c = main.WorldAt(t, 0f);
+                    float dx = q.X - c.X, dz = q.Z - c.Z, dd = dx * dx + dz * dz;
+                    if (dd < bdist) { bdist = dd; bs = t; }
+                }
+                if (bs < 0f || bs <= s0 + 31f || bs >= s0 + 328f) continue;
+                if (bdist < best)
+                {
+                    best = bdist; cs = bs; cd = Mathf.Sqrt(bdist);
+                    var r = main.WorldAt(bs, 10f); var c0 = main.WorldAt(bs, 0f);
+                    cside = (q.X - c0.X) * (r.X - c0.X) + (q.Z - c0.Z) * (r.Z - c0.Z) > 0f ? 1 : -1;
+                }
             }
-            var cmin = new System.Collections.Generic.List<string>();
-            foreach (var q in corn) if (cmin.Count < 5) cmin.Add($"({q.X:F0},{q.Z:F0})");
-            Debug.Log($"[CornDiag] first corn pieces: {string.Join(" ", cmin)}; road at s0 {main.WorldAt(s0, 0f)}");
             float gs = -1f, gd = 0f; int gside = 0;
             for (float s = s0 + 30f; s < s0 + 250f && gs < 0f; s += 3f)
                 for (int side = -1; side <= 1 && gs < 0f; side += 2)
@@ -243,8 +257,9 @@ namespace OneLastDrive.Game
             var shots = new List<(string, float, float, int, float)>();
             if (cs > 0f)
             {
-                shots.Add(("corn_reach17m", cs, 17f, cside, 40f));
-                shots.Add(("corn_deep12m", cs + 5f, cd - 3f + 12f, cside, 55f));
+                if (cd > 17.5f) shots.Add(("corn_reach17m", cs, 17f, cside, 40f));   // as far as the sim lets a car go
+                shots.Add(("corn_in_first_patch", cs, cd, cside, 45f));
+                shots.Add(("corn_deep10m", cs + 3f, cd + 10f, cside, 55f));
             }
             if (gs > 0f) shots.Add(("verge_grass", gs, gd, gside, 20f));
             foreach (var (tag, s, d, side, turn) in shots)
