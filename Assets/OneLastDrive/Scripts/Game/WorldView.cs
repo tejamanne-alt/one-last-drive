@@ -18,6 +18,11 @@ namespace OneLastDrive.Game
         public const float ChunkLength = 100f;
         public float BuildAhead = 900f;
         public float KeepBehind = 220f;
+        // And any chunk this near the camera, however far back or on along the road: on a twisty road a hairpin's other
+        // leg is a stone's throw away but hundreds of metres back (owner, 30 Nov 2026: "steep corners").
+        public float BuildNear = 480f;
+        private Vector3[] _chunkMid;      // each chunk's middle, and how far its road and roadside props reach from it
+        private float[] _chunkReach;
 
         private LevelDef _def;
         private LevelSim _sim;
@@ -43,6 +48,9 @@ namespace OneLastDrive.Game
         private int _landTier = -2;
 
         public System.Action<Vector3, string> OnDebris; // position, word
+
+        /// <summary>The land's height at a point, as drawn (the side-on camera keeps above it).</summary>
+        public float LandHeight(float x, float z) => _land.Height(x, z);
 
         public void Init(LevelDef def, LookPreset look)
         {
@@ -73,6 +81,19 @@ namespace OneLastDrive.Game
             var wires = new List<N.Vector3[]>(plan.Wires);
             PowerLines.AddLevelLines(def, (x, z) => def.Track.PropGround(new N.Vector2(x, z), _land.Height), wires);
             WireView.Build(wires, _root);
+            var main = def.Track.Main;
+            int chunks = Mathf.FloorToInt(main.Length / ChunkLength) + 1;
+            _chunkMid = new Vector3[chunks];
+            _chunkReach = new float[chunks];
+            for (int c = 0; c < chunks; c++)
+            {
+                float s0 = c * ChunkLength, s1 = Mathf.Min((c + 1) * ChunkLength, main.Length);
+                var mid = Conv.V(main.Sample((s0 + s1) * 0.5f).Position);
+                float reach = 0f;
+                for (float s = s0; s <= s1 + 0.1f; s += 10f) reach = Mathf.Max(reach, Vector3.Distance(mid, Conv.V(main.Sample(Mathf.Min(s, s1)).Position)));
+                _chunkMid[c] = mid;
+                _chunkReach[c] = reach + 70f;   // its props stand up to about this far out
+            }
             for (int i = 0; i < def.Props.Count; i++)
             {
                 var p = def.Props[i];
@@ -164,20 +185,26 @@ namespace OneLastDrive.Game
             first = Mathf.Max(0, first);
             last = Mathf.Min(maxChunk, last);
 
-            // Drop chunks out of range.
+            // Drop chunks out of range: well behind or past the window along the road, and not near the camera.
             var drop = new List<int>();
-            foreach (var kv in _chunks) if (kv.Key < first - 1 || kv.Key > last + 1) drop.Add(kv.Key);
+            foreach (var kv in _chunks)
+                if ((kv.Key < first - 1 || kv.Key > last + 1) && Gap(kv.Key, cameraPos) > BuildNear + 120f) drop.Add(kv.Key);
             foreach (int c in drop) DestroyChunk(c);
 
-            // Build the nearest missing chunk (one per frame).
-            int playerChunk = Mathf.FloorToInt(playerMainS / ChunkLength);
-            int span = Mathf.Max(last - playerChunk, playerChunk - first);
-            for (int k = 0; k <= span; k++)
+            // Build the nearest missing chunk (one per frame): in the window along the road, or near the camera.
+            int pick = -1;
+            float best = float.MaxValue;
+            for (int c = 0; c <= maxChunk; c++)
             {
-                int ahead = playerChunk + k, behind = playerChunk - k;
-                if (ahead >= first && ahead <= last && !_chunks.ContainsKey(ahead)) { BuildChunk(ahead); break; }
-                if (k > 0 && behind >= first && behind <= last && !_chunks.ContainsKey(behind)) { BuildChunk(behind); break; }
+                if (_chunks.ContainsKey(c)) continue;
+                float gap = Gap(c, cameraPos);
+                bool inWindow = c >= first && c <= last;
+                if (!inWindow && gap > BuildNear) continue;
+                // Along the road, the next ones first (as before); otherwise by how near they are.
+                float key = inWindow ? Mathf.Min(gap, Mathf.Abs(c - Mathf.FloorToInt(playerMainS / ChunkLength)) * ChunkLength) : gap;
+                if (key < best) { best = key; pick = c; }
             }
+            if (pick >= 0) BuildChunk(pick);
 
             if (GraphicsTier.Current != _landTier) BindLand();
             _terrain.Tick(cameraPos);
@@ -190,6 +217,10 @@ namespace OneLastDrive.Game
 
             UpdateObstacles();
         }
+
+        /// <summary>How far the camera is from a chunk's road and roadside, metres (0 inside).</summary>
+        private float Gap(int c, Vector3 cam) =>
+            c < 0 || c >= _chunkMid.Length ? float.MaxValue : Mathf.Max(0f, Vector3.Distance(cam, _chunkMid[c]) - _chunkReach[c]);
 
         public void BuildAround(float mainS)
         {

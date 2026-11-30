@@ -41,14 +41,17 @@ namespace OneLastDrive.Core
             }
             float gridYaw = MathF.Atan2(land.Sin, land.Cos) * MathX.Rad2Deg;
             float start = main.HalfWidth + main.Shoulder + 4f;
+            var across = new RoadIndex(def.Track, true);   // a tight bend's other leg (RoadIndex.Across)
+            int open = def.Land != null ? def.Land.OpenSide : 0;   // a side-on camera's side: no corn walls there
             for (float s = 2f; s < main.Length - 2f; s += Step)
             {
                 for (int side = -1; side <= 1; side += 2)
                 {
+                    if (side == open) continue;
                     for (float d = start; d < Reach; d += 3f)
                     {
                         var w = main.WorldAt(s, side * d);
-                        if (land.TownAt(w.X, w.Z) > 0.05f) break;
+                        if (land.TownAt(w.X, w.Z) > 0.05f || across.Across(w.X, w.Z, d)) break;
                         var f = land.FieldAt(w.X, w.Z);
                         if (f.Crop != Crop.Corn || f.EdgeDist < 2.8f || f.RoadDist < 8f || land.Wild(w.X, w.Z) > 0.3f || land.LotAt(w.X, w.Z) > 0.05f || land.YardAt(w.X, w.Z) > 0.05f)
                             continue;
@@ -57,8 +60,9 @@ namespace OneLastDrive.Core
                         float yaw = gridYaw + (f.RowsAlongU ? 0f : 90f);
                         for (int k = 0; k < 2; k++)
                         {
-                            var p = main.WorldAt(s + rng.Range(-1f, 1f), side * (d + 3f + k * 6f + rng.Range(-0.6f, 0.6f)));
-                            if (land.FieldAt(p.X, p.Z).Crop != Crop.Corn) break;
+                            float pd = d + 3f + k * 6f + rng.Range(-0.6f, 0.6f);
+                            var p = main.WorldAt(s + rng.Range(-1f, 1f), side * pd);
+                            if (land.FieldAt(p.X, p.Z).Crop != Crop.Corn || across.Across(p.X, p.Z, pd)) break;
                             pieces.Add(new ScenePiece("corn_patch", p.X, p.Z, yaw + (rng.Chance(0.5f) ? 180f : 0f), rng.Range(0.95f, 1.05f)));
                         }
                         break;

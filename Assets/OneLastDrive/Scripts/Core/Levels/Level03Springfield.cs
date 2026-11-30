@@ -36,12 +36,29 @@ namespace OneLastDrive.Core.Levels
             };
 
             // ---------------- the road
+            // Corners to drift and hills to climb, crest and fly off (owner, 30 Nov 2026: "The roads are very straight.
+            // Instead have some steep corners, uphill, downhill, etc. The roads should be great for drifting."). Straight
+            // where the level lays things square to the road: the two farms, the plank ramp, the truck stop's loop,
+            // Springfield's strip and the motel-lot bypass, the farms in the chase, the garage.
             var b = new RoadBuilder("route66", Vector2.Zero, 0f, 0f);
-            b.Straight(260).Curve(14f, 200f).Straight(180).Meander(600f, 6f, 300f, 3).Curve(-22f, 260f).Straight(420f)
-             .Meander(700f, 5f, 350f, 8).Curve(18f, 240f).Straight(500f)
-             .Curve(-10f, 160f).Straight(1100f).Meander(800f, 4f, 400f, 9).Straight(700f);
-            b.ElevationAt(500, 3f).ElevationAt(900, 1f).ElevationAt(1300, 4f).ElevationAt(1800, 2f).ElevationAt(2400, 6f)
-             .ElevationAt(3000, 5f).ElevationAt(3600, 2f).ElevationAt(4400, 4f).ElevationAt(5100, 3f).ElevationAt(5600, 5f).ElevationAt(6000, 4f);
+            b.Straight(270)                                         // the start sign, the first farm
+             .Bend(-75f, 85f).Straight(70).Bend(95f, 62f)           // a left sweep over the first rise, a tight right off it
+             .Straight(340)                                         // the second farm, the plank ramp
+             .Bend(-60f, 52f).Bend(60f, 52f).Straight(135)          // a quick S through the corn, a crest to fly
+             .Straight(800)                                         // the truck stop's loop
+             .Bend(-90f, 45f).Straight(90).Bend(110f, 38f).Straight(196)   // switchback up the hill into town
+             .Straight(920)                                         // Springfield, the barricade, the motel lot
+             .Bend(70f, 50f).Straight(339)                          // out of town; the war-rig comes through the billboard
+             .Bend(-60f, 110f).Straight(150).Bend(80f, 80f).Straight(343)  // the chase: long fast bends
+             .Bend(-100f, 70f).Straight(158).Bend(70f, 90f).Straight(240)
+             .Bend(-45f, 120f).Straight(856);                       // the run in to the garage
+            b.ElevationAt(150, 1f).ElevationAt(300, 8f).ElevationAt(420, 9f).ElevationAt(530, 2f).ElevationAt(640, 3f)
+             .ElevationAt(900, 3f).ElevationAt(960, -1f).ElevationAt(1030, 5f).ElevationAt(1072, 0f).ElevationAt(1150, 1f)
+             .ElevationAt(1300, 2f).ElevationAt(1900, 4f).ElevationAt(1960, 4f).ElevationAt(2120, 18f).ElevationAt(2190, 19f)
+             .ElevationAt(2340, 8f).ElevationAt(3300, 8f).ElevationAt(3500, 7f).ElevationAt(3700, 6f).ElevationAt(3830, 16f)
+             .ElevationAt(3960, 19f).ElevationAt(4080, 10f).ElevationAt(4250, 6f).ElevationAt(4420, 6f).ElevationAt(4545, 15f)
+             .ElevationAt(4690, 15f).ElevationAt(4810, 6f).ElevationAt(4880, 12f).ElevationAt(4930, 4f).ElevationAt(5150, 4f)
+             .ElevationAt(5400, 9f).ElevationAt(5580, 6f).ElevationAt(6000, 6f);
             var main = b.Build();
             main.HalfWidth = 4.6f;
             main.Shoulder = 2.5f;
@@ -296,9 +313,10 @@ namespace OneLastDrive.Core.Levels
 
             // ---------------- tutorial prompts
             k.Prompt(20, "Hold {ACCEL} to drive. Steer with {STEER}.", 5f);
-            k.Prompt(250, "The dead are slow. Ram them to fill RUSH.", 5f);
-            k.Prompt(520, "Rush building? Hold {BOOST}.", 4f);
-            k.Prompt(690, "{HANDBRAKE} to drift. Swerve hard to shake off runners.", 5f);
+            k.Prompt(140, "The dead are slow. Ram them to fill RUSH.", 5f);
+            k.Prompt(245, "Bend ahead: hold {HANDBRAKE} and steer into it to drift.", 5f);
+            k.Prompt(580, "Rush building? Hold {BOOST} on the straight. Swerve hard to shake off runners.", 5f);
+            k.Prompt(985, "Keep your foot down over the crest and the car flies.", 4f);
             k.Prompt(1180, "Detour ahead: a riskier road with more fuel and scrap.", 5f);
             k.Prompt(1690, "Rust Saints! Ram them. Clip a car's rear corner to PIT it. {GEAR} drops oil.", 6f);
             k.Prompt(2930, "Barricade! Boost into it to smash through, or swing left through the motel lot.", 6f);
@@ -307,6 +325,7 @@ namespace OneLastDrive.Core.Levels
             // ---------------- story
             CommonBarks.AddTo(def.Barks);
             Story(def, k);
+            k.ClearBends();
             return def;
         }
 

@@ -162,6 +162,9 @@ namespace OneLastDrive.Core
                     vf = MathX.Min(0f, vf + Spec.Brake * input.Throttle * dt); // throttle while rolling back brakes first
                 }
                 if (input.Handbrake) vf = MathX.MoveTowards(vf, 0f, 4.5f * dt);
+                // Hills: gravity holds the car back up a climb and runs it on down a descent (owner, 30 Nov 2026:
+                // "Instead have some steep corners, uphill, downhill").
+                if (Loc.Valid) vf -= MathX.Gravity * RoadGrade(track) * dt;
 
                 float rolling = 0.35f + (input.Throttle <= 0.01f ? 0.9f : 0f); // engine braking when off throttle
                 float aero = 0.00045f * vf * vf;
@@ -217,7 +220,16 @@ namespace OneLastDrive.Core
             if (Grounded)
             {
                 float slopeVel = (ground - y) / dt;
-                if (ground < y - 0.04f && VerticalVelocity > 1.2f)
+                // Over a crest the road falls away faster than gravity can bring the car down with it when the road's
+                // bend times the speed squared beats g: the car flies (a little margin, so it doesn't skip at the edge).
+                bool crest = false;
+                if (Loc.Valid)
+                {
+                    var road = track.Paths[Loc.Path];
+                    float along = Vector2.Dot(Velocity, road.Sample(Loc.S).Tangent);
+                    crest = road.VerticalBend(Loc.S) * along * along < -1.15f * MathX.Gravity && ground < y + 0.3f;
+                }
+                if ((ground < y - 0.04f && VerticalVelocity > 1.2f) || crest)
                 {
                     Grounded = false; // the road dropped away while we were rising: airtime
                     AirTime = 0f;
@@ -235,7 +247,10 @@ namespace OneLastDrive.Core
                 y += VerticalVelocity * dt;
                 if (y <= ground)
                 {
-                    LastLandingSpeed = -VerticalVelocity;
+                    // How hard it comes down is against the ground under it: onto a falling road (the far side of a
+                    // crest) a car meets the slope going its way.
+                    float groundVel = Loc.Valid ? RoadGrade(track) * Vector2.Dot(Velocity, Forward) : 0f;
+                    LastLandingSpeed = MathX.Max(0f, groundVel - VerticalVelocity);
                     y = ground;
                     VerticalVelocity = 0f;
                     Grounded = true;
@@ -258,6 +273,31 @@ namespace OneLastDrive.Core
                 Velocity *= 1f - MathX.Clamp01(1.5f * dt);
                 YawRate *= 1f - MathX.Clamp01(3f * dt);
             }
+        }
+
+        /// <summary>
+        /// The share of full lock that turns the car at a comfortable rate at its speed: asking for at most
+        /// <paramref name="lateral"/> m/s^2 across (never under 0.5 rad/s of turn), the bicycle model above worked
+        /// backwards. Full lock when slow; 1.8 times more with the handbrake held, so drifts still swing. The player's
+        /// wheel (InputRouter) and the side-on wheel (SideSteer) both keep to it, so a bend taken too fast runs wide.
+        /// </summary>
+        public float ThumbSteer(bool handbrake, float lateral = 18f)
+        {
+            float v = MathX.Abs(ForwardSpeed);
+            if (v < 6f || Spec == null) return 1f;
+            float lockScale = MathX.Lerp(1f, Spec.HighSpeedSteer, MathX.Clamp01(v / 55f));
+            float yaw = MathX.Max(0.5f, lateral / v);
+            float angle = MathX.Atan2(yaw * Spec.Wheelbase, v);
+            float share = angle / MathX.Max(0.01f, Spec.SteerMaxDeg * MathX.Deg2Rad * lockScale);
+            if (handbrake) share *= 1.8f;
+            return MathX.Clamp(share, 0.08f, 1f);
+        }
+
+        /// <summary>The road's rise per metre the way the car faces (positive climbing).</summary>
+        private float RoadGrade(TrackNetwork track)
+        {
+            var road = track.Paths[Loc.Path];
+            return road.Grade(Loc.S) * Vector2.Dot(Forward, road.Sample(Loc.S).Tangent);
         }
 
         /// <summary>Which zone of this car a world point is on (for damage routing and PIT checks).</summary>

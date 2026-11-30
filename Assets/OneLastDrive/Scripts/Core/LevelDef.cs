@@ -165,6 +165,10 @@ namespace OneLastDrive.Core
         public Dictionary<string, Conversation> Conversations = new Dictionary<string, Conversation>();
         public BarkBank Barks = new BarkBank();
 
+        /// <summary>Filmed from behind and steered by the player, or side-on with the wheel steered for them (SideView.cs).</summary>
+        public ViewStyle View = ViewStyle.Chase;
+        public bool SideOn => View == ViewStyle.Side;
+
         public string ForcedVehicle;         // the level is driven in this car (Coronet under the stars)
         public bool JuneFrontSeat;
         public bool RoofDown;

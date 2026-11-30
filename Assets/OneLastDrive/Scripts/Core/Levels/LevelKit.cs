@@ -231,6 +231,22 @@ namespace OneLastDrive.Core.Levels
             return c;
         }
 
+        /// <summary>
+        /// Takes up what a tight bend has carried across the road: scenery laid out beside one stretch whose offset
+        /// reaches past the bend's centre, onto or beside the road's other leg (RoadIndex.Across). Call it last.
+        /// </summary>
+        public void ClearBends()
+        {
+            var main = _def.Track.Main;
+            var index = new RoadIndex(_def.Track, true);
+            _def.Props.RemoveAll(p =>
+            {
+                if (p.Path != 0) return false;
+                var w = main.WorldAt(p.S, p.D);
+                return index.Across(w.X, w.Z, p.D);
+            });
+        }
+
         /// <summary>A row of barriers across the corridor (gates and barricade wings).</summary>
         public void BarrierRow(float s, float dFrom, float dTo, string model = "jersey_barrier", float step = 3f)
         {

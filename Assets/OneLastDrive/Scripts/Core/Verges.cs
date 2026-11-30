@@ -39,6 +39,8 @@ namespace OneLastDrive.Core
                 props.Add(((int)MathF.Floor(w.X / 8f), (int)MathF.Floor(w.Z / 8f)));
             }
             float edge = main.HalfWidth + main.Shoulder;
+            var across = new RoadIndex(def.Track, true);   // a tight bend's other leg (RoadIndex.Across)
+            int open = def.Land != null ? def.Land.OpenSide : 0;   // a side-on camera's side: only the short grass there
             bool Clear(Vector3 w)
             {
                 if (land.TownAt(w.X, w.Z) > 0.05f || land.Cleared(w.X, w.Z)) return false;   // (a farm's lawn, drive or yard)
@@ -51,10 +53,10 @@ namespace OneLastDrive.Core
                 var f = main.Sample(s);
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    if (rng.Chance(0.15f)) continue;                       // a gap
+                    if (rng.Chance(0.15f) || side == open) continue;      // a gap
                     float d = side * (edge + 0.8f + rng.Range(0f, 2.2f));
                     var w = main.WorldAt(s, d);
-                    if (!Clear(w)) continue;                                // a town, a prop, a detour's own road
+                    if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;  // a town, a prop, a detour's own road, a bend
                     float yaw = f.Yaw * MathX.Rad2Deg + rng.Range(-12f, 12f) + (rng.Chance(0.5f) ? 180f : 0f);
                     pieces.Add(new ScenePiece(tall, w.X, w.Z, yaw, rng.Range(0.8f, 1.2f)));
                 }
@@ -71,7 +73,7 @@ namespace OneLastDrive.Core
                         if (rt.Chance(0.12f + out_ * 0.03f)) continue;      // gaps, more of them further out
                         float d = side * (edge + out_ + rt.Range(-0.4f, 0.4f));
                         var w = main.WorldAt(s + rt.Range(-0.7f, 0.7f), d);
-                        if (!Clear(w)) continue;
+                        if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;
                         pieces.Add(new ScenePiece(low, w.X, w.Z, f.Yaw * MathX.Rad2Deg + rt.Range(0f, 360f), rt.Range(0.7f, 1.25f)));
                     }
             }
@@ -81,9 +83,11 @@ namespace OneLastDrive.Core
             for (float s = 60f + rf.Range(0f, 200f); s < main.Length - 60f; s += corn ? rf.Range(180f, 420f) : rf.Range(220f, 520f))
             {
                 int side = rf.Chance(0.5f) ? 1 : -1;
+                if (side == open) continue;
                 // Past the corridor's edge (a pile's stones lie up to 2.6 m round its middle, so that is 3.5 m out at least).
-                var w = main.WorldAt(s, side * (main.BoundsHalfWidth + (corn ? rf.Range(3.5f, 9f) : rf.Range(4f, 14f))));
-                if (!Clear(w)) continue;
+                float dd = side * (main.BoundsHalfWidth + (corn ? rf.Range(3.5f, 9f) : rf.Range(4f, 14f)));
+                var w = main.WorldAt(s, dd);
+                if (!Clear(w) || across.Across(w.X, w.Z, dd)) continue;
                 if (!corn)
                 {
                     pieces.Add(new ScenePiece("tree_cedar", w.X, w.Z, rf.Range(0f, 360f), rf.Range(0.6f, 1.15f)));

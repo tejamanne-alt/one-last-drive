@@ -27,9 +27,9 @@ namespace OneLastDrive.Game
 
         // Steering feel. The sim turns at the yaw rate its steering angle gives, which at speed is far more than a held
         // button should ask for, so the player's steer is scaled to ask for at most LateralGrip of sideways
-        // acceleration (never less than MinYawRate) and buttons and keys build up instead of snapping to full lock.
+        // acceleration (never less than half a radian a second; VehicleBody.ThumbSteer) and buttons and keys build up
+        // instead of snapping to full lock.
         private const float LateralGrip = 18f;      // m/s^2: the most a held button asks for at speed
-        private const float MinYawRate = 0.5f;      // rad/s: the least it asks for, however fast
         private const float SteerTap = 0.35f;       // a fresh press starts at this share of the limit...
         private const float SteerBuild = 1.9f;      // ...and builds to all of it at this rate per second
         private const float SteerRelease = 8f;      // and lets go this fast
@@ -186,25 +186,8 @@ namespace OneLastDrive.Game
             return new DriveInput { Throttle = Mathf.Clamp01(throttle), Brake = Mathf.Clamp01(brake), Steer = Mathf.Clamp(steer, -1f, 1f), Handbrake = handbrake, Boost = boost };
         }
 
-        /// <summary>
-        /// The share of full lock that turns the car at a comfortable rate at its speed: the sim's own steering
-        /// (bicycle model, with less lock at speed) worked backwards from the yaw rate wanted. Full lock when slow;
-        /// more with the handbrake held, so drifts still swing.
-        /// </summary>
-        private float SteerLimit(bool handbrake)
-        {
-            var car = SteerFor;
-            if (car == null || car.Spec == null) return 1f;
-            float v = Mathf.Abs(car.ForwardSpeed);
-            if (v < 6f) return 1f;
-            var s = car.Spec;
-            float lockScale = Mathf.Lerp(1f, s.HighSpeedSteer, Mathf.Clamp01(v / 55f));
-            float yaw = Mathf.Max(MinYawRate, LateralGrip / v);
-            float angle = Mathf.Atan(yaw * s.Wheelbase / v);
-            float share = angle / Mathf.Max(0.01f, s.SteerMaxDeg * Mathf.Deg2Rad * lockScale);
-            if (handbrake) share *= 1.8f;
-            return Mathf.Clamp(share, 0.08f, 1f);
-        }
+        /// <summary>The share of full lock a held button or stick may ask for at the car's speed (VehicleBody.ThumbSteer).</summary>
+        private float SteerLimit(bool handbrake) => SteerFor == null || SteerFor.Spec == null ? 1f : SteerFor.ThumbSteer(handbrake, LateralGrip);
 
         private static float Trigger(float raw)
         {
