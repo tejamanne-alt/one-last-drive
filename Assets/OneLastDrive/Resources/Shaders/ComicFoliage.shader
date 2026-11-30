@@ -41,7 +41,10 @@ Shader "OneLastDrive/ComicFoliage"
     // cards it drives through. Driven off the road into the corn or the tall verge grass, the camera stood among
     // the cards and they filled the screen; past the camera's own metre or two, the corn between it and the car still
     // did (owner's playtests at High, 30 Nov 2026). The shadows keep every leaf.
-    void OLD_CutLeaf(float alpha, float3 worldPos, float view)
+    // The sightline's edge is ragged (a hash of the leaf's place, a third of a metre a cell): a smooth one stood beside
+    // the car as a straight vertical cut through the tall grass. Plants the car has laid flat (Trample) are left out:
+    // they lie below the line, and it had cleared the crushed lane behind the car to bare ground (30 Nov 2026).
+    void OLD_CutLeaf(float alpha, float3 worldPos, float view, float flat)
     {
         float3 cam = _WorldSpaceCameraPos.xyz;
         float d = distance(worldPos, cam);
@@ -49,8 +52,9 @@ Shader "OneLastDrive/ComicFoliage"
         float near = 1.0 - saturate((d - 0.6) / 1.9);
         float3 ab = _OLD_ViewFocus.xyz - cam;
         float t = saturate(dot(worldPos - cam, ab) / max(dot(ab, ab), 0.0001));
-        float sight = _OLD_ViewFocus.w * (1.0 - smoothstep(0.9, 1.6, distance(worldPos, cam + ab * t)))
-                    * (1.0 - smoothstep(0.75, 0.95, t));
+        float rag = frac(sin(dot(floor(worldPos * 3.0), float3(12.9898, 78.233, 37.719))) * 43758.5453) - 0.5;
+        float sight = _OLD_ViewFocus.w * (1.0 - smoothstep(0.8, 1.7, distance(worldPos, cam + ab * t) + rag * 0.7))
+                    * (1.0 - smoothstep(0.75, 0.95, t)) * (1.0 - flat);
         clip(alpha - lerp(cut, 1.01, saturate(max(near, sight) * view)));
     }
 
@@ -118,7 +122,7 @@ Shader "OneLastDrive/ComicFoliage"
         float3 worldNormal : TEXCOORD2;
         float3 worldPos : TEXCOORD3;
         SHADOW_COORDS(4)
-        float2 lodFade : TEXCOORD5;
+        float3 lodFade : TEXCOORD5;     // xy how far this version is in and not yet out, z how flat (Trample)
         UNITY_VERTEX_INPUT_INSTANCE_ID
     };
 
@@ -128,8 +132,9 @@ Shader "OneLastDrive/ComicFoliage"
         UNITY_SETUP_INSTANCE_ID(v);
         UNITY_INITIALIZE_OUTPUT(v2f, o);
         UNITY_TRANSFER_INSTANCE_ID(v, o);
-        o.lodFade = OLD_LodFadeAt(float3(unity_ObjectToWorld[0].w, unity_ObjectToWorld[1].w, unity_ObjectToWorld[2].w));
+        o.lodFade.xy = OLD_LodFadeAt(float3(unity_ObjectToWorld[0].w, unity_ObjectToWorld[1].w, unity_ObjectToWorld[2].w));
         float flat = OLD_Trample(v.vertex);
+        o.lodFade.z = flat;
         o.pos = UnityObjectToClipPos(v.vertex);
         float3 wp = mul(unity_ObjectToWorld, v.vertex).xyz;
         o.worldPos = wp;
@@ -148,8 +153,8 @@ Shader "OneLastDrive/ComicFoliage"
     {
         UNITY_SETUP_INSTANCE_ID(i);
         float4 tex = tex2D(_BaseMap, i.uvFog.xy);
-        OLD_LodDither(i.lodFade, i.pos.xy);
-        OLD_CutLeaf(tex.a, i.worldPos, 1.0);
+        OLD_LodDither(i.lodFade.xy, i.pos.xy);
+        OLD_CutLeaf(tex.a, i.worldPos, 1.0, i.lodFade.z);
         float3 albedo = tex.rgb * i.color;
         float3 N = normalize(i.worldNormal);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
@@ -166,8 +171,8 @@ Shader "OneLastDrive/ComicFoliage"
     {
         UNITY_SETUP_INSTANCE_ID(i);
         float4 tex = tex2D(_BaseMap, i.uvFog.xy);
-        OLD_LodDither(i.lodFade, i.pos.xy);
-        OLD_CutLeaf(tex.a, i.worldPos, 1.0);
+        OLD_LodDither(i.lodFade.xy, i.pos.xy);
+        OLD_CutLeaf(tex.a, i.worldPos, 1.0, i.lodFade.z);
         float3 albedo = tex.rgb * i.color;
         float3 N = normalize(i.worldNormal);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
@@ -210,7 +215,7 @@ Shader "OneLastDrive/ComicFoliage"
     float4 fragShadow(v2fShadow i) : SV_Target
     {
         OLD_LodDither(i.lodFade, i.pos.xy);
-        OLD_CutLeaf(tex2D(_BaseMap, i.uv).a, i.worldPos, 0.0);
+        OLD_CutLeaf(tex2D(_BaseMap, i.uv).a, i.worldPos, 0.0, 0.0);
         SHADOW_CASTER_FRAGMENT(i)
     }
     ENDCG

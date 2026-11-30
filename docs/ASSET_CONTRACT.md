@@ -170,7 +170,7 @@ cottonwood's mid green (the look test found them pale yellow-olive under the low
 - **Levels of detail.** `Body.LOD1` and `Leaves.LOD1` hold the limbs and a third of the clusters, larger;
   `Leaves.LOD2` is three crossed cards with a picture of the whole model. `SceneryView` picks by distance (the
   whole model nearer than 14 of its heights, LOD1 to 45, LOD2 beyond; models under a thousand triangles whole,
-  the grass, corn and bush, skip LOD1 and stay whole to 50 heights), and nothing swaps outright: across a band 30%
+  the grass, corn and bush, skip LOD1 and stay whole to 50 heights), and nothing swaps outright: across a band 20%
   of the distance wide both versions draw and `ComicFoliage` dissolves the leaves of one into the other, pixel for
   pixel, shadows too; at its reach each plant fades out over the last fifth. The wood (`ComicToon`) changes at a
   band's middle, or stays to its far end where only the picture follows (until 30 Nov 2026 every swap was outright,
