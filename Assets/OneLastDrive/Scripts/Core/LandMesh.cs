@@ -207,30 +207,37 @@ namespace OneLastDrive.Core
             int cols = Across.Length;
             var g = new GroundData();
             var idx = new int[rows, cols * 2];
-            var across = new int[2];
+            var reach = new float[2];
             for (int r = 0; r < rows; r++)
             {
                 float s = MathX.Min(s0 + r * Step, s1);
                 // Out from the road on each side only as far as this stretch is the nearest: on the inside of a tight bend
-                // the strip stops at the bend's centre, and short of a switchback's other leg, which draws its own (it ran
-                // on across the bend and the other leg, and laid land over the road; 30 Nov 2026).
+                // the strip stops at the bend's centre, and where a switchback's other leg is nearer, which draws its own
+                // ground from there (it ran on across the bend and the other leg, and laid land over the road; 30 Nov
+                // 2026). The meeting point is found by halving, so the two strips meet there with no gap between.
                 for (int side = 0; side < 2; side++)
                 {
                     float sign = side == 0 ? -1f : 1f;
-                    across[side] = cols - 1;
+                    reach[side] = Across[cols - 1];
                     for (int ci = 1; ci < cols; ci++)
                     {
-                        var w = main.WorldAt(s, sign * (edge + Across[ci]));
-                        var n = land.NearestRoad(w.X, w.Z, edge + Across[ci] + 2f);
-                        if (n.Found && n.Path == 0 && MathX.Abs(n.MainS - s) > 12f) { across[side] = ci - 1; break; }
+                        if (!Owned(main, land, s, sign * (edge + Across[ci]))) continue;
+                        float lo = Across[ci - 1], hi = Across[ci];
+                        for (int it = 0; it < 7; it++)
+                        {
+                            float mid = 0.5f * (lo + hi);
+                            if (Owned(main, land, s, sign * (edge + mid))) hi = mid; else lo = mid;
+                        }
+                        reach[side] = MathX.Min(Across[cols - 1], hi + 0.5f);   // half a metre over, so no sliver opens
+                        break;
                     }
                 }
                 for (int k = 0; k < cols * 2; k++)
                 {
                     int ci = k < cols ? cols - 1 - k : k - cols;
                     float sign = k < cols ? -1f : 1f;
-                    ci = Math.Min(ci, across[k < cols ? 0 : 1]);   // past the last of this stretch's own: folded onto it
-                    float d = sign * (edge + Across[ci]);
+                    // Past the meeting point: folded onto it.
+                    float d = sign * (edge + MathX.Min(Across[ci], reach[k < cols ? 0 : 1]));
                     var w = main.WorldAt(s, d);
                     var smp = land.Sample(w.X, w.Z);
                     // The road's edge, then the land as the tiles and the props have it (Landscape.Height: beside one
@@ -249,6 +256,14 @@ namespace OneLastDrive.Core
                 }
             g.ComputeNormals();
             return g;
+        }
+
+        /// <summary>True when another stretch of the main road is the nearest to the point <paramref name="d"/> off s.</summary>
+        private static bool Owned(RoadPath main, Landscape land, float s, float d)
+        {
+            var w = main.WorldAt(s, d);
+            var n = land.NearestRoad(w.X, w.Z, MathX.Abs(d) + 2f);
+            return n.Found && n.Path == 0 && MathX.Abs(n.MainS - s) > 12f;
         }
     }
 }

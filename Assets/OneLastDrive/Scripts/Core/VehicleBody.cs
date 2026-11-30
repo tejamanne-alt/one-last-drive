@@ -260,7 +260,9 @@ namespace OneLastDrive.Core
                 }
             }
             Position = new Vector3(p2.X, y, p2.Y);
-            if (Loc.Valid) Pitch = MathX.Atan2(RoadGrade(track), 1f);
+            // In the air it keeps the attitude it left the road with (taking the slope under it, it tipped down the far
+            // side of a crest the moment it flew).
+            if (Loc.Valid && Grounded) Pitch = MathX.Atan2(RoadGrade(track), 1f);
 
             // The corridor edge: ditches, fences and rock walls push the car back.
             float pen = track.CorridorPenetration(p2, Loc, out Vector2 push);

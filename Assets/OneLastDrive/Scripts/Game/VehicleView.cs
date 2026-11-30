@@ -26,6 +26,7 @@ namespace OneLastDrive.Game
         private float _spin;
         private Vector3 _prevPos;
         private Vector3 _accelSmooth;
+        private float _slope;          // the road's slope the car is posed on, degrees, eased
         private float _pitch, _roll, _pitchVel, _rollVel;
 
         private readonly Dictionary<string, (Transform ok, Transform bad)> _swaps = new Dictionary<string, (Transform, Transform)>();
@@ -181,7 +182,9 @@ namespace OneLastDrive.Game
         /// <param name="pitchDeg">The road's slope under the car, nose up positive (VehicleBody.Pitch).</param>
         public void PoseRaw(Vector3 pos, float yawDeg, VehicleBody body, float dt, float pitchDeg = 0f)
         {
-            transform.SetPositionAndRotation(pos, Quaternion.Euler(-pitchDeg, yawDeg, 0f));
+            // The slope eases in (a landing onto a steeper or gentler road than the one it left, a crest's top).
+            _slope = dt > 0f ? Mathf.Lerp(_slope, pitchDeg, 1f - Mathf.Exp(-14f * dt)) : pitchDeg;
+            transform.SetPositionAndRotation(pos, Quaternion.Euler(-_slope, yawDeg, 0f));
             if (dt <= 0f) return;
 
             // Visual suspension: spring the body toward the felt acceleration.
