@@ -136,6 +136,16 @@ namespace OneLastDrive.Game
                         p.Stars = 0f; p.FogStart = 60f; p.FogEnd = 1500f;
                     }
                     break;
+                case "rain":
+                    // Page 3's Saturday morning rain over the Mississippi (docs/NINE_LEVELS.md, frame 3): a low grey sky
+                    // a little lighter at the horizon, no sun to speak of, the far bank lost in the rain's haze, the colour
+                    // drained but for the car's red.
+                    p.SkyTop = Hex("#5C646E"); p.SkyHorizon = Hex("#9CA2A4"); p.SkyGround = Hex("#5E6260");
+                    p.SunColor = Hex("#D8DCE0"); p.SunIntensity = 0.55f; p.AmbientColor = Hex("#8A9098"); p.ShadowTint = Hex("#4E5660");
+                    p.SunDirection = new Vector3(0.2f, -0.9f, 0.4f); p.FogColor = Hex("#8E9496");
+                    p.GradeTint = Hex("#F2F4F6"); p.GradeSaturation = 0.72f; p.Exposure = 1.05f; p.Contrast = 1.05f;
+                    p.FogStart = 30f; p.FogEnd = 1100f; p.Stars = 0f; p.Headlights = true;
+                    break;
                 case "chicago":
                     // Page 1, Friday sunset over a burning city (docs/NINE_LEVELS.md, frame 1): a lilac-grey sky going
                     // to a smoky orange low in the west, the sun on the horizon just left of the towers (west, 4 degrees

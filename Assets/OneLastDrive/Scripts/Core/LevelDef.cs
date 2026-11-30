@@ -76,6 +76,18 @@ namespace OneLastDrive.Core
     }
 
     /// <summary>
+    /// A bridge that falls in behind the car, span by span (docs/NINE_LEVELS.md page 3, "The road eats itself"): from
+    /// when the car passes TriggerS the collapse runs along the main road from S0 toward S1 at Speed m/s, starting Lead
+    /// metres behind the car, each Span metres of deck going down as it passes. On a fallen span the car goes with it.
+    /// In the Panel Run it closes right up behind the car, which is never caught there.
+    /// </summary>
+    public sealed class CollapseDef
+    {
+        public float S0, S1, TriggerS;
+        public float Span = 40f, Speed = 21f, Lead = 80f;
+    }
+
+    /// <summary>
     /// A fuel stop under siege (docs/NINE_LEVELS.md, page 5): hold DRIFT by the pumps and the car circles them, its tail
     /// clearing the raiders, while June fills the tank. Release to break out. Main-road metres and metres off the road's
     /// middle for the pumps, and how far round them the car circles.
@@ -196,6 +208,8 @@ namespace OneLastDrive.Core
         // Lights off (page 6): the player switches the headlights, and with them off June names the constellations,
         // these conversations in order, one every few seconds of dark driving.
         public float StartSpeed;   // the page starts in motion, at this many m/s (page 1)
+        public bool Wet;           // rain: the road's grip down a sixth, drifts start earlier (page 3); the view rains
+        public CollapseDef Collapse;
         public bool LightsRule;
         public List<string> StarTalk = new List<string>();
         public List<BridgeDef> Bridges = new List<BridgeDef>();

@@ -28,6 +28,9 @@ Models come from Meshy or the part-built kit, which are online services and need
 | 1, The long way out | A jackknifed truck across the ramp | The Halvorsen semi and its trailer | `Level01Skyway.cs`: `halvorsen_titan18` |
 | 1, The long way out | The Skyway's toll plaza booths | Jersey barrier rows | `Level01Skyway.cs`: `BarrierRow` |
 | 6, Lights off | Nothing new: the barn, the overlook sign and the land's own caprock do it | (none) | |
+| 3, The road eats itself | The Chain of Rocks Bridge's steel truss, with its famous bend | Drawn by the game: a Warren truss of steel girders over the deck (`WorldView.BuildBridge`), spans falling (`BuildSpans`) | `Level03ChainOfRocks.cs`: `k.Bridge(..., true, ...)` |
+| 3, The road eats itself | The Rust Saints' toll barricade of old school buses | Rusted vans across the road, a junk roadblock as the weak one | `Level03ChainOfRocks.cs`, the toll |
+| 3, The road eats itself | Rain on the windshield and the river; a wet road shine | Rain streaks round the camera (`DriveSession.Rain`); no wet shine yet | `DriveSession.cs` |
 
 ## Pages still to build: what they'll need
 
@@ -36,7 +39,6 @@ built, and move to the table above.
 
 | Page | Needed | Likely stand-in |
 | --- | --- | --- |
-| 3, The road eats itself | The Chain of Rocks Bridge: a steel truss bridge with its 22-degree bend, spans that fall; the Rust Saints' toll barricade of buses | Road over the river with the river kit; the built roadblock and wrecks |
 | 4, Lightning sight | The storm chasers' garage at Catoosa; sagging power lines; a tornado funnel and the debris it throws | The garage; telephone poles; particles |
 | 7, Hunted | Adobe buildings and walls in Old Town Albuquerque, the Sandia Mountains behind; the Syndicate's searchlight trucks; a locked garage | The brick and buff stores; the raider with a light |
 | 8, The watch | Saguaro cacti; the Verde Valley's red cliffs; Bishop's Dominion Prelate, a heavy armoured luxury car | Dead trees and red rocks; the Bulwark M7 |

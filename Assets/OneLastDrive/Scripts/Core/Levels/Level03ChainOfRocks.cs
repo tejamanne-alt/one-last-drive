@@ -1,0 +1,176 @@
+using System.Numerics;
+
+namespace OneLastDrive.Core.Levels
+{
+    /// <summary>
+    /// Page 3, "The road eats itself": the Chain of Rocks Bridge over the Mississippi, Saturday 10:00, rain
+    /// (docs/NINE_LEVELS.md; owner, 30 Nov 2026: "get the best"). The chase camera on the floodplain, side-on through the
+    /// truss on the bridge; the Stallion. Calm, then chaos.
+    /// <list type="bullet">
+    /// <item>The bent rule, the bridge falls behind you (LevelDef.Collapse): through the Rust Saints' toll, the horde
+    /// follows onto the old deck and it falls in, span by span, behind the car. Speed is life; the rain makes the deck
+    /// slick (LevelDef.Wet); the bend in the middle is a drift whether you like it or not.</item>
+    /// <item>The floodplain (0 - 1600): calm. Rain on a wet road; June drawing.</item>
+    /// <item>The toll (1600 - 2400): the Rust Saints' barricade of buses across the road. Ram through the weak one; their
+    /// bikes chase onto the bridge.</item>
+    /// <item>The bridge (2400 - 4000): through the truss, the collapse behind; the 22-degree bend over the river.</item>
+    /// <item>The Panel Run (4000 - 4500): the last span, side-on through the girders as in frame 3, the span behind
+    /// dropping away just behind the rear wheels.</item>
+    /// </list>
+    /// </summary>
+    public static class Level03ChainOfRocks
+    {
+        public const float End = 4500f;
+        public const float PanelStart = 4000f;
+        public const float BridgeS0 = 2400f, BendS = 3250f;
+
+        public static LevelDef Build()
+        {
+            var def = new LevelDef
+            {
+                Number = 3,
+                Title = "The road eats itself",
+                Location = "Chain of Rocks Bridge, Missouri",
+                StateName = "Missouri",
+                Chapter = "Act I: Leaving",
+                PaletteKey = "rain",
+                Type = LevelType.Battle,
+                Time = TimeOfDay.Morning,
+                Seed = 303,
+                Music = "battle",
+                ForcedVehicle = VehicleCatalog.Stallion,
+                MinStartFuel = 60f,
+                EndMainS = End,
+                IntroCaption = "Chain of Rocks Bridge. Saturday, 10:00.",
+                JuneFrontSeat = false,
+                Wet = true,
+            };
+
+            // ---------------- the road: the floodplain, the toll, the bridge with its bend
+            var b = new RoadBuilder("chain_of_rocks", Vector2.Zero, 270f, 0f);
+            b.Straight(300).Bend(-40f, 55f).Straight(150).Bend(75f, 50f).Straight(200).Bend(-35f, 60f).Straight(809.52f)   // (1600) three wet corners
+             .Straight(800)                                                       // (2400) the toll, the approach
+             .Straight(BendS - 14f - 2400f).Bend(22f, 70f)                         // the bridge, its bend over the river
+             .Straight(End + 40f - (BendS - 14f + 26.88f));
+            b.ElevationAt(0, 0f).ElevationAt(2250, 0f).ElevationAt(BridgeS0, 8f).ElevationAt(End + 40f, 8f);
+            var main = b.Build();
+            main.HalfWidth = 4.4f;
+            main.Shoulder = 1f;
+            main.BoundsHalfWidth = 14f;
+            main.Label = "Route 66";
+            var track = new TrackNetwork { TerrainSeed = 33, ScenicHillHeight = 3f };
+            track.AddMain(main);
+            def.Track = track;
+            def.Land = new LandDef
+            {
+                Style = LandStyle.Cornbelt,
+                Seed = 3,
+                GridAngleDeg = 0f,
+                Relief = 1.5f,
+                FarmChance = 0.2f,
+                TreeLines = 0.6f,
+            };
+            // The Mississippi, under the bridge's middle.
+            var river = new RiverDef { Width = 620f, Level = -3f, Depth = 5f, Banks = 30f };
+            var c = main.Sample(3300f);
+            for (float t = -2600f; t <= 2600f; t += 60f)
+                river.Points.Add(new Vector2(c.Position.X, c.Position.Z) + c.Right * t + c.Tangent * (60f * MathX.Sin(t / 700f)));
+            def.Land.Rivers.Add(river);
+
+            var k = new LevelKit(def, 3303);
+
+            // ---------------- the floodplain (0 - 1600): calm, wet
+            k.Trees(0, 1600, -18f, -70f, 30);
+            k.Trees(0, 1600, 18f, 70f, 30);
+            k.Poles(20, 2300, 52f, -11f);
+            k.Fences(100, 2200, -14f, 0.4f);
+            var farm = k.Farmstead(700, 1);
+            k.Prop("hay_bale", farm.S + 10f, farm.D + 4f, 30f, false);
+            k.Horde(ZombieType.Shambler, 1200, -30f, 4, 8f, false);
+            k.Pickup(PickupKind.Scrap, 900, 1.8f, 10f);
+            k.Checkpoint(1500, "The floodplain");
+
+            // ---------------- the toll (1600 - 2400): the Rust Saints' barricade of buses
+            foreach (float d in new[] { -6.5f, -3.2f, 3.2f, 6.5f })
+            {
+                var bus = k.Prop("wreck_van", 2000f, d, 90f);
+                bus.Kind = ObstacleKind.Wreck;
+            }
+            var weak = k.Prop("roadblock_junk", 2000f, 0f, 0f);     // the weak one: ram it
+            weak.Kind = ObstacleKind.Roadblock;
+            weak.Breakable = true;
+            weak.BreakMomentum = 52000f;
+            weak.Tag = "roadblock";
+            k.Horde(ZombieType.Shambler, 1960, 0f, 8, 5f);
+            k.Wave(2040, false, 70f, GangRole.Bike, GangRole.Bike).Announce = "They're coming onto the bridge!";
+            k.Wave(2600, false, 60f, GangRole.Bike, GangRole.Raider);
+            def.Shots.Add(new ShotDef { MainS = 1880f, Kind = ShotKind.LongLens, Seconds = 3.5f });
+            k.Prompt(1900, "The weak one's in the middle. {BOOST} through it.", 4f);
+
+            // ---------------- the bridge (2400 - End): a truss, falling in behind
+            k.Bridge(BridgeS0, End + 40f, true, "Chain of Rocks").Ground = -1f;
+            def.Collapse = new CollapseDef { S0 = BridgeS0, S1 = End + 40f, TriggerS = 2480f, Span = 40f, Speed = 21f, Lead = 70f };
+            k.Horde(ZombieType.Shambler, 2700, 0f, 7, 4f);
+            k.Horde(ZombieType.Runner, 3000, 0f, 3, 4f);
+            k.Horde(ZombieType.Shambler, 3600, 0f, 8, 4f);
+            k.Checkpoint(2380, "The bridge");
+            // The far bank's trees, wooded hills beyond (frame 3).
+            k.Trees(3700, 4540, -30f, -90f, 14);
+            k.Trees(3700, 4540, 30f, 90f, 14);
+
+            // ---------------- the end: frame 3
+            def.Panel = new PanelRunDef
+            {
+                StartS = PanelStart,
+                Frame = "frame3",
+                Caption = "Chain of Rocks Bridge. Saturday, 10:00",
+                Side = 1,
+                // Frame 3's camera: just outside the near truss, low, looking through its girders at the car, the river
+                // and the wooded far bank behind it.
+                Distance = 5.8f,
+                Height = 1.6f,
+                HFov = 70f,
+                CarX = 0.45f,
+                CarLow = 0.22f,
+                StartX = 0.3f,
+                Who = Speaker.June,
+            };
+
+            CommonBarks.AddTo(def.Barks);
+            Story(def, k);
+            k.ClearBends();
+            return def;
+        }
+
+        private static void Story(LevelDef def, LevelKit k)
+        {
+            k.Talk("l3c_intro")
+                .Say(Speaker.Cal, "Rain. Good. Keeps them inside.")
+                .Line(new DialogueLine { Who = Speaker.Narrator, Text = "June draws the wipers.", Duration = 2.5f });
+            k.On(TriggerKind.LevelStart, "l3c_intro");
+
+            k.Talk("l3c_toll")
+                .Say(Speaker.Cal, "A toll. On a bridge nobody's crossed since the fifties.")
+                .Say(Speaker.June, "...Do we pay?")
+                .Say(Speaker.Cal, "Hold on to something.");
+            k.At(1700, "l3c_toll");
+
+            k.Talk("l3c_falls")
+                .Say(Speaker.June, "Cal. CAL. The bridge!")
+                .Say(Speaker.Cal, "Don't look back. Look at the road.");
+            k.At(2520, "l3c_falls");
+
+            k.Talk("l3c_bend")
+                .Say(Speaker.Cal, "Bend. Wet. Here we go.");
+            k.At(BendS - 120f, "l3c_bend");
+
+            k.Talk("l3c_end")
+                .Say(Speaker.June, "You threw your car at a bridge.")
+                .Say(Speaker.Cal, "It's still running.")
+                .Say(Speaker.June, "...For me?")
+                .Say(Speaker.Cal, "For the job.")
+                .Line(new DialogueLine { Who = Speaker.Narrator, Text = "She doesn't believe him. She draws the bridge, falling.", Duration = 3.5f });
+            k.On(TriggerKind.LevelEnd, "l3c_end");
+        }
+    }
+}

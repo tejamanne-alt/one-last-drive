@@ -123,8 +123,8 @@ namespace OneLastDrive.Core
     {
         /// <summary>
         /// The levels built so far, in the order a run plays them. The pages of docs/NINE_LEVELS.md are numbered by the
-        /// road: 1 (the Skyway), 2 (Pontiac), 5 (Shamrock) and 6 (the caprock) are pages; 3 (Springfield) is the old
-        /// plan's level until page 3 replaces it.
+        /// road: 1 (the Skyway), 2 (Pontiac), 3 (the Chain of Rocks), 5 (Shamrock) and 6 (the caprock). The old plan's
+        /// Level 3, Springfield, is kept for its run state and tests (Level03Springfield), not played.
         /// </summary>
         public static readonly int[] Slice = { 1, 2, 3, 5, 6 };
 
@@ -134,7 +134,7 @@ namespace OneLastDrive.Core
             {
                 case 1: return Level01Skyway.Build();
                 case 2: return Level02Pontiac.Build();
-                case 3: return Level03Springfield.Build();
+                case 3: return Level03ChainOfRocks.Build();
                 case 6: return Level06Caprock.Build();
                 case 5: return Level05Shamrock.Build();
                 default: return null;
@@ -147,7 +147,7 @@ namespace OneLastDrive.Core
             {
                 case 1: return "The long way out";
                 case 2: return "Silence";
-                case 3: return "Springfield";
+                case 3: return "The road eats itself";
                 case 6: return "Lights off";
                 case 5: return "Tail-whip";
                 default: return "Level " + number;
@@ -161,7 +161,7 @@ namespace OneLastDrive.Core
             {
                 case 1: return "Chicago, Friday sunset: the wrong way out, over the Skyway";
                 case 2: return "Pontiac, Saturday dawn: side-on, not a word";
-                case 3: return "battle, afternoon";
+                case 3: return "Chain of Rocks, Saturday morning rain: the bridge falls behind you";
                 case 6: return "The caprock, Saturday night: lights off for the stars";
                 case 5: return "Shamrock, Saturday last light: side-on, the tail's your weapon";
                 default: return "";

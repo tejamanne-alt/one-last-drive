@@ -213,6 +213,7 @@ namespace OneLastDrive.Game
             _terrain.Tick(cameraPos);
             _horizon.Follow(cameraPos);
             _scenery.Render(cameraPos, Time.time);
+            FallSpans();
 
             float t = Time.time;
             foreach (var r in _rotors) if (r != null) r.localRotation = Quaternion.Euler(0f, 0f, t * 70f);
@@ -265,7 +266,15 @@ namespace OneLastDrive.Game
             float s0 = c * ChunkLength, s1 = Mathf.Min((c + 1) * ChunkLength, _def.Track.Main.Length);
 
             var road = new RoadSurface();
-            road.Add(_def.Track.Main, s0, s1, true);
+            var fall = _def.Collapse;
+            if (fall == null || fall.S1 <= s0 || fall.S0 >= s1) road.Add(_def.Track.Main, s0, s1, true);
+            else
+            {
+                // A collapsing bridge's spans carry their own stretch of road, to fall with it (BuildSpans).
+                if (fall.S0 > s0) road.Add(_def.Track.Main, s0, fall.S0, true);
+                if (fall.S1 < s1) road.Add(_def.Track.Main, fall.S1, s1, true);
+                BuildSpans(go.transform, Mathf.Max(fall.S0, s0), Mathf.Min(fall.S1, s1));   // (whole spans: they may reach into the next chunk)
+            }
             for (int i = 1; i < _def.Track.Paths.Count; i++)
             {
                 var det = _def.Track.Paths[i];
@@ -293,7 +302,13 @@ namespace OneLastDrive.Game
 
             var bridges = new MeshBuilder();
             foreach (var br in _def.Bridges)
-                if (br.S1 > s0 && br.S0 < s1) BuildBridge(br, Mathf.Max(br.S0, s0), Mathf.Min(br.S1, s1), bridges);
+            {
+                if (br.S1 <= s0 || br.S0 >= s1) continue;
+                float a = Mathf.Max(br.S0, s0), e = Mathf.Min(br.S1, s1);
+                // (Over a collapsing stretch, the piers only: each span's deck and girders are its own, to fall.)
+                if (fall != null && a >= fall.S0 && e <= fall.S1) BuildBridge(br, a, e, bridges, piersOnly: true);
+                else BuildBridge(br, a, e, bridges);
+            }
             AddMesh(go, "Bridges", bridges);
 
             for (int i = 1; i < _def.Track.Paths.Count; i++)
@@ -444,13 +459,13 @@ namespace OneLastDrive.Game
         /// road, its piers down to the ground or the river bed every PierEvery metres, and on a truss bridge the steel
         /// girders over the deck, a Warren truss each side (the Chain of Rocks'), braced across overhead.
         /// </summary>
-        private void BuildBridge(BridgeDef br, float s0, float s1, MeshBuilder b)
+        private void BuildBridge(BridgeDef br, float s0, float s1, MeshBuilder b, bool piersOnly = false, bool deckOnly = false)
         {
             var main = _def.Track.Main;
             Color concrete = new Color(0.6f, 0.58f, 0.54f), steel = new Color(0.46f, 0.34f, 0.28f);
             Vector3 W(float s, float d, float y) => Conv.V(main.WorldAt(Mathf.Clamp(s, 0f, main.Length), d, y));
             float edge = main.HalfWidth + main.Shoulder, deck = br.Deck;
-            for (float s = s0; s < s1 - 0.01f; s += 4f)
+            for (float s = s0; s < s1 - 0.01f && !piersOnly; s += 4f)
             {
                 float e = Mathf.Min(s + 4f, s1);
                 b.Both(W(s, -edge, 0f), W(e, -edge, 0f), W(e, -edge, -deck), W(s, -edge, -deck), concrete * 0.8f);
@@ -470,7 +485,7 @@ namespace OneLastDrive.Game
             }
             // The piers: two columns under each, with a cap beam across.
             float first = br.S0 + br.PierEvery * 0.5f;
-            for (float s = first + Mathf.Ceil((s0 - first) / br.PierEvery) * br.PierEvery; s < s1; s += br.PierEvery)
+            for (float s = first + Mathf.Ceil((s0 - first) / br.PierEvery) * br.PierEvery; s < s1 && !deckOnly; s += br.PierEvery)
             {
                 foreach (float d in new[] { -edge + 1.6f, edge - 1.6f })
                 {
@@ -480,7 +495,7 @@ namespace OneLastDrive.Game
                 }
                 b.Beam(W(s, -edge, -deck - 0.5f), W(s, edge, -deck - 0.5f), 1.2f, 1f, concrete * 0.85f);
             }
-            if (!br.Truss) return;
+            if (!br.Truss || piersOnly) return;
             // The truss: bottom and top chords along each side, verticals every 8 m and a diagonal in each bay, alternating
             // (Warren), struts across overhead.
             const float bay = 8f, high = 6.5f;
@@ -526,6 +541,57 @@ namespace OneLastDrive.Game
             var mr = go.GetComponent<MeshRenderer>();
             mr.sharedMaterial = tm.font.material;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        // ------------------------------------------------------------------ a bridge falling in (page 3)
+
+        /// <summary>The spans of a collapsing bridge built so far, by index, and when each started falling.</summary>
+        private readonly Dictionary<int, GameObject> _spans = new Dictionary<int, GameObject>();
+        private readonly Dictionary<int, float> _spanFell = new Dictionary<int, float>();
+
+        /// <summary>
+        /// A collapsing bridge's spans over [s0, s1] (LevelDef.Collapse): each Span metres its own piece, its deck, its
+        /// girders and its stretch of road, to fall when the collapse reaches it. Spans already down aren't built again.
+        /// </summary>
+        private void BuildSpans(Transform parent, float s0, float s1)
+        {
+            var fall = _def.Collapse;
+            var br = _def.Bridges.Find(x => x.S0 <= fall.S0 + 1f && x.S1 >= fall.S1 - 1f) ?? new BridgeDef { S0 = fall.S0, S1 = fall.S1 };
+            // Each span whole, in the chunk where it starts (one across a chunk's end was built in halves, the second lost).
+            int k0 = Mathf.CeilToInt((s0 - fall.S0) / fall.Span - 0.001f), k1 = Mathf.CeilToInt((s1 - fall.S0) / fall.Span - 0.001f);
+            for (int k = k0; k < k1; k++)
+            {
+                if ((_spans.TryGetValue(k, out var built) && built != null) || _spanFell.ContainsKey(k)) continue;
+                float a = fall.S0 + k * fall.Span, e = Mathf.Min(fall.S0 + (k + 1) * fall.Span, fall.S1);
+                if (e - a < 0.5f) continue;
+                var go = new GameObject("Span " + k);
+                go.transform.SetParent(parent, false);
+                var road = new RoadSurface();
+                road.Add(_def.Track.Main, a, e, true);
+                AttachRoad(road, go.transform);
+                var m = new MeshBuilder();
+                BuildBridge(br, a, e, m, deckOnly: true);
+                AddMesh(go, "Bridges", m);
+                _spans[k] = go;
+            }
+        }
+
+        /// <summary>A span of the collapsing bridge goes down (the sim's SpanFell): it drops and tips into the river.</summary>
+        public void SpanFell(int k)
+        {
+            _spanFell[k] = Time.time;
+        }
+
+        private void FallSpans()
+        {
+            foreach (var kv in _spanFell)
+            {
+                if (!_spans.TryGetValue(kv.Key, out var go) || go == null) continue;
+                float t = Time.time - kv.Value;
+                if (t > 6f) { go.SetActive(false); continue; }
+                go.transform.localPosition = new Vector3(0f, -4.9f * t * t, 0f);
+                go.transform.localRotation = Quaternion.Euler(t * 9f * ((kv.Key & 1) == 0 ? 1f : -1f), 0f, t * 6f);
+            }
         }
 
         private void BuildRamp(Ramp r, MeshBuilder b)

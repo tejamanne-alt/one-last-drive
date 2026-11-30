@@ -712,6 +712,24 @@ public class CoreTests
     }
 
     [Fact]
+    public void Page3EndsLookingThroughTheTrussOverTheRiver()
+    {
+        // docs/NINE_LEVELS.md, frame 3: the camera just outside the bridge's near truss, looking through its girders at the
+        // car; the bridge's deck over the river and its floodplain far below.
+        var def = Level03ChainOfRocks.Build();
+        var main = def.Track.Main;
+        var panel = def.Panel;
+        float lane = main.HalfWidth * 0.5f, edge = main.HalfWidth + main.Shoulder;
+        float eye = lane + panel.Distance;
+        _out.WriteLine($"the camera {eye:0.0} m from the road's middle, the truss at {edge + 0.35f:0.0}");
+        Assert.InRange(eye, edge + 1f, edge + 4f);
+        Assert.Contains(def.Bridges, b => b.Truss && b.S0 <= panel.StartS && b.S1 >= def.EndMainS);
+        var land = new Landscape(def);
+        var end = main.Sample(def.EndMainS).Position;
+        Assert.True(land.Height(end.X, end.Z) < end.Y - 6f, "the bridge high over the ground");
+    }
+
+    [Fact]
     public void SideOnWheelTakesTheBendButNotFlatOut()
     {
         // No steering from the player: the wheel holds the lane. Flat out it runs wide; braking holds the lane;

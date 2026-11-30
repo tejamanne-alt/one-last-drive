@@ -146,6 +146,32 @@ public class PlaythroughTests
     }
 
     [Fact]
+    public void Page3TheRoadEatsItselfIsCompletable()
+    {
+        // docs/NINE_LEVELS.md page 3: through the Rust Saints' toll, onto the Chain of Rocks Bridge, which falls in behind
+        // the car span by span; through its bend on a wet deck and into the panel, the last span dropping behind.
+        var r = Play(Level03ChainOfRocks.Build(), Level03Springfield.FreshRun(), new AutoDriver(), 600f, "p3");
+        Report("P3 the road eats itself", r);
+        Assert.Equal(LevelOutcome.Complete, r.Sim.Outcome);
+        int spans = r.Count(SimEventType.SpanFell);
+        _out.WriteLine($"  spans down {spans}, the front {r.Sim.CollapseFront:0} m at the end");
+        Assert.True(spans >= 20, "spans down " + spans);
+        Assert.True(r.Sim.CollapseFront > Level03ChainOfRocks.End - 20f, "the last span went down right behind the car");
+    }
+
+    [Fact]
+    public void TheCollapseCatchesACarThatDawdles()
+    {
+        // The road eats itself: a car crawling across the bridge goes down with it.
+        var def = Level03ChainOfRocks.Build();
+        var sim = new LevelSim(def, Level03Springfield.FreshRun(), 2470f);
+        for (int i = 0; i < 60 * 40 && sim.Outcome == LevelOutcome.Running; i++)
+            sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = sim.Player.Speed > 8f ? 0f : 0.4f } });
+        _out.WriteLine($"{sim.Outcome}: {sim.FailReason} at {sim.Player.Loc.MainS:0} m, the front at {sim.CollapseFront:0}");
+        Assert.Equal(LevelOutcome.Failed, sim.Outcome);
+    }
+
+    [Fact]
     public void Page2SilenceIsCompletable()
     {
         // Page 2, Silence (docs/NINE_LEVELS.md): the tank starts nearly dry, so the robot has to fill it at the diner's

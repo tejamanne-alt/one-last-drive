@@ -94,6 +94,9 @@ namespace OneLastDrive.Core
         private readonly HashSet<int> _whipped = new HashSet<int>();
         /// <summary>The car is in a slide: drifting, well across its line (a drift for Ink, Rush and the tail-whip).</summary>
         public bool Sliding => _sliding;
+        /// <summary>A collapsing bridge's front (LevelDef.Collapse): main-road metres behind which the deck is down; -1 before.</summary>
+        public float CollapseFront { get; private set; } = -1f;
+        private int _spansDown;
         /// <summary>The headlights switched off by the player, on a page whose rule it is (LevelDef.LightsRule).</summary>
         public bool LightsOff { get; private set; }
         private float _darkTime;
@@ -313,6 +316,7 @@ namespace OneLastDrive.Core
             RunScript();
             UpdatePlayerModifiers();
             Lights(cmd.Lights, dt);
+            Collapse(dt);
 
             DriveInput drive = cmd.Drive;
             Circle(drive, dt);
@@ -637,7 +641,7 @@ namespace OneLastDrive.Core
             int latched = Zombies?.LatchedCount ?? 0;
             Player.AccelMul = d.AccelMultiplier * Mods.AccelMul * (1f - Gum * 0.5f);
             Player.TopSpeedMul = d.TopSpeedMultiplier * Mods.TopSpeedMul * (1f - Gum * 0.45f) * (1f - 0.04f * latched);
-            Player.GripMul = d.GripMultiplier(Mods.MinTireHealth);
+            Player.GripMul = d.GripMultiplier(Mods.MinTireHealth) * (Def.Wet ? 0.84f : 1f);
             Player.SteerWobble = d.SteerWobble;
             Player.BoostMul = Mods.BoostMul;
             Player.ExtraDrag = 0.015f * latched;
@@ -876,6 +880,38 @@ namespace OneLastDrive.Core
             if (closing > 6f) ShakeAllLatched = true;
             Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(c.Point, Player.Position.Y + 0.6f), closing, u.Id, closing > 14f ? "KRUNCH" : "SLAM"));
             if (closing > 16f) Moment(ComicMoment.BigRam, "KRUNCH!");
+        }
+
+        /// <summary>
+        /// The road eats itself (docs/NINE_LEVELS.md page 3; LevelDef.Collapse): the bridge falls in behind the car, span
+        /// by span, at a steady pace, so speed is life. The dead and the gangs on a span go down with it; the car too, and
+        /// that's the page failed. In the Panel Run the collapse closes right up behind the car, as frame 3 has the last
+        /// span dropping away behind its rear wheels, and never catches it.
+        /// </summary>
+        private void Collapse(float dt)
+        {
+            var c = Def.Collapse;
+            if (c == null) return;
+            float s = Player.Loc.Path == 0 ? Player.Loc.MainS : -1f;
+            if (CollapseFront < 0f)
+            {
+                if (s < c.TriggerS) return;
+                CollapseFront = MathX.Max(c.S0, s - c.Lead);
+            }
+            CollapseFront = MathX.Min(c.S1, CollapseFront + c.Speed * dt);
+            if (InPanelRun) CollapseFront = MathX.Clamp(MathX.Max(CollapseFront, s - 14f), c.S0, s - 9f);
+            while (_spansDown < (int)((CollapseFront - c.S0) / c.Span))
+            {
+                var at = Track.Main.Sample(c.S0 + (_spansDown + 0.5f) * c.Span).Position;
+                Emit(new SimEvent(SimEventType.SpanFell, at, 0f, _spansDown, _spansDown == 0 ? "KRRRAKK" : "KRAKK"));
+                _spansDown++;
+            }
+            float front = CollapseFront;
+            foreach (var z in Zombies.All)
+                if (z.Alive && z.Loc.Path == 0 && z.Loc.MainS > c.S0 && z.Loc.MainS < front) z.Removed = true;   // gone with the span
+            foreach (var u in Gangs.Units)
+                if (u.Active && u.Body.Loc.Path == 0 && u.Body.Loc.MainS > c.S0 && u.Body.Loc.MainS < front) Gangs.Wreck(u);
+            if (s > c.S0 && s < front - 1f && !InPanelRun) Fail("The bridge went down under you.");
         }
 
         /// <summary>

@@ -150,6 +150,38 @@ Tests (`sim/OneLastDrive.Sim.Tests/CoreTests.cs`):
 - **Test:** `PlaythroughTests.Page2SilenceIsCompletable`. The robot refuels at the pump, finishes in about 2.5 minutes,
   says nothing, and earns all three ticks (a 4.1 s best drift).
 
+## Page 3: The road eats itself
+
+`Core/Levels/Level03ChainOfRocks.cs` (the script's page 3; the old Level 3, Springfield, is kept for its run state and
+tests, not played). The chase camera; the Stallion.
+
+- **The road** is 4,500 m. The floodplain (0 to 1,600 m) has three wet corners to drift. The toll is at 2,000 m,
+  with an approach climbing 8 m. Then the Chain of Rocks Bridge (`LevelKit.Bridge`, a truss) runs from 2,400 m to the
+  end, with its 22-degree bend over the Mississippi at 3,236 m.
+- **Rain** (`LevelDef.Wet`): the road's grip is down a sixth, so drifts start earlier. The view rains: thin grey
+  streaks round the camera (`DriveSession.Rain`). The "rain" light is a low grey sky with no sun to speak of, the far
+  bank lost in the rain's haze and the colour drained.
+- **The toll:** the Rust Saints' barricade, four rusted vans across the road for the buses
+  ([MODELS_NEEDED.md](MODELS_NEEDED.md)). The weak one in the middle is a junk roadblock: BOOST through it. Their bikes
+  chase onto the bridge. A long lens holds on the barricade as you come.
+- **The road eats itself** (`LevelDef.Collapse`, `CollapseDef`, `LevelSim.Collapse`):
+  - Once the car is 80 m onto the bridge, the collapse runs along the deck behind it at 21 m/s (75 km/h), starting
+    70 m back.
+  - Each 40 m span goes down as it passes (`SpanFell`), the first in slow motion. The dead and the gang bikes on a span
+    go with it.
+  - A car on a fallen span is the page failed: "The bridge went down under you"
+    (`PlaythroughTests.TheCollapseCatchesACarThatDawdles`).
+  - In the view each span is its own piece, its deck, girders and road, and drops and tips into the river
+    (`WorldView.BuildSpans`, `FallSpans`). The piers stay standing.
+- **The Panel Run** runs from 4,000 m to the end at 4,500 m. The collapse closes right up behind the car, never
+  catching it there, so the last span drops away just behind the rear wheels as the panel freezes, as frame 3 has
+  it.
+  - The camera stands just outside the near truss, 8 m from the road's middle and 1.6 m up, looking through its
+    girders at the car (`CoreTests.Page3EndsLookingThroughTheTrussOverTheRiver`). The lens is 70 degrees.
+  - The car is at 0.45 across, its wheels 0.22 up.
+- **Test:** `PlaythroughTests.Page3TheRoadEatsItselfIsCompletable`: about 2.3 minutes. 52 spans go down, the last
+  right behind the car.
+
 ## Page 5: Tail-whip
 
 `Core/Levels/Level05Shamrock.cs` (the script's page 5; it was Level 9, Shamrock to Amarillo):

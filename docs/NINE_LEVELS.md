@@ -239,7 +239,7 @@ it with a grin.
 
 ---
 
-## Page 3: The road eats itself (Chain of Rocks Bridge, Saturday 10:00 CDT, rain)
+## Page 3: The road eats itself (Chain of Rocks Bridge, Saturday 10:00 CDT, rain) **built** (`Level03ChainOfRocks`; what's in it: [PAGES.md](PAGES.md#page-3-the-road-eats-itself))
 
 **Frame 3:** the car crossing the bridge side-on, the steel truss framing it, rain on the river.
 

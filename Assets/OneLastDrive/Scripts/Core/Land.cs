@@ -348,7 +348,8 @@ namespace OneLastDrive.Core
 
         /// <summary>
         /// The ground under the main road at s whose own height is roadY. Under a bridge it falls from the road at each end
-        /// to the ground the bridge spans, no steeper than 0.4 m a metre (an abutment's slope), and stays there between.
+        /// to the ground the bridge spans, over at least 40 m and four times the drop (an abutment's slope; page 3's 9 m
+        /// over 30 m stood at 0.95 m a metre), and stays there between.
         /// </summary>
         private float GroundAt(float s, float roadY)
         {
@@ -358,7 +359,7 @@ namespace OneLastDrive.Core
             float y0 = main.Sample(MathX.Max(0f, b.S0)).Position.Y, y1 = main.Sample(MathX.Min(main.Length, b.S1)).Position.Y;
             float t = MathX.Clamp01((s - b.S0) / MathX.Max(1f, b.S1 - b.S0));
             float under = float.IsNaN(b.Ground) ? MathX.Lerp(y0, y1, t) - b.Deck - 0.5f : b.Ground;
-            float l0 = MathX.Max(30f, 2.5f * MathX.Abs(y0 - under)), l1 = MathX.Max(30f, 2.5f * MathX.Abs(y1 - under));
+            float l0 = MathX.Max(40f, 4f * MathX.Abs(y0 - under)), l1 = MathX.Max(40f, 4f * MathX.Abs(y1 - under));
             // (A bridge running off either end of the road, as page 1's does into its panel, has no abutment there.)
             float ramp = (b.S0 <= 1f ? 1f : MathX.SmoothStep(b.S0, b.S0 + l0, s))
                        * (b.S1 >= main.Length - 1f ? 1f : 1f - MathX.SmoothStep(b.S1 - l1, b.S1, s));
