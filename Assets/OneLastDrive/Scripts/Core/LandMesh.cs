@@ -203,31 +203,39 @@ namespace OneLastDrive.Core
         {
             var main = track.Main;
             float edge = main.HalfWidth + main.Shoulder;
-            float exact = main.BoundsHalfWidth + 6f;
             int rows = (int)Math.Ceiling((s1 - s0) / Step) + 1;
             int cols = Across.Length;
             var g = new GroundData();
             var idx = new int[rows, cols * 2];
-            var loc = default(TrackLocation);
+            var across = new int[2];
             for (int r = 0; r < rows; r++)
             {
                 float s = MathX.Min(s0 + r * Step, s1);
+                // Out from the road on each side only as far as this stretch is the nearest: on the inside of a tight bend
+                // the strip stops at the bend's centre, and short of a switchback's other leg, which draws its own (it ran
+                // on across the bend and the other leg, and laid land over the road; 30 Nov 2026).
+                for (int side = 0; side < 2; side++)
+                {
+                    float sign = side == 0 ? -1f : 1f;
+                    across[side] = cols - 1;
+                    for (int ci = 1; ci < cols; ci++)
+                    {
+                        var w = main.WorldAt(s, sign * (edge + Across[ci]));
+                        var n = land.NearestRoad(w.X, w.Z, edge + Across[ci] + 2f);
+                        if (n.Found && n.Path == 0 && MathX.Abs(n.MainS - s) > 12f) { across[side] = ci - 1; break; }
+                    }
+                }
                 for (int k = 0; k < cols * 2; k++)
                 {
                     int ci = k < cols ? cols - 1 - k : k - cols;
                     float sign = k < cols ? -1f : 1f;
+                    ci = Math.Min(ci, across[k < cols ? 0 : 1]);   // past the last of this stretch's own: folded onto it
                     float d = sign * (edge + Across[ci]);
                     var w = main.WorldAt(s, d);
-                    var p2 = new Vector2(w.X, w.Z);
                     var smp = land.Sample(w.X, w.Z);
-                    float y;
-                    if (ci == 0) y = w.Y - 0.08f;
-                    else if (MathX.Abs(d) <= exact)
-                    {
-                        loc = track.Locate(p2, loc);
-                        y = track.TerrainHeight(p2, loc);
-                    }
-                    else y = smp.Height;
+                    // The road's edge, then the land as the tiles and the props have it (Landscape.Height: beside one
+                    // stretch the simulation's own verge, between two climbing smoothly from one to the other).
+                    float y = ci == 0 ? w.Y - 0.08f : smp.Height;
                     idx[r, k] = g.Add(new Vector3(w.X, y, w.Z), Vector3.UnitY, smp.Mask);
                 }
             }

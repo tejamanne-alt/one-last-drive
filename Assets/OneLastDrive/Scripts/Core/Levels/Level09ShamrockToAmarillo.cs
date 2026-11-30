@@ -54,8 +54,12 @@ namespace OneLastDrive.Core.Levels
             b.ElevationAt(300, 1f).ElevationAt(480, 2f).ElevationAt(780, 2f).ElevationAt(900, -2f).ElevationAt(1000, 0f)
              .ElevationAt(1120, 6f).ElevationAt(1170, -1f).ElevationAt(1300, 0f).ElevationAt(1500, 4f).ElevationAt(1700, -3f)
              .ElevationAt(1900, 2f).ElevationAt(2100, 5f).ElevationAt(2320, 3f).ElevationAt(2500, -2f).ElevationAt(2700, 3f)
-             .ElevationAt(2850, 2f).ElevationAt(3200, 2f).ElevationAt(3380, 11f).ElevationAt(3425, 4f).ElevationAt(3600, -2f)
-             .ElevationAt(3800, 1f).ElevationAt(4000, 2f).ElevationAt(4500, 2f);
+             .ElevationAt(2850, 2f).ElevationAt(3200, 2f)
+             // The big crest: up 10 m and over, the road dropping 8 m in the next 35 and falling on, so a car at speed
+             // flies (about 1.4 s and 3 m over the road at 33 m/s) and comes down onto the falling road (the Unity
+             // check of 30 Nov 2026 found the first shape only lifted a wheel).
+             .ElevationAt(3385, 12f).ElevationAt(3420, 4f).ElevationAt(3470, -2f).ElevationAt(3600, -4f)
+             .ElevationAt(3800, 0f).ElevationAt(4000, 2f).ElevationAt(4500, 2f);
             var main = b.Build();
             main.HalfWidth = 4.4f;
             main.Shoulder = 2.6f;
