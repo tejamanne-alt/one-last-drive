@@ -517,9 +517,7 @@ namespace OneLastDrive.Game
                         shape.shapeType = ParticleSystemShapeType.Sphere;
                         shape.radius = h.Radius * 0.5f;
                         main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-                        var smokeR = go.GetComponent<ParticleSystemRenderer>();
-                        smokeR.sharedMaterial = ComicMaterials.FX;
-                        smokeR.maxParticleSize = 0.6f;
+                        ComicMaterials.UseEffect(go.GetComponent<ParticleSystemRenderer>(), ComicMaterials.FX, 0.6f);
                         break;
                 }
                 go.transform.position = Conv.V(h.Position) + Vector3.up * 0.03f;
@@ -550,9 +548,7 @@ namespace OneLastDrive.Game
             em.rateOverTime = 0f;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Sphere;
-            var r = go.GetComponent<ParticleSystemRenderer>();
-            r.sharedMaterial = mat;
-            r.maxParticleSize = maxScreen;     // (of the screen's height: nothing near the camera fills the screen)
+            ComicMaterials.UseEffect(go.GetComponent<ParticleSystemRenderer>(), mat, maxScreen);   // (nothing near the camera fills the screen)
             return ps;
         }
 
@@ -644,9 +640,7 @@ namespace OneLastDrive.Game
             shape.shapeType = ParticleSystemShapeType.Sphere;
             shape.radius = 0.4f;
             main.startSize = new ParticleSystem.MinMaxCurve(0.06f, 0.2f);       // chips, not puffs
-            var r = go.GetComponent<ParticleSystemRenderer>();
-            r.sharedMaterial = ComicMaterials.FXChip;
-            r.maxParticleSize = 0.05f;
+            ComicMaterials.UseEffect(go.GetComponent<ParticleSystemRenderer>(), ComicMaterials.FXChip, 0.05f);
             return ps;
         }
 

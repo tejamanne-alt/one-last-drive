@@ -25,7 +25,7 @@ So the game draws a realistic picture (no dots, bands or hatching in the materia
 | `Resources/Shaders/ComicPostFX.shader`, `ComicPrint.cginc` | The film (tone curve, grade) and the comic print |
 | `Resources/Shaders/ComicHorizon.shader`, `ComicHorizonPaint.cginc` | The far land's silhouettes, lit as buttes, tree lines and swells |
 | `Resources/Shaders/ComicWire.shader` | The wires between telephone poles, never thinner than a pixel |
-| `Resources/Shaders/ComicUnlit.shader` | Decals, particles, additive glows |
+| `Resources/Shaders/ComicUnlit.shader` | Decals, particles, additive glows. Particle renderers take it through `ComicMaterials.UseEffect`, which gives them exactly the vertex data it reads (position, colour, uv): with Unity's default streams the iPhone drew every flame and smoke puff as a hard square (30 Nov 2026) |
 | `Scripts/Game/Rendering/ComicMaterials.cs` | Shared materials, per-object colours, the look's globals |
 | `Resources/Materials/ComicToon.mat`, `ComicFoliage.mat` | The two shaders drawn instanced, as material assets with instancing on: a build keeps a shader's instanced variants only for such an asset (the leaves had none until 29 Nov 2026 and never drew on the phone) |
 | `Scripts/Game/Rendering/ComicPostFX.cs` | The camera's film and print, and their settings |
@@ -198,7 +198,9 @@ print against its comic patch by patch (colour as CIELAB delta E, detail at thre
   the corners, and the plates a hair out of register.
 
 The game's beats go over it: the plates jumping out of register on an impact, speed lines while boosting, the hurt
-vignette, the impact flash, the faded print for pause and fail.
+vignette, the impact flash, the faded print for pause and fail. The hurt vignette is the frame's edges darkening and
+reddening, smooth as a lens's (until 30 Nov 2026 a halftone of ink dots, which on the phone covered the whole frame
+in speckle while the engine smoked).
 
 ![Level 3 in the preview: the film, then printed](previews/look_level3.jpg)
 

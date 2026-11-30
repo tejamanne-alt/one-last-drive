@@ -108,6 +108,25 @@ namespace OneLastDrive.Game.Rendering
         /// <summary>Additive glow with a radial falloff and no texture: the pickups' rings.</summary>
         public static Material FXGlow => _fxGlow != null ? _fxGlow : (_fxGlow = Effect("ComicFXGlow", true, null, true, 0f));
 
+        /// <summary>
+        /// A particle renderer drawn with an effect material: the material, the largest a particle may stand on screen
+        /// (a share of its height), and the vertex data exactly as ComicUnlit reads it, position, colour, uv, nothing
+        /// else. With Unity's default streams (a normal between position and colour) the iPhone (Metal) read the
+        /// particles' corner normals as their colour and lost their uvs: every fire and smoke puff drew as a hard square
+        /// shaded corner to corner (owner's playtests, 29 and 30 Nov 2026); the same build on OpenGL drew them right.
+        /// </summary>
+        public static void UseEffect(ParticleSystemRenderer r, Material material, float maxScreen)
+        {
+            r.sharedMaterial = material;
+            r.maxParticleSize = maxScreen;
+            r.SetActiveVertexStreams(EffectStreams);
+        }
+
+        private static readonly List<ParticleSystemVertexStream> EffectStreams = new List<ParticleSystemVertexStream>
+        {
+            ParticleSystemVertexStream.Position, ParticleSystemVertexStream.Color, ParticleSystemVertexStream.UV,
+        };
+
         private static Material Effect(string name, bool additive, Texture2D tex, bool radial, float nearFade)
         {
             EnsureGlobals();
