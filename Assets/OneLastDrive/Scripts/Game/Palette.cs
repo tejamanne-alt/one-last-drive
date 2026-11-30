@@ -87,8 +87,10 @@ namespace OneLastDrive.Game
             {
                 // The land keeps its own colours at night: the moon lights it as it lights the grass, trees and cars
                 // (darkening the colours themselves left the ground three times darker than the grass on it, which
-                // glowed white beside it). Only the far silhouettes, unlit, take the night's colours.
-                c.Silhouettes = new[] { Hex("#0E1026"), Hex("#151834"), Hex("#1D2142") };
+                // glowed white beside it). Only the far silhouettes, unlit, take the night's colours: near black, a
+                // little cool, as L7's far land is (they were indigo, from the violet night the look test took out, and
+                // stood along the horizon as a saturated blue strip in the game's frame; 30 Nov 2026).
+                c.Silhouettes = new[] { Hex("#111216"), Hex("#16181D"), Hex("#1C1F25") };
             }
             return c;
         }
