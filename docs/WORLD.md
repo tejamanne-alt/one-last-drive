@@ -48,6 +48,9 @@ On tight bends:
 - **Wrecks** aren't scattered into bends under 100 m radius (`LevelKit.Wrecks`): the line is narrow there, and a car
   running wide has nowhere to go.
 - **A town's ground** belongs to its own stretch of road: a switchback climbing to Springfield was paved over.
+- **The fine ground beside the road** (`RoadStrip`) reaches out only as far as its own stretch is the nearest road:
+  it stops at a tight bend's centre and short of a switchback's other leg, where it used to run on and lay land over
+  the road (`TheRoadsideStripNeverLaysLandOverTheRoad`). It draws the land as the tiles and props have it.
 
 ## The land (Core/Land.cs, Core/LandMesh.cs)
 

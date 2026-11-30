@@ -228,6 +228,37 @@ public class CoreTests
         Assert.True(worst < 0.8f, $"steepest {worst:0.00} m/m");
     }
 
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(8)]
+    [InlineData(9)]
+    public void TheRoadsideStripNeverLaysLandOverTheRoad(int level)
+    {
+        // The fine ground beside the road stops at a bend's centre and short of another stretch (it ran on across tight
+        // bends and laid land over the road; 30 Nov 2026): no triangle of it, chunk by chunk, sits on the tarmac.
+        var def = LevelRegistry.Build(level);
+        var land = new Landscape(def);
+        var roads = new RoadIndex(def.Track, true);
+        var main = def.Track.Main;
+        int over = 0, tris = 0;
+        for (float s0 = 0f; s0 < main.Length; s0 += 100f)
+        {
+            var g = RoadStrip.Build(def.Track, land, s0, MathX.Min(s0 + 100f, main.Length));
+            for (int t = 0; t < g.T.Count; t += 3)
+            {
+                Vector3 a = g.V[g.T[t]], b = g.V[g.T[t + 1]], c = g.V[g.T[t + 2]];
+                if (Vector3.Cross(b - a, c - a).Length() < 0.01f) continue;   // folded onto the last vertex
+                tris++;
+                var m = (a + b + c) / 3f;
+                var n = roads.Nearest(m.X, m.Z, 20f);
+                if (n.Found && n.Dist < n.Half - 0.5f) over++;
+            }
+        }
+        _out.WriteLine($"L{level}: {over} of {tris} strip triangles on the tarmac");
+        Assert.Equal(0, over);
+    }
+
     [Fact]
     public void PropsLaidPastATightBendAreTakenUp()
     {

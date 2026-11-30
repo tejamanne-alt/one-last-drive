@@ -272,9 +272,9 @@ namespace OneLastDrive.Core
             float bump = _track.OffroadBumpiness * Noise.Value2D(x * 0.35f, z * 0.35f, _track.TerrainSeed) - 0.15f;
             float edge = n.Half + n.Shoulder;
             if (n.Dist <= edge) return n.Y - 0.05f;
-            // Right by the road its own height (what the car drives on off the tarmac); from 2 m past the shoulder the
-            // roads' height carried out into the land (RoadIndex.BlendY), smooth between stretches.
-            float roadY = MathX.Lerp(n.Y, _roads.BlendY(x, z, n.Y), MathX.SmoothStep(edge + 2f, edge + 14f, n.Dist));
+            // Right by the road its own height (what the car drives on off the tarmac, the simulation's terrain); from 4 m
+            // past the shoulder the roads' height carried out into the land (RoadIndex.BlendY), smooth between stretches.
+            float roadY = MathX.Lerp(n.Y, _roads.BlendY(x, z, n.Y), MathX.SmoothStep(edge + 4f, edge + 18f, n.Dist));
             float verge = roadY + MathX.SmoothStep(edge, edge + 4f, n.Dist) * bump;
             float w = MathX.SmoothStep(n.Bounds + 6f, n.Bounds + 96f, n.Dist);
             return MathX.LerpUnclamped(verge, land, w);
