@@ -328,6 +328,14 @@ namespace OneLastDrive.Game
         // attract), the HUD drawn from OnGUI as GameFlow draws it, touch UI on as on a phone, the car 150 m short of the
         // first landmark facing it; then a real tap on PHOTO through the Input System's Touchscreen, alone, then with a
         // second finger already on GAS. Every frame logged.
+        // DIAG: OnGUI only runs in a windowed player, and under Xvfb that window never has focus, which pauses the game
+        // (ProjectSetup sets runInBackground off): keep running for the photo test.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void DiagRunInBackground()
+        {
+            if (Arg("-photoCapture") != null) { Application.runInBackground = true; Debug.Log("[PhotoDiag] runInBackground on"); }
+        }
+
         private DriveSession _diagHud;
         private InputRouter _diagInput;
 
