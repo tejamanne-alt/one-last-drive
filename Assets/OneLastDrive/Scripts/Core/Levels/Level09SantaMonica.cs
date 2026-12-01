@@ -71,15 +71,19 @@ namespace OneLastDrive.Core.Levels
             var track = new TrackNetwork { TerrainSeed = 99, ScenicHillHeight = 5f };
             track.AddMain(main);
             def.Track = track;
+            // Southern California's dry land: open scrub and small dark trees, no fields (it was Illinois's land, with corn
+            // walls, hay bales and cottonwoods along the freeway, until 1 Dec 2026; the desert style stands in until
+            // there is a coastal one). The San Gabriel Mountains to the north on the horizon.
             def.Land = new LandDef
             {
-                Style = LandStyle.Cornbelt,
+                Style = LandStyle.Desert,
                 Seed = 9,
                 GridAngleDeg = 0f,
                 Relief = 3f,
                 FarmChance = 0f,
-                TreeLines = 0.1f,
+                TreeLines = 0f,
                 SeaFrom = 300f - 75f, SeaTo = 300f + 75f,   // the Pacific, flat to the horizon off the pier
+                RangeFrom = 15f, RangeTo = 95f, RangeHeight = 420f,
             };
             def.Land.Towns.Add(new TownZone { Name = "Los Angeles", S0 = 700f, S1 = 3500f, Depth = 160f });
             def.Land.Towns.Add(new TownZone { Name = "Santa Monica", S0 = 3620f, S1 = ShoreS - 120f, Depth = 140f, Downtown = true });

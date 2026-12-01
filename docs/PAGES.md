@@ -439,6 +439,9 @@ tests, not played). The chase camera; the Stallion.
 - **The car** is the Vance Thoroughbred, the last car, with a full tank (the page takes about 70 litres of its 90).
 - **The light:** golden hour for the chase. From the drift to the hand-off it eases to the sun touching the water
   (the "california" palette's GoldenHour and Dusk).
+- **The land** is dry scrub and small dark trees on open ground (`LandStyle.Desert`, no saguaros) until there is a
+  coastal style, with the San Gabriel Mountains north on the horizon (`LandDef.RangeFrom` 15, `RangeTo` 95). Until
+  1 Dec 2026 it was Illinois's: corn walls, hay bales and cottonwoods along the Los Angeles freeways.
 - **The sea** (`LandDef.Rivers`, `SeaFrom`/`SeaTo`): the Pacific is a river 6 km wide past the shore. The horizon's
   hills sink to the water's line over 150 degrees facing it (`HorizonPlan.For`).
 - **Bishop's Prelate** comes up behind at 1,150 m:

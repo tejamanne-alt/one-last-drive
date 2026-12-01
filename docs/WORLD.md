@@ -72,7 +72,8 @@ On tight bends:
   in Oklahoma): quarter-mile cells cut into one to three strips, each a crop from the style's table (corn, soy,
   stubble, plowed, pasture, fallow; wheat, red dirt, scrub), rows the long way of the strip, a grass margin and an
   ink line round each, gravel section roads with their wheel tracks on every mile line.
-- **The desert** (`LandStyle.Desert`, since 1 Dec 2026: pages 7 and 8). The owner's recording of page 8 showed
+- **The desert** (`LandStyle.Desert`, since 1 Dec 2026: pages 7 and 8, and page 9's dry Los Angeles until there is a
+  coastal style). The owner's recording of page 8 showed
   Arizona planted as Oklahoma, with hay bales, prairie grass and farmhouses: "the look doesn't match with the look art
   references". Open desert has no fields, farms or section roads (`Landscape.Open`).
   - **Ground.** Patches a few hundred metres across, picked by a smooth noise (`Landscape.ValueNoise`, the shader's
