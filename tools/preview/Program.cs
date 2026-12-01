@@ -1,7 +1,7 @@
 // Exports a view of a level for render_look.py: the land's tiles and the strip beside the road (Core's LandTiles and
 // RoadStrip), the road (Core's RoadSurface), the towns' streets, the scenery and props, Cal's car in its lane, the
 // horizon's layers and the look (Game/Palette.cs), all as the game builds them.
-//   dotnet run --project tools/preview -- <level 3|8> <main-road metres> <out dir> [chase|high|farm|tree]
+//   dotnet run --project tools/preview -- <page 1-9, or 0 for the old Springfield> <main-road metres> <out dir> [chase|high|farm|tree|panel]
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -23,7 +23,7 @@ static class LandPreview
         float mainS = float.Parse(a[1], CultureInfo.InvariantCulture);
         string outDir = a[2];
         Directory.CreateDirectory(outDir);
-        LevelDef def = level == 6 ? Level06Caprock.Build() : Level03Springfield.Build();
+        LevelDef def = level == 0 ? Level03Springfield.Build() : LevelRegistry.Build(level);
         // PREVIEW_TIME=Afternoon (any TimeOfDay) draws the level at another hour: to see its land by daylight.
         var hour = Environment.GetEnvironmentVariable("PREVIEW_TIME");
         if (!string.IsNullOrEmpty(hour)) def.Time = (TimeOfDay)Enum.Parse(typeof(TimeOfDay), hour);
@@ -95,6 +95,26 @@ static class LandPreview
                 at = new Vector3(pc.X, def.Track.PropGround(new Vector2(pc.X, pc.Z), land.Height) + 3.5f, pc.Z);
             }
         }
+        float hfov = 64f;
+        if (a.Length > 3 && a[3] == "panel" && def.Panel != null)
+        {
+            // The Panel Run's camera at the end of the page, as SideRig.Rail places it, with the car where the frame has
+            // it (CarX across, CarLow up) and at the frame's lens.
+            var pr = def.Panel;
+            float aspect = 2868f / 1320f;
+            float lead = pr.Side * (1f - 2f * pr.CarX);
+            float sa = Math.Clamp(mainS + lead * pr.Distance * MathF.Tan(pr.HFov * 0.5f * MathF.PI / 180f), 0f, main.Length);
+            var fr = main.Sample(sa);
+            var right = new Vector3(fr.Right.X, 0f, fr.Right.Y) * pr.Side;
+            var mid = main.WorldAt(sa, main.HalfWidth * 0.5f);
+            eye = mid + right * pr.Distance;
+            eye.Y = MathF.Max(mid.Y + pr.Height, def.Track.PropGround(new Vector2(eye.X, eye.Z), land.Height) + 1.2f);
+            float vfov = 2f * MathF.Atan(MathF.Tan(pr.HFov * 0.5f * MathF.PI / 180f) / aspect);
+            float down = MathF.Atan2(eye.Y - car.Y, pr.Distance);
+            float aim = MathF.Atan((1f - 2f * pr.CarLow) * MathF.Tan(vfov * 0.5f));
+            at = eye - right * pr.Distance + Vector3.UnitY * (-MathF.Tan(down - aim) * pr.Distance);
+            hfov = pr.HFov;
+        }
         if (a.Length > 3 && a[3] == "high")
         {
             // A look over the land from above and behind, to judge how it's laid out.
@@ -155,9 +175,9 @@ static class LandPreview
         }
 
         var sb = new StringBuilder();
-        sb.Append("{\"car\":{\"model\":\"").Append(VehicleCatalog.Stallion).Append("\",\"pos\":[").Append(F(car.X)).Append(',').Append(F(car.Y)).Append(',').Append(F(car.Z))
+        sb.Append("{\"car\":{\"model\":\"").Append(def.ForcedVehicle ?? VehicleCatalog.Stallion).Append("\",\"pos\":[").Append(F(car.X)).Append(',').Append(F(car.Y)).Append(',').Append(F(car.Z))
           .Append("],\"yaw\":").Append(F(f.Yaw * 180f / MathF.PI)).Append(",\"fwd\":[").Append(F(fwd.X)).Append(",0,").Append(F(fwd.Z)).Append("]},");
-        sb.Append("\"view\":\"").Append(a.Length > 3 ? a[3] : "chase").Append("\",");
+        sb.Append("\"view\":\"").Append(a.Length > 3 ? a[3] : "chase").Append("\",\"hfov\":").Append(F(hfov)).Append(',');
         sb.Append("\"eye\":[").Append(F(eye.X)).Append(',').Append(F(eye.Y)).Append(',').Append(F(eye.Z)).Append("],");
         sb.Append("\"at\":[").Append(F(at.X)).Append(',').Append(F(at.Y)).Append(',').Append(F(at.Z)).Append("],");
         sb.Append("\"tiles\":").Append(keys.Count).Append(',');
@@ -188,6 +208,7 @@ static class LandPreview
         sb.Append("\"gravel\":").Append(C(colors.Gravel)).Append(",\"gravelHalf\":").Append(F(Landscape.FarmRoadHalf)).Append(',');
         sb.Append("\"margin\":").Append(C(colors.Margin)).Append(",\"lawn\":").Append(C(colors.Lawn)).Append(",\"lot\":").Append(C(colors.Lot)).Append(",\"wild\":").Append(C(colors.Wild)).Append(',');
         sb.Append("\"night\":").Append(def.Time == TimeOfDay.Night ? "true" : "false").Append(',');
+        sb.Append("\"open\":").Append(land.Open ? "true" : "false").Append(',');
         var mn = NightSky.MilkyNormal(look);
         sb.Append("\"look\":{\"milkyNormal\":[").Append(F(mn.x)).Append(',').Append(F(mn.y)).Append(',').Append(F(mn.z)).Append("],\"skyTop\":").Append(C(look.SkyTop)).Append(",\"skyHorizon\":").Append(C(look.SkyHorizon)).Append(",\"fog\":").Append(C(look.FogColor))
           .Append(",\"fogStart\":").Append(F(look.FogStart)).Append(",\"fogEnd\":").Append(F(look.FogEnd)).Append(",\"sun\":").Append(C(look.SunColor))

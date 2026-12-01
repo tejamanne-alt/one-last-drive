@@ -492,7 +492,7 @@ def main():
         eye, at, vfov = chase(car["pos"], car["fwd"], carm["width"], carm["rear"] - 0.3, wheelbase * 0.5, a.speed)
     else:
         eye, at = np.array(view["eye"]), np.array(view["at"])
-        vfov = 2 * math.degrees(math.atan(math.tan(math.radians(64 / 2)) / (W / H)))
+        vfov = 2 * math.degrees(math.atan(math.tan(math.radians(view.get("hfov", 64) / 2)) / (W / H)))
     far = 2800.0
     proj = perspective(vfov, W / H, 0.3, far)
     vmat = look_at(gl(eye), gl(at))
@@ -537,7 +537,7 @@ def main():
         "_OLD_LandVerge": tuple(lin(view["verge"]) + [view["vergeMottle"]]), "_OLD_LandGravel": tuple(lin(view["gravel"]) + [view["gravelHalf"]]),
         "_OLD_LandMargin": tuple(lin(view["margin"]) + [1.0]), "_OLD_LandLawn": tuple(lin(view["lawn"]) + [1.0]),
         "_OLD_LandLot": tuple(lin(view["lot"]) + [1.0]), "_OLD_LandWild": tuple(lin(view["wild"]) + [1.0]),
-        "_OLD_LandDetail": (1.0, 0.45 if night else 1.0, 1.0, 0.0),
+        "_OLD_LandDetail": (1.0, 0.45 if night else 1.0, 1.0, 1.0 if view.get("open") else 0.0),
     }
     # The ground photos, as GroundPhotos.Bind sets them.
     plan = view.get("photos")

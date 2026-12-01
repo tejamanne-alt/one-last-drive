@@ -50,8 +50,8 @@ interchanges, the truss, Bishop's roll) need no image.
 | 7, Hunted | The Mojave Syndicate's searchlight truck: a black pickup with a lamp on a mast | The Rust Saints' raider, with a lamp and its shaft drawn by the game (`HuntView`) | `Level07OldTown.cs`: the lamps; `HuntView.cs` |
 | 7, Hunted | The Syndicate's chase trucks | The Rust Saints' bikes and raiders | `Level07OldTown.cs`: `GangBike`, `GangRaider` |
 | 7, Hunted | The locked garage off the plaza, the Stratos under a sheet | The Route 66 garage | `Level07OldTown.cs`: `k.Building("garage", ...)` |
-| 7, Hunted | The Sandia Mountains, black against the dawn | The land's own buttes on the horizon (`ButteHeight`) | `Level07OldTown.cs`: `def.Land` |
-| 8, The watch | Saguaro cacti, frame 8's foreground one above all | Drawn by the game: a ribbed green column with two arms bent up (`Game/Saguaro.cs`) | `Level08BlackCanyon.cs`: `k.Prop("saguaro", ...)` |
+| 7, Hunted | The Sandia Mountains, black against the dawn | A range on the horizon east of Old Town (`LandDef.RangeFrom`, `RangeTo`, `RangeHeight`) | `Level07OldTown.cs`: `def.Land` |
+| 8, The watch | Saguaro cacti, frame 8's one above all | Drawn by the game: a ribbed olive column with two arms bent up (`Game/Saguaro.cs`), planted through the desert | `Level08BlackCanyon.cs`: `k.Prop("saguaro", ...)`; `LandDef.Saguaros` (`SceneryPlan.DesertPlants`) |
 | 8, The watch | Bishop's Dominion Prelate: a heavy, black, armoured luxury car | The Bulwark M7, painted black | `Vehicles.cs`: `BishopPrelate`, `Model = Bulwark` |
 | 8, The watch | The Verde Valley's red cliffs | The land's own red buttes (`ButteHeight = 120`) and red rock boulders | `Level08BlackCanyon.cs`: `def.Land` |
 | 8, The watch | Heat shimmer over the road | None yet | |

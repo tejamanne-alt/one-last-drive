@@ -71,16 +71,17 @@ namespace OneLastDrive.Core
             Farmsteads.AddRange(land.LevelFarms);          // the level's own farms: the others keep away from them
             HighwayFarms();
             foreach (var (cu, cv) in cells) Farmsteads_(cu, cv);
-            foreach (var (cu, cv) in cells) Hedgerows(cu, cv);
+            if (!_land.Open) foreach (var (cu, cv) in cells) Hedgerows(cu, cv);   // no field edges in the desert
             if (_def.Style == LandStyle.Cornbelt) foreach (var (cu, cv) in cells) Woodlot(cu, cv);
-            foreach (var (cu, cv) in cells) Poles(cu, cv);
+            if (!_land.Open) foreach (var (cu, cv) in cells) Poles(cu, cv);     // the desert has no section roads to line
             foreach (var (cu, cv) in cells) Bales(cu, cv);
             if (_def.WindFarm) foreach (var (cu, cv) in cells) Turbines(cu, cv);
             if (_def.Style == LandStyle.RedPlains) Pumpjacks(cells);
-            if (_def.Style == LandStyle.RedPlains) Outcrops(cells);
+            if (_land.RedRock) Outcrops(cells);
             if (_def.Style == LandStyle.Cornbelt) Landmarks(cells);
             if (_def.Style == LandStyle.RedPlains) Cedars(cells);
             if (_def.Style == LandStyle.Cornbelt) Fieldstones(cells);
+            if (_land.Open) DesertPlants(cells);
             RiverTrees();
             if (_def.OpenSide != 0) Pieces.RemoveAll(p => _land.OnOpenSide(p.X, p.Z, 60f));   // the side-on camera's side
         }
@@ -209,6 +210,9 @@ namespace OneLastDrive.Core
         /// </summary>
         private void HighwayFarms()
         {
+            // None where the level has no farms (the cities, the desert): until 1 Dec 2026 these were laid regardless,
+            // and the owner's recording of page 8 showed farmhouses and hay bales in Arizona.
+            if (_def.FarmChance <= 0f || _land.Open) return;
             var main = _land.Track.Main;
             bool corn = _def.Style == LandStyle.Cornbelt;
             var rng = new Rng(_def.Seed * 7919 + 211);
@@ -417,6 +421,42 @@ namespace OneLastDrive.Core
                     if (!Free(p.X, p.Y, 80f) || _land.Cleared(p.X, p.Y) || NearFarm(p.X, p.Y, 100f)) continue;
                     Pieces.Add(new ScenePiece("tree_cedar", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.6f, 1.25f)));
                 }
+        }
+
+        /// <summary>
+        /// The desert's plants (owner, 1 Dec 2026: the new pages should match the look art; frame 8 is a saguaro over dense
+        /// dark scrub under red cliffs): creosote bushes thick near the road and thinning out, and in the Sonoran
+        /// desert (LandDef.Saguaros, page 8) saguaros standing through them, or else New Mexico's junipers (page 7).
+        /// Fewer the further from the road, where the ground's own painted scrub (ComicGroundPaint.cginc) carries it.
+        /// </summary>
+        private void DesertPlants(List<(int cu, int cv)> cells)
+        {
+            float sec = Landscape.Section;
+            foreach (var (cu, cv) in cells)
+            {
+                for (int k = 0; k < 160; k++)
+                {
+                    var p = _land.FromGrid((cu + H(cu, cv, 300 + k)) * sec, (cv + H(cu, cv, 1340 + k)) * sec);
+                    float off = _land.OffRoad(p.X, p.Y);
+                    if (off > 380f || H(cu, cv, 2380 + k) > 1f - MathX.SmoothStep(40f, 380f, off)) continue;   // thick near, thin out
+                    if (!Free(p.X, p.Y, 18f) || _land.Cleared(p.X, p.Y) || _land.FieldAt(p.X, p.Y).Crop == Crop.RedDirt) continue;
+                    // Creosote 1 to 2.5 m tall (the bush model is 1.5 m), and now and then a small juniper.
+                    bool tree = H(cu, cv, 2700 + k) < 0.06f;
+                    Pieces.Add(tree ? new ScenePiece("tree_cedar", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.32f, 0.5f))
+                                    : new ScenePiece("bush", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.75f, 1.5f)));
+                }
+                for (int k = 0; k < 24; k++)
+                {
+                    var p = _land.FromGrid((cu + H(cu, cv, 420 + k)) * sec, (cv + H(cu, cv, 450 + k)) * sec);
+                    float off = _land.OffRoad(p.X, p.Y);
+                    float keep = _def.Saguaros ? 1f - 0.85f * MathX.SmoothStep(120f, 900f, off) : 0.25f;
+                    if (H(cu, cv, 480 + k) > keep || off > 1400f) continue;
+                    if (!Free(p.X, p.Y, 16f) || _land.Cleared(p.X, p.Y)) continue;
+                    Pieces.Add(_def.Saguaros
+                        ? new ScenePiece("saguaro", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.7f, 1.3f))
+                        : new ScenePiece("tree_cedar", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.45f, 0.9f)));
+                }
+            }
         }
 
         /// <summary>

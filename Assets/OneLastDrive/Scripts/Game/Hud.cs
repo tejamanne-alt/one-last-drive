@@ -709,6 +709,13 @@ namespace OneLastDrive.Game
                 GUI.Label(new Rect(r.x, r.y + 70, r.width, 20), "WHIP ITS BACK WHEELS: DRIFT INTO IT", s);
                 return;
             }
+            if (b.Def.Heavy)
+            {
+                // Bishop's Prelate (pages 8 and 9): too heavy to ram, so no tanks or winch to break; the bar says what
+                // to do instead. (The recording of 1 Dec 2026 showed the tow rig's tanks and winch under his name.)
+                GUI.Label(new Rect(r.x, r.y + 50, r.width, 34), "TOO HEAVY TO RAM: STAY AHEAD OF HIM", ComicGui.Style(false, 20, Color.white, TextAnchor.MiddleCenter));
+                return;
+            }
             for (int i = 0; i < 3; i++)
             {
                 float bx = r.x + 20f + i * (bw + 20f);

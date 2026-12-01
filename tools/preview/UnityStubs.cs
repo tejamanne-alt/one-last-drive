@@ -24,6 +24,25 @@ namespace UnityEngine
     {
         public float x, y, z;
         public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; }
+        /// <summary>A plain blend, normalised: the preview only lerps sun directions a few degrees apart.</summary>
+        public static Vector3 Slerp(Vector3 a, Vector3 b, float t)
+        {
+            t = Math.Clamp(t, 0f, 1f);
+            float x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, z = a.z + (b.z - a.z) * t;
+            float m = MathF.Sqrt(x * x + y * y + z * z);
+            return m > 1e-6f ? new Vector3(x / m, y / m, z / m) : a;
+        }
+    }
+
+    public static class Mathf
+    {
+        public static float Lerp(float a, float b, float t) => a + (b - a) * Math.Clamp(t, 0f, 1f);
+        public static float Clamp01(float v) => Math.Clamp(v, 0f, 1f);
+    }
+
+    public static class Debug
+    {
+        public static void Log(object o) => Console.Error.WriteLine(o);
     }
 
     public static class ColorUtility
@@ -35,6 +54,11 @@ namespace UnityEngine
             int v(int i) => int.Parse(s.Substring(i, 2), NumberStyles.HexNumber);
             c = new Color(v(1) / 255f, v(3) / 255f, v(5) / 255f, s.Length >= 9 ? v(7) / 255f : 1f);
             return true;
+        }
+        public static string ToHtmlStringRGB(Color c)
+        {
+            int b(float v) => (int)MathF.Round(Math.Clamp(v, 0f, 1f) * 255f);
+            return $"{b(c.r):X2}{b(c.g):X2}{b(c.b):X2}";
         }
     }
 }

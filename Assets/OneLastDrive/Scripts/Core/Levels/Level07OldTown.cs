@@ -69,13 +69,15 @@ namespace OneLastDrive.Core.Levels
             def.Track = track;
             def.Land = new LandDef
             {
-                Style = LandStyle.RedPlains,
+                Style = LandStyle.Desert,     // the high desert round Albuquerque: junipers, no fields (1 Dec 2026)
                 Seed = 7,
                 GridAngleDeg = 0f,
                 Relief = 2f,
                 FarmChance = 0f,
-                TreeLines = 0.05f,
-                ButteHeight = 60f,          // the Sandia Mountains standing in, black against the dawn
+                TreeLines = 0f,
+                ButteHeight = 60f,
+                // The Sandia Mountains, 15 to 20 km east of Old Town, 1,700 m over it: black against the dawn (frame 7).
+                RangeFrom = 35f, RangeTo = 125f, RangeHeight = 650f,
             };
             def.Land.Towns.Add(new TownZone { Name = "Old Town", S0 = 0f, S1 = 2600f, Depth = 110f });
 
@@ -116,7 +118,8 @@ namespace OneLastDrive.Core.Levels
 
             // ---------------- the end: frame 7, the adobe walls on the far side
             Walls(k, def, 1800f, 2600f, new[] { (GarageS, -1f) });
-            Walls(k, def, PanelStart - 120f, End + 40f, null, 1f);
+            // (Single-storey walls with yards between: the two-storey fronts stood over the Sandias; 1 Dec 2026.)
+            Walls(k, def, PanelStart - 120f, End + 40f, null, 1f, true);
             def.Panel = new PanelRunDef
             {
                 StartS = PanelStart,
@@ -144,7 +147,8 @@ namespace OneLastDrive.Core.Levels
         /// Lines a stretch of road with Old Town's walls (the buff and low stores standing in for adobe; docs/MODELS_NEEDED.md),
         /// fronts 6.5 m off the road's middle, door to door, leaving the bends clear and a side street at each lamp.
         /// </summary>
-        private static void Walls(LevelKit k, LevelDef def, float from, float to, (float s, float side)[] gaps, float only = 0f)
+        /// <param name="low">Only the low stores, a yard's width between them, so the mountains show over and between.</param>
+        private static void Walls(LevelKit k, LevelDef def, float from, float to, (float s, float side)[] gaps, float only = 0f, bool low = false)
         {
             var main = def.Track.Main;
             foreach (float side in new[] { -1f, 1f })
@@ -157,8 +161,9 @@ namespace OneLastDrive.Core.Levels
                     float turn = MathX.Abs(MathX.WrapAngle(main.Sample(MathX.Min(s + 26f, main.Length)).Yaw - main.Sample(MathX.Max(s - 26f, 0f)).Yaw));
                     bool street = false;
                     if (gaps != null) foreach (var g in gaps) street |= g.side == side && MathX.Abs(s - g.s) < 16f;
+                    if (low) { buff = false; front = 14f; deep = 16f; }
                     if (turn < 0.15f && !street) k.Building(buff ? "store_buff" : "store_low", s, side * (6.5f + deep * 0.5f));
-                    s += front + 1.5f;
+                    s += front + (low ? 22f : 1.5f);
                     buff = !buff;
                 }
             }

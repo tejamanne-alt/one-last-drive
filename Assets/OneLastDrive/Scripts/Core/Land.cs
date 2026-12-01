@@ -9,6 +9,11 @@ namespace OneLastDrive.Core
     {
         Cornbelt,   // Illinois: flat to gently rolling corn and soybean ground on the section-line grid
         RedPlains,  // western Oklahoma: red soil, wheat and pasture, rolling, with red buttes off toward Texas
+        // Arizona and New Mexico (pages 7 and 8): open desert, no fields, farms or section roads. Red dirt, caliche and
+        // creosote flats in patches, red rock near the road and cliffs behind it. In the owner's recording of
+        // 1 Dec 2026 page 8 was planted as Oklahoma (hay bales, prairie grass, farmhouses): "the look doesn't match with
+        // the look art references".
+        Desert,
     }
 
     /// <summary>What grows in a field (the view picks the colours for the style and the hour).</summary>
@@ -42,6 +47,8 @@ namespace OneLastDrive.Core
         public float TreeLines = 0.3f;     // share of field edges with a hedge of trees
         public bool WindFarm;              // rows of wind turbines on the high ground
         public float ButteHeight;          // red buttes and mesas far off the road (0: none)
+        public float ButteFrom = 700f;     // metres off the road where they start to rise (page 8's red cliffs are nearer)
+        public bool Saguaros;              // the Sonoran desert's saguaros through the scrub (page 8); else junipers (page 7)
         /// <summary>
         /// In a side-on level, the side of the road the camera stands on (1 right, -1 left, 0 none): no corn, trees or
         /// tall grass grow there by the road, so nothing stands between the camera and the car, and the country behind
@@ -62,6 +69,9 @@ namespace OneLastDrive.Core
         // Two great mesas on the horizon between these bearings, degrees, one near each end (page 6's frame 5: the
         // two mesa silhouettes under the Milky Way).
         public float MesasFrom, MesasTo;
+        // A mountain range on the horizon between these bearings, degrees (page 7's Sandias east of Old Town), its crest
+        // RangeHeight metres high at the horizon's distance, tapering at both ends.
+        public float RangeFrom, RangeTo, RangeHeight = 600f;
     }
 
     /// <summary>
@@ -244,6 +254,23 @@ namespace OneLastDrive.Core
 
         private float H(float a, float b, float salt) => Hash12(a + Def.Seed * 17.13f + salt * 3.7f, b - Def.Seed * 7.71f + salt * 11.3f);
 
+        /// <summary>Smooth value noise, 0..1, on Hash12: the shader's OLD_ValueNoise, number for number.</summary>
+        public static float ValueNoise(float x, float y)
+        {
+            float ix = (float)Math.Floor(x), iy = (float)Math.Floor(y);
+            float fx = x - ix, fy = y - iy;
+            float ux = fx * fx * (3f - 2f * fx), uy = fy * fy * (3f - 2f * fy);
+            float a = Hash12(ix, iy), b = Hash12(ix + 1f, iy), c = Hash12(ix, iy + 1f), d = Hash12(ix + 1f, iy + 1f);
+            float ab = a + (b - a) * ux, cd = c + (d - c) * ux;
+            return ab + (cd - ab) * uy;
+        }
+
+        /// <summary>Open country: no fields, farm roads or farms (the desert).</summary>
+        public bool Open => Def.Style == LandStyle.Desert;
+
+        /// <summary>Red rock country: the swells, buttes and rough ground of the plains and the desert.</summary>
+        public bool RedRock => Def.Style == LandStyle.RedPlains || Def.Style == LandStyle.Desert;
+
         /// <summary>
         /// The field at a point. Each quarter-mile cell of the grid is one field or is cut into two or three strips,
         /// all one way; rows run the long way of the strip. Section roads (gravel) run on every mile line both ways.
@@ -251,6 +278,13 @@ namespace OneLastDrive.Core
         public FieldInfo FieldAt(float x, float z)
         {
             Vector2 g = ToGrid(x, z);
+            if (Open)
+            {
+                // Open desert: patches of ground a few hundred metres across, no field edges or section roads
+                // (ComicGroundPaint.cginc does the same with _OLD_LandDetail.w).
+                float pid = ValueNoise(g.X / 230f + Def.Seed * 1.7f, g.Y / 230f - Def.Seed * 2.3f);
+                return new FieldInfo { Crop = CropFor(pid), EdgeDist = 1000f, RoadDist = 1000f, Id = pid };
+            }
             float cu = (float)Math.Floor(g.X / Section), cv = (float)Math.Floor(g.Y / Section);
             float lu = g.X - cu * Section, lv = g.Y - cv * Section;
             bool stackV = H(cu, cv, 0f) < 0.5f;
@@ -286,6 +320,10 @@ namespace OneLastDrive.Core
                         (Crop.Wheat, 0.34f), (Crop.Pasture, 0.56f), (Crop.RedDirt, 0.72f), (Crop.Plowed, 0.82f),
                         (Crop.Scrub, 0.94f), (Crop.Stubble, 1f),
                     };
+                case LandStyle.Desert:
+                    // Picked by a smooth noise, not a field's number (FieldAt), which sits near 0.5 more than at the
+                    // ends: about two thirds creosote flats, a fifth bare red ground, the rest pale caliche.
+                    return new[] { (Crop.Scrub, 0.56f), (Crop.RedDirt, 0.7f), (Crop.Fallow, 1f) };
                 default:
                     return new[]
                     {
@@ -487,17 +525,19 @@ namespace OneLastDrive.Core
         {
             int seed = Def.Seed * 13 + 5;
             float r = Def.Relief * (0.62f * Noise.Value2D(x / 610f, z / 610f, seed) + 0.38f * Noise.Value2D(x / 230f, z / 230f, seed + 1));
-            if (Def.Style == LandStyle.RedPlains)
+            if (RedRock)
             {
                 // Long low swells, and far out the red buttes: flat tops on stepped sides, where the noise runs high.
                 r += Def.Relief * 0.8f * Noise.Value2D(x / 1300f, z / 1300f, seed + 2);
                 if (Def.ButteHeight > 0f)
                 {
-                    float far = MathX.SmoothStep(700f, 1100f, OffRoad(x, z));
+                    float far = MathX.SmoothStep(Def.ButteFrom, Def.ButteFrom + 400f, OffRoad(x, z));
                     if (far > 0f)
                     {
                         float m = Noise.Value2D(x / 520f, z / 520f, seed + 3) * 0.5f + 0.5f;
-                        float step = MathX.SmoothStep(0.58f, 0.64f, m) * 0.6f + MathX.SmoothStep(0.7f, 0.74f, m) * 0.4f;
+                        // The desert's are cliffs (frame 8's canyon walls): the same rises, three times as steep.
+                        float w = Open ? 0.33f : 1f;
+                        float step = MathX.SmoothStep(0.58f, 0.58f + 0.06f * w, m) * 0.6f + MathX.SmoothStep(0.7f, 0.7f + 0.04f * w, m) * 0.4f;
                         r += far * step * Def.ButteHeight;
                     }
                 }
@@ -513,8 +553,8 @@ namespace OneLastDrive.Core
         {
             float wet = 0f;   // a river's banks and bed: rough ground, nothing planted in it
             foreach (var r in Def.Rivers) wet = MathX.Max(wet, 1f - MathX.SmoothStep(r.Half + r.Banks * 0.6f, r.Half + r.Banks + 8f, r.Distance(x, z)));
-            if (Def.Style != LandStyle.RedPlains || Def.ButteHeight <= 0f) return wet;
-            float far = MathX.SmoothStep(650f, 950f, OffRoad(x, z));
+            if (!RedRock || Def.ButteHeight <= 0f) return wet;
+            float far = MathX.SmoothStep(Def.ButteFrom - 50f, Def.ButteFrom + 250f, OffRoad(x, z));
             if (far <= 0f) return wet;
             float m = Noise.Value2D(x / 520f, z / 520f, Def.Seed * 13 + 8) * 0.5f + 0.5f;
             return MathX.Max(wet, far * MathX.SmoothStep(0.5f, 0.57f, m));

@@ -652,7 +652,8 @@ namespace OneLastDrive.Game
 
         /// <summary>A plant: drawn with the scenery, every version handing over smoothly.</summary>
         private static bool IsPlant(string model) =>
-            model.StartsWith("tree_") || model == "bush" || model == "corn_patch" || model == "verge_grass" || model == "prairie_grass" || Verges.IsShort(model);
+            model.StartsWith("tree_") || model == "bush" || model == "corn_patch" || model == "verge_grass" || model == "prairie_grass" || model == "saguaro" ||
+            Verges.IsShort(model);
 
         /// <summary>
         /// The level's plants for the scenery, where SpawnProp would have stood them: none on a farm's lawn, drive or
@@ -690,15 +691,6 @@ namespace OneLastDrive.Game
                 float deck = fp.WorldAt(p.S, 0f).Y;
                 float sea = _def.Land != null && _def.Land.Rivers.Count > 0 ? _def.Land.Rivers[0].Level : 0f;
                 _propObjects[i] = FerrisWheel.Spawn(parent, new Vector3(fw.X, deck, fw.Z), fp.Sample(p.S).Yaw * Mathf.Rad2Deg + p.YawDeg, sea);
-                return;
-            }
-            if (p.Model == "saguaro")
-            {
-                // Drawn by the game (Saguaro) until there's a model: page 8's canyon and frame 8's foreground.
-                var sp = _def.Track.Paths[p.Path];
-                var sw = sp.WorldAt(p.S, p.D);
-                float sy = _def.Track.PropGround(new N.Vector2(sw.X, sw.Z), _land.Height);
-                _propObjects[i] = Saguaro.Spawn(parent, new Vector3(sw.X, sy, sw.Z), sp.Sample(p.S).Yaw * Mathf.Rad2Deg + p.YawDeg, p.Scale);
                 return;
             }
             if (p.Collides && PropCatalog.TryGet(p.Model, out _) && !_obstacleByPlacement.ContainsKey(i) && _sim != null)

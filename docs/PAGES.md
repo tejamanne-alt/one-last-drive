@@ -341,8 +341,11 @@ tests, not played). The chase camera; the Stallion.
     view rebuilds the car).
 - **The break:** three waves of the Syndicate's trucks (the Rust Saints' raiders stand in) and runners, out of the
   old town as the sky goes pink.
-- **The Panel Run** runs from 3,800 m to the end of the road at 4,400 m, with a row of walls along the road's east
-  side.
+- **The Panel Run** runs from 3,800 m to the end of the road at 4,400 m, with a row of single-storey walls along the
+  road's east side, a yard between each, so the Sandias show over and between them (the two-storey fronts hid them).
+- **The land** is high desert (`LandStyle.Desert`, since 1 Dec 2026): junipers and scrub, no fields. The Sandias stand
+  on the horizon east of Old Town, 650 m high on the 7.6 km ring (`LandDef.RangeFrom`, `RangeTo`). The dawn's haze is
+  thinner, from 150 m to 5 km: from 60 m to 1.8 km it washed them out to the sky's pink.
   - The camera is on the car's left, looking east past it to the walls and to the Sandias, black against the dawn
     behind them (`CoreTests.Page7EndsBesideTheAdobeWallsWithNothingInFront`).
   - It ends 18 m from the car's lane, 1.6 m up, with a 60-degree lens, so the car is small beside the walls. The car
@@ -394,12 +397,22 @@ tests, not played). The chase camera; the Stallion.
   - Then the Prelate goes on ahead to wait at the coast. A Prelate already leaving keeps going through the Panel Run.
 - **Shots:** a look-back as Bishop comes up the grade, trackside in the canyon, and low side through the Choice.
 - **The Panel Run** runs from 4,400 m to the end of the road at 5,000 m. The road ends heading west.
-  - The camera is on the car's left, south of the road, looking north with the sun behind it. A saguaro stands in the
-    foreground at the frame's right, 5 m from the camera, beside the car and not over it
-    (`CoreTests.Page8EndsSideOnPastASaguaroWithTheSunBehindTheCamera`).
+  - The camera is on the car's right, north of the road, looking south. The car drives the frame's left to right
+    toward the cliffs, as in frame 8, and the high sun in front backlights it as frame 8's sunset does. Frame 8's
+    saguaro stands beyond the road to the frame's left of the car, half the frame high, its arms along the road. Nothing
+    stands between the camera and the car (`CoreTests.Page8EndsSideOnDrivingTowardTheCliffsPastASaguaro`).
+  - Until 1 Dec 2026 the camera was south of the road, so the car drove right to left (frame 8 mirrored). A saguaro
+    5 m from the lens filled the frame's edge as a dark wall.
   - It ends 14 m from the car's lane, 1.5 m up, with a 70-degree lens.
-- **Saguaros** are drawn by the game (`Game/Saguaro.cs`) until there's a model: a ribbed green column 7 m tall with two
-  arms bent up.
+- **The land** is the Sonoran desert (`LandStyle.Desert`, `LandDef.Saguaros`; see WORLD.md, "The desert"): creosote
+  scrub, saguaros, red rock, and red cliffs 400 m off the road. Until 1 Dec 2026 it was Oklahoma's, with hay bales,
+  prairie grass and farmhouses. Then the owner's recording showed it under a milky white haze: "the look doesn't
+  match with the look art references". The arizona palette's haze is now a thin blue from 500 m to 9 km, not white
+  from 200 m. The shade is deeper (ambient #7E8494, not #A9A6A2) and the contrast 1.22.
+- **Bishop's boss bar** says "TOO HEAVY TO RAM: STAY AHEAD OF HIM" (`BossDef.Heavy`). The recording showed the tow
+  rig's tank and winch bars under his name.
+- **Saguaros** are drawn by the game (`Game/Saguaro.cs`) until there's a model: a ribbed olive column 7 m tall with two
+  arms bent up, instanced with the scenery, with a plain far version.
 - **Tests:**
   - `PlaythroughTests.Page8TheWatchIsReadAtEveryCheckpointAndTheChoiceIsThePedal`: the robot keeps the throttle
     floored, so it has already answered. June reads the watch four times, ahead of it. Then the ram, and Bishop is

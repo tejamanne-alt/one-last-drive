@@ -72,6 +72,22 @@ On tight bends:
   in Oklahoma): quarter-mile cells cut into one to three strips, each a crop from the style's table (corn, soy,
   stubble, plowed, pasture, fallow; wheat, red dirt, scrub), rows the long way of the strip, a grass margin and an
   ink line round each, gravel section roads with their wheel tracks on every mile line.
+- **The desert** (`LandStyle.Desert`, since 1 Dec 2026: pages 7 and 8). The owner's recording of page 8 showed
+  Arizona planted as Oklahoma, with hay bales, prairie grass and farmhouses: "the look doesn't match with the look art
+  references". Open desert has no fields, farms or section roads (`Landscape.Open`).
+  - **Ground.** Patches a few hundred metres across, picked by a smooth noise (`Landscape.ValueNoise`, the shader's
+    `OLD_ValueNoise` number for number): creosote flats, bare red dirt and pale caliche. There are no field edges or
+    gravel roads (`_OLD_LandDetail.w` in the shader).
+  - **Scrub.** The shader dots dark olive scrub over the ground, thick as the crop's mottle says. The further off and
+    the flatter the view, the more ground it covers, up to two thirds, as standing bushes hide the ground between them.
+    It measures by the pixel's footprint along the ground's longer axis: along one axis only, a road running with the
+    grid seen side-on measured near at every distance, and the scrub drew as streaks.
+  - **Rock.** The red buttes' sides are cliffs, three times as steep as the plains'. `LandDef.ButteFrom` brings them
+    nearer than the plains' 700 m (page 8's are 400 m off).
+  - **Horizon.** Red cliffs in three rings, hazed blue far off. `LandDef.RangeFrom`, `RangeTo` and `RangeHeight` add a
+    mountain range behind them between two bearings, lit as slopes, not walls: page 7's Sandias, 650 m high on the
+    7.6 km ring, east of Old Town.
+  ![Pages 7 and 8 in the cloud preview beside frames 7 and 8](previews/desert_pages.jpg)
 - **Masks** over the fields: the highway's mown verge (a concrete pavement in a town), farmyard and house lawns, town
   ground and gravel pads, rough country on the buttes and along rivers' banks.
 - **Rivers** (`LandDef.Rivers`, `RiverDef`; since 30 Nov 2026, page 2's Vermilion, and page 3's Mississippi to come).
@@ -148,7 +164,16 @@ red sandstone outcrops (a boulder or two with smaller rocks round them, most on 
 cedars (`tree_cedar`), half of every hedgerow's trees and a few standing alone in each pasture. Nothing stands in the
 corridor, near a level's own roadside buildings, or in a town; just past it, at the fence line, `Core/Verges.cs` puts
 a fieldstone pile every few hundred metres in Illinois and a lone cedar in Oklahoma, so the photographs reach the
-roadside.
+roadside. Where a level has no farms (`FarmChance` 0: Chicago, Albuquerque, Arizona, Los Angeles) none are laid along
+the highway either. Until 1 Dec 2026 the highway's farms ignored it.
+
+In the desert (`SceneryPlan.DesertPlants`) creosote (`bush`, 1 to 2.5 m tall) grows thick near the road and thins out
+by 380 m, with now and then a small juniper. Through it stand saguaros (`LandDef.Saguaros`, page 8), thick near the road
+and thinning to 1.4 km, or New Mexico's junipers (page 7). There are no hedgerows, pole lines or bales. The roadside is
+bare red dirt with a creosote bush every 7 m or so, dry tufts, and at the fence line a saguaro or a juniper. Nothing
+tall grows on the panel camera's side of the road during the Panel Run. The saguaro is drawn by the game until there is
+a model (`Game/Saguaro.cs`). `SceneryView` draws it instanced like the rest: whole near, and from 92 m a plain
+eight-sided version whose ribs would be under a pixel.
 `SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier, each plant fading in and out and
 handing over between its versions smoothly (with the level's own trees, bushes and corn); rotors turn, pumpjacks nod and
 the wind farm's lights blink at night. The trees, shrubs and corn are grown models with leaf cards and three

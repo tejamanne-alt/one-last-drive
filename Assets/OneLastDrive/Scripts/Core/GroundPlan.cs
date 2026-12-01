@@ -40,6 +40,8 @@ namespace OneLastDrive.Core
         public static int ForCrop(Crop crop, LandStyle style)
         {
             bool corn = style == LandStyle.Cornbelt;
+            if (style == LandStyle.Desert)
+                return Layer(crop == Crop.Fallow ? "ground_gravel_county" : "ground_red_dirt");   // caliche flats; red dirt
             switch (crop)
             {
                 case Crop.Corn: case Crop.Soy: return Layer("ground_soil_cornrows");
@@ -52,8 +54,8 @@ namespace OneLastDrive.Core
             }
         }
 
-        /// <summary>The grass of the verges and field margins: mown Illinois grass, or Oklahoma's shortgrass.</summary>
-        public static int Verge(LandStyle style) => Layer(style == LandStyle.Cornbelt ? "ground_verge_mown" : "ground_shortgrass");
+        /// <summary>The ground of the verges and field margins: mown Illinois grass, Oklahoma's shortgrass, the desert's red dirt.</summary>
+        public static int Verge(LandStyle style) => Layer(style == LandStyle.Cornbelt ? "ground_verge_mown" : style == LandStyle.Desert ? "ground_red_dirt" : "ground_shortgrass");
         public static int Lawn => Layer("ground_lawn_farmyard");
         public static int TownLot => Layer("ground_town_lot");
         public static int Gravel => Layer("ground_gravel_county");

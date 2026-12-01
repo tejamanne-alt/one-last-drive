@@ -69,15 +69,19 @@ namespace OneLastDrive.Core.Levels
             var track = new TrackNetwork { TerrainSeed = 88, ScenicHillHeight = 8f, OffroadBumpiness = 0.15f };
             track.AddMain(main);
             def.Track = track;
+            // The Sonoran desert (owner, 1 Dec 2026: the recording's page 8 "doesn't match with the look art"; it was
+            // planted as Oklahoma): saguaros through the creosote, the red cliffs close, 400 m off the road.
             def.Land = new LandDef
             {
-                Style = LandStyle.RedPlains,
+                Style = LandStyle.Desert,
                 Seed = 8,
                 GridAngleDeg = 0f,
                 Relief = 6f,
                 FarmChance = 0f,
                 TreeLines = 0f,
-                ButteHeight = 120f,        // the Verde Valley's red cliffs standing in
+                ButteHeight = 130f,        // the Verde Valley's red cliffs standing in
+                ButteFrom = 400f,
+                Saguaros = true,
             };
 
             var k = new LevelKit(def, 8808);
@@ -97,8 +101,7 @@ namespace OneLastDrive.Core.Levels
             def.Shots.Add(new ShotDef { MainS = 760f, Kind = ShotKind.LookBack, Seconds = 3.5f });
             k.Checkpoint(1000, "The grade");
 
-            // ---------------- the canyon (2000 - 3600): bends, crests, saguaros
-            Saguaros(k, 1800f, 5040f);
+            // ---------------- the canyon (2000 - 3600): bends, crests (the saguaros are the land's: LandDef.Saguaros)
             Rocks(k, 2000, 3600, 16f, 50f, 22);
             Rocks(k, 2000, 3600, -16f, -50f, 22);
             k.Horde(ZombieType.Shambler, 2380, 1f, 6, 5f);
@@ -119,9 +122,10 @@ namespace OneLastDrive.Core.Levels
                 StartS = PanelStart,
                 Frame = "frame8",
                 Caption = "Black Canyon, Arizona. Sunday, 12:15",
-                Side = -1,
-                // Frame 8's camera: on the car's left, south of the road, looking north past a saguaro in the
-                // foreground to the car and the red rock behind it, the sun high behind the camera.
+                Side = 1,
+                // Frame 8's camera: north of the road, looking south across it, so the car drives the frame's way, left
+                // to right toward the cliffs, a saguaro behind it; the sun high in front, backlighting the car as frame
+                // 8's sunset does. (On the south side, the first build, the car drove right to left: the frame mirrored.)
                 Distance = 14f,
                 Height = 1.5f,
                 HFov = 70f,
@@ -130,8 +134,10 @@ namespace OneLastDrive.Core.Levels
                 StartX = 0.3f,
                 Who = Speaker.June,
             };
-            // The foreground saguaro: 5 m in front of the camera, to the frame's right of the car.
-            k.Prop("saguaro", End - 2.5f, -9f, 20f, false, 1.15f);
+            // Frame 8's saguaro: beyond the road, behind the car (the frame's left of it), half the frame's height, its
+            // arms along the road so the camera sees them. (It stood 5 m from the lens, on the camera's side, and filled
+            // the frame's edge as a dark wall; 1 Dec 2026.)
+            k.Prop("saguaro", End - 10f, -10f, 90f, false, 1.3f);
 
             CommonBarks.AddTo(def.Barks);
             Story(def, k);
@@ -145,20 +151,6 @@ namespace OneLastDrive.Core.Levels
             var rng = new Rng((int)(from * 7f + dNear * 13f));
             for (int i = 0; i < count; i++)
                 k.Prop(rng.Chance(0.35f) ? "rock_large" : "rock_small", rng.Range(from, to), rng.Range(dNear, dFar), rng.Range(0f, 360f), false, rng.Range(0.8f, 1.6f));
-        }
-
-        /// <summary>
-        /// Saguaros along the canyon: drawn by the game until there's a model (docs/MODELS_NEEDED.md). They stand back
-        /// off the interstate's shoulders, thicker into the panel.
-        /// </summary>
-        private static void Saguaros(LevelKit k, float from, float to)
-        {
-            var rng = new Rng(818);
-            for (float s = from; s < to; s += rng.Range(14f, 30f))
-            {
-                float side = rng.Chance(0.5f) ? 1f : -1f;
-                k.Prop("saguaro", s, side * rng.Range(12f, 55f), rng.Range(0f, 360f), false, rng.Range(0.8f, 1.25f));
-            }
         }
 
         private static void Story(LevelDef def, LevelKit k)

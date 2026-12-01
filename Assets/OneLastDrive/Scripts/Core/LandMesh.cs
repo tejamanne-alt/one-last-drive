@@ -333,6 +333,24 @@ namespace OneLastDrive.Core
                     Make(2000f, 0.42f, 0, 1, az => TreeLine(az, seed + 1)),
                 };
             }
+            if (def.Style == LandStyle.Desert)
+            {
+                // The desert's clear air (frame 8): the far ranges blue with distance but standing clear, the red cliffs
+                // nearer and strong, steep and many-lobed rather than the plains' few flat mesas.
+                var desert = new List<Layer>
+                {
+                    Make(7000f, 0.45f, 2, 2, az => Mesas(az, seed + 3, 60f, 160f, 9f)),
+                    Make(4400f, 0.28f, 1, 2, az => Mesas(az, seed + 2, 25f, 150f, 15f)),
+                    Make(2800f, 0.16f, 0, 2, az => Mesas(az, seed + 1, 8f, 120f, 8f)),
+                };
+                if (def.RangeTo > def.RangeFrom)
+                {
+                    // Behind the mesas, lit as slopes, not walls (as mesas they read as one long flat cliff).
+                    float r0 = def.RangeFrom * MathX.Deg2Rad, r1 = def.RangeTo * MathX.Deg2Rad;
+                    desert.Insert(0, Make(7600f, 0.38f, 2, 0, az => Range(az, r0, r1, def.RangeHeight, seed + 6)));
+                }
+                return desert.ToArray();
+            }
             if (def.Style == LandStyle.RedPlains)
             {
                 var red = new List<Layer>
@@ -401,6 +419,19 @@ namespace OneLastDrive.Core
                 h = MathX.Max(h, top * MathX.Clamp01((0.13f - off) / 0.05f));   // the top 0.16 wide, its flanks 0.05
             }
             return h;
+        }
+
+        /// <summary>A mountain range between two bearings (radians): a jagged crest, peaks and saddles along it, sloping
+        /// down at both ends over a seventh of its width.</summary>
+        private static float Range(float az, float a0, float a1, float height, int seed)
+        {
+            if (az < a0 || az > a1) return 0f;
+            float t = (az - a0) / (a1 - a0);
+            float ends = MathX.SmoothStep(0f, 0.15f, t) * MathX.SmoothStep(1f, 0.85f, t);
+            // (Wave sits near its middle: stretched so the peaks and saddles show.)
+            float W(int k, float lobes) => MathX.Clamp01((Wave(az, seed + k, lobes) - 0.5f) * 2.2f + 0.5f);
+            float crest = 0.35f + 0.4f * W(0, 40f) + 0.17f * W(1, 140f) + 0.08f * W(2, 500f);
+            return height * ends * crest;
         }
 
         /// <summary>A tree line: hedgerows and shelterbelts with woodlots standing above them.</summary>

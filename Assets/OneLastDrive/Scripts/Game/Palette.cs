@@ -69,6 +69,20 @@ namespace OneLastDrive.Game
                 c.Lawn = Hex("#7E9A50"); c.Lot = Hex("#A58E78"); c.Wild = Hex("#A0563A");
                 c.Silhouettes = new[] { Hex("#7D6A4E"), Hex("#9A6A58"), Hex("#A88A86") };
             }
+            else if (style == LandStyle.Desert)
+            {
+                // Arizona's and New Mexico's open desert, in frame 8's colours: dusty red-tan ground under dark olive
+                // creosote (the row colour: the shader dots the scrub with it, thick as the mottle says), bare red
+                // patches, pale caliche flats; red rock, and red-brown cliffs on the horizon going blue far off. No rows.
+                // (The first preview, 1 Dec 2026, lit these to an orange and the cliffs to a pink, #E98470 against frame
+                // 8's #875853: the hard sun needs darker ground.)
+                Crop(OneLastDrive.Core.Crop.Scrub, "#86664C", "#3A3C24", 0f, 1f);
+                Crop(OneLastDrive.Core.Crop.RedDirt, "#8C5038", "#6A3E2C", 0f, 0.35f);
+                Crop(OneLastDrive.Core.Crop.Fallow, "#9A8062", "#4A4A2E", 0f, 0.6f);
+                c.Verge = Hex("#86634A"); c.VergeMottle = 0.4f; c.Gravel = Hex("#9A806A"); c.Margin = Hex("#86664C");
+                c.Lawn = Hex("#6A7040"); c.Lot = Hex("#927A64"); c.Wild = Hex("#74382A");
+                c.Silhouettes = new[] { Hex("#8A4A36"), Hex("#985A48"), Hex("#8E6E72") };
+            }
             else
             {
                 Crop(OneLastDrive.Core.Crop.Corn, "#7A8E36", "#4B5E25", 0.76f, 0.5f);
@@ -146,7 +160,9 @@ namespace OneLastDrive.Game
                         p.SunColor = Hex("#FFB4A0"); p.SunIntensity = 0.9f; p.AmbientColor = Hex("#8A7C98"); p.ShadowTint = Hex("#4A4A78");
                         p.SunDirection = new Vector3(-0.85f, -0.12f, 0.5f); p.FogColor = Hex("#D8A0A4");
                         p.GradeTint = Hex("#FFF0F2"); p.GradeSaturation = 0.9f; p.Exposure = 1.05f; p.Contrast = 1.05f;
-                        p.Stars = 0.05f; p.Moon = false; p.Headlights = true; p.FogStart = 60f; p.FogEnd = 1800f; p.PrintLut = "day";
+                        // (A thinner haze, from 150 m to 5 km: at 60 m to 1.8 km it washed the Sandias out to the sky's pink,
+                        // where frame 7 has them standing clear; 1 Dec 2026.)
+                        p.Stars = 0.05f; p.Moon = false; p.Headlights = true; p.FogStart = 150f; p.FogEnd = 5000f; p.PrintLut = "day";
                     }
                     break;
                 case "storm":
@@ -226,14 +242,18 @@ namespace OneLastDrive.Game
                     if (time == TimeOfDay.Morning)
                     {
                         // Page 8's late morning in Black Canyon (docs/NINE_LEVELS.md, frame 8 re-lit: "hard sun, a white
-                        // sky at the horizon, heat shimmer"): a deep desert blue overhead bleaching to white low down, the
-                        // sun high in the south-east and hard, short blue shadows, the red rock and the saguaros' green
-                        // strong in it.
-                        p.SkyTop = Hex("#4C7FC0"); p.SkyHorizon = Hex("#F1EEE6"); p.SkyGround = Hex("#B08A6A");
-                        p.SunColor = Hex("#FFF6E6"); p.SunIntensity = 2.1f; p.AmbientColor = Hex("#A9A6A2"); p.ShadowTint = Hex("#5A607E");
-                        p.SunDirection = new Vector3(-0.32f, -0.82f, 0.47f); p.FogColor = Hex("#E8E2D6");
-                        p.GradeTint = Hex("#FFF8F0"); p.GradeSaturation = 1.05f; p.Exposure = 1f; p.Contrast = 1.12f;
-                        p.Grass = Hex("#A89A62"); p.Dirt = Hex("#B4734C"); p.FogStart = 200f; p.FogEnd = 3200f;
+                        // sky at the horizon, heat shimmer"): a deep desert blue overhead, paler low down, the sun high in
+                        // the south-east and hard, short blue shadows, the red rock and the saguaros' green strong in it.
+                        // Frame 8's colours and contrast kept within the new hour (owner, 1 Dec 2026: "the look doesn't
+                        // match with the look art references"): the recording showed a milky white haze from 200 m (fog
+                        // #E8E2D6, a white horizon, a grey fill of #A9A6A2) that washed the cliffs out and flattened it
+                        // all. Desert air is clear, and blue far off, so the haze is a thin blue a long way out, and the
+                        // shade is deep.
+                        p.SkyTop = Hex("#3C6CB4"); p.SkyHorizon = Hex("#B9CCDE"); p.SkyGround = Hex("#9A6A4E");
+                        p.SunColor = Hex("#FFF2DC"); p.SunIntensity = 2.2f; p.AmbientColor = Hex("#7E8494"); p.ShadowTint = Hex("#4A4E72");
+                        p.SunDirection = new Vector3(-0.32f, -0.82f, 0.47f); p.FogColor = Hex("#A8BAD0");
+                        p.GradeTint = Hex("#FFF6EE"); p.GradeSaturation = 1.12f; p.Exposure = 1f; p.Contrast = 1.22f;
+                        p.Grass = Hex("#8E8650"); p.Dirt = Hex("#A8603E"); p.FogStart = 500f; p.FogEnd = 9000f;
                     }
                     break;
                 case "california":
