@@ -117,6 +117,10 @@ level select, the save file and the trophy case"). It's built into `GameFlow.Dra
     0.42 across, its wheels 0.2 up. The ground is 25 m below the deck.
 - **The light** is a Friday sunset over a burning city (`Palette.For("chicago", GoldenHour)`): a lilac-grey sky going to a
   smoky orange low in the west, the sun 4 degrees up, a warm brown haze for the skyline to stand in.
+- **The look, 1 Dec 2026** (the owner's recording beside frame 1): the haze is a lilac grey from 250 m to 6 km, not
+  a brown from 80 m that buried the city, and the sky lighter, as frame 1's. The skyline's towers draw as towers, not
+  spikes (see WORLD.md, "A city's skyline"). Still to come: the Calumet's mills and smokestacks, and Chicago's own
+  brick bungalows and two-flats, where the South Side streets have small-town frame houses now.
 - **Test:** `PlaythroughTests.Page1TheLongWayOutIsCompletable`: about 2.5 minutes. The robot weaves the whole jam
   almost unmarked. Drifting, it spends 11 s sideways.
 
@@ -167,6 +171,8 @@ level select, the save file and the trophy case"). It's built into `GameFlow.Dra
   Its water is 4 m under the hairpin's road, its edge 16 m from the road's middle, so the hairpin hangs over it.
   Cottonwoods line its far bank. At 22 m out and 2.5 m down, the first Unity check never saw it from the road. The trees
   on the bluff are gone too: they stood between the hairpins and the water.
+- **The look, 1 Dec 2026** (the owner's recording beside frame 2): the haze runs from 250 m to 6 km, not 60 m to
+  1.5 km, which washed the corn and the far trees pale where frame 2 has them dark and crisp.
 - **Test:** `PlaythroughTests.Page2SilenceIsCompletable`. The robot refuels at the pump, finishes in about 2.5 minutes,
   says nothing, and earns all three ticks (a 4.1 s best drift).
 
@@ -228,6 +234,9 @@ tests, not played). The chase camera; the Stallion.
 - **The Panel Run** runs from 4,200 m to the end at 4,800 m. The storm is passing: the plain stays a little lit. The
   panel keeps a fork of lightning on the right, as frame 4 has it. The camera is low (1.3 m), 13 m off, with a 70-degree
   lens; the car is at 0.44 across.
+- **The look, 1 Dec 2026** (the owner's recording beside frame 4): a slate haze from 60 m to 1.6 km, so the plain
+  shows to the horizon under the storm as frame 4's does (it ended at 260 m), and the grade and fill neutral, not
+  green, so the grass reads brown.
 - **Test:** `PlaythroughTests.Page4LightningSightIsCompletable`: about 2.6 minutes, 22 flashes, each with its thunder.
 
 ## Page 5: Tail-whip

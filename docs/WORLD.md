@@ -126,7 +126,9 @@ On tight bends:
   Chicago, until it has a model).
 - **The city is painted as a city** (kind 3 in `ComicHorizonPaint.cginc`): its towers stand on their own ring 2.4 km
   out, with little haze. They have flat facades facing you, dark against the sky, with scattered lit windows. The
-  Unity check of 30 Nov 2026 found them drawn as rock walls (kind 2), small and washed out.
+  Unity check of 30 Nov 2026 found them drawn as rock walls (kind 2), small and washed out. The horizon is sampled
+  every eighth of a degree (`HorizonPlan.Segments`, 2,880): at half a degree each 0.9-degree tower was one or two
+  samples and drew as a spike (the owner's recording of 1 Dec 2026).
 - **Tiles.** A quadtree of square tiles round the camera, 64 m (4 m cells) near it and coarser out to 2.6 km, with
   skirts; a hole along the highway where the strip beside the road is drawn finely instead (WorldView).
 - **The horizon.** Three layers of silhouettes drawn with the sky (`HorizonPlan`): tree lines, woodlots and a

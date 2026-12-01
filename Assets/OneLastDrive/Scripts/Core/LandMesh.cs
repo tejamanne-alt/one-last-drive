@@ -297,7 +297,9 @@ namespace OneLastDrive.Core
             public float[] Height;  // metres, at Segments + 1 azimuths round the circle
         }
 
-        public const int Segments = 720;
+        // A sample every eighth of a degree: the city's towers are 0.9 degrees wide, and at a half degree (720 until
+        // 1 Dec 2026) each was one or two samples, drawn as a spike, not a tower (the owner's recording of page 1).
+        public const int Segments = 2880;
 
         /// <summary>The layers, far first (the order they're drawn in).</summary>
         public static Layer[] For(LandDef def)
