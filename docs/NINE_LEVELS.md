@@ -82,6 +82,12 @@ two of them spent waiting for the right sunset. So three pages take the light th
 
 These three frames need repainting in their new light to stay the page targets. Frames 1 to 4, 5 and 9 keep theirs.
 
+The owner chose to repaint them (1 Dec 2026), with frame 2 at its lower morning sun too. The prompts are R2, R6, R7
+and R8 in [docs/art/look-sheet.md](art/look-sheet.md) and on the Asset View Prompts page. Each attaches its painted
+frame (`art/references/look/frames/frameN_painted.png`, cut from the colour script) and changes only the light. The
+repaints are saved beside the look images (`frame2_morning.png`, `frame6_last_light.png`, `frame7_first_light.png`,
+`frame8_late_morning.png`). Then pages 2, 5, 7 and 8 are matched to them.
+
 ### Pages 5 and 6 swap
 
 The Shamrock station (frame 6) is east of the caprock's mesas (frame 5), so the road meets it first. June draws page 6

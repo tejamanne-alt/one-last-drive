@@ -297,6 +297,59 @@ G_COMIC = ("Redraw the key art I've uploaded as a printed comic-book illustratio
            "stay true, and leave it free of speech bubbles, captions and text.")
 START = {"L1", "L3", "L10"}
 
+# ------------------------------------------------------------------ the colour script's frames in their new light
+# docs/NINE_LEVELS.md, "Three frames change their light": the trip's two days can't put every frame in its painted
+# light, so frames 6, 7 and 8 take the light the road gives them, and frame 2's sun is lower than painted. The owner
+# chose to repaint them (1 Dec 2026: "Repaint frames"), keeping the script's times: the painted frame attached, only
+# the light changed. The game's page is then matched to the repaint.
+# id, frame, file stem, title, page, light (what the hour does), must
+REPAINTS = [
+    dict(id="R2", frame=2, stem="morning", title="Frame 2 in early morning (page 2)", page=2,
+         light="early morning in late September in Illinois, a few minutes after sunrise (06:45). The sun is just above "
+               "the horizon behind the camera, low, so warm golden light rakes across the frame: the corn's tassels and "
+               "top leaves glow gold while the stalks below them fall into soft brown shade, long shadows of the "
+               "telephone poles and the car stretch across the road, and the car's side facing us is lit warm gold. "
+               "The sky is a pale, hazy blue-grey with a few thin clouds, cream-white low down by the horizon. A faint "
+               "ground mist lies in the low places past the corn, the trees and the water tower are soft in the "
+               "morning haze, the diner's sign is unlit, and dew darkens the verge grass.",
+         must="The sun is lower than in the painting and the light warmer and more raking; the sky is paler and hazier."),
+    dict(id="R6", frame=6, stem="last_light", title="Frame 6 in the last blue light (page 5)", page=5,
+         light="the last blue light, fifteen minutes after sunset (19:20). The sun has gone below the horizon on the "
+               "left: an ember-orange afterglow lies low along the horizon there, going up through pale gold to a deep "
+               "blue overhead. There is no direct sunlight: the land is lit only by the sky, cool, dim and soft, the "
+               "dry grass grey-gold, the shadows faint and blue. The station's single bare bulb has just flickered on "
+               "under the canopy, a small warm pool of light on the pumps. The windmill is a black silhouette against "
+               "the afterglow, the far mesas a dark blue band. The car's headlights are on, two warm beams on the road "
+               "ahead of it. The first stars show faintly high up.",
+         must="It is dusk, darker than the painting: no sunlit surfaces anywhere, the only warm lights the afterglow, "
+              "the bulb and the headlights."),
+    dict(id="R7", frame=7, stem="first_light", title="Frame 7 at first light (page 7)", page=7,
+         light="first light at dawn, just before sunrise (06:45). The sun is about to rise behind the mountains, so the "
+               "Sandia Mountains stand as a dark blue-violet silhouette with a thin bright gold rim along their crest, "
+               "their faces in shadow. The sky is a pink and gold dawn, the pink much as painted, deep blue going "
+               "violet high up. The adobe walls glow a soft pink from the sky, not lit by the sun, and the shade in the "
+               "street is still cool blue. The street lamps are off and the windows dark. The car's headlights are on, "
+               "its dark red paint catching the pink. A little cool haze lies over the town in the distance.",
+         must="The light comes from behind the mountains (the east), not from the camera's side: the mountains are "
+              "backlit and dark, not lit by a setting sun."),
+    dict(id="R8", frame=8, stem="late_morning", title="Frame 8 in late-morning glare (page 8)", page=8,
+         light="late morning in the Sonoran desert (11:15), hot and clear. The sun is high, out of the frame at the "
+               "upper left, in front of the camera, so the car and the saguaro are partly backlit: bright rims of light "
+               "along the car's roof and the saguaro's ribs, their sides toward us in soft shade, and short, hard "
+               "shadows falling toward the camera. The sky is a deep, clear desert blue overhead, paling to a hazy "
+               "white-blue at the horizon, with a few small white clouds. The red rock cliffs are lit hard and bright, "
+               "orange-red, with deep shadow in their gullies. Heat shimmer rises over the road and the far desert. "
+               "The scrub is dark olive, the dirt between it pale and dusty.",
+         must="It is the middle of the day: no sunset colours anywhere, no pink or purple in the sky."),
+]
+REPAINT = ("{open} from the game's colour script at a different time of day. Keep "
+           "everything in it exactly as it is: the composition, the camera and framing, the car (its shape, its dark "
+           "red paint and rust, the rack and cans on its roof, its place on the road and its way of travel), the road, "
+           "the buildings, plants, poles and mountains, every shape where it is. Change only the light, the sky and "
+           "what the hour does to them: {light} {must} Keep the painting's own finish, the same painterly, cinematic "
+           "realism as the other eight frames of the colour script, so it sits among them, and its 3:2 landscape "
+           "shape. No text other than the signs already in it, and no captions, borders or watermarks.")
+
 
 CAR_SHEET = "vance_stallion_gt_views.png"   # Cal's car from four sides, made from L1 on the Vehicles list
 
@@ -362,6 +415,17 @@ def compose(look, gemini):
     return head + "\n\n".join(parts)
 
 
+def repaint_file(r):
+    return f"frame{r['frame']}_{r['stem']}.png"
+
+
+def compose_repaint(r, gemini):
+    opening = ("Repaint the frame I've uploaded" if gemini
+               else f"Repaint the attached frame (frame{r['frame']}_painted.png)")
+    text = REPAINT.format(open=opening, light=r["light"], must=r["must"])
+    return gem(text) if gemini else text
+
+
 def records():
     recs = []
     for look in LOOKS:
@@ -372,6 +436,14 @@ def records():
                          optional=False, chatgpt=compose(look, False), gemini=compose(look, True),
                          blocked=look.get("blocked", ""), grille=FIX["grille"] if look["in_car"] else "", glass=FIX["glass"] if look["in_car"] else "",
                          carfix=FIX["car"] if look.get("car") else "", luggage=LUGGAGE if lid == "L1" else ""))
+    for r in REPAINTS:
+        recs.append(dict(name=f"look_{r['id'].lower()}", kind="look", group="look", num=r["id"], title=r["title"],
+                         file=repaint_file(r), shape="Landscape 3:2", gshape="3:2 landscape",
+                         attach=[f"frames/frame{r['frame']}_painted.png"],
+                         used=f"Page {r['page']}'s target frame in the light the trip gives it (docs/NINE_LEVELS.md, \"Three "
+                              f"frames change their light\"); the game's page {r['page']} is matched to it.",
+                         start=False, optional=False, chatgpt=compose_repaint(r, False), gemini=compose_repaint(r, True),
+                         blocked="", grille="", glass="", carfix="", luggage=""))
     return recs
 
 
@@ -391,6 +463,9 @@ HOW = [
     "the finished picture, so a retry often passes). If it is blocked again, send the near-miss fix below, or make "
     "that one in Gemini.",
     "Save each image with the file name shown, in `" + FOLDER + "` (or upload them in the chat).",
+    "The repaints (**R2, R6, R7, R8**) each attach their painted frame from `" + FOLDER + "frames/` and change only "
+    "the light. Make each in a new chat. If the car, a building or the framing moves, ask for just the light again, "
+    "keeping everything else the same.",
     "When you're happy with them, I point every asset prompt at them (L1 for the look, L3 for the heroes, L8 for the "
     "infected, L9 for the Rust Saints, L10 for the props) and tune the game's realistic lighting and comic filter "
     "to match L1 and L11.",
@@ -471,7 +546,7 @@ def main():
     DOCS.mkdir(parents=True, exist_ok=True)
     for t, fname in (("chatgpt", "look-sheet.md"), ("gemini", "look-sheet-gemini.md")):
         (DOCS / fname).write_text(markdown(t) + "\n")
-    print(f"{len(LOOKS)} look images, each for ChatGPT and Gemini -> {DOCS / 'look-sheet.md'}, "
+    print(f"{len(LOOKS)} look images and {len(REPAINTS)} frame repaints, each for ChatGPT and Gemini -> {DOCS / 'look-sheet.md'}, "
           f"{DOCS / 'look-sheet-gemini.md'}")
 
 
