@@ -1,0 +1,27 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/page7b/panel_batch/frames
+[SceneryDiag] plan pieces per kind: barn=1, bush=1300, farmhouse=1, grain_bin=1, grass_tuft_prairie=1865, house_bungalow=13, house_foursquare=10, machine_shed=1, rock_large=137, rock_small=361, store_brick=7, store_low=8, street_light=112, tree_cedar=586, tree_cottonwood=35, tree_dead=16, windmill=1
+[SceneryDiag] kind farmhouse: reach 2200 lods=False near=0 mid=0 parts 1: [Body sm0 v12419 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=9.28] 
+[SceneryDiag] kind tree_cottonwood: reach 1300 lods=True near=197 mid=633 parts 5: [Body sm0 v6368 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=12.60] [Body.LOD1 sm0 v1106 lod1 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=12.
+[SceneryDiag] kind barn: reach 2200 lods=False near=0 mid=0 parts 1: [Body sm0 v7632 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=11.57] 
+[SceneryDiag] kind machine_shed: reach 2200 lods=False near=0 mid=0 parts 1: [Body sm0 v546 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=7.00] 
+[SceneryDiag] kind grain_bin: reach 2200 lods=False near=0 mid=0 parts 1: [Body sm0 v1365 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=9.09] 
+[SceneryDiag] kind windmill: reach 2200 lods=False near=0 mid=0 parts 2: [Body sm0 v7854 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=8.85] [Rotor sm0 v1020 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=2.91] 
+[SceneryDiag] kind yard_light: reach 1200 lods=False near=0 mid=0 parts 1: [Body sm0 v210 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=9.00] 
+[SceneryDiag] kind tree_dead: reach 1300 lods=True near=137 mid=441 parts 5: [Body sm0 v2563 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=8.20] [Body.LOD1 sm0 v609 lod1 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=8.20] [Leav
+[SceneryDiag] kind rock_large: reach 2200 lods=False near=0 mid=0 parts 1: [Body sm0 v1793 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=2.36] 
+[SceneryDiag] kind rock_small: reach 2200 lods=False near=0 mid=0 parts 1: [Body sm0 v644 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=0.91] 
+[SceneryDiag] kind tree_cedar: reach 1300 lods=True near=124 mid=398 parts 5: [Body sm0 v1482 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=7.79] [Body.LOD1 sm0 v210 lod1 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=7.79] [Lea
+[SceneryDiag] kind bush: reach 520 lods=True near=77 mid=77 parts 5: [Body sm0 v355 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=1.15] [Body.LOD1 sm0 v108 lod1 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=1.15] [Leaves sm0 v6
+[SceneryDiag] kind store_low: reach 2200 lods=False near=0 mid=0 parts 1: [Body sm0 v2021 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=5.54] 
+[SceneryDiag] kind house_bungalow: reach 2200 lods=False near=0 mid=0 parts 1: [Body sm0 v6908 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=6.60] 
+[SceneryDiag] kind house_foursquare: reach 2200 lods=False near=0 mid=0 parts 1: [Body sm0 v8082 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=9.45] 
+[SceneryDiag] kind store_brick: reach 2200 lods=False near=0 mid=0 parts 1: [Body sm0 v2395 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=8.94] 
+[SceneryDiag] kind street_light: reach 700 lods=False near=0 mid=0 parts 1: [Body sm0 v264 lod0 mat=ComicToon (runtime)/OneLastDrive/ComicToon supported=True inst=True boundsY=6.94] 
+[SceneryDiag] kind grass_tuft_prairie: reach 70 lods=True near=50 mid=50 parts 3: [Leaves sm0 v112 lod0 mat=ComicFoliage (runtime)/OneLastDrive/ComicFoliage supported=True inst=True boundsY=0.68] [Leaves.LOD1 sm0 v56 lod1 mat=ComicFoliage (runtime)/OneLastDrive/ComicFoliage supported=True inst=True 
+[LookCapture] L7_3700: page finished, 23 run frames; ticks Arrived True Ink False (best drift 0.0 s) Kept False
+[LookCapture] L7_3700: the panel's screens at 1434x660 (batch mode True)
+[LookCapture] L7_3700_panel0: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L7_3700_panel1: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L7_3700_panel2: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L7_3700_panel3: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] done: 1 frames, 0 failed
