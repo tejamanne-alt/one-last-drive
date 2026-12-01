@@ -76,8 +76,10 @@ namespace OneLastDrive.Core.Levels
                 FarmChance = 0f,
                 TreeLines = 0f,
                 ButteHeight = 60f,
-                // The Sandia Mountains, 15 to 20 km east of Old Town, 1,700 m over it: black against the dawn (frame 7).
-                RangeFrom = 35f, RangeTo = 125f, RangeHeight = 650f,
+                // The Sandia Mountains, 15 to 20 km east of Old Town, 1,700 m over it: black against the dawn (frame 7),
+                // as frame 7 paints them, a quarter of its height (at 650 m they stood a twentieth in the Unity check of
+                // 1 Dec 2026).
+                RangeFrom = 35f, RangeTo = 125f, RangeHeight = 1150f,
             };
             def.Land.Towns.Add(new TownZone { Name = "Old Town", S0 = 0f, S1 = 2600f, Depth = 110f });
 
@@ -107,7 +109,7 @@ namespace OneLastDrive.Core.Levels
             // ---------------- the garage (1800 - 2400): the Stratos
             k.Building("garage", GarageS, -9.5f);
             def.Overlooks.Add(new Overlook { Id = "garage", Name = "The locked garage", S = GarageS, D = -4f, Radius = 30f, Forced = true,
-                                             SwapTo = VehicleCatalog.Stratos, Conversation = "l7_garage" });
+                                             SwapTo = VehicleCatalog.Stratos, Conversation = "l7_garage", Sky = false });
             k.Checkpoint(GarageS + 60f, "The garage");
 
             // ---------------- the break (2400 - 3800): found at 06:00, out into first light

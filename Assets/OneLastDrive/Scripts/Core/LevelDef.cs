@@ -168,6 +168,11 @@ namespace OneLastDrive.Core
         public bool Forced;
         /// <summary>When the stop is over, the car is this one (page 7: the Stratos found in the locked garage).</summary>
         public string SwapTo;
+        /// <summary>
+        /// While they talk the camera drifts up to the sky (the stargazing stops of the night pages). Not at a hiding place:
+        /// page 7's garage stop, a forced one, held the camera on the sky in the Unity check of 1 Dec 2026.
+        /// </summary>
+        public bool Sky = true;
     }
 
     /// <summary>

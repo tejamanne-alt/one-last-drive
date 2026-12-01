@@ -162,6 +162,8 @@ namespace OneLastDrive.Core
         private bool _holdPump;
         /// <summary>Stopped at a fuel pump (Overlook.Pump), the tank filling.</summary>
         public bool AtPump => HoldingAtOverlook && _holdPump;
+        /// <summary>Stopped at a view, looking up at the sky together (Overlook.Sky; not a pump).</summary>
+        public bool Stargazing => HoldingAtOverlook && !_holdPump && _holding != null && _holding.Sky;
         private float _leaveOverlookTimer;
         public int RadioIndex = -1;
         public SalvageFind NearbyFind;

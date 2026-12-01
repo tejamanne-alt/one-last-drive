@@ -339,11 +339,13 @@ namespace OneLastDrive.Core
             {
                 // The desert's clear air (frame 8): the far ranges blue with distance but standing clear, the red cliffs
                 // nearer and strong, steep and many-lobed rather than the plains' few flat mesas.
+                // (Taller and broken, 1 Dec 2026: at 120 to 160 m they stood a low flat band, 8% of the panel against frame
+                // 8's crags at a quarter of it, in the Unity check.)
                 var desert = new List<Layer>
                 {
-                    Make(7000f, 0.45f, 2, 2, az => Mesas(az, seed + 3, 60f, 160f, 9f)),
-                    Make(4400f, 0.28f, 1, 2, az => Mesas(az, seed + 2, 25f, 150f, 15f)),
-                    Make(2800f, 0.16f, 0, 2, az => Mesas(az, seed + 1, 8f, 120f, 8f)),
+                    Make(7000f, 0.45f, 2, 2, az => Mesas(az, seed + 3, 80f, 320f, 9f, 4f)),
+                    Make(4400f, 0.28f, 1, 2, az => Mesas(az, seed + 2, 40f, 300f, 15f, 4f)),
+                    Make(2800f, 0.16f, 0, 2, az => Mesas(az, seed + 1, 15f, 250f, 8f, 4f)),
                 };
                 if (def.RangeTo > def.RangeFrom)
                 {
@@ -446,13 +448,14 @@ namespace OneLastDrive.Core
 
         /// <summary>Buttes and mesas: flat tops on cliffs over talus slopes, in two steps, between low swells; their
         /// rims notched and their tops a little uneven, as eroded caprock is.</summary>
-        private static float Mesas(float az, int seed, float low, float high, float lobes)
+        /// <param name="jag">How broken the rims are: 1 the plains' eroded caprock, 4 the desert's crags.</param>
+        private static float Mesas(float az, int seed, float low, float high, float lobes, float jag = 1f)
         {
             float m = Wave(az, seed, lobes);
             // The talus: a gentle ramp up to the cliff's foot; then the cliff, steep.
             float talus = MathX.SmoothStep(0.5f, 0.58f, m) * 0.35f;
             float cliff = MathX.SmoothStep(0.575f, 0.59f, m) * 0.4f + MathX.SmoothStep(0.69f, 0.70f, m) * 0.25f;
-            float rough = (Wave(az, seed + 7, lobes * 40f) - 0.5f) * 0.06f + (Wave(az, seed + 8, lobes * 140f) - 0.5f) * 0.03f;
+            float rough = ((Wave(az, seed + 7, lobes * 40f) - 0.5f) * 0.06f + (Wave(az, seed + 8, lobes * 140f) - 0.5f) * 0.03f) * jag;
             float step = talus + cliff + (talus + cliff) * rough;
             return low * (0.4f + 0.6f * Wave(az, seed + 4, lobes * 3f)) + step * high;
         }

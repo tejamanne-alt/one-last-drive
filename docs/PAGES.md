@@ -353,7 +353,12 @@ tests, not played). The chase camera; the Stallion.
 - **The Panel Run** runs from 3,800 m to the end of the road at 4,400 m, with a row of single-storey walls along the
   road's east side, a yard between each, so the Sandias show over and between them (the two-storey fronts hid them).
 - **The land** is high desert (`LandStyle.Desert`, since 1 Dec 2026): junipers and scrub, no fields. The Sandias stand
-  on the horizon east of Old Town, 650 m high on the 7.6 km ring (`LandDef.RangeFrom`, `RangeTo`). The dawn's haze is
+  on the horizon east of Old Town, 1,150 m high on the 7.6 km ring (`LandDef.RangeFrom`, `RangeTo`), about a quarter
+  of the panel's height as frame 7 paints them. At 650 m they stood a twentieth of it in the Unity check.
+- **The garage stop** keeps the chase camera (`Overlook.Sky` false). The camera used to drift up to the sky there, as at
+  page 6's stargazing stops, and, the stop being forced, stayed up.
+- **The dawn** takes the dawn's moon (none) and print table from halfway through the shift (`Palette.Lerp`). The night's
+  moon hung over the dawn panel until 1 Dec 2026. The dawn's haze is
   thinner, from 150 m to 5 km: from 60 m to 1.8 km it washed them out to the sky's pink.
   - The camera is on the car's left, looking east past it to the walls and to the Sandias, black against the dawn
     behind them (`CoreTests.Page7EndsBesideTheAdobeWallsWithNothingInFront`).
@@ -418,6 +423,10 @@ tests, not played). The chase camera; the Stallion.
   prairie grass and farmhouses. Then the owner's recording showed it under a milky white haze: "the look doesn't
   match with the look art references". The arizona palette's haze is now a thin blue from 500 m to 9 km, not white
   from 200 m. The shade is deeper (ambient #7E8494, not #A9A6A2) and the contrast 1.22.
+- **The canyon** (2,050 to 3,450 m): red rock walls 70 m high either side, from 140 m off the road
+  (`LandDef.CanyonFrom`).
+- **The Choice's low side shot** is 1.3 m up, behind the rear wheel, looking up the road past both cars. At 0.6 m,
+  level with the front wheel, the flank filled half the frame (Unity check, 1 Dec 2026).
 - **Bishop's boss bar** says "TOO HEAVY TO RAM: STAY AHEAD OF HIM" (`BossDef.Heavy`). The recording showed the tow
   rig's tank and winch bars under his name.
 - **Saguaros** are drawn by the game (`Game/Saguaro.cs`) until there's a model: a ribbed olive column 7 m tall with two

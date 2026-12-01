@@ -82,6 +82,9 @@ namespace OneLastDrive.Core.Levels
                 ButteHeight = 130f,        // the Verde Valley's red cliffs standing in
                 ButteFrom = 400f,
                 Saguaros = true,
+                // The canyon: red walls 70 m high either side through the bends (the Unity check of 1 Dec 2026 found open
+                // flat desert at 2,500 m: "nothing closes in").
+                CanyonFrom = 2050f, CanyonTo = 3450f, CanyonHeight = 70f,
             };
 
             var k = new LevelKit(def, 8808);

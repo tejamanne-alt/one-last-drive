@@ -75,12 +75,13 @@ namespace OneLastDrive.Game
                 // creosote (the row colour: the shader dots the scrub with it, thick as the mottle says), bare red
                 // patches, pale caliche flats; red rock, and red-brown cliffs on the horizon going blue far off. No rows.
                 // (The first preview, 1 Dec 2026, lit these to an orange and the cliffs to a pink, #E98470 against frame
-                // 8's #875853: the hard sun needs darker ground.)
-                Crop(OneLastDrive.Core.Crop.Scrub, "#86664C", "#3A3C24", 0f, 1f);
-                Crop(OneLastDrive.Core.Crop.RedDirt, "#8C5038", "#6A3E2C", 0f, 0.35f);
-                Crop(OneLastDrive.Core.Crop.Fallow, "#9A8062", "#4A4A2E", 0f, 0.6f);
-                c.Verge = Hex("#86634A"); c.VergeMottle = 0.4f; c.Gravel = Hex("#9A806A"); c.Margin = Hex("#86664C");
-                c.Lawn = Hex("#6A7040"); c.Lot = Hex("#927A64"); c.Wild = Hex("#74382A");
+                // 8's #875853: the hard sun needs darker ground. Darker again after the Unity check the same day, whose
+                // panel's ground measured L* 63 against frame 8's 23 and had no depth.)
+                Crop(OneLastDrive.Core.Crop.Scrub, "#6C523E", "#34361F", 0f, 1f);
+                Crop(OneLastDrive.Core.Crop.RedDirt, "#784430", "#5E3828", 0f, 0.35f);
+                Crop(OneLastDrive.Core.Crop.Fallow, "#82684E", "#44432A", 0f, 0.6f);
+                c.Verge = Hex("#725440"); c.VergeMottle = 0.4f; c.Gravel = Hex("#8A725E"); c.Margin = Hex("#6C523E");
+                c.Lawn = Hex("#6A7040"); c.Lot = Hex("#927A64"); c.Wild = Hex("#6A4232");   // red-brown rock, not a pure red
                 c.Silhouettes = new[] { Hex("#8A4A36"), Hex("#985A48"), Hex("#8E6E72") };
             }
             else
@@ -308,7 +309,9 @@ namespace OneLastDrive.Game
         /// <summary>Between two looks, a share t of the way (colours, light, haze, stars and film; the rest as a has them).</summary>
         public static LookPreset Lerp(LookPreset a, LookPreset b, float t)
         {
-            var p = a;
+            // What can't blend (the moon, the headlights, the print's colour table, the stars' turn) is b's from halfway:
+            // it was a's to the end, and page 7's dawn kept the night's moon and print (Unity check, 1 Dec 2026).
+            var p = t < 0.5f ? a : b;
             p.SkyTop = Color.Lerp(a.SkyTop, b.SkyTop, t); p.SkyHorizon = Color.Lerp(a.SkyHorizon, b.SkyHorizon, t);
             p.SkyGround = Color.Lerp(a.SkyGround, b.SkyGround, t); p.SunColor = Color.Lerp(a.SunColor, b.SunColor, t);
             p.AmbientColor = Color.Lerp(a.AmbientColor, b.AmbientColor, t); p.FogColor = Color.Lerp(a.FogColor, b.FogColor, t);

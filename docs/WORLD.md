@@ -85,7 +85,15 @@ On tight bends:
     grid seen side-on measured near at every distance, and the scrub drew as streaks.
   - **Rock.** The red buttes' sides are cliffs, three times as steep as the plains'. `LandDef.ButteFrom` brings them
     nearer than the plains' 700 m (page 8's are 400 m off).
-  - **Horizon.** Red cliffs in three rings, hazed blue far off. `LandDef.RangeFrom`, `RangeTo` and `RangeHeight` add a
+  - **Canyon** (`LandDef.CanyonFrom`, `CanyonTo`, `CanyonHeight`; page 8's Black Canyon). Along a stretch of the main
+    road, red rock walls rise either side from 140 m off the road, broken into buttresses and gullies, and fall back to
+    the desert behind them by 300 m. They count as rough country, so nothing is planted on them. They stand clear of
+    everything `TheLandNeverStandsInWalls` covers. The Unity check of 1 Dec 2026 found open, flat desert at 2,500 m:
+    "nothing closes in".
+  - **No camouflage.** The land's large mottle patches are off in open desert; they drew as camouflage there. The scrub
+    is a metre across, not two, so it averages into a dark carpet with distance and doesn't run into blotches.
+  - **Horizon.** Red cliffs in three rings, hazed blue far off, 250 to 320 m high with broken, craggy rims. At 120 to
+    160 m they stood as a low flat band in the Unity check. `LandDef.RangeFrom`, `RangeTo` and `RangeHeight` add a
     mountain range behind them between two bearings, lit as slopes, not walls: page 7's Sandias, 650 m high on the
     7.6 km ring, east of Old Town.
   ![Pages 7 and 8 in the cloud preview beside frames 7 and 8](previews/desert_pages.jpg)

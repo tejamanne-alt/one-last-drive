@@ -176,6 +176,8 @@ namespace OneLastDrive.Core
         /// </summary>
         private void Farmsteads_(int cu, int cv)
         {
+            // (Not by the hash alone: at FarmChance 0 a hash of exactly 0 still laid one, in Albuquerque; 1 Dec 2026.)
+            if (_def.FarmChance <= 0f || _land.Open) return;
             float sec = Landscape.Section;
             bool corn = _def.Style == LandStyle.Cornbelt;
             for (int side = 0; side < 4; side++)

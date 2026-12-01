@@ -191,21 +191,24 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     // sizes it read as camouflage).
     float mot = OLD_ValueNoise(g / 60.0) * 0.45 + OLD_ValueNoise(g / 17.0) * 0.35 + OLD_ValueNoise(g / 5.0) * 0.2;
     col *= 1.0 + (mot - 0.5) * 0.24 * rowC.w;
-    if (baseC.w <= 0.01) col = lerp(col, rowC.rgb, smoothstep(0.6, 0.8, mot) * rowC.w * lerp(0.8, 0.35, open));
+    // (Not in open desert: its patches 5 to 60 m across drew as camouflage there in the Unity check of 1 Dec 2026; the
+    // scrub below does the desert's patterning.)
+    if (baseC.w <= 0.01) col = lerp(col, rowC.rgb, smoothstep(0.6, 0.8, mot) * rowC.w * 0.8 * (1.0 - open));
     col *= (0.95 + 0.08 * id) * (0.95 + 0.1 * OLD_ValueNoise(g / 190.0));
     // The desert's scrub: creosote and bursage a metre or so across every few metres, dark olive on the red ground
     // (frame 8's dense dark scrub). Seen low and far, standing bushes hide the ground between them, so the further
     // (and the flatter the view, which fwidth also grows with) the more of the ground they cover: two thirds where a
     // bush is under a pixel. Flat dots at a third all the way read as camouflage in the side-on panel (1 Dec 2026).
     // A crop's mottle says how thick it grows.
-    float bushes = OLD_ValueNoise(g / 1.7 + 3.1) * 0.7 + OLD_ValueNoise(g / 0.6 + 8.3) * 0.3;
+    // (A bush a metre across, not two: at 1.7 m the spots ran together into blotches seen side-on, 1 Dec 2026.)
+    float bushes = OLD_ValueNoise(g / 1.0 + 3.1) * 0.7 + OLD_ValueNoise(g / 0.4 + 8.3) * 0.3;
     // (A pixel's footprint along the ground's longer axis: along g.x alone, a road running with the grid seen side-on
     // measured near at every distance, and the scrub drew as streaks.)
     float foot = max(abs(gdx.x) + abs(gdy.x), abs(gdx.y) + abs(gdy.y));
-    float bushFine = saturate(foot / 1.7 * 1.2);
+    float bushFine = saturate(foot * 1.6);
     float bushFar = saturate(foot * 0.6);
-    float cover = lerp(0.6, 0.42, bushFar);                     // the noise's threshold: lower, more ground covered
-    float bushAmt = lerp(smoothstep(cover - 0.09, cover + 0.09, bushes), lerp(0.4, 0.72, bushFar), bushFine);
+    float cover = lerp(0.56, 0.42, bushFar);                    // the noise's threshold: lower, more ground covered
+    float bushAmt = lerp(smoothstep(cover - 0.07, cover + 0.07, bushes), lerp(0.48, 0.72, bushFar), bushFine);
     col = lerp(col, rowC.rgb * 0.7, bushAmt * rowC.w * 0.9 * open);       // (darker: a bush's own shade and its shadow)
 
     // Close by, the soil itself: clods and grit, in colour and in relief; grass where the field has no rows. (Painted
