@@ -91,6 +91,8 @@ namespace OneLastDrive.Core.Levels
                 TreeLines = 0.1f,
                 WindFarm = true,
                 ButteHeight = 50f,
+                // Frame 5's two mesas, under the Milky Way: where the panel's camera looks, south-east.
+                MesasFrom = 100f, MesasTo = 170f,
             };
 
             var k = new LevelKit(def, 6606);

@@ -22,6 +22,8 @@ namespace OneLastDrive.Core
         SpanFell,         // a span of a collapsing bridge went down (LevelDef.Collapse); Index which, from 0
         Lightning,        // a flash (LevelDef.LightningEvery); Value the seconds to its thunder; Index which
         Thunder,          // its thunder
+        Spotted,          // a searchlight found the car (LevelDef.Searchlights); the Syndicate's trucks are coming
+        CarSwapped,       // the car changed mid-page (Overlook.SwapTo); Text the new car's id
     }
 
     /// <summary>

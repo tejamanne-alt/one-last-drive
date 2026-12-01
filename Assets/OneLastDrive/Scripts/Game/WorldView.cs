@@ -652,7 +652,8 @@ namespace OneLastDrive.Game
 
         /// <summary>A plant: drawn with the scenery, every version handing over smoothly.</summary>
         private static bool IsPlant(string model) =>
-            model.StartsWith("tree_") || model == "bush" || model == "corn_patch" || model == "verge_grass" || model == "prairie_grass" || Verges.IsShort(model);
+            model.StartsWith("tree_") || model == "bush" || model == "corn_patch" || model == "verge_grass" || model == "prairie_grass" || model == "saguaro" ||
+            Verges.IsShort(model);
 
         /// <summary>
         /// The level's plants for the scenery, where SpawnProp would have stood them: none on a farm's lawn, drive or
@@ -682,6 +683,16 @@ namespace OneLastDrive.Game
             if (_plantProps.ContainsKey(i)) return;      // drawn with the scenery
             var p = _def.Props[i];
             if (p.Model == "words") { PaintWords(p, parent); return; }
+            if (p.Model == "ferris_wheel")
+            {
+                // Drawn by the game (FerrisWheel) until there's a model: page 9's pier, standing at the deck's height.
+                var fp = _def.Track.Paths[p.Path];
+                var fw = fp.WorldAt(p.S, p.D);
+                float deck = fp.WorldAt(p.S, 0f).Y;
+                float sea = _def.Land != null && _def.Land.Rivers.Count > 0 ? _def.Land.Rivers[0].Level : 0f;
+                _propObjects[i] = FerrisWheel.Spawn(parent, new Vector3(fw.X, deck, fw.Z), fp.Sample(p.S).Yaw * Mathf.Rad2Deg + p.YawDeg, sea);
+                return;
+            }
             if (p.Collides && PropCatalog.TryGet(p.Model, out _) && !_obstacleByPlacement.ContainsKey(i) && _sim != null)
                 return; // already broken before a restart
             // Thin out soft scenery on lower graphics tiers.

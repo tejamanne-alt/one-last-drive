@@ -336,6 +336,15 @@ namespace OneLastDrive.Game
             float W = ComicGui.Width, H = ComicGui.Height;
             Layout(W);
             if (_forkAge < 0.25f) DrawFork(_forkX * W, 0f, H * 0.42f, _forkSeed, 1f - _forkAge / 0.25f);
+            if (sim.HandingOff)
+            {
+                // Hand-off (page 9): no HUD, only what's said; the panel draws itself.
+                DrawWords();
+                DrawDialogue(sim);
+                if (_touch) DrawTouch(sim);
+                else if (Input != null) Input.Buttons.Clear();
+                return;
+            }
             if (Silent)
             {
                 DrawWords();
@@ -700,6 +709,13 @@ namespace OneLastDrive.Game
                 GUI.Label(new Rect(r.x, r.y + 70, r.width, 20), "WHIP ITS BACK WHEELS: DRIFT INTO IT", s);
                 return;
             }
+            if (b.Def.Heavy)
+            {
+                // Bishop's Prelate (pages 8 and 9): too heavy to ram, so no tanks or winch to break; the bar says what
+                // to do instead. (The recording of 1 Dec 2026 showed the tow rig's tanks and winch under his name.)
+                GUI.Label(new Rect(r.x, r.y + 50, r.width, 34), "TOO HEAVY TO RAM: STAY AHEAD OF HIM", ComicGui.Style(false, 20, Color.white, TextAnchor.MiddleCenter));
+                return;
+            }
             for (int i = 0; i < 3; i++)
             {
                 float bx = r.x + 20f + i * (bw + 20f);
@@ -814,7 +830,7 @@ namespace OneLastDrive.Game
                     var slot = BandSlot(width, h + 36f);
                     var r = new Rect(slot.x, slot.y + 36f, slot.width, h);
                     ComicGui.Panel(r, new Color(0.85f, 0.92f, 0.95f), 4f);
-                    string who = line.Who == Speaker.Kessler ? "DR. KESSLER (RADIO)" : (line.Who == Speaker.Saint ? "RUST SAINT (CB)" : "RADIO");
+                    string who = line.Who == Speaker.Kessler ? "DR. KESSLER (RADIO)" : line.Who == Speaker.Saint ? "RUST SAINT (CB)" : line.Who == Speaker.Bishop ? "BISHOP (RADIO)" : "RADIO";
                     GUI.Label(new Rect(slot.x + 16, slot.y + 2, 400, 30), who, ComicGui.Style(true, 26, ComicGui.Ink));
                     GUI.Label(new Rect(slot.x + 14, slot.y, 400, 30), who, ComicGui.Style(true, 26, Color.white));
                     GUI.Label(new Rect(r.x + 16, r.y + 6, r.width - 32, r.height - 12), text, ComicGui.Style(false, size, ComicGui.Ink, TextAnchor.MiddleCenter, true));

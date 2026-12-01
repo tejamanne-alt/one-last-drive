@@ -42,6 +42,7 @@ namespace OneLastDrive.Game.Audio
                 case Speaker.June: return new VoiceStyle { Pitch = 255f, FormantScale = 1.22f, Syllable = 0.085f, Gain = 0.8f, Breath = 0.1f };
                 case Speaker.Kessler: return new VoiceStyle { Pitch = 178f, FormantScale = 1.12f, Syllable = 0.1f, Gain = 0.75f, Breath = 0.05f, RadioBand = true };
                 case Speaker.Saint: return new VoiceStyle { Pitch = 86f, FormantScale = 0.95f, Syllable = 0.13f, Gain = 0.85f, Breath = 0.2f, Cb = true };
+                case Speaker.Bishop: return new VoiceStyle { Pitch = 98f, FormantScale = 0.97f, Syllable = 0.125f, Gain = 0.75f, Breath = 0.04f, RadioBand = true };   // low, unhurried
                 case Speaker.Radio: return new VoiceStyle { Pitch = 120f, FormantScale = 1f, Syllable = 0.1f, Gain = 0.6f, Breath = 0.05f, RadioBand = true };
                 case Speaker.Narrator: return new VoiceStyle { Pitch = 132f, FormantScale = 1.05f, Syllable = 0.12f, Gain = 0.45f, Breath = 0.08f, Soft = true };
                 default: return new VoiceStyle { Pitch = 98f, FormantScale = 1f, Syllable = 0.12f, Gain = 0.9f, Breath = 0.06f };

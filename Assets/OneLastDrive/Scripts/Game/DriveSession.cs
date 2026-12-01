@@ -44,6 +44,7 @@ namespace OneLastDrive.Game
             _prev = Copy(b);
         }
         private readonly ChaseCamera _cam;
+        public ChaseCamera Camera => _cam;
         private readonly ComicPostFX _post;
         private readonly SkyRig _sky;
         private readonly InputRouter _input;
@@ -99,6 +100,8 @@ namespace OneLastDrive.Game
             Hud = new Hud { Input = input, Cam = cam.Cam, Minimal = def.IsLeisure, SideOn = def.SideOn, Silent = def.Silent, Lights = def.LightsRule };
             if (def.Wet) _rain = Rain(cam.transform);
             if (def.LightningEvery > 0f || def.Tornadoes.Count > 0) _storm = new StormView(this, _sky, _root.transform);
+            if (def.Searchlights.Count > 0) _hunt = new HuntView(this, _root.transform);
+            if (def.LookTo != null) _lookTo = Palette.For(def.LookTo, def.LookToTime);
             Bind();
             Trample.Begin(Conv.V(Sim.Player.Position));
             _world.BuildAround(Sim.Player.Loc.MainS);
@@ -129,7 +132,7 @@ namespace OneLastDrive.Game
             PlayerView.SeatHeroes(Def.JuneFrontSeat);
             PlayerView.SetUpgrades(Sim.Run.ActiveUpgrades());
             PlayerView.SetRoofDown(Def.RoofDown || spec.RoofRemovable && Def.IsLeisure);
-            PlayerView.SetHeadlights(Def.HeadlightsOn);
+            PlayerView.SetHeadlights(Def.HeadlightsOn && !Sim.LightsOff);   // a car swapped in the dark (page 7) stays dark
             PlayerView.EnableBoostFlame();
             _cam.Target = PlayerView.transform;
             _cam.GroundAt = GroundUnder;
@@ -184,6 +187,8 @@ namespace OneLastDrive.Game
         private void Render(float alpha, float dt)
         {
             _storm?.Tick();
+            _hunt?.Tick();
+            ShiftLook();
             var body = Sim.Player;
             PlayerView.Pose(_prev, body, alpha, dt);
             PlayerView.ShowDamage(Sim.Damage);
@@ -372,6 +377,13 @@ namespace OneLastDrive.Game
                     SlowMo(0.07f);
                     Hud.Fork(Random.Range(0.12f, 0.88f));
                     break;
+                case SimEventType.Spotted:
+                    // Hunted (page 7): caught in a beam. A horn from the trucks, a beat of slow motion, June's call.
+                    a?.Sfx(SfxKind.Horn, 0.9f, 0.7f);
+                    _cam.Shake(0.3f);
+                    SlowMo(0.35f);
+                    _juneCallUntil = Time.time + 1.5f;
+                    break;
                 case SimEventType.Thunder:
                     a?.Sfx(SfxKind.BigCrash, 0.55f);
                     _cam.Shake(0.35f);
@@ -508,8 +520,9 @@ namespace OneLastDrive.Game
                     _cam.SetShot(p + up * 24f - f * 7f + r * 5f, p + f * 5f, 56f);
                     break;
                 case ShotKind.Crane:
-                    // From 3 m up, over the verge grass (from 1.5 m it lost the car in it, Unity check of 30 Nov 2026).
-                    _cam.SetShot(p - f * (10f - 4f * k) + up * (3f + 8.5f * k) + r * 3f, p + f * 12f + up, 55f);
+                    // From 4 m up, over the verge grass (from 1.5 m, then 3 m, it lost the car's wheels in it, Unity checks
+                    // of 30 Nov 2026).
+                    _cam.SetShot(p - f * (10f - 4f * k) + up * (4f + 7.5f * k) + r * 3f, p + f * 12f + up, 55f);
                     break;
                 case ShotKind.LookBack:
                     _cam.SetShot(p + f * 9f + up * 1.6f + r * 1.5f, p - f * 8f + up, 60f);
@@ -528,6 +541,25 @@ namespace OneLastDrive.Game
 
         private GameObject _rain;
         private StormView _storm;
+        private HuntView _hunt;
+        private LookPreset _lookTo;
+        private float _lookShown = -1f;
+
+        /// <summary>
+        /// The light changing along the page (LevelDef.LookTo; page 7's night into first light, docs/NINE_LEVELS.md):
+        /// eased from the page's look to the other between LookFromS and LookToS, re-applied only when it has moved.
+        /// </summary>
+        private void ShiftLook()
+        {
+            if (Def.LookTo == null) return;
+            float t = Mathf.Clamp01((Sim.Player.Loc.MainS - Def.LookFromS) / Mathf.Max(1f, Def.LookToS - Def.LookFromS));
+            if (Mathf.Abs(t - _lookShown) < 0.01f) return;
+            _lookShown = t;
+            var look = Palette.Lerp(Look, _lookTo, t);
+            ComicMaterials.SetGlobalLook(look);
+            if (_sky != null) _sky.Configure(look);
+            if (_post != null) _post.ApplyLook(look);
+        }
 
         /// <summary>
         /// Rain (LevelDef.Wet; page 3): long thin streaks falling round the camera and moving with it, grey-white and

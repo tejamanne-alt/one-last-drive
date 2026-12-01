@@ -71,6 +71,26 @@ Tests (`sim/OneLastDrive.Sim.Tests/CoreTests.cs`):
 - `InkTakesALongCleanDriftThroughABend`: a 2.8 s drift counts, and the same drift with a crash in it doesn't.
 - `KeptTakesJuneUnhurtAndHeard`.
 
+## The spread
+
+The level select is the colour script (docs/NINE_LEVELS.md: "The menu is the spread. The 3x3 colour script is the
+level select, the save file and the trophy case"). It's built into `GameFlow.DrawLevelSelect`.
+
+- **The grid:** each page sits in its frame's place on the colour script. Pages 5 and 6 swap frames: page 5 is frame
+  6, Shamrock, and page 6 is frame 5, the caprock.
+- **Pencil until it's done:** a page you haven't driven to its end is a pencil sketch of its frame. A finished page is
+  coloured by its best ticks: one tick a third of the way, three in full ("fewer leave pencil showing through"). The
+  ticks are drawn in red pen in the panel's corner.
+- **Choosing a page:** tap a panel, or move with the arrows (up and down a row, left and right a panel) and press
+  Enter. BACK returns to the title.
+- **The save file:** each page's best ticks are kept in the save (`SaveGame.Ticks`), written when the panel freezes.
+- **The trophy case:** under the grid, how many pages are drawn and ticks earned, out of 9 and 27. With everything:
+  "The whole road, in colour."
+- **The pictures:** `Resources/Pages/colour_script.jpg`, the colour script (`art/references/look/L2_colour_script.png`),
+  and `colour_script_pencil.jpg`, the same drawn in pencil on warm paper. `tools/spread/make_pencil.py` makes both;
+  run it again when the frames are repainted (`python3 -I tools/spread/make_pencil.py <sheet.png> <colour.jpg>
+  <pencil.jpg>`).
+
 ## Page 1: The long way out
 
 `Core/Levels/Level01Skyway.cs` (the script's page 1). The chase camera; the Stallion.
@@ -277,6 +297,8 @@ tests, not played). The chase camera; the Stallion.
   - The road is lit only by the night sky and the dash, so it's slower and harder to read. The page's prompts say to
     turn the lights on for the switchbacks.
   - Not built yet: the radio's beat for the rhythm drifts.
+- **Frame 5's two mesas** stand on the horizon where the panel's camera looks (`LandDef.MesasFrom` 100 to
+  `MesasTo` 170 degrees). The first Unity check found the horizon a flat ridge there.
 - **The overlook** (stop there to start it): Cal teaches June to change gear in the empty car park. Then he sleeps
   an hour, the first time since Pontiac, and June keeps watch under the whole sky, the dead moving far off on the plain
   below. The overlook's camera drifts up to the sky while they talk.
@@ -292,6 +314,162 @@ tests, not played). The chase camera; the Stallion.
   and into the frame, with the lights on for the switchbacks. June names all five, the robot stops at the overlook, and
   it finishes in about 4.7 minutes, earning Kept.
 
+## Page 7: Hunted
+
+`Core/Levels/Level07OldTown.cs` (the script's page 7):
+
+- **The road** is 4,400 m: Old Town Albuquerque's lanes, walled on both sides with right-angle corners, then the plaza
+  and the garage at 1,860 m. The road out of the old town has five fast corners for the chase, and the last straight
+  runs north into frame 7.
+- **The cars:** the Coronet into the garage, and the Stratos R9 out of it.
+- **The light** goes from night to first light: it eases from the night look to the pink dawn (`LevelDef.LookTo`,
+  the "albuquerque" palette's Dawn) between 2,300 m and 3,300 m (`DriveSession.ShiftLook`).
+- **Hunted** (`LevelDef.Searchlights` and `Shadows`, `LevelSim.Searchlights`):
+  - A Syndicate truck stands in a side street off the middle of each of the seven lanes. Its lamp sweeps across the
+    lane and along it, 60 m out (`HuntView` draws the shafts and the pools of light; they go red as the alarm rises).
+  - A wall's shadow lies either side of each truck, inside the beam's reach. On the road they're pools of ink the
+    beams don't light.
+  - The alarm rises if the car moves in a beam (a third of a second) or stands in one in the open (two thirds). It also
+    rises if the car shows its headlights anywhere in a lamp's reach (under two seconds).
+  - Stopped in a shadow with the lights off, the car is never seen.
+  - Full, the alarm brings two Syndicate trucks from behind ("They've seen us!"), and it rests for 20 seconds.
+- **The garage** is a forced stop (`Overlook.Forced`):
+  - Driving within 30 m of it brakes the car. The scene plays out, and the throttle can't cut it short.
+  - In it: the Stratos under a sheet, Cal's two hours' sleep, and Kessler's last transmission cut off at 04:10. June
+    writes 14 on the tape under Cal's watch, and Cal makes it 15.
+  - At 06:00 headlights fill the plaza, and they drive out in the Stratos (`Overlook.SwapTo`, `LevelSim.SwapCar`; the
+    view rebuilds the car).
+- **The break:** three waves of the Syndicate's trucks (the Rust Saints' raiders stand in) and runners, out of the
+  old town as the sky goes pink.
+- **The Panel Run** runs from 3,800 m to the end of the road at 4,400 m, with a row of single-storey walls along the
+  road's east side, a yard between each, so the Sandias show over and between them (the two-storey fronts hid them).
+- **The land** is high desert (`LandStyle.Desert`, since 1 Dec 2026): junipers and scrub, no fields. The Sandias stand
+  on the horizon east of Old Town, 650 m high on the 7.6 km ring (`LandDef.RangeFrom`, `RangeTo`). The dawn's haze is
+  thinner, from 150 m to 5 km: from 60 m to 1.8 km it washed them out to the sky's pink.
+  - The camera is on the car's left, looking east past it to the walls and to the Sandias, black against the dawn
+    behind them (`CoreTests.Page7EndsBesideTheAdobeWallsWithNothingInFront`).
+  - It ends 18 m from the car's lane, 1.6 m up, with a 60-degree lens, so the car is small beside the walls. The car
+    is at 0.6 across, its wheels 0.18 up.
+- **Tests:**
+  - `PlaythroughTests.Page7HuntedEndsInTheStratosAtFirstLight`: the robot hops shadow to shadow, takes the garage
+    stop and finishes in the Stratos in about 4.6 minutes, seen once.
+  - `CoreTests.Page7HidingInAShadowLetsTheBeamPassAndTheOpenRoadGetsSeen`: stopped in a swept shadow in the dark,
+    the car is never seen. At the same spot with the lights on, it is. Driven through the lanes lit and never stopping,
+    it's seen seven times (the test asks for four or more).
+- **Not built yet:**
+  - June's seat-height shots looking up at the beam, and her sketch lines while hidden.
+  - The low side shot for the Stratos reveal.
+  - The engine-off silent drift.
+  - The wall clock's 03:40, 04:55, 05:50 page. The garage scene tells the hours in its lines.
+
+## Page 8: The watch
+
+`Core/Levels/Level08BlackCanyon.cs` (the script's page 8):
+
+- **The road** is 5,000 m of I-17, two lanes each way:
+  - The descent (0 to 2,000 m): 60 m down a long 3% grade past red rock, in three sweeping bends. (The land falls
+    away from a road at 0.8 m a metre at most, so the plateau is a modest one.)
+  - The canyon (2,000 to 3,600 m): five tighter bends over crests, with saguaros.
+  - The Choice (3,600 to 4,400 m): a long straight with a barrier on the right.
+  - The Panel Run (4,400 to 5,000 m): the road runs west into frame 8.
+- **The car** is the Stratos R9. **The light** is late morning: hard sun high in the south-east, the sky going white
+  at the horizon (the "arizona" palette's Morning).
+- **The watch** (`LevelDef.Watch`, `LevelSim.ReadTheWatch`): time itself is the enemy, and nothing on the HUD counts
+  down.
+  - The page has a pace, 29 m/s (104 km/h) on average.
+  - At each of the four checkpoints June reads Cal's watch aloud. She gives the story's time (11:15 at the top of the
+    grade, noon at the Choice at the page's pace) and says whether they're ahead of it, right on it or behind it.
+  - More than 20 s behind the pace, she says they're losing it. A slow run never fails on time (the script: "The game
+    clock is the story's, not a countdown the player can lose to").
+  - A restart from a checkpoint carries the watch over as it was there.
+  - A clean run is about 10 s ahead by the Choice. Held under 72 km/h, the car is losing it by the second
+    checkpoint.
+- **Bishop's Dominion Prelate** (`BossDef.Heavy`; the Bulwark's model stands in) comes up behind at 700 m:
+  - It's fast down a grade (3 m/s more on the 3% descent, up to 8) and backs off over a crest. It sits on the car's tail and shoulders in
+    from the side now and then.
+  - Rams don't hurt it. The page ends with it gone ahead, not beaten.
+- **The Choice** (`LevelDef.Pedal`) is at 3,600 m:
+  - The Prelate draws level on the left, door to door, and Bishop makes his offer on the radio.
+  - The pedal answers it. Hold the brake and Cal looks at June; she says "Floor it" (her line changes with Bond).
+  - Keep the throttle floored and you've already answered. Tapping the choice works too.
+  - When the talk ends, the Prelate rams the Stratos into the barrier on the right. The engine drops to 35% and the
+    left side is dented, so it limps on, steaming.
+  - Then the Prelate goes on ahead to wait at the coast. A Prelate already leaving keeps going through the Panel Run.
+- **Shots:** a look-back as Bishop comes up the grade, trackside in the canyon, and low side through the Choice.
+- **The Panel Run** runs from 4,400 m to the end of the road at 5,000 m. The road ends heading west.
+  - The camera is on the car's right, north of the road, looking south. The car drives the frame's left to right
+    toward the cliffs, as in frame 8, and the high sun in front backlights it as frame 8's sunset does. Frame 8's
+    saguaro stands beyond the road to the frame's left of the car, half the frame high, its arms along the road. Nothing
+    stands between the camera and the car (`CoreTests.Page8EndsSideOnDrivingTowardTheCliffsPastASaguaro`).
+  - Until 1 Dec 2026 the camera was south of the road, so the car drove right to left (frame 8 mirrored). A saguaro
+    5 m from the lens filled the frame's edge as a dark wall.
+  - It ends 14 m from the car's lane, 1.5 m up, with a 70-degree lens.
+- **The land** is the Sonoran desert (`LandStyle.Desert`, `LandDef.Saguaros`; see WORLD.md, "The desert"): creosote
+  scrub, saguaros, red rock, and red cliffs 400 m off the road. Until 1 Dec 2026 it was Oklahoma's, with hay bales,
+  prairie grass and farmhouses. Then the owner's recording showed it under a milky white haze: "the look doesn't
+  match with the look art references". The arizona palette's haze is now a thin blue from 500 m to 9 km, not white
+  from 200 m. The shade is deeper (ambient #7E8494, not #A9A6A2) and the contrast 1.22.
+- **Bishop's boss bar** says "TOO HEAVY TO RAM: STAY AHEAD OF HIM" (`BossDef.Heavy`). The recording showed the tow
+  rig's tank and winch bars under his name.
+- **Saguaros** are drawn by the game (`Game/Saguaro.cs`) until there's a model: a ribbed olive column 7 m tall with two
+  arms bent up, instanced with the scenery, with a plain far version.
+- **Tests:**
+  - `PlaythroughTests.Page8TheWatchIsReadAtEveryCheckpointAndTheChoiceIsThePedal`: the robot keeps the throttle
+    floored, so it has already answered. June reads the watch four times, ahead of it. Then the ram, and Bishop is
+    gone. It finishes in about 2.6 minutes.
+  - `Page8BrakingAtTheChoiceLooksAtJune`: braking picks the other answer.
+  - `Page8ASlowRunIsBehindTheWatchButNeverFails`: held under 20 m/s, June says they're losing it, and the page
+    still finishes.
+- **Not built yet:**
+  - The heat shimmer.
+  - June's sketch lines across the Panel Run.
+  - The canyon bend where the Prelate overshoots: it can happen, but it isn't scripted.
+
+## Page 9: Hand-off
+
+`Core/Levels/Level09SantaMonica.cs` (the script's page 9):
+
+- **The road** is 5,200 m:
+  - The dealership in San Bernardino (0 to 600 m).
+  - The last chase across Los Angeles (600 to 3,560 m): freeways with an interchange's ramps, wrecks, and the river
+    channel (1,820 to 2,150 m), 7 m down between concrete walls.
+  - The last drift at 3,560 m: an 80-degree bend onto the boulevard.
+  - The boulevard (3,600 to 4,400 m), straight to the sea.
+  - The pier: it leaves the bluff top at 4,520 m (a bridge over the beach) and runs out over the Pacific to the end.
+- **The car** is the Vance Thoroughbred, the last car, with a full tank (the page takes about 70 litres of its 90).
+- **The light:** golden hour for the chase. From the drift to the hand-off it eases to the sun touching the water
+  (the "california" palette's GoldenHour and Dusk).
+- **The sea** (`LandDef.Rivers`, `SeaFrom`/`SeaTo`): the Pacific is a river 6 km wide past the shore. The horizon's
+  hills sink to the water's line over 150 degrees facing it (`HorizonPlan.For`).
+- **Bishop's Prelate** comes up behind at 1,150 m:
+  - His last ram is 90 m before the drift, if he's within 30 m (`BossDef.RamAt`). It sets the `cal_hurt` flag and
+    June shouts for Cal.
+  - The Prelate rolls on the drift itself (`BossDef.RollAt`, "KRA-KOOM!").
+  - The Syndicate's trucks and bikes come in four waves, with the Rust Saints' models standing in.
+- **Hand-off** (`LevelDef.HandOffS`, `LevelSim.HandOff`) runs from 4,400 m to the end, about a minute:
+  - June holds the wheel. The player's inputs stay the same, but the car moves the way a ten-year-old steers: the
+    throttle eased in, the steering a little late, 12 m/s at most, with no boost and no handbrake.
+  - The HUD goes, leaving only what's said and the pedals (`Hud`). The Panel Run starts with it.
+- **The Panel Run** runs from 4,400 m to the end of the road at 5,200 m, down the ramp and onto the pier.
+  - The road ends heading 300 degrees. The camera, off the pier's north side over the water, looks south-south-west
+    across the car.
+  - The Ferris wheel stands behind the car on the frame's left, 34 m off, and the sun touches the sea to its right
+    (`CoreTests.Page9EndsOnThePierOverTheSeaWithTheWheelBehind`).
+  - It ends 18 m from the car's lane, 2.2 m up, with a 70-degree lens.
+- **The Ferris wheel** is drawn by the game (`Game/FerrisWheel.cs`) until there's a model:
+  - A white steel wheel 26 m across on two A-frames.
+  - Sixteen cabins in red, yellow and blue, kept level as it turns once a minute.
+  - Its own plank deck on piles off the pier's side.
+- **The end:** "18:29. The boat is still there." With a high Bond, a last line: years later, June drives Cal down the
+  coast. Then the closing comic page, "The Pier": June's drawing of the whole road, and the tape under the watch at 0.
+- **Test:** `PlaythroughTests.Page9HandOffJuneDrivesOntoThePier`. Bishop's last ram, his roll, then June at the wheel
+  for about 64 s. The player's pedal is held to the floor with boost all the way, but once she's eased it down the car
+  never goes past 12 m/s.
+- **Not built yet:**
+  - The roller coaster, and the boat at the end of the pier.
+  - Palm trees on the boulevard: street lights stand in.
+  - The last shot pulling back to the whole spread.
+
 ## Seeing it in Unity
 
 `-lookPanel 1` on the look capture (`Game/LookCapture.cs`, [tools/look/README.md](../tools/look/README.md)):
@@ -302,6 +480,8 @@ tests, not played). The chase camera; the Stallion.
 - The camera's frame goes into a texture of the capture's size (`-lookSize`), with the scenery queued for it. The
   panel is drawn over it from `OnGUI` in that texture's own pixels (`ComicGui.Canvas`), and the result is read back. It
   never waits for the end of a frame or reads the screen.
+- **The freeze owns its frame:** it keeps the camera and the car as they froze and puts them back every frame
+  (`PanelFreeze.Hold`). The page 2 check of 30 Nov 2026 found the frozen panel jumping between two camera poses.
 - `OnGUI` never runs in batch mode, so the panel's drawing needs a run with a screen (Xvfb, no `-batchmode`; the
   capture keeps running without the window's focus). In batch mode the log says so and keeps the frame alone
   (`_panel<n>_frame.png`).

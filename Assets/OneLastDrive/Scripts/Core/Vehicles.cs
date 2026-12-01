@@ -88,6 +88,7 @@ namespace OneLastDrive.Core
         public const string KingsBike = "dust_kings_bike";
         public const string KingsBuggy = "dust_kings_buggy";
         public const string KingsGrader = "dust_kings_grader";
+        public const string BishopPrelate = "dominion_prelate";
 
         static VehicleCatalog()
         {
@@ -251,6 +252,15 @@ namespace OneLastDrive.Core
                 Family = ChassisFamily.Gang, Model = SaintsTowRig, PaintHex = "#C8A032",
                 Mass = 9000, Width = 2.8f, Length = 8.5f, Height = 3.4f, Wheelbase = 6.0f,
                 TopSpeed = 44f, Accel = 5.2f, Grip = 5.2f, SteerMaxDeg = 26f, SteerRate = 2f, ArmorRating = 0.7f, RamPower = 2.4f,
+            });
+            // Bishop's Dominion Prelate (pages 8 and 9): a heavy armoured luxury car, black, fast on a straight and down a
+            // grade, slow to turn. The Bulwark's model stands in until it has its own (docs/MODELS_NEEDED.md).
+            Add(new VehicleSpec
+            {
+                Id = BishopPrelate, DisplayName = "Dominion Prelate", Brand = "Dominion", Class = VehicleClass.BossTowRig,
+                Family = ChassisFamily.Gang, Model = Bulwark, PaintHex = "#1E1F24",
+                Mass = 4200, Width = 2.2f, Length = 5.9f, Height = 1.7f, Wheelbase = 3.5f,
+                TopSpeed = 50f, Accel = 6.4f, Grip = 5.6f, SteerMaxDeg = 28f, SteerRate = 2.2f, ArmorRating = 0.85f, RamPower = 2.2f,
             });
         }
 

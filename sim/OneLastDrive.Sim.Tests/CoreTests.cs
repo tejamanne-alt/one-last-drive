@@ -204,6 +204,9 @@ public class CoreTests
     [InlineData(4)]
     [InlineData(5)]
     [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    [InlineData(9)]
     public void TheLandNeverStandsInWalls(int level)
     {
         // Off the road the land climbs between a switchback's legs and round climbing bends; it never steps (Level 8's
@@ -237,6 +240,9 @@ public class CoreTests
     [InlineData(4)]
     [InlineData(5)]
     [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    [InlineData(9)]
     public void TheRoadsideStripNeverLaysLandOverTheRoad(int level)
     {
         // The fine ground beside the road stops at a bend's centre and short of another stretch (it ran on across tight
@@ -270,6 +276,9 @@ public class CoreTests
     [InlineData(4)]
     [InlineData(5)]
     [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    [InlineData(9)]
     public void TheRoadsideStripLeavesNoHoleInTheGround(int level)
     {
         // The land's tiles leave the ground within the corridor and 44 m of the main road to the strip; where the strip
@@ -651,6 +660,190 @@ public class CoreTests
             float depth = -Vector2.Dot(to, right), side = Vector2.Dot(to, new Vector2(-right.Y, right.X));
             Assert.False(depth > 0f && depth < panel.Distance - 1f && MathF.Abs(side) < depth * half + 2f, $"{p.Model} at {p.S:0} stands between the camera and the car");
         }
+    }
+
+    [Fact]
+    public void Page7EndsBesideTheAdobeWallsWithNothingInFront()
+    {
+        // docs/NINE_LEVELS.md, frame 7: the car small beside adobe walls and a doorway at first light. The camera on the
+        // car's right looks across it to the walls standing on the far side; nothing between the camera and the car, and
+        // the light is dawn's by the time the Panel Run starts.
+        // The Sandias and the dawn are east of the old town: the road ends heading north, the camera on its left looking east.
+        var def = Level07OldTown.Build();
+        Assert.True(def.LookToS <= def.Panel.StartS, "first light before the panel");
+        var road = def.Track.Main;
+        Assert.InRange(road.Length, def.EndMainS + 39f, def.EndMainS + 41f);
+        var end = road.Sample(def.EndMainS);
+        var look = -new Vector2(end.Right.X, end.Right.Y) * def.Panel.Side;
+        _out.WriteLine($"the panel's camera looks along ({look.X:0.00}, {look.Y:0.00})");
+        Assert.True(look.X > 0.9f, "the camera looks east");
+        var panel = def.Panel;
+        var right = new Vector2(end.Right.X, end.Right.Y) * panel.Side;
+        var eye = new Vector2(end.Position.X, end.Position.Z) + right * panel.Distance;
+        float half = MathF.Tan(panel.HFov * 0.5f * MathF.PI / 180f);
+        int walls = 0;
+        foreach (var p in def.Props)
+        {
+            var w = def.Track.Paths[p.Path].WorldAt(p.S, p.D);
+            var to = new Vector2(w.X, w.Z) - eye;
+            float depth = -Vector2.Dot(to, right), side = Vector2.Dot(to, new Vector2(-right.Y, right.X));
+            Assert.False(depth > 0f && depth < panel.Distance - 1f && MathF.Abs(side) < depth * half + 2f, $"{p.Model} at {p.S:0} stands between the camera and the car");
+            if (depth > panel.Distance && MathF.Abs(side) < depth * half) walls++;
+        }
+        _out.WriteLine($"{walls} buildings in frame 7 behind the car");
+        // One or two: frame 7 has one adobe beside the car and the Sandias over open ground past it (a row of
+        // two-storey fronts hid them until 1 Dec 2026).
+        Assert.InRange(walls, 1, 2);
+    }
+
+    [Fact]
+    public void Page7HidingInAShadowLetsTheBeamPassAndTheOpenRoadGetsSeen()
+    {
+        // docs/NINE_LEVELS.md page 7, "Hunted": stopped in a wall's shadow with the lights off, a searchlight sweeping
+        // over the car doesn't see it; stopped at the same spot with the lights on, it does, and the trucks come.
+        var def = Level07OldTown.Build();
+        // Find a shadow a beam sweeps over: tick a sim with the car parked at the start and watch the beams.
+        var probe = new LevelSim(def, LevelRegistry.StartRun(7));
+        var hit = new Dictionary<int, int>();
+        for (int i = 0; i < 60 * 25; i++)
+        {
+            probe.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = -1, Drive = new DriveInput { Brake = 1f } });
+            for (int k = 0; k < def.Shadows.Count; k++)
+            {
+                var w = def.Track.Main.WorldAt(def.Shadows[k].X, def.Shadows[k].Y);
+                if (probe.InBeam(new Vector2(w.X, w.Z), 0f)) hit[k] = hit.TryGetValue(k, out int c) ? c + 1 : 1;
+            }
+        }
+        Assert.NotEmpty(hit);
+        int best = -1;
+        foreach (var kv in hit) if (best < 0 || kv.Value > hit[best]) best = kv.Key;
+        var sh = def.Shadows[best];
+        _out.WriteLine($"shadow at {sh.X:0} m lit {hit[best] / 60f:0.0} s in 25 s; {hit.Count} of {def.Shadows.Count} shadows swept");
+
+        int Spotted(bool dark)
+        {
+            var sim = new LevelSim(Level07OldTown.Build(), LevelRegistry.StartRun(7));
+            sim.Player.PlaceOnTrack(sim.Track, 0, sh.X, sh.Y);
+            sim.Player.Yaw = sim.Track.Main.Sample(sh.X).Yaw;
+            var events = new List<SimEvent>();
+            bool lit = false;
+            for (int i = 0; i < 60 * 25; i++)
+            {
+                // The handbrake holds it (at a standstill the brake pedal reverses).
+                var cmd = new PlayerCommands { Choice = -1, Drive = new DriveInput { Handbrake = true }, Lights = dark && i == 0 };
+                sim.Tick(LevelSim.FixedDt, cmd);
+                sim.DrainEvents(events);
+                lit |= sim.InBeam(sim.Player.Pos2, 0f);
+            }
+            Assert.True(lit, "a beam passed over the car");
+            return events.FindAll(e => e.Type == SimEventType.Spotted).Count;
+        }
+        int hidden = Spotted(true), seen = Spotted(false);
+
+        // And driving fast is wrong: through the lanes with the headlights on and never stopping, the car is seen again
+        // as soon as the alarm has rested.
+        var fast = new LevelSim(Level07OldTown.Build(), LevelRegistry.StartRun(7));
+        var bot = new AutoDriver();
+        var evs = new List<SimEvent>();
+        for (int i = 0; i < 60 * 300 && fast.Player.Loc.MainS < 1800f && fast.Outcome == LevelOutcome.Running; i++)
+        {
+            var c = bot.Drive(fast, LevelSim.FixedDt);
+            c.Lights = false;
+            if (c.Drive.Handbrake && fast.Player.Speed < 2f) c.Drive = new DriveInput { Throttle = 1f, Steer = c.Drive.Steer };
+            fast.Tick(LevelSim.FixedDt, c);
+            fast.DrainEvents(evs);
+        }
+        int reckless = evs.FindAll(e => e.Type == SimEventType.Spotted).Count;
+        _out.WriteLine($"spotted hidden {hidden}, in the open {seen}, driven through lit {reckless}");
+        Assert.Equal(0, hidden);
+        Assert.True(seen >= 1, "the lit car was seen");
+        Assert.True(reckless >= 4, "driven through lit, seen " + reckless);
+    }
+
+    [Fact]
+    public void Page8EndsSideOnDrivingTowardTheCliffsPastASaguaro()
+    {
+        // docs/NINE_LEVELS.md, frame 8: the car side-on, driving the frame's left to right, a saguaro behind it to the
+        // frame's left, red rock beyond. The road ends heading west, so the camera is north of it looking south (the
+        // late-morning sun high in front of it, backlighting the car as frame 8's sunset does). Nothing stands between
+        // the camera and the car. (Until 1 Dec 2026 the camera was south of the road and the car drove right to left,
+        // the frame mirrored, past a saguaro 5 m from the lens.)
+        var def = Level08BlackCanyon.Build();
+        var road = def.Track.Main;
+        Assert.InRange(road.Length, def.EndMainS + 39f, def.EndMainS + 41f);
+        var end = road.Sample(def.EndMainS);
+        var panel = def.Panel;
+        var right = new Vector2(end.Right.X, end.Right.Y) * panel.Side;   // from the car toward the camera
+        var look = -right;
+        var screenRight = new Vector2(look.Y, -look.X);
+        _out.WriteLine($"the panel's camera looks along ({look.X:0.00}, {look.Y:0.00})");
+        Assert.True(look.Y < -0.9f, "the camera looks south");
+        Assert.True(Vector2.Dot(end.Tangent, screenRight) > 0.9f, "the car drives the frame's left to right");
+        var eye = new Vector2(end.Position.X, end.Position.Z) + right * panel.Distance;
+        float half = MathF.Tan(panel.HFov * 0.5f * MathF.PI / 180f);
+        int behind = 0;
+        foreach (var p in def.Props)
+        {
+            var w = def.Track.Paths[p.Path].WorldAt(p.S, p.D);
+            var to = new Vector2(w.X, w.Z) - eye;
+            float depth = Vector2.Dot(to, look), side = Vector2.Dot(to, screenRight);
+            if (depth <= 0f) continue;
+            float across = 0.5f + side / depth / (2f * half);
+            if (across < -0.05f || across > 1.05f) continue;
+            Assert.False(depth < panel.Distance - 1f, $"{p.Model} at {p.S:0} stands between the camera and the car");
+            if (p.Model != "saguaro") continue;
+            _out.WriteLine($"a saguaro {depth:0} m off, {across:0.00} across the frame");
+            if (across > 0.05f && across < 0.4f) behind++;
+        }
+        Assert.True(behind >= 1, "frame 8's saguaro, beyond the road to the frame's left of the car");
+    }
+
+    [Fact]
+    public void Page9EndsOnThePierOverTheSeaWithTheWheelBehind()
+    {
+        // docs/NINE_LEVELS.md, frame 9: the pier at sunset, the Ferris wheel, the sun on the water, the car side-on. The
+        // road is on land to the shore and over the sea after it; the panel's camera, off the pier's north side, looks
+        // south-south-west across the car to the wheel standing behind it on the frame's left (the sun, south-west, low
+        // on its right); nothing between the camera and the car.
+        var def = Level09SantaMonica.Build();
+        var land = new Landscape(def);
+        var road = def.Track.Main;
+        Assert.InRange(road.Length, def.EndMainS + 39f, def.EndMainS + 41f);
+        for (float s = 0f; s < Level09SantaMonica.ShoreS - 60f; s += 20f)
+        {
+            var w = road.WorldAt(s, 0f);
+            Assert.False(land.InWater(w.X, w.Z, 0f), $"the road at {s:0} m is in the sea");
+        }
+        for (float s = Level09SantaMonica.ShoreS + 60f; s < def.EndMainS; s += 40f)
+        {
+            var w = road.WorldAt(s, 0f);
+            Assert.True(land.InWater(w.X, w.Z, 0f), $"the pier at {s:0} m isn't over the sea");
+        }
+        var end = road.Sample(def.EndMainS);
+        var panel = def.Panel;
+        var right = new Vector2(end.Right.X, end.Right.Y) * panel.Side;
+        var look = -right;
+        float bearing = (MathF.Atan2(look.X, look.Y) * 180f / MathF.PI + 360f) % 360f;
+        _out.WriteLine($"the panel's camera looks along bearing {bearing:0}");
+        Assert.InRange(bearing, 200f, 220f);
+        var eye = new Vector2(end.Position.X, end.Position.Z) + right * panel.Distance;
+        float half = MathF.Tan(panel.HFov * 0.5f * MathF.PI / 180f);
+        bool wheel = false;
+        foreach (var p in def.Props)
+        {
+            var w = def.Track.Paths[p.Path].WorldAt(p.S, p.D);
+            var to = new Vector2(w.X, w.Z) - eye;
+            float depth = Vector2.Dot(to, look), side = Vector2.Dot(to, new Vector2(look.Y, -look.X));
+            if (depth <= 0f) continue;
+            float across = 0.5f + side / depth / (2f * half);
+            if (depth < panel.Distance - 1f && across > -0.05f && across < 1.05f) Assert.Fail($"{p.Model} at {p.S:0} stands between the camera and the car");
+            if (p.Model == "ferris_wheel")
+            {
+                _out.WriteLine($"the wheel at {across:0.00} across, {depth:0} m off");
+                wheel = depth > panel.Distance && across > 0.05f && across < 0.45f;
+            }
+        }
+        Assert.True(wheel, "the Ferris wheel behind the car on the frame's left");
     }
 
     [Fact]

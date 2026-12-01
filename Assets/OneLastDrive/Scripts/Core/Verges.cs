@@ -16,12 +16,14 @@ namespace OneLastDrive.Core
     /// buffalo grass (from the owner's photographs, 29 Nov 2026). Past the grass, at the fence line where the drivable
     /// corridor ends, what the owner's photographs bring to each state's roadside: in Illinois a pile of the granite
     /// fieldstones the plough turns up, in Oklahoma a lone eastern red cedar ("use them effectively in the demo levels").
+    /// The desert's roadside (Arizona, New Mexico) is no wall of grass but bare red dirt: a creosote bush here and there
+    /// and a few dry tufts, and at the fence line a saguaro (page 8) or a juniper (page 7).
     /// </summary>
     public static class Verges
     {
         /// <summary>The verge's tall grass and short grass for the land's style.</summary>
-        public static string Tall(LandStyle style) => style == LandStyle.RedPlains ? "prairie_grass" : "verge_grass";
-        public static string Short(LandStyle style) => style == LandStyle.RedPlains ? "grass_tuft_prairie" : "grass_tuft";
+        public static string Tall(LandStyle style) => style == LandStyle.RedPlains ? "prairie_grass" : style == LandStyle.Desert ? "bush" : "verge_grass";
+        public static string Short(LandStyle style) => style == LandStyle.Cornbelt ? "grass_tuft" : "grass_tuft_prairie";
         public static bool IsShort(string model) => model == "grass_tuft" || model == "grass_tuft_prairie";
 
         public static List<ScenePiece> Plan(LevelDef def, Landscape land)
@@ -41,6 +43,8 @@ namespace OneLastDrive.Core
             float edge = main.HalfWidth + main.Shoulder;
             var across = new RoadIndex(def.Track, true);   // a tight bend's other leg (RoadIndex.Across)
             int open = def.Land != null ? def.Land.OpenSide : 0;   // a side-on camera's side: only the short grass there
+            bool desert = style == LandStyle.Desert;
+            float tallStep = desert ? 7f : 2.4f, tallGap = desert ? 0.45f : 0.15f, shortGap = desert ? 0.6f : 0f;
             bool Clear(Vector3 w)
             {
                 if (land.TownAt(w.X, w.Z) > 0.05f || land.Cleared(w.X, w.Z)) return false;   // (a farm's lawn, drive or yard)
@@ -49,17 +53,18 @@ namespace OneLastDrive.Core
                 var loc = def.Track.Locate(new Vector2(w.X, w.Z), default);
                 return !(loc.Valid && loc.Path != 0 && MathF.Abs(loc.D) < def.Track.Paths[loc.Path].HalfWidth + def.Track.Paths[loc.Path].Shoulder + 1f);
             }
-            for (float s = 2f; s < main.Length - 2f; s += 2.4f)
+            for (float s = 2f; s < main.Length - 2f; s += tallStep)
             {
                 var f = main.Sample(s);
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    if (rng.Chance(0.15f) || side == open) continue;      // a gap
-                    float d = side * (edge + 0.8f + rng.Range(0f, 2.2f));
+                    if (rng.Chance(tallGap) || side == open) continue;      // a gap
+                    if (def.Panel != null && s > def.Panel.StartS && side == def.Panel.Side) continue;   // the panel camera's side
+                    float d = side * (edge + 0.8f + rng.Range(0f, desert ? 9f : 2.2f));
                     var w = main.WorldAt(s, d);
                     if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;  // a town, a prop, a detour's own road, a bend
                     float yaw = f.Yaw * MathX.Rad2Deg + rng.Range(-12f, 12f) + (rng.Chance(0.5f) ? 180f : 0f);
-                    pieces.Add(new ScenePiece(tall, w.X, w.Z, yaw, rng.Range(0.8f, 1.2f)));
+                    pieces.Add(new ScenePiece(tall, w.X, w.Z, yaw, desert ? rng.Range(0.6f, 1.2f) : rng.Range(0.8f, 1.2f)));
                 }
             }
             // The short grass: patches 2 m by 1.6 m, about one every 1.8 m along and 1.5 m out, from the shoulder's
@@ -71,7 +76,7 @@ namespace OneLastDrive.Core
                 for (int side = -1; side <= 1; side += 2)
                     for (float out_ = 0.3f; out_ < 11f; out_ += 1.5f)
                     {
-                        if (rt.Chance(0.12f + out_ * 0.03f)) continue;      // gaps, more of them further out
+                        if (rt.Chance(0.12f + out_ * 0.03f + shortGap)) continue;      // gaps, more of them further out
                         float d = side * (edge + out_ + rt.Range(-0.4f, 0.4f));
                         var w = main.WorldAt(s + rt.Range(-0.7f, 0.7f), d);
                         if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;
@@ -91,7 +96,8 @@ namespace OneLastDrive.Core
                 if (!Clear(w) || across.Across(w.X, w.Z, dd)) continue;
                 if (!corn)
                 {
-                    pieces.Add(new ScenePiece("tree_cedar", w.X, w.Z, rf.Range(0f, 360f), rf.Range(0.6f, 1.15f)));
+                    bool saguaro = desert && def.Land.Saguaros;
+                    pieces.Add(new ScenePiece(saguaro ? "saguaro" : "tree_cedar", w.X, w.Z, rf.Range(0f, 360f), saguaro ? rf.Range(0.8f, 1.2f) : rf.Range(0.6f, 1.15f)));
                     continue;
                 }
                 int n = rf.Range(1, 4);

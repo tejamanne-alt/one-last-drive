@@ -82,6 +82,12 @@ two of them spent waiting for the right sunset. So three pages take the light th
 
 These three frames need repainting in their new light to stay the page targets. Frames 1 to 4, 5 and 9 keep theirs.
 
+The owner chose to repaint them (1 Dec 2026), with frame 2 at its lower morning sun too. The prompts are R2, R6, R7
+and R8 in [docs/art/look-sheet.md](art/look-sheet.md) and on the Asset View Prompts page. Each attaches its painted
+frame (`art/references/look/frames/frameN_painted.png`, cut from the colour script) and changes only the light. The
+repaints are saved beside the look images (`frame2_morning.png`, `frame6_last_light.png`, `frame7_first_light.png`,
+`frame8_late_morning.png`). Then pages 2, 5, 7 and 8 are matched to them.
+
 ### Pages 5 and 6 swap
 
 The Shamrock station (frame 6) is east of the caprock's mesas (frame 5), so the road meets it first. June draws page 6
@@ -378,7 +384,7 @@ Kessler's signal is breaking up. Albuquerque at 02:30, and the Syndicate's searc
 
 ---
 
-## Page 7: Hunted (Albuquerque, Old Town, Sunday 02:30 to 06:45 MDT, to first light)
+## Page 7: Hunted (Albuquerque, Old Town, Sunday 02:30 to 06:45 MDT, to first light) **built** (`Level07OldTown`; what's in it: [PAGES.md](PAGES.md#page-7-hunted))
 
 **Frame 7:** adobe walls glowing pink, mountains behind, the car small beside a doorway. In this script it's re-lit to
 first light: the Sandia Mountains black against a pink dawn.
@@ -413,7 +419,7 @@ Syndicate holds I-40 beyond Flagstaff, so Cal turns south on I-17, down off the 
 
 ---
 
-## Page 8: The watch (Black Canyon, Arizona, Sunday 11:15 MST, late morning)
+## Page 8: The watch (Black Canyon, Arizona, Sunday 11:15 MST, late morning) **built** (`Level08BlackCanyon`; what's in it: [PAGES.md](PAGES.md#page-8-the-watch))
 
 **Frame 8:** a saguaro in the foreground, red rock behind, the car side-on. In this script it's re-lit to late
 morning: hard sun, a white sky at the horizon, heat shimmer.
@@ -453,7 +459,7 @@ good, in front of a dead dealership.
 
 ---
 
-## Page 9: Hand-off (Santa Monica, Sunday 18:25 PDT, sunset)
+## Page 9: Hand-off (Santa Monica, Sunday 18:25 PDT, sunset) **built** (`Level09SantaMonica`; what's in it: [PAGES.md](PAGES.md#page-9-hand-off))
 
 **Frame 9:** the pier, its Ferris wheel and roller coaster at sunset, the sun on the water, the car side-on.
 
@@ -510,6 +516,7 @@ panel freeze. Three new pieces, used on every page:
 - **The time is real but kind.** The sun, the watch and the clocks follow the 50 hours exactly, but a slow run never
   fails on time. The game clock is the story's, not a countdown the player can lose to.
 - **The menu is the spread.** The 3x3 colour script is the level select, the save file and the trophy case.
+  **Built** ([PAGES.md](PAGES.md#the-spread)).
 
 ## From the current game to nine pages
 

@@ -842,6 +842,179 @@ UPGRADES = [
      "The barbed tip points forward, at us in the front view; the cable reel is at the back."),
 ]
 # Kept scripted (docs/MESHY_PROMPTS.md section 6): simple geometry, thin, or exact sizes. No sheet for these.
+# The nine pages' new models (docs/MODELS_NEEDED.md; owner, 30 Nov 2026: "Continue with whatever we have and use
+# placeholders for whatever we require from the new models. Provide the list at the end."). Each stands in the game
+# as a placeholder today; its row in MODELS_NEEDED.md says where to swap it in. The ones the colour script paints
+# (FRAME_FROM) are drawn from their frame.
+PAGES = [
+    ("dust_kings_bike", "bike", "Dust Kings dirt bike (page 5, Shamrock)",
+     "an original desert dirt bike ridden by a Texas Panhandle road gang: a tall, light off-road motorcycle with long "
+     "travel forks, knobbly tyres, a high front mudguard, a small square headlamp with a wire grille, a slim single "
+     "cylinder engine, a high exhaust pipe, a flat narrow seat, and two thin whip poles rising from the back of the "
+     "seat, each flying a small blank triangular pennant in faded orange. Sun-bleached sand-coloured plastics, "
+     "scratched and caked in pale dust, the frame bare grey steel. The bike itself is about 1.2 m tall to its bars; the "
+     "pennants fly above it",
+     "Its exhaust pipe runs high along its right side only. The two whip poles rise side by side, one each side of "
+     "the rear mudguard."),
+    ("dust_kings_buggy", "open", "Dust Kings dune buggy (page 5, Shamrock)",
+     "an original sand-rail dune buggy for a desert road gang: a bare tubular steel roll cage over two open bucket "
+     "seats, no doors, no windows and no roof panels, a short nose with twin round lamps on a bar, a big air-cooled "
+     "engine exposed at the back with a tangle of exhaust pipes, narrow front tyres and huge paddle-tread rear tyres, "
+     "long-travel suspension arms, a spare wheel strapped flat behind the seats and a jerry can on the side. The tubes "
+     "painted faded orange, chipped to bare steel, everything coated in pale dust",
+     "The jerry can is strapped to its left side only."),
+    ("dust_kings_grader", "car", "Dust Kings road grader (page 5, the boss)",
+     "an original road grader taken over by a desert road gang: a long yellow motor grader with a high glazed cab over "
+     "the back, a long arched frame reaching forward to a single front axle with two wheels, a wide steel blade slung "
+     "under the middle of the frame and angled across, a ripper with teeth behind, and four huge rear wheels on two "
+     "tandem axles. The yellow paint faded and chipped, steel plates bolted over the cab glass leaving slits, a bull "
+     "skull wired to the front of the frame, and short spikes welded along the blade's top edge",
+     "The rear wheels are the weak point in the game: keep all four big, separate and clearly visible in both side "
+     "views. It is a real working machine: no face, eyes or mouth anywhere."),
+    ("dominion_prelate", "car", "Dominion Prelate, Bishop's car (pages 8 and 9)",
+     "an original heavy armoured luxury car for a desert warlord: a long, imposing four-door saloon of the 1960s "
+     "school, gloss black paint dulled by desert dust, a tall upright chrome grille between stacked headlamps, a long "
+     "bonnet, a formal upright roofline, dark tinted windows with thin armour plates riveted along their lower edges, "
+     "a heavy black steel push bar across the front, chrome trim along the flanks, and a turquoise pinstripe the length "
+     "of each side. Heavy and planted, low and wide, every panel straight and well kept",
+     "It is the warlord's own car: clean and menacing, not rusty or patched like the gang cars."),
+    ("syndicate_truck", "car", "Mojave Syndicate chase truck (pages 7 and 9)",
+     "an original desert militia pickup truck: a full-size four-door pickup from the 1990s, painted flat black, lifted "
+     "on chunky off-road tyres, a heavy steel push bar with a winch on the front, a roll bar behind the cab carrying a "
+     "row of four square spotlights, steel mesh over the windscreen's lower half, sand ladders strapped to the sides "
+     "of the bed, and a turquoise stripe painted round the cab as the gang's mark. Dusty but well maintained",
+     "The sand ladders hang on both sides of the bed."),
+    ("syndicate_searchlight_truck", "car", "Mojave Syndicate searchlight truck (page 7, Old Town)",
+     "the same desert militia pickup as the Syndicate's chase truck, flat black with a turquoise stripe round the cab, "
+     "lifted on off-road tyres, with a big round military searchlight on a telescopic steel mast rising from the "
+     "middle of its bed, the lamp about 4.5 m above the ground and pointing forward over the cab, a generator box and "
+     "coiled cable in the bed beside the mast, and stabiliser legs folded at the bed's corners",
+     "The searchlight faces forward in every view, over the cab."),
+    ("syndicate_bike", "bike", "Mojave Syndicate motorcycle (pages 7 and 9)",
+     "an original desert militia motorcycle: a big adventure bike painted flat black, a tall windscreen, a crash-bar "
+     "cage round the engine, aluminium panniers on both sides, a long seat, knobbly dual-purpose tyres, a twin round "
+     "headlamp, and a short blank turquoise pennant on a whip pole at the back",
+     "The panniers are on both sides; its exhaust runs along its right side."),
+    ("school_bus_wreck", "wreck", "Rusted school bus (page 3, the toll barricade)",
+     "an abandoned full-size school bus from the 1970s, turned into part of a road-gang barricade: a long boxy body on "
+     "a short bonnet, its yellow paint faded and peeling to rust, a long row of windows with the glass gone and steel "
+     "sheets welded over some of them, scrap plates bolted along its lower sides, dented everywhere, sitting low on "
+     "flat tyres",
+     "No lettering or markings anywhere along its sides."),
+    ("city_bus_wreck", "wreck", "Abandoned city bus (page 1, Chicago)",
+     "an abandoned 1990s city transit bus left in a jammed expressway: a long flat-sided body with a flat front, big "
+     "windscreen and a row of side windows, its white and grey paint grimy with soot, some windows cracked, doors "
+     "folded half open, and a flat, plain white roof (the game paints the survivors' words on it)",
+     "The roof is one plain, unbroken white surface: show it clearly from the sides as a flat top."),
+    ("pier_boat", "boat", "The boat at the end of the pier (page 9)",
+     "an original 12 m wooden-hulled fishing and charter boat, ready to leave: a white hull with a dark-green "
+     "waterline stripe, a raised bow, a small white wheelhouse forward with windows all round, a short mast with a "
+     "boom and rigging, life rings on the wheelhouse sides, coiled ropes on the open aft deck, rubber fenders along "
+     "the hull, weathered but cared for",
+     "Show the whole hull down to the keel, as if lifted out of the water."),
+    ("diner_brick", "building", "The Pontiac diner (page 2, frame 2)",
+     "a small abandoned roadside diner from the 1940s: a single storey of painted brick, whitewashed and weathered "
+     "cream with rust streaks and patches of bare red brick, a flat roof behind a low parapet, a tall blank sign "
+     "board on a steel frame standing on the roof along its front (the game letters it), a row of big front windows "
+     "with some panes broken, a glass door under a small flat canopy, a squat brick chimney, and a lower kitchen "
+     "wing at the back with a door, a small window and a vent",
+     "The rooftop sign board is blank on both faces. The building is the same weathered brick all the way round."),
+    ("station_shamrock", "building", "The Shamrock filling station (page 5, frame 6)",
+     "a shut roadside filling station from the 1950s: a long flat canopy on four thin steel posts over a raised "
+     "concrete island with two old rounded fuel pumps, painted faded red, a single bare light bulb hanging under the "
+     "middle of the canopy, a blank sign board standing on top of the canopy, and to one side a small whitewashed "
+     "cinderblock office with a door, a wide window and a flat roof. Sun-bleached, peeling and dusty, with the "
+     "canopy's underside stained",
+     "The canopy and the office stand side by side as one building, the office at the canopy's left end in the front "
+     "view."),
+    ("toll_booth", "building", "Skyway toll booth (page 1)",
+     "an abandoned 1960s expressway toll booth: a narrow concrete island with yellow-striped bumper ends, a small "
+     "booth of steel panels and glass on it with a sliding window on each side and a door at one end, a flat roof "
+     "with a short overhanging canopy, a lane light on a pole, and a broken striped barrier arm. Grimy, with cracked "
+     "glass and peeling paint",
+     ""),
+    ("power_pole_down", "prop", "Downed power line (page 4, the storm)",
+     "a wooden utility pole snapped by a storm and lying almost flat: the long creosoted pole on its side, the broken "
+     "stump with its splintered top, the crossarm with its glass insulators still attached at the top end, and loose "
+     "black power cables sagging from the crossarm and lying in loops on the ground",
+     "It lies along its length: the side views show the whole pole, the front and back views look along it."),
+    ("chaser_garage", "building", "The storm chasers' garage (page 4, Catoosa)",
+     "a small rural metal workshop used by storm chasers: a corrugated steel building with a big roll-up door and a "
+     "side door, a low-pitched roof carrying a weather mast with a spinning anemometer, a wind vane and two whip "
+     "antennas, a small satellite dish on the wall, a workbench, tyres and fuel cans by the door, and a faded storm "
+     "map board on the wall (no writing)",
+     ""),
+    ("adobe_house", "building", "Old Town adobe (page 7, frame 7)",
+     "an old single-storey adobe building in New Mexico: thick earthen walls rendered in pinkish-tan mud plaster with "
+     "soft rounded corners and parapets, the plaster crumbling at the base to show the adobe bricks, round wooden roof "
+     "beams (vigas) sticking out of the walls below the parapet, two weathered teal-blue wooden doors, a small "
+     "deep-set window with a teal frame, a wooden lintel over each opening, and a canale water spout on the roof",
+     ""),
+    ("adobe_wall", "building", "Old Town wall with a doorway (page 7)",
+     "a stretch of old adobe garden wall in New Mexico: about 2.6 m high, thick and rounded on top, pinkish-tan mud "
+     "plaster crumbling to bare adobe bricks in patches, with a deep doorway in the middle holding an old blue wooden "
+     "door under a wooden lintel, and a few wooden beam ends set into the wall",
+     "The wall is the same on both faces."),
+    ("old_town_garage", "building", "The locked garage off the plaza (page 7)",
+     "a small old adobe garage on a plaza in New Mexico: pinkish-tan plastered walls, a flat roof with a low parapet "
+     "and wooden beam ends, a wide pair of heavy weathered wooden doors, painted teal long ago, held shut with an iron "
+     "hasp and padlock, and a small side door",
+     ""),
+    ("saguaro", "cactus", "Saguaro (page 8, frame 8)",
+     "a tall old saguaro cactus of the Sonoran Desert, about 7 m high: a thick, deeply ribbed green column with rows "
+     "of short pale spines along every rib, two arms that leave the trunk about a third of the way up, curve out and "
+     "turn straight up, its top rounded, its base woody and grey where it meets the ground",
+     "One arm on its left and one on its right, at slightly different heights."),
+    ("ferris_wheel", "wheel", "Pier Ferris wheel (page 9, frame 9)",
+     "a seaside pier's Ferris wheel, about 26 m across: a white steel wheel of two rims joined by cross ties, thin "
+     "spokes to a central hub on an axle carried by two white steel A-frame legs, sixteen small gondola cabins with "
+     "rounded roofs hanging level from the rim, painted red, yellow and blue in turn, and a short boarding platform at "
+     "the bottom",
+     ""),
+    ("roller_coaster", "prop", "Pier roller coaster (page 9, frame 9)",
+     "a compact seaside steel roller coaster that fits on a pier: a twisting white-railed track on a forest of thin "
+     "steel columns, a lift hill on one end, a steep drop, a banked turn and a run of small hills, a short station "
+     "with a canopy at the bottom, and an empty train of four small cars on the track, painted red",
+     "Nobody is riding it."),
+    ("pier_deck", "building", "Pier deck section (page 9, frame 9)",
+     "a 20 m section of an old seaside pier: a wide timber deck of weathered planks on rows of heavy wooden piles "
+     "standing 7 m down to where the water would be, braced with diagonal timbers, a sturdy wooden railing along both "
+     "edges, and an old lamp post on each side",
+     "It is a straight section with open ends, so sections join end to end."),
+    ("dealership", "building", "The dead dealership (page 9, San Bernardino)",
+     "an abandoned 1980s car dealership showroom: a wide glass-fronted box with a flat canopy roof sticking out over "
+     "the front, the big windows grimy and a few broken, a service bay with a roll-up door at one side, a tall square "
+     "sign pylon beside it with blank panels, and an asphalt forecourt edge with low concrete kerbs",
+     ""),
+    ("palm_tree", "tree", "Mexican fan palm (page 9, the boulevard)",
+     "a tall Mexican fan palm of a Southern California boulevard, about 14 m high: a slender, slightly curving grey "
+     "trunk, ringed and smooth higher up, with a short brown skirt of dead fronds under a compact round crown of green "
+     "fan-shaped leaves",
+     ""),
+]
+# Sizes (width, height, length or depth, metres) for the nine pages' new models, which have no manifest yet.
+PAGE_SIZES = {
+    "dust_kings_bike": [0.9, 2.6, 2.2], "dust_kings_buggy": [2.0, 1.6, 4.0], "dust_kings_grader": [2.6, 3.4, 8.5],
+    "dominion_prelate": [2.2, 1.7, 5.9], "syndicate_truck": [2.1, 2.1, 5.6], "syndicate_searchlight_truck": [2.1, 4.6, 5.6],
+    "syndicate_bike": [0.95, 1.5, 2.3], "school_bus_wreck": [2.5, 3.0, 11.0], "city_bus_wreck": [2.6, 3.2, 12.0],
+    "pier_boat": [3.6, 6.0, 12.0], "diner_brick": [16.0, 8.0, 11.0], "station_shamrock": [22.0, 6.5, 12.0],
+    "toll_booth": [3.0, 4.5, 9.0], "power_pole_down": [3.0, 2.0, 12.0], "chaser_garage": [16.0, 8.0, 14.0],
+    "adobe_house": [12.0, 5.5, 9.0], "adobe_wall": [14.0, 3.2, 1.0], "old_town_garage": [9.0, 5.0, 10.0],
+    "saguaro": [3.0, 7.5, 2.5], "ferris_wheel": [28.0, 31.0, 10.0], "roller_coaster": [40.0, 18.0, 16.0],
+    "pier_deck": [14.0, 9.0, 20.0], "dealership": [26.0, 10.0, 18.0], "palm_tree": [4.0, 14.0, 4.0],
+}
+# The ones the colour script paints (art/references/look/L2_colour_script.png, 3 by 3): which frame, and what in it.
+FRAME_FROM = {
+    "diner_brick": (2, "top middle", "diner on the left of the frame, with the sign frame on its roof"),
+    "station_shamrock": (6, "middle right", "shut filling station, its canopy on posts and its small office"),
+    "adobe_house": (7, "bottom left", "adobe building on the left of the frame, with its blue doors"),
+    "saguaro": (8, "bottom middle", "tall saguaro on the left of the frame"),
+    "ferris_wheel": (9, "bottom right", "Ferris wheel on the pier"),
+    "roller_coaster": (9, "bottom right", "roller coaster on the pier, to the left of the Ferris wheel"),
+    "pier_deck": (9, "bottom right", "pier itself, its timber deck, railing and wooden piles"),
+}
+VEHICLE_KINDS = {"car", "open", "bike", "trailer", "wreck", "boat"}
+
 KEEP_SCRIPTED = ["fence_segment", "jersey_barrier", "street_light", "telephone_pole", "route66_shield",
                  "oil_slick_decal", "caltrops", "radio_tower", "corn_patch"]
 # Built from parts in Blender with no sheet: the towns' buildings and the farmsteads' and oil field's pieces
@@ -853,7 +1026,8 @@ PARTS_NO_SHEET = ["grain_bin", "stave_silo", "machine_shed", "yard_light", "wind
                   "store_buff", "store_corner", "store_low", "house_bungalow", "house_foursquare", "church"]
 # Wide things get a landscape sheet; everything else is square (docs/MESHY_PROMPTS.md section 1).
 WIDE = {"motel_block", "diner", "barn", "billboard", "roadblock_junk", "gas_station", "garage", "plow_blade",
-        "spiked_bumper"}
+        "spiked_bumper", "diner_brick", "station_shamrock", "chaser_garage", "adobe_house", "adobe_wall",
+        "dealership", "roller_coaster", "pier_deck", "old_town_garage"}
 NOTES = {
     "coronet_skyliner": "The folding roof is added by script, so the image shows the car open.",
     "vance_stallion_gt": "Meshy can melt thin grille bars into the glass, so I rebuild the grilles as real bars after "
@@ -947,6 +1121,15 @@ GUIDE = {
             "it is wide.",
     "bale": "It lies on its curved side: the front and back views show its round, spiral ends; the side views show its "
             "curved side, as wide as the bale, bound by the twine.",
+    "boat": "The front view looks at its bow head-on and the back view at its stern; the two side views show its whole "
+            "length, the bow pointing left in the left side view and right in the right side view, upright and level.",
+    "cactus": "The same saguaro turned round: its arms keep their places, so in the front and back views they reach out "
+              "to either side, and in the side views one stands in front of the trunk and the other behind it; ribbed "
+              "all round, the same green, about as deep as it is wide.",
+    "wheel": "The front view shows the wheel face-on as a full circle, with its spokes and all its cabins; the side "
+             "views show it edge-on, a narrow upright band between its two A-frame legs, the cabins hanging below the "
+             "rim; the back view shows the back of the same wheel, the same circle. The cabins hang level everywhere "
+             "round the wheel.",
     "upgrade": "It is a single car part on its own, not fitted to a car: the front view looks at it from the front of "
                "the car it bolts onto, the back view at it from behind, and the side views show its depth.",
 }
@@ -975,6 +1158,10 @@ RULES = {
                 "the box sides are plain.",
                 "The wheels are round and read clearly as separate parts. The box sides are plain, free of lettering, "
                 "logos and markings."),
+    "boat": ("Nobody on board. No lettering, name, numbers or registration anywhere on the hull, and no flags. An "
+             "original design, not any real boat.",
+             "Nobody is aboard. The hull is free of lettering, a name, numbers and registration marks, and it flies no "
+             "flags. It is an original design, not any real boat."),
     "wreck": ("No people, no fire and no smoke. The bare wheel rims are round and clearly separate from the body. No "
               "lettering, badges or logos anywhere. An original design, not any real make or model.",
               "It is empty and long cold: nobody inside, no flames and no smoke. The bare wheel rims are round and read "
@@ -1016,9 +1203,16 @@ GROUPS = [
                              "the same realistic style as the vehicles. The rest stay scripted."),
     ("optional", "Optional: story characters", "Named in the story but not modelled yet. Make them only if you want "
                                                "them on screen; the heights are my suggestion."),
+    ("pages", "New for the nine pages", "The models the nine pages need (docs/NINE_LEVELS.md, docs/MODELS_NEEDED.md), "
+              "made like the rest: one 2 by 2 sheet each, the vehicles and the boat in the vehicles' realistic style. "
+              "Each stands in the game as a placeholder today. Where the colour script paints it (frames 2, 6, 7, 8 and "
+              "9), attach `art/references/look/L2_colour_script.png`: the prompt draws it from its frame, so it matches "
+              "the look art. Not images, because the game draws them or they are effects: Chicago's skyline and smoke, "
+              "the Chain of Rocks truss, rain, lightning, the tornado, hail, heat shimmer, steam, the Sandias and the "
+              "red cliffs, Los Angeles' interchanges, and Bishop's car rolling over."),
 ]
 KIT = {"people": "characters", "zombies": "characters", "optional": "characters", "vehicles": "cars",
-       "route66": "route66", "upgrades": "upgrades", "nature": "route66", "ground": "route66"}
+       "route66": "route66", "upgrades": "upgrades", "nature": "route66", "ground": "route66", "pages": "route66"}
 START = {"cal", "june", "zombie_shambler", "vance_stallion_gt"}
 
 
@@ -1046,10 +1240,14 @@ def status(kit, name):
         return ("parts", STATUS["parts"], "In the game, modelled from parts after its reference sheet "
                 f"(`art/references/{name}_views.png`); a Meshy model of it would replace that.")
     if m:
+        sheet_in = (ROOT / "art" / "references" / f"{name}_views.png").exists()
         return ("scripted", STATUS["scripted"], "In the game as a simple scripted stand-in; a Meshy model would "
-                "replace it.")
+                "replace it." + (f" Your sheet for it is in (`art/references/{name}_views.png`)." if sheet_in else ""))
     if (ROOT / "art" / "references" / f"{name}_views.png").exists():
         return ("photo", STATUS["photo"], f"Your sheet is in (`art/references/{name}_views.png`); not in the game yet.")
+    if (ROOT / "art" / "references" / f"{name}_front.png").exists():
+        return ("photo", STATUS["photo"], f"Your four views are in (`art/references/{name}_front.png`, `_left`, `_right` "
+                "and `_back`); not in the game yet.")
     return ("wanted", STATUS["wanted"], "Not in the game yet.")
 
 
@@ -1087,7 +1285,7 @@ SIZED = {"vance_stallion_gt"}
 def size_sentence(kit, name):
     if name in SIZED:
         return ""
-    size = SIZE_OVERRIDE.get(name) or manifest(kit, name).get("size")
+    size = SIZE_OVERRIDE.get(name) or PAGE_SIZES.get(name) or manifest(kit, name).get("size")
     assert size, f"no size in the manifest for {kit}/{name}"
     w, h, d = size
     if kit == "cars" and name in ROOF:
@@ -1130,6 +1328,8 @@ def polycount(group, name):
         return 15000   # realistic shapes need the detail; I reduce them to the game's budget after import
     if group == "nature":
         return 3000 if name in ("rock_large", "rock_granite") else 1500
+    if group == "pages":
+        return 3000 if name in WIDE or name in ("ferris_wheel", "toll_booth") else 1500
     if group == "route66":
         cat = manifest("route66", name).get("category")
         return {"building": 3000, "landmark": 3000, "pickup": 500}.get(cat, 1500)
@@ -1241,25 +1441,36 @@ SHEET_FROM = {
 }
 
 
+def frame_lead(name):
+    """The colour script as the reference for a model it paints (FRAME_FROM): the file, and the prompt's lead."""
+    n, where, thing = FRAME_FROM[name]
+    return ("L2_colour_script.png",
+            f"Use the attached colour script (L2_colour_script.png), a 3 by 3 grid of film frames, as the reference. "
+            f"Its {where} frame (frame {n}) shows the {thing}: draw that, with the same design, materials, colours, "
+            "proportions and wear, from all four sides, but follow this description wherever they differ, and leave out "
+            "the car, the road, the sky and the rest of the scene. ")
+
+
 def sheet(group, name, kind, title, what, extra):
-    kit = KIT[group]
-    landscape = group == "vehicles" or name in WIDE
+    vehicle = group == "vehicles" or (group == "pages" and kind in VEHICLE_KINDS)
+    kit = "cars" if vehicle else KIT[group]
+    landscape = vehicle or name in WIDE
     shape, gshape = ("Landscape 3:2", "3:2 landscape") if landscape else ("Square 1:1", "1:1 square")
     size = size_sentence(kit, name)
     guide = GUIDE[kind] + (" " + extra if extra else "")
     rule_c, rule_g = RULES.get(kind, ("", ""))
-    real = group in ("vehicles", "upgrades")
+    real = vehicle or group == "upgrades"
     style, g_style = (REAL_STYLE, G_REAL_STYLE) if real else (STYLE, G_STYLE)
-    one, g_one = (" " + ONE_EACH, " " + G_ONE_EACH) if group == "vehicles" else ("", "")
-    src, lead = SHEET_FROM.get(name, (None, ""))
+    one, g_one = (" " + ONE_EACH, " " + G_ONE_EACH) if vehicle else ("", "")
+    src, lead = SHEET_FROM.get(name) or (frame_lead(name) if name in FRAME_FROM else (None, ""))
     chatgpt = (f"{shape} image.\n\n{lead}Model sheet for 3D modelling of {what}. {size + " " if size else ""}{GRID}{one} {TURN} {guide} {LOOK}"
                + (f"\n\n{rule_c}" if rule_c else "") + f"\n\n{style}")
     gemini = (f"Create a {gshape} image.\n\n{gem(lead)}A model sheet for building a 3D model of {what}. {size + " " if size else ""}{G_GRID}{g_one} "
               f"{G_TURN} {gem(guide)} {G_LOOK}" + (f"\n\n{rule_g}" if rule_g else "") + f"\n\n{g_style}")
-    texres = 2048 if group == "vehicles" else 1024
+    texres = 2048 if vehicle else 1024
     return dict(name=name, kind="sheet", group=group, title=title, start=name in START, optional=False,
                 file=f"{name}_views.png", shape=shape, gshape=gshape, chatgpt=chatgpt, gemini=gemini,
-                model=f"art/meshy/{kit}/{name}.glb", polycount=polycount(group, name), texres=texres,
+                model=f"art/meshy/{kit}/{name}.glb", polycount=polycount("vehicles" if vehicle else group, name), texres=texres,
                 note=NOTES.get(name, ""), attach=[src] if src else [], cuts=[f"{name}_{v}.png" for v in ("front", "left", "right", "back")])
 
 
@@ -1642,6 +1853,7 @@ def records():
     recs += [sheet("route66", *v) for v in PROPS]
     recs += [sheet("upgrades", *v) for v in UPGRADES]
     recs += nature_records()
+    recs += [sheet("pages", *v) for v in PAGES]
     recs += [photo(n, n + ".png", t, lay, "", what, "", used, "ground") for n, t, lay, what, used in GROUND_PHOTOS]
     # Every model in the game has a sheet or is kept scripted (or is an upgrade that stays scripted).
     have = {r["name"] for r in recs} | set(PARTS_NO_SHEET) | set(GROWN_NO_SHEET)
@@ -1795,7 +2007,7 @@ def markdown(recs, t):
     lines += ["## Which assets", "",
               f"{len(recs)} images: {chars} people and zombies with four view prompts each ({count['people']} people, "
               f"{count['zombies']} zombies, {count['optional']} optional story characters), {sheets} 2 by 2 "
-              f"sheets ({count['vehicles']} vehicles, {count['route66']} props and buildings, "
+              f"sheets ({count['pages']} new for the nine pages, {count['vehicles']} vehicles, {count['route66']} props and buildings, "
               f"{sum(1 for r in recs if r['group'] == 'nature' and r['kind'] == 'sheet')} trees, plants and rocks, "
               f"{count['upgrades']} upgrades), and {sum(1 for r in recs if r['kind'] == 'photo')} photo sheets of "
               "leaves, bark, crops, grasses and the ground. Start with the four marked **Start here** (Cal, June, the shambler and the Vance Stallion GT, Cal's car).", "",

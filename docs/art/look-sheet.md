@@ -10,7 +10,8 @@ Cinematic, realistic Route 66 scenes, made first. They are the reference for eve
 4. Check each image against its *Blocking* and *Must* lines before keeping it: who is inside the car, which way everyone faces, the grille bars solid across their faces with glass behind them, the car's parts the same as in L1 and L3 (a bare roof: no rack, bags or cans), no badges, nights dark. Ask for just the fix in the same chat if one is off.
 5. If ChatGPT says an image may break its rules on violence, send the same prompt once more (the check runs on the finished picture, so a retry often passes). If it is blocked again, send the near-miss fix below, or make that one in Gemini.
 6. Save each image with the file name shown, in `art/references/look/` (or upload them in the chat).
-7. When you're happy with them, I point every asset prompt at them (L1 for the look, L3 for the heroes, L8 for the infected, L9 for the Rust Saints, L10 for the props) and tune the game's realistic lighting and comic filter to match L1 and L11.
+7. The repaints (**R2, R6, R7, R8**) each attach their painted frame from `art/references/look/frames/` and change only the light. Make each in a new chat. If the car, a building or the framing moves, ask for just the light again, keeping everything else the same.
+8. When you're happy with them, I point every asset prompt at them (L1 for the look, L3 for the heroes, L8 for the infected, L9 for the Rust Saints, L10 for the props) and tune the game's realistic lighting and comic filter to match L1 and L11.
 
 ## Fixing an image
 
@@ -312,5 +313,41 @@ Used for: The target for the game's comic filter: the same realistic scene, prin
 Landscape 3:2 image.
 
 Redraw the attached key art (L1) as a printed comic-book illustration, keeping the exact composition, people, car, light and colours: clean, confident black ink outlines; fine pen hatching and cross-hatching in the shadows; Ben-Day halftone dot screens in the sky and the mid-tones; rich, saturated colour with the warm sunset palette; a slight colour-plate misregistration and a paper texture, like a detailed graphic-novel splash page. Keep the realism underneath: the proportions, materials and detail stay true. No speech bubbles, captions or text.
+```
+
+### R2 · Frame 2 in early morning (page 2)
+
+Save as `frame2_morning.png` · Landscape 3:2 · Attach: `frames/frame2_painted.png`  
+Used for: Page 2's target frame in the light the trip gives it (docs/NINE_LEVELS.md, "Three frames change their light"); the game's page 2 is matched to it.
+
+```text
+Repaint the attached frame (frame2_painted.png) from the game's colour script at a different time of day. Keep everything in it exactly as it is: the composition, the camera and framing, the car (its shape, its dark red paint and rust, the rack and cans on its roof, its place on the road and its way of travel), the road, the buildings, plants, poles and mountains, every shape where it is. Change only the light, the sky and what the hour does to them: early morning in late September in Illinois, a few minutes after sunrise (06:45). The sun is just above the horizon behind the camera, low, so warm golden light rakes across the frame: the corn's tassels and top leaves glow gold while the stalks below them fall into soft brown shade, long shadows of the telephone poles and the car stretch across the road, and the car's side facing us is lit warm gold. The sky is a pale, hazy blue-grey with a few thin clouds, cream-white low down by the horizon. A faint ground mist lies in the low places past the corn, the trees and the water tower are soft in the morning haze, the diner's sign is unlit, and dew darkens the verge grass. The sun is lower than in the painting and the light warmer and more raking; the sky is paler and hazier. Keep the painting's own finish, the same painterly, cinematic realism as the other eight frames of the colour script, so it sits among them, and its 3:2 landscape shape. No text other than the signs already in it, and no captions, borders or watermarks.
+```
+
+### R6 · Frame 6 in the last blue light (page 5)
+
+Save as `frame6_last_light.png` · Landscape 3:2 · Attach: `frames/frame6_painted.png`  
+Used for: Page 5's target frame in the light the trip gives it (docs/NINE_LEVELS.md, "Three frames change their light"); the game's page 5 is matched to it.
+
+```text
+Repaint the attached frame (frame6_painted.png) from the game's colour script at a different time of day. Keep everything in it exactly as it is: the composition, the camera and framing, the car (its shape, its dark red paint and rust, the rack and cans on its roof, its place on the road and its way of travel), the road, the buildings, plants, poles and mountains, every shape where it is. Change only the light, the sky and what the hour does to them: the last blue light, fifteen minutes after sunset (19:20). The sun has gone below the horizon on the left: an ember-orange afterglow lies low along the horizon there, going up through pale gold to a deep blue overhead. There is no direct sunlight: the land is lit only by the sky, cool, dim and soft, the dry grass grey-gold, the shadows faint and blue. The station's single bare bulb has just flickered on under the canopy, a small warm pool of light on the pumps. The windmill is a black silhouette against the afterglow, the far mesas a dark blue band. The car's headlights are on, two warm beams on the road ahead of it. The first stars show faintly high up. It is dusk, darker than the painting: no sunlit surfaces anywhere, the only warm lights the afterglow, the bulb and the headlights. Keep the painting's own finish, the same painterly, cinematic realism as the other eight frames of the colour script, so it sits among them, and its 3:2 landscape shape. No text other than the signs already in it, and no captions, borders or watermarks.
+```
+
+### R7 · Frame 7 at first light (page 7)
+
+Save as `frame7_first_light.png` · Landscape 3:2 · Attach: `frames/frame7_painted.png`  
+Used for: Page 7's target frame in the light the trip gives it (docs/NINE_LEVELS.md, "Three frames change their light"); the game's page 7 is matched to it.
+
+```text
+Repaint the attached frame (frame7_painted.png) from the game's colour script at a different time of day. Keep everything in it exactly as it is: the composition, the camera and framing, the car (its shape, its dark red paint and rust, the rack and cans on its roof, its place on the road and its way of travel), the road, the buildings, plants, poles and mountains, every shape where it is. Change only the light, the sky and what the hour does to them: first light at dawn, just before sunrise (06:45). The sun is about to rise behind the mountains, so the Sandia Mountains stand as a dark blue-violet silhouette with a thin bright gold rim along their crest, their faces in shadow. The sky is a pink and gold dawn, the pink much as painted, deep blue going violet high up. The adobe walls glow a soft pink from the sky, not lit by the sun, and the shade in the street is still cool blue. The street lamps are off and the windows dark. The car's headlights are on, its dark red paint catching the pink. A little cool haze lies over the town in the distance. The light comes from behind the mountains (the east), not from the camera's side: the mountains are backlit and dark, not lit by a setting sun. Keep the painting's own finish, the same painterly, cinematic realism as the other eight frames of the colour script, so it sits among them, and its 3:2 landscape shape. No text other than the signs already in it, and no captions, borders or watermarks.
+```
+
+### R8 · Frame 8 in late-morning glare (page 8)
+
+Save as `frame8_late_morning.png` · Landscape 3:2 · Attach: `frames/frame8_painted.png`  
+Used for: Page 8's target frame in the light the trip gives it (docs/NINE_LEVELS.md, "Three frames change their light"); the game's page 8 is matched to it.
+
+```text
+Repaint the attached frame (frame8_painted.png) from the game's colour script at a different time of day. Keep everything in it exactly as it is: the composition, the camera and framing, the car (its shape, its dark red paint and rust, the rack and cans on its roof, its place on the road and its way of travel), the road, the buildings, plants, poles and mountains, every shape where it is. Change only the light, the sky and what the hour does to them: late morning in the Sonoran desert (11:15), hot and clear. The sun is high, out of the frame at the upper left, in front of the camera, so the car and the saguaro are partly backlit: bright rims of light along the car's roof and the saguaro's ribs, their sides toward us in soft shade, and short, hard shadows falling toward the camera. The sky is a deep, clear desert blue overhead, paling to a hazy white-blue at the horizon, with a few small white clouds. The red rock cliffs are lit hard and bright, orange-red, with deep shadow in their gullies. Heat shimmer rises over the road and the far desert. The scrub is dark olive, the dirt between it pale and dusty. It is the middle of the day: no sunset colours anywhere, no pink or purple in the sky. Keep the painting's own finish, the same painterly, cinematic realism as the other eight frames of the colour script, so it sits among them, and its 3:2 landscape shape. No text other than the signs already in it, and no captions, borders or watermarks.
 ```
 

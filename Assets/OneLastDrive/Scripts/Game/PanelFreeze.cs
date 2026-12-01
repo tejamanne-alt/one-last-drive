@@ -32,6 +32,12 @@ namespace OneLastDrive.Game
         private readonly PanelRunDef _def;
         private readonly PageGrade _grade;
         private readonly Vector2? _car;          // the car on screen as it froze, GUI units
+        // The frame as it froze: the camera and the car, put back every frame while the panel is up. (A Unity check of
+        // 30 Nov 2026 found the frozen panel jumping between two camera poses, the car at 0.22 and 0.45 across in turn:
+        // the freeze owns its picture, so nothing else can move it.)
+        private readonly Vector3 _camPos, _carPos;
+        private readonly Quaternion _camRot, _carRot;
+        private readonly float _camFov;
         private float _t;
         private int _ticked;
 
@@ -42,6 +48,9 @@ namespace OneLastDrive.Game
             _def = session.Def.Panel;
             _grade = session.Sim.Grade;
             _car = session.CarOnScreen();
+            var cam = session.Camera;
+            _camPos = cam.transform.position; _camRot = cam.transform.rotation; _camFov = cam.Cam.fieldOfView;
+            if (session.PlayerView != null) { _carPos = session.PlayerView.transform.position; _carRot = session.PlayerView.transform.rotation; }
             Time.timeScale = 0f;
             if (_post != null) { _post.Flash = Mathf.Max(_post.Flash, 0.8f); _post.Desaturate = Pencil; }
             AudioDirector.Instance?.StopEngine();
@@ -58,6 +67,7 @@ namespace OneLastDrive.Game
         public void Update(float dt)
         {
             _t += dt;
+            Hold();
             // Each tick as it comes: a pencil scratch, and the colour comes in by a third if it was earned.
             while (_ticked < 3 && _t >= TickAt(_ticked))
             {
@@ -67,6 +77,15 @@ namespace OneLastDrive.Game
             int earned = 0;
             for (int i = 0; i < _ticked; i++) if (Earned(i)) earned++;
             if (_post != null) _post.Desaturate = Mathf.MoveTowards(_post.Desaturate, Pencil * (1f - earned / 3f), dt * 1.5f);
+        }
+
+        /// <summary>Puts the frozen frame back: the camera where it stood, the car where it stopped.</summary>
+        public void Hold()
+        {
+            var cam = _session.Camera;
+            cam.transform.SetPositionAndRotation(_camPos, _camRot);
+            cam.Cam.fieldOfView = _camFov;
+            if (_session.PlayerView != null) _session.PlayerView.transform.SetPositionAndRotation(_carPos, _carRot);
         }
 
         /// <summary>A tap: turns the page once the ticks are in (before that, hurries them).</summary>

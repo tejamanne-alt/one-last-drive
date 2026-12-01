@@ -236,8 +236,10 @@ namespace OneLastDrive.Core
                 {
                     int ci = k < cols ? cols - 1 - k : k - cols;
                     float sign = k < cols ? -1f : 1f;
-                    // Past the meeting point: folded onto it.
-                    float d = sign * (edge + MathX.Min(Across[ci], reach[k < cols ? 0 : 1]));
+                    // Past the meeting point: folded onto it. The edge tucks a quarter metre under the shoulder: the strip's
+                    // rows are 4 m apart and the road's 2 m, so on the inside of a bend their chords part by up to 0.2 m
+                    // (page 7's 14 m corners) and left a hairline of sky between them (30 Nov 2026).
+                    float d = sign * (ci == 0 ? edge - 0.25f : edge + MathX.Min(Across[ci], reach[k < cols ? 0 : 1]));
                     var w = main.WorldAt(s, d);
                     var smp = land.Sample(w.X, w.Z);
                     // The road's edge, then the land as the tiles and the props have it (Landscape.Height: beside one
@@ -291,7 +293,7 @@ namespace OneLastDrive.Core
             public float Dist;      // how far off it stands, metres
             public float Haze;      // how far into the haze its colour goes, 0..1
             public int Shade;       // which of the style's silhouette colours, 0 near .. 2 far
-            public int Kind;        // how ComicHorizon lights it: 0 swells, 1 a tree line, 2 buttes and mesas
+            public int Kind;        // how ComicHorizon lights it: 0 swells, 1 a tree line, 2 buttes and mesas, 3 a city
             public float[] Height;  // metres, at Segments + 1 azimuths round the circle
         }
 
@@ -300,6 +302,24 @@ namespace OneLastDrive.Core
         /// <summary>The layers, far first (the order they're drawn in).</summary>
         public static Layer[] For(LandDef def)
         {
+            var layers = Plan(def);
+            if (def.SeaTo > def.SeaFrom)
+            {
+                // The sea's arc: the hills sink to the water's line, easing back up over 12 degrees either side.
+                foreach (var l in layers)
+                    for (int i = 0; i <= Segments; i++)
+                    {
+                        float az = i / (float)Segments * 360f;
+                        float d = ((az - def.SeaFrom) % 360f + 360f) % 360f, span = def.SeaTo - def.SeaFrom;
+                        float past = d <= span ? 0f : MathX.Min(d - span, 360f - d);   // degrees outside the arc
+                        l.Height[i] = MathX.Max(0.5f, l.Height[i] * MathX.Clamp01(past / 12f));
+                    }
+            }
+            return layers;
+        }
+
+        private static Layer[] Plan(LandDef def)
+        {
             int seed = def.Seed * 31 + 7;
             if (def.SkylineTo > def.SkylineFrom)
             {
@@ -307,17 +327,45 @@ namespace OneLastDrive.Core
                 return new[]
                 {
                     Make(5200f, 0.76f, 2, 1, az => 3f + 4f * Wave(az, seed + 3, 18f)),
-                    Make(3200f, 0.6f, 2, 2, az => MathX.Max(5f + 6f * Wave(az, seed + 2, 14f), Towers(az, a0, a1, seed + 5))),
+                    // The city: nearer and clearer than the hills, its towers painted as a city (kind 3), not rock.
+                    Make(3200f, 0.6f, 2, 0, az => 5f + 6f * Wave(az, seed + 2, 14f)),
+                    Make(2400f, 0.32f, 0, 3, az => Towers(az, a0, a1, seed + 5)),
                     Make(2000f, 0.42f, 0, 1, az => TreeLine(az, seed + 1)),
                 };
             }
+            if (def.Style == LandStyle.Desert)
+            {
+                // The desert's clear air (frame 8): the far ranges blue with distance but standing clear, the red cliffs
+                // nearer and strong, steep and many-lobed rather than the plains' few flat mesas.
+                var desert = new List<Layer>
+                {
+                    Make(7000f, 0.45f, 2, 2, az => Mesas(az, seed + 3, 60f, 160f, 9f)),
+                    Make(4400f, 0.28f, 1, 2, az => Mesas(az, seed + 2, 25f, 150f, 15f)),
+                    Make(2800f, 0.16f, 0, 2, az => Mesas(az, seed + 1, 8f, 120f, 8f)),
+                };
+                if (def.RangeTo > def.RangeFrom)
+                {
+                    // Behind the mesas, lit as slopes, not walls (as mesas they read as one long flat cliff).
+                    float r0 = def.RangeFrom * MathX.Deg2Rad, r1 = def.RangeTo * MathX.Deg2Rad;
+                    desert.Insert(0, Make(7600f, 0.38f, 2, 0, az => Range(az, r0, r1, def.RangeHeight, seed + 6)));
+                }
+                return desert.ToArray();
+            }
             if (def.Style == LandStyle.RedPlains)
-                return new[]
+            {
+                var red = new List<Layer>
                 {
                     Make(7000f, 0.66f, 2, 2, az => Mesas(az, seed + 3, 30f, 120f, 5f)),
                     Make(4600f, 0.48f, 1, 2, az => Mesas(az, seed + 2, 14f, 70f, 9f)),
                     Make(3000f, 0.38f, 0, 0, az => 6f + 12f * Wave(az, seed + 1, 7f)),
                 };
+                if (def.MesasTo > def.MesasFrom)
+                {
+                    float m0 = def.MesasFrom * MathX.Deg2Rad, m1 = def.MesasTo * MathX.Deg2Rad;
+                    red.Insert(2, Make(2600f, 0.3f, 0, 2, az => TwoMesas(az, m0, m1)));
+                }
+                return red.ToArray();
+            }
             return new[]
             {
                 Make(5200f, 0.76f, 2, 1, az => 3f + 4f * Wave(az, seed + 3, 18f)),
@@ -355,6 +403,35 @@ namespace OneLastDrive.Core
             float h = Landscape.Hash12(slot * 1.7f, seed * 0.37f);
             if (h < 0.18f) return 0f;   // a gap between towers
             return 30f + 60f * h + core * (120f + 200f * Landscape.Hash12(slot * 3.1f, seed * 0.11f + 5f));
+        }
+
+        /// <summary>
+        /// Two great mesas between bearings a0 and a1 (radians), one a fifth of the way in from each end: flat tops 150
+        /// and 120 m up over steep flanks, nothing between them (LandDef.MesasFrom).
+        /// </summary>
+        private static float TwoMesas(float az, float a0, float a1)
+        {
+            if (az < a0 || az > a1) return 0f;
+            float t = (az - a0) / (a1 - a0), h = 0f;
+            foreach (var (c, top) in new[] { (0.2f, 150f), (0.8f, 120f) })
+            {
+                float off = MathX.Abs(t - c);
+                h = MathX.Max(h, top * MathX.Clamp01((0.13f - off) / 0.05f));   // the top 0.16 wide, its flanks 0.05
+            }
+            return h;
+        }
+
+        /// <summary>A mountain range between two bearings (radians): a jagged crest, peaks and saddles along it, sloping
+        /// down at both ends over a seventh of its width.</summary>
+        private static float Range(float az, float a0, float a1, float height, int seed)
+        {
+            if (az < a0 || az > a1) return 0f;
+            float t = (az - a0) / (a1 - a0);
+            float ends = MathX.SmoothStep(0f, 0.15f, t) * MathX.SmoothStep(1f, 0.85f, t);
+            // (Wave sits near its middle: stretched so the peaks and saddles show.)
+            float W(int k, float lobes) => MathX.Clamp01((Wave(az, seed + k, lobes) - 0.5f) * 2.2f + 0.5f);
+            float crest = 0.35f + 0.4f * W(0, 40f) + 0.17f * W(1, 140f) + 0.08f * W(2, 500f);
+            return height * ends * crest;
         }
 
         /// <summary>A tree line: hedgerows and shelterbelts with woodlots standing above them.</summary>

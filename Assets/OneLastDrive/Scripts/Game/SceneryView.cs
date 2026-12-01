@@ -218,6 +218,7 @@ namespace OneLastDrive.Game
         private Kind KindOf(string model)
         {
             if (_kinds.TryGetValue(model, out var k)) return k;
+            if (model == "saguaro") return _kinds[model] = Drawn(model, Saguaro.Mesh, Saguaro.FarMesh, 6.6f);
             string kit = ModelLibrary.KitOf(model);
             var prefab = ModelLibrary.Prefab(kit, model);
             if (prefab == null) { _kinds[model] = null; return null; }
@@ -244,13 +245,7 @@ namespace OneLastDrive.Game
                 int lod = n.EndsWith(".LOD1") ? 1 : (n.EndsWith(".LOD2") ? 2 : 0);
                 if (lod > 0) k.Lods = true;
                 else top = Mathf.Max(top, (turn * root.worldToLocalMatrix * mf.transform.localToWorldMatrix).MultiplyPoint3x4(mf.sharedMesh.bounds.max).y);
-                var block = new MaterialPropertyBlock();
-                block.SetColor(ComicMaterials.PaintId, Color.white);
-                block.SetColor(ComicMaterials.SkinId, Color.white);
-                block.SetColor(ComicMaterials.ClothId, Color.white);
-                block.SetFloat(EmissionId, _night ? 1.6f : 1f);
-                block.SetFloat(ComicMaterials.OutlineWidthId, 1f);
-                block.SetColor(ComicMaterials.TextureTintId, Color.white);
+                var block = NewBlock();
                 maps?.BindTo(block);
                 var local = turn * root.worldToLocalMatrix * mf.transform.localToWorldMatrix;
                 bool moving = n == "Rotor" || (mf.transform.parent != null && mf.transform.parent.name == "Rotor");
@@ -278,6 +273,34 @@ namespace OneLastDrive.Game
             return k;
         }
 
+        /// <summary>White paint, skin and cloth (the vertex colours as authored), the night's glow, the ink.</summary>
+        private MaterialPropertyBlock NewBlock()
+        {
+            var block = new MaterialPropertyBlock();
+            block.SetColor(ComicMaterials.PaintId, Color.white);
+            block.SetColor(ComicMaterials.SkinId, Color.white);
+            block.SetColor(ComicMaterials.ClothId, Color.white);
+            block.SetFloat(EmissionId, _night ? 1.6f : 1f);
+            block.SetFloat(ComicMaterials.OutlineWidthId, 1f);
+            block.SetColor(ComicMaterials.TextureTintId, Color.white);
+            return block;
+        }
+
+        /// <summary>
+        /// A model the game draws in code (the saguaro, until there's a model): whole nearer than 14 of its heights, its
+        /// plain far version from there to its reach.
+        /// </summary>
+        private Kind Drawn(string model, Mesh near, Mesh far, float height)
+        {
+            var k = new Kind { Name = model, Reach = ReachOf(model), Casts = CastsShadow(model), Lods = true };
+            k.Parts.Add(new Part { Mesh = near, Local = Matrix4x4.identity, Block = NewBlock(), Material = _mat, Lod = 0 });
+            k.Parts.Add(new Part { Mesh = far, Local = Matrix4x4.identity, Block = NewBlock(), Material = _mat, Lod = 1 });
+            k.LodNear = height * 14f;
+            k.LodMid = k.Reach;
+            SetWindows(k);
+            return k;
+        }
+
         private static float ReachOf(string model)
         {
             switch (model)
@@ -288,6 +311,7 @@ namespace OneLastDrive.Game
                 case "street_light": return 700f;
                 case "telephone_pole": return 950f;
                 case "tree_cottonwood": case "tree_dead": case "tree_cedar": return 1300f;
+                case "saguaro": return 1100f;
                 case "rock_granite": return 600f;     // a fieldstone, waist high
                 case "yard_light": case "pumpjack": return 1200f;
                 case "wind_turbine": return 2700f;

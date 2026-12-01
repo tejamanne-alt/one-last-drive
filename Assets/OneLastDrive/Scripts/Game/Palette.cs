@@ -69,6 +69,20 @@ namespace OneLastDrive.Game
                 c.Lawn = Hex("#7E9A50"); c.Lot = Hex("#A58E78"); c.Wild = Hex("#A0563A");
                 c.Silhouettes = new[] { Hex("#7D6A4E"), Hex("#9A6A58"), Hex("#A88A86") };
             }
+            else if (style == LandStyle.Desert)
+            {
+                // Arizona's and New Mexico's open desert, in frame 8's colours: dusty red-tan ground under dark olive
+                // creosote (the row colour: the shader dots the scrub with it, thick as the mottle says), bare red
+                // patches, pale caliche flats; red rock, and red-brown cliffs on the horizon going blue far off. No rows.
+                // (The first preview, 1 Dec 2026, lit these to an orange and the cliffs to a pink, #E98470 against frame
+                // 8's #875853: the hard sun needs darker ground.)
+                Crop(OneLastDrive.Core.Crop.Scrub, "#86664C", "#3A3C24", 0f, 1f);
+                Crop(OneLastDrive.Core.Crop.RedDirt, "#8C5038", "#6A3E2C", 0f, 0.35f);
+                Crop(OneLastDrive.Core.Crop.Fallow, "#9A8062", "#4A4A2E", 0f, 0.6f);
+                c.Verge = Hex("#86634A"); c.VergeMottle = 0.4f; c.Gravel = Hex("#9A806A"); c.Margin = Hex("#86664C");
+                c.Lawn = Hex("#6A7040"); c.Lot = Hex("#927A64"); c.Wild = Hex("#74382A");
+                c.Silhouettes = new[] { Hex("#8A4A36"), Hex("#985A48"), Hex("#8E6E72") };
+            }
             else
             {
                 Crop(OneLastDrive.Core.Crop.Corn, "#7A8E36", "#4B5E25", 0.76f, 0.5f);
@@ -129,11 +143,26 @@ namespace OneLastDrive.Game
                         // return leg, so it lights the side of the car the frame sees.
                         // (The sky cooled and brightened after the second check: it measured cream, b* +6, against frame
                         // 2's pale blue-white, b* -3; the land matched frame 2's gold exactly, so the grade stays.)
-                        p.SkyTop = Hex("#93ABCB"); p.SkyHorizon = Hex("#DDD8D2"); p.SkyGround = Hex("#8E7458");
+                        // (Third check: still cream, b* +5; a bluer zenith and a whiter horizon.)
+                        p.SkyTop = Hex("#8CA9D4"); p.SkyHorizon = Hex("#D8D9DB"); p.SkyGround = Hex("#8E7458");
                         p.SunColor = Hex("#FFCB8E"); p.SunIntensity = 2.3f; p.AmbientColor = Hex("#8E8072"); p.ShadowTint = Hex("#64544A");
                         p.SunDirection = new Vector3(-0.74f, -0.26f, -0.62f); p.FogColor = Hex("#DACBB6");
                         p.GradeTint = Hex("#FFF8EE"); p.GradeSaturation = 0.8f; p.Exposure = 0.95f; p.Contrast = 1.15f;
                         p.Stars = 0f; p.FogStart = 60f; p.FogEnd = 1500f;
+                    }
+                    break;
+                case "albuquerque":
+                    if (time == TimeOfDay.Dawn)
+                    {
+                        // Page 7's first light (docs/NINE_LEVELS.md, frame 7 re-lit from dusk): a pink dawn over the
+                        // Sandias, the mountains black against it, the adobe walls glowing pink, the shade still blue.
+                        p.SkyTop = Hex("#6878A6"); p.SkyHorizon = Hex("#F0A4A0"); p.SkyGround = Hex("#5E4E58");
+                        p.SunColor = Hex("#FFB4A0"); p.SunIntensity = 0.9f; p.AmbientColor = Hex("#8A7C98"); p.ShadowTint = Hex("#4A4A78");
+                        p.SunDirection = new Vector3(-0.85f, -0.12f, 0.5f); p.FogColor = Hex("#D8A0A4");
+                        p.GradeTint = Hex("#FFF0F2"); p.GradeSaturation = 0.9f; p.Exposure = 1.05f; p.Contrast = 1.05f;
+                        // (A thinner haze, from 150 m to 5 km: at 60 m to 1.8 km it washed the Sandias out to the sky's pink,
+                        // where frame 7 has them standing clear; 1 Dec 2026.)
+                        p.Stars = 0.05f; p.Moon = false; p.Headlights = true; p.FogStart = 150f; p.FogEnd = 5000f; p.PrintLut = "day";
                     }
                     break;
                 case "storm":
@@ -182,10 +211,13 @@ namespace OneLastDrive.Game
                         // station's last bulb coming on): a deep blue overhead going to an ember afterglow low in the west,
                         // the land lit by the sky, cool and dim, the sun's last warm rim grazing in from behind the
                         // horizon. The headlights on.
-                        p.SkyTop = Hex("#2E3B66"); p.SkyHorizon = Hex("#E39A72"); p.SkyGround = Hex("#5A4A46");
-                        p.SunColor = Hex("#FFA27A"); p.SunIntensity = 0.5f; p.AmbientColor = Hex("#646C8E"); p.ShadowTint = Hex("#3A3C5E");
-                        p.SunDirection = new Vector3(0.9f, -0.06f, 0.42f); p.FogColor = Hex("#9C8290");
-                        p.GradeTint = Hex("#F4EEF4"); p.GradeSaturation = 0.85f; p.Exposure = 1.15f; p.Contrast = 1.05f;
+                        // (The Unity check of 30 Nov 2026 found a magenta-pink wash over the lower frame, a* 10 to 13, and the
+                        // ground still lit: the haze and the grade made blue-grey and neutral, the afterglow orange, the
+                        // ground darker, toward L* 20.)
+                        p.SkyTop = Hex("#26335E"); p.SkyHorizon = Hex("#E8955A"); p.SkyGround = Hex("#3E3836");
+                        p.SunColor = Hex("#FFA06A"); p.SunIntensity = 0.42f; p.AmbientColor = Hex("#545C7E"); p.ShadowTint = Hex("#30324E");
+                        p.SunDirection = new Vector3(0.9f, -0.06f, 0.42f); p.FogColor = Hex("#6C7088");
+                        p.GradeTint = Hex("#F2F2F6"); p.GradeSaturation = 0.85f; p.Exposure = 1f; p.Contrast = 1.05f;
                         p.Grass = Hex("#8E7E58"); p.Stars = 0.12f; p.Headlights = true;
                         p.FogStart = 60f; p.FogEnd = 1400f; p.NeonBoost = new Color(1.6f, 1.6f, 1.6f, 1f);
                     }
@@ -207,9 +239,45 @@ namespace OneLastDrive.Game
                 case "arizona":
                     p.GradeTint = Hex("#F7DDE6");
                     p.Dirt = Hex("#C98A7A");
+                    if (time == TimeOfDay.Morning)
+                    {
+                        // Page 8's late morning in Black Canyon (docs/NINE_LEVELS.md, frame 8 re-lit: "hard sun, a white
+                        // sky at the horizon, heat shimmer"): a deep desert blue overhead, paler low down, the sun high in
+                        // the south-east and hard, short blue shadows, the red rock and the saguaros' green strong in it.
+                        // Frame 8's colours and contrast kept within the new hour (owner, 1 Dec 2026: "the look doesn't
+                        // match with the look art references"): the recording showed a milky white haze from 200 m (fog
+                        // #E8E2D6, a white horizon, a grey fill of #A9A6A2) that washed the cliffs out and flattened it
+                        // all. Desert air is clear, and blue far off, so the haze is a thin blue a long way out, and the
+                        // shade is deep.
+                        p.SkyTop = Hex("#3C6CB4"); p.SkyHorizon = Hex("#B9CCDE"); p.SkyGround = Hex("#9A6A4E");
+                        p.SunColor = Hex("#FFF2DC"); p.SunIntensity = 2.2f; p.AmbientColor = Hex("#7E8494"); p.ShadowTint = Hex("#4A4E72");
+                        p.SunDirection = new Vector3(-0.32f, -0.82f, 0.47f); p.FogColor = Hex("#A8BAD0");
+                        p.GradeTint = Hex("#FFF6EE"); p.GradeSaturation = 1.12f; p.Exposure = 1f; p.Contrast = 1.22f;
+                        p.Grass = Hex("#8E8650"); p.Dirt = Hex("#A8603E"); p.FogStart = 500f; p.FogEnd = 9000f;
+                    }
                     break;
                 case "california":
                     p.GradeTint = Hex("#FFE2C8");
+                    if (time == TimeOfDay.GoldenHour)
+                    {
+                        // Page 9's last chase across Los Angeles, 17:00 to 18:00: the sun low in the west-south-west, gold
+                        // through the haze, long shadows across the freeway.
+                        p.SkyTop = Hex("#5E86B8"); p.SkyHorizon = Hex("#F2C79A"); p.SkyGround = Hex("#9C8068");
+                        p.SunColor = Hex("#FFC98E"); p.SunIntensity = 1.9f; p.AmbientColor = Hex("#9A8E88"); p.ShadowTint = Hex("#5A5878");
+                        p.SunDirection = new Vector3(0.85f, -0.21f, 0.49f); p.FogColor = Hex("#E8C6A4");
+                        p.GradeTint = Hex("#FFF2E2"); p.GradeSaturation = 1f; p.Exposure = 1f; p.Contrast = 1.08f;
+                        p.FogStart = 150f; p.FogEnd = 2600f;
+                    }
+                    if (time == TimeOfDay.Dusk)
+                    {
+                        // The pier at 18:29 (docs/NINE_LEVELS.md, frame 9: "the sun on the water"): the sun touching the
+                        // sea to the south-west, orange going to rose overhead, the water a sheet of light under it.
+                        p.SkyTop = Hex("#5A5E92"); p.SkyHorizon = Hex("#FFB070"); p.SkyGround = Hex("#6E5A5A");
+                        p.SunColor = Hex("#FFB27A"); p.SunIntensity = 1.4f; p.AmbientColor = Hex("#8A7C8E"); p.ShadowTint = Hex("#4E4A72");
+                        p.SunDirection = new Vector3(0.7f, -0.04f, 0.71f); p.FogColor = Hex("#F0A880");
+                        p.GradeTint = Hex("#FFF0E6"); p.GradeSaturation = 1.05f; p.Exposure = 1.05f; p.Contrast = 1.05f;
+                        p.FogStart = 120f; p.FogEnd = 3600f; p.Headlights = true;
+                    }
                     break;
             }
             return p;
@@ -229,7 +297,7 @@ namespace OneLastDrive.Game
             return p;
         }
 
-        /// <summary>Between two looks, a share t of the way (colours, light, haze and film; the rest as a has them).</summary>
+        /// <summary>Between two looks, a share t of the way (colours, light, haze, stars and film; the rest as a has them).</summary>
         public static LookPreset Lerp(LookPreset a, LookPreset b, float t)
         {
             var p = a;
@@ -240,6 +308,10 @@ namespace OneLastDrive.Game
             p.SunDirection = Vector3.Slerp(a.SunDirection, b.SunDirection, t);
             p.FogStart = Mathf.Lerp(a.FogStart, b.FogStart, t); p.FogEnd = Mathf.Lerp(a.FogEnd, b.FogEnd, t);
             p.Exposure = Mathf.Lerp(a.Exposure, b.Exposure, t);
+            p.Contrast = Mathf.Lerp(a.Contrast, b.Contrast, t);
+            p.ShadowTint = Color.Lerp(a.ShadowTint, b.ShadowTint, t); p.GradeTint = Color.Lerp(a.GradeTint, b.GradeTint, t);
+            p.GradeSaturation = Mathf.Lerp(a.GradeSaturation, b.GradeSaturation, t);
+            p.Stars = Mathf.Lerp(a.Stars, b.Stars, t);
             return p;
         }
 

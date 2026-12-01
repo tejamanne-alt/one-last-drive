@@ -255,6 +255,7 @@ namespace OneLastDrive.Game
             {
                 while (now < at[i]) { _freeze.Update(1f / 30f); now += 1f / 30f; session.Update(0f, true); yield return null; }
                 session.Update(0f, true);   // the scenery queued for this frame's render (WorldView.Hold)
+                _freeze.Hold();             // the frozen frame, exactly as it froze
                 SeatDiag(session, $"{name}_panel{i}");   // DIAG: -diagLights at the freeze
                 var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
                 var prev = cam.targetTexture;

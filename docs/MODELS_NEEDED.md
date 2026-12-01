@@ -13,6 +13,16 @@ for something new, a model we have stands in for it, and it's listed here. Each 
 Models come from Meshy or the part-built kit, which are online services and need the owner's go-ahead
 ([ASSET_CONTRACT.md](ASSET_CONTRACT.md), [MESHY_PROMPTS.md](MESHY_PROMPTS.md)).
 
+**The prompts for their images** (front, left, right and back, for ChatGPT and for Gemini) are under *New for the
+nine pages*, numbers 102 to 125, at the end of [art/prompt-sheet-3d.md](art/prompt-sheet-3d.md) and
+[art/prompt-sheet-3d-gemini.md](art/prompt-sheet-3d-gemini.md), and on the Asset View Prompts page
+(`tools/prompts/view_prompts.py` writes them all). The ones the colour script paints are drawn from their frame:
+attach `art/references/look/L2_colour_script.png` with those. All 24 images are in `art/references/` (30 Nov
+2026: `<name>_views.png`, the storm chasers' garage with a second take, `chaser_garage_views_alt.png`); the models
+are to come. The effects and land the game draws itself (smoke,
+rain, lightning, the tornado, hail, heat shimmer, steam, the skyline, the mountains and cliffs, Los Angeles'
+interchanges, the truss, Bishop's roll) need no image.
+
 ## Built pages: stand-ins in use
 
 | Page | Needed | Standing in now | Set in |
@@ -36,14 +46,22 @@ Models come from Meshy or the part-built kit, which are online services and need
 | 4, Lightning sight | Downed power lines sagging across the lanes | Wrecks in the lanes | `Level04Storm.cs`: `k.Wrecks(800, 2900, ...)` |
 | 4, Lightning sight | The storm chasers' garage at Catoosa, their gear on it | The Route 66 garage | `Level04Storm.cs`: `k.Building("garage", ...)` |
 | 4, Lightning sight | Hail cracking the windshield | None yet | |
+| 7, Hunted | Adobe buildings and walls: Old Town Albuquerque's lanes, a doorway for frame 7 | The buff and low stores, door to door along the lanes (`Walls`) | `Level07OldTown.cs`: `Walls(...)` |
+| 7, Hunted | The Mojave Syndicate's searchlight truck: a black pickup with a lamp on a mast | The Rust Saints' raider, with a lamp and its shaft drawn by the game (`HuntView`) | `Level07OldTown.cs`: the lamps; `HuntView.cs` |
+| 7, Hunted | The Syndicate's chase trucks | The Rust Saints' bikes and raiders | `Level07OldTown.cs`: `GangBike`, `GangRaider` |
+| 7, Hunted | The locked garage off the plaza, the Stratos under a sheet | The Route 66 garage | `Level07OldTown.cs`: `k.Building("garage", ...)` |
+| 7, Hunted | The Sandia Mountains, black against the dawn | A range on the horizon east of Old Town (`LandDef.RangeFrom`, `RangeTo`, `RangeHeight`) | `Level07OldTown.cs`: `def.Land` |
+| 8, The watch | Saguaro cacti, frame 8's one above all | Drawn by the game: a ribbed olive column with two arms bent up (`Game/Saguaro.cs`), planted through the desert | `Level08BlackCanyon.cs`: `k.Prop("saguaro", ...)`; `LandDef.Saguaros` (`SceneryPlan.DesertPlants`) |
+| 8, The watch | Bishop's Dominion Prelate: a heavy, black, armoured luxury car | The Bulwark M7, painted black | `Vehicles.cs`: `BishopPrelate`, `Model = Bulwark` |
+| 8, The watch | The Verde Valley's red cliffs | The land's own red buttes (`ButteHeight = 120`) and red rock boulders | `Level08BlackCanyon.cs`: `def.Land` |
+| 8, The watch | Heat shimmer over the road | None yet | |
+| 8, The watch | Steam from the Stratos's engine after the ram | The car's own damage smoke | `VehicleView` |
+| 9, Hand-off | The Santa Monica Pier's Ferris wheel | Drawn by the game: a white steel wheel on A-frames, sixteen cabins kept level, turning (`Game/FerrisWheel.cs`) | `Level09SantaMonica.cs`: `k.Prop("ferris_wheel", ...)` |
+| 9, Hand-off | The pier's roller coaster | None yet | `Level09SantaMonica.cs` |
+| 9, Hand-off | The pier's timber deck, railings and arch sign | The game's plain bridge: a concrete deck and parapets on piers | `Level09SantaMonica.cs`: `k.Bridge(...)` |
+| 9, Hand-off | The boat waiting at the end of the pier | None yet | `Level09SantaMonica.cs` |
+| 9, Hand-off | A dead car dealership in San Bernardino, its lot of cars | The corner store and a lot of parked cars from the game's own | `Level09SantaMonica.cs`: the dealership |
+| 9, Hand-off | Palm trees along the boulevard | Street lights | `Level09SantaMonica.cs`: `street_light` |
+| 9, Hand-off | Los Angeles: freeway interchanges, the concrete river channel | Town buildings, wrecks, and jersey barriers for the channel's walls | `Level09SantaMonica.cs` |
+| 9, Hand-off | Bishop's Prelate rolling over | The boss's spin-out | `Gangs.cs`: `Defeat` |
 
-## Pages still to build: what they'll need
-
-From the script in [NINE_LEVELS.md](NINE_LEVELS.md). Each will get a stand-in from what we have when its page is
-built, and move to the table above.
-
-| Page | Needed | Likely stand-in |
-| --- | --- | --- |
-| 7, Hunted | Adobe buildings and walls in Old Town Albuquerque, the Sandia Mountains behind; the Syndicate's searchlight trucks; a locked garage | The brick and buff stores; the raider with a light |
-| 8, The watch | Saguaro cacti; the Verde Valley's red cliffs; Bishop's Dominion Prelate, a heavy armoured luxury car | Dead trees and red rocks; the Bulwark M7 |
-| 9, Hand-off | The Santa Monica Pier with its Ferris wheel and roller coaster; the boat at the end of it; a dealership's lot in San Bernardino | The radio tower and water tower; a wreck |

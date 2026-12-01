@@ -44,13 +44,15 @@ namespace OneLastDrive.Game
         private float _radioHeld;
         private bool _radioConsumed;
         private bool _pausePressed, _advancePressed, _backPressed, _tapPressed;
-        private int _menuMove;
+        private int _menuMove, _menuSide;
 
         public bool PausePressed { get { bool p = _pausePressed; _pausePressed = false; return p; } }
         /// <summary>Confirm / continue in menus and cutscenes.</summary>
         public bool AdvancePressed { get { bool p = _advancePressed; _advancePressed = false; return p; } }
         public bool BackPressed { get { bool p = _backPressed; _backPressed = false; return p; } }
         public int MenuMove { get { int m = _menuMove; _menuMove = 0; return m; } }
+        /// <summary>Left or right in a menu laid out across (the spread's grid): -1, 0 or 1.</summary>
+        public int MenuSide { get { int m = _menuSide; _menuSide = 0; return m; } }
         /// <summary>A click or tap anywhere this frame (continue a cutscene or an end card).</summary>
         public bool TapPressed { get { bool p = _tapPressed; _tapPressed = false; return p; } }
 
@@ -108,6 +110,8 @@ namespace OneLastDrive.Game
             if (Down(KeyCode.Escape) || Down(KeyCode.Backspace) || Down(KeyCode.JoystickButton1)) _backPressed = true;
             if (Down(KeyCode.UpArrow) || Down(KeyCode.W)) _menuMove = -1;
             if (Down(KeyCode.DownArrow) || Down(KeyCode.S)) _menuMove = 1;
+            if (Down(KeyCode.LeftArrow) || Down(KeyCode.A)) _menuSide = -1;
+            if (Down(KeyCode.RightArrow) || Down(KeyCode.D)) _menuSide = 1;
 
             _prevHeld.Clear();
             foreach (var b in Held) _prevHeld.Add(b);

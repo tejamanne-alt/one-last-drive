@@ -34,6 +34,7 @@ namespace OneLastDrive.Core
         public bool JuneHurt, JuneHeard;
         public int Doodles;   // a silent page: drawings June has made in the corner (SilenceRule)
         public int StarsNamed;   // a lights-off page: constellations June has named (LevelDef.StarTalk)
+        public float WatchAt;    // the watch (page 8): the page's time when the last checkpoint was taken
 
         public LevelProgress Clone()
         {
@@ -53,6 +54,7 @@ namespace OneLastDrive.Core
                 JuneHeard = JuneHeard,
                 Doodles = Doodles,
                 StarsNamed = StarsNamed,
+                WatchAt = WatchAt,
             };
             if (Finds != null)
             {
@@ -94,6 +96,15 @@ namespace OneLastDrive.Core
         private readonly HashSet<int> _whipped = new HashSet<int>();
         /// <summary>The car is in a slide: drifting, well across its line (a drift for Ink, Rush and the tail-whip).</summary>
         public bool Sliding => _sliding;
+        /// <summary>Hunted (page 7): how near the searchlights are to raising the alarm, 0..1; each beam's world yaw (radians).</summary>
+        public float Alarm { get; private set; }
+        public readonly List<float> BeamYaw = new List<float>();
+        private float _spottedCool;
+        private float _watchSince, _pedalHold, _juneThrottle, _juneSteer;
+        private bool _rammed;
+        private int _pedal;          // the Choice: 0 to come, 1 Bishop talking, 2 answered and rammed
+        private bool _forceStop;
+        private Overlook _holding;
         /// <summary>Where each tornado's funnel is (LevelDef.Tornadoes), xz; NaN before it starts or after it's gone.</summary>
         public readonly List<Vector2> Funnels = new List<Vector2>();
         private readonly List<float> _funnelT = new List<float>();
@@ -323,8 +334,12 @@ namespace OneLastDrive.Core
             Lights(cmd.Lights, dt);
             Collapse(dt);
             Storm(dt);
+            Searchlights(dt);
 
             DriveInput drive = cmd.Drive;
+            if (_forceStop) { drive.Throttle = 0f; drive.Brake = 1f; drive.Boost = false; drive.Handbrake = false; }
+            _forceStop = false;
+            Pedal(drive, dt);
             Circle(drive, dt);
             if (HoldingAtOverlook)
             {
@@ -335,14 +350,22 @@ namespace OneLastDrive.Core
                     Run.Fuel = MathX.Min(Spec.FuelCapacity, Run.Fuel + Spec.FuelCapacity * 0.4f * dt);
                     if (Run.Fuel >= Spec.FuelCapacity - 0.5f) Emit(new SimEvent(SimEventType.Refuelled, Player.Position, Run.Fuel, 0, "GLUG"));
                 }
-                if (drive.Throttle > 0.6f) _leaveOverlookTimer += dt; else _leaveOverlookTimer = 0f;
-                if (_leaveOverlookTimer > 1.2f || (Dialogue.Current == null && !filling)) { HoldingAtOverlook = false; if (Dialogue.Current != null && Dialogue.Current.HoldCar) Dialogue.Stop(); }
+                // A forced stop (page 7's garage) plays out: the throttle doesn't pull away from it.
+                if (drive.Throttle > 0.6f && !_holding.Forced) _leaveOverlookTimer += dt; else _leaveOverlookTimer = 0f;
+                if (_leaveOverlookTimer > 1.2f || (Dialogue.Current == null && !filling))
+                {
+                    HoldingAtOverlook = false;
+                    if (Dialogue.Current != null && Dialogue.Current.HoldCar) Dialogue.Stop();
+                    if (_holding != null && _holding.SwapTo != null) SwapCar(_holding.SwapTo);
+                    _holding = null;
+                }
                 // Held on the handbrake: at a standstill the brake pedal backs the car up (VehicleBody), and the car
                 // crept away backwards from the pump while "held".
                 else { drive.Throttle = 0f; drive.Brake = 0f; drive.Handbrake = true; drive.Boost = false; }
             }
             if (OutOfFuel) { drive.Throttle = 0f; drive.Boost = false; }
             if (Def.SideOn || InPanelRun) drive.Steer = _sideSteer.Steer(this, drive);   // side-on: the wheel is steered for the player
+            HandOff(ref drive, dt);
             bool canBoost = Rush > 0.02f;
             drive.Boost = drive.Boost && canBoost;
             bool wasBoosting = Player.Boosting;
@@ -608,6 +631,7 @@ namespace OneLastDrive.Core
         private void TakeCheckpoint(int i)
         {
             var cp = Def.Checkpoints[i];
+            if (Def.Watch != null) ReadTheWatch(cp.MainS);
             if (!Def.IsLeisure && SectionDamage < 0.12f) AddBond(2f, "kept her safe");
             Progress.CheckpointIndex = i;
             Section = i + 1;
@@ -886,6 +910,183 @@ namespace OneLastDrive.Core
             if (closing > 6f) ShakeAllLatched = true;
             Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(c.Point, Player.Position.Y + 0.6f), closing, u.Id, closing > 14f ? "KRUNCH" : "SLAM"));
             if (closing > 16f) Moment(ComicMoment.BigRam, "KRUNCH!");
+        }
+
+        /// <summary>
+        /// The car changed mid-page (Overlook.SwapTo; page 7's Stratos): a fresh car where the old one stands, facing the
+        /// same way, the old one left behind. The view rebuilds the car (DriveSession).
+        /// </summary>
+        public void SwapCar(string id)
+        {
+            var old = Player;
+            Garage.SwitchVehicle(Run, id, new CarDamage(), MathX.Max(Run.Fuel, VehicleCatalog.Get(id).FuelCapacity * 0.8f), false, null);
+            Player = new VehicleBody(Run.Spec);
+            Player.PlaceOnTrack(Track, old.Loc.Path, old.Loc.S, old.Loc.D);
+            Player.Yaw = old.Yaw;
+            RecomputeMods();
+            Emit(new SimEvent(SimEventType.CarSwapped, Player.Position, 0f, 0, id));
+            Moment(ComicMoment.VehicleReveal, Run.Spec.DisplayName.ToUpperInvariant());
+        }
+
+        /// <summary>
+        /// Hunted (docs/NINE_LEVELS.md page 7): searchlights sweep the lanes from the Syndicate's trucks. In a beam and not
+        /// hidden, or showing headlights in a lamp's reach, the alarm rises; hidden is stopped in a wall's shadow with the
+        /// lights off ("lights and engine off, and they pass"). Full, the Syndicate's trucks come for the car from behind,
+        /// and the alarm rests a while. The hardest skill on this page is standing still.
+        /// </summary>
+        private void Searchlights(float dt)
+        {
+            if (Def.Searchlights.Count == 0) return;
+            _spottedCool -= dt;
+            for (int i = 0; i < Def.Searchlights.Count; i++)
+            {
+                var l = Def.Searchlights[i];
+                var f = Track.Main.Sample(MathX.Clamp(l.S, 0f, Track.Main.Length));
+                while (BeamYaw.Count <= i) BeamYaw.Add(0f);
+                BeamYaw[i] = f.Yaw + (l.Aim + l.Sweep * MathX.Sin(Time * MathX.TwoPi / l.Period + i * 1.7f)) * MathX.Deg2Rad;
+            }
+            // How fast they notice: moving in a beam, at once (a third of a second); stopped in one in the open, in two
+            // thirds; headlights anywhere in a lamp's reach, in under two seconds. Stopped in a shadow, dark: never.
+            float rise = 0f;
+            if (!(LightsOff && Player.Speed < 1f && InShadow(Player.Pos2)))
+            {
+                if (InBeam(Player.Pos2, 0f)) rise = Player.Speed > 1f ? 3f : 1.5f;
+                else if (!LightsOff && InBeam(Player.Pos2, 180f)) rise = 0.6f;
+            }
+            Alarm = rise > 0f ? MathX.Min(1f, Alarm + dt * rise) : MathX.Max(0f, Alarm - dt * 0.3f);
+            if (Alarm < 1f || _spottedCool > 0f) return;
+            Alarm = 0f;
+            _spottedCool = 20f;
+            Emit(new SimEvent(SimEventType.Spotted, Player.Position, 0f, 0, "SPOTTED!"));
+            Gangs.SpawnWave(new GangWave { FromAhead = false, SpawnGap = 70f, Units = { GangRole.Raider, GangRole.Raider }, Announce = "They've seen us!" });
+        }
+
+        /// <summary>The watch (page 8): the page's time so far, carried over a restart from its checkpoint.</summary>
+        public float WatchTime => Progress.WatchAt + Time - _watchSince;
+
+        /// <summary>Seconds behind the watch's pace at a metre (negative: ahead).</summary>
+        public float Late(float mainS) => Def.Watch == null ? 0f : WatchTime - mainS / Def.Watch.Pace;
+
+        /// <summary>
+        /// The watch at a checkpoint (docs/NINE_LEVELS.md page 8: "June reads the watch aloud at every checkpoint"): she
+        /// says the time, and whether they're ahead or behind. A slow run never fails on time ("The time is real but
+        /// kind"): far behind, she only says they're losing it.
+        /// </summary>
+        private void ReadTheWatch(float mainS)
+        {
+            var w = Def.Watch;
+            float late = Late(mainS);
+            int min = w.StartMin + (int)(w.SpanMin * WatchTime / (Def.EndMainS / w.Pace));
+            string say = late < -8f ? ". We're ahead of it." : late < 8f ? ". Right on it." : late < w.Slack ? ". We're behind." : ". We're losing it, Cal.";
+            Dialogue.PlayBark(new DialogueLine { Who = Speaker.June, Text = $"{min / 60}:{min % 60:00}" + say });
+            Progress.WatchAt = WatchTime;
+            _watchSince = Time;
+        }
+
+        /// <summary>
+        /// The Choice (LevelDef.Pedal; docs/NINE_LEVELS.md page 8): Bishop pulls alongside and makes his offer. The pedal
+        /// answers it: the brake held, Cal looks at June (choice 0); the throttle held to the floor, he's already answered
+        /// (choice 1). When the talk ends the Prelate rams the car into the barrier, and goes on ahead.
+        /// </summary>
+        private void Pedal(DriveInput drive, float dt)
+        {
+            var pc = Def.Pedal;
+            if (pc == null || _pedal == 2) return;
+            if (_pedal == 0)
+            {
+                if (Player.Loc.MainS < pc.S || Def.Boss == null) return;
+                _pedal = 1;
+                var b = Boss != null && !Boss.Removed ? Boss : BossSys.Spawn(Def.Boss);
+                b.Pattern = BossPattern.Alongside;
+                if (Def.Conversations.TryGetValue(pc.Conversation, out var talk)) Dialogue.Play(talk, true);
+                return;
+            }
+            if (Dialogue.Current != null && Dialogue.Current.Id == pc.Conversation)
+            {
+                if (!Dialogue.AwaitingChoice) return;
+                bool brake = drive.Brake > 0.5f, floor = drive.Throttle > 0.9f && drive.Brake < 0.1f;
+                _pedalHold = brake ? MathX.Min(0f, _pedalHold) - dt : floor ? MathX.Max(0f, _pedalHold) + dt : 0f;
+                if (_pedalHold < -0.4f) Dialogue.Choose(0);
+                else if (_pedalHold > 0.8f) Dialogue.Choose(1);
+                return;
+            }
+            // The talk is over: the ram, into the barrier on the right. The car limps on, steaming (frame 8).
+            _pedal = 2;
+            BishopRams(0.35f);
+            if (Boss != null) Boss.Pattern = BossPattern.Leave;
+        }
+
+        /// <summary>
+        /// Bishop's Prelate rams the car from the left (page 8 after the Choice, page 9's last ram): shoved across to the
+        /// right, the left side dented, the engine down to engineTo.
+        /// </summary>
+        private void BishopRams(float engineTo)
+        {
+            Player.Velocity += Player.Right * 7f;
+            Player.YawRate += 0.5f;
+            DamagePlayer(0.1f, HitZone.Left, true, "bishop_ram");
+            Run.Damage.Engine = MathX.Min(Run.Damage.Engine, engineTo);
+            Run.Damage.DentLeft = 1f;
+            Emit(new SimEvent(SimEventType.CarImpact, Player.Position, 18f, -1, "KRUNCH"));
+            Moment(ComicMoment.BigRam, "KRUNCH!");
+        }
+
+        /// <summary>Page 9: June has the wheel (LevelDef.HandOffS).</summary>
+        public bool HandingOff => Def.HandOffS > 0f && Outcome == LevelOutcome.Running && Player.Loc.Path == 0 && Player.Loc.MainS >= Def.HandOffS;
+
+        /// <summary>
+        /// Hand-off (docs/NINE_LEVELS.md page 9): in the last minute June holds the wheel. The player's inputs stay the
+        /// same, but the car moves the way a ten-year-old steers: gently, a little late, never in a hurry (12 m/s at
+        /// most, no boost, no handbrake). Page 9's last ram, before it: Cal hurt.
+        /// </summary>
+        private void HandOff(ref DriveInput drive, float dt)
+        {
+            var b = Def.Boss;
+            if (b != null && b.RamAt > 0f && !_rammed && Player.Loc.MainS >= b.RamAt && Boss != null && Boss.Active && !Boss.Defeated
+                && Vector2.Distance(Boss.Body.Pos2, Player.Pos2) < 30f)
+            {
+                _rammed = true;
+                BishopRams(0.5f);
+                Run.SetFlag("cal_hurt");
+            }
+            if (!HandingOff) { _juneThrottle = drive.Throttle; _juneSteer = drive.Steer; return; }
+            float want = Player.Speed > 12f ? 0f : MathX.Min(drive.Throttle, 0.5f);
+            _juneThrottle = MathX.MoveTowards(_juneThrottle, want, dt * 0.8f);
+            _juneSteer = MathX.MoveTowards(_juneSteer, drive.Steer * 0.85f, dt * 1.5f);
+            drive.Throttle = _juneThrottle;
+            drive.Steer = _juneSteer;
+            drive.Brake = MathX.Min(drive.Brake, 0.4f) + (Player.Speed > 13.5f ? 0.35f : 0f);
+            drive.Boost = false;
+            drive.Handbrake = false;
+        }
+
+        /// <summary>
+        /// Whether a point is in a searchlight's beam, as the beams stand now (within its range, and within its cone
+        /// widened by margin degrees: the bot asks with a margin, to see a beam coming).
+        /// </summary>
+        public bool InBeam(Vector2 p, float marginDeg)
+        {
+            for (int i = 0; i < Def.Searchlights.Count && i < BeamYaw.Count; i++)
+            {
+                var l = Def.Searchlights[i];
+                var at = Track.Main.WorldAt(l.S, l.D);
+                var to = p - new Vector2(at.X, at.Z);
+                float dist = to.Length();
+                if (dist > l.Range || dist < 1f) continue;
+                if (MathX.Abs(MathX.WrapAngle(MathX.YawOf(to) - BeamYaw[i])) < (l.Cone + marginDeg) * MathX.Deg2Rad) return true;
+            }
+            return false;
+        }
+
+        /// <summary>In the shadow of a wall (LevelDef.Shadows), where a searchlight passing over doesn't show the car.</summary>
+        public bool InShadow(Vector2 p)
+        {
+            foreach (var sh in Def.Shadows)
+            {
+                var w = Track.Main.WorldAt(sh.X, sh.Y);
+                if (Vector2.DistanceSquared(p, new Vector2(w.X, w.Z)) < sh.Z * sh.Z) return true;
+            }
+            return false;
         }
 
         /// <summary>
@@ -1435,6 +1636,7 @@ namespace OneLastDrive.Core
                 Vector3 w = Track.Main.WorldAt(ov.S, ov.D);
                 if (Vector2.DistanceSquared(MathX.XZ(w), Player.Pos2) > ov.Radius * ov.Radius) continue;
                 NearOverlook = ov;
+                if (ov.Forced && Player.Speed >= 1.6f && !HoldingAtOverlook) _forceStop = true;
                 if (!Progress.Called.Contains("ov_" + ov.Id))
                 {
                     Progress.Called.Add("ov_" + ov.Id);
@@ -1444,6 +1646,7 @@ namespace OneLastDrive.Core
                 {
                     Progress.UsedOverlooks.Add(ov.Id);
                     HoldingAtOverlook = true;
+                    _holding = ov;
                     _holdPump = ov.Pump;
                     if (!ov.Pump) Progress.JuneHeard = true;   // pulled over where she asked (Kept)
                     _leaveOverlookTimer = 0f;
