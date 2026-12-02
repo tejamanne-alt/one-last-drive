@@ -4,7 +4,7 @@
     {
       "name": "vance_stallion_gt",
       "display_name": "Vance Stallion GT",
-      "size": [1.877, 1.457, 4.7],
+      "size": [1.877, 1.454, 4.7],
       "kind": "car",
       "brand": "Vance Motor Co.",
       "texture": "vance_stallion_gt_color"
@@ -19,7 +19,7 @@
     {
       "name": "stratos_r9",
       "display_name": "Stratos R9",
-      "size": [2.274, 1.178, 4.78],
+      "size": [2.274, 1.175, 4.78],
       "kind": "car",
       "brand": "Stratos Racing",
       "texture": "stratos_r9_color"
@@ -27,7 +27,7 @@
     {
       "name": "ridgeback_outlaw",
       "display_name": "Ridgeback Outlaw 4x4",
-      "size": [2.124, 2.337, 5.001],
+      "size": [2.104, 2.331, 5.001],
       "kind": "car",
       "brand": "Ridgeback",
       "texture": "ridgeback_outlaw_color"
@@ -42,7 +42,7 @@
     {
       "name": "coronet_skyliner",
       "display_name": "Coronet Skyliner",
-      "size": [2.125, 1.697, 5.3],
+      "size": [2.125, 1.693, 5.3],
       "kind": "car",
       "brand": "Coronet",
       "texture": "coronet_skyliner_color"
@@ -50,7 +50,7 @@
     {
       "name": "volta_arc",
       "display_name": "Volta Arc",
-      "size": [2.119, 1.605, 4.26],
+      "size": [2.119, 1.606, 4.26],
       "kind": "car",
       "brand": "Volta",
       "texture": "volta_arc_color"
@@ -58,7 +58,7 @@
     {
       "name": "pioneer_wanderer",
       "display_name": "Pioneer Wanderer RV",
-      "size": [2.52, 3.119, 7.4],
+      "size": [2.52, 3.12, 7.4],
       "kind": "car",
       "brand": "Pioneer Coach",
       "texture": "pioneer_wanderer_color"
@@ -66,7 +66,7 @@
     {
       "name": "halvorsen_titan18",
       "display_name": "Halvorsen Titan 18",
-      "size": [3.237, 4.132, 8.601],
+      "size": [3.237, 4.126, 8.601],
       "kind": "car",
       "brand": "Halvorsen Freight",
       "texture": "halvorsen_titan18_color"
@@ -74,7 +74,7 @@
     {
       "name": "halvorsen_trailer",
       "display_name": "Halvorsen Freight Trailer",
-      "size": [2.605, 4.186, 13.0],
+      "size": [2.605, 4.194, 13.0],
       "kind": "trailer",
       "brand": "Halvorsen Freight",
       "texture": "halvorsen_trailer_color"
@@ -82,7 +82,7 @@
     {
       "name": "rust_saints_raider",
       "display_name": "Rust Saints Raider",
-      "size": [2.137, 1.887, 5.4],
+      "size": [2.137, 1.889, 5.4],
       "kind": "gang",
       "brand": "Rust Saints",
       "texture": "rust_saints_raider_color"
@@ -90,7 +90,7 @@
     {
       "name": "rust_saints_towrig",
       "display_name": "Rust Saints Tow Rig",
-      "size": [2.881, 3.659, 8.5],
+      "size": [2.861, 3.65, 8.5],
       "kind": "boss",
       "brand": "Rust Saints",
       "texture": "rust_saints_towrig_color"
@@ -151,7 +151,7 @@
     {
       "name": "vance_thoroughbred",
       "display_name": "Vance Thoroughbred",
-      "size": [1.946, 1.397, 4.75],
+      "size": [1.946, 1.393, 4.75],
       "kind": "car",
       "brand": "Vance Motor Co.",
       "texture": "vance_thoroughbred_color"
@@ -159,7 +159,7 @@
     {
       "name": "meridian_kestrel",
       "display_name": "Meridian Kestrel",
-      "size": [2.016, 1.474, 4.72],
+      "size": [2.016, 1.47, 4.72],
       "kind": "car",
       "brand": "Meridian",
       "texture": "meridian_kestrel_color"

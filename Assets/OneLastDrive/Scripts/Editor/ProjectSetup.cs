@@ -248,8 +248,9 @@ namespace OneLastDrive.EditorTools
     /// </summary>
     public sealed class OneLastDriveImport : AssetPostprocessor
     {
-        // Raised whenever the rules change, so Unity imports the models again under them (2: the heroes' and riders' rig).
-        public override uint GetVersion() => 2;
+        // Raised whenever the rules change, so Unity imports the models again under them (2: the heroes' and riders' rig;
+        // 3: the cars' maps at high quality).
+        public override uint GetVersion() => 3;
 
         private void OnPreprocessModel()
         {
@@ -305,6 +306,15 @@ namespace OneLastDrive.EditorTools
                 mt.anisoLevel = 2;
                 mt.maxTextureSize = 2048;
                 mt.textureCompression = TextureImporterCompression.Compressed;
+                if (p.Contains("/Models/cars/"))
+                {
+                    // The cars are seen closest and longest, often side on at a glancing angle: their maps at the high
+                    // compression quality, trilinear and with more anisotropy, so the paint, badges and rims stay sharp
+                    // (owner, 2 Dec 2026: the cars should be "as clear and realistic as possible").
+                    mt.textureCompression = TextureImporterCompression.CompressedHQ;
+                    mt.filterMode = FilterMode.Trilinear;
+                    mt.anisoLevel = 8;
+                }
                 if (p.EndsWith(".png"))
                 {
                     // Leaf and corn cards (r66_trees.py) are cut out by alpha at 0.5: keep each mip's coverage, so a far

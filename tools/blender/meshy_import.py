@@ -12,9 +12,9 @@ texture through UV0 instead of the shared atlas. Parts added here (lamp glow, Ju
 usual, so one material still covers the whole model.
 
 Cars: turned to face -Y, scaled to their length in the catalog, origin centred between the axles on the ground;
-each Meshy tyre is cut away (found by fitting a circle to it) and a modelled wheel (wheels.py) put at its hub, the arch
-closed behind it; the hood, doors and front end are cut out with dented copies for the damage swaps, glow discs go over
-the lamps, and the attach nodes are placed by casting rays at the body. (The chopper keeps its cut Meshy wheels.)
+each wheel is cut out whole at its hub (found by fitting a circle to its tyre), trued round, and the arch closed behind
+it; the hood, doors and front end are cut out with dented copies for the damage swaps, glow discs go over the lamps,
+and the attach nodes are placed by casting rays at the body.
 
 Characters: rigged by Meshy with Unity humanoid bone names. Scaled to their height, kept skinned (the game poses the
 bones; see CharacterPuppet), and exported with the armature. Meshy exports everyone 1.70 m tall.
@@ -35,7 +35,6 @@ from mathutils import Matrix, Quaternion, Vector  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 
 import kit_lib as K  # noqa: E402
-import wheels  # noqa: E402
 from kit_lib import MeshBuilder  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -148,16 +147,57 @@ def tri_count(objs):
 
 # ------------------------------------------------------------------ cars
 
-def modelled_wheels(body, made, rim):
-    """Puts a modelled wheel at each hub (``made``: name, hub, radius, width, side) and closes each arch the cut left
-    open with a dark liner joined into the body. The tyre stands 1% proud of the measured radius, so the last specks
-    of the Meshy tyre left at the cut's edge stay inside it."""
+def maps_pixels(image):
+    """A colour map's pixels as a (height, width, 4) array, for reading the colour under a face."""
+    import numpy as np
+    buf = np.empty(len(image.pixels), np.float32)
+    image.pixels.foreach_get(buf)
+    return buf.reshape(image.size[1], image.size[0], 4)
+
+
+def clean_wheel(wheel, nm, hub, r, round_=True, caliper=None, color=None):
+    """A Meshy wheel cut away whole, made fit to spin: trued into a circle (true_round; not a mud tyre, whose lugs are
+    its outline), and its brake caliper (faces whose colour passes ``caliper``, read under each face's middle) split
+    off as ``Caliper.<corner>``, which steers with the wheel but does not spin (VehicleView). The owner, 2 Dec 2026:
+    the cars should match their reference sheets (art/references/<car>_views.png), the alloys most of all; Meshy built
+    its rims from those sheets, so its wheels are kept, and only the cut is cleaned up."""
+    if round_:
+        true_round(wheel, hub, r)
+    if caliper is None:
+        return
+    me = wheel.data
+    uv = me.uv_layers["UVMap"].data
+    hgt, wid = color.shape[:2]
+    ids = []
+    for p in me.polygons:
+        u = sum(uv[i].uv[0] for i in p.loop_indices) / p.loop_total
+        v = sum(uv[i].uv[1] for i in p.loop_indices) / p.loop_total
+        px = color[min(hgt - 1, int(v % 1.0 * hgt)), min(wid - 1, int(u % 1.0 * wid))]
+        if caliper(px[0], px[1], px[2]):
+            ids.append(p.index)
+    if ids:
+        set_origin(split(wheel, ids, "Caliper." + nm.split(".")[1]), hub)
+
+
+def rubber(obj, face, color):
+    """Whether a face's colour (read under its middle) is a tyre's: dark and grey."""
+    p = obj.data.polygons[face]
+    uv = obj.data.uv_layers["UVMap"].data
+    u = sum(uv[i].uv[0] for i in p.loop_indices) / p.loop_total
+    v = sum(uv[i].uv[1] for i in p.loop_indices) / p.loop_total
+    hgt, wid = color.shape[:2]
+    r, g, b = color[min(hgt - 1, int(v % 1.0 * hgt)), min(wid - 1, int(u % 1.0 * wid))][:3]
+    return max(r, g, b) < 0.22 and max(r, g, b) - min(r, g, b) < 0.07
+
+
+def close_arches(body, made):
+    """Closes each arch a cut wheel leaves open (``made``: hub, radius, width, side) with a dark liner (well) joined
+    into the body, so nothing shows through to the car's insides or the far side."""
     bpy.context.view_layer.update()
     bvh = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
     liners = MeshBuilder()
-    for nm, hub, r, w, side in made:
-        wheels.add_wheel(nm, hub, r * 1.01, w, rim, side)
-        wheels.well(liners, bvh, hub, r, w, side)
+    for hub, r, w, side in made:
+        well(liners, bvh, hub, r, w, side)
     if liners.faces:
         lin = liners.to_object("Wells")
         bpy.ops.object.select_all(action="DESELECT")
@@ -165,6 +205,78 @@ def modelled_wheels(body, made, rim):
         body.select_set(True)
         bpy.context.view_layer.objects.active = body
         bpy.ops.object.join()
+
+
+WELL = "#121214"      # the inside of an arch
+
+
+def well(b, bvh, hub, r, w, side):
+    """The arch over a wheel, closed: a liner just inside the arch the cut left open (found by casting from the hub),
+    and a back wall on the wheel's inboard side, so nothing shows through to the car's insides or the far side."""
+    hub = Vector(hub)
+    x_in = hub.x - side * (w / 2 + 0.03)
+    x_out = hub.x + side * (w / 2 - 0.01)
+    arc = []
+    for i in range(37):
+        a = math.radians(i * 5)                # from level with the hub ahead of the wheel, over the top, to behind it
+        d = Vector((0, -math.cos(a), math.sin(a)))
+        hits = [bvh.ray_cast(Vector((x, hub.y, hub.z)), d, r * 1.3) for x in (x_in, hub.x, x_out)]
+        dist = [h[3] for h in hits if h[0] is not None]
+        arc.append((d, max(min(dist) - 0.012, r * 1.04) if dist else None))
+    # The arch is the run of hits round the top. Where a cast leaves the arch (it misses, or jumps on to a bumper or
+    # an exhaust further off) the liner stops, so it never hangs out under the body.
+    top = 18
+    if arc[top][1] is None:
+        return
+
+    def joined(i, j):
+        return arc[j][1] is not None and abs(arc[j][1] - arc[i][1]) < 0.12 * r
+    i0 = top
+    while i0 > 0 and joined(i0, i0 - 1):
+        i0 -= 1
+    i1 = top
+    while i1 < len(arc) - 1 and joined(i1, i1 + 1):
+        i1 += 1
+    run = arc[i0:i1 + 1]
+    for (d0, q0), (d1, q1) in zip(run, run[1:]):
+        p = [Vector((x, hub.y, hub.z)) + d * q for x, d, q in ((x_in, d0, q0), (x_out, d0, q0), (x_out, d1, q1),
+                                                                (x_in, d1, q1))]
+        b.poly(p, expect=-(d0 + d1), color=WELL, part=K.PART_BASE, smooth=False)
+    wall = [Vector((x_in, hub.y, hub.z)) + d * q for d, q in run]
+    c = Vector((x_in, hub.y, hub.z - r * 0.2))
+    for p0, p1 in zip(wall, wall[1:]):
+        b.poly([c, p0, p1], expect=(side, 0, 0), color=WELL, part=K.PART_BASE, smooth=False)
+
+
+def true_round(wheel, hub, r, rim=0.6, bins=120):
+    """Trues a cut Meshy wheel up into a circle of radius ``r`` about ``hub`` (axle along X). Meshy's tyre outline is
+    lumpy and flat at the bottom; each vertex outside the rim (``rim`` of the radius) is moved out or in along its
+    spoke so that, at every angle, the tyre's outermost point lands on the circle, the sidewall keeping its shape
+    between. The rim and its texture are left as they are."""
+    me = wheel.data
+    r0 = r * rim
+    polar = []
+    outer = [r0] * bins
+    for v in me.vertices:
+        dy, dz = v.co.y - hub.y, v.co.z - hub.z
+        rho, th = math.hypot(dy, dz), math.atan2(dz, dy)
+        f = (th + math.pi) / (2 * math.pi) * bins
+        polar.append((rho, th, f))
+        outer[int(f) % bins] = max(outer[int(f) % bins], rho)
+    # A bin with no tread vertices takes its neighbours' outline, then the outline is eased round.
+    for _ in range(3):
+        outer = [max(outer[i], 0.5 * (outer[i - 1] + outer[(i + 1) % bins])) for i in range(bins)]
+    outer = [max(o, r * 0.85) for o in outer]
+    for v, (rho, th, f) in zip(me.vertices, polar):
+        if rho <= r0:
+            continue
+        i = int(f - 0.5) % bins
+        k = (f - 0.5) % 1.0
+        edge = outer[i] * (1 - k) + outer[(i + 1) % bins] * k
+        new = r0 + (rho - r0) * (r - r0) / max(edge - r0, 1e-6)
+        v.co.y = hub.y + new * math.cos(th)
+        v.co.z = hub.z + new * math.sin(th)
+    me.update()
 
 
 def fit_wheel(points, hub_x, side, ground):
@@ -347,8 +459,8 @@ def import_car(name, length, display, extra):
     if tyre_pts:
         track_x = sum(abs(p.x) for p in tyre_pts) / len(tyre_pts)
 
-    # Wheels: everything inside the tyre's cylinder, out past the inner sidewall, is cut away, and a modelled wheel
-    # (black steel, as Meshy painted it) as wide as the cut tyre takes its place.
+    # Wheels: everything inside the tyre's cylinder, out past the inner sidewall, comes away whole, trued round
+    # (clean_wheel); the arches are closed behind them.
     inner = track_x - 0.17
     made = []
     for nm, sx, yc, r in (("Wheel.FL", 1, yf, rf), ("Wheel.FR", -1, yf, rf), ("Wheel.RL", 1, yr, rr), ("Wheel.RR", -1, yr, rr)):
@@ -356,9 +468,10 @@ def import_car(name, length, display, extra):
         ids = faces_where(body, lambda c, n, hub=hub, sx=sx, r=r: sx * c.x > inner and math.hypot(c.y - hub.y, c.z - hub.z) < r * 1.02)
         w = split(body, ids, nm)
         outer = max(sx * v.co.x for v in w.data.vertices)
-        bpy.data.objects.remove(w)
-        made.append((nm, hub, r, min(max(2 * (outer - track_x), 0.2), 0.36), sx))
-    modelled_wheels(body, made, "steel")
+        clean_wheel(w, nm, hub, r)
+        set_origin(w, hub)
+        made.append((hub, r, min(max(2 * (outer - track_x), 0.2), 0.36), sx))
+    close_arches(body, made)
 
     # Damage swaps. Contract-space landmarks measured on this body.
     bvh_body = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
@@ -482,7 +595,8 @@ def fit_circle(points, hub_x, band, ground, r_guess):
 def true_tyre(points, cx, band, ground, r):
     """The Meshy tyre's own circle, standing on the ground: the radius and hub (x) the most tyre points lie on, from
     0.95 to 1.15 of the measured radius (a rim is smaller, an arch bigger). The radius by eye fits the contact patch;
-    Meshy's tread stands up to a tenth of it further out round the top, and a modelled wheel has to fill that."""
+    Meshy's tread stands up to a tenth of it further out round the top, and a cut at that radius left a ring of tyre
+    standing still round the wheel."""
     near = [(p.x, p.z) for p in points if band[0] <= abs(p.y) <= band[1] + 0.02 and abs(p.x - cx) < 1.3 * r
             and p.z > ground + 0.3 * r]
     best = (0, r, cx)
@@ -530,7 +644,7 @@ def import_vehicle(name, length, display, extra, cfg):
     fits = {}
     for nm, hub_x, band, r_guess in cfg["wheels"]:
         fits[nm] = fit_circle(pts, hub_x, band, ground, r_guess)
-        if cfg.get("rim"):
+        if band[0] > 0.0:           # a car's wheel (not the chopper's): the tyre's own circle, for the clean cut
             rr, cx = true_tyre(pts, fits[nm][1], band, ground, r_guess)
             fits[nm] = (rr, cx, ground + rr)
     # Both wheels of an axle share one hub height and radius; the hub sits its radius above the ground.
@@ -564,12 +678,13 @@ def import_vehicle(name, length, display, extra, cfg):
     smooth(body)
 
     # Wheels: the tyre, rim and hub inside the tyre's radius, within its lateral band (so a fork, a sissy bar or an
-    # exhaust passing the wheel stays put; the tyre's outer edge and sidewall bulge are round, so leaving them still
-    # does not show). With a ``rim`` style the cut is thrown away and a modelled wheel takes its place (wheels.py).
+    # exhaust passing the wheel stays put). A car's wheel comes away whole (clean_wheel) and is trued round; the arch
+    # it leaves is closed (close_arches). The chopper's are cut as before.
     track = 0.0
     hubs = {}
     made = []
-    rim = cfg.get("rim")
+    color = maps_pixels(image[0])
+    scraps = []
     for nm, hub_x, band, r_guess in cfg["wheels"]:
         r, cx, _ = fits[nm]
         side = 0 if band[0] <= 0.0 else (1 if nm.endswith("L") or nm.endswith("L2") else -1)
@@ -577,11 +692,11 @@ def import_vehicle(name, length, display, extra, cfg):
         lat = (band[0] + band[1]) / 2 * s
         hub.x = side * lat
         track = max(track, 2 * lat if side else 0.0)
-        cut = cfg.get("wheel_cut", 1.03 if rim else 0.99)
-        # A modelled wheel replaces the whole wheel, so the cut reaches a little past the tyre's band inboard for the
-        # last of it, and well out past it for a hubcap or hub nut standing proud (the Coronet's, the Titan's).
-        # A fender skirt hangs just outside a skirted wheel (the Coronet's rear), so there the cut stays close.
-        lo_y, hi_y = (band[0] - 0.012, band[1] + (0.008 if nm in cfg.get("skirted", ()) else 0.05)) if rim else band
+        cut = cfg.get("wheel_cut", 1.03 if side else 0.99)
+        # A car's wheel comes away whole: the cut reaches a little past the tyre's band inboard for the last of it, and
+        # well out past it for a hubcap or hub nut standing proud (the Coronet's, the Titan's). A fender skirt hangs
+        # just outside a skirted wheel (the Coronet's rear), so there the cut stays close.
+        lo_y, hi_y = (band[0] - 0.012, band[1] + (0.008 if nm in cfg.get("skirted", ()) else 0.05)) if side else band
         # Tandem axles: a wheel keeps to its own side of the gap to the next axle along.
         reach = min([abs(cx - f[1]) / 2 for o, f in fits.items() if o != nm and abs(f[1] - cx) > 0.01] + [r * 2])
         sel = faces_where(body, where(lambda m, n, cx=cx, r=r, side=side, reach=reach, lo_y=lo_y, hi_y=hi_y:
@@ -596,13 +711,19 @@ def import_vehicle(name, length, display, extra, cfg):
         if ys and 0.97 * rm < hub.y - min(ys) < 1.08 * rm and 0.97 * rm < max(ys) - hub.y < 1.08 * rm:
             hub.y = (min(ys) + max(ys)) / 2
         hubs[nm] = hub.copy()
-        if rim:
-            bpy.data.objects.remove(w)
-            made.append((nm, hub.copy(), rm, (band[1] - band[0]) * s * 1.04, side))
-        else:
-            set_origin(w, hub)
-    if rim:
-        modelled_wheels(body, made, rim)
+        if side:
+            clean_wheel(w, nm, hub, rm, round_=not cfg.get("lugs"), caliper=cfg.get("caliper"), color=color)
+            made.append((hub.copy(), rm, (band[1] - band[0]) * s * 1.04, side))
+            # Scraps of tyre Meshy fused into the arch's lip just outside the cut: dark rubber faces left standing
+            # in a jagged line over the wheel. They go, and the arch's dark liner shows clean behind.
+            scraps.append(lambda m, n, cx=cx, r=r, side=side, lo_y=lo_y, hi_y=hi_y, cut=cut:
+                          lo_y <= abs(m.y) <= hi_y and -side * m.y > 0
+                          and r * cut <= math.hypot(m.x - cx, m.z - (ground + r)) < r * 1.15)
+        set_origin(w, hub)
+    scraps = [i for i in faces_where(body, where(lambda m, n: any(t(m, n) for t in scraps))) if rubber(body, i, color)]
+    if scraps:
+        bpy.data.objects.remove(split(body, scraps, "Scraps"))
+    close_arches(body, made)
 
     # Moving and damageable parts (the tow rig's crane, tanks and winch).
     for nm, test, pivot in cfg.get("parts", []):
@@ -729,7 +850,7 @@ BIKE = {
               "exhaust": (0.66, 0.15, -0.27)},
 }
 RAIDER = {
-    "tris": 7000, "rim": ("steel", {"face": "#5E5048", "lip": "#6A5A50"}),   # rusted steel
+    "tris": 7000,
     "wheels": [("Wheel.FL", -0.529, (0.22, 0.36), 0.127), ("Wheel.FR", -0.529, (0.22, 0.36), 0.127),
                ("Wheel.RL", 0.493, (0.22, 0.36), 0.127), ("Wheel.RR", 0.493, (0.22, 0.36), 0.127)],
     "hood": lambda m, n: _box(-0.85, -0.32, -0.03, 0.12, 0.0, 0.33)(m, n) and n.z > 0.55,
@@ -742,7 +863,7 @@ RAIDER = {
               "seat2": (-0.11, 0.15, -0.10), "exhaust": (0.93, -0.2, -0.24)},
 }
 TOWRIG = {
-    "tris": 14000, "wheel_cut": 1.06, "rim": ("truck", {"face": "#5B4636", "lip": "#4A3A2E", "mud": True}),
+    "tris": 14000, "wheel_cut": 1.06, "lugs": True,
     "wheels": [("Wheel.FL", -0.541, (0.18, 0.32), 0.144), ("Wheel.FR", -0.541, (0.18, 0.32), 0.144),
                ("Wheel.RL", 0.59, (0.18, 0.32), 0.144), ("Wheel.RR", 0.59, (0.18, 0.32), 0.144)],
     # The crane (boom, cable and hook) swings about its foot behind the winch; one yellow fuel tank under each door;
@@ -772,14 +893,17 @@ TOWRIG = {
 # 1950s heavy wrecker built up with a plough and armour, 8.5 m with its boom (the length its fight is tuned to). Wheels found by contact patch and tyre profile; lamps, hood,
 # doors and seats measured on gridded renders. Seats are hip points (Meshy space): a car's at 0.6 m, a pickup's
 # and an RV's higher, a semi's at 1.75 m; the driver on the left (Meshy -Y).
-# Each has a modelled wheel (``rim``, after the rim Meshy painted; wheels.py), and Cal's cars keep every triangle
-# Meshy gave them (20-30k), the big trucks most of theirs: the owner found the cars rough (2 Dec 2026) at 12-14k.
+# Each keeps Meshy's own wheels, cut out whole and trued round (clean_wheel): Meshy built them from the reference
+# sheets, and the owner wants the cars to match those (2 Dec 2026). Cal's cars keep every triangle Meshy gave them
+# (20-30k), the big trucks most of theirs: the owner found the cars rough at 12-14k. ``lugs``: a mud tyre, left as
+# Meshy shaped it; ``caliper``: the colour of a brake caliper to split off so it does not spin; ``skirted``: wheels
+# behind a fender skirt.
 def _car_wheels(fx, rx, band_f, band_r, rf, rr):
     return [("Wheel.FL", fx, band_f, rf), ("Wheel.FR", fx, band_f, rf), ("Wheel.RL", rx, band_r, rr), ("Wheel.RR", rx, band_r, rr)]
 
 
 THOROUGHBRED = {
-    "tris": 40000, "rim": "fivespoke",
+    "tris": 40000,
     "wheels": _car_wheels(-0.599, 0.525, (0.244, 0.351), (0.257, 0.371), 0.142, 0.136),
     "hood": lambda m, n: _box(-0.88, -0.27, 0.05, 0.2, 0.0, 0.33)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.86, -0.28, 0.05),
@@ -791,7 +915,7 @@ THOROUGHBRED = {
               "seat2": (0.08, 0.152, -0.04), "exhaust": (0.93, -0.19, -0.12)},
 }
 KESTREL = {
-    "tris": 40000, "rim": "slot",
+    "tris": 40000,
     "wheels": _car_wheels(-0.590, 0.551, (0.271, 0.385), (0.27, 0.388), 0.143, 0.144),
     "hood": lambda m, n: _box(-0.88, -0.25, 0.04, 0.2, 0.0, 0.36)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.86, -0.3, 0.04),
@@ -803,7 +927,7 @@ KESTREL = {
               "seat2": (0.08, 0.152, -0.056), "exhaust": (0.93, -0.23, -0.13)},
 }
 CORONET = {
-    "tris": 40000, "rim": "hubcap", "skirted": ("Wheel.RL", "Wheel.RR"),
+    "tris": 40000, "skirted": ("Wheel.RL", "Wheel.RR"),
     "wheels": _car_wheels(-0.640, 0.523, (0.247, 0.332), (0.248, 0.326), 0.141, 0.137),
     "hood": lambda m, n: _box(-0.88, -0.32, 0.05, 0.22, 0.0, 0.34)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.88, -0.3, 0.06),
@@ -818,7 +942,7 @@ CORONET = {
               "seat2": (-0.02, 0.13, 0.0), "exhaust": (0.9, -0.2, -0.24)},
 }
 STRATOS = {
-    "tris": 40000, "rim": "spoke",
+    "tris": 40000, "caliper": lambda r, g, b: r > 0.5 and g > 0.38 and b < 0.3 and r - b > 0.35,   # yellow
     "wheels": _car_wheels(-0.504, 0.601, (0.261, 0.393), (0.259, 0.398), 0.14, 0.135),
     "hood": lambda m, n: _box(-0.85, -0.38, -0.05, 0.2, 0.0, 0.36)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.82, -0.24, -0.02),
@@ -830,7 +954,7 @@ STRATOS = {
               "seat2": (-0.05, 0.15, -0.128), "exhaust": (0.93, -0.17, -0.11)},   # a supercar's low seat: hips 0.25 m up
 }
 VOLTA = {
-    "tris": 12000, "rim": "aero",
+    "tris": 12000,
     "wheels": _car_wheels(-0.595, 0.607, (0.309, 0.413), (0.289, 0.411), 0.144, 0.142),
     "hood": lambda m, n: _box(-0.88, -0.42, 0.0, 0.2, 0.0, 0.4)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.86, -0.36, 0.0),
@@ -842,7 +966,7 @@ VOLTA = {
               "seat2": (-0.08, 0.17, -0.093), "exhaust": (0.92, 0.0, -0.25)},
 }
 RIDGEBACK = {
-    "tris": 24000, "wheel_cut": 1.06, "rim": "beadlock",   # mud tyres: the tread blocks stand proud of the measured radius
+    "tris": 30000, "wheel_cut": 1.06, "lugs": True,   # mud tyres: the tread blocks stand proud of the measured radius
     # Radius to the tread tips (the median tyre profile falls between the blocks and set the hubs 5 cm low).
     "wheels": _car_wheels(-0.596, 0.512, (0.24, 0.40), (0.24, 0.40), 0.175, 0.173),
     "hood": lambda m, n: _box(-0.88, -0.42, 0.05, 0.25, 0.0, 0.36)(m, n) and n.z > 0.55,
@@ -855,7 +979,7 @@ RIDGEBACK = {
               "seat2": (-0.12, 0.145, -0.11), "exhaust": (0.9, -0.25, -0.2)},
 }
 WANDERER = {
-    "tris": 20000, "origin": "centre", "rim": ("truck", {"face": "#DCD8CC"}),
+    "tris": 20000, "origin": "centre",
     "wheels": _car_wheels(-0.723, 0.297, (0.179, 0.253), (0.131, 0.27), 0.116, 0.115),
     "hood": lambda m, n: _box(-0.96, -0.84, -0.12, 0.05, 0.0, 0.26)(m, n) and n.z > 0.45,
     "bumper": _box(-0.97, -0.9, -0.4, -0.15),
@@ -867,7 +991,7 @@ WANDERER = {
               "seat2": (-0.68, 0.11, -0.146), "exhaust": (0.9, -0.2, -0.33)},
 }
 TITAN = {
-    "tris": 24000, "origin": "centre", "rim": "truck",
+    "tris": 24000, "origin": "centre",
     "wheels": _car_wheels(-0.762, 0.465, (0.207, 0.289), (0.141, 0.302), 0.13, 0.129)
               + [("Wheel.RL2", 0.755, (0.141, 0.302), 0.124), ("Wheel.RR2", 0.755, (0.141, 0.302), 0.124)],
     "hood": lambda m, n: _box(-0.93, -0.52, -0.1, 0.1, 0.0, 0.3)(m, n) and n.z > 0.5,
@@ -881,7 +1005,7 @@ TITAN = {
               "seat2": (-0.40, 0.146, 0.004), "exhaust": (-0.33, -0.27, 0.46)},
 }
 TRAILER = {
-    "tris": 6000, "origin": "centre", "texture_px": 1024, "rim": ("truck", {"face": "#8E979E", "lip": "#8E979E"}),
+    "tris": 6000, "origin": "centre", "texture_px": 1024,
     "wheels": [("Wheel.RL", 0.565, (0.077, 0.186), 0.085), ("Wheel.RR", 0.565, (0.077, 0.186), 0.085),
                ("Wheel.RL2", 0.736, (0.077, 0.186), 0.086), ("Wheel.RR2", 0.736, (0.077, 0.186), 0.086)],
     "tail": [(0.14, -0.119, 0.065, 0.02), (-0.142, -0.119, 0.065, 0.02)],
