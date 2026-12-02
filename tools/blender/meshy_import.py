@@ -377,6 +377,9 @@ def well(b, bvh, hub, r, w, side):
     for d, qq in pts:
         h = bvh.ray_cast(Vector((x_face, hub.y, hub.z)) + d * qq, Vector((side, 0, 0)), abs(x_out - x_face))
         edge.append(x_out if h[0] is None else x_face + side * max(0.0, h[3] - 0.005))
+    # Inside its neighbours' too: from one pulled in to one at x_out, the face between cut out through the paint as a
+    # black thorn by the whitewall at the foot of the Coronet's front arches (Unity check, 2 Dec 2026).
+    edge = [min(edge[max(0, k - 1):k + 2], key=lambda x: side * x) for k in range(len(edge))]
     for (d0, q0), (d1, q1), e0, e1 in zip(pts, pts[1:], edge, edge[1:]):
         p = [Vector((x, hub.y, hub.z)) + d * qq for x, d, qq in ((x_in, d0, q0), (e0, d0, q0), (e1, d1, q1),
                                                                    (x_in, d1, q1))]
