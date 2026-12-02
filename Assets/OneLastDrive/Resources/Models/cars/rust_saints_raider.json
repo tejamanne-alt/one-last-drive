@@ -34,7 +34,7 @@
     "Wheel.RL": [-0.8227, 0.3531, -1.4469],
     "Wheel.RR": [0.8227, 0.3531, -1.4533]
   },
-  "triangles": 8095,
+  "triangles": 8523,
   "kind": "gang",
   "brand": "Rust Saints",
   "paint": "#B4532A",
