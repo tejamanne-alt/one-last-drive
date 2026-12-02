@@ -296,12 +296,17 @@ WELL = "#121214"      # the inside of an arch
 
 
 def well(b, bvh, hub, r, w, side):
-    """The arch over a wheel, closed: a liner just inside the arch the cut left open, and a back wall on the wheel's
-    inboard side, so nothing shows through to the car's insides, the far side or the sky. Found by casting from the
-    hub every 5 degrees round the top, from level with the hub ahead of the wheel to level behind it. The liner grows
-    out from the top while the arch is near (within 1.6 tyre radii, and no step out of a smooth curve), bridging a
-    short gap (a hole in the arch top showed the sky above the Stratos's rear wheel); where the arch ends, it ends.
-    Following each cast to whatever it met, it hung out under trucks and lifted arches as black flaps (2 Dec 2026)."""
+    """The arch over a wheel, closed, so nothing shows through to the car's insides, the far side or the sky: a liner
+    just inside the arch the cut left open, sealed round to the body. Found by casting from the hub every 5 degrees
+    round the top, from level with the hub ahead of the wheel to level behind it. The liner grows out from the top
+    while the arch is near (within 1.6 tyre radii, and no step out of a smooth curve), bridging a short gap (a hole in
+    the arch top showed the sky above the Stratos's rear wheel); where the arch ends, it ends. Following each cast to
+    whatever it met, it hung out under trucks and lifted arches as black flaps (2 Dec 2026).
+
+    None of it comes lower than the floor: under the hub, or, ahead of the hub and behind it, the car's underside just
+    past the wheel on that side where that is higher. Under the lifted Ridgeback the seal's walls hung in the open
+    below the body, and under the trailer the liner ran on along the axle frame to hub height, as black slabs
+    (2 Dec 2026)."""
     hub = Vector(hub)
     x_in = hub.x - side * (w / 2 + 0.03)
     x_out = hub.x + side * (w / 2 - 0.01)
@@ -313,6 +318,18 @@ def well(b, bvh, hub, r, w, side):
         if bvh.ray_cast(Vector((x, hub.y, hub.z)), Vector((0, 0, 1)), r * 1.6)[0] is None:
             break
         x_out = x
+    z0 = hub.z - r * 0.2
+
+    def underside(y):
+        """The bottom of the car over the tyre's line at y, from the ground up (nothing overhead: open, so no floor)."""
+        h = bvh.ray_cast(Vector((hub.x, y, hub.z - r)), Vector((0, 0, 1)), r * 3)
+        return h[0].z if h[0] is not None else hub.z + r * 2
+
+    ahead, behind = (max(z0, underside(hub.y + s * r * 1.4)) for s in (-1, 1))
+
+    def floor(y):
+        return ahead if y < hub.y else behind
+
     dirs = [Vector((0, -math.cos(math.radians(i * 5)), math.sin(math.radians(i * 5)))) for i in range(37)]
     q = []
     for d in dirs:
@@ -320,21 +337,26 @@ def well(b, bvh, hub, r, w, side):
                 for x in (x_in, hub.x, hub.x + side * (w / 2 - 0.01), x_out)]
         dist = [h[3] for h in hits if h[0] is not None]
         q.append(max(min(dist) - 0.012, r * 1.04) if dist else None)
-    near = [i for i, v in enumerate(q) if v is not None and abs(i - 18) <= 6]
+
+    def above(i):
+        p = hub + dirs[i] * q[i]
+        return p.z >= floor(p.y)
+
+    near = [i for i, v in enumerate(q) if v is not None and abs(i - 18) <= 6 and above(i)]
     if not near:
         return
     top = min(near, key=lambda i: abs(i - 18))
 
     def walk(i, step):
-        """Out from i while the next hit (up to 3 casts on, the missed ones between bridged) is close to this one."""
+        """Out from i while a hit up to 4 casts on is close to this one, above the floor; the casts between, missed or
+        through a hole to something further (one through the Kestrel's front fender ended its liner a third of the
+        way down the back of the arch; 2 Dec 2026), are bridged."""
         while True:
             for gap in (1, 2, 3, 4):
                 j = i + step * gap
                 if not 0 <= j <= 36:
                     return i
-                if q[j] is not None:
-                    if abs(q[j] - q[i]) > 0.15 * r * gap:
-                        return i
+                if q[j] is not None and abs(q[j] - q[i]) <= 0.15 * r * gap and above(j):
                     for k in range(1, gap):
                         q[i + step * k] = q[i] + (q[j] - q[i]) * k / gap
                     i = j
@@ -342,6 +364,8 @@ def well(b, bvh, hub, r, w, side):
             else:
                 return i
     i0, i1 = walk(top, -1), walk(top, 1)
+    if i0 == i1:
+        return
     run = list(range(i0, i1 + 1))
     qs = [min(q[j] for j in (i - 1, i, i + 1) if i0 <= j <= i1) for i in run]    # inside the nearest, no facets
     pts = [(dirs[i], v) for i, v in zip(run, qs)]
@@ -349,10 +373,51 @@ def well(b, bvh, hub, r, w, side):
         p = [Vector((x, hub.y, hub.z)) + d * qq for x, d, qq in ((x_in, d0, q0), (x_out, d0, q0), (x_out, d1, q1),
                                                                    (x_in, d1, q1))]
         b.poly(p, expect=-(d0 + d1), color=WELL, part=K.PART_BASE, smooth=False)
-    wall = [Vector((x_in, hub.y, hub.z)) + d * qq for d, qq in pts]
-    c = Vector((x_in, hub.y, hub.z - r * 0.2))
-    for p0, p1 in zip(wall, wall[1:]):
-        b.poly([c, p0, p1], expect=(side, 0, 0), color=WELL, part=K.PART_BASE, smooth=False)
+    # Sealed round the liner (from low beside the Kestrel's front wheel, June's yellow top showed in her footwell,
+    # through gaps above the liner, behind the tyre and between the liner and the fender lip; Unity check,
+    # 2 Dec 2026):
+    # - inboard, one wall at x_in: up from the liner to the body (into a hollow shell, out to 1.6 radii where the car
+    #   is overhead), and down to the floor;
+    # - outboard, the liner's edge up to the fender, 1.35 radii at most, where the fender is there to meet (on the
+    #   Coronet's rounded fender it lay on the paint above the arch);
+    # - and the inboard wall on a little past the liner's ends while the body is overhead.
+    o_in, o_out = Vector((x_in, hub.y, hub.z)), Vector((x_out, hub.y, hub.z))
+    wall = [o_in + d * qq for d, qq in pts]
+    lip = [o_out + d * qq for d, qq in pts]
+    roof, rim = [], []
+    for d, qq in pts:
+        # From just outside the liner, past the thin lip ease_lip leaves at 1.02 radii, to the body beyond it.
+        h = bvh.ray_cast(o_in + d * (qq + 0.005), d, max(0.0, r * 1.6 - qq))
+        far = o_in + d * r * 1.6
+        open_far = far.z < floor(far.y) or bvh.ray_cast(far, Vector((0, 0, 1)), 3.0)[0] is None
+        roof.append(o_in + d * (qq + 0.005 + h[3]) if h[0] is not None else o_in + d * qq if open_far else far)
+        h = bvh.ray_cast(o_out + d * (qq + 0.005), d, max(0.0, r * 1.35 - qq))
+        t = qq + 0.005 + h[3] if h[0] is not None else qq
+        # Not where it would lie on the outside of the body: the car's side close inboard of it, halfway out or at
+        # its end.
+        inboard = Vector((-side, 0, 0))
+        if any(bvh.ray_cast(o_out + d * u, inboard, 0.12)[0] is not None for u in ((qq + t) / 2, t - 0.01)):
+            t = qq
+        rim.append(o_out + d * t)
+
+    def seal(p, expect):
+        if ((p[2] - p[0]).cross(p[3] - p[1])).length > 2e-5:    # not a sliver where the two edges meet
+            b.poly(p, expect=expect, color=WELL, part=K.PART_BASE, smooth=False)
+
+    def down(p):
+        return Vector((x_in, p.y, min(floor(p.y), p.z)))
+
+    for k in range(len(wall) - 1):
+        seal([wall[k], wall[k + 1], roof[k + 1], roof[k]], (side, 0, 0))
+        seal([wall[k], down(wall[k]), down(wall[k + 1]), wall[k + 1]], (side, 0, 0))
+        seal([lip[k], lip[k + 1], rim[k + 1], rim[k]], (side, 0, 0))
+    for k, out in ((0, -1), (-1, 1)):
+        end, y = wall[k], wall[k].y + out * r * 0.3
+        if bvh.ray_cast(Vector((x_in, y, z0)), Vector((0, 0, 1)), r * 2)[0] is None:
+            continue
+        high = Vector((x_in, end.y, max(end.z, roof[k].z)))
+        past = Vector((x_in, y, high.z))
+        seal([down(high), high, past, down(past)], (side, 0, 0))
 
 
 def true_round(wheel, hub, r, rim=0.6, bins=120):
