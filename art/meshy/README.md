@@ -95,8 +95,10 @@ The Rust Saints' vehicles in the game, a rider at each wheel (chopper, raider, t
 Left out: Meshy's rigged export of the car (a car takes no skeleton) and the loose texture PNGs, which are already
 inside the model files.
 
-In the game every four-wheeled vehicle here rolls on modelled wheels (`tools/blender/wheels.py`), not Meshy's own.
-Meshy fuses each tyre into the body, so a tyre cut back out of it was ragged, with a blurred texture and bits of the
-arch spinning with it (owner, 2 Dec 2026). The import cuts each Meshy tyre away and puts a clean wheel in its place, at
-the Meshy tyre's own size, with a rim after the one Meshy painted. Only the chopper keeps its cut Meshy wheels. Cal's
-cars keep all their Meshy triangles (they were cut to 12-16k before).
+In the game the cars keep Meshy's own wheels, which Meshy built from the reference sheets
+(`art/references/<car>_views.png`). Meshy fuses each tyre into the body, so the import cuts each wheel out whole
+at the Meshy tyre's own size (the radius by eye was 5-14% small, which left a ring of tyre standing still). It then
+trues the tyre into a circle (Meshy's is lumpy and flat at the bottom) and closes the arch behind it with a dark liner.
+The Stratos's yellow brake calipers are split off, so they steer with the wheel but don't spin. The chopper's wheels
+are cut as before. Cal's cars keep all their Meshy triangles (they were cut to 12-16k before). A try with modelled
+wheels (2 Dec 2026) was dropped: they were clean but didn't look like the references.

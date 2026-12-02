@@ -22,6 +22,8 @@ namespace OneLastDrive.Game
         private readonly List<Transform> _frontWheels = new List<Transform>();
         private readonly List<Transform> _wheels = new List<Transform>();
         private readonly List<Quaternion> _wheelRest = new List<Quaternion>();
+        // A wheel's brake caliper (Caliper.FL...), where the model has one: it steers with its wheel but does not spin.
+        private readonly List<(Transform caliper, Quaternion rest, bool front)> _calipers = new List<(Transform, Quaternion, bool)>();
         private float _wheelRadius = 0.36f;
         private float _spin;
         private Vector3 _prevPos;
@@ -70,6 +72,12 @@ namespace OneLastDrive.Game
                 if (n == "Wheel.FL" || n == "Wheel.FR") _frontWheels.Add(w);
                 var r = w.GetComponentInChildren<Renderer>();
                 if (r != null && n == "Wheel.FL") _wheelRadius = Mathf.Max(0.2f, r.bounds.extents.y);
+                var c = ModelLibrary.Find(Body, "Caliper." + n.Substring(6));
+                if (c != null)
+                {
+                    if (!bike) c.SetParent(transform, true);
+                    _calipers.Add((c, c.localRotation, n == "Wheel.FL" || n == "Wheel.FR"));
+                }
             }
             foreach (var part in new[] { "Hood", "Windshield", "Door.L", "Door.R", "Bumper.F" })
             {
@@ -221,6 +229,7 @@ namespace OneLastDrive.Game
                 bool front = _frontWheels.Contains(w);
                 w.localRotation = (front ? Quaternion.Euler(0f, steerDeg, 0f) : Quaternion.identity) * _wheelRest[i] * Quaternion.Euler(_spin, 0f, 0f);
             }
+            foreach (var (c, rest, front) in _calipers) c.localRotation = (front ? Quaternion.Euler(0f, steerDeg, 0f) : Quaternion.identity) * rest;
 
             // Boost flame.
             if (_boost != null)
@@ -380,6 +389,7 @@ namespace OneLastDrive.Game
             Color tint = Color.Lerp(Color.white, new Color(0.16f, 0.13f, 0.12f), _wreckDarken * 0.85f);
             ModelLibrary.Paint(Body.gameObject, paint, Color.white, Color.white, 1f - _wreckDarken, tint);
             foreach (var w in _wheels) if (!w.IsChildOf(Body)) ModelLibrary.Paint(w.gameObject, paint, Color.white, Color.white, 1f - _wreckDarken, tint);
+            foreach (var (c, _, _) in _calipers) if (!c.IsChildOf(Body)) ModelLibrary.Paint(c.gameObject, paint, Color.white, Color.white, 1f - _wreckDarken, tint);
             EnsureFx();
             SetEmit(_smoke, 20f);
             SetEmit(_fire, 10f * (1f - _wreckDarken * 0.5f));

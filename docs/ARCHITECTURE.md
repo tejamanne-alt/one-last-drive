@@ -61,7 +61,7 @@ and HUD lettering. Views:
 
 - `WorldView` streams 100 m chunks of road, terrain, props, ramps and detour signs around the
   player (one chunk per frame), and moves or hides props the simulation pushed or broke.
-- `VehicleView` shows a car: wheels, visual suspension (the shell alone squats and leans, at most 2.5 and 3 degrees; the
+- `VehicleView` shows a car: wheels (and brake calipers, `Caliper.FL`..., which steer but don't spin), visual suspension (the shell alone squats and leans, at most 2.5 and 3 degrees; the
   wheels hang from the car, so they stay on the road), swap-in damaged panels, smoke and fire,
   headlights, bolted-on upgrades, and the people inside (`CharacterPuppet`).
 - `CharacterPuppet` poses the segmented Blender characters procedurally and plays the Meshy
