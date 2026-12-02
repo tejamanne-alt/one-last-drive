@@ -67,7 +67,7 @@ and HUD lettering. Views:
 - `CharacterPuppet` poses the segmented Blender characters procedurally and plays the Meshy
   characters' clips, every frame.
 - `EntityViews` pools zombie puppets and shows gangs, the boss, pickups and hazards.
-- `ChaseCamera` (on side-on levels it takes its pose from `SideRig`; on every page's Panel Run it eases into `PanelRig`; the page freezes into `PanelFreeze`, [PAGES.md](PAGES.md)), `Hud` (IMGUI with generated textures, see `ComicGui`), `InputRouter`,
+- `ChaseCamera` (on side-on levels it takes its pose from `SideRig`; on every page's Panel Run it eases into `PanelRig`; the page freezes into `PanelFreeze`, [PAGES.md](PAGES.md); one camera serves every drive, and each new drive's `Snap()` clears any shot, shake or zoom kick left by the last), `Hud` (IMGUI with generated textures, see `ComicGui`), `InputRouter`,
   `CutscenePlayer` (comic pages built from live 3D shots), `SafeStopScreen`.
 
 ## Adding a level

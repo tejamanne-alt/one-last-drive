@@ -70,8 +70,19 @@ namespace OneLastDrive.Game
             return c;
         }
 
+        /// <summary>
+        /// Cuts to the chase view at once, with nothing left over: no shot, look-back, shake or zoom kick. The camera
+        /// outlives each drive (GameFlow keeps one for the game), so a page's shot still running when it ended held the
+        /// next page's camera at that shot's spot in the new world: page 8 came out a flat orange frame, the camera
+        /// under the land, after page 5's siege shot in the Unity check of 2 Dec 2026.
+        /// </summary>
         public void Snap()
         {
+            _hasShot = false;
+            _shotBlend = 0f;
+            _lookBack = 0f;
+            _shake = 0f;
+            _fovKick = 0f;
             if (Target == null) return;
             Side?.Reset();
             _yaw = Target.eulerAngles.y;

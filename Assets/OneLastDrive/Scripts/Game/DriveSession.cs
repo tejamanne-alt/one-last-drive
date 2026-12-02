@@ -446,7 +446,6 @@ namespace OneLastDrive.Game
             Bind();
             _world.BuildAround(Sim.Player.Loc.MainS);
             Render(1f, 0f);
-            _cam.ClearShot();
             _cam.Snap();
         }
 
