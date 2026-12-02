@@ -278,8 +278,21 @@ namespace OneLastDrive.Game
             ComicGui.Canvas = null;
         }
 
+        private RenderTexture _hudShot; private DriveSession _hudSession; private string _hudFile;   // DIAG
         private void OnGUI()
         {
+            if (_hudShot != null && Event.current.type == EventType.Repaint)   // DIAG: the HUD over a held frame
+            {
+                var active = RenderTexture.active;
+                RenderTexture.active = _hudShot;
+                ComicGui.Canvas = new Vector2(_hudShot.width, _hudShot.height);
+                try { _hudSession.DrawHud(); } catch (Exception e) { Debug.LogWarning("[CueDiag] HUD draw: " + e.Message); }
+                ComicGui.Canvas = null;
+                File.WriteAllBytes(_hudFile, Read(_hudShot));
+                RenderTexture.active = active;
+                Debug.Log($"[CueDiag] HUD frame: {_hudFile}");
+                _hudShot = null;
+            }
             if (_freeze == null) return;
             if (_panelShot != null && Event.current.type == EventType.Repaint)
             {
@@ -302,7 +315,8 @@ namespace OneLastDrive.Game
             Directory.CreateDirectory(dir);
             bool cue = Arg("-diagCue") != null;   // DIAG: drive as a player (no robot), log the drift cue each frame
             float tapAt = FloatArg("-diagCueTap", -1f);
-            float cueReal = -1f; bool tapped = false;
+            float cueReal = -1f; bool tapped = false; int tapHold = 0; int hudShots = 0;
+            bool cueHud = Arg("-diagCueHud") != null;
             var drive = new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = 0.7f } };
             if (cue) { session.DiagSetAttract(false); session.DiagCmd = drive; }
             for (int f = 0; f < frames; f++)
@@ -315,12 +329,22 @@ namespace OneLastDrive.Game
                     var c = session.Sim.DriftCue;
                     if (c.Active && cueReal < 0f) cueReal = 0f;
                     bool tap = c.Active && tapAt >= 0f && !tapped && cueReal >= tapAt;
-                    if (tap) tapped = true;
+                    if (tap) { tapped = true; tapHold = 4; }
+                    if (tapHold > 0) { tap = true; tapHold--; }   // held 4 frames: at a quarter speed a frame is less than a sim step
                     var cmd = drive; cmd.Drift = tap; session.DiagCmd = cmd;
                     // the game's own clock: a frame of real time is Time.timeScale of game time
                     session.Update(Time.captureDeltaTime * Time.timeScale, false);
                     if (cueReal >= 0f) cueReal += Time.captureDeltaTime;
                     if (!c.Active && cueReal >= 0f && !tap) { if (cueReal > 0f) Debug.Log($"[CueDiag] {name} cue ended after {cueReal:F2} real s, tapped={tapped}"); cueReal = -1f; tapped = false; }
+                    if (cueHud && c.Active && hudShots < 6 && f % 4 == 0)   // DIAG: the screen with the HUD (the DRIFT ripple), as a player sees it
+                    {
+                        var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                        var prevT = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = prevT;
+                        _hudShot = rt; _hudSession = session; _hudFile = Path.Combine(outDir, $"{name}_cuehud{hudShots}.png"); hudShots++;
+                        for (int k = 0; k < 30 && _hudShot != null; k++) yield return null;
+                        if (_hudShot != null) { Debug.LogWarning("[CueDiag] OnGUI drew nothing (batch mode?)"); _hudShot = null; }
+                        RenderTexture.ReleaseTemporary(rt);
+                    }
                     var pb = session.Sim.Player;
                     Debug.Log($"[CueDiag] {name} f={f} s={pb.Loc.MainS:F1} kmh={pb.ForwardSpeed * 3.6f:F0} active={c.Active} waited={c.Waited:F2} timeScale={Time.timeScale:F2} tap={tap} drifting={pb.Drifting} yawRate={pb.YawRate:F2}");
                 }
