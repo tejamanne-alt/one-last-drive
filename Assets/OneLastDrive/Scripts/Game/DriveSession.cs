@@ -19,6 +19,7 @@ namespace OneLastDrive.Game
         public VehicleView PlayerView { get; private set; }
         public Hud Hud { get; private set; }
         public bool Attract { get; private set; }
+        public void DiagSetAttract(bool a) => Attract = a;   // DIAG: a capture drives with DiagCmd as a player would
         /// <summary>The robot at the wheel in attract mode (and the look capture), else null.</summary>
         public AutoDriver Bot => _bot;
         /// <summary>

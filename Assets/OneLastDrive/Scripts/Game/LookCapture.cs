@@ -300,12 +300,31 @@ namespace OneLastDrive.Game
         {
             string dir = Path.Combine(outDir, name + "_drive");
             Directory.CreateDirectory(dir);
+            bool cue = Arg("-diagCue") != null;   // DIAG: drive as a player (no robot), log the drift cue each frame
+            float tapAt = FloatArg("-diagCueTap", -1f);
+            float cueReal = -1f; bool tapped = false;
+            var drive = new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = 0.7f } };
+            if (cue) { session.DiagSetAttract(false); session.DiagCmd = drive; }
             for (int f = 0; f < frames; f++)
             {
                 yield return null;
                 SceneryView.DiagDrawnRead();
                 float t0 = Time.realtimeSinceStartup;
-                session.Update(Time.captureDeltaTime, false);
+                if (cue)
+                {
+                    var c = session.Sim.DriftCue;
+                    if (c.Active && cueReal < 0f) cueReal = 0f;
+                    bool tap = c.Active && tapAt >= 0f && !tapped && cueReal >= tapAt;
+                    if (tap) tapped = true;
+                    var cmd = drive; cmd.Drift = tap; session.DiagCmd = cmd;
+                    // the game's own clock: a frame of real time is Time.timeScale of game time
+                    session.Update(Time.captureDeltaTime * Time.timeScale, false);
+                    if (cueReal >= 0f) cueReal += Time.captureDeltaTime;
+                    if (!c.Active && cueReal >= 0f && !tap) { if (cueReal > 0f) Debug.Log($"[CueDiag] {name} cue ended after {cueReal:F2} real s, tapped={tapped}"); cueReal = -1f; tapped = false; }
+                    var pb = session.Sim.Player;
+                    Debug.Log($"[CueDiag] {name} f={f} s={pb.Loc.MainS:F1} kmh={pb.ForwardSpeed * 3.6f:F0} active={c.Active} waited={c.Waited:F2} timeScale={Time.timeScale:F2} tap={tap} drifting={pb.Drifting} yawRate={pb.YawRate:F2}");
+                }
+                else session.Update(Time.captureDeltaTime, false);
                 float t1 = Time.realtimeSinceStartup;
                 long drawn = SceneryView.DiagDrawnRead();
                 File.WriteAllBytes(Path.Combine(dir, $"f{f:0000}.png"), Render(cam, w, h));
