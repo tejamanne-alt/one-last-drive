@@ -54,10 +54,17 @@ namespace OneLastDrive.Game
             Body = model.transform;
             ModelLibrary.Paint(model, paint, Color.white, Color.white);
 
+            // The wheels hang from the car itself, not from the body: they follow the road's slope and the car's heading,
+            // and only the shell squats and leans on its springs. As the body's children they went with it, pivoting on
+            // the ground under the car's middle, so squat lifted the front wheels off the road and a drift's lean one
+            // side's (owner, 2 Dec 2026: "the car seems lifted up in the front ... Even when the drifting is performed
+            // the car is being lifted on one side"). A bike's lean is the whole bike's, so its wheels stay with it.
+            bool bike = spec.Class == VehicleClass.GangBike;
             foreach (var n in new[] { "Wheel.FL", "Wheel.FR", "Wheel.RL", "Wheel.RR", "Wheel.RL2", "Wheel.RR2" })
             {
                 var w = ModelLibrary.Find(Body, n);
                 if (w == null) continue;
+                if (!bike) w.SetParent(transform, true);
                 _wheels.Add(w);
                 _wheelRest.Add(w.localRotation);
                 if (n == "Wheel.FL" || n == "Wheel.FR") _frontWheels.Add(w);
@@ -194,8 +201,9 @@ namespace OneLastDrive.Game
             _lastVel = vel;
             _accelSmooth = Vector3.Lerp(_accelSmooth, localAccel, 1f - Mathf.Exp(-8f * dt));
             float massK = Mathf.Clamp(1600f / Mathf.Max(300f, Spec.Mass), 0.35f, 1.6f);
-            float targetPitch = Mathf.Clamp(-_accelSmooth.z * 0.35f * massK, -5f, 5f);
-            float targetRoll = Mathf.Clamp(_accelSmooth.x * 0.45f * massK, -6f, 6f);
+            // (Half what it was, 2.5 and 3 degrees: even with the wheels planted, 5 and 6 read as a car lifted; 2 Dec 2026.)
+            float targetPitch = Mathf.Clamp(-_accelSmooth.z * 0.35f * massK, -2.5f, 2.5f);
+            float targetRoll = Mathf.Clamp(_accelSmooth.x * 0.45f * massK, -3f, 3f);
             if (Spec.Class == VehicleClass.GangBike) targetRoll = Mathf.Clamp(-body.YawRate * body.Speed * 1.6f, -35f, 35f);
             Spring(ref _pitch, ref _pitchVel, targetPitch, dt);
             Spring(ref _roll, ref _rollVel, targetRoll, dt);
@@ -368,8 +376,10 @@ namespace OneLastDrive.Game
         {
             _wreckDarken = Mathf.Clamp01(t);
             // Painted parts darken through the paint; textured (Meshy) bodies through their texture tint.
-            ModelLibrary.Paint(Body.gameObject, Color.Lerp(_paint, new Color(0.12f, 0.1f, 0.1f), _wreckDarken * 0.8f), Color.white, Color.white,
-                               1f - _wreckDarken, Color.Lerp(Color.white, new Color(0.16f, 0.13f, 0.12f), _wreckDarken * 0.85f));
+            Color paint = Color.Lerp(_paint, new Color(0.12f, 0.1f, 0.1f), _wreckDarken * 0.8f);
+            Color tint = Color.Lerp(Color.white, new Color(0.16f, 0.13f, 0.12f), _wreckDarken * 0.85f);
+            ModelLibrary.Paint(Body.gameObject, paint, Color.white, Color.white, 1f - _wreckDarken, tint);
+            foreach (var w in _wheels) if (!w.IsChildOf(Body)) ModelLibrary.Paint(w.gameObject, paint, Color.white, Color.white, 1f - _wreckDarken, tint);
             EnsureFx();
             SetEmit(_smoke, 20f);
             SetEmit(_fire, 10f * (1f - _wreckDarken * 0.5f));
