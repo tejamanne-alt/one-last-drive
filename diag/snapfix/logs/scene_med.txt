@@ -1,0 +1,6 @@
+[LookCapture] 4 shots at 1434x660, tier 1, 4 s settle, into /home/user/one-last-drive/Builds/LookTest/snapfix/scene_med/frames
+[SceneryDiag] plan pieces per kind: barn=17, bush=848, corn_patch=583, farmhouse=16, grain_bin=31, grass_tuft=19276, hay_bale=75, machine_shed=17, rock_granite=91, stave_silo=11, telephone_pole=211, tree_cottonwood=2335, tree_dead=281, verge_grass=778, windmill=6, yard_light=17, 
+[SceneryDiag] plan pieces per kind: barn=16, bush=2190, corn_patch=1914, farmhouse=16, grain_bin=44, grain_elevator=4, grass_tuft=22756, hay_bale=111, machine_shed=16, rock_granite=187, stave_silo=7, telephone_pole=282, tree_cottonwood=5112, tree_dead=635, verge_grass=2436, water_tower=2, windmill=2
+[SceneryDiag] plan pieces per kind: barn=8, bush=61, farmhouse=8, grain_bin=18, grass_tuft_prairie=29410, hay_bale=364, machine_shed=7, prairie_grass=1582, pumpjack=4, rock_large=179, rock_small=470, telephone_pole=308, tree_cedar=128, tree_cottonwood=130, tree_dead=162, windmill=6, yard_light=8, 
+[SceneryDiag] plan pieces per kind: bush=2082, grass_tuft_prairie=5069, rock_large=294, rock_small=777, saguaro=881, tree_cedar=99, 
+[LookCapture] done: 4 frames, 0 failed
