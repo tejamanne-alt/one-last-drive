@@ -103,7 +103,9 @@ The Stratos's yellow brake calipers are split off, so they steer with the wheel 
 At the tyre's edge, every face that isn't dark rubber is the fender's lip and stays with the body, eased just clear of
 the tyre (not on the mud tyres, whose muddy tread is as bright). Cut away with the wheel, the lip had left a jagged
 black-and-paint sawtooth over the wheel. The arch liner runs unbroken round the top of each arch, so no gap shows the
-sky. Light bars are laid on the body as strips that
-follow its curve; flat bars stuck out past a curved nose as white slivers. The chopper's wheels
+sky. The lamps are the car's own lamp faces made to
+glow with their texture (found by place and colour: a headlamp's bright lens, a tail lamp's red), so each keeps its
+lens and reflector. A flat glowing disc or square laid over each lamp hid them. Where none are found (the RV's tail,
+the Raider, the tow rig, the chopper), strips and discs are laid on the body's surface instead. The chopper's wheels
 are cut as before. Cal's cars keep all their Meshy triangles (they were cut to 12-16k before). A try with modelled
 wheels (2 Dec 2026) was dropped: they were clean but didn't look like the references.

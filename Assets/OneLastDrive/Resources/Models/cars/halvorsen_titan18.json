@@ -37,7 +37,7 @@
     "Wheel.RR": [0.9944, 0.6197, -2.1204],
     "Wheel.RR2": [0.9944, 0.6235, -3.4433]
   },
-  "triangles": 25192,
+  "triangles": 24912,
   "kind": "car",
   "brand": "Halvorsen Freight",
   "paint": "#1E3F66",

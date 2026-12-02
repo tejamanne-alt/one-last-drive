@@ -234,6 +234,47 @@ def rubber(obj, face, color):
     return max(r, g, b) < 0.22 and max(r, g, b) - min(r, g, b) < 0.07
 
 
+def lamp_lens(name, boxes, facing, end_y, color, test):
+    """The lamps as the car's own faces: those facing out of the front (facing -1) or back (+1) within 35 cm of that end,
+    inside a lamp's box ((centre, half width, half height) across the car), whose colour passes ``test`` (a headlamp's
+    lens bright, a tail lamp's red), from the body, hood or bumper. They become ``name``, glowing with their texture
+    (the emissive part on a textured face), so a lamp keeps its lens and reflector. A flat glowing disc or square laid
+    over each lamp hid them: the Kestrel's tail lights read as a flat pale square in the game (2 Dec 2026). Returns
+    the new part, or None where no lamp faces were found."""
+    pieces = []
+    for src in ("Body", "Bumper.F", "Hood"):
+        obj = bpy.data.objects.get(src)
+        if obj is None:
+            continue
+        ids = [p.index for p in obj.data.polygons
+               if p.normal.y * facing > 0.3 and abs(p.center.y - end_y) < 0.35
+               and any(abs(p.center.x - c.x) <= hw and abs(p.center.z - c.z) <= hh for c, hw, hh in boxes)
+               and test(face_color(obj, p.index, color))]
+        if ids:
+            pieces.append((obj, split(obj, ids, name + "." + src)))
+    if sum(len(o.data.polygons) for _, o in pieces) < 6:
+        for src, o in pieces:   # too few to be a lamp: back where they came from
+            join_into(src, o)
+        print("  %s: no lamp faces found, drawn instead" % name)
+        return None
+    lamp = pieces[0][1]
+    for _, o in pieces[1:]:
+        join_into(lamp, o)
+    lamp.name = lamp.data.name = name
+    part = lamp.data.uv_layers["UVPart"].data
+    for loop in lamp.data.loops:
+        part[loop.index].uv = (float(K.PART_EMISSIVE), 1.0)
+    return lamp
+
+
+def join_into(target, other):
+    bpy.ops.object.select_all(action="DESELECT")
+    other.select_set(True)
+    target.select_set(True)
+    bpy.context.view_layer.objects.active = target
+    bpy.ops.object.join()
+
+
 def close_arches(body, made):
     """Closes each arch a cut wheel leaves open (``made``: hub, radius, width, side) with a dark liner (well) joined
     into the body, so nothing shows through to the car's insides or the far side."""
@@ -585,7 +626,9 @@ def import_car(name, length, display, extra):
             hit = ray(bvh, (x, front_y - 1.0, lamp_z), (0, 1, 0))
             yy = (hit.y if hit else front_y + 0.12) - 0.004
             heads.append(((x, yy, lamp_z), 0.034 * s, None))
-    glow("Light.Head", heads, "head")
+    if not lamp_lens("Light.Head", [(Vector(c), r_ * 1.15, r_ * 1.15) for c, r_, _ in heads], -1, front_y, color,
+                     lambda c: max(c) > 0.45):
+        glow("Light.Head", heads, "head")
     tail_z = (0.03 - (-0.2947)) * s
     tails = []
     for sx in (1, -1):
@@ -593,7 +636,9 @@ def import_car(name, length, display, extra):
         hit = ray(bvh, (x, rear_y + 1.0, tail_z), (0, -1, 0))
         yy = (hit.y if hit else rear_y - 0.12) + 0.004
         tails.append(((x, yy, tail_z), (0.16 * s, 0.032 * s), None))
-    glow("Light.Tail", tails, "tail")
+    if not lamp_lens("Light.Tail", [(Vector(c), w_ * 0.6, h_ * 0.75) for c, (w_, h_), _ in tails], 1, rear_y, color,
+                     lambda c: c[0] > 0.3 and c[0] > 1.6 * c[1] and c[0] > 1.6 * c[2]):
+        glow("Light.Tail", tails, "tail")
 
     def top(y):
         h = ray(bvh, (0, y, 4), (0, 0, -1))
@@ -867,12 +912,18 @@ def import_vehicle(name, length, display, extra, cfg):
                 out.append(([p0 - up, p1 - up, p1 + up, p0 + up], n0 + n1, "strip"))
     for (y, z, w, h) in cfg.get("head_bars", []):
         bar(y, z, w, h, 1, heads)
-    if heads:
-        glow("Light.Head", heads, "head")
     tails = []
     for (y, z, w, h) in cfg.get("tail", []):
         bar(y, z, w, h, -1, tails)
-    if tails:
+    # The lamps' own faces glow, with their texture (see lamp_lens); the discs and strips above only where none are
+    # found.
+    boxes = ([(C(0, y, z), rad * s * 1.15, rad * s * 1.15) for y, z, rad in cfg.get("head", [])]
+             + [(C(0, y, z), w * s * 0.6, h * s * 0.9) for y, z, w, h in cfg.get("head_bars", [])])
+    if heads and not lamp_lens("Light.Head", boxes, -1, front_y, color, lambda c: max(c) > 0.45):
+        glow("Light.Head", heads, "head")
+    boxes = [(C(0, y, z), w * s * 0.6, h * s * 0.75) for y, z, w, h in cfg.get("tail", [])]
+    if tails and not lamp_lens("Light.Tail", boxes, 1, rear_y, color,
+                               lambda c: c[0] > 0.3 and c[0] > 1.6 * c[1] and c[0] > 1.6 * c[2]):
         glow("Light.Tail", tails, "tail")
 
     def top(x, y=0.0):
