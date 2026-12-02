@@ -1,0 +1,2 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/page4a/dark/frames
+[LookCapture] done: 40 frames, 0 failed

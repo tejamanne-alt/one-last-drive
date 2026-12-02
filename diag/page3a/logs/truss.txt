@@ -1,0 +1,4 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0.1 s settle, into /home/user/one-last-drive/Builds/LookTest/page3a/truss/frames
+[LookCapture] L3_3300_a90: /home/user/one-last-drive/Builds/LookTest/page3a/truss/frames/L3_3300_a90.png
+[LookCapture] L3_3300_a270: /home/user/one-last-drive/Builds/LookTest/page3a/truss/frames/L3_3300_a270.png
+[LookCapture] done: 2 frames, 0 failed

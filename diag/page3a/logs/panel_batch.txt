@@ -1,0 +1,8 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/page3a/panel_batch/frames
+[LookCapture] L3_3900: page finished, 15 run frames; ticks Arrived True Ink False (best drift 0.0 s) Kept False
+[LookCapture] L3_3900: the panel's screens at 1434x660 (batch mode True)
+[LookCapture] L3_3900_panel0: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L3_3900_panel1: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L3_3900_panel2: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L3_3900_panel3: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] done: 1 frames, 0 failed
