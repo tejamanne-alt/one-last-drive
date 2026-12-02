@@ -34,8 +34,8 @@ namespace OneLastDrive.Game.Rendering
         public float Motion;                    // 0..1: the car's speed, for the motion blur (DriveSession sets it)
         // Grain moves every frame; at full strength it fizzed over the whole phone screen (owner, 29 Nov 2026, on the
         // device: "The game has become even worse"). A trace of it is enough.
-        // The scene's edge ink is off with the models' ink hull (ComicMaterials.InkOutlines) while the game is matched
-        // to the key art; off, the camera skips its depth-normals pass too. It also inked objects through the leaf
+        // The scene's edge ink is off: the owner wants no sketch markings (2 Dec 2026); off, the camera skips its
+        // depth-normals pass too. It also inked objects through the leaf
         // cards, which aren't in that pass (a van's outline through the corn).
         public float Ink = 0f, Grain = 0.3f;
         [Tooltip("Exposure before the filmic tone curve.")]

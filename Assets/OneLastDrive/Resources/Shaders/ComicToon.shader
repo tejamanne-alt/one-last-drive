@@ -9,8 +9,9 @@
 // map (_NormalMap: rivets, seams, brick, tread) and its surface map (_SurfaceMap, glTF's packing: green roughness,
 // blue metal; only where _SurfaceOn is 1), so rust, chrome, rubber and paint each shine as they should.
 // Light falls as ComicLight.cginc says (realistic, as L1_key_art); the colour is HDR, tone-mapped and printed as a
-// comic by ComicPostFX. An inverted-hull pass draws the ink outline. Emissive parts glow past 1
-// and the post pass blooms them.
+// comic by ComicPostFX. A pass of the back faces draws a model's inside dark (Medium and High), so a gap into a shell
+// (an arch over a wheel, a Meshy seam) shows a dark inside, not the sky through it. Emissive parts glow past 1 and the
+// post pass blooms them. No ink outline: the owner wants no sketch markings (2 Dec 2026).
 // Fog is computed here from _OLD_FogParams (no fog keywords, so build-time fog stripping can't break it).
 
 Shader "OneLastDrive/ComicToon"
@@ -26,7 +27,6 @@ Shader "OneLastDrive/ComicToon"
         _SkinColor ("Skin (part 4)", Color) = (1,1,1,1)
         _ClothColor ("Cloth (part 5)", Color) = (1,1,1,1)
         _EmissionBoost ("Emission boost (part 2)", Float) = 1
-        _OutlineWidth ("Outline width", Float) = 1
         _TextureTint ("Tint on textured faces", Color) = (1,1,1,1)
     }
 
@@ -80,12 +80,10 @@ Shader "OneLastDrive/ComicToon"
         UNITY_DEFINE_INSTANCED_PROP(float4, _SkinColor)
         UNITY_DEFINE_INSTANCED_PROP(float4, _ClothColor)
         UNITY_DEFINE_INSTANCED_PROP(float, _EmissionBoost)
-        UNITY_DEFINE_INSTANCED_PROP(float, _OutlineWidth)
         UNITY_DEFINE_INSTANCED_PROP(float4, _TextureTint)
     UNITY_INSTANCING_BUFFER_END(OLDProps)
 
     float _OLD_NeonBoost;
-    float _OLD_OutlineScale;
 
     struct appdata
     {
@@ -191,45 +189,36 @@ Shader "OneLastDrive/ComicToon"
         return float4(col, 0.0);
     }
 
-    // ---- Ink outline: inverted hull pushed out in screen space so it stays bold at distance.
-    struct appdataOutline
+    // ---- Inside: the back faces, dark, behind the front faces (Offset), as the inside of a body is in shade. With
+    // only front faces drawn, a seam or an opening into a model's shell showed the sky through it (the Kestrel's front
+    // arch, 2 Dec 2026). It used to be the ink outline's hull pass, pushed out round the silhouette; there is no ink.
+    struct appdataInside
     {
         float4 vertex : POSITION;
-        float3 normal : NORMAL;
         UNITY_VERTEX_INPUT_INSTANCE_ID
     };
 
-    struct v2fOutline
+    struct v2fInside
     {
         float4 pos : SV_POSITION;
         float fog : TEXCOORD0;
         UNITY_VERTEX_INPUT_INSTANCE_ID
     };
 
-    v2fOutline vertOutline(appdataOutline v)
+    v2fInside vertInside(appdataInside v)
     {
-        v2fOutline o;
+        v2fInside o;
         UNITY_SETUP_INSTANCE_ID(v);
-        UNITY_INITIALIZE_OUTPUT(v2fOutline, o);
+        UNITY_INITIALIZE_OUTPUT(v2fInside, o);
         UNITY_TRANSFER_INSTANCE_ID(v, o);
-        float width = UNITY_ACCESS_INSTANCED_PROP(OLDProps, _OutlineWidth) * _OLD_OutlineScale;
-        float4 clip = UnityObjectToClipPos(v.vertex);
-        float3 worldN = UnityObjectToWorldNormal(v.normal);
-        float3 viewN = mul((float3x3)UNITY_MATRIX_V, worldN);
-        float2 dir = mul((float2x2)UNITY_MATRIX_P, viewN.xy);
-        float len = length(dir);
-        dir = len > 0.00001 ? dir / len : float2(0.0, 0.0);
-        float px = width * 1.5 * (_ScreenParams.y / 1080.0);
-        float farK = lerp(1.0, 0.3, saturate(clip.w / 120.0));
-        clip.xy += dir * (px * farK * 2.0 / _ScreenParams.xy) * clip.w;
-        o.pos = clip;
+        o.pos = UnityObjectToClipPos(v.vertex);
         o.fog = OLD_FogAmount(mul(unity_ObjectToWorld, v.vertex).xyz);
         return o;
     }
 
-    float4 fragOutline(v2fOutline i) : SV_Target
+    float4 fragInside(v2fInside i) : SV_Target
     {
-        return float4(lerp(_OLD_InkColor.rgb, _OLD_FogColor.rgb, i.fog), 0.0);
+        return float4(lerp(float3(0.012, 0.011, 0.012), _OLD_FogColor.rgb, i.fog), 0.0);
     }
 
     // ---- Shadow caster
@@ -261,7 +250,7 @@ Shader "OneLastDrive/ComicToon"
     }
     ENDCG
 
-    // Full look: lit passes, shadow caster and the ink hull (Medium and High tiers).
+    // Full look: lit passes, shadow caster and the inside (Medium and High tiers).
     SubShader
     {
         Tags { "RenderType"="Opaque" "Queue"="Geometry" }
@@ -297,14 +286,14 @@ Shader "OneLastDrive/ComicToon"
 
         Pass
         {
-            Name "OUTLINE"
+            Name "INSIDE"
             Cull Front
             ZWrite On
             Offset 1, 1
             CGPROGRAM
             #pragma target 3.0
-            #pragma vertex vertOutline
-            #pragma fragment fragOutline
+            #pragma vertex vertInside
+            #pragma fragment fragInside
             #pragma multi_compile_instancing
             ENDCG
         }
@@ -325,7 +314,7 @@ Shader "OneLastDrive/ComicToon"
         }
     }
 
-    // Low tier (Shader.globalMaximumLOD = 200): same look without the ink hull pass.
+    // Low tier (Shader.globalMaximumLOD = 200): same look without the inside pass.
     SubShader
     {
         Tags { "RenderType"="Opaque" "Queue"="Geometry" }

@@ -323,7 +323,7 @@ namespace OneLastDrive.Game
         /// <summary>As above, with a tint for textured (Meshy) faces, which paint, skin and cloth don't reach.</summary>
         public static void Paint(GameObject go, Color paint, Color skin, Color cloth, float emission, Color textureTint)
         {
-            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) ComicMaterials.Apply(r, paint, skin, cloth, emission, 1f, textureTint);
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) ComicMaterials.Apply(r, paint, skin, cloth, emission, textureTint);
         }
 
         /// <summary>

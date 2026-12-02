@@ -20,7 +20,6 @@ namespace OneLastDrive.Game.Rendering
         public static readonly int SkinId = Shader.PropertyToID("_SkinColor");
         public static readonly int ClothId = Shader.PropertyToID("_ClothColor");
         public static readonly int EmissionId = Shader.PropertyToID("_EmissionBoost");
-        public static readonly int OutlineWidthId = Shader.PropertyToID("_OutlineWidth");
         public static readonly int TextureTintId = Shader.PropertyToID("_TextureTint");
 
         private static readonly int InkId = Shader.PropertyToID("_OLD_InkColor");
@@ -31,7 +30,6 @@ namespace OneLastDrive.Game.Rendering
         private static readonly int FogParamsId = Shader.PropertyToID("_OLD_FogParams");
         private static readonly int NeonId = Shader.PropertyToID("_OLD_NeonBoost");
         private static readonly int RimId = Shader.PropertyToID("_OLD_RimStrength");
-        private static readonly int OutlineScaleId = Shader.PropertyToID("_OLD_OutlineScale");
         private static readonly int HalftoneDensityId = Shader.PropertyToID("_OLD_HalftoneDensity");
         private static readonly int PaperId = Shader.PropertyToID("_OLD_PaperColor");
         private static readonly int PrintScaleId = Shader.PropertyToID("_OLD_PrintScale");
@@ -76,7 +74,7 @@ namespace OneLastDrive.Game.Rendering
         private static Texture2D _smokeTex, _flameTex;
         private static readonly Dictionary<Color32, Material> _unlit = new Dictionary<Color32, Material>();
         private static MaterialPropertyBlock _mpb;
-        private static float _outlineScale = 1f;
+        private static bool _insideFaces = true;
         private static bool _globalsReady;
 
         public static LookPreset CurrentLook { get; private set; }
@@ -347,20 +345,14 @@ namespace OneLastDrive.Game.Rendering
         /// </summary>
         public static void Apply(Renderer r, Color paint, Color skin, Color cloth, float emission = 1f)
         {
-            Apply(r, paint, skin, cloth, emission, 1f);
-        }
-
-        /// <summary>As <see cref="Apply(Renderer, Color, Color, Color, float)"/>, with a per-object outline width (1 = default).</summary>
-        public static void Apply(Renderer r, Color paint, Color skin, Color cloth, float emission, float outlineWidth)
-        {
-            Apply(r, paint, skin, cloth, emission, outlineWidth, Color.white);
+            Apply(r, paint, skin, cloth, emission, Color.white);
         }
 
         /// <summary>
         /// As above, with a tint for a textured model's own faces (the Meshy models: their colour is painted into
         /// their texture, so paint, skin and cloth leave them alone). White leaves them as painted.
         /// </summary>
-        public static void Apply(Renderer r, Color paint, Color skin, Color cloth, float emission, float outlineWidth, Color textureTint)
+        public static void Apply(Renderer r, Color paint, Color skin, Color cloth, float emission, Color textureTint)
         {
             // Models' meshes only. A wrecked car is repainted whole (ModelLibrary.Paint), and that reached the smoke
             // and fire burning on it too: they took ComicToon, and every wreck's flames and smoke stood as opaque,
@@ -387,7 +379,6 @@ namespace OneLastDrive.Game.Rendering
             _mpb.SetColor(SkinId, skin);
             _mpb.SetColor(ClothId, cloth);
             _mpb.SetFloat(EmissionId, emission);
-            _mpb.SetFloat(OutlineWidthId, outlineWidth);
             _mpb.SetColor(TextureTintId, textureTint);
             // Textured models (the Meshy ones) carry their own maps; they ride in the block, so those renderers
             // don't instance with others, which they never could anyway (each map is its own).
@@ -398,36 +389,30 @@ namespace OneLastDrive.Game.Rendering
         /// <summary>Neutral paint, skin and cloth (white: the vertex colours show as authored).</summary>
         public static void ApplyDefault(Renderer r)
         {
-            Apply(r, Color.white, Color.white, Color.white, 1f, 1f);
+            Apply(r, Color.white, Color.white, Color.white, 1f);
         }
 
         /// <summary>Applies ComicToon to every mesh renderer under a model root (FBX prefabs, puppets).</summary>
-        public static void ApplyAll(GameObject root, Color paint, Color skin, Color cloth, float emission = 1f, float outlineWidth = 1f)
+        public static void ApplyAll(GameObject root, Color paint, Color skin, Color cloth, float emission = 1f)
         {
             if (root == null) return;
-            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true)) Apply(r, paint, skin, cloth, emission, outlineWidth);
-            foreach (var r in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)) Apply(r, paint, skin, cloth, emission, outlineWidth);
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true)) Apply(r, paint, skin, cloth, emission);
+            foreach (var r in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)) Apply(r, paint, skin, cloth, emission);
         }
 
         /// <summary>
-        /// Ink-outline width multiplier for every ComicToon object. 0 disables the hull pass entirely
-        /// (drops ComicToon to its no-outline LOD), which is what the Low tier does.
+        /// Whether models draw their inside: ComicToon's pass of the back faces, dark, so a gap into a shell shows a
+        /// dark inside, not the sky (the Kestrel's front arch, 2 Dec 2026). Off on the Low tier for the frame time
+        /// (ComicToon drops to its LOD 150 sub-shader). It was the ink outline's hull pass; there is no ink outline
+        /// (owner, 2 Dec 2026: "Don't use those sketch markings"), and with the ink went the insides.
         /// </summary>
-        /// <summary>
-        /// Whether models draw their ink hull. Off while the game is matched to the owner's key art, which is a
-        /// realistic picture with no ink (owner, 29 Nov 2026: "Let's work on the comic filter later. Let's focus on the
-        /// game visuals matching the key art"); GraphicsTier reads it. On again when the comic look is worked out.
-        /// </summary>
-        public static bool InkOutlines = false;
-
-        public static float OutlineScale
+        public static bool InsideFaces
         {
-            get => _outlineScale;
+            get => _insideFaces;
             set
             {
-                _outlineScale = Mathf.Max(0f, value);
-                Shader.SetGlobalFloat(OutlineScaleId, _outlineScale);
-                Shader.globalMaximumLOD = _outlineScale <= 0.001f ? 200 : int.MaxValue;
+                _insideFaces = value;
+                Shader.globalMaximumLOD = value ? int.MaxValue : 200;
             }
         }
 
@@ -466,7 +451,6 @@ namespace OneLastDrive.Game.Rendering
             Shader.SetGlobalColor(PaperId, p.Paper);
             Shader.SetGlobalFloat(HalftoneDensityId, HalftoneDensity);
             Shader.SetGlobalFloat(PrintScaleId, _printScale);
-            Shader.SetGlobalFloat(OutlineScaleId, _outlineScale);
         }
 
 
@@ -474,7 +458,7 @@ namespace OneLastDrive.Game.Rendering
         {
             if (_globalsReady) return;
             SetGlobalLook(Palette.For("illinois", TimeOfDay.Afternoon));
-            OutlineScale = _outlineScale;
+            InsideFaces = _insideFaces;
         }
 
         internal static Shader LoadShader(string resourceName, string shaderName)
