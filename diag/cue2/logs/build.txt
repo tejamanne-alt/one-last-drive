@@ -1,0 +1,4 @@
+Shader warning in 'OneLastDrive/ComicRoad': use of potentially uninitialized variable (OLD_PaintRoad) at Assets/OneLastDrive/Resources/Shaders/ComicRoadPaint.cginc(69) (on glcore)
+Shader warning in 'OneLastDrive/ComicRoad': use of potentially uninitialized variable (OLD_PaintRoad) at Assets/OneLastDrive/Resources/Shaders/ComicRoadPaint.cginc(69) (on vulkan)
+[DiagBuild] result Succeeded, 0 errors, 671993940 bytes
+[DiagBuild] scenes: Assets/OneLastDrive/Scenes/Boot.unity; m_InstancingStripping=0

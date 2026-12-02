@@ -1,0 +1,1205 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/cue2/p5_tap/frames
+[SceneryDiag] plan pieces per kind: barn=8, bush=61, farmhouse=8, grain_bin=18, grass_tuft_prairie=29410, hay_bale=364, machine_shed=7, prairie_grass=1582, pumpjack=4, rock_large=179, rock_small=470, telephone_pole=308, tree_cedar=128, tree_cottonwood=130, tree_dead=162, windmill=6, yard_light=8, 
+[CueDiag] L5_300 f=0 s=321.0 kmh=73 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.11
+[DriveDiag] L5_300 f=0 t=0.00 s=321.0 d=2.0 kmh=73 drawn=1152 updateMs=1.5 renderMs=10645
+[CueDiag] L5_300 f=1 s=321.7 kmh=74 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.11
+[DriveDiag] L5_300 f=1 t=0.03 s=321.7 d=2.0 kmh=74 drawn=1152 updateMs=1.5 renderMs=1246
+[CueDiag] L5_300 f=2 s=322.4 kmh=75 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.11
+[DriveDiag] L5_300 f=2 t=0.07 s=322.4 d=2.0 kmh=75 drawn=1152 updateMs=1.6 renderMs=1218
+[CueDiag] L5_300 f=3 s=323.1 kmh=76 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.12
+[DriveDiag] L5_300 f=3 t=0.10 s=323.1 d=2.1 kmh=76 drawn=1152 updateMs=1.5 renderMs=1268
+[CueDiag] L5_300 f=4 s=323.8 kmh=76 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.12
+[DriveDiag] L5_300 f=4 t=0.13 s=323.8 d=2.1 kmh=76 drawn=1152 updateMs=2.5 renderMs=1368
+[CueDiag] L5_300 f=5 s=324.5 kmh=77 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.12
+[DriveDiag] L5_300 f=5 t=0.17 s=324.5 d=2.1 kmh=77 drawn=1152 updateMs=1.5 renderMs=1253
+[CueDiag] L5_300 f=6 s=325.2 kmh=78 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.13
+[DriveDiag] L5_300 f=6 t=0.20 s=325.2 d=2.1 kmh=78 drawn=1152 updateMs=2.6 renderMs=1196
+[CueDiag] L5_300 f=7 s=325.9 kmh=79 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.13
+[DriveDiag] L5_300 f=7 t=0.23 s=325.9 d=2.1 kmh=79 drawn=1152 updateMs=1.4 renderMs=1244
+[CueDiag] L5_300 f=8 s=326.6 kmh=79 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.13
+[DriveDiag] L5_300 f=8 t=0.27 s=326.6 d=2.1 kmh=79 drawn=1152 updateMs=1.6 renderMs=1302
+[CueDiag] L5_300 f=9 s=327.3 kmh=80 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.13
+[DriveDiag] L5_300 f=9 t=0.30 s=327.3 d=2.1 kmh=80 drawn=1152 updateMs=1.5 renderMs=1747
+[CueDiag] L5_300 f=10 s=328.1 kmh=81 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.14
+[DriveDiag] L5_300 f=10 t=0.33 s=328.1 d=2.2 kmh=81 drawn=1152 updateMs=1.7 renderMs=1430
+[CueDiag] L5_300 f=11 s=328.8 kmh=81 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.14
+[DriveDiag] L5_300 f=11 t=0.37 s=328.8 d=2.2 kmh=81 drawn=1152 updateMs=1.5 renderMs=1339
+[CueDiag] L5_300 f=12 s=329.6 kmh=82 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.14
+[DriveDiag] L5_300 f=12 t=0.40 s=329.6 d=2.2 kmh=82 drawn=1152 updateMs=1.5 renderMs=1264
+[CueDiag] L5_300 f=13 s=330.3 kmh=83 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.15
+[DriveDiag] L5_300 f=13 t=0.43 s=330.3 d=2.2 kmh=83 drawn=1152 updateMs=1.6 renderMs=1294
+[CueDiag] L5_300 f=14 s=331.1 kmh=84 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.15
+[DriveDiag] L5_300 f=14 t=0.47 s=331.1 d=2.3 kmh=84 drawn=1152 updateMs=1.5 renderMs=1239
+[CueDiag] L5_300 f=15 s=331.9 kmh=84 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.15
+[DriveDiag] L5_300 f=15 t=0.50 s=331.9 d=2.3 kmh=84 drawn=1152 updateMs=1.6 renderMs=1367
+[CueDiag] L5_300 f=16 s=332.6 kmh=85 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.15
+[DriveDiag] L5_300 f=16 t=0.53 s=332.6 d=2.3 kmh=85 drawn=1152 updateMs=1.5 renderMs=1434
+[CueDiag] L5_300 f=17 s=333.4 kmh=86 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.16
+[DriveDiag] L5_300 f=17 t=0.57 s=333.4 d=2.3 kmh=86 drawn=1152 updateMs=1.5 renderMs=1043
+[CueDiag] L5_300 f=18 s=334.2 kmh=87 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.16
+[DriveDiag] L5_300 f=18 t=0.60 s=334.2 d=2.3 kmh=87 drawn=1152 updateMs=1.5 renderMs=1092
+[CueDiag] L5_300 f=19 s=335.0 kmh=87 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.16
+[DriveDiag] L5_300 f=19 t=0.63 s=335.0 d=2.4 kmh=87 drawn=1152 updateMs=1.6 renderMs=908
+[CueDiag] L5_300 f=20 s=335.8 kmh=88 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.16
+[DriveDiag] L5_300 f=20 t=0.67 s=335.8 d=2.4 kmh=88 drawn=1152 updateMs=1.6 renderMs=852
+[CueDiag] L5_300 f=21 s=336.6 kmh=89 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.16
+[DriveDiag] L5_300 f=21 t=0.70 s=336.6 d=2.4 kmh=89 drawn=1152 updateMs=1.5 renderMs=818
+[CueDiag] L5_300 f=22 s=337.4 kmh=89 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.17
+[DriveDiag] L5_300 f=22 t=0.73 s=337.4 d=2.5 kmh=89 drawn=1152 updateMs=1.4 renderMs=854
+[CueDiag] L5_300 f=23 s=338.2 kmh=90 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.17
+[DriveDiag] L5_300 f=23 t=0.77 s=338.2 d=2.5 kmh=90 drawn=1152 updateMs=1.4 renderMs=791
+[CueDiag] L5_300 f=24 s=339.0 kmh=91 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.17
+[DriveDiag] L5_300 f=24 t=0.80 s=339.0 d=2.5 kmh=91 drawn=1152 updateMs=1.5 renderMs=907
+[CueDiag] L5_300 f=25 s=339.8 kmh=91 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.17
+[DriveDiag] L5_300 f=25 t=0.83 s=339.8 d=2.5 kmh=91 drawn=1152 updateMs=1.4 renderMs=851
+[CueDiag] L5_300 f=26 s=340.7 kmh=92 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.18
+[DriveDiag] L5_300 f=26 t=0.87 s=340.7 d=2.6 kmh=92 drawn=1152 updateMs=1.4 renderMs=809
+[CueDiag] L5_300 f=27 s=341.6 kmh=93 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.18
+[DriveDiag] L5_300 f=27 t=0.90 s=341.6 d=2.6 kmh=93 drawn=1152 updateMs=1.4 renderMs=796
+[CueDiag] L5_300 f=28 s=342.4 kmh=94 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.18
+[DriveDiag] L5_300 f=28 t=0.93 s=342.4 d=2.6 kmh=94 drawn=1152 updateMs=1.4 renderMs=845
+[CueDiag] L5_300 f=29 s=343.3 kmh=94 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.18
+[DriveDiag] L5_300 f=29 t=0.97 s=343.3 d=2.7 kmh=94 drawn=1152 updateMs=1.5 renderMs=810
+[CueDiag] L5_300 f=30 s=344.1 kmh=95 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.18
+[DriveDiag] L5_300 f=30 t=1.00 s=344.1 d=2.7 kmh=95 drawn=1152 updateMs=1.4 renderMs=812
+[CueDiag] L5_300 f=31 s=345.0 kmh=96 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.19
+[DriveDiag] L5_300 f=31 t=1.03 s=345.0 d=2.7 kmh=96 drawn=1152 updateMs=1.6 renderMs=953
+[CueDiag] L5_300 f=32 s=345.8 kmh=96 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.19
+[DriveDiag] L5_300 f=32 t=1.07 s=345.8 d=2.8 kmh=96 drawn=1152 updateMs=1.4 renderMs=940
+[CueDiag] L5_300 f=33 s=346.7 kmh=97 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.19
+[DriveDiag] L5_300 f=33 t=1.10 s=346.7 d=2.8 kmh=97 drawn=1152 updateMs=1.4 renderMs=857
+[CueDiag] L5_300 f=34 s=347.6 kmh=98 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.19
+[DriveDiag] L5_300 f=34 t=1.13 s=347.6 d=2.8 kmh=98 drawn=1152 updateMs=1.5 renderMs=823
+[CueDiag] L5_300 f=35 s=348.5 kmh=98 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.19
+[DriveDiag] L5_300 f=35 t=1.17 s=348.5 d=2.9 kmh=98 drawn=1152 updateMs=1.6 renderMs=852
+[CueDiag] L5_300 f=36 s=349.4 kmh=99 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.19
+[DriveDiag] L5_300 f=36 t=1.20 s=349.4 d=2.9 kmh=99 drawn=1152 updateMs=1.5 renderMs=813
+[CueDiag] L5_300 f=37 s=350.3 kmh=100 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=37 t=1.23 s=350.3 d=3.0 kmh=100 drawn=1152 updateMs=1.4 renderMs=865
+[CueDiag] L5_300 f=38 s=351.2 kmh=100 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=38 t=1.27 s=351.2 d=3.0 kmh=100 drawn=1152 updateMs=1.4 renderMs=874
+[CueDiag] L5_300 f=39 s=352.1 kmh=101 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=39 t=1.30 s=352.1 d=3.0 kmh=101 drawn=1152 updateMs=1.6 renderMs=843
+[CueDiag] L5_300 f=40 s=353.0 kmh=102 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=40 t=1.33 s=353.0 d=3.1 kmh=102 drawn=1152 updateMs=1.7 renderMs=856
+[CueDiag] L5_300 f=41 s=353.9 kmh=102 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=41 t=1.37 s=353.9 d=3.1 kmh=102 drawn=1152 updateMs=1.6 renderMs=808
+[CueDiag] L5_300 f=42 s=354.9 kmh=103 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=42 t=1.40 s=354.9 d=3.2 kmh=103 drawn=1152 updateMs=1.6 renderMs=840
+[CueDiag] L5_300 f=43 s=355.8 kmh=103 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=43 t=1.43 s=355.8 d=3.2 kmh=103 drawn=1152 updateMs=1.6 renderMs=793
+[CueDiag] L5_300 f=44 s=356.8 kmh=104 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=44 t=1.47 s=356.8 d=3.2 kmh=104 drawn=1152 updateMs=1.5 renderMs=798
+[CueDiag] L5_300 f=45 s=357.7 kmh=105 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=45 t=1.50 s=357.7 d=3.3 kmh=105 drawn=1152 updateMs=1.5 renderMs=795
+[CueDiag] L5_300 f=46 s=358.6 kmh=105 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=46 t=1.53 s=358.6 d=3.3 kmh=105 drawn=1152 updateMs=1.5 renderMs=787
+[CueDiag] L5_300 f=47 s=359.6 kmh=106 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=47 t=1.57 s=359.6 d=3.3 kmh=106 drawn=1152 updateMs=1.6 renderMs=825
+[CueDiag] L5_300 f=48 s=360.6 kmh=107 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=48 t=1.60 s=360.6 d=3.4 kmh=107 drawn=1152 updateMs=1.4 renderMs=840
+[CueDiag] L5_300 f=49 s=361.6 kmh=107 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=49 t=1.63 s=361.6 d=3.4 kmh=107 drawn=1152 updateMs=1.5 renderMs=883
+[CueDiag] L5_300 f=50 s=362.5 kmh=108 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=50 t=1.67 s=362.5 d=3.5 kmh=108 drawn=1152 updateMs=1.4 renderMs=850
+[CueDiag] L5_300 f=51 s=363.5 kmh=108 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=51 t=1.70 s=363.5 d=3.5 kmh=108 drawn=1152 updateMs=1.5 renderMs=833
+[CueDiag] L5_300 f=52 s=364.5 kmh=109 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=52 t=1.73 s=364.5 d=3.6 kmh=109 drawn=1152 updateMs=1.4 renderMs=852
+[CueDiag] L5_300 f=53 s=365.5 kmh=110 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=53 t=1.77 s=365.5 d=3.6 kmh=110 drawn=1152 updateMs=1.4 renderMs=1148
+[CueDiag] L5_300 f=54 s=366.4 kmh=110 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=54 t=1.80 s=366.4 d=3.6 kmh=110 drawn=1152 updateMs=1.6 renderMs=879
+[CueDiag] L5_300 f=55 s=367.5 kmh=111 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=55 t=1.83 s=367.5 d=3.7 kmh=111 drawn=1152 updateMs=1.5 renderMs=862
+[CueDiag] L5_300 f=56 s=368.4 kmh=111 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=56 t=1.87 s=368.4 d=3.7 kmh=111 drawn=1152 updateMs=1.5 renderMs=921
+[CueDiag] L5_300 f=57 s=369.5 kmh=112 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=57 t=1.90 s=369.5 d=3.8 kmh=112 drawn=1152 updateMs=1.5 renderMs=929
+[CueDiag] L5_300 f=58 s=370.5 kmh=113 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=58 t=1.93 s=370.5 d=3.8 kmh=113 drawn=1152 updateMs=1.5 renderMs=920
+[CueDiag] L5_300 f=59 s=371.5 kmh=113 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=59 t=1.97 s=371.5 d=3.9 kmh=113 drawn=1152 updateMs=1.9 renderMs=888
+[CueDiag] L5_300 f=60 s=372.5 kmh=114 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=60 t=2.00 s=372.5 d=3.9 kmh=114 drawn=1152 updateMs=2.8 renderMs=914
+[CueDiag] L5_300 f=61 s=373.6 kmh=114 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.19
+[DriveDiag] L5_300 f=61 t=2.03 s=373.6 d=3.9 kmh=114 drawn=1152 updateMs=1.5 renderMs=919
+[CueDiag] L5_300 f=62 s=374.6 kmh=115 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.19
+[DriveDiag] L5_300 f=62 t=2.07 s=374.6 d=4.0 kmh=115 drawn=1152 updateMs=1.5 renderMs=927
+[CueDiag] L5_300 f=63 s=375.6 kmh=116 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.18
+[DriveDiag] L5_300 f=63 t=2.10 s=375.6 d=4.0 kmh=116 drawn=1152 updateMs=1.5 renderMs=995
+[CueDiag] L5_300 f=64 s=376.7 kmh=116 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.18
+[DriveDiag] L5_300 f=64 t=2.13 s=376.7 d=4.1 kmh=116 drawn=1152 updateMs=1.5 renderMs=957
+[CueDiag] L5_300 f=65 s=377.7 kmh=117 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.17
+[DriveDiag] L5_300 f=65 t=2.17 s=377.7 d=4.1 kmh=117 drawn=1152 updateMs=1.4 renderMs=953
+[CueDiag] L5_300 f=66 s=378.8 kmh=117 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.17
+[DriveDiag] L5_300 f=66 t=2.20 s=378.8 d=4.2 kmh=117 drawn=1152 updateMs=1.5 renderMs=923
+[CueDiag] L5_300 f=67 s=379.9 kmh=118 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.16
+[DriveDiag] L5_300 f=67 t=2.23 s=379.9 d=4.2 kmh=118 drawn=1152 updateMs=1.7 renderMs=904
+[CueDiag] L5_300 f=68 s=381.0 kmh=118 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.16
+[DriveDiag] L5_300 f=68 t=2.27 s=381.0 d=4.3 kmh=118 drawn=1152 updateMs=1.7 renderMs=899
+[CueDiag] L5_300 f=69 s=382.1 kmh=119 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.15
+[DriveDiag] L5_300 f=69 t=2.30 s=382.1 d=4.3 kmh=119 drawn=1152 updateMs=1.4 renderMs=925
+[CueDiag] L5_300 f=70 s=383.2 kmh=120 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.15
+[DriveDiag] L5_300 f=70 t=2.33 s=383.2 d=4.3 kmh=120 drawn=1152 updateMs=1.4 renderMs=902
+[CueDiag] L5_300 f=71 s=384.3 kmh=120 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.14
+[DriveDiag] L5_300 f=71 t=2.37 s=384.3 d=4.3 kmh=120 drawn=1153 updateMs=1.5 renderMs=959
+[CueDiag] L5_300 f=72 s=385.4 kmh=121 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.13
+[DriveDiag] L5_300 f=72 t=2.40 s=385.4 d=4.3 kmh=121 drawn=1153 updateMs=1.6 renderMs=886
+[CueDiag] L5_300 f=73 s=386.5 kmh=121 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.13
+[DriveDiag] L5_300 f=73 t=2.43 s=386.5 d=4.3 kmh=121 drawn=1155 updateMs=1.4 renderMs=977
+[CueDiag] L5_300 f=74 s=387.7 kmh=122 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.12
+[DriveDiag] L5_300 f=74 t=2.47 s=387.7 d=4.3 kmh=122 drawn=1158 updateMs=1.4 renderMs=1083
+[CueDiag] L5_300 f=75 s=388.8 kmh=122 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.12
+[DriveDiag] L5_300 f=75 t=2.50 s=388.8 d=4.3 kmh=122 drawn=1158 updateMs=2.0 renderMs=953
+[CueDiag] L5_300 f=76 s=389.9 kmh=123 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.11
+[DriveDiag] L5_300 f=76 t=2.53 s=389.9 d=4.3 kmh=123 drawn=1163 updateMs=1.6 renderMs=1071
+[CueDiag] L5_300 f=77 s=391.1 kmh=124 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.10
+[DriveDiag] L5_300 f=77 t=2.57 s=391.1 d=4.3 kmh=124 drawn=1171 updateMs=1.9 renderMs=974
+[CueDiag] L5_300 f=78 s=392.2 kmh=124 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.10
+[DriveDiag] L5_300 f=78 t=2.60 s=392.2 d=4.3 kmh=124 drawn=1186 updateMs=8.1 renderMs=1045
+[CueDiag] L5_300 f=79 s=393.4 kmh=125 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.09
+[DriveDiag] L5_300 f=79 t=2.63 s=393.4 d=4.3 kmh=125 drawn=1197 updateMs=17.9 renderMs=1566
+[CueDiag] L5_300 f=80 s=394.5 kmh=125 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.08
+[DriveDiag] L5_300 f=80 t=2.67 s=394.5 d=4.2 kmh=125 drawn=1191 updateMs=6.3 renderMs=1106
+[CueDiag] L5_300 f=81 s=395.7 kmh=126 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.08
+[DriveDiag] L5_300 f=81 t=2.70 s=395.7 d=4.2 kmh=126 drawn=1204 updateMs=18.2 renderMs=2025
+[CueDiag] L5_300 f=82 s=396.9 kmh=126 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.07
+[DriveDiag] L5_300 f=82 t=2.73 s=396.9 d=4.2 kmh=126 drawn=1198 updateMs=15.8 renderMs=1613
+[CueDiag] L5_300 f=83 s=398.0 kmh=127 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.07
+[DriveDiag] L5_300 f=83 t=2.77 s=398.0 d=4.1 kmh=127 drawn=1210 updateMs=23.3 renderMs=1192
+[CueDiag] L5_300 f=84 s=399.2 kmh=127 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.06
+[DriveDiag] L5_300 f=84 t=2.80 s=399.2 d=4.1 kmh=127 drawn=1193 updateMs=8.7 renderMs=1084
+[CueDiag] L5_300 f=85 s=400.4 kmh=128 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.06
+[DriveDiag] L5_300 f=85 t=2.83 s=400.4 d=4.0 kmh=128 drawn=1203 updateMs=26.8 renderMs=1051
+[CueDiag] L5_300 f=86 s=401.6 kmh=128 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.05
+[DriveDiag] L5_300 f=86 t=2.87 s=401.6 d=4.0 kmh=128 drawn=1215 updateMs=19.2 renderMs=1022
+[CueDiag] L5_300 f=87 s=402.8 kmh=129 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.04
+[DriveDiag] L5_300 f=87 t=2.90 s=402.8 d=3.9 kmh=129 drawn=1221 updateMs=21.2 renderMs=1012
+[CueDiag] L5_300 f=88 s=404.0 kmh=129 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.04
+[DriveDiag] L5_300 f=88 t=2.93 s=404.0 d=3.8 kmh=129 drawn=1223 updateMs=21.4 renderMs=1458
+[CueDiag] L5_300 f=89 s=405.2 kmh=130 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=89 t=2.97 s=405.2 d=3.8 kmh=130 drawn=1223 updateMs=1.4 renderMs=912
+[CueDiag] L5_300 f=90 s=406.4 kmh=131 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=90 t=3.00 s=406.4 d=3.7 kmh=131 drawn=1223 updateMs=1.6 renderMs=998
+[CueDiag] L5_300 f=91 s=407.6 kmh=131 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=91 t=3.03 s=407.6 d=3.7 kmh=131 drawn=1223 updateMs=1.5 renderMs=908
+[CueDiag] L5_300 f=92 s=408.8 kmh=132 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=92 t=3.07 s=408.8 d=3.6 kmh=132 drawn=1221 updateMs=11.9 renderMs=866
+[CueDiag] L5_300 f=93 s=410.0 kmh=132 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=93 t=3.10 s=410.0 d=3.5 kmh=132 drawn=1227 updateMs=1.4 renderMs=1349
+[CueDiag] L5_300 f=94 s=411.2 kmh=133 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=94 t=3.13 s=411.2 d=3.4 kmh=133 drawn=1222 updateMs=1.4 renderMs=846
+[CueDiag] L5_300 f=95 s=412.5 kmh=133 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=95 t=3.17 s=412.5 d=3.4 kmh=133 drawn=1214 updateMs=1.5 renderMs=861
+[CueDiag] L5_300 f=96 s=413.7 kmh=134 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_300 f=96 t=3.20 s=413.7 d=3.3 kmh=134 drawn=1215 updateMs=1.4 renderMs=875
+[CueDiag] L5_300 f=97 s=414.9 kmh=134 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_300 f=97 t=3.23 s=414.9 d=3.2 kmh=134 drawn=1210 updateMs=1.6 renderMs=847
+[CueDiag] L5_300 f=98 s=416.2 kmh=135 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=98 t=3.27 s=416.2 d=3.1 kmh=135 drawn=1213 updateMs=1.6 renderMs=829
+[CueDiag] L5_300 f=99 s=417.4 kmh=135 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=99 t=3.30 s=417.4 d=3.1 kmh=135 drawn=1213 updateMs=13.8 renderMs=809
+[CueDiag] L5_300 f=100 s=418.7 kmh=136 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=100 t=3.33 s=418.7 d=3.0 kmh=136 drawn=1217 updateMs=8.2 renderMs=1374
+[CueDiag] L5_300 f=101 s=419.9 kmh=136 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=101 t=3.37 s=419.9 d=2.9 kmh=136 drawn=1219 updateMs=1.4 renderMs=835
+[CueDiag] L5_300 f=102 s=421.2 kmh=137 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=102 t=3.40 s=421.2 d=2.8 kmh=137 drawn=1228 updateMs=1.8 renderMs=835
+[CueDiag] L5_300 f=103 s=422.5 kmh=137 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.03
+[DriveDiag] L5_300 f=103 t=3.43 s=422.5 d=2.8 kmh=137 drawn=1236 updateMs=1.5 renderMs=871
+[CueDiag] L5_300 f=104 s=423.7 kmh=138 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.03
+[DriveDiag] L5_300 f=104 t=3.47 s=423.7 d=2.7 kmh=138 drawn=1253 updateMs=1.6 renderMs=1463
+[CueDiag] L5_300 f=105 s=425.0 kmh=138 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.03
+[DriveDiag] L5_300 f=105 t=3.50 s=425.0 d=2.6 kmh=138 drawn=1251 updateMs=1.4 renderMs=854
+[CueDiag] L5_300 f=106 s=426.3 kmh=138 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.03
+[DriveDiag] L5_300 f=106 t=3.53 s=426.3 d=2.5 kmh=138 drawn=1253 updateMs=8.8 renderMs=894
+[CueDiag] L5_300 f=107 s=427.6 kmh=139 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=107 t=3.57 s=427.6 d=2.4 kmh=139 drawn=1258 updateMs=1.4 renderMs=895
+[CueDiag] L5_300 f=108 s=428.9 kmh=139 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=108 t=3.60 s=428.9 d=2.4 kmh=139 drawn=1265 updateMs=1.4 renderMs=869
+[CueDiag] L5_300 f=109 s=430.2 kmh=140 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=109 t=3.63 s=430.2 d=2.3 kmh=140 drawn=1258 updateMs=1.5 renderMs=908
+[CueDiag] L5_300 f=110 s=431.4 kmh=140 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=110 t=3.67 s=431.4 d=2.2 kmh=140 drawn=1267 updateMs=1.4 renderMs=935
+[CueDiag] L5_300 f=111 s=432.8 kmh=141 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=111 t=3.70 s=432.8 d=2.2 kmh=141 drawn=1269 updateMs=1.3 renderMs=838
+[CueDiag] L5_300 f=112 s=434.1 kmh=141 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.06
+[DriveDiag] L5_300 f=112 t=3.73 s=434.1 d=2.1 kmh=141 drawn=1278 updateMs=1.4 renderMs=855
+[CueDiag] L5_300 f=113 s=435.4 kmh=142 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.09
+[DriveDiag] L5_300 f=113 t=3.77 s=435.4 d=2.0 kmh=142 drawn=1276 updateMs=6.1 renderMs=875
+[CueDiag] L5_300 f=114 s=436.7 kmh=142 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.08
+[DriveDiag] L5_300 f=114 t=3.80 s=436.7 d=1.9 kmh=142 drawn=1283 updateMs=7.0 renderMs=879
+[CueDiag] L5_300 f=115 s=438.0 kmh=143 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.07
+[DriveDiag] L5_300 f=115 t=3.83 s=438.0 d=1.9 kmh=143 drawn=1279 updateMs=1.3 renderMs=828
+[CueDiag] L5_300 f=116 s=439.3 kmh=143 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.06
+[DriveDiag] L5_300 f=116 t=3.87 s=439.3 d=1.8 kmh=143 drawn=1285 updateMs=1.4 renderMs=855
+[CueDiag] L5_300 f=117 s=440.6 kmh=144 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.06
+[DriveDiag] L5_300 f=117 t=3.90 s=440.6 d=1.8 kmh=144 drawn=1292 updateMs=1.5 renderMs=857
+[CueDiag] L5_300 f=118 s=442.0 kmh=144 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=118 t=3.93 s=442.0 d=1.7 kmh=144 drawn=1297 updateMs=1.4 renderMs=1365
+[CueDiag] L5_300 f=119 s=443.3 kmh=144 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=119 t=3.97 s=443.3 d=1.6 kmh=144 drawn=1295 updateMs=1.4 renderMs=965
+[CueDiag] L5_300 f=120 s=444.7 kmh=145 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=120 t=4.00 s=444.7 d=1.6 kmh=145 drawn=1300 updateMs=1.8 renderMs=985
+[CueDiag] L5_300 f=121 s=446.0 kmh=145 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=121 t=4.03 s=446.0 d=1.5 kmh=145 drawn=1305 updateMs=1.3 renderMs=910
+[CueDiag] L5_300 f=122 s=447.3 kmh=146 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=122 t=4.07 s=447.3 d=1.5 kmh=146 drawn=1310 updateMs=1.8 renderMs=907
+[CueDiag] L5_300 f=123 s=448.7 kmh=146 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=123 t=4.10 s=448.7 d=1.4 kmh=146 drawn=1311 updateMs=1.4 renderMs=901
+[CueDiag] L5_300 f=124 s=450.0 kmh=147 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=124 t=4.13 s=450.0 d=1.4 kmh=147 drawn=1317 updateMs=1.5 renderMs=920
+[CueDiag] L5_300 f=125 s=451.4 kmh=147 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=125 t=4.17 s=451.4 d=1.4 kmh=147 drawn=1315 updateMs=1.4 renderMs=895
+[CueDiag] L5_300 f=126 s=452.8 kmh=147 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=126 t=4.20 s=452.8 d=1.3 kmh=147 drawn=1315 updateMs=2.0 renderMs=889
+[CueDiag] L5_300 f=127 s=454.1 kmh=148 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=127 t=4.23 s=454.1 d=1.3 kmh=148 drawn=1322 updateMs=1.4 renderMs=901
+[CueDiag] L5_300 f=128 s=455.5 kmh=148 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=128 t=4.27 s=455.5 d=1.2 kmh=148 drawn=1325 updateMs=1.5 renderMs=918
+[CueDiag] L5_300 f=129 s=456.9 kmh=149 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=129 t=4.30 s=456.9 d=1.2 kmh=149 drawn=1329 updateMs=1.4 renderMs=1463
+[CueDiag] L5_300 f=130 s=458.3 kmh=149 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=130 t=4.33 s=458.3 d=1.2 kmh=149 drawn=1326 updateMs=1.4 renderMs=954
+[CueDiag] L5_300 f=131 s=459.6 kmh=149 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=131 t=4.37 s=459.6 d=1.1 kmh=149 drawn=1325 updateMs=1.4 renderMs=959
+[CueDiag] L5_300 f=132 s=461.0 kmh=150 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=132 t=4.40 s=461.0 d=1.1 kmh=150 drawn=1327 updateMs=1.8 renderMs=889
+[CueDiag] L5_300 f=133 s=462.4 kmh=150 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=133 t=4.43 s=462.4 d=1.1 kmh=150 drawn=1322 updateMs=1.4 renderMs=896
+[CueDiag] L5_300 f=134 s=463.8 kmh=151 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=134 t=4.47 s=463.8 d=1.1 kmh=151 drawn=1334 updateMs=1.7 renderMs=935
+[CueDiag] L5_300 f=135 s=465.2 kmh=144 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.11
+[DriveDiag] L5_300 f=135 t=4.50 s=465.2 d=1.0 kmh=144 drawn=1337 updateMs=6.4 renderMs=968
+[CueDiag] L5_300 f=136 s=466.5 kmh=132 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=136 t=4.53 s=466.5 d=1.0 kmh=132 drawn=1339 updateMs=3.6 renderMs=931
+[CueDiag] L5_300 f=137 s=467.7 kmh=132 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=137 t=4.57 s=467.7 d=1.0 kmh=132 drawn=1344 updateMs=1.3 renderMs=950
+[CueDiag] L5_300 f=138 s=469.0 kmh=133 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=138 t=4.60 s=469.0 d=1.0 kmh=133 drawn=1341 updateMs=1.3 renderMs=890
+[CueDiag] L5_300 f=139 s=470.2 kmh=133 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_300 f=139 t=4.63 s=470.2 d=1.0 kmh=133 drawn=1337 updateMs=1.5 renderMs=889
+[CueDiag] L5_300 f=140 s=471.4 kmh=134 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=140 t=4.67 s=471.4 d=1.0 kmh=134 drawn=1339 updateMs=1.2 renderMs=844
+[CueDiag] L5_300 f=141 s=472.7 kmh=134 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=141 t=4.70 s=472.7 d=1.0 kmh=134 drawn=1336 updateMs=1.4 renderMs=917
+[CueDiag] L5_300 f=142 s=473.9 kmh=129 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.05
+[DriveDiag] L5_300 f=142 t=4.73 s=473.9 d=1.0 kmh=129 drawn=1340 updateMs=1.7 renderMs=934
+[CueDiag] L5_300 f=143 s=475.1 kmh=129 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=143 t=4.77 s=475.1 d=0.9 kmh=129 drawn=1337 updateMs=1.5 renderMs=894
+[CueDiag] L5_300 f=144 s=476.3 kmh=129 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_300 f=144 t=4.80 s=476.3 d=0.9 kmh=129 drawn=1334 updateMs=1.3 renderMs=922
+[CueDiag] L5_300 f=145 s=477.5 kmh=130 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=145 t=4.83 s=477.5 d=0.9 kmh=130 drawn=1345 updateMs=1.4 renderMs=907
+[CueDiag] L5_300 f=146 s=478.7 kmh=130 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.03
+[DriveDiag] L5_300 f=146 t=4.87 s=478.7 d=0.9 kmh=130 drawn=1343 updateMs=1.6 renderMs=988
+[CueDiag] L5_300 f=147 s=479.9 kmh=131 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=147 t=4.90 s=479.9 d=0.9 kmh=131 drawn=1350 updateMs=1.2 renderMs=907
+[CueDiag] L5_300 f=148 s=481.1 kmh=131 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=148 t=4.93 s=481.1 d=0.9 kmh=131 drawn=1356 updateMs=1.3 renderMs=852
+[CueDiag] L5_300 f=149 s=482.3 kmh=132 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=149 t=4.97 s=482.3 d=0.9 kmh=132 drawn=1353 updateMs=1.2 renderMs=963
+[CueDiag] L5_300 f=150 s=483.6 kmh=132 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=150 t=5.00 s=483.6 d=0.9 kmh=132 drawn=1351 updateMs=1.1 renderMs=852
+[CueDiag] L5_300 f=151 s=484.8 kmh=133 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=151 t=5.03 s=484.8 d=0.9 kmh=133 drawn=1358 updateMs=1.2 renderMs=890
+[CueDiag] L5_300 f=152 s=486.0 kmh=133 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=152 t=5.07 s=486.0 d=0.9 kmh=133 drawn=1362 updateMs=1.2 renderMs=933
+[CueDiag] L5_300 f=153 s=487.3 kmh=134 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=153 t=5.10 s=487.3 d=0.9 kmh=134 drawn=1360 updateMs=5.7 renderMs=944
+[CueDiag] L5_300 f=154 s=488.5 kmh=134 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=154 t=5.13 s=488.5 d=0.9 kmh=134 drawn=1361 updateMs=1.1 renderMs=928
+[CueDiag] L5_300 f=155 s=489.7 kmh=135 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=155 t=5.17 s=489.7 d=0.9 kmh=135 drawn=1365 updateMs=1.2 renderMs=926
+[CueDiag] L5_300 f=156 s=491.0 kmh=135 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=156 t=5.20 s=491.0 d=0.9 kmh=135 drawn=1356 updateMs=1.1 renderMs=905
+[CueDiag] L5_300 f=157 s=492.3 kmh=135 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_300 f=157 t=5.23 s=492.3 d=0.9 kmh=135 drawn=1367 updateMs=1.4 renderMs=854
+[CueDiag] L5_300 f=158 s=493.5 kmh=136 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=158 t=5.27 s=493.5 d=0.9 kmh=136 drawn=1371 updateMs=1.1 renderMs=894
+[CueDiag] L5_300 f=159 s=494.8 kmh=136 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=159 t=5.30 s=494.8 d=0.9 kmh=136 drawn=1365 updateMs=1.1 renderMs=881
+[CueDiag] L5_300 f=160 s=496.0 kmh=137 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=160 t=5.33 s=496.0 d=0.9 kmh=137 drawn=1362 updateMs=1.6 renderMs=883
+[CueDiag] L5_300 f=161 s=497.3 kmh=137 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=161 t=5.37 s=497.3 d=0.9 kmh=137 drawn=1367 updateMs=1.2 renderMs=802
+[CueDiag] L5_300 f=162 s=498.6 kmh=138 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.04
+[DriveDiag] L5_300 f=162 t=5.40 s=498.6 d=0.9 kmh=138 drawn=1370 updateMs=1.4 renderMs=834
+[CueDiag] L5_300 f=163 s=499.9 kmh=138 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.03
+[DriveDiag] L5_300 f=163 t=5.43 s=499.9 d=1.0 kmh=138 drawn=1374 updateMs=1.2 renderMs=900
+[CueDiag] L5_300 f=164 s=501.1 kmh=138 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.03
+[DriveDiag] L5_300 f=164 t=5.47 s=501.1 d=1.0 kmh=138 drawn=1385 updateMs=6.5 renderMs=842
+[CueDiag] L5_300 f=165 s=502.4 kmh=139 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.03
+[DriveDiag] L5_300 f=165 t=5.50 s=502.4 d=1.0 kmh=139 drawn=1386 updateMs=1.2 renderMs=859
+[CueDiag] L5_300 f=166 s=503.7 kmh=139 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.03
+[DriveDiag] L5_300 f=166 t=5.53 s=503.7 d=1.0 kmh=139 drawn=1388 updateMs=1.1 renderMs=877
+[CueDiag] L5_300 f=167 s=505.0 kmh=140 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=167 t=5.57 s=505.0 d=1.0 kmh=140 drawn=1383 updateMs=9.5 renderMs=875
+[CueDiag] L5_300 f=168 s=506.3 kmh=140 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=168 t=5.60 s=506.3 d=1.1 kmh=140 drawn=1379 updateMs=1.2 renderMs=880
+[CueDiag] L5_300 f=169 s=507.6 kmh=141 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=169 t=5.63 s=507.6 d=1.1 kmh=141 drawn=1373 updateMs=1.3 renderMs=915
+[CueDiag] L5_300 f=170 s=508.9 kmh=141 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=170 t=5.67 s=508.9 d=1.1 kmh=141 drawn=1372 updateMs=1.2 renderMs=928
+[CueDiag] L5_300 f=171 s=510.2 kmh=141 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=171 t=5.70 s=510.2 d=1.1 kmh=141 drawn=1373 updateMs=1.3 renderMs=895
+[CueDiag] L5_300 f=172 s=511.5 kmh=142 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=172 t=5.73 s=511.5 d=1.2 kmh=142 drawn=1368 updateMs=1.6 renderMs=890
+[CueDiag] L5_300 f=173 s=512.8 kmh=142 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=173 t=5.77 s=512.8 d=1.2 kmh=142 drawn=1369 updateMs=1.2 renderMs=800
+[CueDiag] L5_300 f=174 s=514.2 kmh=143 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=174 t=5.80 s=514.2 d=1.2 kmh=143 drawn=1369 updateMs=1.4 renderMs=894
+[CueDiag] L5_300 f=175 s=515.5 kmh=143 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=175 t=5.83 s=515.5 d=1.3 kmh=143 drawn=1362 updateMs=1.5 renderMs=959
+[CueDiag] L5_300 f=176 s=516.8 kmh=143 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=176 t=5.87 s=516.8 d=1.3 kmh=143 drawn=1361 updateMs=1.2 renderMs=963
+[CueDiag] L5_300 f=177 s=518.1 kmh=144 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_300 f=177 t=5.90 s=518.1 d=1.3 kmh=144 drawn=1363 updateMs=1.5 renderMs=944
+[CueDiag] L5_300 f=178 s=519.5 kmh=144 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_300 f=178 t=5.93 s=519.5 d=1.4 kmh=144 drawn=1354 updateMs=1.2 renderMs=913
+[CueDiag] L5_300 f=179 s=520.8 kmh=145 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_300 f=179 t=5.97 s=520.8 d=1.4 kmh=145 drawn=1347 updateMs=1.2 renderMs=862
+[CueDiag] L5_300 f=180 s=522.2 kmh=145 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_300 f=180 t=6.00 s=522.2 d=1.4 kmh=145 drawn=1335 updateMs=1.6 renderMs=911
+[CueDiag] L5_300 f=181 s=523.5 kmh=146 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_300 f=181 t=6.03 s=523.5 d=1.5 kmh=146 drawn=1334 updateMs=1.2 renderMs=923
+[CueDiag] L5_300 f=182 s=524.9 kmh=146 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=182 t=6.07 s=524.9 d=1.5 kmh=146 drawn=1330 updateMs=1.2 renderMs=883
+[CueDiag] L5_300 f=183 s=526.2 kmh=146 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=183 t=6.10 s=526.2 d=1.5 kmh=146 drawn=1325 updateMs=1.2 renderMs=873
+[CueDiag] L5_300 f=184 s=527.6 kmh=147 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=184 t=6.13 s=527.6 d=1.6 kmh=147 drawn=1333 updateMs=1.3 renderMs=845
+[CueDiag] L5_300 f=185 s=528.9 kmh=147 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=185 t=6.17 s=528.9 d=1.6 kmh=147 drawn=1331 updateMs=1.1 renderMs=850
+[CueDiag] L5_300 f=186 s=530.3 kmh=147 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=186 t=6.20 s=530.3 d=1.6 kmh=147 drawn=1333 updateMs=11.7 renderMs=924
+[CueDiag] L5_300 f=187 s=531.7 kmh=148 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=187 t=6.23 s=531.7 d=1.7 kmh=148 drawn=1331 updateMs=5.7 renderMs=894
+[CueDiag] L5_300 f=188 s=533.0 kmh=148 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=188 t=6.27 s=533.0 d=1.7 kmh=148 drawn=1329 updateMs=11.0 renderMs=832
+[CueDiag] L5_300 f=189 s=534.4 kmh=149 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=189 t=6.30 s=534.4 d=1.8 kmh=149 drawn=1325 updateMs=1.4 renderMs=855
+[CueDiag] L5_300 f=190 s=535.8 kmh=149 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=190 t=6.33 s=535.8 d=1.8 kmh=149 drawn=1323 updateMs=1.4 renderMs=857
+[CueDiag] L5_300 f=191 s=537.2 kmh=149 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=191 t=6.37 s=537.2 d=1.8 kmh=149 drawn=1323 updateMs=1.6 renderMs=807
+[CueDiag] L5_300 f=192 s=538.5 kmh=150 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=192 t=6.40 s=538.5 d=1.9 kmh=150 drawn=1337 updateMs=10.1 renderMs=844
+[CueDiag] L5_300 f=193 s=539.9 kmh=150 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=193 t=6.43 s=539.9 d=1.9 kmh=150 drawn=1333 updateMs=8.7 renderMs=818
+[CueDiag] L5_300 f=194 s=541.3 kmh=151 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=194 t=6.47 s=541.3 d=1.9 kmh=151 drawn=1329 updateMs=11.7 renderMs=845
+[CueDiag] L5_300 f=195 s=542.7 kmh=151 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=195 t=6.50 s=542.7 d=2.0 kmh=151 drawn=1338 updateMs=8.9 renderMs=880
+[CueDiag] L5_300 f=196 s=544.1 kmh=151 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=196 t=6.53 s=544.1 d=2.0 kmh=151 drawn=1339 updateMs=10.7 renderMs=855
+[CueDiag] L5_300 f=197 s=545.5 kmh=152 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=197 t=6.57 s=545.5 d=2.0 kmh=152 drawn=1330 updateMs=1.5 renderMs=869
+[CueDiag] L5_300 f=198 s=546.9 kmh=152 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=198 t=6.60 s=546.9 d=2.0 kmh=152 drawn=1328 updateMs=9.1 renderMs=854
+[CueDiag] L5_300 f=199 s=548.3 kmh=152 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=199 t=6.63 s=548.3 d=2.1 kmh=152 drawn=1326 updateMs=17.9 renderMs=857
+[CueDiag] L5_300 f=200 s=549.8 kmh=153 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=200 t=6.67 s=549.8 d=2.1 kmh=153 drawn=1328 updateMs=4.8 renderMs=872
+[CueDiag] L5_300 f=201 s=551.2 kmh=153 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=201 t=6.70 s=551.2 d=2.1 kmh=153 drawn=1323 updateMs=1.5 renderMs=877
+[CueDiag] L5_300 f=202 s=552.6 kmh=153 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=202 t=6.73 s=552.6 d=2.2 kmh=153 drawn=1319 updateMs=1.4 renderMs=842
+[CueDiag] L5_300 f=203 s=554.0 kmh=154 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=203 t=6.77 s=554.0 d=2.2 kmh=154 drawn=1315 updateMs=1.4 renderMs=873
+[CueDiag] L5_300 f=204 s=555.4 kmh=154 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=204 t=6.80 s=555.4 d=2.2 kmh=154 drawn=1316 updateMs=12.1 renderMs=873
+[CueDiag] L5_300 f=205 s=556.9 kmh=155 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=205 t=6.83 s=556.9 d=2.2 kmh=155 drawn=1315 updateMs=14.3 renderMs=894
+[CueDiag] L5_300 f=206 s=558.3 kmh=155 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=206 t=6.87 s=558.3 d=2.2 kmh=155 drawn=1297 updateMs=8.1 renderMs=888
+[CueDiag] L5_300 f=207 s=559.7 kmh=155 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=207 t=6.90 s=559.7 d=2.3 kmh=155 drawn=1299 updateMs=14.5 renderMs=882
+[CueDiag] L5_300 f=208 s=561.2 kmh=156 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=208 t=6.93 s=561.2 d=2.3 kmh=156 drawn=1294 updateMs=16.4 renderMs=858
+[CueDiag] L5_300 f=209 s=562.6 kmh=156 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=209 t=6.97 s=562.6 d=2.3 kmh=156 drawn=1286 updateMs=2.0 renderMs=888
+[CueDiag] L5_300 f=210 s=564.1 kmh=156 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=210 t=7.00 s=564.1 d=2.3 kmh=156 drawn=1278 updateMs=6.6 renderMs=892
+[CueDiag] L5_300 f=211 s=565.5 kmh=157 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=211 t=7.03 s=565.5 d=2.3 kmh=157 drawn=1276 updateMs=1.4 renderMs=827
+[CueDiag] L5_300 f=212 s=567.0 kmh=157 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=212 t=7.07 s=567.0 d=2.4 kmh=157 drawn=1268 updateMs=1.6 renderMs=855
+[CueDiag] L5_300 f=213 s=568.4 kmh=157 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=213 t=7.10 s=568.4 d=2.4 kmh=157 drawn=1266 updateMs=1.4 renderMs=826
+[CueDiag] L5_300 f=214 s=569.9 kmh=158 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=214 t=7.13 s=569.9 d=2.4 kmh=158 drawn=1261 updateMs=1.5 renderMs=895
+[CueDiag] L5_300 f=215 s=571.4 kmh=158 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=215 t=7.17 s=571.4 d=2.4 kmh=158 drawn=1264 updateMs=1.4 renderMs=880
+[CueDiag] L5_300 f=216 s=572.8 kmh=158 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=216 t=7.20 s=572.8 d=2.4 kmh=158 drawn=1274 updateMs=23.5 renderMs=828
+[CueDiag] L5_300 f=217 s=574.3 kmh=159 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=217 t=7.23 s=574.3 d=2.4 kmh=159 drawn=1272 updateMs=18.1 renderMs=861
+[CueDiag] L5_300 f=218 s=575.8 kmh=159 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=218 t=7.27 s=575.8 d=2.4 kmh=159 drawn=1270 updateMs=10.4 renderMs=835
+[CueDiag] L5_300 f=219 s=577.2 kmh=159 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=219 t=7.30 s=577.2 d=2.4 kmh=159 drawn=1275 updateMs=2.8 renderMs=855
+[CueDiag] L5_300 f=220 s=578.7 kmh=160 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=220 t=7.33 s=578.7 d=2.4 kmh=160 drawn=1284 updateMs=1.5 renderMs=855
+[CueDiag] L5_300 f=221 s=580.2 kmh=160 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=221 t=7.37 s=580.2 d=2.4 kmh=160 drawn=1276 updateMs=3.4 renderMs=905
+[CueDiag] L5_300 f=222 s=581.7 kmh=160 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=222 t=7.40 s=581.7 d=2.4 kmh=160 drawn=1279 updateMs=15.5 renderMs=886
+[CueDiag] L5_300 f=223 s=583.2 kmh=161 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=223 t=7.43 s=583.2 d=2.4 kmh=161 drawn=1272 updateMs=1.3 renderMs=919
+[CueDiag] L5_300 f=224 s=584.7 kmh=161 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=224 t=7.47 s=584.7 d=2.4 kmh=161 drawn=1270 updateMs=1.8 renderMs=898
+[CueDiag] L5_300 f=225 s=586.1 kmh=161 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=225 t=7.50 s=586.1 d=2.4 kmh=161 drawn=1269 updateMs=1.3 renderMs=867
+[CueDiag] L5_300 f=226 s=587.6 kmh=162 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=226 t=7.53 s=587.6 d=2.4 kmh=162 drawn=1274 updateMs=1.4 renderMs=834
+[CueDiag] L5_300 f=227 s=589.1 kmh=162 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=227 t=7.57 s=589.1 d=2.4 kmh=162 drawn=1286 updateMs=1.3 renderMs=894
+[CueDiag] L5_300 f=228 s=590.6 kmh=162 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=228 t=7.60 s=590.6 d=2.4 kmh=162 drawn=1298 updateMs=1.7 renderMs=850
+[CueDiag] L5_300 f=229 s=592.2 kmh=163 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=229 t=7.63 s=592.2 d=2.4 kmh=163 drawn=1310 updateMs=1.4 renderMs=965
+[CueDiag] L5_300 f=230 s=593.7 kmh=163 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=230 t=7.67 s=593.7 d=2.4 kmh=163 drawn=1316 updateMs=1.2 renderMs=885
+[CueDiag] L5_300 f=231 s=595.2 kmh=163 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=231 t=7.70 s=595.2 d=2.4 kmh=163 drawn=1324 updateMs=1.5 renderMs=941
+[CueDiag] L5_300 f=232 s=596.7 kmh=164 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=232 t=7.73 s=596.7 d=2.4 kmh=164 drawn=1320 updateMs=11.7 renderMs=918
+[CueDiag] L5_300 f=233 s=598.2 kmh=164 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=233 t=7.77 s=598.2 d=2.4 kmh=164 drawn=1326 updateMs=16.7 renderMs=1001
+[CueDiag] L5_300 f=234 s=599.7 kmh=164 active=True waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=234 t=7.80 s=599.7 d=2.4 kmh=164 drawn=1332 updateMs=17.4 renderMs=970
+[CueDiag] L5_300 f=235 s=601.2 kmh=164 active=True waited=0.13 timeScale=0.25 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=235 t=7.83 s=601.2 d=2.4 kmh=164 drawn=1342 updateMs=6.9 renderMs=982
+[CueDiag] L5_300 f=236 s=601.2 kmh=164 active=True waited=0.13 timeScale=0.25 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=236 t=7.87 s=601.2 d=2.4 kmh=164 drawn=1346 updateMs=0.8 renderMs=975
+[CueDiag] L5_300 f=237 s=602.0 kmh=165 active=True waited=0.20 timeScale=0.25 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=237 t=7.90 s=602.0 d=2.4 kmh=165 drawn=1347 updateMs=1.3 renderMs=908
+[CueDiag] L5_300 f=238 s=602.0 kmh=165 active=True waited=0.20 timeScale=0.25 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=238 t=7.93 s=602.0 d=2.4 kmh=165 drawn=1354 updateMs=0.9 renderMs=965
+[CueDiag] L5_300 f=239 s=602.8 kmh=165 active=True waited=0.27 timeScale=0.25 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=239 t=7.97 s=602.8 d=2.4 kmh=165 drawn=1360 updateMs=1.4 renderMs=871
+[CueDiag] L5_300 f=240 s=602.8 kmh=165 active=True waited=0.27 timeScale=0.25 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=240 t=8.00 s=602.8 d=2.4 kmh=165 drawn=1364 updateMs=0.8 renderMs=903
+[CueDiag] L5_300 f=241 s=603.5 kmh=165 active=True waited=0.33 timeScale=0.25 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=241 t=8.03 s=603.5 d=2.4 kmh=165 drawn=1371 updateMs=1.1 renderMs=945
+[CueDiag] L5_300 f=242 s=603.5 kmh=165 active=True waited=0.33 timeScale=0.25 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=242 t=8.07 s=603.5 d=2.4 kmh=165 drawn=1380 updateMs=12.3 renderMs=948
+[CueDiag] L5_300 f=243 s=604.3 kmh=165 active=True waited=0.40 timeScale=0.25 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=243 t=8.10 s=604.3 d=2.4 kmh=165 drawn=1386 updateMs=11.4 renderMs=949
+[CueDiag] L5_300 f=244 s=604.3 kmh=165 active=True waited=0.40 timeScale=0.25 tap=True drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=244 t=8.13 s=604.3 d=2.4 kmh=165 drawn=1395 updateMs=19.1 renderMs=915
+[CueDiag] L5_300 f=245 s=605.1 kmh=165 active=False waited=0.47 timeScale=0.25 tap=True drifting=True yawRate=-0.01
+[DriveDiag] L5_300 f=245 t=8.17 s=605.1 d=2.4 kmh=165 drawn=1400 updateMs=16.2 renderMs=889
+[CueDiag] L5_300 f=246 s=605.1 kmh=165 active=False waited=0.47 timeScale=1.00 tap=True drifting=True yawRate=-0.01
+[DriveDiag] L5_300 f=246 t=8.20 s=605.1 d=2.4 kmh=165 drawn=1417 updateMs=18.8 renderMs=901
+[CueDiag] L5_300 f=247 s=606.6 kmh=165 active=False waited=0.47 timeScale=1.00 tap=True drifting=True yawRate=-0.01
+[DriveDiag] L5_300 f=247 t=8.23 s=606.6 d=2.4 kmh=165 drawn=1415 updateMs=17.7 renderMs=932
+[CueDiag] L5_300 cue ended after 0.47 real s, tapped=True
+[CueDiag] L5_300 f=248 s=608.1 kmh=164 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.01
+[DriveDiag] L5_300 f=248 t=8.27 s=608.1 d=2.3 kmh=164 drawn=1439 updateMs=1.6 renderMs=969
+[CueDiag] L5_300 f=249 s=609.6 kmh=164 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.01
+[DriveDiag] L5_300 f=249 t=8.30 s=609.6 d=2.3 kmh=164 drawn=1447 updateMs=8.2 renderMs=1496
+[CueDiag] L5_300 f=250 s=611.1 kmh=164 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.01
+[DriveDiag] L5_300 f=250 t=8.33 s=611.1 d=2.3 kmh=164 drawn=1457 updateMs=14.1 renderMs=1103
+[CueDiag] L5_300 f=251 s=612.7 kmh=164 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.01
+[DriveDiag] L5_300 f=251 t=8.37 s=612.7 d=2.3 kmh=164 drawn=1473 updateMs=4.9 renderMs=895
+[CueDiag] L5_300 f=252 s=614.2 kmh=164 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.01
+[DriveDiag] L5_300 f=252 t=8.40 s=614.2 d=2.3 kmh=164 drawn=1483 updateMs=1.3 renderMs=1496
+[CueDiag] L5_300 f=253 s=615.7 kmh=163 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.00
+[DriveDiag] L5_300 f=253 t=8.43 s=615.7 d=2.3 kmh=163 drawn=1492 updateMs=16.1 renderMs=906
+[CueDiag] L5_300 f=254 s=617.2 kmh=163 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.02
+[DriveDiag] L5_300 f=254 t=8.47 s=617.2 d=2.3 kmh=163 drawn=1491 updateMs=1.2 renderMs=862
+[CueDiag] L5_300 f=255 s=618.7 kmh=163 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.06
+[DriveDiag] L5_300 f=255 t=8.50 s=618.7 d=2.3 kmh=163 drawn=1493 updateMs=1.3 renderMs=888
+[CueDiag] L5_300 f=256 s=620.2 kmh=163 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.20
+[DriveDiag] L5_300 f=256 t=8.53 s=620.2 d=2.3 kmh=163 drawn=1490 updateMs=1.3 renderMs=950
+[CueDiag] L5_300 f=257 s=621.7 kmh=162 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.40
+[DriveDiag] L5_300 f=257 t=8.57 s=621.7 d=2.2 kmh=162 drawn=1490 updateMs=1.3 renderMs=925
+[CueDiag] L5_300 f=258 s=623.2 kmh=162 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.58
+[DriveDiag] L5_300 f=258 t=8.60 s=623.2 d=2.2 kmh=162 drawn=1489 updateMs=1.3 renderMs=930
+[CueDiag] L5_300 f=259 s=624.7 kmh=162 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.72
+[DriveDiag] L5_300 f=259 t=8.63 s=624.7 d=2.2 kmh=162 drawn=1489 updateMs=1.3 renderMs=945
+[CueDiag] L5_300 f=260 s=626.2 kmh=161 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.85
+[DriveDiag] L5_300 f=260 t=8.67 s=626.2 d=2.2 kmh=161 drawn=1489 updateMs=1.3 renderMs=855
+[CueDiag] L5_300 f=261 s=627.7 kmh=161 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.96
+[DriveDiag] L5_300 f=261 t=8.70 s=627.7 d=2.2 kmh=161 drawn=1489 updateMs=1.2 renderMs=834
+[CueDiag] L5_300 f=262 s=629.2 kmh=160 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.04
+[DriveDiag] L5_300 f=262 t=8.73 s=629.2 d=2.2 kmh=160 drawn=1489 updateMs=1.3 renderMs=825
+[CueDiag] L5_300 f=263 s=630.7 kmh=159 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.12
+[DriveDiag] L5_300 f=263 t=8.77 s=630.7 d=2.2 kmh=159 drawn=1489 updateMs=1.5 renderMs=830
+[CueDiag] L5_300 f=264 s=632.2 kmh=157 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.18
+[DriveDiag] L5_300 f=264 t=8.80 s=632.2 d=2.3 kmh=157 drawn=1489 updateMs=1.3 renderMs=883
+[CueDiag] L5_300 f=265 s=633.7 kmh=156 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.24
+[DriveDiag] L5_300 f=265 t=8.83 s=633.7 d=2.3 kmh=156 drawn=1490 updateMs=1.3 renderMs=870
+[CueDiag] L5_300 f=266 s=635.2 kmh=154 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.28
+[DriveDiag] L5_300 f=266 t=8.87 s=635.2 d=2.3 kmh=154 drawn=1483 updateMs=1.9 renderMs=887
+[CueDiag] L5_300 f=267 s=636.6 kmh=152 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.32
+[DriveDiag] L5_300 f=267 t=8.90 s=636.6 d=2.4 kmh=152 drawn=1476 updateMs=1.3 renderMs=1381
+[CueDiag] L5_300 f=268 s=638.1 kmh=149 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.36
+[DriveDiag] L5_300 f=268 t=8.93 s=638.1 d=2.4 kmh=149 drawn=1463 updateMs=1.4 renderMs=869
+[CueDiag] L5_300 f=269 s=639.6 kmh=147 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.38
+[DriveDiag] L5_300 f=269 t=8.97 s=639.6 d=2.5 kmh=147 drawn=1450 updateMs=1.3 renderMs=996
+[CueDiag] L5_300 f=270 s=641.1 kmh=144 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.41
+[DriveDiag] L5_300 f=270 t=9.00 s=641.1 d=2.5 kmh=144 drawn=1426 updateMs=21.3 renderMs=881
+[CueDiag] L5_300 f=271 s=642.7 kmh=141 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.42
+[DriveDiag] L5_300 f=271 t=9.03 s=642.7 d=2.5 kmh=141 drawn=1418 updateMs=17.6 renderMs=928
+[CueDiag] L5_300 f=272 s=644.2 kmh=137 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.41
+[DriveDiag] L5_300 f=272 t=9.07 s=644.2 d=2.5 kmh=137 drawn=1414 updateMs=20.6 renderMs=1101
+[CueDiag] L5_300 f=273 s=645.6 kmh=134 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.37
+[DriveDiag] L5_300 f=273 t=9.10 s=645.6 d=2.5 kmh=134 drawn=1403 updateMs=18.8 renderMs=1145
+[CueDiag] L5_300 f=274 s=647.1 kmh=131 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.32
+[DriveDiag] L5_300 f=274 t=9.13 s=647.1 d=2.4 kmh=131 drawn=1401 updateMs=22.6 renderMs=977
+[CueDiag] L5_300 f=275 s=648.6 kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.26
+[DriveDiag] L5_300 f=275 t=9.17 s=648.6 d=2.4 kmh=127 drawn=1394 updateMs=1.3 renderMs=958
+[CueDiag] L5_300 f=276 s=650.1 kmh=124 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.19
+[DriveDiag] L5_300 f=276 t=9.20 s=650.1 d=2.3 kmh=124 drawn=1387 updateMs=1.4 renderMs=909
+[CueDiag] L5_300 f=277 s=651.4 kmh=121 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.12
+[DriveDiag] L5_300 f=277 t=9.23 s=651.4 d=2.2 kmh=121 drawn=1386 updateMs=1.3 renderMs=958
+[CueDiag] L5_300 f=278 s=652.9 kmh=118 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=1.05
+[DriveDiag] L5_300 f=278 t=9.27 s=652.9 d=2.1 kmh=118 drawn=1377 updateMs=1.5 renderMs=917
+[CueDiag] L5_300 f=279 s=654.3 kmh=115 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.98
+[DriveDiag] L5_300 f=279 t=9.30 s=654.3 d=2.0 kmh=115 drawn=1374 updateMs=1.2 renderMs=960
+[CueDiag] L5_300 f=280 s=655.6 kmh=113 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.91
+[DriveDiag] L5_300 f=280 t=9.33 s=655.6 d=1.9 kmh=113 drawn=1368 updateMs=1.6 renderMs=909
+[CueDiag] L5_300 f=281 s=657.0 kmh=110 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.84
+[DriveDiag] L5_300 f=281 t=9.37 s=657.0 d=1.8 kmh=110 drawn=1371 updateMs=1.2 renderMs=925
+[CueDiag] L5_300 f=282 s=658.3 kmh=108 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.78
+[DriveDiag] L5_300 f=282 t=9.40 s=658.3 d=1.7 kmh=108 drawn=1381 updateMs=1.3 renderMs=919
+[CueDiag] L5_300 f=283 s=659.6 kmh=106 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.73
+[DriveDiag] L5_300 f=283 t=9.43 s=659.6 d=1.5 kmh=106 drawn=1379 updateMs=1.2 renderMs=876
+[CueDiag] L5_300 f=284 s=660.9 kmh=104 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.68
+[DriveDiag] L5_300 f=284 t=9.47 s=660.9 d=1.4 kmh=104 drawn=1377 updateMs=1.3 renderMs=883
+[CueDiag] L5_300 f=285 s=662.1 kmh=102 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.65
+[DriveDiag] L5_300 f=285 t=9.50 s=662.1 d=1.2 kmh=102 drawn=1380 updateMs=1.2 renderMs=884
+[CueDiag] L5_300 f=286 s=663.3 kmh=101 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.61
+[DriveDiag] L5_300 f=286 t=9.53 s=663.3 d=1.1 kmh=101 drawn=1383 updateMs=1.2 renderMs=930
+[CueDiag] L5_300 f=287 s=664.6 kmh=99 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.59
+[DriveDiag] L5_300 f=287 t=9.57 s=664.6 d=0.9 kmh=99 drawn=1390 updateMs=4.1 renderMs=953
+[CueDiag] L5_300 f=288 s=665.8 kmh=98 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.57
+[DriveDiag] L5_300 f=288 t=9.60 s=665.8 d=0.8 kmh=98 drawn=1389 updateMs=1.3 renderMs=930
+[CueDiag] L5_300 f=289 s=666.9 kmh=96 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.56
+[DriveDiag] L5_300 f=289 t=9.63 s=666.9 d=0.6 kmh=96 drawn=1387 updateMs=1.3 renderMs=1028
+[CueDiag] L5_300 f=290 s=668.1 kmh=95 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.56
+[DriveDiag] L5_300 f=290 t=9.67 s=668.1 d=0.5 kmh=95 drawn=1384 updateMs=1.3 renderMs=923
+[CueDiag] L5_300 f=291 s=669.2 kmh=94 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.56
+[DriveDiag] L5_300 f=291 t=9.70 s=669.2 d=0.3 kmh=94 drawn=1379 updateMs=1.3 renderMs=914
+[CueDiag] L5_300 f=292 s=670.3 kmh=92 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.56
+[DriveDiag] L5_300 f=292 t=9.73 s=670.3 d=0.2 kmh=92 drawn=1378 updateMs=1.3 renderMs=929
+[CueDiag] L5_300 f=293 s=671.4 kmh=91 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.57
+[DriveDiag] L5_300 f=293 t=9.77 s=671.4 d=0.0 kmh=91 drawn=1379 updateMs=1.2 renderMs=950
+[CueDiag] L5_300 f=294 s=672.5 kmh=90 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.57
+[DriveDiag] L5_300 f=294 t=9.80 s=672.5 d=-0.1 kmh=90 drawn=1388 updateMs=1.3 renderMs=945
+[CueDiag] L5_300 f=295 s=673.6 kmh=89 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.58
+[DriveDiag] L5_300 f=295 t=9.83 s=673.6 d=-0.3 kmh=89 drawn=1385 updateMs=8.7 renderMs=903
+[CueDiag] L5_300 f=296 s=674.6 kmh=87 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.59
+[DriveDiag] L5_300 f=296 t=9.87 s=674.6 d=-0.4 kmh=87 drawn=1385 updateMs=1.2 renderMs=945
+[CueDiag] L5_300 f=297 s=675.7 kmh=86 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.61
+[DriveDiag] L5_300 f=297 t=9.90 s=675.7 d=-0.6 kmh=86 drawn=1385 updateMs=1.3 renderMs=924
+[CueDiag] L5_300 f=298 s=676.7 kmh=85 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.62
+[DriveDiag] L5_300 f=298 t=9.93 s=676.7 d=-0.7 kmh=85 drawn=1386 updateMs=1.2 renderMs=953
+[CueDiag] L5_300 f=299 s=677.7 kmh=84 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.62
+[DriveDiag] L5_300 f=299 t=9.97 s=677.7 d=-0.9 kmh=84 drawn=1391 updateMs=1.4 renderMs=862
+[CueDiag] L5_300 f=300 s=678.6 kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.63
+[DriveDiag] L5_300 f=300 t=10.00 s=678.6 d=-1.0 kmh=82 drawn=1388 updateMs=1.4 renderMs=898
+[CueDiag] L5_300 f=301 s=679.6 kmh=81 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.64
+[DriveDiag] L5_300 f=301 t=10.03 s=679.6 d=-1.1 kmh=81 drawn=1385 updateMs=1.3 renderMs=974
+[CueDiag] L5_300 f=302 s=680.5 kmh=80 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.64
+[DriveDiag] L5_300 f=302 t=10.07 s=680.5 d=-1.3 kmh=80 drawn=1387 updateMs=1.4 renderMs=886
+[CueDiag] L5_300 f=303 s=681.5 kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.64
+[DriveDiag] L5_300 f=303 t=10.10 s=681.5 d=-1.4 kmh=78 drawn=1396 updateMs=1.2 renderMs=892
+[CueDiag] L5_300 f=304 s=682.4 kmh=77 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.64
+[DriveDiag] L5_300 f=304 t=10.13 s=682.4 d=-1.5 kmh=77 drawn=1385 updateMs=1.6 renderMs=917
+[CueDiag] L5_300 f=305 s=683.3 kmh=76 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.64
+[DriveDiag] L5_300 f=305 t=10.17 s=683.3 d=-1.7 kmh=76 drawn=1386 updateMs=1.3 renderMs=904
+[CueDiag] L5_300 f=306 s=684.2 kmh=75 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.64
+[DriveDiag] L5_300 f=306 t=10.20 s=684.2 d=-1.8 kmh=75 drawn=1387 updateMs=1.3 renderMs=878
+[CueDiag] L5_300 f=307 s=685.1 kmh=74 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.63
+[DriveDiag] L5_300 f=307 t=10.23 s=685.1 d=-1.9 kmh=74 drawn=1380 updateMs=1.2 renderMs=888
+[CueDiag] L5_300 f=308 s=685.9 kmh=73 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.63
+[DriveDiag] L5_300 f=308 t=10.27 s=685.9 d=-2.0 kmh=73 drawn=1378 updateMs=1.3 renderMs=888
+[CueDiag] L5_300 f=309 s=686.8 kmh=72 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.62
+[DriveDiag] L5_300 f=309 t=10.30 s=686.8 d=-2.1 kmh=72 drawn=1383 updateMs=1.3 renderMs=839
+[CueDiag] L5_300 f=310 s=687.7 kmh=70 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.61
+[DriveDiag] L5_300 f=310 t=10.33 s=687.7 d=-2.2 kmh=70 drawn=1392 updateMs=1.2 renderMs=960
+[CueDiag] L5_300 f=311 s=688.4 kmh=69 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.60
+[DriveDiag] L5_300 f=311 t=10.37 s=688.4 d=-2.3 kmh=69 drawn=1393 updateMs=1.3 renderMs=1019
+[CueDiag] L5_300 f=312 s=689.3 kmh=69 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.59
+[DriveDiag] L5_300 f=312 t=10.40 s=689.3 d=-2.4 kmh=69 drawn=1395 updateMs=1.5 renderMs=945
+[CueDiag] L5_300 f=313 s=690.0 kmh=68 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.57
+[DriveDiag] L5_300 f=313 t=10.43 s=690.0 d=-2.5 kmh=68 drawn=1394 updateMs=1.4 renderMs=1040
+[CueDiag] L5_300 f=314 s=690.9 kmh=67 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.56
+[DriveDiag] L5_300 f=314 t=10.47 s=690.9 d=-2.5 kmh=67 drawn=1393 updateMs=17.9 renderMs=923
+[CueDiag] L5_300 f=315 s=691.7 kmh=66 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.55
+[DriveDiag] L5_300 f=315 t=10.50 s=691.7 d=-2.6 kmh=66 drawn=1393 updateMs=18.3 renderMs=961
+[CueDiag] L5_300 f=316 s=692.4 kmh=65 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.54
+[DriveDiag] L5_300 f=316 t=10.53 s=692.4 d=-2.7 kmh=65 drawn=1392 updateMs=1.3 renderMs=975
+[CueDiag] L5_300 f=317 s=693.2 kmh=64 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.52
+[DriveDiag] L5_300 f=317 t=10.57 s=693.2 d=-2.7 kmh=64 drawn=1395 updateMs=1.3 renderMs=1018
+[CueDiag] L5_300 f=318 s=693.9 kmh=64 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.51
+[DriveDiag] L5_300 f=318 t=10.60 s=693.9 d=-2.8 kmh=64 drawn=1390 updateMs=1.8 renderMs=960
+[CueDiag] L5_300 f=319 s=694.6 kmh=63 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.50
+[DriveDiag] L5_300 f=319 t=10.63 s=694.6 d=-2.9 kmh=63 drawn=1396 updateMs=1.2 renderMs=939
+[CueDiag] L5_300 f=320 s=695.4 kmh=62 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.48
+[DriveDiag] L5_300 f=320 t=10.67 s=695.4 d=-2.9 kmh=62 drawn=1393 updateMs=1.3 renderMs=1013
+[CueDiag] L5_300 f=321 s=696.1 kmh=62 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.47
+[DriveDiag] L5_300 f=321 t=10.70 s=696.1 d=-2.9 kmh=62 drawn=1392 updateMs=1.3 renderMs=944
+[CueDiag] L5_300 f=322 s=696.8 kmh=61 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.46
+[DriveDiag] L5_300 f=322 t=10.73 s=696.8 d=-3.0 kmh=61 drawn=1390 updateMs=1.7 renderMs=925
+[CueDiag] L5_300 f=323 s=697.5 kmh=61 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.41
+[DriveDiag] L5_300 f=323 t=10.77 s=697.5 d=-3.0 kmh=61 drawn=1387 updateMs=1.4 renderMs=922
+[CueDiag] L5_300 f=324 s=698.2 kmh=60 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.37
+[DriveDiag] L5_300 f=324 t=10.80 s=698.2 d=-3.0 kmh=60 drawn=1384 updateMs=1.3 renderMs=925
+[CueDiag] L5_300 f=325 s=698.9 kmh=60 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.34
+[DriveDiag] L5_300 f=325 t=10.83 s=698.9 d=-3.0 kmh=60 drawn=1382 updateMs=1.3 renderMs=974
+[CueDiag] L5_300 f=326 s=699.6 kmh=60 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.22
+[DriveDiag] L5_300 f=326 t=10.87 s=699.6 d=-3.0 kmh=60 drawn=1378 updateMs=5.5 renderMs=889
+[CueDiag] L5_300 f=327 s=700.2 kmh=60 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.13
+[DriveDiag] L5_300 f=327 t=10.90 s=700.2 d=-3.1 kmh=60 drawn=1370 updateMs=18.5 renderMs=941
+[CueDiag] L5_300 f=328 s=700.9 kmh=60 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.06
+[DriveDiag] L5_300 f=328 t=10.93 s=700.9 d=-3.1 kmh=60 drawn=1371 updateMs=7.5 renderMs=923
+[CueDiag] L5_300 f=329 s=701.6 kmh=61 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.07
+[DriveDiag] L5_300 f=329 t=10.97 s=701.6 d=-3.0 kmh=61 drawn=1371 updateMs=8.6 renderMs=919
+[CueDiag] L5_300 f=330 s=702.1 kmh=61 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.20
+[DriveDiag] L5_300 f=330 t=11.00 s=702.1 d=-3.0 kmh=61 drawn=1368 updateMs=1.3 renderMs=900
+[CueDiag] L5_300 f=331 s=702.8 kmh=62 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.28
+[DriveDiag] L5_300 f=331 t=11.03 s=702.8 d=-3.0 kmh=62 drawn=1362 updateMs=1.3 renderMs=957
+[CueDiag] L5_300 f=332 s=703.5 kmh=62 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.41
+[DriveDiag] L5_300 f=332 t=11.07 s=703.5 d=-3.0 kmh=62 drawn=1361 updateMs=1.3 renderMs=932
+[CueDiag] L5_300 f=333 s=704.0 kmh=63 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.50
+[DriveDiag] L5_300 f=333 t=11.10 s=704.0 d=-3.0 kmh=63 drawn=1364 updateMs=1.3 renderMs=942
+[CueDiag] L5_300 f=334 s=704.7 kmh=64 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.55
+[DriveDiag] L5_300 f=334 t=11.13 s=704.7 d=-3.0 kmh=64 drawn=1363 updateMs=1.3 renderMs=907
+[CueDiag] L5_300 f=335 s=705.4 kmh=65 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.59
+[DriveDiag] L5_300 f=335 t=11.17 s=705.4 d=-2.9 kmh=65 drawn=1357 updateMs=1.2 renderMs=938
+[CueDiag] L5_300 f=336 s=705.9 kmh=66 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.59
+[DriveDiag] L5_300 f=336 t=11.20 s=705.9 d=-2.9 kmh=66 drawn=1355 updateMs=1.2 renderMs=949
+[CueDiag] L5_300 f=337 s=706.6 kmh=66 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.57
+[DriveDiag] L5_300 f=337 t=11.23 s=706.6 d=-2.9 kmh=66 drawn=1357 updateMs=1.5 renderMs=943
+[CueDiag] L5_300 f=338 s=707.2 kmh=67 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.53
+[DriveDiag] L5_300 f=338 t=11.27 s=707.2 d=-2.8 kmh=67 drawn=1357 updateMs=1.2 renderMs=941
+[CueDiag] L5_300 f=339 s=707.8 kmh=68 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.48
+[DriveDiag] L5_300 f=339 t=11.30 s=707.8 d=-2.8 kmh=68 drawn=1364 updateMs=1.3 renderMs=958
+[CueDiag] L5_300 f=340 s=708.5 kmh=69 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.41
+[DriveDiag] L5_300 f=340 t=11.33 s=708.5 d=-2.8 kmh=69 drawn=1357 updateMs=1.7 renderMs=946
+[CueDiag] L5_300 f=341 s=709.1 kmh=70 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.35
+[DriveDiag] L5_300 f=341 t=11.37 s=709.1 d=-2.7 kmh=70 drawn=1361 updateMs=1.2 renderMs=954
+[CueDiag] L5_300 f=342 s=709.7 kmh=71 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.30
+[DriveDiag] L5_300 f=342 t=11.40 s=709.7 d=-2.7 kmh=71 drawn=1365 updateMs=1.2 renderMs=955
+[CueDiag] L5_300 f=343 s=710.4 kmh=71 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.25
+[DriveDiag] L5_300 f=343 t=11.43 s=710.4 d=-2.6 kmh=71 drawn=1362 updateMs=1.2 renderMs=915
+[CueDiag] L5_300 f=344 s=711.1 kmh=72 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.21
+[DriveDiag] L5_300 f=344 t=11.47 s=711.1 d=-2.6 kmh=72 drawn=1357 updateMs=1.4 renderMs=930
+[CueDiag] L5_300 f=345 s=711.8 kmh=73 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.17
+[DriveDiag] L5_300 f=345 t=11.50 s=711.8 d=-2.5 kmh=73 drawn=1354 updateMs=1.3 renderMs=967
+[CueDiag] L5_300 f=346 s=712.5 kmh=74 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.14
+[DriveDiag] L5_300 f=346 t=11.53 s=712.5 d=-2.5 kmh=74 drawn=1358 updateMs=1.2 renderMs=863
+[CueDiag] L5_300 f=347 s=713.2 kmh=75 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.11
+[DriveDiag] L5_300 f=347 t=11.57 s=713.2 d=-2.4 kmh=75 drawn=1354 updateMs=1.7 renderMs=868
+[CueDiag] L5_300 f=348 s=713.9 kmh=76 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.10
+[DriveDiag] L5_300 f=348 t=11.60 s=713.9 d=-2.3 kmh=76 drawn=1354 updateMs=1.4 renderMs=774
+[CueDiag] L5_300 f=349 s=714.6 kmh=76 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.08
+[DriveDiag] L5_300 f=349 t=11.63 s=714.6 d=-2.2 kmh=76 drawn=1361 updateMs=1.3 renderMs=1256
+[CueDiag] L5_300 f=350 s=715.3 kmh=77 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.07
+[DriveDiag] L5_300 f=350 t=11.67 s=715.3 d=-2.1 kmh=77 drawn=1370 updateMs=1.3 renderMs=743
+[CueDiag] L5_300 f=351 s=716.0 kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.07
+[DriveDiag] L5_300 f=351 t=11.70 s=716.0 d=-2.0 kmh=78 drawn=1385 updateMs=1.3 renderMs=711
+[CueDiag] L5_300 f=352 s=716.7 kmh=79 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.06
+[DriveDiag] L5_300 f=352 t=11.73 s=716.7 d=-1.9 kmh=79 drawn=1388 updateMs=1.2 renderMs=714
+[CueDiag] L5_300 f=353 s=717.5 kmh=80 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.06
+[DriveDiag] L5_300 f=353 t=11.77 s=717.5 d=-1.8 kmh=80 drawn=1403 updateMs=1.7 renderMs=701
+[CueDiag] L5_300 f=354 s=718.2 kmh=80 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.06
+[DriveDiag] L5_300 f=354 t=11.80 s=718.2 d=-1.7 kmh=80 drawn=1415 updateMs=1.4 renderMs=768
+[CueDiag] L5_300 f=355 s=718.9 kmh=81 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.07
+[DriveDiag] L5_300 f=355 t=11.83 s=718.9 d=-1.6 kmh=81 drawn=1442 updateMs=1.3 renderMs=838
+[CueDiag] L5_300 f=356 s=719.7 kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.07
+[DriveDiag] L5_300 f=356 t=11.87 s=719.7 d=-1.5 kmh=82 drawn=1459 updateMs=1.6 renderMs=905
+[CueDiag] L5_300 f=357 s=720.4 kmh=83 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.08
+[DriveDiag] L5_300 f=357 t=11.90 s=720.4 d=-1.4 kmh=83 drawn=1474 updateMs=1.3 renderMs=948
+[CueDiag] L5_300 f=358 s=721.2 kmh=83 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.09
+[DriveDiag] L5_300 f=358 t=11.93 s=721.2 d=-1.2 kmh=83 drawn=1503 updateMs=1.9 renderMs=979
+[CueDiag] L5_300 f=359 s=722.0 kmh=84 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.10
+[DriveDiag] L5_300 f=359 t=11.97 s=722.0 d=-1.1 kmh=84 drawn=1513 updateMs=1.6 renderMs=942
+[CueDiag] L5_300 f=360 s=722.7 kmh=85 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.11
+[DriveDiag] L5_300 f=360 t=12.00 s=722.7 d=-1.0 kmh=85 drawn=1502 updateMs=1.3 renderMs=1043
+[CueDiag] L5_300 f=361 s=723.5 kmh=86 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.11
+[DriveDiag] L5_300 f=361 t=12.03 s=723.5 d=-0.8 kmh=86 drawn=1499 updateMs=1.4 renderMs=1017
+[CueDiag] L5_300 f=362 s=724.3 kmh=86 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.13
+[DriveDiag] L5_300 f=362 t=12.07 s=724.3 d=-0.7 kmh=86 drawn=1510 updateMs=1.3 renderMs=1018
+[CueDiag] L5_300 f=363 s=725.1 kmh=87 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.14
+[DriveDiag] L5_300 f=363 t=12.10 s=725.1 d=-0.5 kmh=87 drawn=1511 updateMs=1.8 renderMs=1036
+[CueDiag] L5_300 f=364 s=725.9 kmh=88 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.14
+[DriveDiag] L5_300 f=364 t=12.13 s=725.9 d=-0.4 kmh=88 drawn=1519 updateMs=1.3 renderMs=995
+[CueDiag] L5_300 f=365 s=726.7 kmh=89 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.16
+[DriveDiag] L5_300 f=365 t=12.17 s=726.7 d=-0.2 kmh=89 drawn=1509 updateMs=1.6 renderMs=980
+[CueDiag] L5_300 f=366 s=727.5 kmh=89 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.18
+[DriveDiag] L5_300 f=366 t=12.20 s=727.5 d=-0.1 kmh=89 drawn=1501 updateMs=1.3 renderMs=1053
+[CueDiag] L5_300 f=367 s=728.3 kmh=90 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.19
+[DriveDiag] L5_300 f=367 t=12.23 s=728.3 d=0.1 kmh=90 drawn=1485 updateMs=1.3 renderMs=1014
+[CueDiag] L5_300 f=368 s=729.2 kmh=91 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=368 t=12.27 s=729.2 d=0.3 kmh=91 drawn=1484 updateMs=1.4 renderMs=986
+[CueDiag] L5_300 f=369 s=730.0 kmh=92 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=369 t=12.30 s=730.0 d=0.4 kmh=92 drawn=1491 updateMs=1.6 renderMs=975
+[CueDiag] L5_300 f=370 s=730.8 kmh=92 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=370 t=12.33 s=730.8 d=0.6 kmh=92 drawn=1489 updateMs=1.8 renderMs=984
+[CueDiag] L5_300 f=371 s=731.7 kmh=93 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=371 t=12.37 s=731.7 d=0.7 kmh=93 drawn=1475 updateMs=1.8 renderMs=1056
+[CueDiag] L5_300 f=372 s=732.5 kmh=94 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=372 t=12.40 s=732.5 d=0.9 kmh=94 drawn=1455 updateMs=1.3 renderMs=966
+[CueDiag] L5_300 f=373 s=733.4 kmh=94 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=373 t=12.43 s=733.4 d=1.0 kmh=94 drawn=1436 updateMs=1.9 renderMs=952
+[CueDiag] L5_300 f=374 s=734.2 kmh=95 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=374 t=12.47 s=734.2 d=1.2 kmh=95 drawn=1409 updateMs=1.3 renderMs=938
+[CueDiag] L5_300 f=375 s=735.1 kmh=96 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=375 t=12.50 s=735.1 d=1.3 kmh=96 drawn=1387 updateMs=1.3 renderMs=1009
+[CueDiag] L5_300 f=376 s=736.0 kmh=96 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_300 f=376 t=12.53 s=736.0 d=1.5 kmh=96 drawn=1363 updateMs=1.6 renderMs=895
+[CueDiag] L5_300 f=377 s=736.9 kmh=97 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=377 t=12.57 s=736.9 d=1.6 kmh=97 drawn=1341 updateMs=1.3 renderMs=872
+[CueDiag] L5_300 f=378 s=737.8 kmh=98 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=378 t=12.60 s=737.8 d=1.7 kmh=98 drawn=1328 updateMs=1.4 renderMs=823
+[CueDiag] L5_300 f=379 s=738.7 kmh=99 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=379 t=12.63 s=738.7 d=1.8 kmh=99 drawn=1319 updateMs=1.2 renderMs=854
+[CueDiag] L5_300 f=380 s=739.6 kmh=99 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=380 t=12.67 s=739.6 d=1.9 kmh=99 drawn=1305 updateMs=1.2 renderMs=878
+[CueDiag] L5_300 f=381 s=740.5 kmh=100 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_300 f=381 t=12.70 s=740.5 d=2.1 kmh=100 drawn=1305 updateMs=11.6 renderMs=904
+[CueDiag] L5_300 f=382 s=741.4 kmh=101 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.19
+[DriveDiag] L5_300 f=382 t=12.73 s=741.4 d=2.2 kmh=101 drawn=1294 updateMs=1.8 renderMs=932
+[CueDiag] L5_300 f=383 s=742.4 kmh=101 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.19
+[DriveDiag] L5_300 f=383 t=12.77 s=742.4 d=2.3 kmh=101 drawn=1294 updateMs=1.3 renderMs=883
+[CueDiag] L5_300 f=384 s=743.3 kmh=102 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.19
+[DriveDiag] L5_300 f=384 t=12.80 s=743.3 d=2.4 kmh=102 drawn=1290 updateMs=1.3 renderMs=942
+[CueDiag] L5_300 f=385 s=744.3 kmh=103 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.18
+[DriveDiag] L5_300 f=385 t=12.83 s=744.3 d=2.4 kmh=103 drawn=1290 updateMs=1.2 renderMs=862
+[CueDiag] L5_300 f=386 s=745.2 kmh=103 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.18
+[DriveDiag] L5_300 f=386 t=12.87 s=745.2 d=2.5 kmh=103 drawn=1293 updateMs=1.3 renderMs=876
+[CueDiag] L5_300 f=387 s=746.2 kmh=104 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.18
+[DriveDiag] L5_300 f=387 t=12.90 s=746.2 d=2.6 kmh=104 drawn=1287 updateMs=1.3 renderMs=824
+[CueDiag] L5_300 f=388 s=747.1 kmh=105 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.17
+[DriveDiag] L5_300 f=388 t=12.93 s=747.1 d=2.7 kmh=105 drawn=1289 updateMs=1.2 renderMs=865
+[CueDiag] L5_300 f=389 s=748.1 kmh=105 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.16
+[DriveDiag] L5_300 f=389 t=12.97 s=748.1 d=2.7 kmh=105 drawn=1283 updateMs=1.3 renderMs=849
+[CueDiag] L5_300 f=390 s=749.1 kmh=106 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.15
+[DriveDiag] L5_300 f=390 t=13.00 s=749.1 d=2.8 kmh=106 drawn=1284 updateMs=8.3 renderMs=796
+[CueDiag] L5_300 f=391 s=750.1 kmh=107 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.14
+[DriveDiag] L5_300 f=391 t=13.03 s=750.1 d=2.9 kmh=107 drawn=1278 updateMs=22.8 renderMs=823
+[CueDiag] L5_300 f=392 s=751.1 kmh=107 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.13
+[DriveDiag] L5_300 f=392 t=13.07 s=751.1 d=2.9 kmh=107 drawn=1270 updateMs=11.1 renderMs=817
+[CueDiag] L5_300 f=393 s=752.1 kmh=108 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.13
+[DriveDiag] L5_300 f=393 t=13.10 s=752.1 d=3.0 kmh=108 drawn=1262 updateMs=16.5 renderMs=840
+[CueDiag] L5_300 f=394 s=753.1 kmh=107 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.17
+[DriveDiag] L5_300 f=394 t=13.13 s=753.1 d=3.0 kmh=107 drawn=1264 updateMs=16.4 renderMs=833
+[CueDiag] L5_300 f=395 s=754.0 kmh=98 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.10
+[DriveDiag] L5_300 f=395 t=13.17 s=754.0 d=3.0 kmh=98 drawn=1262 updateMs=1.5 renderMs=867
+[CueDiag] L5_300 f=396 s=754.9 kmh=99 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.09
+[DriveDiag] L5_300 f=396 t=13.20 s=754.9 d=3.1 kmh=99 drawn=1261 updateMs=1.3 renderMs=844
+[CueDiag] L5_300 f=397 s=755.9 kmh=99 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.10
+[DriveDiag] L5_300 f=397 t=13.23 s=755.9 d=3.1 kmh=99 drawn=1263 updateMs=1.3 renderMs=874
+[CueDiag] L5_300 f=398 s=756.8 kmh=100 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.12
+[DriveDiag] L5_300 f=398 t=13.27 s=756.8 d=3.1 kmh=100 drawn=1262 updateMs=1.6 renderMs=847
+[CueDiag] L5_300 f=399 s=757.7 kmh=101 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.12
+[DriveDiag] L5_300 f=399 t=13.30 s=757.7 d=3.1 kmh=101 drawn=1263 updateMs=1.5 renderMs=773
+[CueDiag] L5_300 f=400 s=758.6 kmh=101 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.12
+[DriveDiag] L5_300 f=400 t=13.33 s=758.6 d=3.1 kmh=101 drawn=1254 updateMs=1.4 renderMs=801
+[CueDiag] L5_300 f=401 s=759.6 kmh=102 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.11
+[DriveDiag] L5_300 f=401 t=13.37 s=759.6 d=3.2 kmh=102 drawn=1263 updateMs=1.3 renderMs=801
+[CueDiag] L5_300 f=402 s=760.5 kmh=103 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.10
+[DriveDiag] L5_300 f=402 t=13.40 s=760.5 d=3.2 kmh=103 drawn=1261 updateMs=1.2 renderMs=832
+[CueDiag] L5_300 f=403 s=761.5 kmh=103 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.09
+[DriveDiag] L5_300 f=403 t=13.43 s=761.5 d=3.2 kmh=103 drawn=1254 updateMs=1.4 renderMs=922
+[CueDiag] L5_300 f=404 s=762.5 kmh=104 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.08
+[DriveDiag] L5_300 f=404 t=13.47 s=762.5 d=3.2 kmh=104 drawn=1257 updateMs=1.3 renderMs=842
+[CueDiag] L5_300 f=405 s=763.4 kmh=105 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.07
+[DriveDiag] L5_300 f=405 t=13.50 s=763.4 d=3.2 kmh=105 drawn=1253 updateMs=1.2 renderMs=851
+[CueDiag] L5_300 f=406 s=764.4 kmh=105 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.07
+[DriveDiag] L5_300 f=406 t=13.53 s=764.4 d=3.1 kmh=105 drawn=1251 updateMs=1.2 renderMs=830
+[CueDiag] L5_300 f=407 s=765.4 kmh=106 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.06
+[DriveDiag] L5_300 f=407 t=13.57 s=765.4 d=3.1 kmh=106 drawn=1252 updateMs=1.4 renderMs=853
+[CueDiag] L5_300 f=408 s=766.4 kmh=107 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.06
+[DriveDiag] L5_300 f=408 t=13.60 s=766.4 d=3.1 kmh=107 drawn=1247 updateMs=1.7 renderMs=891
+[CueDiag] L5_300 f=409 s=767.4 kmh=107 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.05
+[DriveDiag] L5_300 f=409 t=13.63 s=767.4 d=3.1 kmh=107 drawn=1246 updateMs=1.2 renderMs=870
+[CueDiag] L5_300 f=410 s=768.4 kmh=108 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.05
+[DriveDiag] L5_300 f=410 t=13.67 s=768.4 d=3.1 kmh=108 drawn=1246 updateMs=1.4 renderMs=880
+[CueDiag] L5_300 f=411 s=769.4 kmh=108 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.04
+[DriveDiag] L5_300 f=411 t=13.70 s=769.4 d=3.1 kmh=108 drawn=1250 updateMs=1.2 renderMs=922
+[CueDiag] L5_300 f=412 s=770.4 kmh=109 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.04
+[DriveDiag] L5_300 f=412 t=13.73 s=770.4 d=3.0 kmh=109 drawn=1248 updateMs=1.2 renderMs=893
+[CueDiag] L5_300 f=413 s=771.4 kmh=110 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=413 t=13.77 s=771.4 d=3.0 kmh=110 drawn=1247 updateMs=1.3 renderMs=800
+[CueDiag] L5_300 f=414 s=772.4 kmh=110 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=414 t=13.80 s=772.4 d=3.0 kmh=110 drawn=1251 updateMs=1.2 renderMs=798
+[CueDiag] L5_300 f=415 s=773.4 kmh=111 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=415 t=13.83 s=773.4 d=2.9 kmh=111 drawn=1246 updateMs=1.3 renderMs=833
+[CueDiag] L5_300 f=416 s=774.5 kmh=112 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=416 t=13.87 s=774.5 d=2.9 kmh=112 drawn=1245 updateMs=11.1 renderMs=827
+[CueDiag] L5_300 f=417 s=775.5 kmh=112 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=417 t=13.90 s=775.5 d=2.9 kmh=112 drawn=1236 updateMs=8.6 renderMs=766
+[CueDiag] L5_300 f=418 s=776.5 kmh=113 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=418 t=13.93 s=776.5 d=2.8 kmh=113 drawn=1239 updateMs=1.2 renderMs=854
+[CueDiag] L5_300 f=419 s=777.6 kmh=114 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=419 t=13.97 s=777.6 d=2.8 kmh=114 drawn=1238 updateMs=1.2 renderMs=776
+[CueDiag] L5_300 f=420 s=778.6 kmh=114 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=420 t=14.00 s=778.6 d=2.8 kmh=114 drawn=1244 updateMs=15.9 renderMs=777
+[CueDiag] L5_300 f=421 s=779.7 kmh=115 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_300 f=421 t=14.03 s=779.7 d=2.7 kmh=115 drawn=1261 updateMs=1.4 renderMs=740
+[CueDiag] L5_300 f=422 s=780.8 kmh=115 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_300 f=422 t=14.07 s=780.8 d=2.7 kmh=115 drawn=1281 updateMs=13.0 renderMs=754
+[CueDiag] L5_300 f=423 s=781.8 kmh=116 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_300 f=423 t=14.10 s=781.8 d=2.6 kmh=116 drawn=1293 updateMs=12.6 renderMs=948
+[CueDiag] L5_300 f=424 s=782.9 kmh=117 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=424 t=14.13 s=782.9 d=2.6 kmh=117 drawn=1312 updateMs=17.4 renderMs=1031
+[CueDiag] L5_300 f=425 s=784.0 kmh=117 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=425 t=14.17 s=784.0 d=2.6 kmh=117 drawn=1308 updateMs=18.5 renderMs=1011
+[CueDiag] L5_300 f=426 s=785.1 kmh=118 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=426 t=14.20 s=785.1 d=2.5 kmh=118 drawn=1303 updateMs=17.7 renderMs=924
+[CueDiag] L5_300 f=427 s=786.2 kmh=118 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=427 t=14.23 s=786.2 d=2.5 kmh=118 drawn=1321 updateMs=16.2 renderMs=1032
+[CueDiag] L5_300 f=428 s=787.3 kmh=119 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=428 t=14.27 s=787.3 d=2.4 kmh=119 drawn=1335 updateMs=18.5 renderMs=1048
+[CueDiag] L5_300 f=429 s=788.4 kmh=120 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=429 t=14.30 s=788.4 d=2.4 kmh=120 drawn=1335 updateMs=20.1 renderMs=1075
+[CueDiag] L5_300 f=430 s=789.5 kmh=120 active=True waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=430 t=14.33 s=789.5 d=2.4 kmh=120 drawn=1302 updateMs=19.5 renderMs=1097
+[CueDiag] L5_300 f=431 s=790.6 kmh=121 active=True waited=0.13 timeScale=0.25 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=431 t=14.37 s=790.6 d=2.3 kmh=121 drawn=1279 updateMs=2.0 renderMs=1132
+[CueDiag] L5_300 f=432 s=790.6 kmh=121 active=True waited=0.13 timeScale=0.25 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=432 t=14.40 s=790.6 d=2.3 kmh=121 drawn=1285 updateMs=12.9 renderMs=1103
+[CueDiag] L5_300 f=433 s=791.2 kmh=121 active=True waited=0.20 timeScale=0.25 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=433 t=14.43 s=791.2 d=2.3 kmh=121 drawn=1285 updateMs=15.8 renderMs=1121
+[CueDiag] L5_300 f=434 s=791.2 kmh=121 active=True waited=0.20 timeScale=0.25 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=434 t=14.47 s=791.2 d=2.3 kmh=121 drawn=1278 updateMs=14.1 renderMs=1080
+[CueDiag] L5_300 f=435 s=791.7 kmh=121 active=True waited=0.27 timeScale=0.25 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=435 t=14.50 s=791.7 d=2.3 kmh=121 drawn=1277 updateMs=16.9 renderMs=1100
+[CueDiag] L5_300 f=436 s=791.7 kmh=121 active=True waited=0.27 timeScale=0.25 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=436 t=14.53 s=791.7 d=2.3 kmh=121 drawn=1279 updateMs=11.5 renderMs=1105
+[CueDiag] L5_300 f=437 s=792.3 kmh=122 active=True waited=0.33 timeScale=0.25 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=437 t=14.57 s=792.3 d=2.3 kmh=122 drawn=1270 updateMs=1.2 renderMs=1131
+[CueDiag] L5_300 f=438 s=792.3 kmh=122 active=True waited=0.33 timeScale=0.25 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=438 t=14.60 s=792.3 d=2.3 kmh=122 drawn=1273 updateMs=1.6 renderMs=1148
+[CueDiag] L5_300 f=439 s=792.9 kmh=122 active=True waited=0.40 timeScale=0.25 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=439 t=14.63 s=792.9 d=2.2 kmh=122 drawn=1269 updateMs=11.4 renderMs=1074
+[CueDiag] L5_300 f=440 s=792.9 kmh=122 active=True waited=0.40 timeScale=0.25 tap=True drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=440 t=14.67 s=792.9 d=2.2 kmh=122 drawn=1270 updateMs=10.1 renderMs=1108
+[CueDiag] L5_300 f=441 s=793.4 kmh=122 active=False waited=0.47 timeScale=0.25 tap=True drifting=True yawRate=0.03
+[DriveDiag] L5_300 f=441 t=14.70 s=793.4 d=2.2 kmh=122 drawn=1270 updateMs=6.7 renderMs=1141
+[CueDiag] L5_300 f=442 s=793.4 kmh=122 active=False waited=0.47 timeScale=1.00 tap=True drifting=True yawRate=0.03
+[DriveDiag] L5_300 f=442 t=14.73 s=793.4 d=2.2 kmh=122 drawn=1270 updateMs=8.7 renderMs=1163
+[CueDiag] L5_300 f=443 s=794.6 kmh=122 active=False waited=0.47 timeScale=1.00 tap=True drifting=True yawRate=0.04
+[DriveDiag] L5_300 f=443 t=14.77 s=794.6 d=2.2 kmh=122 drawn=1271 updateMs=16.1 renderMs=1242
+[CueDiag] L5_300 cue ended after 0.47 real s, tapped=True
+[CueDiag] L5_300 f=444 s=795.7 kmh=122 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.05
+[DriveDiag] L5_300 f=444 t=14.80 s=795.7 d=2.1 kmh=122 drawn=1265 updateMs=9.2 renderMs=1202
+[CueDiag] L5_300 f=445 s=796.8 kmh=122 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.05
+[DriveDiag] L5_300 f=445 t=14.83 s=796.8 d=2.1 kmh=122 drawn=1249 updateMs=13.9 renderMs=1206
+[CueDiag] L5_300 f=446 s=797.9 kmh=122 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.06
+[DriveDiag] L5_300 f=446 t=14.87 s=797.9 d=2.1 kmh=122 drawn=1216 updateMs=3.7 renderMs=1169
+[CueDiag] L5_300 f=447 s=799.1 kmh=122 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.06
+[DriveDiag] L5_300 f=447 t=14.90 s=799.1 d=2.0 kmh=122 drawn=1203 updateMs=4.7 renderMs=1144
+[CueDiag] L5_300 f=448 s=800.2 kmh=122 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.07
+[DriveDiag] L5_300 f=448 t=14.93 s=800.2 d=2.0 kmh=122 drawn=1184 updateMs=7.0 renderMs=1149
+[CueDiag] L5_300 f=449 s=801.3 kmh=122 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.07
+[DriveDiag] L5_300 f=449 t=14.97 s=801.3 d=1.9 kmh=122 drawn=1182 updateMs=1.6 renderMs=1196
+[CueDiag] L5_300 f=450 s=802.5 kmh=122 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.05
+[DriveDiag] L5_300 f=450 t=15.00 s=802.5 d=1.9 kmh=122 drawn=1181 updateMs=1.6 renderMs=1229
+[CueDiag] L5_300 f=451 s=803.6 kmh=123 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.01
+[DriveDiag] L5_300 f=451 t=15.03 s=803.6 d=1.9 kmh=123 drawn=1178 updateMs=1.6 renderMs=1245
+[CueDiag] L5_300 f=452 s=804.7 kmh=123 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.11
+[DriveDiag] L5_300 f=452 t=15.07 s=804.7 d=1.8 kmh=123 drawn=1177 updateMs=1.4 renderMs=1174
+[CueDiag] L5_300 f=453 s=805.9 kmh=123 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.23
+[DriveDiag] L5_300 f=453 t=15.10 s=805.9 d=1.8 kmh=123 drawn=1176 updateMs=1.4 renderMs=1232
+[CueDiag] L5_300 f=454 s=807.0 kmh=123 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.42
+[DriveDiag] L5_300 f=454 t=15.13 s=807.0 d=1.8 kmh=123 drawn=1176 updateMs=1.5 renderMs=1235
+[CueDiag] L5_300 f=455 s=808.2 kmh=123 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.61
+[DriveDiag] L5_300 f=455 t=15.17 s=808.2 d=1.7 kmh=123 drawn=1176 updateMs=1.5 renderMs=1195
+[CueDiag] L5_300 f=456 s=809.3 kmh=123 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.76
+[DriveDiag] L5_300 f=456 t=15.20 s=809.3 d=1.7 kmh=123 drawn=1176 updateMs=1.5 renderMs=1210
+[CueDiag] L5_300 f=457 s=810.4 kmh=123 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.90
+[DriveDiag] L5_300 f=457 t=15.23 s=810.4 d=1.6 kmh=123 drawn=1176 updateMs=1.4 renderMs=1167
+[CueDiag] L5_300 f=458 s=811.6 kmh=122 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.01
+[DriveDiag] L5_300 f=458 t=15.27 s=811.6 d=1.6 kmh=122 drawn=1176 updateMs=1.4 renderMs=1191
+[CueDiag] L5_300 f=459 s=812.7 kmh=122 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.10
+[DriveDiag] L5_300 f=459 t=15.30 s=812.7 d=1.6 kmh=122 drawn=1176 updateMs=1.9 renderMs=1220
+[CueDiag] L5_300 f=460 s=813.8 kmh=121 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.19
+[DriveDiag] L5_300 f=460 t=15.33 s=813.8 d=1.5 kmh=121 drawn=1176 updateMs=1.6 renderMs=1233
+[CueDiag] L5_300 f=461 s=815.0 kmh=120 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.26
+[DriveDiag] L5_300 f=461 t=15.37 s=815.0 d=1.4 kmh=120 drawn=1176 updateMs=1.4 renderMs=1262
+[CueDiag] L5_300 f=462 s=816.1 kmh=119 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.32
+[DriveDiag] L5_300 f=462 t=15.40 s=816.1 d=1.4 kmh=119 drawn=1183 updateMs=1.5 renderMs=1141
+[CueDiag] L5_300 f=463 s=817.2 kmh=118 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.37
+[DriveDiag] L5_300 f=463 t=15.43 s=817.2 d=1.3 kmh=118 drawn=1215 updateMs=1.4 renderMs=1100
+[CueDiag] L5_300 f=464 s=818.4 kmh=116 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.40
+[DriveDiag] L5_300 f=464 t=15.47 s=818.4 d=1.2 kmh=116 drawn=1263 updateMs=1.5 renderMs=1145
+[CueDiag] L5_300 f=465 s=819.5 kmh=114 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.40
+[DriveDiag] L5_300 f=465 t=15.50 s=819.5 d=1.1 kmh=114 drawn=1269 updateMs=2.0 renderMs=1083
+[CueDiag] L5_300 f=466 s=820.6 kmh=113 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.37
+[DriveDiag] L5_300 f=466 t=15.53 s=820.6 d=1.0 kmh=113 drawn=1276 updateMs=1.5 renderMs=1004
+[CueDiag] L5_300 f=467 s=821.7 kmh=111 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.32
+[DriveDiag] L5_300 f=467 t=15.57 s=821.7 d=0.9 kmh=111 drawn=1282 updateMs=2.0 renderMs=1009
+[CueDiag] L5_300 f=468 s=822.8 kmh=109 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.26
+[DriveDiag] L5_300 f=468 t=15.60 s=822.8 d=0.8 kmh=109 drawn=1273 updateMs=1.4 renderMs=1086
+[CueDiag] L5_300 f=469 s=823.9 kmh=107 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.18
+[DriveDiag] L5_300 f=469 t=15.63 s=823.9 d=0.8 kmh=107 drawn=1300 updateMs=3.4 renderMs=969
+[CueDiag] L5_300 f=470 s=825.0 kmh=105 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.10
+[DriveDiag] L5_300 f=470 t=15.67 s=825.0 d=0.7 kmh=105 drawn=1332 updateMs=1.4 renderMs=826
+[CueDiag] L5_300 f=471 s=826.0 kmh=103 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.01
+[DriveDiag] L5_300 f=471 t=15.70 s=826.0 d=0.6 kmh=103 drawn=1335 updateMs=1.9 renderMs=866
+[CueDiag] L5_300 f=472 s=827.1 kmh=101 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.92
+[DriveDiag] L5_300 f=472 t=15.73 s=827.1 d=0.6 kmh=101 drawn=1329 updateMs=1.8 renderMs=751
+[CueDiag] L5_300 f=473 s=828.2 kmh=100 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.82
+[DriveDiag] L5_300 f=473 t=15.77 s=828.2 d=0.6 kmh=100 drawn=1330 updateMs=1.8 renderMs=730
+[CueDiag] L5_300 f=474 s=829.2 kmh=98 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.74
+[DriveDiag] L5_300 f=474 t=15.80 s=829.2 d=0.5 kmh=98 drawn=1331 updateMs=1.5 renderMs=722
+[CueDiag] L5_300 f=475 s=830.3 kmh=97 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.66
+[DriveDiag] L5_300 f=475 t=15.83 s=830.3 d=0.5 kmh=97 drawn=1330 updateMs=1.4 renderMs=723
+[CueDiag] L5_300 f=476 s=831.3 kmh=96 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.58
+[DriveDiag] L5_300 f=476 t=15.87 s=831.3 d=0.5 kmh=96 drawn=1328 updateMs=1.4 renderMs=711
+[CueDiag] L5_300 f=477 s=832.4 kmh=95 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.52
+[DriveDiag] L5_300 f=477 t=15.90 s=832.4 d=0.4 kmh=95 drawn=1330 updateMs=1.8 renderMs=716
+[CueDiag] L5_300 f=478 s=833.4 kmh=95 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.47
+[DriveDiag] L5_300 f=478 t=15.93 s=833.4 d=0.4 kmh=95 drawn=1326 updateMs=1.4 renderMs=745
+[CueDiag] L5_300 f=479 s=834.4 kmh=94 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.42
+[DriveDiag] L5_300 f=479 t=15.97 s=834.4 d=0.4 kmh=94 drawn=1320 updateMs=1.4 renderMs=737
+[CueDiag] L5_300 f=480 s=835.4 kmh=93 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.39
+[DriveDiag] L5_300 f=480 t=16.00 s=835.4 d=0.4 kmh=93 drawn=1312 updateMs=1.7 renderMs=810
+[CueDiag] L5_300 f=481 s=836.4 kmh=93 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.37
+[DriveDiag] L5_300 f=481 t=16.03 s=836.4 d=0.4 kmh=93 drawn=1306 updateMs=1.9 renderMs=733
+[CueDiag] L5_300 f=482 s=837.4 kmh=92 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.35
+[DriveDiag] L5_300 f=482 t=16.07 s=837.4 d=0.4 kmh=92 drawn=1298 updateMs=1.9 renderMs=712
+[CueDiag] L5_300 f=483 s=838.4 kmh=92 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.35
+[DriveDiag] L5_300 f=483 t=16.10 s=838.4 d=0.4 kmh=92 drawn=1287 updateMs=1.5 renderMs=722
+[CueDiag] L5_300 f=484 s=839.4 kmh=92 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.35
+[DriveDiag] L5_300 f=484 t=16.13 s=839.4 d=0.4 kmh=92 drawn=1276 updateMs=1.5 renderMs=711
+[CueDiag] L5_300 f=485 s=840.3 kmh=91 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.35
+[DriveDiag] L5_300 f=485 t=16.17 s=840.3 d=0.5 kmh=91 drawn=1274 updateMs=1.4 renderMs=782
+[CueDiag] L5_300 f=486 s=841.3 kmh=91 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.36
+[DriveDiag] L5_300 f=486 t=16.20 s=841.3 d=0.5 kmh=91 drawn=1271 updateMs=1.5 renderMs=727
+[CueDiag] L5_300 f=487 s=842.2 kmh=90 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.38
+[DriveDiag] L5_300 f=487 t=16.23 s=842.2 d=0.5 kmh=90 drawn=1260 updateMs=1.5 renderMs=719
+[CueDiag] L5_300 f=488 s=843.2 kmh=90 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.39
+[DriveDiag] L5_300 f=488 t=16.27 s=843.2 d=0.5 kmh=90 drawn=1262 updateMs=1.4 renderMs=709
+[CueDiag] L5_300 f=489 s=844.1 kmh=89 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.41
+[DriveDiag] L5_300 f=489 t=16.30 s=844.1 d=0.5 kmh=89 drawn=1264 updateMs=1.5 renderMs=736
+[CueDiag] L5_300 f=490 s=845.1 kmh=89 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.43
+[DriveDiag] L5_300 f=490 t=16.33 s=845.1 d=0.6 kmh=89 drawn=1263 updateMs=1.7 renderMs=689
+[CueDiag] L5_300 f=491 s=846.0 kmh=88 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.45
+[DriveDiag] L5_300 f=491 t=16.37 s=846.0 d=0.6 kmh=88 drawn=1264 updateMs=1.3 renderMs=707
+[CueDiag] L5_300 f=492 s=846.9 kmh=88 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.46
+[DriveDiag] L5_300 f=492 t=16.40 s=846.9 d=0.6 kmh=88 drawn=1266 updateMs=1.5 renderMs=700
+[CueDiag] L5_300 f=493 s=847.8 kmh=87 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.48
+[DriveDiag] L5_300 f=493 t=16.43 s=847.8 d=0.7 kmh=87 drawn=1267 updateMs=1.4 renderMs=721
+[CueDiag] L5_300 f=494 s=848.7 kmh=87 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.49
+[DriveDiag] L5_300 f=494 t=16.47 s=848.7 d=0.7 kmh=87 drawn=1270 updateMs=1.4 renderMs=704
+[CueDiag] L5_300 f=495 s=849.6 kmh=86 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.50
+[DriveDiag] L5_300 f=495 t=16.50 s=849.6 d=0.8 kmh=86 drawn=1271 updateMs=1.4 renderMs=745
+[CueDiag] L5_300 f=496 s=850.5 kmh=85 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.52
+[DriveDiag] L5_300 f=496 t=16.53 s=850.5 d=0.8 kmh=85 drawn=1271 updateMs=1.5 renderMs=748
+[CueDiag] L5_300 f=497 s=851.4 kmh=85 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.52
+[DriveDiag] L5_300 f=497 t=16.57 s=851.4 d=0.8 kmh=85 drawn=1270 updateMs=1.4 renderMs=709
+[CueDiag] L5_300 f=498 s=852.3 kmh=84 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.53
+[DriveDiag] L5_300 f=498 t=16.60 s=852.3 d=0.9 kmh=84 drawn=1275 updateMs=1.9 renderMs=687
+[CueDiag] L5_300 f=499 s=853.1 kmh=84 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.54
+[DriveDiag] L5_300 f=499 t=16.63 s=853.1 d=0.9 kmh=84 drawn=1274 updateMs=1.5 renderMs=673
+[CueDiag] L5_300 f=500 s=854.0 kmh=83 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.54
+[DriveDiag] L5_300 f=500 t=16.67 s=854.0 d=1.0 kmh=83 drawn=1273 updateMs=1.4 renderMs=688
+[CueDiag] L5_300 f=501 s=854.9 kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.54
+[DriveDiag] L5_300 f=501 t=16.70 s=854.9 d=1.0 kmh=82 drawn=1274 updateMs=1.4 renderMs=679
+[CueDiag] L5_300 f=502 s=855.7 kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.54
+[DriveDiag] L5_300 f=502 t=16.73 s=855.7 d=1.1 kmh=82 drawn=1275 updateMs=1.4 renderMs=719
+[CueDiag] L5_300 f=503 s=856.6 kmh=81 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.54
+[DriveDiag] L5_300 f=503 t=16.77 s=856.6 d=1.1 kmh=81 drawn=1282 updateMs=1.4 renderMs=692
+[CueDiag] L5_300 f=504 s=857.4 kmh=81 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.54
+[DriveDiag] L5_300 f=504 t=16.80 s=857.4 d=1.2 kmh=81 drawn=1278 updateMs=1.4 renderMs=698
+[CueDiag] L5_300 f=505 s=858.2 kmh=80 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.53
+[DriveDiag] L5_300 f=505 t=16.83 s=858.2 d=1.3 kmh=80 drawn=1276 updateMs=1.4 renderMs=708
+[CueDiag] L5_300 f=506 s=859.1 kmh=79 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.53
+[DriveDiag] L5_300 f=506 t=16.87 s=859.1 d=1.3 kmh=79 drawn=1278 updateMs=1.5 renderMs=709
+[CueDiag] L5_300 f=507 s=859.9 kmh=79 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.53
+[DriveDiag] L5_300 f=507 t=16.90 s=859.9 d=1.4 kmh=79 drawn=1284 updateMs=1.9 renderMs=692
+[CueDiag] L5_300 f=508 s=860.7 kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.52
+[DriveDiag] L5_300 f=508 t=16.93 s=860.7 d=1.4 kmh=78 drawn=1283 updateMs=1.4 renderMs=728
+[CueDiag] L5_300 f=509 s=861.5 kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.52
+[DriveDiag] L5_300 f=509 t=16.97 s=861.5 d=1.5 kmh=78 drawn=1284 updateMs=1.4 renderMs=715
+[CueDiag] L5_300 f=510 s=862.3 kmh=77 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.52
+[DriveDiag] L5_300 f=510 t=17.00 s=862.3 d=1.5 kmh=77 drawn=1282 updateMs=1.5 renderMs=690
+[CueDiag] L5_300 f=511 s=863.1 kmh=77 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.51
+[DriveDiag] L5_300 f=511 t=17.03 s=863.1 d=1.6 kmh=77 drawn=1290 updateMs=1.4 renderMs=793
+[CueDiag] L5_300 f=512 s=863.9 kmh=76 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.51
+[DriveDiag] L5_300 f=512 t=17.07 s=863.9 d=1.6 kmh=76 drawn=1284 updateMs=1.7 renderMs=768
+[CueDiag] L5_300 f=513 s=864.7 kmh=76 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.50
+[DriveDiag] L5_300 f=513 t=17.10 s=864.7 d=1.7 kmh=76 drawn=1286 updateMs=1.5 renderMs=690
+[CueDiag] L5_300 f=514 s=865.4 kmh=75 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.50
+[DriveDiag] L5_300 f=514 t=17.13 s=865.4 d=1.7 kmh=75 drawn=1289 updateMs=1.3 renderMs=750
+[CueDiag] L5_300 f=515 s=866.2 kmh=75 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.50
+[DriveDiag] L5_300 f=515 t=17.17 s=866.2 d=1.8 kmh=75 drawn=1298 updateMs=1.4 renderMs=855
+[CueDiag] L5_300 f=516 s=867.0 kmh=74 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.49
+[DriveDiag] L5_300 f=516 t=17.20 s=867.0 d=1.8 kmh=74 drawn=1299 updateMs=1.7 renderMs=777
+[CueDiag] L5_300 f=517 s=867.7 kmh=74 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.49
+[DriveDiag] L5_300 f=517 t=17.23 s=867.7 d=1.9 kmh=74 drawn=1303 updateMs=1.5 renderMs=925
+[CueDiag] L5_300 f=518 s=868.5 kmh=73 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.49
+[DriveDiag] L5_300 f=518 t=17.27 s=868.5 d=1.9 kmh=73 drawn=1305 updateMs=1.6 renderMs=726
+[CueDiag] L5_300 f=519 s=869.3 kmh=73 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.48
+[DriveDiag] L5_300 f=519 t=17.30 s=869.3 d=1.9 kmh=73 drawn=1311 updateMs=1.6 renderMs=715
+[CueDiag] L5_300 f=520 s=870.0 kmh=73 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.48
+[DriveDiag] L5_300 f=520 t=17.33 s=870.0 d=2.0 kmh=73 drawn=1305 updateMs=1.5 renderMs=717
+[CueDiag] L5_300 f=521 s=870.7 kmh=72 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.48
+[DriveDiag] L5_300 f=521 t=17.37 s=870.7 d=2.0 kmh=72 drawn=1308 updateMs=1.3 renderMs=730
+[CueDiag] L5_300 f=522 s=871.4 kmh=72 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.48
+[DriveDiag] L5_300 f=522 t=17.40 s=871.4 d=2.1 kmh=72 drawn=1314 updateMs=1.3 renderMs=732
+[CueDiag] L5_300 f=523 s=872.2 kmh=71 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.47
+[DriveDiag] L5_300 f=523 t=17.43 s=872.2 d=2.1 kmh=71 drawn=1309 updateMs=1.4 renderMs=736
+[CueDiag] L5_300 f=524 s=872.9 kmh=71 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.47
+[DriveDiag] L5_300 f=524 t=17.47 s=872.9 d=2.1 kmh=71 drawn=1310 updateMs=1.3 renderMs=740
+[CueDiag] L5_300 f=525 s=873.6 kmh=71 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.47
+[DriveDiag] L5_300 f=525 t=17.50 s=873.6 d=2.2 kmh=71 drawn=1312 updateMs=1.3 renderMs=749
+[CueDiag] L5_300 f=526 s=874.3 kmh=70 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.46
+[DriveDiag] L5_300 f=526 t=17.53 s=874.3 d=2.2 kmh=70 drawn=1309 updateMs=1.6 renderMs=752
+[CueDiag] L5_300 f=527 s=875.1 kmh=70 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.46
+[DriveDiag] L5_300 f=527 t=17.57 s=875.1 d=2.2 kmh=70 drawn=1313 updateMs=1.4 renderMs=784
+[CueDiag] L5_300 f=528 s=875.7 kmh=70 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.46
+[DriveDiag] L5_300 f=528 t=17.60 s=875.7 d=2.3 kmh=70 drawn=1315 updateMs=1.3 renderMs=731
+[CueDiag] L5_300 f=529 s=876.5 kmh=69 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.45
+[DriveDiag] L5_300 f=529 t=17.63 s=876.5 d=2.3 kmh=69 drawn=1316 updateMs=1.3 renderMs=792
+[CueDiag] L5_300 f=530 s=877.2 kmh=69 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.45
+[DriveDiag] L5_300 f=530 t=17.67 s=877.2 d=2.3 kmh=69 drawn=1306 updateMs=1.2 renderMs=762
+[CueDiag] L5_300 f=531 s=877.8 kmh=69 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.44
+[DriveDiag] L5_300 f=531 t=17.70 s=877.8 d=2.4 kmh=69 drawn=1303 updateMs=1.3 renderMs=761
+[CueDiag] L5_300 f=532 s=878.6 kmh=68 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.44
+[DriveDiag] L5_300 f=532 t=17.73 s=878.6 d=2.4 kmh=68 drawn=1304 updateMs=1.2 renderMs=753
+[CueDiag] L5_300 f=533 s=879.3 kmh=68 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.44
+[DriveDiag] L5_300 f=533 t=17.77 s=879.3 d=2.4 kmh=68 drawn=1300 updateMs=1.3 renderMs=754
+[CueDiag] L5_300 f=534 s=879.9 kmh=68 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.43
+[DriveDiag] L5_300 f=534 t=17.80 s=879.9 d=2.4 kmh=68 drawn=1294 updateMs=1.3 renderMs=739
+[CueDiag] L5_300 f=535 s=880.6 kmh=67 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.43
+[DriveDiag] L5_300 f=535 t=17.83 s=880.6 d=2.4 kmh=67 drawn=1291 updateMs=1.3 renderMs=765
+[CueDiag] L5_300 f=536 s=881.2 kmh=67 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.42
+[DriveDiag] L5_300 f=536 t=17.87 s=881.2 d=2.4 kmh=67 drawn=1292 updateMs=1.5 renderMs=835
+[CueDiag] L5_300 f=537 s=881.9 kmh=67 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.42
+[DriveDiag] L5_300 f=537 t=17.90 s=881.9 d=2.5 kmh=67 drawn=1289 updateMs=1.3 renderMs=779
+[CueDiag] L5_300 f=538 s=882.6 kmh=67 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.38
+[DriveDiag] L5_300 f=538 t=17.93 s=882.6 d=2.5 kmh=67 drawn=1291 updateMs=1.2 renderMs=737
+[CueDiag] L5_300 f=539 s=883.2 kmh=67 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.34
+[DriveDiag] L5_300 f=539 t=17.97 s=883.2 d=2.5 kmh=67 drawn=1299 updateMs=1.2 renderMs=797
+[CueDiag] L5_300 f=540 s=883.9 kmh=67 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.32
+[DriveDiag] L5_300 f=540 t=18.00 s=883.9 d=2.5 kmh=67 drawn=1300 updateMs=1.3 renderMs=768
+[CueDiag] L5_300 f=541 s=884.6 kmh=67 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.19
+[DriveDiag] L5_300 f=541 t=18.03 s=884.6 d=2.5 kmh=67 drawn=1298 updateMs=1.3 renderMs=772
+[CueDiag] L5_300 f=542 s=885.2 kmh=67 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.09
+[DriveDiag] L5_300 f=542 t=18.07 s=885.2 d=2.5 kmh=67 drawn=1314 updateMs=1.2 renderMs=758
+[CueDiag] L5_300 f=543 s=885.9 kmh=67 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.02
+[DriveDiag] L5_300 f=543 t=18.10 s=885.9 d=2.5 kmh=67 drawn=1305 updateMs=1.2 renderMs=757
+[CueDiag] L5_300 f=544 s=886.5 kmh=67 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.12
+[DriveDiag] L5_300 f=544 t=18.13 s=886.5 d=2.5 kmh=67 drawn=1305 updateMs=1.3 renderMs=766
+[CueDiag] L5_300 f=545 s=887.2 kmh=68 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.26
+[DriveDiag] L5_300 f=545 t=18.17 s=887.2 d=2.5 kmh=68 drawn=1309 updateMs=1.2 renderMs=748
+[CueDiag] L5_300 f=546 s=887.8 kmh=68 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.35
+[DriveDiag] L5_300 f=546 t=18.20 s=887.8 d=2.5 kmh=68 drawn=1308 updateMs=1.2 renderMs=781
+[CueDiag] L5_300 f=547 s=888.5 kmh=69 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.49
+[DriveDiag] L5_300 f=547 t=18.23 s=888.5 d=2.5 kmh=69 drawn=1315 updateMs=1.5 renderMs=795
+[CueDiag] L5_300 f=548 s=889.2 kmh=70 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.59
+[DriveDiag] L5_300 f=548 t=18.27 s=889.2 d=2.5 kmh=70 drawn=1316 updateMs=1.3 renderMs=766
+[CueDiag] L5_300 f=549 s=889.7 kmh=70 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.65
+[DriveDiag] L5_300 f=549 t=18.30 s=889.7 d=2.5 kmh=70 drawn=1316 updateMs=1.3 renderMs=772
+[CueDiag] L5_300 f=550 s=890.4 kmh=71 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.69
+[DriveDiag] L5_300 f=550 t=18.33 s=890.4 d=2.5 kmh=71 drawn=1318 updateMs=1.3 renderMs=723
+[CueDiag] L5_300 f=551 s=891.1 kmh=72 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.69
+[DriveDiag] L5_300 f=551 t=18.37 s=891.1 d=2.5 kmh=72 drawn=1323 updateMs=1.2 renderMs=716
+[CueDiag] L5_300 f=552 s=891.7 kmh=72 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.65
+[DriveDiag] L5_300 f=552 t=18.40 s=891.7 d=2.5 kmh=72 drawn=1321 updateMs=1.2 renderMs=783
+[CueDiag] L5_300 f=553 s=892.3 kmh=73 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.59
+[DriveDiag] L5_300 f=553 t=18.43 s=892.3 d=2.6 kmh=73 drawn=1320 updateMs=1.2 renderMs=770
+[CueDiag] L5_300 f=554 s=893.0 kmh=73 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.52
+[DriveDiag] L5_300 f=554 t=18.47 s=893.0 d=2.6 kmh=73 drawn=1326 updateMs=1.3 renderMs=754
+[CueDiag] L5_300 f=555 s=893.6 kmh=73 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.44
+[DriveDiag] L5_300 f=555 t=18.50 s=893.6 d=2.6 kmh=73 drawn=1320 updateMs=1.2 renderMs=744
+[CueDiag] L5_300 f=556 s=894.3 kmh=74 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.36
+[DriveDiag] L5_300 f=556 t=18.53 s=894.3 d=2.6 kmh=74 drawn=1322 updateMs=1.3 renderMs=761
+[CueDiag] L5_300 f=557 s=895.0 kmh=74 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.27
+[DriveDiag] L5_300 f=557 t=18.57 s=895.0 d=2.7 kmh=74 drawn=1321 updateMs=1.3 renderMs=787
+[CueDiag] L5_300 f=558 s=895.6 kmh=74 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.19
+[DriveDiag] L5_300 f=558 t=18.60 s=895.6 d=2.7 kmh=74 drawn=1320 updateMs=1.2 renderMs=851
+[CueDiag] L5_300 f=559 s=896.3 kmh=75 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.12
+[DriveDiag] L5_300 f=559 t=18.63 s=896.3 d=2.8 kmh=75 drawn=1315 updateMs=1.2 renderMs=861
+[CueDiag] L5_300 f=560 s=897.0 kmh=75 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.08
+[DriveDiag] L5_300 f=560 t=18.67 s=897.0 d=2.8 kmh=75 drawn=1310 updateMs=1.3 renderMs=827
+[CueDiag] L5_300 f=561 s=897.7 kmh=76 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.05
+[DriveDiag] L5_300 f=561 t=18.70 s=897.7 d=2.8 kmh=76 drawn=1311 updateMs=1.2 renderMs=811
+[CueDiag] L5_300 f=562 s=898.4 kmh=77 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.01
+[DriveDiag] L5_300 f=562 t=18.73 s=898.4 d=2.9 kmh=77 drawn=1295 updateMs=1.3 renderMs=821
+[CueDiag] L5_300 f=563 s=899.1 kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.01
+[DriveDiag] L5_300 f=563 t=18.77 s=899.1 d=2.9 kmh=78 drawn=1284 updateMs=1.3 renderMs=880
+[CueDiag] L5_300 f=564 s=899.8 kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.03
+[DriveDiag] L5_300 f=564 t=18.80 s=899.8 d=2.9 kmh=78 drawn=1284 updateMs=1.3 renderMs=945
+[CueDiag] L5_300 f=565 s=900.6 kmh=79 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.05
+[DriveDiag] L5_300 f=565 t=18.83 s=900.6 d=3.0 kmh=79 drawn=1272 updateMs=6.3 renderMs=969
+[CueDiag] L5_300 f=566 s=901.3 kmh=80 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.07
+[DriveDiag] L5_300 f=566 t=18.87 s=901.3 d=3.0 kmh=80 drawn=1265 updateMs=1.3 renderMs=1015
+[CueDiag] L5_300 f=567 s=902.1 kmh=81 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.08
+[DriveDiag] L5_300 f=567 t=18.90 s=902.1 d=3.0 kmh=81 drawn=1261 updateMs=1.6 renderMs=1081
+[CueDiag] L5_300 f=568 s=902.8 kmh=81 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.08
+[DriveDiag] L5_300 f=568 t=18.93 s=902.8 d=3.0 kmh=81 drawn=1265 updateMs=1.5 renderMs=1157
+[CueDiag] L5_300 f=569 s=903.6 kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.08
+[DriveDiag] L5_300 f=569 t=18.97 s=903.6 d=3.1 kmh=82 drawn=1248 updateMs=1.4 renderMs=1199
+[CueDiag] L5_300 f=570 s=904.3 kmh=83 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.08
+[DriveDiag] L5_300 f=570 t=19.00 s=904.3 d=3.1 kmh=83 drawn=1239 updateMs=1.3 renderMs=1115
+[CueDiag] L5_300 f=571 s=905.1 kmh=84 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.08
+[DriveDiag] L5_300 f=571 t=19.03 s=905.1 d=3.1 kmh=84 drawn=1216 updateMs=1.3 renderMs=1125
+[CueDiag] L5_300 f=572 s=905.9 kmh=84 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.08
+[DriveDiag] L5_300 f=572 t=19.07 s=905.9 d=3.1 kmh=84 drawn=1205 updateMs=1.5 renderMs=1108
+[CueDiag] L5_300 f=573 s=906.7 kmh=85 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.07
+[DriveDiag] L5_300 f=573 t=19.10 s=906.7 d=3.1 kmh=85 drawn=1198 updateMs=1.3 renderMs=1131
+[CueDiag] L5_300 f=574 s=907.5 kmh=86 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.07
+[DriveDiag] L5_300 f=574 t=19.13 s=907.5 d=3.0 kmh=86 drawn=1189 updateMs=1.2 renderMs=1116
+[CueDiag] L5_300 f=575 s=908.3 kmh=86 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.06
+[DriveDiag] L5_300 f=575 t=19.17 s=908.3 d=3.0 kmh=86 drawn=1192 updateMs=1.3 renderMs=1166
+[CueDiag] L5_300 f=576 s=909.1 kmh=87 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.06
+[DriveDiag] L5_300 f=576 t=19.20 s=909.1 d=3.0 kmh=87 drawn=1192 updateMs=1.4 renderMs=1167
+[CueDiag] L5_300 f=577 s=909.9 kmh=88 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.05
+[DriveDiag] L5_300 f=577 t=19.23 s=909.9 d=3.0 kmh=88 drawn=1187 updateMs=1.5 renderMs=1116
+[CueDiag] L5_300 f=578 s=910.7 kmh=89 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.04
+[DriveDiag] L5_300 f=578 t=19.27 s=910.7 d=3.0 kmh=89 drawn=1183 updateMs=1.3 renderMs=1091
+[CueDiag] L5_300 f=579 s=911.5 kmh=89 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.04
+[DriveDiag] L5_300 f=579 t=19.30 s=911.5 d=3.0 kmh=89 drawn=1197 updateMs=1.3 renderMs=1192
+[CueDiag] L5_300 f=580 s=912.4 kmh=90 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=580 t=19.33 s=912.4 d=2.9 kmh=90 drawn=1208 updateMs=1.3 renderMs=1094
+[CueDiag] L5_300 f=581 s=913.2 kmh=91 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_300 f=581 t=19.37 s=913.2 d=2.9 kmh=91 drawn=1218 updateMs=1.4 renderMs=1095
+[CueDiag] L5_300 f=582 s=914.0 kmh=91 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=582 t=19.40 s=914.0 d=2.9 kmh=91 drawn=1239 updateMs=1.6 renderMs=1092
+[CueDiag] L5_300 f=583 s=914.9 kmh=92 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.02
+[DriveDiag] L5_300 f=583 t=19.43 s=914.9 d=2.8 kmh=92 drawn=1232 updateMs=1.2 renderMs=1097
+[CueDiag] L5_300 f=584 s=915.7 kmh=93 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=584 t=19.47 s=915.7 d=2.8 kmh=93 drawn=1262 updateMs=1.2 renderMs=1039
+[CueDiag] L5_300 f=585 s=916.6 kmh=93 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=585 t=19.50 s=916.6 d=2.8 kmh=93 drawn=1269 updateMs=15.9 renderMs=1079
+[CueDiag] L5_300 f=586 s=917.5 kmh=94 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_300 f=586 t=19.53 s=917.5 d=2.7 kmh=94 drawn=1268 updateMs=14.6 renderMs=1029
+[CueDiag] L5_300 f=587 s=918.4 kmh=95 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_300 f=587 t=19.57 s=918.4 d=2.7 kmh=95 drawn=1266 updateMs=1.3 renderMs=1052
+[CueDiag] L5_300 f=588 s=919.2 kmh=96 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_300 f=588 t=19.60 s=919.2 d=2.7 kmh=96 drawn=1259 updateMs=18.4 renderMs=1030
+[CueDiag] L5_300 f=589 s=920.1 kmh=96 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=589 t=19.63 s=920.1 d=2.6 kmh=96 drawn=1271 updateMs=15.8 renderMs=1003
+[CueDiag] L5_300 f=590 s=921.0 kmh=97 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=590 t=19.67 s=921.0 d=2.6 kmh=97 drawn=1273 updateMs=1.3 renderMs=955
+[CueDiag] L5_300 f=591 s=921.9 kmh=98 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_300 f=591 t=19.70 s=921.9 d=2.6 kmh=98 drawn=1268 updateMs=10.9 renderMs=895
+[CueDiag] L5_300 f=592 s=922.8 kmh=98 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=592 t=19.73 s=922.8 d=2.5 kmh=98 drawn=1267 updateMs=1.2 renderMs=938
+[CueDiag] L5_300 f=593 s=923.7 kmh=99 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=593 t=19.77 s=923.7 d=2.5 kmh=99 drawn=1269 updateMs=1.3 renderMs=986
+[CueDiag] L5_300 f=594 s=924.7 kmh=100 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=594 t=19.80 s=924.7 d=2.4 kmh=100 drawn=1260 updateMs=1.6 renderMs=919
+[CueDiag] L5_300 f=595 s=925.6 kmh=100 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_300 f=595 t=19.83 s=925.6 d=2.4 kmh=100 drawn=1260 updateMs=1.5 renderMs=969
+[CueDiag] L5_300 f=596 s=926.5 kmh=101 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.03
+[DriveDiag] L5_300 f=596 t=19.87 s=926.5 d=2.4 kmh=101 drawn=1264 updateMs=7.8 renderMs=907
+[CueDiag] L5_300 f=597 s=927.5 kmh=102 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.03
+[DriveDiag] L5_300 f=597 t=19.90 s=927.5 d=2.3 kmh=102 drawn=1253 updateMs=4.8 renderMs=921
+[CueDiag] L5_300 f=598 s=928.4 kmh=102 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.03
+[DriveDiag] L5_300 f=598 t=19.93 s=928.4 d=2.3 kmh=102 drawn=1257 updateMs=1.2 renderMs=912
+[CueDiag] L5_300 f=599 s=929.3 kmh=103 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.03
+[DriveDiag] L5_300 f=599 t=19.97 s=929.3 d=2.2 kmh=103 drawn=1254 updateMs=1.3 renderMs=921
+[LookCapture] done: 0 frames, 0 failed
