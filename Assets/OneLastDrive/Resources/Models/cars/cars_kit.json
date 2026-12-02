@@ -50,7 +50,7 @@
     {
       "name": "volta_arc",
       "display_name": "Volta Arc",
-      "size": [2.119, 1.606, 4.26],
+      "size": [2.119, 1.609, 4.26],
       "kind": "car",
       "brand": "Volta",
       "texture": "volta_arc_color"
@@ -58,7 +58,7 @@
     {
       "name": "pioneer_wanderer",
       "display_name": "Pioneer Wanderer RV",
-      "size": [2.52, 3.12, 7.4],
+      "size": [2.52, 3.123, 7.4],
       "kind": "car",
       "brand": "Pioneer Coach",
       "texture": "pioneer_wanderer_color"
@@ -66,7 +66,7 @@
     {
       "name": "halvorsen_titan18",
       "display_name": "Halvorsen Titan 18",
-      "size": [3.237, 4.126, 8.601],
+      "size": [3.237, 4.138, 8.601],
       "kind": "car",
       "brand": "Halvorsen Freight",
       "texture": "halvorsen_titan18_color"
@@ -82,7 +82,7 @@
     {
       "name": "rust_saints_raider",
       "display_name": "Rust Saints Raider",
-      "size": [2.137, 1.889, 5.4],
+      "size": [2.137, 1.894, 5.4],
       "kind": "gang",
       "brand": "Rust Saints",
       "texture": "rust_saints_raider_color"
@@ -151,7 +151,7 @@
     {
       "name": "vance_thoroughbred",
       "display_name": "Vance Thoroughbred",
-      "size": [1.946, 1.393, 4.75],
+      "size": [1.946, 1.394, 4.75],
       "kind": "car",
       "brand": "Vance Motor Co.",
       "texture": "vance_thoroughbred_color"
