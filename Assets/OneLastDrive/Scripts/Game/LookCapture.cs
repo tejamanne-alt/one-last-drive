@@ -482,6 +482,20 @@ namespace OneLastDrive.Game
                     lb.Append($"\n[LightDiag]   {l.name} parent={(l.transform.parent != null ? l.transform.parent.name : "-")} active={l.gameObject.activeInHierarchy} enabled={l.enabled} type={l.type} intensity={l.intensity:F2} range={l.range:F1} angle={l.spotAngle:F0}");
                 Debug.Log(lb.ToString());
             }
+            if (Arg("-diagMem") != null)   // DIAG: texture memory (all textures, and the player car's)
+            {
+                long all = 0, car = 0; int n = 0;
+                foreach (var t in Resources.FindObjectsOfTypeAll<Texture2D>()) { long b = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t); all += b; n++; }
+                var seen = new HashSet<Texture>();
+                if (session.PlayerView != null)
+                    foreach (var r in session.PlayerView.GetComponentsInChildren<Renderer>(true))
+                        foreach (var m in r.sharedMaterials)
+                        {
+                            if (m == null) continue;
+                            foreach (var id in m.GetTexturePropertyNameIDs()) { var t = m.GetTexture(id); if (t != null && seen.Add(t)) car += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t); }
+                        }
+                Debug.Log($"[MemDiag] {frame} textures={n} textureMB={all / 1048576f:F1} playerCarTexMB={car / 1048576f:F1} gfxDriverMB={UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() / 1048576f:F1} totalAllocMB={UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576f:F1}");
+            }
             if (Arg("-diagSeat") == null) return;
             var body = view.Body;
             var bb = ModelLibrary.MeshBounds(body);
