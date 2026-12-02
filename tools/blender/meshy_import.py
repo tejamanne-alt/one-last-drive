@@ -206,10 +206,12 @@ def face_color(obj, face, color):
     return color[min(hgt - 1, int(v % 1.0 * hgt)), min(wid - 1, int(u % 1.0 * wid))][:3]
 
 
-def painted(obj, face, color):
-    """Whether a face's colour is a car's paint: bright and coloured (not tyre, rim, chrome or trim)."""
+def dark(obj, face, color):
+    """Whether a face's colour could be a tyre's: dark, and not a strong colour (measured on every car's tyres and
+    arch lips: rubber reads 0.1 to 0.3 bright, the lips' paint and chrome brighter or coloured)."""
     c = face_color(obj, face, color)
-    return max(c) > 0.3 and (max(c) - min(c)) / max(c) > 0.35
+    hi = max(c)
+    return hi < 0.36 and not (hi > 0.25 and (hi - min(c)) / hi > 0.35)
 
 
 def ease_lip(obj, hub, r, x0, x1):
@@ -253,38 +255,51 @@ WELL = "#121214"      # the inside of an arch
 
 
 def well(b, bvh, hub, r, w, side):
-    """The arch over a wheel, closed: a liner just inside the arch the cut left open (found by casting from the hub),
-    and a back wall on the wheel's inboard side, so nothing shows through to the car's insides or the far side."""
+    """The arch over a wheel, closed: a liner just inside the arch the cut left open, and a back wall on the wheel's
+    inboard side, so nothing shows through to the car's insides, the far side or the sky. Found by casting from the
+    hub every 5 degrees round the top, from level with the hub ahead of the wheel to level behind it. The liner grows
+    out from the top while the arch is near (within 1.6 tyre radii, and no step out of a smooth curve), bridging a
+    short gap (a hole in the arch top showed the sky above the Stratos's rear wheel); where the arch ends, it ends.
+    Following each cast to whatever it met, it hung out under trucks and lifted arches as black flaps (2 Dec 2026)."""
     hub = Vector(hub)
     x_in = hub.x - side * (w / 2 + 0.03)
     x_out = hub.x + side * (w / 2 - 0.01)
-    arc = []
-    for i in range(37):
-        a = math.radians(i * 5)                # from level with the hub ahead of the wheel, over the top, to behind it
-        d = Vector((0, -math.cos(a), math.sin(a)))
-        hits = [bvh.ray_cast(Vector((x, hub.y, hub.z)), d, r * 1.3) for x in (x_in, hub.x, x_out)]
+    dirs = [Vector((0, -math.cos(math.radians(i * 5)), math.sin(math.radians(i * 5)))) for i in range(37)]
+    q = []
+    for d in dirs:
+        hits = [bvh.ray_cast(Vector((x, hub.y, hub.z)), d, r * 1.6) for x in (x_in, hub.x, x_out)]
         dist = [h[3] for h in hits if h[0] is not None]
-        arc.append((d, max(min(dist) - 0.012, r * 1.04) if dist else None))
-    # The arch is the run of hits round the top. Where a cast leaves the arch (it misses, or jumps on to a bumper or
-    # an exhaust further off) the liner stops, so it never hangs out under the body.
-    top = 18
-    if arc[top][1] is None:
+        q.append(max(min(dist) - 0.012, r * 1.04) if dist else None)
+    near = [i for i, v in enumerate(q) if v is not None and abs(i - 18) <= 6]
+    if not near:
         return
+    top = min(near, key=lambda i: abs(i - 18))
 
-    def joined(i, j):
-        return arc[j][1] is not None and abs(arc[j][1] - arc[i][1]) < 0.12 * r
-    i0 = top
-    while i0 > 0 and joined(i0, i0 - 1):
-        i0 -= 1
-    i1 = top
-    while i1 < len(arc) - 1 and joined(i1, i1 + 1):
-        i1 += 1
-    run = arc[i0:i1 + 1]
-    for (d0, q0), (d1, q1) in zip(run, run[1:]):
-        p = [Vector((x, hub.y, hub.z)) + d * q for x, d, q in ((x_in, d0, q0), (x_out, d0, q0), (x_out, d1, q1),
-                                                                (x_in, d1, q1))]
+    def walk(i, step):
+        """Out from i while the next hit (up to 3 casts on, the missed ones between bridged) is close to this one."""
+        while True:
+            for gap in (1, 2, 3, 4):
+                j = i + step * gap
+                if not 0 <= j <= 36:
+                    return i
+                if q[j] is not None:
+                    if abs(q[j] - q[i]) > 0.15 * r * gap:
+                        return i
+                    for k in range(1, gap):
+                        q[i + step * k] = q[i] + (q[j] - q[i]) * k / gap
+                    i = j
+                    break
+            else:
+                return i
+    i0, i1 = walk(top, -1), walk(top, 1)
+    run = list(range(i0, i1 + 1))
+    qs = [min(q[j] for j in (i - 1, i, i + 1) if i0 <= j <= i1) for i in run]    # inside the nearest, no facets
+    pts = [(dirs[i], v) for i, v in zip(run, qs)]
+    for (d0, q0), (d1, q1) in zip(pts, pts[1:]):
+        p = [Vector((x, hub.y, hub.z)) + d * qq for x, d, qq in ((x_in, d0, q0), (x_out, d0, q0), (x_out, d1, q1),
+                                                                   (x_in, d1, q1))]
         b.poly(p, expect=-(d0 + d1), color=WELL, part=K.PART_BASE, smooth=False)
-    wall = [Vector((x_in, hub.y, hub.z)) + d * q for d, q in run]
+    wall = [Vector((x_in, hub.y, hub.z)) + d * qq for d, qq in pts]
     c = Vector((x_in, hub.y, hub.z - r * 0.2))
     for p0, p1 in zip(wall, wall[1:]):
         b.poly([c, p0, p1], expect=(side, 0, 0), color=WELL, part=K.PART_BASE, smooth=False)
@@ -510,10 +525,15 @@ def import_car(name, length, display, extra):
     # (clean_wheel); the arches are closed behind them.
     inner = track_x - 0.17
     made = []
+    color = maps_pixels(image[0])
     for nm, sx, yc, r in (("Wheel.FL", 1, yf, rf), ("Wheel.FR", -1, yf, rf), ("Wheel.RL", 1, yr, rr), ("Wheel.RR", -1, yr, rr)):
         hub = Vector((sx * track_x, yc, r))
         ids = faces_where(body, lambda c, n, hub=hub, sx=sx, r=r: sx * c.x > inner and math.hypot(c.y - hub.y, c.z - hub.z) < r * 1.02)
+        # The fender's lip at the tyre's edge stays with the body, as on the other cars (import_vehicle).
+        ids = [i for i in ids if not (math.hypot(body.data.polygons[i].center.y - hub.y, body.data.polygons[i].center.z - hub.z)
+                                      > 0.9 * r and not dark(body, i, color))]
         w = split(body, ids, nm)
+        ease_lip(body, hub, r, sx * inner, sx * (inner + 0.6))
         outer = max(sx * v.co.x for v in w.data.vertices)
         clean_wheel(w, nm, hub, r)
         set_origin(w, hub)
@@ -751,15 +771,17 @@ def import_vehicle(name, length, display, extra, cfg):
                                       lo_y <= abs(m.y) <= hi_y and (side == 0 or -side * m.y > 0)
                                       and abs(m.x - cx) < reach
                                       and math.hypot(m.x - cx, m.z - (ground + r)) < r * cut))
-        if side and cfg.get("lips"):
-            # A painted face out at the tyre's edge is the fender's lip hugging it, not tyre: it stays with the body
-            # (cut away, its triangles left the lip a sawtooth), eased out just clear of the tyre.
+        lips = side and not cfg.get("lugs")
+        if lips:
+            # Out at the tyre's edge, a face that isn't dark rubber is the fender's lip hugging the tyre: it stays with
+            # the body (cut away, its triangles left the lip a jagged sawtooth over the wheel; the owner, 2 Dec 2026,
+            # of every car), eased out just clear of the tyre. Not on a mud tyre, whose muddy tread is as bright.
             h0, r0 = C(cx, 0, ground + r), r * s
             sel = [i for i in sel if not (math.hypot(body.data.polygons[i].center.y - h0.y,
                                                      body.data.polygons[i].center.z - h0.z) > 0.9 * r0
-                                          and painted(body, i, color))]
+                                          and not dark(body, i, color))]
         w = split(body, sel, nm)
-        if side and cfg.get("lips"):
+        if lips:
             ease_lip(body, h0, r0, side * lo_y * s, side * hi_y * s)
         # Centre the hub between the wheel's front and back edges when both came away whole (a swing arm or an
         # exhaust in the way leaves one edge short, and the measured hub stands).
@@ -976,7 +998,7 @@ def _car_wheels(fx, rx, band_f, band_r, rf, rr):
 
 
 THOROUGHBRED = {
-    "tris": 40000, "lips": True,
+    "tris": 40000,
     "wheels": _car_wheels(-0.599, 0.525, (0.244, 0.351), (0.257, 0.371), 0.142, 0.136),
     "hood": lambda m, n: _box(-0.88, -0.27, 0.05, 0.2, 0.0, 0.33)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.86, -0.28, 0.05),
@@ -988,7 +1010,7 @@ THOROUGHBRED = {
               "seat2": (0.08, 0.152, -0.04), "exhaust": (0.93, -0.19, -0.12)},
 }
 KESTREL = {
-    "tris": 40000, "lips": True,
+    "tris": 40000,
     "wheels": _car_wheels(-0.590, 0.551, (0.271, 0.385), (0.27, 0.388), 0.143, 0.144),
     "hood": lambda m, n: _box(-0.88, -0.25, 0.04, 0.2, 0.0, 0.36)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.86, -0.3, 0.04),
@@ -1015,7 +1037,7 @@ CORONET = {
               "seat2": (-0.02, 0.13, 0.0), "exhaust": (0.9, -0.2, -0.24)},
 }
 STRATOS = {
-    "tris": 40000, "lips": True, "caliper": lambda r, g, b: r > 0.5 and g > 0.38 and b < 0.3 and r - b > 0.35,   # yellow
+    "tris": 40000, "caliper": lambda r, g, b: r > 0.5 and g > 0.38 and b < 0.3 and r - b > 0.35,   # yellow
     "wheels": _car_wheels(-0.504, 0.601, (0.261, 0.393), (0.259, 0.398), 0.14, 0.135),
     "hood": lambda m, n: _box(-0.85, -0.38, -0.05, 0.2, 0.0, 0.36)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.82, -0.24, -0.02),
