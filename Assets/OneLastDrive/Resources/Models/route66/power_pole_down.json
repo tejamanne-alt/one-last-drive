@@ -1,0 +1,15 @@
+{
+  "name": "power_pole_down",
+  "kit": "route66",
+  "display_name": "Downed Power Pole",
+  "size": [12.0, 2.083, 4.257],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 2874,
+  "footprint": [11.41, 4.16],
+  "category": "obstacle",
+  "solid": true,
+  "texture": "power_pole_down_color",
+  "source": "art/meshy/route66/power_pole_down.glb"
+}

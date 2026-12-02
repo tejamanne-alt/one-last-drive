@@ -1187,7 +1187,7 @@ def import_character(name, height, display, extra, texture_px=2048, max_tris=Non
 # ------------------------------------------------------------------ static props
 
 def import_static(name, display, category, fit, max_tris, texture_px=2048, extra=None, rotor=None, kit="route66",
-                  turn=0.0, front=False):
+                  turn=0.0, front=False, deck=False, src_name=None, cut=None):
     """A textured Meshy model that stands still (a building, a tower, a statue): one mesh scaled so its ``fit``
     ("width", metres) or ("height", metres) is right, its base on the ground and its footing (the lowest tenth of it)
     centred on the origin, facing -Y as Meshy builds it, decimated to ``max_tris``; its colour map is saved beside
@@ -1197,9 +1197,13 @@ def import_static(name, display, category, fit, max_tris, texture_px=2048, extra
     (before scaling): those faces become ``Rotor``, its origin at their middle, turning about its local Y axis.
     ``kit``: where the source is (``art/meshy/<kit>/``) and the model goes; ``turn``: degrees about Z to bring its
     front to -Y (a vehicle Meshy built nose to -X takes 90); ``fit`` may also be ("length", metres) along Y once
-    turned; ``front``: add the ``Front`` marker the cars kit's wrecks carry, at the nose, half a metre up."""
+    turned; ``front``: add the ``Front`` marker the cars kit's wrecks carry, at the nose, half a metre up; ``deck``: the
+    origin at the top of its deck (the height where most of its upward faces lie, above its lowest fifth), not its base,
+    so a pier section laid under a road has its deck at the road and its piles going down (page 9's pier);
+    ``src_name``: another model's source (a variant of it); ``cut``: faces to leave out, as test(centre, normal) in
+    Meshy's own units, like ``rotor``."""
     def build():
-        src = source(kit, name)
+        src = source(kit, src_name or name)
         K.reset_scene()
         bpy.ops.import_scene.gltf(filepath=src)
         meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
@@ -1216,6 +1220,15 @@ def import_static(name, display, category, fit, max_tris, texture_px=2048, extra
                 bpy.data.objects.remove(o)
         mesh.parent = None
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        if cut:
+            gone = faces_where(mesh, cut)
+            bm = bmesh.new()
+            bm.from_mesh(mesh.data)
+            bm.faces.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[bm.faces[i] for i in gone], context="FACES")
+            bm.to_mesh(mesh.data)
+            bm.free()
+            print(name, "cut", len(gone), "faces")
         wheel = faces_where(mesh, rotor) if rotor else []
         if turn:
             mesh.data.transform(Matrix.Rotation(math.radians(turn), 4, "Z"))
@@ -1228,6 +1241,10 @@ def import_static(name, display, category, fit, max_tris, texture_px=2048, extra
         fx0, fx1 = min(p.x for p in foot), max(p.x for p in foot)
         fy0, fy1 = min(p.y for p in foot), max(p.y for p in foot)
         mesh.data.transform(Matrix.Translation((-(fx0 + fx1) / 2, -(fy0 + fy1) / 2, -lo.z)))
+        if deck:
+            top = deck_height(mesh)
+            mesh.data.transform(Matrix.Translation((0.0, 0.0, -top)))
+            print(name, "deck at", round(top, 2), "m over its base")
         decimate(mesh, max_tris) if not wheel else None    # (decimating would renumber the wheel's faces)
         mesh.name = mesh.data.name = "Body"
         textured(mesh)
@@ -1248,6 +1265,18 @@ def import_static(name, display, category, fit, max_tris, texture_px=2048, extra
         return K.export_model(name, kit, display_name=display,
                               footprint=(round(fx1 - fx0, 2), round(fy1 - fy0, 2)), extra=e, smooth=True)
     return build
+
+
+def deck_height(obj, bin_m=0.25):
+    """The height of a model's deck: the level with the most upward-facing area, above the lowest fifth of it."""
+    lo, hi = K.scene_bounds([obj])
+    floor = lo.z + 0.2 * (hi.z - lo.z)
+    bins = {}
+    for f in obj.data.polygons:
+        if f.normal.z > 0.9 and f.center.z > floor:
+            k = round(f.center.z / bin_m)
+            bins[k] = bins.get(k, 0.0) + f.area
+    return max(bins, key=bins.get) * bin_m if bins else 0.0
 
 
 # ------------------------------------------------------------------ registration
@@ -1352,13 +1381,48 @@ OVERRIDES = {
     ("route66", "diner"): import_static("diner", "Diner", "building", ("width", 16.7), 12000),
     ("route66", "grain_elevator"): import_static("grain_elevator", "Grain Elevator", "landmark", ("height", 24.2), 12000),
     ("route66", "water_tower"): import_static("water_tower", "Water Tower", "landmark", ("height", 17.5), 12000),
+    # The nine pages' models (owner, 2 Dec 2026: "Added these models ... under Assets/OneLastDrive/Models/Meshy"), each
+    # named as its reference sheet (art/references/<name>_views.png) and sized as the real thing.
+    # Page 1: the Skyway's toll booth, its island, canopy and boom.
+    ("route66", "toll_booth"): import_static("toll_booth", "Toll Booth", "building", ("height", 3.6), 6000, texture_px=1024),
+    # Page 2: frame 2's diner, the streamliner with the winged sign on its roof.
+    ("route66", "diner_brick"): import_static("diner_brick", "Roadside Diner", "building", ("width", 17.0), 12000),
+    # Page 4: the downed power pole across the lanes, and the storm chasers' garage at Catoosa.
+    ("route66", "power_pole_down"): import_static("power_pole_down", "Downed Power Pole", "obstacle", ("width", 12.0), 4000,
+                                                  texture_px=1024),
+    ("route66", "chaser_garage"): import_static("chaser_garage", "Storm Chasers' Garage", "building", ("width", 10.0), 12000),
+    # Page 7: Old Town's adobe: a house with two doors, a wall with a blue door, and the locked garage (a front).
+    ("route66", "adobe_house"): import_static("adobe_house", "Adobe House", "building", ("width", 10.5), 8000),
+    ("route66", "adobe_wall"): import_static("adobe_wall", "Adobe Wall", "building", ("width", 10.0), 6000),
+    ("route66", "old_town_garage"): import_static("old_town_garage", "Old Town Garage", "building", ("width", 9.0), 6000),
+    # Page 9: the dead dealership in San Bernardino, a palm, the pier's deck (laid under the road), Ferris wheel and
+    # roller coaster, and the boat at the end of it. The wheel stands still: rusted, it doesn't turn.
+    ("route66", "dealership"): import_static("dealership", "Car Dealership", "building", ("width", 26.0), 12000),
+    ("route66", "palm_tree"): import_static("palm_tree", "Palm Tree", "tree", ("height", 16.0), 8000, texture_px=1024),
+    ("route66", "pier_deck"): import_static("pier_deck", "Pier Section", "structure", ("length", 16.0), 9000, deck=True),
+    # The same section open on one side (its railing and lamps there cut away, everything above the deck in its outer
+    # quarter on +Y): laid under the road with that side to the panel's camera, so frame 9's car is seen with the railing
+    # behind it, not through it.
+    ("route66", "pier_deck_open"): import_static("pier_deck_open", "Pier Section (open side)", "structure", ("length", 16.0),
+                                                 9000, deck=True, src_name="pier_deck",
+                                                 cut=lambda c, n: c.y > 0.17 and c.z > 0.055),   # (the deck is at 0.045)
+    ("route66", "ferris_wheel"): import_static("ferris_wheel", "Ferris Wheel", "landmark", ("height", 27.0), 14000),
+    ("route66", "roller_coaster"): import_static("roller_coaster", "Roller Coaster", "landmark", ("width", 48.0), 14000),
+    ("route66", "pier_boat"): import_static("pier_boat", "Fishing Boat", "landmark", ("width", 14.0), 8000),
+    # Page 5's boss: the Dust Kings' road grader (Meshy built it nose to -X). Its wheels aren't cut out yet: they don't turn.
+    ("cars", "dust_kings_grader"): import_static("dust_kings_grader", "Dust Kings Grader", "vehicle", ("length", 8.5), 12000,
+                                                 kit="cars", turn=90.0, front=True,
+                                                 extra={"kind": "car", "brand": "Dust Kings", "paint": "#FFFFFF"}),
     # the windmill's wheel: the front slab of its head (Meshy units: y < -0.185 above the platform)
     ("route66", "windmill"): import_static("windmill", "Farm Windmill", "landmark", ("height", 9.5), 12000,
                                            rotor=lambda c, n: c.y < -0.185 and c.z > 0.36),
 }
 
+# Variants built from another model's source.
+SOURCES = {"pier_deck_open": "pier_deck"}
+
 for (kit, nm), fn in OVERRIDES.items():
-    if not source(kit, nm):
+    if not source(kit, SOURCES.get(nm, nm)):
         continue
     K.OVERRIDES[(kit, nm)] = fn
     if not any(md.name == nm for md in K.REGISTRY.get(kit, [])):

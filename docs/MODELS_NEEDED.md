@@ -23,45 +23,55 @@ are to come. The effects and land the game draws itself (smoke,
 rain, lightning, the tornado, hail, heat shimmer, steam, the skyline, the mountains and cliffs, Los Angeles'
 interchanges, the truss, Bishop's roll) need no image.
 
+## Delivered
+
+The owner's Meshy models of 2 Dec 2026 ("Added these models in art branch under Assets/OneLastDrive/Models/Meshy"),
+fitted by `tools/blender/meshy_import.py` (sources in `art/meshy/`, see its README) and in their pages:
+
+| Page | Model | Where |
+| --- | --- | --- |
+| 1 | `toll_booth`: the Skyway's toll booth on its island, its boom | Two at the toll plaza, the outer lanes closed by barriers (`Level01Skyway.cs`) |
+| 2 | `diner_brick`: frame 2's streamliner, its winged sign on the roof | In place of the `diner` (`Level02Pontiac.cs`) |
+| 4 | `chaser_garage`: the storm chasers' corrugated garage, masts and vanes | Catoosa, in place of the Route 66 garage (`Level04Storm.cs`) |
+| 4 | `power_pole_down`: a fallen pole and its wires | Five, fallen off the verge toward the shoulder, the lanes clear (`Level04Storm.cs`) |
+| 5 | `dust_kings_grader`: the Dust Kings' road grader | The boss's own model (`Vehicles.cs`, `KingsGrader`); its wheels aren't cut out yet, so they don't turn |
+| 7 | `adobe_house`, `adobe_wall`: Old Town's adobe | The lanes, by turns (`Walls`), the panel's houses with yards between, and the desert's towns (`Towns.cs`) |
+| 7 | `old_town_garage`: the locked garage's front, its blue double doors | The garage stop (`Level07OldTown.cs`) |
+| 9 | `dealership`: the dead dealership, canopy and pole sign | San Bernardino (`Level09SantaMonica.cs`) |
+| 9 | `palm_tree` | The boulevard, a palm every 32 m each side between the street lights |
+| 9 | `pier_deck`, `pier_deck_open`: the timber pier, piles and lamps | Under the road from the bluff (`LevelKit.Sections`; the open variant has the camera side's railing cut away), and the end platform |
+| 9 | `ferris_wheel`, `roller_coaster` | On the end platform across the water, as frame 9 has them; the wheel, rusted, doesn't turn |
+| 9 | `pier_boat`: the fishing boat | Off the end of the road, at the water line |
+
+Still to come from the reference images: the filling station (`station_shamrock`), the Dust Kings' bike and buggy,
+the city and school bus wrecks, the Syndicate's trucks and the searchlight truck, Bishop's Prelate, the saguaro.
+
 ## Built pages: stand-ins in use
 
 | Page | Needed | Standing in now | Set in |
 | --- | --- | --- | --- |
-| 2, Silence | A two-storey brick diner with DINER lettered on its roof, as frame 2 paints it | The streamliner `diner`, with the `diner_sign` pole sign (now lettered EAT and DINER) by the road | `Level02Pontiac.cs`: `k.Prop("diner", ...)` |
 | 5, Tail-whip | The Dust Kings' bike: a dusty desert dirt-bike, flags on poles | The Rust Saints' chopper, in the Dust Kings' paint colour | `Vehicles.cs`: `KingsBike`, `Model = SaintsBike` |
 | 5, Tail-whip | The Dust Kings' buggy: a sand-rail dune buggy, roll cage, big rear tyres | The Rust Saints' raider | `Vehicles.cs`: `KingsBuggy`, `Model = SaintsRaider` |
-| 5, Tail-whip | The Dust Kings' road grader: a yellow motor grader, its blade across both lanes, big rear wheels (the weak point) | The Rust Saints' tow-truck war-rig | `Vehicles.cs`: `KingsGrader`, `Model = SaintsTowRig` |
 | 5, Tail-whip | A canopy light for the station's "last bulb", flickering on | None yet: the station has no light | `Level05Shamrock.cs`, the station |
 | 1, The long way out | Chicago's skyline: the Loop's towers, seen 2 to 3 km off at sunset | Tower silhouettes on the horizon at the city's bearing (`LandDef.SkylineFrom`/`SkylineTo`, `HorizonPlan.Towers`) | `Level01Skyway.cs`: `SkylineFrom = 285f` |
 | 1, The long way out | Smoke rising from the city's stacks, and fires burning behind on the South Side | None yet | `Level01Skyway.cs` |
 | 1, The long way out | A city bus with words spray-painted on its roof | The words are painted on the road (`LevelKit.Words`) | `Level01Skyway.cs`: `k.Words(...)` |
 | 1, The long way out | A jackknifed truck across the ramp | The Halvorsen semi and its trailer | `Level01Skyway.cs`: `halvorsen_titan18` |
-| 1, The long way out | The Skyway's toll plaza booths | Jersey barrier rows | `Level01Skyway.cs`: `BarrierRow` |
 | 6, Lights off | Nothing new: the barn, the overlook sign and the land's own caprock do it | (none) | |
 | 3, The road eats itself | The Chain of Rocks Bridge's steel truss, with its famous bend | Drawn by the game: a Warren truss of steel girders over the deck (`WorldView.BuildBridge`), spans falling (`BuildSpans`) | `Level03ChainOfRocks.cs`: `k.Bridge(..., true, ...)` |
 | 3, The road eats itself | The Rust Saints' toll barricade of old school buses | Rusted vans across the road, a junk roadblock as the weak one | `Level03ChainOfRocks.cs`, the toll |
 | 3, The road eats itself | Rain on the windshield and the river; a wet road shine | Rain streaks round the camera (`DriveSession.Rain`); no wet shine yet | `DriveSession.cs` |
 | 4, Lightning sight | A tornado: the funnel, its debris cloud, and wrecks rolling across the road | A dark, turning, tapering column with dust round its foot (`StormView.Funnel`) | `StormView.cs` |
 | 4, Lightning sight | Lightning bolts in the 3D sky | Comic forks drawn over the sky for a quarter-second (`Hud.DrawFork`), and the plain lit by the flash | `Hud.cs`, `StormView.cs` |
-| 4, Lightning sight | Downed power lines sagging across the lanes | Wrecks in the lanes | `Level04Storm.cs`: `k.Wrecks(800, 2900, ...)` |
-| 4, Lightning sight | The storm chasers' garage at Catoosa, their gear on it | The Route 66 garage | `Level04Storm.cs`: `k.Building("garage", ...)` |
 | 4, Lightning sight | Hail cracking the windshield | None yet | |
-| 7, Hunted | Adobe buildings and walls: Old Town Albuquerque's lanes, a doorway for frame 7 | The buff and low stores, door to door along the lanes (`Walls`) | `Level07OldTown.cs`: `Walls(...)` |
 | 7, Hunted | The Mojave Syndicate's searchlight truck: a black pickup with a lamp on a mast | The Rust Saints' raider, with a lamp and its shaft drawn by the game (`HuntView`) | `Level07OldTown.cs`: the lamps; `HuntView.cs` |
 | 7, Hunted | The Syndicate's chase trucks | The Rust Saints' bikes and raiders | `Level07OldTown.cs`: `GangBike`, `GangRaider` |
-| 7, Hunted | The locked garage off the plaza, the Stratos under a sheet | The Route 66 garage | `Level07OldTown.cs`: `k.Building("garage", ...)` |
 | 7, Hunted | The Sandia Mountains, black against the dawn | A range on the horizon east of Old Town (`LandDef.RangeFrom`, `RangeTo`, `RangeHeight`) | `Level07OldTown.cs`: `def.Land` |
 | 8, The watch | Saguaro cacti, frame 8's one above all | Drawn by the game: a ribbed olive column with two arms bent up (`Game/Saguaro.cs`), planted through the desert | `Level08BlackCanyon.cs`: `k.Prop("saguaro", ...)`; `LandDef.Saguaros` (`SceneryPlan.DesertPlants`) |
 | 8, The watch | Bishop's Dominion Prelate: a heavy, black, armoured luxury car | The Bulwark M7, painted black | `Vehicles.cs`: `BishopPrelate`, `Model = Bulwark` |
 | 8, The watch | The Verde Valley's red cliffs | The land's own red buttes (`ButteHeight = 120`) and red rock boulders | `Level08BlackCanyon.cs`: `def.Land` |
 | 8, The watch | Heat shimmer over the road | None yet | |
 | 8, The watch | Steam from the Stratos's engine after the ram | The car's own damage smoke | `VehicleView` |
-| 9, Hand-off | The Santa Monica Pier's Ferris wheel | Drawn by the game: a white steel wheel on A-frames, sixteen cabins kept level, turning (`Game/FerrisWheel.cs`) | `Level09SantaMonica.cs`: `k.Prop("ferris_wheel", ...)` |
-| 9, Hand-off | The pier's roller coaster | None yet | `Level09SantaMonica.cs` |
-| 9, Hand-off | The pier's timber deck, railings and arch sign | The game's plain bridge: a concrete deck and parapets on piers | `Level09SantaMonica.cs`: `k.Bridge(...)` |
-| 9, Hand-off | The boat waiting at the end of the pier | None yet | `Level09SantaMonica.cs` |
-| 9, Hand-off | A dead car dealership in San Bernardino, its lot of cars | The corner store and a lot of parked cars from the game's own | `Level09SantaMonica.cs`: the dealership |
-| 9, Hand-off | Palm trees along the boulevard | Street lights | `Level09SantaMonica.cs`: `street_light` |
 | 9, Hand-off | Los Angeles: freeway interchanges, the concrete river channel | Town buildings, wrecks, and jersey barriers for the channel's walls | `Level09SantaMonica.cs` |
 | 9, Hand-off | Bishop's Prelate rolling over | The boss's spin-out | `Gangs.cs`: `Defeat` |
 

@@ -24,6 +24,9 @@ namespace OneLastDrive.Core
         public float BreakMomentum;  // kg*m/s needed to smash through (roadblocks)
         public string Tag;           // for scripted lookups ("roadblock", "safe_stop")
         public string Text;          // words painted on the road ("words": LevelKit.Words)
+        /// <summary>Stands at this height, not on the ground (NaN): a pier's deck and what stands on it, a boat on the
+        /// water (page 9). Off the road the ground under a pier is the sea bed.</summary>
+        public float Y = float.NaN;
     }
 
     public sealed class ZombieGroup
@@ -91,6 +94,9 @@ namespace OneLastDrive.Core
         public bool Truss;
         public string Name;
         public float Ground = float.NaN; // the ground under it, if not its ends' height (a bridge climbing high over flats)
+        /// <summary>Its own model, laid section by section under the road (LevelKit.Sections; page 9's timber pier), in
+        /// place of the concrete deck, parapets and piers the game draws.</summary>
+        public string Model;
     }
 
     /// <summary>

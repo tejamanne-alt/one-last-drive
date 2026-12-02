@@ -1,0 +1,15 @@
+{
+  "name": "palm_tree",
+  "kit": "route66",
+  "display_name": "Palm Tree",
+  "size": [5.514, 16.04, 5.208],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 8000,
+  "footprint": [1.11, 1.11],
+  "category": "tree",
+  "solid": true,
+  "texture": "palm_tree_color",
+  "source": "art/meshy/route66/palm_tree.glb"
+}

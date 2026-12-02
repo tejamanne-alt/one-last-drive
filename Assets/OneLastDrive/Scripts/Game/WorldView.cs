@@ -461,6 +461,7 @@ namespace OneLastDrive.Game
         /// </summary>
         private void BuildBridge(BridgeDef br, float s0, float s1, MeshBuilder b, bool piersOnly = false, bool deckOnly = false)
         {
+            if (br.Model != null) return;   // a bridge of its own model (page 9's pier), laid as the level's props
             var main = _def.Track.Main;
             Color concrete = new Color(0.6f, 0.58f, 0.54f), steel = new Color(0.46f, 0.34f, 0.28f);
             Vector3 W(float s, float d, float y) => Conv.V(main.WorldAt(Mathf.Clamp(s, 0f, main.Length), d, y));
@@ -683,16 +684,6 @@ namespace OneLastDrive.Game
             if (_plantProps.ContainsKey(i)) return;      // drawn with the scenery
             var p = _def.Props[i];
             if (p.Model == "words") { PaintWords(p, parent); return; }
-            if (p.Model == "ferris_wheel")
-            {
-                // Drawn by the game (FerrisWheel) until there's a model: page 9's pier, standing at the deck's height.
-                var fp = _def.Track.Paths[p.Path];
-                var fw = fp.WorldAt(p.S, p.D);
-                float deck = fp.WorldAt(p.S, 0f).Y;
-                float sea = _def.Land != null && _def.Land.Rivers.Count > 0 ? _def.Land.Rivers[0].Level : 0f;
-                _propObjects[i] = FerrisWheel.Spawn(parent, new Vector3(fw.X, deck, fw.Z), fp.Sample(p.S).Yaw * Mathf.Rad2Deg + p.YawDeg, sea);
-                return;
-            }
             if (p.Collides && PropCatalog.TryGet(p.Model, out _) && !_obstacleByPlacement.ContainsKey(i) && _sim != null)
                 return; // already broken before a restart
             // Thin out soft scenery on lower graphics tiers.
@@ -707,7 +698,7 @@ namespace OneLastDrive.Game
             var w = path.WorldAt(p.S, p.D);
             // No corn or bush on a farm's lawn, drive or yard (the scenery's farms by the highway, Farmstead).
             if (!p.Collides && (p.Model == "corn_patch" || p.Model == "bush") && _land.Cleared(w.X, w.Z)) return;
-            float y = _def.Track.PropGround(new N.Vector2(w.X, w.Z), _land.Height);
+            float y = float.IsNaN(p.Y) ? _def.Track.PropGround(new N.Vector2(w.X, w.Z), _land.Height) : p.Y;
             string kit = ModelLibrary.KitOf(p.Model);
             var go = ModelLibrary.Spawn(kit, p.Model, parent, ModelLibrary.FootprintSize(p.Model));
             go.transform.SetPositionAndRotation(new Vector3(w.X, y, w.Z), Quaternion.Euler(0f, (f.Yaw * Mathf.Rad2Deg) + p.YawDeg, 0f));

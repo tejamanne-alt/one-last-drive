@@ -1,0 +1,15 @@
+{
+  "name": "pier_deck",
+  "kit": "route66",
+  "display_name": "Pier Section",
+  "size": [47.904, 22.233, 16.0],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 8226,
+  "footprint": [47.15, 14.34],
+  "category": "structure",
+  "solid": true,
+  "texture": "pier_deck_color",
+  "source": "art/meshy/route66/pier_deck.glb"
+}

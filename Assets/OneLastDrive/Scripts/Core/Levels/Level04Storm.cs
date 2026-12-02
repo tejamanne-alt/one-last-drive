@@ -79,7 +79,7 @@ namespace OneLastDrive.Core.Levels
             var k = new LevelKit(def, 4404);
 
             // ---------------- the garage (0 - 600): Catoosa
-            k.Building("garage", 60, -26f);
+            k.Building("chaser_garage", 60, -26f);   // the storm chasers' garage, its masts and weather vanes (2 Dec 2026)
             var stallion = k.Prop(VehicleCatalog.Stallion, 40, -14f, 70f);   // left behind, steaming
             stallion.Kind = ObstacleKind.Wreck;
             k.Prop("oil_drum", 80, -15f, 0f);
@@ -88,9 +88,11 @@ namespace OneLastDrive.Core.Levels
             k.Fences(100, End + 40f, -14f, 0.4f);
             k.Fences(100, End + 40f, 14f, 0.45f);
 
-            // ---------------- the dark (600 - 3000): what the storm threw down, the stampede (the downed power lines have
-            // no model yet; docs/MODELS_NEEDED.md)
+            // ---------------- the dark (600 - 3000): what the storm threw down, the stampede
             k.Wrecks(800, 2900, 9, 0.6f, 0.4f);
+            // The downed power poles: fallen off the verge, their tops and wires reaching to the shoulder, the lanes clear.
+            foreach (var (ps, side) in new[] { (930f, -1f), (1480f, 1f), (2150f, -1f), (2620f, 1f), (3720f, -1f) })
+                k.Prop("power_pole_down", ps, side * (main.HalfWidth + main.Shoulder + 6.5f), side * 75f, false);
             k.Horde(ZombieType.Runner, 1150, -24f, 6, 8f, false);
             k.Horde(ZombieType.Shambler, 1650, 2f, 10, 5f);
             k.Horde(ZombieType.Runner, 1900, 26f, 7, 8f, false);

@@ -580,13 +580,13 @@ public class CoreTests
             float depth = -Vector2.Dot(to, right), side = Vector2.Dot(to, new Vector2(-right.Y, right.X));
             return 0.5f + side / depth / (2f * half);
         }
-        float diner = Across("diner"), tower = Across("water_tower");
+        float diner = Across("diner_brick"), tower = Across("water_tower");
         _out.WriteLine($"diner {diner:0.00} across, tower {tower:0.00}, car {panel.CarX:0.00}");
         Assert.InRange(diner, 0.05f, 0.22f);
         Assert.InRange(tower, 0.22f, 0.38f);
         foreach (var p in def.Props)
         {
-            if (p.Model != "corn_patch" && p.Model != "diner" && p.Model != "water_tower" && p.Model != "diner_sign") continue;
+            if (p.Model != "corn_patch" && p.Model != "diner_brick" && p.Model != "water_tower" && p.Model != "diner_sign") continue;
             var w = def.Track.Paths[p.Path].WorldAt(p.S, p.D);
             Assert.True(Vector2.Dot(new Vector2(w.X, w.Z) - eye, right) < -panel.Distance + 4f, $"{p.Model} stands between the camera and the car");
         }

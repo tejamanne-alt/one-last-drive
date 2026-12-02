@@ -1,0 +1,15 @@
+{
+  "name": "roller_coaster",
+  "kit": "route66",
+  "display_name": "Roller Coaster",
+  "size": [47.992, 19.152, 20.88],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 14000,
+  "footprint": [46.95, 20.25],
+  "category": "landmark",
+  "solid": true,
+  "texture": "roller_coaster_color",
+  "source": "art/meshy/route66/roller_coaster.glb"
+}

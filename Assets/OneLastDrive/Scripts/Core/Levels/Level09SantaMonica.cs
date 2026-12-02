@@ -97,7 +97,7 @@ namespace OneLastDrive.Core.Levels
             var k = new LevelKit(def, 9909);
 
             // ---------------- the dealership (0 - 600): the last car
-            k.Building("store_corner", 120f, -24f);
+            k.Building("dealership", 135f, -30f);   // the dead dealership, its canopy and pole sign (2 Dec 2026)
             for (int i = 0; i < 12; i++)
             {
                 string[] lot = { VehicleCatalog.Stallion, VehicleCatalog.Kite, VehicleCatalog.Coronet, VehicleCatalog.Ridgeback };
@@ -138,16 +138,31 @@ namespace OneLastDrive.Core.Levels
             k.Prompt(DriftS - 140f, "The last bend. {HANDBRAKE} and hold it.", 4f);
 
             // ---------------- the boulevard (3600 - 4400): quiet, the sea at the end of it
+            // Street lights and palms by turns, a palm every 32 m each side (the owner's palm, 2 Dec 2026).
             for (float s = 3640f; s < HandOffS + 200f; s += 32f)
             {
                 k.Prop("street_light", s, main.HalfWidth + main.Shoulder + 1.5f, 0f, false);
                 k.Prop("street_light", s + 16f, -(main.HalfWidth + main.Shoulder + 1.5f), 180f, false);
+                k.Prop("palm_tree", s + 16f, main.HalfWidth + main.Shoulder + 2.5f, s * 7f, false);
+                k.Prop("palm_tree", s, -(main.HalfWidth + main.Shoulder + 2.5f), s * 11f, false);
             }
             k.Checkpoint(3700, "The boulevard");
 
             // ---------------- hand-off (4400 - End): the ramp down, the pier over the water, the Ferris wheel
-            k.Bridge(PierS, End + 40f, false, "Santa Monica Pier").Ground = 3f;   // the beach under it, the sea carved past the shore
-            k.Prop("ferris_wheel", End - 13f, -16f, 0f, false);
+            // The pier (the owner's models, 2 Dec 2026): timber sections under the road from the bluff, piles down into the
+            // beach and the sea, open on the camera's side (frame 9 has the railing behind the car, not between). Across the
+            // water, as frame 9 has it, the pier's wide end platform with the Ferris wheel (rusted: it doesn't turn) and the
+            // roller coaster on it, 110 to 150 m off; the boat waits off the end of the road.
+            var pier = k.Bridge(PierS, End + 40f, false, "Santa Monica Pier");
+            pier.Ground = 3f;   // the beach under it, the sea carved past the shore
+            pier.Model = "pier_deck";
+            const float Section = 47.9f;
+            k.Sections("pier_deck_open", PierS, End + 40f, Section, 0f, -90f);
+            foreach (float pd in new[] { -112f, -128f, -144f }) k.Sections("pier_deck", End - 120f, End + 40f, Section, pd);
+            float deck = main.Sample(End).Position.Y - 0.05f;
+            k.Prop("ferris_wheel", End - 37f, -128f, 90f, false).Y = deck;         // its face along the road, to the camera
+            k.Prop("roller_coaster", End - 85f, -136f, 90f, false).Y = deck;
+            k.Prop("pier_boat", End + 50f, -18f, 90f, false).Y = -0.9f;            // at the water line (the sea at 0)
             def.Panel = new PanelRunDef
             {
                 StartS = HandOffS,

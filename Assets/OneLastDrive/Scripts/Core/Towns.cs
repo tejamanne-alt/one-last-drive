@@ -39,6 +39,7 @@ namespace OneLastDrive.Core
             { "store_brick", new Vector2(8f, 18f) }, { "store_buff", new Vector2(10f, 20f) }, { "store_corner", new Vector2(12f, 22f) },
             { "store_low", new Vector2(14f, 16f) }, { "house_bungalow", new Vector2(10f, 14.6f) },
             { "house_foursquare", new Vector2(10f, 13.2f) }, { "church", new Vector2(9.7f, 24f) },
+            { "adobe_house", new Vector2(10.5f, 6.3f) },
         };
 
         public TownPlan(LevelDef def, Landscape land)
@@ -92,11 +93,13 @@ namespace OneLastDrive.Core
         private string Store(bool downtown)
         {
             float r = _rng.Value();
+            // The desert's towns (Old Town, Albuquerque; Los Angeles's stucco) are adobe and flat roofs, not brick.
+            if (_land.Open) return r < 0.55f ? "adobe_house" : "store_low";
             if (!downtown) return r < 0.6f ? "store_low" : "store_brick";
             return r < 0.36f ? "store_brick" : r < 0.66f ? "store_buff" : r < 0.82f ? "store_corner" : "store_low";
         }
 
-        private string House() => _rng.Chance(0.55f) ? "house_bungalow" : "house_foursquare";
+        private string House() => _land.Open ? "adobe_house" : _rng.Chance(0.55f) ? "house_bungalow" : "house_foursquare";
 
         private void Lay(TownZone t)
         {

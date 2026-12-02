@@ -107,7 +107,7 @@ namespace OneLastDrive.Core.Levels
             k.Checkpoint(900, "The lanes");
 
             // ---------------- the garage (1800 - 2400): the Stratos
-            k.Building("garage", GarageS, -9.5f);
+            k.Building("old_town_garage", GarageS, -9.5f);   // its big blue double doors (2 Dec 2026)
             def.Overlooks.Add(new Overlook { Id = "garage", Name = "The locked garage", S = GarageS, D = -4f, Radius = 30f, Forced = true,
                                              SwapTo = VehicleCatalog.Stratos, Conversation = "l7_garage", Sky = false });
             k.Checkpoint(GarageS + 60f, "The garage");
@@ -120,7 +120,7 @@ namespace OneLastDrive.Core.Levels
 
             // ---------------- the end: frame 7, the adobe walls on the far side
             Walls(k, def, 1800f, 2600f, new[] { (GarageS, -1f) });
-            // (Single-storey walls with yards between: the two-storey fronts stood over the Sandias; 1 Dec 2026.)
+            // (Adobe houses with yards between, as frame 7: the two-storey fronts stood over the Sandias; 1 Dec 2026.)
             Walls(k, def, PanelStart - 120f, End + 40f, null, 1f, true);
             def.Panel = new PanelRunDef
             {
@@ -146,10 +146,10 @@ namespace OneLastDrive.Core.Levels
         }
 
         /// <summary>
-        /// Lines a stretch of road with Old Town's walls (the buff and low stores standing in for adobe; docs/MODELS_NEEDED.md),
+        /// Lines a stretch of road with Old Town's adobe (adobe houses and walls with blue doors, by turns),
         /// fronts 6.5 m off the road's middle, door to door, leaving the bends clear and a side street at each lamp.
         /// </summary>
-        /// <param name="low">Only the low stores, a yard's width between them, so the mountains show over and between.</param>
+        /// <param name="low">Only adobe houses, a yard's width between them, so the mountains show over and between.</param>
         private static void Walls(LevelKit k, LevelDef def, float from, float to, (float s, float side)[] gaps, float only = 0f, bool low = false)
         {
             var main = def.Track.Main;
@@ -159,12 +159,14 @@ namespace OneLastDrive.Core.Levels
                 bool buff = side < 0f;
                 for (float s = from + 8f; s < to;)
                 {
-                    float front = buff ? 10f : 14f, deep = buff ? 20f : 16f;
+                    // Old Town's adobe (the owner's models, 2 Dec 2026): a house with its doors to the lane, then a wall
+                    // with a blue door, by turns.
+                    float front = buff ? 10.5f : 10f, deep = buff ? 6.3f : 1.2f;
                     float turn = MathX.Abs(MathX.WrapAngle(main.Sample(MathX.Min(s + 26f, main.Length)).Yaw - main.Sample(MathX.Max(s - 26f, 0f)).Yaw));
                     bool street = false;
                     if (gaps != null) foreach (var g in gaps) street |= g.side == side && MathX.Abs(s - g.s) < 16f;
-                    if (low) { buff = false; front = 14f; deep = 16f; }
-                    if (turn < 0.15f && !street) k.Building(buff ? "store_buff" : "store_low", s, side * (6.5f + deep * 0.5f));
+                    if (low) { buff = true; front = 10.5f; deep = 6.3f; }
+                    if (turn < 0.15f && !street) k.Building(buff ? "adobe_house" : "adobe_wall", s, side * (6.5f + deep * 0.5f));
                     s += front + (low ? 22f : 1.5f);
                     buff = !buff;
                 }
