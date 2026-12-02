@@ -34,7 +34,8 @@ namespace OneLastDrive.Game
         private const float SteerBuild = 1.9f;      // ...and builds to all of it at this rate per second
         private const float SteerRelease = 8f;      // and lets go this fast
         private float _digitalSteer;
-        public bool TouchUi => Application.isMobilePlatform || _touchSeen;
+        public bool TouchUi => Application.isMobilePlatform || _touchSeen || DiagForceTouch;
+        public static bool DiagForceTouch;   // DIAG: LookCapture -diagTouch draws the phone's buttons on a desktop capture
         public readonly Dictionary<TouchButton, Rect> Buttons = new Dictionary<TouchButton, Rect>();
         public readonly HashSet<TouchButton> Held = new HashSet<TouchButton>();
 

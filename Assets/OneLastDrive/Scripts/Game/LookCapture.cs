@@ -319,6 +319,7 @@ namespace OneLastDrive.Game
             float tapAt = FloatArg("-diagCueTap", -1f);
             float cueReal = -1f; bool tapped = false; int tapHold = 0; int hudShots = 0;
             bool cueHud = Arg("-diagCueHud") != null;
+            if (cueHud) InputRouter.DiagForceTouch = true;
             var drive = new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = 0.7f } };
             if (cue) { session.DiagSetAttract(false); session.DiagCmd = drive; }
             for (int f = 0; f < frames; f++)
