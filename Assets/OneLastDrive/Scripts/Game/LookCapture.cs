@@ -115,6 +115,7 @@ namespace OneLastDrive.Game
             Time.captureDeltaTime = 1f / 30f;
             float started = Time.realtimeSinceStartup;
             GraphicsTier.Apply(tier);
+            if (Arg("-diagInside") != null) { ComicMaterials.InsideFaces = FloatArg("-diagInside", 1f) > 0.5f; Debug.Log($"[LookCapture] DIAG InsideFaces={ComicMaterials.InsideFaces}"); }   // DIAG
             var cam = ChaseCamera.Create(transform);
             cam.Cam.aspect = w / (float)h;          // the phone's frame, whatever this machine's screen is
             var post = cam.gameObject.AddComponent<ComicPostFX>();
