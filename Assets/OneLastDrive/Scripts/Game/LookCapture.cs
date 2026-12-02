@@ -142,6 +142,8 @@ namespace OneLastDrive.Game
                     continue;
                 }
                 if (session.Bot != null) session.Bot.DriftBends = drift;
+                string diagCar = Arg("-diagCar");   // DIAG: show another car as the player's (page 7's swap, any id)
+                if (diagCar != null) { session.Sim.SwapCar(diagCar); session.Update(Time.captureDeltaTime, false); yield return null; }
                 if (Arg("-driveCapture") != null)   // DIAG (diag-grass-capture only): every frame of a drive, timed
                 {
                     for (int f = 0; f < Mathf.RoundToInt(settle * 30f); f++) { session.Update(Time.captureDeltaTime, false); yield return null; }
