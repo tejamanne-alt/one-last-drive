@@ -336,6 +336,9 @@ They replace the painted clods, pebbles, straw and asphalt chips, which read as 
 - FBX models: Materials = None, Normals = Import, Generate Lightmap UVs **off** (UV2 is the part index).
   Skinned characters import with Rig = None: the game poses their bones itself.
 - Model colour maps (`Resources/Models/<kit>/<name>_color.jpg`): sRGB, mipmaps on, Wrap Clamp, max 2048.
+  Cars' maps are trilinear with aniso 8. Cal's five cars' maps also use the high compression quality (ASTC 4x4 on the
+  phone). For all 53 car maps that doubled them to 257 MB in the build, so traffic, the gang and wrecks keep the normal
+  quality (2 Dec 2026).
 - Ground photo tiles (`Resources/Ground/`): sRGB (the `_normal` maps linear), mipmaps, Wrap Repeat, Trilinear,
   aniso 4, max 1024, compressed, not readable (`ProjectSetup`). Every tile must share one size and format.
 - `shared_atlas.png`: Wrap Clamp, Filter Bilinear, and ideally mipmaps off (cells are only inset 2 px,

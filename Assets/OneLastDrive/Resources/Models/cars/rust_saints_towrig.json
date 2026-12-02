@@ -38,7 +38,7 @@
     "Wheel.RL": [-1.1157, 0.6491, -2.5229],
     "Wheel.RR": [1.1157, 0.6491, -2.5242]
   },
-  "triangles": 14093,
+  "triangles": 14109,
   "kind": "boss",
   "brand": "Rust Saints",
   "paint": "#7A3B1E",
