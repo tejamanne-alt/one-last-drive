@@ -82,14 +82,17 @@ namespace OneLastDrive.Core.Levels
                 Relief = 3f,
                 FarmChance = 0f,
                 TreeLines = 0f,
-                SeaFrom = 300f - 75f, SeaTo = 300f + 75f,   // the Pacific, flat to the horizon off the pier
+                // The Pacific, flat to the horizon off the pier: Santa Monica Bay from Palos Verdes (south-south-east) round
+                // to Malibu (north-west), so the panel's camera, looking south-south-west, sees open sea (75 degrees either
+                // side of the road's heading left red cliffs across the water there; Unity check, 2 Dec 2026).
+                SeaFrom = 160f, SeaTo = 330f,
                 RangeFrom = 15f, RangeTo = 95f, RangeHeight = 420f,
             };
             def.Land.Towns.Add(new TownZone { Name = "Los Angeles", S0 = 700f, S1 = 3500f, Depth = 160f });
             def.Land.Towns.Add(new TownZone { Name = "Santa Monica", S0 = 3620f, S1 = ShoreS - 120f, Depth = 140f, Downtown = true });
             // The Pacific: everything past the shore, straight across the road's last heading.
             var shore = main.Sample(ShoreS);
-            var sea = new RiverDef { Width = 6000f, Level = 0f, Depth = 10f, Banks = 24f };
+            var sea = new RiverDef { Width = 6000f, Level = 0f, Depth = 10f, Banks = 24f, Sea = true };
             var mid = new Vector2(shore.Position.X, shore.Position.Z) + shore.Tangent * 3000f;
             for (float t = -7000f; t <= 7000f; t += 100f) sea.Points.Add(mid + shore.Right * t);
             def.Land.Rivers.Add(sea);

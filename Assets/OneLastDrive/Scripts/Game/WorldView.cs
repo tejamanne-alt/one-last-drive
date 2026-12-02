@@ -716,7 +716,7 @@ namespace OneLastDrive.Game
             foreach (var r in go.GetComponentsInChildren<Renderer>())
             {
                 // Low clutter doesn't need to cast shadows; buildings and big props do.
-                bool big = ModelLibrary.FootprintSize(p.Model).y > 2.5f || kit == "cars";
+                bool big = ModelLibrary.SizeOf(kit, p.Model, ModelLibrary.FootprintSize(p.Model)).y > 2.5f || kit == "cars";
                 r.shadowCastingMode = big ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             _propObjects[i] = go;

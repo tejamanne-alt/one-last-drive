@@ -5,6 +5,9 @@
 //   - slow ripples running downstream (two layers of value noise along the river, uv.y in metres) that break the
 //     mirror into bands, and the sun's glints on them;
 //   - a paler, muddier band where it meets the banks (uv.x 0 and 1 are its edges).
+// The open sea (_Sea 1, RiverDef.Sea: page 9's Pacific) has its waves the same size every way, in metres across the
+// world, and no banks: a river's ripples, laid by its width and length, ran 3 m one way and 860 m the other across a
+// 6 km sea and streaked it (Unity check, 2 Dec 2026).
 // The film pass (ComicPostFX) inks its edges and dots its shadows with the rest of the frame. Fog as ComicToon's.
 // Writes 0 alpha: no glow.
 Shader "OneLastDrive/ComicWater"
@@ -14,6 +17,7 @@ Shader "OneLastDrive/ComicWater"
         _Deep ("Body colour", Color) = (0.12, 0.17, 0.13, 1)
         _Shallow ("By the banks", Color) = (0.36, 0.35, 0.26, 1)
         _Flow ("Flow, m/s", Float) = 0.6
+        _Sea ("Open sea", Float) = 0
     }
 
     SubShader
@@ -33,6 +37,7 @@ Shader "OneLastDrive/ComicWater"
 
             float4 _Deep, _Shallow;
             float _Flow;
+            float _Sea;
             float4 _OLD_FogColor, _OLD_FogParams;
             float4 _OLD_SkyTopC, _OLD_SkyHorizonC, _OLD_SunTowardC, _OLD_SunColC;
 
@@ -76,6 +81,7 @@ Shader "OneLastDrive/ComicWater"
                 float t = _Time.y;
                 // Ripples running downstream, stretched along the flow.
                 float2 p = float2(i.uvFog.x * 7.0, i.uvFog.y * 0.3 - t * _Flow * 0.3);
+                p = lerp(p, i.wp.xz * 0.2 + float2(t * 0.06, t * 0.04), _Sea);
                 float n1 = Noise(p * 2.0), n2 = Noise(p * 5.3 + 17.0 + float2(t * 0.15, 0.0));
                 float3 N = normalize(float3((n1 - 0.5) * 0.28 + (n2 - 0.5) * 0.12, 1.0, (n2 - 0.5) * 0.3));
                 float facing = saturate(dot(N, V));
@@ -85,7 +91,7 @@ Shader "OneLastDrive/ComicWater"
                 float fres = 0.05 + 0.55 * pow(1.0 - facing, 5.0);
                 float3 R = reflect(-V, N);
                 float3 sky = lerp(_OLD_SkyHorizonC.rgb, _OLD_SkyTopC.rgb, saturate(R.y * 1.6)) * 0.8;
-                float bank = smoothstep(0.3, 0.5, abs(i.uvFog.x - 0.5));
+                float bank = smoothstep(0.3, 0.5, abs(i.uvFog.x - 0.5)) * (1.0 - _Sea);
                 float3 body = lerp(_Deep.rgb, _Shallow.rgb, bank);
                 float3 col = lerp(body, sky, fres * (1.0 - bank * 0.6));
                 // The sun's glints on the ripples.

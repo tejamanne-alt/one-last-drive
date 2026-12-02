@@ -32,6 +32,7 @@ tools/
 | `VehicleBody.cs` | Arcade car physics: a bicycle model with weight, grip that breaks into a handbrake drift, boost, hills that pull on the car, airtime off ramps and crests, and landings. Integrated by the simulation, not Unity physics. |
 | `Pages.cs` | A page's end and score ([PAGES.md](PAGES.md)): `PanelRunDef` (the last stretch into the colour-script frame), `PageScore` (drifts for Ink, June hurt or heard for Kept), `PageGrade` (the three ticks). |
 | `SideView.cs` | Side-on (2.5D) levels ([SIDE_ON.md](SIDE_ON.md)): `ViewStyle`, `SideSteer` (the wheel steered for the player), `RoadBends` (the bends the camera swings for). |
+| `DriftCue.cs` | The slow-motion drift cue before each tight bend of a side-on level ([SIDE_ON.md](SIDE_ON.md#the-drift-cue)): when it waits, how slow time runs, and the drift held round the bend after a tap. |
 | `Collision2D.cs` | Oriented boxes and circles on the ground plane, SAT contacts and impulse resolution with spin. |
 | `Vehicles.cs` | The nine fictional brands (the run starts in the Vance Stallion GT, Cal's own car) plus the Rust Saints' bike, raider and war-rig, with handling and survival numbers. |
 | `Damage.cs` | The five parts (engine, tires, armor, fuel tank, windshield/lights), hit zones, armor soak, and what damage does to handling. |
@@ -60,7 +61,8 @@ and HUD lettering. Views:
 
 - `WorldView` streams 100 m chunks of road, terrain, props, ramps and detour signs around the
   player (one chunk per frame), and moves or hides props the simulation pushed or broke.
-- `VehicleView` shows a car: wheels, visual suspension, swap-in damaged panels, smoke and fire,
+- `VehicleView` shows a car: wheels, visual suspension (the shell alone squats and leans, at most 2.5 and 3 degrees; the
+  wheels hang from the car, so they stay on the road), swap-in damaged panels, smoke and fire,
   headlights, bolted-on upgrades, and the people inside (`CharacterPuppet`).
 - `CharacterPuppet` poses the segmented Blender characters procedurally and plays the Meshy
   characters' clips, every frame.

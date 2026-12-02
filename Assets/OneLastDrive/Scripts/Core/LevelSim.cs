@@ -11,6 +11,7 @@ namespace OneLastDrive.Core
     {
         public DriveInput Drive;
         public bool UseGear, CycleGear, QuickFix, Flare, Photo, RadioNext, AskJuneRadio, SkipLine, Lights;
+        public bool Drift;   // DRIFT pressed since the last step (a tap held only between two steps still counts: DriftCue)
         public int Choice; // -1 = none
 
         public static PlayerCommands None => new PlayerCommands { Choice = -1 };
@@ -90,6 +91,10 @@ namespace OneLastDrive.Core
         public LevelProgress Progress;
 
         private readonly SideSteer _sideSteer = new SideSteer();
+        private bool _driftWas;
+
+        /// <summary>The slow-motion drift cue before each tight bend of a side-on page (DriftCue).</summary>
+        public readonly DriftCue DriftCue;
         private bool _sliding;
         private float _whipWindow, _whipCooldown, _whipSide;
         private bool _handbrakeWas;
@@ -194,6 +199,7 @@ namespace OneLastDrive.Core
             Run = run;
             Progress = progress ?? new LevelProgress();
             Score = new PageScore(def.Track);
+            DriftCue = new DriftCue(def.Track.Main);
             if (def.Silent) new SilenceRule(this);
             _rng = new Rng(def.Seed);
 
@@ -366,6 +372,9 @@ namespace OneLastDrive.Core
                 else { drive.Throttle = 0f; drive.Brake = 0f; drive.Handbrake = true; drive.Boost = false; }
             }
             if (OutOfFuel) { drive.Throttle = 0f; drive.Boost = false; }
+            bool tapped = cmd.Drift || (drive.Handbrake && !_driftWas);
+            _driftWas = drive.Handbrake;
+            if (DriftCue.Step(this, tapped, drive.Handbrake, dt)) drive.Handbrake = true;
             if (Def.SideOn || InPanelRun) drive.Steer = _sideSteer.Steer(this, drive);   // side-on: the wheel is steered for the player
             HandOff(ref drive, dt);
             bool canBoost = Rush > 0.02f;

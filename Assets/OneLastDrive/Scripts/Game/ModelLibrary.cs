@@ -66,6 +66,7 @@ namespace OneLastDrive.Game
             public string holds;      // the hand ("left" or "right") holding something modelled in it, kept low
             public Deck deck;         // vehicles: the top of the body along its length (riders lie on it)
             public Letters[] lettering;   // words on the model's faces (a sign's), set as lettering in front of them
+            public float[] size;          // its size as built (width, height, length), metres
         }
 
         /// <summary>
@@ -163,7 +164,7 @@ namespace OneLastDrive.Game
             model.name = "Model";
             model.transform.localPosition = Vector3.zero;
             model.transform.localRotation = Quaternion.identity;
-            Sanitize(model, fallbackSize);
+            Sanitize(model, SizeOf(kit, name, fallbackSize));
             var maps = MapsOf(kit, name);
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
@@ -323,6 +324,18 @@ namespace OneLastDrive.Game
         public static void Paint(GameObject go, Color paint, Color skin, Color cloth, float emission, Color textureTint)
         {
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) ComicMaterials.Apply(r, paint, skin, cloth, emission, 1f, textureTint);
+        }
+
+        /// <summary>
+        /// A model's size as built (its manifest's), else <paramref name="fallback"/>. (Sanitize judged an import gone
+        /// astray against the footprint alone, a metre cube for a model without one, so it took page 9's 48 m pier
+        /// sections and roller coaster for an import a hundred times too big and shrank them to nothing; Unity check,
+        /// 2 Dec 2026.)
+        /// </summary>
+        public static Vector3 SizeOf(string kit, string name, Vector3 fallback)
+        {
+            var s = MetaOf(kit, name).size;
+            return s != null && s.Length == 3 ? new Vector3(s[0], s[1], s[2]) : fallback;
         }
 
         public static Vector3 FootprintSize(string model)

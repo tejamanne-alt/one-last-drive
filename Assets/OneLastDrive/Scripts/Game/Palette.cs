@@ -161,7 +161,9 @@ namespace OneLastDrive.Game
                         // Sandias, the mountains black against it, the adobe walls glowing pink, the shade still blue.
                         p.SkyTop = Hex("#6878A6"); p.SkyHorizon = Hex("#F0A4A0"); p.SkyGround = Hex("#5E4E58");
                         p.SunColor = Hex("#FFB4A0"); p.SunIntensity = 0.9f; p.AmbientColor = Hex("#8A7C98"); p.ShadowTint = Hex("#4A4A78");
-                        p.SunDirection = new Vector3(-0.85f, -0.12f, 0.5f); p.FogColor = Hex("#D8A0A4");
+                        // (The sun 3 degrees up due east, behind the Sandias' highest part, as frame 7 has it: at 7 degrees
+                        // in the east-south-east it stood clear of their end, a disc at the panel's edge; 2 Dec 2026.)
+                        p.SunDirection = new Vector3(-0.995f, -0.052f, 0.087f); p.FogColor = Hex("#D8A0A4");
                         p.GradeTint = Hex("#FFF0F2"); p.GradeSaturation = 0.9f; p.Exposure = 1.05f; p.Contrast = 1.05f;
                         // (A thinner haze, from 150 m to 5 km: at 60 m to 1.8 km it washed the Sandias out to the sky's pink,
                         // where frame 7 has them standing clear; 1 Dec 2026.)

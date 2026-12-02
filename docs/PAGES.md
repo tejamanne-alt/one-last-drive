@@ -369,6 +369,9 @@ tests, not played). The chase camera; the Stallion.
   - It ends 18 m from the car's lane, 1.6 m up, with a 60-degree lens, so the car is small beside the walls. The car
     is at 0.6 across, its wheels 0.18 up.
 - **Old Town is adobe** (the owner's models, 2 Dec 2026): the lanes lined with adobe houses and walls with blue doors by turns, the panel's houses with yards between, the town behind in adobe (`Towns.cs`, for any desert town), and the locked garage's front with its blue double doors (`old_town_garage`).
+- **The dawn's sun** is 3 degrees up due east, behind the Sandias' highest part, as frame 7 has it (it stood clear of
+  their end, a disc at the panel's edge). In the Unity check of 2 Dec 2026 a Syndicate raider ran the car off the road
+  against an adobe house before the panel; the gang now drops away in the Panel Run.
 - **Tests:**
   - `PlaythroughTests.Page7HuntedEndsInTheStratosAtFirstLight`: the robot hops shadow to shadow, takes the garage
     stop and finishes in the Stratos in about 4.6 minutes, seen once.
@@ -493,6 +496,11 @@ tests, not played). The chase camera; the Stallion.
 - **San Bernardino's dealership** and **the boulevard's palms** are the owner's models too.
 - **The end:** "18:29. The boat is still there." With a high Bond, a last line: years later, June drives Cal down the
   coast. Then the closing comic page, "The Pier": June's drawing of the whole road, and the tape under the watch at 0.
+- **From the Unity check of 2 Dec 2026:** the pier sections and the coaster had shrunk to nothing (`ModelLibrary`
+  judged a model's import by a metre cube when it had no footprint; now by its manifest's size), the sea is the sea
+  (`RiverDef.Sea`), the horizon across it is open water and coastal hills, not red cliffs, Los Angeles's towns are not
+  adobe (`TownZone.Adobe` is page 7's alone), and the gang drops away in the Panel Run as the boss does: a Syndicate
+  raider stood beside the car in the freeze.
 - **Test:** `PlaythroughTests.Page9HandOffJuneDrivesOntoThePier`. Bishop's last ram, his roll, then June at the wheel
   for about 64 s. The player's pedal is held to the floor with boost all the way, but once she's eased it down the car
   never goes past 12 m/s.
