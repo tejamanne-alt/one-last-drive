@@ -184,6 +184,8 @@ namespace OneLastDrive.Game
                                 var back = Quaternion.Euler(0f, car.eulerAngles.y + orbit[v], 0f) * Vector3.back;
                                 cam.transform.position = car.position + back * orbitDist + Vector3.up * orbitHeight;
                                 cam.transform.LookAt(car.position + Vector3.up * 0.8f);
+                                string pick = Arg("-diagPick");   // DIAG: "x,y" in -lookSize pixels from the top left: the renderer at that pixel
+                                if (pick != null) DiagPick(session, cam.Cam, pick, w, h, frame);
                             }
                             string file = Path.Combine(outDir, frame + ".png");
                             File.WriteAllBytes(file, Render(cam.Cam, w, h));
@@ -476,6 +478,9 @@ namespace OneLastDrive.Game
             {
                 if (hide.Contains("driver") && view.Driver != null) view.Driver.gameObject.SetActive(false);
                 if (hide.Contains("passenger") && view.Passenger != null) view.Passenger.gameObject.SetActive(false);
+                if (hide.Contains("wheels"))
+                    foreach (var t in view.GetComponentsInChildren<Transform>(true))
+                        if (t.name.StartsWith("Wheel.") || t.name.StartsWith("Caliper.")) t.gameObject.SetActive(false);
             }
             if (Arg("-diagZombies") != null)   // DIAG: every zombie's state and distance from the car
             {
@@ -561,6 +566,37 @@ namespace OneLastDrive.Game
                 }
             }
             Debug.Log(sb.ToString());
+        }
+
+        // DIAG (diag-grass-capture only): what is drawn at a pixel. Temporary MeshColliders on the car's meshes, a ray from
+        // the camera through the pixel, every hit along it in order, with its GameObject path.
+        private static void DiagPick(DriveSession session, Camera cam, string xy, int w, int h, string frame)
+        {
+            var parts = xy.Split(',');
+            float px = float.Parse(parts[0], CultureInfo.InvariantCulture), py = float.Parse(parts[1], CultureInfo.InvariantCulture);
+            var added = new List<Component>();
+            var root = session.PlayerView.transform;
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(false))
+                if (mf.sharedMesh != null && mf.GetComponent<Collider>() == null) { var c = mf.gameObject.AddComponent<MeshCollider>(); c.sharedMesh = mf.sharedMesh; added.Add(c); }
+            foreach (var sm in root.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+            { var m = new Mesh(); sm.BakeMesh(m, true); var c = sm.gameObject.AddComponent<MeshCollider>(); c.sharedMesh = m; added.Add(c); }
+            Physics.SyncTransforms();
+            float aspect = cam.aspect; cam.aspect = w / (float)h;
+            var ray = cam.ViewportPointToRay(new Vector3(px / w, 1f - py / h, 0f));
+            cam.aspect = aspect;
+            var hits = Physics.RaycastAll(ray, 50f);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            var sb = new StringBuilder($"[PickDiag] {frame} pixel ({px},{py}): {hits.Length} hits");
+            foreach (var hit in hits)
+            {
+                string path = hit.transform.name; var t = hit.transform.parent;
+                while (t != null && t != root.parent) { path = t.name + "/" + path; t = t.parent; }
+                var r = hit.collider.GetComponent<Renderer>();
+                string mat = r != null && r.sharedMaterial != null ? r.sharedMaterial.name + " (" + r.sharedMaterial.shader.name + ")" : "-";
+                sb.Append($"\n[PickDiag]   d={hit.distance:F3} {path} tri={hit.triangleIndex} uv={hit.textureCoord} mat={mat}");
+            }
+            Debug.Log(sb.ToString());
+            foreach (var c in added) UnityEngine.Object.Destroy(c);
         }
     }
 }
