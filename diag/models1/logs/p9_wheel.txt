@@ -1,0 +1,7 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/models1/p9_wheel/frames
+[SceneryDiag] plan pieces per kind: adobe_house=782, bush=1269, grass_tuft_prairie=696, rock_large=251, rock_small=685, store_low=105, street_light=240, tree_cedar=554, tree_cottonwood=1863, tree_dead=293, 
+[LookCapture] L9_4900_a0: /home/user/one-last-drive/Builds/LookTest/models1/p9_wheel/frames/L9_4900_a0.png
+[LookCapture] L9_4900_a90: /home/user/one-last-drive/Builds/LookTest/models1/p9_wheel/frames/L9_4900_a90.png
+[LookCapture] L9_4900_a180: /home/user/one-last-drive/Builds/LookTest/models1/p9_wheel/frames/L9_4900_a180.png
+[LookCapture] L9_4900_a270: /home/user/one-last-drive/Builds/LookTest/models1/p9_wheel/frames/L9_4900_a270.png
+[LookCapture] done: 4 frames, 0 failed

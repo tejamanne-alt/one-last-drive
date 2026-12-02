@@ -1,0 +1,9 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/models1/p1_panel/frames
+[SceneryDiag] plan pieces per kind: bush=887, corn_patch=2235, grain_elevator=6, grass_tuft=22933, hay_bale=80, house_bungalow=85, house_foursquare=64, rock_granite=197, store_brick=6, store_low=16, street_light=64, telephone_pole=416, tree_cottonwood=1951, tree_dead=261, verge_grass=2330, water_tow
+[LookCapture] L1_4000: page finished, 15 run frames; ticks Arrived True Ink False (best drift 0.0 s) Kept False
+[LookCapture] L1_4000: the panel's screens at 1434x660 (batch mode True)
+[LookCapture] L1_4000_panel0: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L1_4000_panel1: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L1_4000_panel2: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L1_4000_panel3: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] done: 1 frames, 0 failed

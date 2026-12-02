@@ -1,0 +1,4 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/models1/p7_panel/frames
+[SceneryDiag] plan pieces per kind: adobe_house=32, bush=1293, grass_tuft_prairie=1737, rock_large=139, rock_small=360, store_low=6, street_light=112, tree_cedar=586, tree_cottonwood=15, tree_dead=3, 
+[LookCapture] L7_3700: page not finished, 146 run frames; ticks Arrived False Ink False (best drift 0.0 s) Kept False
+[LookCapture] done: 1 frames, 0 failed
