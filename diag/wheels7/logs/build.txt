@@ -1,0 +1,5 @@
+Shader warning in 'OneLastDrive/ComicRoad': use of potentially uninitialized variable (OLD_PaintRoad) at Assets/OneLastDrive/Resources/Shaders/ComicRoadPaint.cginc(69) (on glcore)
+Shader warning in 'OneLastDrive/ComicRoad': use of potentially uninitialized variable (OLD_PaintRoad) at Assets/OneLastDrive/Resources/Shaders/ComicRoadPaint.cginc(69) (on vulkan)
+Start importing Assets/OneLastDrive/Resources/Models/cars/pioneer_wanderer.fbx using Guid(841bfc58d2f65fcb687e5b049336bc5e) (FBXImporter)WARNING: Couldn't open libxml2.so.16 (error=libxml2.so.16: cannot open shared object file: No such file or directory). Trying libxml2.so.2...
+[DiagBuild] result Succeeded, 0 errors, 578980068 bytes
+[DiagBuild] scenes: Assets/OneLastDrive/Scenes/Boot.unity; m_InstancingStripping=0

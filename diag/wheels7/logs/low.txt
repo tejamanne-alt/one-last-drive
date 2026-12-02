@@ -1,0 +1,6 @@
+[LookCapture] 2 shots at 1434x660, tier 0, 0.1 s settle, into /home/user/one-last-drive/Builds/LookTest/wheels7/low/frames
+[SceneryDiag] plan pieces per kind: bush=887, corn_patch=2235, grain_elevator=6, grass_tuft=22933, hay_bale=80, house_bungalow=85, house_foursquare=64, rock_granite=197, store_brick=6, store_low=16, street_light=64, telephone_pole=416, tree_cottonwood=1951, tree_dead=261, verge_grass=2330, water_tow
+[LookCapture] L1_300_a140: /home/user/one-last-drive/Builds/LookTest/wheels7/low/frames/L1_300_a140.png
+[SceneryDiag] plan pieces per kind: barn=8, bush=61, farmhouse=8, grain_bin=18, grass_tuft_prairie=29410, hay_bale=364, machine_shed=7, prairie_grass=1582, pumpjack=4, rock_large=179, rock_small=470, telephone_pole=308, tree_cedar=128, tree_cottonwood=130, tree_dead=162, windmill=6, yard_light=8, 
+[LookCapture] L5_300_a140: /home/user/one-last-drive/Builds/LookTest/wheels7/low/frames/L5_300_a140.png
+[LookCapture] done: 2 frames, 0 failed

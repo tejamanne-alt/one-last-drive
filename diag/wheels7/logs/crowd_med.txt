@@ -1,0 +1,5 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 6 s settle, into /home/user/one-last-drive/Builds/LookTest/wheels7/crowd_med/frames
+[SceneryDiag] plan pieces per kind: barn=16, bush=2190, corn_patch=1914, farmhouse=16, grain_bin=44, grain_elevator=4, grass_tuft=22756, hay_bale=111, machine_shed=16, rock_granite=187, stave_silo=7, telephone_pole=282, tree_cottonwood=5112, tree_dead=635, verge_grass=2436, water_tower=2, windmill=2
+[LookCapture] L3_120_a0: /home/user/one-last-drive/Builds/LookTest/wheels7/crowd_med/frames/L3_120_a0.png
+[LookCapture] L3_120_a120: /home/user/one-last-drive/Builds/LookTest/wheels7/crowd_med/frames/L3_120_a120.png
+[LookCapture] done: 2 frames, 0 failed

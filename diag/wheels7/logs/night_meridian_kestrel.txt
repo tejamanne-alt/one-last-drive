@@ -1,0 +1,7 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0.1 s settle, into /home/user/one-last-drive/Builds/LookTest/wheels7/night_meridian_kestrel/frames
+[SceneryDiag] plan pieces per kind: barn=16, bush=89, farmhouse=16, grain_bin=33, grass_tuft_prairie=27170, hay_bale=313, machine_shed=16, prairie_grass=3170, pumpjack=15, rock_large=259, rock_small=639, telephone_pole=313, tree_cedar=194, tree_cottonwood=278, tree_dead=312, wind_turbine=25, windmil
+[LookCapture] L6_1300_a40: /home/user/one-last-drive/Builds/LookTest/wheels7/night_meridian_kestrel/frames/L6_1300_a40.png
+[LookCapture] L6_1300_a140: /home/user/one-last-drive/Builds/LookTest/wheels7/night_meridian_kestrel/frames/L6_1300_a140.png
+[LookCapture] L6_1300_a220: /home/user/one-last-drive/Builds/LookTest/wheels7/night_meridian_kestrel/frames/L6_1300_a220.png
+[LookCapture] L6_1300_a320: /home/user/one-last-drive/Builds/LookTest/wheels7/night_meridian_kestrel/frames/L6_1300_a320.png
+[LookCapture] done: 4 frames, 0 failed

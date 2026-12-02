@@ -1,0 +1,4 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0.1 s settle, into /home/user/one-last-drive/Builds/LookTest/wheels7/kestrel_a140_day/frames
+[SceneryDiag] plan pieces per kind: bush=2082, grass_tuft_prairie=5069, rock_large=294, rock_small=777, saguaro=881, tree_cedar=99, 
+[LookCapture] L8_1000_a140: /home/user/one-last-drive/Builds/LookTest/wheels7/kestrel_a140_day/frames/L8_1000_a140.png
+[LookCapture] done: 1 frames, 0 failed
