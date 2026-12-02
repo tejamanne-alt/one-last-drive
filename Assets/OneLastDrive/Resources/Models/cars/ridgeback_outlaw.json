@@ -34,7 +34,7 @@
     "Wheel.RL": [-0.8408, 0.475, -1.4511],
     "Wheel.RR": [0.8408, 0.475, -1.4547]
   },
-  "triangles": 32624,
+  "triangles": 32610,
   "kind": "car",
   "brand": "Ridgeback",
   "paint": "#6B7140",

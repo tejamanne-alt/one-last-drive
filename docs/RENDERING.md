@@ -10,6 +10,15 @@ comic tone", then "I need this exact comicbook vibe" and "I need a 100% match wi
 
 So the game draws a realistic picture (no dots, bands or hatching in the materials), then prints it.
 
+**No sketch markings (owner, 2 Dec 2026).** Of the Coronet's door: "Why do we have those sketch markings on the cars,
+when we are aiming for realistic and cinematic visuals? ... Don't use those sketch markings." The game draws no ink
+lines, hatching or speed lines on anything. The ink hull, the scene's edge ink and the print stay off (below). The
+boost's ink speed lines are gone; the boost smears the frame outward instead, as a camera does. The zigzags the owner
+saw were the preview renderer's ink (Blender's Freestyle) along the edges of the cars' cut-out damage parts. The
+previews draw no ink now either (`tools/blender/render_previews.py`). In the game those edges had a faint seam in the
+light, because each cut-out part worked its normals out alone. The car's normals are now fixed while it is whole
+(`meshy_import.freeze_normals`), so a door, hood or bumper meets the body with no seam.
+
 ![The print tuned on L1 against L11](previews/print_l1_vs_l11.jpg)
 
 | File | What it does |
@@ -203,8 +212,8 @@ print against its comic patch by patch (colour as CIELAB delta E, detail at thre
 - **Paper.** Grain, its cream where the print is thin, a thin worn edge with rounded, chipped corners, two creases at
   the corners, and the plates a hair out of register.
 
-The game's beats go over it: the plates jumping out of register on an impact, speed lines while boosting, the hurt
-vignette, the impact flash, the faded print for pause and fail. The hurt vignette is the frame's edges darkening and
+The game's beats go over it: the plates jumping out of register on an impact, the frame smearing outward while
+boosting (it had ink speed lines until 2 Dec 2026), the hurt vignette, the impact flash, the faded print for pause and fail. The hurt vignette is the frame's edges darkening and
 reddening, smooth as a lens's (until 30 Nov 2026 a halftone of ink dots, which on the phone covered the whole frame
 in speckle while the engine smoked).
 
@@ -327,6 +336,9 @@ They replace the painted clods, pebbles, straw and asphalt chips, which read as 
 - FBX models: Materials = None, Normals = Import, Generate Lightmap UVs **off** (UV2 is the part index).
   Skinned characters import with Rig = None: the game poses their bones itself.
 - Model colour maps (`Resources/Models/<kit>/<name>_color.jpg`): sRGB, mipmaps on, Wrap Clamp, max 2048.
+  Cars' maps are trilinear with aniso 8. Cal's five cars' maps also use the high compression quality (ASTC 4x4 on the
+  phone). For all 53 car maps that doubled them to 257 MB in the build, so traffic, the gang and wrecks keep the normal
+  quality (2 Dec 2026).
 - Ground photo tiles (`Resources/Ground/`): sRGB (the `_normal` maps linear), mipmaps, Wrap Repeat, Trilinear,
   aniso 4, max 1024, compressed, not readable (`ProjectSetup`). Every tile must share one size and format.
 - `shared_atlas.png`: Wrap Clamp, Filter Bilinear, and ideally mipmaps off (cells are only inset 2 px,

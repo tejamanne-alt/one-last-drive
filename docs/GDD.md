@@ -193,9 +193,8 @@ The look is a **living comic book**: 3D worlds rendered to feel hand-printed, in
 
 **Visual language**
 
-- **Cinema realistic, with a comic tone** (owner, 29 Nov 2026). Light and lens like a film: soft shading, glossy paint and glass that reflect the sky, HDR with a filmic tone curve, bloom, a colour grade, grain and motion blur. The comic stays as accents: one inked line where light meets shade, ink outlines, Ben-Day dots only in deep shade, and colour plates out of register only on impacts. See [RENDERING.md](RENDERING.md).
+- **Cinema realistic** (owner, 29 Nov 2026, and 2 Dec 2026: "Don't use those sketch markings ... make them so realistic and cinematic"). Light and lens like a film: soft shading, glossy paint and glass that reflect the sky, HDR with a filmic tone curve, bloom, a colour grade, grain and motion blur. The picture has no ink lines, outlines, hatching, dots or speed lines. The comic is in the telling: pages, panels, lettering and the colour plates jumping out of register on an impact. See [RENDERING.md](RENDERING.md).
 - **Full frame rate.** Characters, cars, camera and road all move every frame.
-- **Ink lines.** Bold outlines on cars and characters, thinner hatching on scenery. Speed lines and impact bursts on rams.
 - **Comic panels in gameplay.** Big moments (a vehicle reveal, a boss entrance, a perfect PIT) freeze briefly into a split-panel shot with hand-lettered sound effects like "KRUNCH" and "VRRRM."
 - **Palette per state.** Each state gets a color key drawn from vintage travel postcards: Illinois brick red and steel blue, Oklahoma storm green, Texas gold, New Mexico turquoise and adobe, Arizona pink and violet, California orange-to-ocean blue. Zombies always read in a sickly desaturated green so they pop against any palette.
 - **Postcard title cards.** Each chapter opens on an original illustrated "Greetings from..." postcard of the state.

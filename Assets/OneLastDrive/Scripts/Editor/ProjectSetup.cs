@@ -249,8 +249,12 @@ namespace OneLastDrive.EditorTools
     public sealed class OneLastDriveImport : AssetPostprocessor
     {
         // Raised whenever the rules change, so Unity imports the models again under them (2: the heroes' and riders' rig;
-        // 3: the cars' maps at high quality).
-        public override uint GetVersion() => 3;
+        // 3: the cars' maps at high quality; 4: only Cal's cars' maps at high quality).
+        public override uint GetVersion() => 4;
+
+        // Cal's cars, the ones the camera follows close: their maps at the high compression quality.
+        private static readonly string[] CalsCars =
+            { "vance_stallion_gt", "meridian_kestrel", "coronet_skyliner", "stratos_r9", "vance_thoroughbred" };
 
         private void OnPreprocessModel()
         {
@@ -308,12 +312,14 @@ namespace OneLastDrive.EditorTools
                 mt.textureCompression = TextureImporterCompression.Compressed;
                 if (p.Contains("/Models/cars/"))
                 {
-                    // The cars are seen closest and longest, often side on at a glancing angle: their maps at the high
-                    // compression quality, trilinear and with more anisotropy, so the paint, badges and rims stay sharp
-                    // (owner, 2 Dec 2026: the cars should be "as clear and realistic as possible").
-                    mt.textureCompression = TextureImporterCompression.CompressedHQ;
+                    // The cars are often seen side on at a glancing angle: trilinear, with more anisotropy, so the paint,
+                    // badges and rims stay sharp (owner, 2 Dec 2026: the cars should be "as clear and realistic as
+                    // possible"). Cal's cars, always close, also at the high compression quality: for all 53 car maps it
+                    // doubled them to 257 MB in the build (the checker, 2 Dec 2026), so not for traffic and wrecks.
                     mt.filterMode = FilterMode.Trilinear;
                     mt.anisoLevel = 8;
+                    if (System.Array.Exists(CalsCars, n => p.Contains("/" + n + "_")))
+                        mt.textureCompression = TextureImporterCompression.CompressedHQ;
                 }
                 if (p.EndsWith(".png"))
                 {

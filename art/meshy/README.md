@@ -99,6 +99,9 @@ In the game the cars keep Meshy's own wheels, which Meshy built from the referen
 (`art/references/<car>_views.png`). Meshy fuses each tyre into the body, so the import cuts each wheel out whole
 at the Meshy tyre's own size (the radius by eye was 5-14% small, which left a ring of tyre standing still). It then
 trues the tyre into a circle (Meshy's is lumpy and flat at the bottom) and closes the arch behind it with a dark liner.
-The Stratos's yellow brake calipers are split off, so they steer with the wheel but don't spin. The chopper's wheels
+The Stratos's yellow brake calipers are split off, so they steer with the wheel but don't spin.
+Where a fender hugs its tyre (Stratos, Thoroughbred, Kestrel: `lips`), the painted lip stays with the body, eased just
+clear of the tyre. Cut away with the wheel, the lip had left a jagged black-and-paint sawtooth over the wheel. Light bars are laid on the body as strips that
+follow its curve; flat bars stuck out past a curved nose as white slivers. The chopper's wheels
 are cut as before. Cal's cars keep all their Meshy triangles (they were cut to 12-16k before). A try with modelled
 wheels (2 Dec 2026) was dropped: they were clean but didn't look like the references.

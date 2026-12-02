@@ -173,26 +173,8 @@ def setup_render(path):
     sc.render.image_settings.color_mode = "RGBA"
     sc.render.filepath = path
     sc.view_settings.view_transform = "Standard"
-    sc.render.use_freestyle = True
-    sc.render.line_thickness_mode = "ABSOLUTE"
-    sc.render.line_thickness = 1.0
-    vl = sc.view_layers[0]
-    vl.use_freestyle = True
-    fs = vl.freestyle_settings
-    if fs.linesets:
-        ls = fs.linesets[0]
-    else:
-        ls = fs.linesets.new("Ink")
-    ls.select_by_visibility = True
-    ls.select_by_edge_types = True
-    ls.select_silhouette = True
-    ls.select_border = True
-    ls.select_crease = True
-    if ls.linestyle is None:
-        ls.linestyle = bpy.data.linestyles.new("InkStyle")
-    ls.linestyle.color = (0.08, 0.07, 0.06)
-    ls.linestyle.thickness = 1.0
-    fs.crease_angle = math.radians(140)
+    # No ink: the game draws none (owner, 2 Dec 2026: "Don't use those sketch markings"), so neither do its previews.
+    sc.render.use_freestyle = False
     world = bpy.data.worlds.new("PreviewWorld")
     world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
@@ -272,17 +254,6 @@ def render_model(fbx, manifest, out_png, damaged=False):
             if o.name == "Roof" and damaged:
                 o.hide_render = True
     setup_render(out_png)
-    # Leaf cards aren't inked along their square edges: the game's foliage has no ink hull either.
-    leaves = [o for o in objs if o.type == "MESH" and o.name.startswith("Leaves")]
-    if leaves:
-        coll = bpy.data.collections.new("NoInk")
-        bpy.context.scene.collection.children.link(coll)
-        for o in leaves:
-            coll.objects.link(o)
-        ls = bpy.context.scene.view_layers[0].freestyle_settings.linesets[0]
-        ls.select_by_collection = True
-        ls.collection = coll
-        ls.collection_negation = "EXCLUSIVE"
     frame_camera(objs)
     bpy.ops.render.render(write_still=True)
 

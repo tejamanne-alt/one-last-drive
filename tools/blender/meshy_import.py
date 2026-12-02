@@ -136,9 +136,26 @@ def decimate(obj, target_tris):
 
 
 def smooth(obj, angle_deg=40.0):
+    if obj.data.has_custom_normals:
+        return      # fixed while whole (freeze_normals): left as they are
     obj.data.shade_smooth()
     if hasattr(obj.data, "set_sharp_from_angle"):
         obj.data.set_sharp_from_angle(angle=math.radians(angle_deg))
+
+
+def freeze_normals(obj):
+    """Fixes a body's shading normals as they are while it is whole, before the damage parts (hood, doors, bumper) are
+    cut out of it. A cut-out part otherwise works its normals out from its own faces alone, so along the jagged edge of
+    each cut the light broke, up to 11 degrees, in a zigzag seam across the door and hood (owner, 2 Dec 2026, of the
+    Coronet: "Why do we have those sketch markings on the cars ... Don't use those sketch markings")."""
+    me = obj.data
+    me.normals_split_custom_set([tuple(n.vector) for n in me.corner_normals])
+
+
+def thaw_normals(obj):
+    """Lets a mesh work its normals out again (a dented copy, a trued wheel: their shape has moved)."""
+    if "custom_normal" in obj.data.attributes:
+        obj.data.attributes.remove(obj.data.attributes["custom_normal"])
 
 
 def tri_count(objs):
@@ -161,6 +178,7 @@ def clean_wheel(wheel, nm, hub, r, round_=True, caliper=None, color=None):
     off as ``Caliper.<corner>``, which steers with the wheel but does not spin (VehicleView). The owner, 2 Dec 2026:
     the cars should match their reference sheets (art/references/<car>_views.png), the alloys most of all; Meshy built
     its rims from those sheets, so its wheels are kept, and only the cut is cleaned up."""
+    thaw_normals(wheel)
     if round_:
         true_round(wheel, hub, r)
     if caliper is None:
@@ -179,14 +197,38 @@ def clean_wheel(wheel, nm, hub, r, round_=True, caliper=None, color=None):
         set_origin(split(wheel, ids, "Caliper." + nm.split(".")[1]), hub)
 
 
-def rubber(obj, face, color):
-    """Whether a face's colour (read under its middle) is a tyre's: dark and grey."""
+def face_color(obj, face, color):
     p = obj.data.polygons[face]
     uv = obj.data.uv_layers["UVMap"].data
     u = sum(uv[i].uv[0] for i in p.loop_indices) / p.loop_total
     v = sum(uv[i].uv[1] for i in p.loop_indices) / p.loop_total
     hgt, wid = color.shape[:2]
-    r, g, b = color[min(hgt - 1, int(v % 1.0 * hgt)), min(wid - 1, int(u % 1.0 * wid))][:3]
+    return color[min(hgt - 1, int(v % 1.0 * hgt)), min(wid - 1, int(u % 1.0 * wid))][:3]
+
+
+def painted(obj, face, color):
+    """Whether a face's colour is a car's paint: bright and coloured (not tyre, rim, chrome or trim)."""
+    c = face_color(obj, face, color)
+    return max(c) > 0.3 and (max(c) - min(c)) / max(c) > 0.35
+
+
+def ease_lip(obj, hub, r, x0, x1):
+    """Moves the body's vertices inside the tyre's circle (and 2% round it) out to just clear of it, between x0 and x1
+    across the car: the lip faces a cut wheel left behind must not cut into the turning tyre."""
+    lo, hi = min(x0, x1), max(x0, x1)
+    for v in obj.data.vertices:
+        if not lo <= v.co.x <= hi:
+            continue
+        dy, dz = v.co.y - hub.y, v.co.z - hub.z
+        q = math.hypot(dy, dz)
+        if 0.5 * r < q < 1.02 * r:
+            v.co.y = hub.y + dy / q * 1.02 * r
+            v.co.z = hub.z + dz / q * 1.02 * r
+
+
+def rubber(obj, face, color):
+    """Whether a face's colour (read under its middle) is a tyre's: dark and grey."""
+    r, g, b = face_color(obj, face, color)
     return max(r, g, b) < 0.22 and max(r, g, b) - min(r, g, b) < 0.07
 
 
@@ -347,6 +389,7 @@ def dented_copy(obj, name, seed, amount, push=Vector((0, 0, 0)), crumple_axis=No
     dup = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(dup)
     dup.location = obj.location
+    thaw_normals(dup)
     rng = random.Random(seed)
     bumps = [(Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))), rng.uniform(0.18, 0.4),
               rng.uniform(0.5, 1.0)) for _ in range(7)]
@@ -384,6 +427,9 @@ def glow(builder_name, centres, kind):
     """
     b = MeshBuilder()
     for c, size, k in centres:
+        if k == "strip":       # a strip on the body (corners, outward normal)
+            b.poly(c, expect=size, color="#FFF2C8" if kind == "head" else "#FF3020", part=K.PART_EMISSIVE)
+            continue
         k = k or kind
         if k == "head":
             b.cylinder(c, size, 0.006, "y", 16, color="#FFF2C8", part=K.PART_EMISSIVE)
@@ -449,6 +495,7 @@ def import_car(name, length, display, extra):
     decimate(body, 40000)       # all Meshy gave it (30k): the owner found it rough at 16k (2 Dec 2026)
     textured(body)
     smooth(body)
+    freeze_normals(body)
 
     pts = [v.co for v in body.data.vertices]
     lo = Vector([min(p[i] for p in pts) for i in range(3)])
@@ -676,6 +723,7 @@ def import_vehicle(name, length, display, extra, cfg):
     decimate(body, cfg["tris"])
     textured(body)
     smooth(body)
+    freeze_normals(body)
 
     # Wheels: the tyre, rim and hub inside the tyre's radius, within its lateral band (so a fork, a sissy bar or an
     # exhaust passing the wheel stays put). A car's wheel comes away whole (clean_wheel) and is trued round; the arch
@@ -703,7 +751,16 @@ def import_vehicle(name, length, display, extra, cfg):
                                       lo_y <= abs(m.y) <= hi_y and (side == 0 or -side * m.y > 0)
                                       and abs(m.x - cx) < reach
                                       and math.hypot(m.x - cx, m.z - (ground + r)) < r * cut))
+        if side and cfg.get("lips"):
+            # A painted face out at the tyre's edge is the fender's lip hugging it, not tyre: it stays with the body
+            # (cut away, its triangles left the lip a sawtooth), eased out just clear of the tyre.
+            h0, r0 = C(cx, 0, ground + r), r * s
+            sel = [i for i in sel if not (math.hypot(body.data.polygons[i].center.y - h0.y,
+                                                     body.data.polygons[i].center.z - h0.z) > 0.9 * r0
+                                          and painted(body, i, color))]
         w = split(body, sel, nm)
+        if side and cfg.get("lips"):
+            ease_lip(body, h0, r0, side * lo_y * s, side * hi_y * s)
         # Centre the hub between the wheel's front and back edges when both came away whole (a swing arm or an
         # exhaust in the way leaves one edge short, and the measured hub stands).
         ys = [v.co.y for v in w.data.vertices]
@@ -723,6 +780,7 @@ def import_vehicle(name, length, display, extra, cfg):
     scraps = [i for i in faces_where(body, where(lambda m, n: any(t(m, n) for t in scraps))) if rubber(body, i, color)]
     if scraps:
         bpy.data.objects.remove(split(body, scraps, "Scraps"))
+
     close_arches(body, made)
 
     # Moving and damageable parts (the tow rig's crane, tanks and winch).
@@ -768,15 +826,30 @@ def import_vehicle(name, length, display, extra, cfg):
     for (y, z, rad) in cfg.get("head", []):
         c = C(0, y, z)
         heads.append(((c.x, face_y(c, 1) - 0.004, c.z), rad * s, "head"))
-    for (y, z, w, h) in cfg.get("head_bars", []):
+    def bar(y, z, w, h, direction, out):
+        """A light bar as a strip laid on the body's surface, found by casting at it every 4 cm across: one flat bar
+        across a nose or tail that curves back stuck out past it at the ends as a white sliver, and short flat lengths
+        as a comb of them (the Stratos's, 2 Dec 2026)."""
         c = C(0, y, z)
-        heads.append(((c.x, face_y(c, 1) - 0.004, c.z), (w * s, h * s), "headbar"))
+        n = max(1, round(w * s / 0.04))
+        hits = []
+        for k in range(n + 1):
+            start = Vector((c.x + (k / n - 0.5) * w * s, front_y - 1.0 if direction > 0 else rear_y + 1.0, c.z))
+            hit = bvh.ray_cast(start, Vector((0, direction, 0)), 20.0)
+            if hit[0] is not None:
+                nrm = hit[1] if hit[1].y * direction < 0 else -hit[1]       # out of the body, toward the cast
+                hits.append((hit[0] + nrm * 0.004, nrm))
+        up = Vector((0, 0, h * s / 2))
+        for (p0, n0), (p1, n1) in zip(hits, hits[1:]):
+            if (p1 - p0).length < 2.5 * w * s / n:                            # not across a gap or round a corner
+                out.append(([p0 - up, p1 - up, p1 + up, p0 + up], n0 + n1, "strip"))
+    for (y, z, w, h) in cfg.get("head_bars", []):
+        bar(y, z, w, h, 1, heads)
     if heads:
         glow("Light.Head", heads, "head")
     tails = []
     for (y, z, w, h) in cfg.get("tail", []):
-        c = C(0, y, z)
-        tails.append(((c.x, face_y(c, -1) + 0.004, c.z), (w * s, h * s), None))
+        bar(y, z, w, h, -1, tails)
     if tails:
         glow("Light.Tail", tails, "tail")
 
@@ -903,7 +976,7 @@ def _car_wheels(fx, rx, band_f, band_r, rf, rr):
 
 
 THOROUGHBRED = {
-    "tris": 40000,
+    "tris": 40000, "lips": True,
     "wheels": _car_wheels(-0.599, 0.525, (0.244, 0.351), (0.257, 0.371), 0.142, 0.136),
     "hood": lambda m, n: _box(-0.88, -0.27, 0.05, 0.2, 0.0, 0.33)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.86, -0.28, 0.05),
@@ -915,7 +988,7 @@ THOROUGHBRED = {
               "seat2": (0.08, 0.152, -0.04), "exhaust": (0.93, -0.19, -0.12)},
 }
 KESTREL = {
-    "tris": 40000,
+    "tris": 40000, "lips": True,
     "wheels": _car_wheels(-0.590, 0.551, (0.271, 0.385), (0.27, 0.388), 0.143, 0.144),
     "hood": lambda m, n: _box(-0.88, -0.25, 0.04, 0.2, 0.0, 0.36)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.86, -0.3, 0.04),
@@ -942,7 +1015,7 @@ CORONET = {
               "seat2": (-0.02, 0.13, 0.0), "exhaust": (0.9, -0.2, -0.24)},
 }
 STRATOS = {
-    "tris": 40000, "caliper": lambda r, g, b: r > 0.5 and g > 0.38 and b < 0.3 and r - b > 0.35,   # yellow
+    "tris": 40000, "lips": True, "caliper": lambda r, g, b: r > 0.5 and g > 0.38 and b < 0.3 and r - b > 0.35,   # yellow
     "wheels": _car_wheels(-0.504, 0.601, (0.261, 0.393), (0.259, 0.398), 0.14, 0.135),
     "hood": lambda m, n: _box(-0.85, -0.38, -0.05, 0.2, 0.0, 0.36)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.82, -0.24, -0.02),
