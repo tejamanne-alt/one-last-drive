@@ -1119,7 +1119,7 @@ def export_model(name, kit, display_name=None, extra=None, footprint=None, out_d
                 mod = o.modifiers.new("Triangulate", "TRIANGULATE")
                 mod.quad_method = "BEAUTY"
                 mod.ngon_method = "BEAUTY"
-                mod.keep_custom_normals = False
+                mod.keep_custom_normals = o.data.has_custom_normals   # a car's fixed normals (meshy_import)
     lo, hi = scene_bounds(objs)
     size_b = hi - lo
     size_unity = [size_b.x, size_b.z, size_b.y]

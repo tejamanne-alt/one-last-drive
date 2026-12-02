@@ -50,14 +50,6 @@ Shader "Hidden/OneLastDrive/ComicPostFX"
         return frac((p3.x + p3.y) * p3.z);
     }
 
-    float Hash11(float p)
-    {
-        p = frac(p * 0.1031);
-        p *= p + 33.33;
-        p *= p + p;
-        return frac(p);
-    }
-
     float ValueNoise(float2 p)
     {
         float2 i = floor(p);
@@ -125,20 +117,8 @@ Shader "Hidden/OneLastDrive/ComicPostFX"
             col = lerp(col, _InkColor.rgb, edge);
         }
 
-        // Speed lines streaking in from the frame edges while boosting.
-        if (_Speed > 0.001)
-        {
-            float2 d = uv - 0.5;
-            d.x *= aspect;
-            float r = length(d);
-            float ang = atan2(d.y, d.x);
-            float seg = ang * (48.0 / 6.2831853);
-            float id = floor(seg);
-            float h = Hash11(id * 1.37 + floor(_TimeX * 14.0) * 7.1);
-            float thin = 1.0 - smoothstep(0.06, 0.12, abs(frac(seg) - 0.5));
-            float lineMask = step(0.62, h) * thin * smoothstep(0.32 + h * 0.15, 0.78, r);
-            col = lerp(col, _InkColor.rgb, lineMask * saturate(_Speed) * 0.6);
-        }
+        // Boosting smears the frame outward (the blur above), as a camera does. No ink speed lines: the owner wants no
+        // sketch markings, the picture realistic and cinematic (2 Dec 2026).
 
         // Hurt: the frame's edges darkening and reddening as the car is wrecked, smooth as a lens's, the middle clear.
         // (It was a halftone ink vignette: on the phone its dots reached nearly to the middle and covered the whole

@@ -136,9 +136,26 @@ def decimate(obj, target_tris):
 
 
 def smooth(obj, angle_deg=40.0):
+    if obj.data.has_custom_normals:
+        return      # fixed while whole (freeze_normals): left as they are
     obj.data.shade_smooth()
     if hasattr(obj.data, "set_sharp_from_angle"):
         obj.data.set_sharp_from_angle(angle=math.radians(angle_deg))
+
+
+def freeze_normals(obj):
+    """Fixes a body's shading normals as they are while it is whole, before the damage parts (hood, doors, bumper) are
+    cut out of it. A cut-out part otherwise works its normals out from its own faces alone, so along the jagged edge of
+    each cut the light broke, up to 11 degrees, in a zigzag seam across the door and hood (owner, 2 Dec 2026, of the
+    Coronet: "Why do we have those sketch markings on the cars ... Don't use those sketch markings")."""
+    me = obj.data
+    me.normals_split_custom_set([tuple(n.vector) for n in me.corner_normals])
+
+
+def thaw_normals(obj):
+    """Lets a mesh work its normals out again (a dented copy, a trued wheel: their shape has moved)."""
+    if "custom_normal" in obj.data.attributes:
+        obj.data.attributes.remove(obj.data.attributes["custom_normal"])
 
 
 def tri_count(objs):
@@ -161,6 +178,7 @@ def clean_wheel(wheel, nm, hub, r, round_=True, caliper=None, color=None):
     off as ``Caliper.<corner>``, which steers with the wheel but does not spin (VehicleView). The owner, 2 Dec 2026:
     the cars should match their reference sheets (art/references/<car>_views.png), the alloys most of all; Meshy built
     its rims from those sheets, so its wheels are kept, and only the cut is cleaned up."""
+    thaw_normals(wheel)
     if round_:
         true_round(wheel, hub, r)
     if caliper is None:
@@ -347,6 +365,7 @@ def dented_copy(obj, name, seed, amount, push=Vector((0, 0, 0)), crumple_axis=No
     dup = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(dup)
     dup.location = obj.location
+    thaw_normals(dup)
     rng = random.Random(seed)
     bumps = [(Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))), rng.uniform(0.18, 0.4),
               rng.uniform(0.5, 1.0)) for _ in range(7)]
@@ -449,6 +468,7 @@ def import_car(name, length, display, extra):
     decimate(body, 40000)       # all Meshy gave it (30k): the owner found it rough at 16k (2 Dec 2026)
     textured(body)
     smooth(body)
+    freeze_normals(body)
 
     pts = [v.co for v in body.data.vertices]
     lo = Vector([min(p[i] for p in pts) for i in range(3)])
@@ -676,6 +696,7 @@ def import_vehicle(name, length, display, extra, cfg):
     decimate(body, cfg["tris"])
     textured(body)
     smooth(body)
+    freeze_normals(body)
 
     # Wheels: the tyre, rim and hub inside the tyre's radius, within its lateral band (so a fork, a sissy bar or an
     # exhaust passing the wheel stays put). A car's wheel comes away whole (clean_wheel) and is trued round; the arch
