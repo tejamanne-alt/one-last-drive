@@ -26,6 +26,7 @@ namespace OneLastDrive.Core
         public float S0, S1;          // along the main road
         public float Depth = 240f;    // how far back from the road the town reaches
         public bool Downtown;         // brick blocks two and three floors high near the road (else a strip)
+        public bool Adobe;            // built in adobe, flat roofs and blue doors (page 7's Old Town, Albuquerque)
     }
 
     /// <summary>
@@ -91,6 +92,7 @@ namespace OneLastDrive.Core
         public float Level;           // the water's surface, metres
         public float Depth = 2.5f;    // the bed's deepest, below the surface
         public float Banks = 12f;     // rough ground beside the water each side, where nothing is planted
+        public bool Sea;              // open sea (page 9's Pacific): blue, its waves the same every way, not a river's run
         /// <summary>How steeply the banks fall to the water, metres a metre: they reach as far out as the land's height needs.</summary>
         public const float BankSlope = 0.45f;
         public float Half => Width * 0.5f;

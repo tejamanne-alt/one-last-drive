@@ -124,9 +124,13 @@ On tight bends:
   - The view draws the deck's sides and underside, piers every 36 m down to the ground or the bed, and concrete
     parapets, or a truss bridge's steel girders (`WorldView.BuildBridge`).
   - Tested by `CoreTests.ABridgeStandsOverTheRiverAndHoldsTheCarToItsDeck`.
-- **The sea** (page 9's Pacific): a river 6 km wide past the shore (`LandDef.Rivers`). Between `LandDef.SeaFrom` and
-  `SeaTo` (bearings, degrees) the horizon's hills sink to the water's line, easing back up over 12 degrees either
-  side (`HorizonPlan.For`), so the sea runs flat to the sky.
+- **The sea** (page 9's Pacific): a river 6 km wide past the shore (`LandDef.Rivers`), marked `RiverDef.Sea`, so the
+  water shader draws it deep blue-green with waves the same size every way, in metres across the world, and no banks
+  (`ComicMaterials.Sea`). As a river its ripples ran 3 m one way and 860 m the other, and the sea came out an olive
+  mudflat streaked across (Unity check, 2 Dec 2026). Between `LandDef.SeaFrom` and `SeaTo` (bearings, degrees) the
+  horizon's hills sink to the water's line, easing back up over 12 degrees either side (`HorizonPlan.For`), so the sea
+  runs flat to the sky. A desert land by the sea (page 9's coast) has low brown hills on its horizon and its mountains,
+  not the desert's red cliffs.
 - **Two great mesas** (`LandDef.MesasFrom`, `MesasTo`): on a red-plains page, two flat-topped mesas 150 and 120 m up
   on a ring 2.6 km out, one a fifth of the way in from each end of the arc (page 6's frame 5).
 - **A city's skyline** on the horizon (`LandDef.SkylineFrom`, `SkylineTo`): tower silhouettes across a range of
@@ -223,7 +227,7 @@ Props stand on `Track.PropGround`: the road's surface on the road, the simulatio
 
 ## The towns (Core/Towns.cs)
 
-Each `TownZone`: a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
+Each `TownZone` (`Adobe`: built in adobe, as page 7's Old Town): a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
 own businesses, detours and cross streets leave room; cross streets every 90 m and back streets parallel to the
 highway; rows of stores and frame houses on lawns behind, a yard tree here and there, one church, street lights.
 Springfield is a downtown 800 m long; Oklahoma's Hollis Bend is a few blocks at the motel.

@@ -81,7 +81,7 @@ namespace OneLastDrive.Core.Levels
                 // 1 Dec 2026).
                 RangeFrom = 35f, RangeTo = 125f, RangeHeight = 1150f,
             };
-            def.Land.Towns.Add(new TownZone { Name = "Old Town", S0 = 0f, S1 = 2600f, Depth = 110f });
+            def.Land.Towns.Add(new TownZone { Name = "Old Town", S0 = 0f, S1 = 2600f, Depth = 110f, Adobe = true });
 
             var k = new LevelKit(def, 7707);
 

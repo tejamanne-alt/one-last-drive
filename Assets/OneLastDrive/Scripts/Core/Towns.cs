@@ -90,16 +90,17 @@ namespace OneLastDrive.Core
             return true;
         }
 
-        private string Store(bool downtown)
+        private string Store(bool downtown, bool adobe = false)
         {
             float r = _rng.Value();
-            // The desert's towns (Old Town, Albuquerque; Los Angeles's stucco) are adobe and flat roofs, not brick.
-            if (_land.Open) return r < 0.55f ? "adobe_house" : "store_low";
+            // An adobe town (TownZone.Adobe: Old Town, Albuquerque) is adobe and flat roofs, not brick. (Every desert town
+            // was, until the Unity check of 2 Dec 2026 found Los Angeles built as New Mexico.)
+            if (adobe) return r < 0.55f ? "adobe_house" : "store_low";
             if (!downtown) return r < 0.6f ? "store_low" : "store_brick";
             return r < 0.36f ? "store_brick" : r < 0.66f ? "store_buff" : r < 0.82f ? "store_corner" : "store_low";
         }
 
-        private string House() => _land.Open ? "adobe_house" : _rng.Chance(0.55f) ? "house_bungalow" : "house_foursquare";
+        private string House(bool adobe = false) => adobe ? "adobe_house" : _rng.Chance(0.55f) ? "house_bungalow" : "house_foursquare";
 
         private void Lay(TownZone t)
         {
@@ -142,7 +143,7 @@ namespace OneLastDrive.Core
                 // The front row along Route 66, set back past the corridor and a pavement's width.
                 for (float s = t.S0 + 12f; s < t.S1 - 12f;)
                 {
-                    string m = t.Downtown || _rng.Chance(0.5f) ? Store(t.Downtown) : House();
+                    string m = t.Downtown || _rng.Chance(0.5f) ? Store(t.Downtown, t.Adobe) : House(t.Adobe);
                     var sz = Size[m];
                     if (NearCross(s, sz.X * 0.5f)) { s += 8f; continue; }
                     float d = side * (bounds + 5f + sz.Y * 0.5f);
@@ -159,7 +160,7 @@ namespace OneLastDrive.Core
                         {
                             float centreness = 1f - MathX.Abs(s - mid) / MathX.Max(1f, (t.S1 - t.S0) * 0.5f);
                             bool shop = t.Downtown && bd < 150f && centreness > 0.35f;
-                            string m = !church && bd > 150f && centreness > 0.6f ? "church" : shop ? Store(true) : House();
+                            string m = !church && bd > 150f && centreness > 0.6f ? "church" : shop ? Store(true, t.Adobe) : House(t.Adobe);
                             var sz = Size[m];
                             if (NearCross(s, sz.X * 0.5f)) { s += 8f; continue; }
                             float d = side * (bd + face * (4.5f + 3f + sz.Y * 0.5f));

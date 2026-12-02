@@ -335,6 +335,22 @@ namespace OneLastDrive.Core
                     Make(2000f, 0.42f, 0, 1, az => TreeLine(az, seed + 1)),
                 };
             }
+            if (def.Style == LandStyle.Desert && def.SeaTo > def.SeaFrom)
+            {
+                // The coast (page 9's Los Angeles): low brown hills going blue with distance, and its mountains, not the
+                // desert's red cliffs, which stood across the Pacific in the Unity check of 2 Dec 2026.
+                var coast = new List<Layer>
+                {
+                    Make(7000f, 0.55f, 2, 0, az => 30f + 110f * Wave(az, seed + 3, 6f)),
+                    Make(4200f, 0.4f, 1, 0, az => 8f + 35f * Wave(az, seed + 2, 12f)),
+                };
+                if (def.RangeTo > def.RangeFrom)
+                {
+                    float c0 = def.RangeFrom * MathX.Deg2Rad, c1 = def.RangeTo * MathX.Deg2Rad;
+                    coast.Insert(0, Make(7600f, 0.5f, 2, 0, az => Range(az, c0, c1, def.RangeHeight, seed + 6)));
+                }
+                return coast.ToArray();
+            }
             if (def.Style == LandStyle.Desert)
             {
                 // The desert's clear air (frame 8): the far ranges blue with distance but standing clear, the red cliffs

@@ -250,7 +250,8 @@ namespace OneLastDrive.Core
             {
                 Id = KingsGrader, DisplayName = "Dust Kings grader", Brand = "Dust Kings", Class = VehicleClass.BossTowRig,
                 Family = ChassisFamily.Gang, Model = KingsGrader, PaintHex = "#FFFFFF",   // the owner's Meshy grader (2 Dec 2026)
-                Mass = 9000, Width = 2.8f, Length = 8.5f, Height = 3.4f, Wheelbase = 6.0f,
+                // (3.6 m wide, its blade's width: at 2.8 the car sat inside the model alongside; Unity check, 2 Dec 2026.)
+                Mass = 9000, Width = 3.6f, Length = 8.5f, Height = 3.4f, Wheelbase = 6.0f,
                 TopSpeed = 44f, Accel = 5.2f, Grip = 5.2f, SteerMaxDeg = 26f, SteerRate = 2f, ArmorRating = 0.7f, RamPower = 2.4f,
             });
             // Bishop's Dominion Prelate (pages 8 and 9): a heavy armoured luxury car, black, fast on a straight and down a

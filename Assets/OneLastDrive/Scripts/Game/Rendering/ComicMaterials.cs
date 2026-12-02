@@ -303,7 +303,7 @@ namespace OneLastDrive.Game.Rendering
 
         private static readonly Dictionary<int, Material> _horizon = new Dictionary<int, Material>();
 
-        private static Material _water;
+        private static Material _water, _sea;
 
         /// <summary>A river's water (ComicWater; WaterView).</summary>
         public static Material Water()
@@ -312,6 +312,19 @@ namespace OneLastDrive.Game.Rendering
             if (_water != null) return _water;
             _water = new Material(LoadShader("ComicWater", "OneLastDrive/ComicWater")) { name = "ComicWater" };
             return _water;
+        }
+
+        /// <summary>The open sea (RiverDef.Sea, page 9): the water shader with a deep blue-green body and waves the same size
+        /// every way. As a river, a 6 km sea drew as an olive mudflat streaked across (Unity check, 2 Dec 2026).</summary>
+        public static Material Sea()
+        {
+            EnsureGlobals();
+            if (_sea != null) return _sea;
+            _sea = new Material(LoadShader("ComicWater", "OneLastDrive/ComicWater")) { name = "ComicSea" };
+            _sea.SetColor("_Deep", new Color(0.05f, 0.15f, 0.2f, 1f));
+            _sea.SetColor("_Shallow", new Color(0.14f, 0.28f, 0.3f, 1f));
+            _sea.SetFloat("_Sea", 1f);
+            return _sea;
         }
 
         public static Material Unlit(Color c)

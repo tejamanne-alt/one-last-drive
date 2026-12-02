@@ -16,9 +16,9 @@ namespace OneLastDrive.Game
         public static void Build(LandDef land, Transform parent)
         {
             if (land == null || land.Rivers.Count == 0) return;
-            var mat = ComicMaterials.Water();
             foreach (var r in land.Rivers)
             {
+                var mat = r.Sea ? ComicMaterials.Sea() : ComicMaterials.Water();
                 if (r.Points.Count < 2) continue;
                 var line = Smooth(r.Points, 6f);
                 float half = r.Half + 1.5f;

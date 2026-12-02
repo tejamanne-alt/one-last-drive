@@ -153,6 +153,13 @@ namespace OneLastDrive.Core
                     u.ReverseTimer -= dt;
                     input = new DriveInput { Brake = 1f, Steer = MathX.Sin(u.Id * 1.7f) };
                 }
+                else if (_sim.InPanelRun)
+                {
+                    // A page's Panel Run is the car's alone (docs/PAGES.md), as for a boss: the gang drops back and is
+                    // gone. (Page 9's freeze had a Syndicate raider beside the car in the Unity check of 2 Dec 2026.)
+                    input = new DriveInput { Brake = 0.6f };
+                    if (b.Speed < 1f) u.Removed = true;
+                }
                 else
                 {
                     input = Think(u, dt);
