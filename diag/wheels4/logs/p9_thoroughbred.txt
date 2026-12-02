@@ -1,0 +1,7 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0.1 s settle, into /home/user/one-last-drive/Builds/LookTest/wheels4/p9_thoroughbred/frames
+[SceneryDiag] plan pieces per kind: bush=1269, grass_tuft_prairie=696, house_bungalow=310, house_foursquare=279, rock_large=251, rock_small=685, store_brick=78, store_buff=37, store_corner=24, store_low=94, street_light=240, tree_cedar=554, tree_cottonwood=1760, tree_dead=268, 
+[LookCapture] L9_3800_a60: /home/user/one-last-drive/Builds/LookTest/wheels4/p9_thoroughbred/frames/L9_3800_a60.png
+[LookCapture] L9_3800_a120: /home/user/one-last-drive/Builds/LookTest/wheels4/p9_thoroughbred/frames/L9_3800_a120.png
+[LookCapture] L9_3800_a240: /home/user/one-last-drive/Builds/LookTest/wheels4/p9_thoroughbred/frames/L9_3800_a240.png
+[LookCapture] L9_3800_a300: /home/user/one-last-drive/Builds/LookTest/wheels4/p9_thoroughbred/frames/L9_3800_a300.png
+[LookCapture] done: 4 frames, 0 failed

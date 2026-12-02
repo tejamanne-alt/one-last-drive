@@ -1,0 +1,7 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0.1 s settle, into /home/user/one-last-drive/Builds/LookTest/wheels4/p8_stratos/frames
+[SceneryDiag] plan pieces per kind: bush=2082, grass_tuft_prairie=5069, rock_large=294, rock_small=777, saguaro=881, tree_cedar=99, 
+[LookCapture] L8_1000_a60: /home/user/one-last-drive/Builds/LookTest/wheels4/p8_stratos/frames/L8_1000_a60.png
+[LookCapture] L8_1000_a120: /home/user/one-last-drive/Builds/LookTest/wheels4/p8_stratos/frames/L8_1000_a120.png
+[LookCapture] L8_1000_a240: /home/user/one-last-drive/Builds/LookTest/wheels4/p8_stratos/frames/L8_1000_a240.png
+[LookCapture] L8_1000_a300: /home/user/one-last-drive/Builds/LookTest/wheels4/p8_stratos/frames/L8_1000_a300.png
+[LookCapture] done: 4 frames, 0 failed

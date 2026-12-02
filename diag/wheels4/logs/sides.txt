@@ -1,0 +1,17 @@
+[LookCapture] 5 shots at 1434x660, tier 1, 0.1 s settle, into /home/user/one-last-drive/Builds/LookTest/wheels4/sides/frames
+[SceneryDiag] plan pieces per kind: bush=887, corn_patch=2235, grain_elevator=6, grass_tuft=22933, hay_bale=80, house_bungalow=85, house_foursquare=64, rock_granite=197, store_brick=6, store_low=16, street_light=64, telephone_pole=416, tree_cottonwood=1951, tree_dead=261, verge_grass=2330, water_tow
+[LookCapture] L1_300_a90: /home/user/one-last-drive/Builds/LookTest/wheels4/sides/frames/L1_300_a90.png
+[LookCapture] L1_300_a270: /home/user/one-last-drive/Builds/LookTest/wheels4/sides/frames/L1_300_a270.png
+[SceneryDiag] plan pieces per kind: barn=8, bush=61, farmhouse=8, grain_bin=18, grass_tuft_prairie=29410, hay_bale=364, machine_shed=7, prairie_grass=1582, pumpjack=4, rock_large=179, rock_small=470, telephone_pole=308, tree_cedar=128, tree_cottonwood=130, tree_dead=162, windmill=6, yard_light=8, 
+[LookCapture] L5_300_a90: /home/user/one-last-drive/Builds/LookTest/wheels4/sides/frames/L5_300_a90.png
+[LookCapture] L5_300_a270: /home/user/one-last-drive/Builds/LookTest/wheels4/sides/frames/L5_300_a270.png
+[SceneryDiag] plan pieces per kind: barn=16, bush=89, farmhouse=16, grain_bin=33, grass_tuft_prairie=27170, hay_bale=313, machine_shed=16, prairie_grass=3170, pumpjack=15, rock_large=259, rock_small=639, telephone_pole=313, tree_cedar=194, tree_cottonwood=278, tree_dead=312, wind_turbine=25, windmil
+[LookCapture] L6_3470_a90: /home/user/one-last-drive/Builds/LookTest/wheels4/sides/frames/L6_3470_a90.png
+[LookCapture] L6_3470_a270: /home/user/one-last-drive/Builds/LookTest/wheels4/sides/frames/L6_3470_a270.png
+[SceneryDiag] plan pieces per kind: bush=2082, grass_tuft_prairie=5069, rock_large=294, rock_small=777, saguaro=881, tree_cedar=99, 
+[LookCapture] L8_1000_a90: /home/user/one-last-drive/Builds/LookTest/wheels4/sides/frames/L8_1000_a90.png
+[LookCapture] L8_1000_a270: /home/user/one-last-drive/Builds/LookTest/wheels4/sides/frames/L8_1000_a270.png
+[SceneryDiag] plan pieces per kind: bush=1269, grass_tuft_prairie=696, house_bungalow=310, house_foursquare=279, rock_large=251, rock_small=685, store_brick=78, store_buff=37, store_corner=24, store_low=94, street_light=240, tree_cedar=554, tree_cottonwood=1760, tree_dead=268, 
+[LookCapture] L9_3800_a90: /home/user/one-last-drive/Builds/LookTest/wheels4/sides/frames/L9_3800_a90.png
+[LookCapture] L9_3800_a270: /home/user/one-last-drive/Builds/LookTest/wheels4/sides/frames/L9_3800_a270.png
+[LookCapture] done: 10 frames, 0 failed
