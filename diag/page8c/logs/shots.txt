@@ -1,0 +1,4 @@
+[LookCapture] 2 shots at 1434x660, tier 1, 4 s settle, into /home/user/one-last-drive/Builds/LookTest/page8c/shots/frames
+[SceneryDiag] plan pieces per kind: bush=2082, grass_tuft_prairie=5069, rock_large=294, rock_small=777, saguaro=881, tree_cedar=99, 
+[SceneryDiag] plan pieces per kind: bush=2082, grass_tuft_prairie=5069, rock_large=294, rock_small=777, saguaro=881, tree_cedar=99, 
+[LookCapture] done: 2 frames, 0 failed

@@ -1,0 +1,9 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/page8c/panel/frames
+[SceneryDiag] plan pieces per kind: bush=2082, grass_tuft_prairie=5069, rock_large=294, rock_small=777, saguaro=881, tree_cedar=99, 
+[LookCapture] L8_4300: page finished, 18 run frames; ticks Arrived True Ink False (best drift 0.0 s) Kept False
+[LookCapture] L8_4300: the panel's screens at 1434x660 (batch mode True)
+[LookCapture] L8_4300_panel0: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L8_4300_panel1: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L8_4300_panel2: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L8_4300_panel3: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] done: 1 frames, 0 failed
