@@ -92,5 +92,11 @@ The Rust Saints' vehicles in the game, a rider at each wheel (chopper, raider, t
 
 ![The Rust Saints' vehicles](../../docs/previews/meshy_gang.png)
 
-Left out: Meshy's rigged export of the car (a car takes no skeleton; its wheels are split off in Blender) and the
-loose texture PNGs, which are already inside the model files.
+Left out: Meshy's rigged export of the car (a car takes no skeleton) and the loose texture PNGs, which are already
+inside the model files.
+
+In the game every four-wheeled vehicle here rolls on modelled wheels (`tools/blender/wheels.py`), not Meshy's own.
+Meshy fuses each tyre into the body, so a tyre cut back out of it was ragged, with a blurred texture and bits of the
+arch spinning with it (owner, 2 Dec 2026). The import cuts each Meshy tyre away and puts a clean wheel in its place, at
+the Meshy tyre's own size, with a rim after the one Meshy painted. Only the chopper keeps its cut Meshy wheels. Cal's
+cars keep all their Meshy triangles (they were cut to 12-16k before).

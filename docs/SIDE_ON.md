@@ -41,6 +41,32 @@ phone, DRIFT moves under the left thumb, as big as a steering button, and the ri
 - With DRIFT held it turns as hard as a drift lets it and holds the nose inside the bend by the slip the bend needs.
   The car slides round on its line and leaves the bend faster than braking would.
 
+### The drift cue
+
+The owner asked on 2 Dec 2026 (by way of the checker) for a prompt before each turn: slow motion and a ripple on
+DRIFT. A tap stops the slow motion and drifts the car. With no tap in about two seconds, time runs on and the bend
+plays without the drift.
+
+`Core/DriftCue.cs` runs it, and `LevelSim.DriftCue` holds it.
+
+- **Which bends.** Every bend of the main road tighter than 75 m (`RoadBends.Find`), the bends the robot drifts.
+  That is 6 on page 2 and 5 on page 5. A bend gets no cue in four cases:
+  - the car is under 14 m/s;
+  - DRIFT is already down or the car is already sliding;
+  - the car is off the main road;
+  - it is the Panel Run, a fuel stop or a hold.
+- **When.** Early enough that the wait and a moment to catch the slide come before the turn-in: about 0.85 s of
+  driving plus 3 m ahead of the bend.
+- **The wait.** Time runs at a quarter (`DriftCue.Slow`) for up to 2 real seconds (`DriftCue.Wait`), which is
+  half a second of the game. `DriveSession` sets `Time.timeScale` from `DriftCue.TimeScale`, so the dead, the dust
+  and the camera slow with it. The HUD lights DRIFT and sends rings rippling out from it (`Hud.Ripple`).
+- **A tap.** A DRIFT press counts even if it falls between two steps of the sim (`PlayerCommands.Drift`, latched by
+  `InputRouter`). It ends the slow motion at once, and the drift is held for the player to the end of the bend, so
+  one tap takes the car round.
+- **No tap.** Time runs on and the bend is taken as the wheel takes it, braked or run wide.
+
+The chase pages and the Panel Run have no cue.
+
 Photos: a landmark is in the viewfinder when it is across the road, abreast of the car or a little either way.
 
 On every level, side-on or not, a slide (drifting with the car well across its line) fills the Rush meter as rams
@@ -61,6 +87,10 @@ do, and each one starts with a tyre squeal and a "SKRRRT" in the air.
   leaves the bend at 23 m/s, against 18.8 m/s braking.
 - `Level2SideOnLeisureDriveCompletes` and `Level9SideOnBattleIsCompletable`: the robot finishes both levels.
 - `EveryRoadCanBeDriftedThrough`: the robot holding the handbrake in every tight bend finishes them all.
+- `ASideOnBendWaitsInSlowMotionForDriftThenGoesOnWithoutIt`: the cue comes before the bend and waits half a second of
+  game time (2 s real) at a quarter speed, and an untapped bend has no slide.
+- `ATapOnTheDriftCueDriftsTheCarRound`: a tap ends the wait at once, and the car slides round the bend.
+- `TheDriftCueIsOnlyOnSideOnPages`: none on a chase page or its Panel Run; pages 2 and 5 have bends cued.
 
 To capture frames: the look capture (`Game/LookCapture.cs`) with `-lookBurst` and `-lookEvery` for a run of frames
 through a bend. On side-on levels the robot drifts the bends by itself.

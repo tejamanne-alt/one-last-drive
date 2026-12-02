@@ -157,7 +157,8 @@ namespace OneLastDrive.Game
         /// <summary>A frame of the drive; paused, nothing moves, but the scenery is still drawn (WorldView.Hold).</summary>
         public void Update(float dt, bool paused)
         {
-            if (Time.unscaledTime > _slowMoUntil && Time.timeScale < 1f && !paused) Time.timeScale = 1f;
+            // The clock: a comic moment's brief slow motion, else the drift cue's while it waits for a tap (DriftCue).
+            if (!paused) Time.timeScale = Time.unscaledTime < _slowMoUntil ? 0.18f : Attract ? 1f : Sim.DriftCue.TimeScale;
             if (paused) { _world.Hold(_cam.transform.position); return; }
 
             _acc += dt;

@@ -963,6 +963,73 @@ public class CoreTests
         Assert.True(driftExit > brakeExit, "a drift carries more speed round than braking does");
     }
 
+    /// <summary>Drives SideOnBend at 25 m/s; <paramref name="tapAfter"/> game seconds into the cue a single DRIFT tap
+    /// (none if negative). Returns where the cue began, its game seconds waiting, and whether the car slid in the bend.</summary>
+    private static (float at, float waited, bool slid, bool slowWhileWaiting) DriftCueRun(float tapAfter)
+    {
+        var sim = SideOnBend();
+        sim.Player.Velocity = sim.Player.Forward * 25f;
+        float at = -1f, waited = 0f;
+        bool slid = false, slow = true, tapped = false;
+        for (int i = 0; i < 60 * 12 && sim.Player.Loc.MainS < 300f; i++)
+        {
+            bool tap = tapAfter >= 0f && !tapped && sim.DriftCue.Active && waited >= tapAfter;
+            tapped |= tap;
+            sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = -1, Drift = tap, Drive = new DriveInput { Throttle = 0.7f } });
+            if (sim.DriftCue.Active)
+            {
+                if (at < 0f) at = sim.Player.Loc.MainS;
+                waited += LevelSim.FixedDt;
+                slow &= sim.DriftCue.TimeScale == DriftCue.Slow;
+            }
+            float ms = sim.Player.Loc.MainS;
+            if (ms > 205f && ms < 262f && sim.Player.Drifting && MathX.Abs(sim.Player.SlipAngle) > 0.15f) slid = true;
+        }
+        return (at, waited, slid, slow);
+    }
+
+    [Fact]
+    public void ASideOnBendWaitsInSlowMotionForDriftThenGoesOnWithoutIt()
+    {
+        // Owner, 2 Dec 2026: before each turn of a side-on page, slow motion and a ripple on DRIFT; no tap in about two
+        // seconds and time runs on and the bend plays without the drift.
+        var (at, waited, slid, slow) = DriftCueRun(-1f);
+        _out.WriteLine($"cue at {at:0.0} m, waited {waited:0.00} s game time, slid {slid}");
+        Assert.InRange(at, 160f, 199f);   // the bend starts at 200 m: a car length or so plus the wait's distance before it
+        Assert.True(slow, "time runs at a quarter while the cue waits");
+        Assert.InRange(waited, DriftCue.Wait * DriftCue.Slow - 0.05f, DriftCue.Wait * DriftCue.Slow + 0.05f);
+        Assert.False(slid, "untapped, the bend is taken without a drift");
+    }
+
+    [Fact]
+    public void ATapOnTheDriftCueDriftsTheCarRound()
+    {
+        var (at, waited, slid, _) = DriftCueRun(0.2f);
+        _out.WriteLine($"cue at {at:0.0} m, waited {waited:0.00} s game time, slid {slid}");
+        Assert.InRange(waited, 0.18f, 0.25f);   // the tap ends the slow motion at once
+        Assert.True(slid, "one tap and the car slides round the bend");
+    }
+
+    [Fact]
+    public void TheDriftCueIsOnlyOnSideOnPages()
+    {
+        var sim = PanelPage();
+        sim.Player.Velocity = sim.Player.Forward * 25f;
+        bool cued = false;
+        for (int i = 0; i < 60 * 8; i++)
+        {
+            sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = 0.7f } });
+            cued |= sim.DriftCue.Active;
+        }
+        Assert.False(cued, "a chase page (and its Panel Run) has no cue");
+        foreach (int n in new[] { 2, 5 })
+        {
+            var cue = new LevelSim(LevelRegistry.Build(n), LevelRegistry.StartRun(n)).DriftCue;
+            _out.WriteLine($"page {n}: {cue.Bends.Count} bends cued");
+            Assert.NotEmpty(cue.Bends);
+        }
+    }
+
     private static void Run(LevelSim sim, float seconds, Func<LevelSim, PlayerCommands> input)
     {
         int steps = (int)(seconds / LevelSim.FixedDt);

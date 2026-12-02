@@ -942,6 +942,22 @@ namespace OneLastDrive.Game
                 ComicGui.GhostLettering(c.center, label, size, Line(id, accent ? ComicGui.ControlAccent : ComicGui.ControlText), -4f);
                 b[id] = ToScreen(r);
             }
+            // The drift cue (DriftCue): while time runs slow before a bend, DRIFT glows and rings ripple out from it,
+            // a new one every half second, so the thumb knows where to go.
+            void Ripple(Rect r)
+            {
+                float d = Mathf.Min(r.width, r.height);
+                var c = new Rect(r.center.x - d * 0.5f, r.center.y - d * 0.5f, d, d);
+                float t = Time.unscaledTime;
+                ComicGui.Circle(c, new Color(1f, 0.83f, 0.24f, 0.18f + 0.12f * Mathf.Sin(t * 12f)));
+                ComicGui.ThinRing(c, ComicGui.ControlHeld);
+                for (int i = 0; i < 3; i++)
+                {
+                    float k = Mathf.Repeat(t * 2f + i / 3f, 1f);
+                    float rd = d * (1f + 0.9f * k);
+                    ComicGui.Ring(new Rect(r.center.x - rd * 0.5f, r.center.y - rd * 0.5f, rd, rd), new Color(1f, 0.83f, 0.24f, 0.8f * (1f - k)));
+                }
+            }
             void Round(TouchButton id, Rect r, bool left)
             {
                 ComicGui.Circle(r, Wash(id));
@@ -973,6 +989,7 @@ namespace OneLastDrive.Game
             {
                 Ring(TouchButton.Boost, _boost, "BOOST", true, 38);
                 Ring(TouchButton.Handbrake, _drift, "DRIFT", false, SideOn ? 52 : 38);
+                if (sim.DriftCue.Active) Ripple(_drift);
                 Ring(TouchButton.QuickFix, _fix, "FIX", false, 30, June.CanQuickFix(sim.Run.Bond));
                 Ring(TouchButton.Flare, _flare, "FLARE", false, 28, June.CanFlare(sim.Run.Bond));
                 // No GEAR button: the hood caption or the inventory panel stands in for it.
@@ -983,6 +1000,7 @@ namespace OneLastDrive.Game
             {
                 Ring(TouchButton.Photo, _boost, "PHOTO", true, 34);
                 Ring(TouchButton.Handbrake, _drift, "DRIFT", false, SideOn ? 52 : 38);
+                if (sim.DriftCue.Active) Ripple(_drift);
                 ComicGui.Rect(_radio, Wash(TouchButton.Radio));
                 ComicGui.Outline(_radio, Line(TouchButton.Radio, ComicGui.ControlLine), 3f);
                 ComicGui.GhostLettering(_radio.center, "RADIO", 28, Line(TouchButton.Radio, ComicGui.ControlText));

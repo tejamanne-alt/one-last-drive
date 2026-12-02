@@ -86,6 +86,7 @@ namespace OneLastDrive.Game
             if (Down(KeyCode.R) || Down(KeyCode.JoystickButton5) || Pressed(TouchButton.Flare)) _latched.Flare = true;
             if (Down(KeyCode.C) || Down(KeyCode.JoystickButton6) || Pressed(TouchButton.Photo)) _latched.Photo = true;
             if (Down(KeyCode.L) || Down(KeyCode.JoystickButton8) || Pressed(TouchButton.Lights)) _latched.Lights = true;
+            if (Down(KeyCode.Space) || Down(KeyCode.JoystickButton1) || Pressed(TouchButton.Handbrake)) _latched.Drift = true;
             if (Down(KeyCode.Return) || Down(KeyCode.KeypadEnter)) _latched.SkipLine = true;
             if (Down(KeyCode.Alpha1) || Down(KeyCode.Keypad1)) _latched.Choice = 0;
             if (Down(KeyCode.Alpha2) || Down(KeyCode.Keypad2)) _latched.Choice = 1;
