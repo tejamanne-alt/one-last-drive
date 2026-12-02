@@ -1,0 +1,15 @@
+{
+  "name": "diner_brick",
+  "kit": "route66",
+  "display_name": "Roadside Diner",
+  "size": [17.0, 8.934, 11.284],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 4470,
+  "footprint": [16.97, 9.99],
+  "category": "building",
+  "solid": true,
+  "texture": "diner_brick_color",
+  "source": "art/meshy/route66/diner_brick.glb"
+}

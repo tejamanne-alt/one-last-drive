@@ -1,0 +1,15 @@
+{
+  "name": "chaser_garage",
+  "kit": "route66",
+  "display_name": "Storm Chasers' Garage",
+  "size": [10.0, 6.708, 9.463],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 11999,
+  "footprint": [10.0, 9.12],
+  "category": "building",
+  "solid": true,
+  "texture": "chaser_garage_color",
+  "source": "art/meshy/route66/chaser_garage.glb"
+}

@@ -198,7 +198,7 @@ namespace OneLastDrive.Game
 
             // People in the car react.
             var june = PlayerView.Passenger;
-            bool stargazing = Sim.HoldingAtOverlook && !Sim.AtPump;   // a fuel stop is no time to look at the sky
+            bool stargazing = Sim.Stargazing;   // not at a fuel stop or a hiding place
             if (june != null)
             {
                 if (stargazing) june.Pose = PuppetPose.LookUp;
@@ -273,8 +273,8 @@ namespace OneLastDrive.Game
                     else if (act == "stars_fade") { _sky.HideConstellations(); _sky.StarsBoost = 0f; }
                 }
             }
-            // The overlook: the camera drifts up to the sky while they talk (not at a fuel pump).
-            bool want = Sim.HoldingAtOverlook && !Sim.AtPump;
+            // The overlook: the camera drifts up to the sky while they talk (Overlook.Sky: not at a pump or a hiding place).
+            bool want = Sim.Stargazing;
             if (want && !_overlookShot)
             {
                 var t = PlayerView.transform;
@@ -531,7 +531,10 @@ namespace OneLastDrive.Game
                     _cam.SetShot(_shotAnchor, p + up * 0.9f, 12f);
                     break;
                 case ShotKind.LowSide:
-                    _cam.SetShot(p + r * 4.5f + up * 0.6f + f, p + f * 3f + up * 0.6f, 70f);
+                    // Low on the right, behind the rear wheel, up the road past both cars door to door (page 8's Choice).
+                    // (Level with the front wheel at 0.6 m, the flank filled half the frame and the road ahead couldn't be
+                    // read: Unity check, 1 Dec 2026. The barrier on the right leaves no room to pull out sideways.)
+                    _cam.SetShot(p + r * 4.2f + up * 1.3f - f * 3f, p + f * 10f + up * 0.9f, 64f);
                     break;
                 case ShotKind.Trackside:
                     _cam.SetShot(_shotAnchor, p + up * 0.8f, _shot.Fov);

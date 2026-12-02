@@ -1,0 +1,15 @@
+{
+  "name": "toll_booth",
+  "kit": "route66",
+  "display_name": "Toll Booth",
+  "size": [5.187, 3.6, 2.472],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 3310,
+  "footprint": [5.11, 2.07],
+  "category": "building",
+  "solid": true,
+  "texture": "toll_booth_color",
+  "source": "art/meshy/route66/toll_booth.glb"
+}

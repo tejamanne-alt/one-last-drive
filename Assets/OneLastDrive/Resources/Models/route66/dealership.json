@@ -1,0 +1,15 @@
+{
+  "name": "dealership",
+  "kit": "route66",
+  "display_name": "Car Dealership",
+  "size": [26.0, 12.017, 26.648],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 5204,
+  "footprint": [25.88, 26.49],
+  "category": "building",
+  "solid": true,
+  "texture": "dealership_color",
+  "source": "art/meshy/route66/dealership.glb"
+}

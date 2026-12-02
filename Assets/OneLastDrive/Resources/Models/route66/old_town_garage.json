@@ -1,0 +1,15 @@
+{
+  "name": "old_town_garage",
+  "kit": "route66",
+  "display_name": "Old Town Garage",
+  "size": [9.0, 4.519, 1.464],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 2732,
+  "footprint": [8.48, 1.22],
+  "category": "building",
+  "solid": true,
+  "texture": "old_town_garage_color",
+  "source": "art/meshy/route66/old_town_garage.glb"
+}

@@ -143,6 +143,7 @@ static class LandPreview
         {
             // (The verge's short grass only within its reach, 70 m, as SceneryView draws it.)
             var near = scenery.Pieces.FindAll(p => (p.X - eye.X) * (p.X - eye.X) + (p.Z - eye.Z) * (p.Z - eye.Z) < (Verges.IsShort(p.Model) ? 70f * 70f : 2600f * 2600f));
+            var fixedY = new Dictionary<int, float>();   // the level's props that stand at a height of their own (PropPlacement.Y)
             // The level's own props beside the road, stood as WorldView stands them.
             foreach (var pp in def.Props)
             {
@@ -151,15 +152,17 @@ static class LandPreview
                 var wp = path.WorldAt(pp.S, pp.D);
                 if ((wp.X - eye.X) * (wp.X - eye.X) + (wp.Z - eye.Z) * (wp.Z - eye.Z) > 1600f * 1600f) continue;
                 if (!pp.Collides && (pp.Model == "corn_patch" || pp.Model == "bush") && land.Cleared(wp.X, wp.Z)) continue;   // as WorldView
+                if (!float.IsNaN(pp.Y)) fixedY[near.Count] = pp.Y;
                 near.Add(new ScenePiece(pp.Model, wp.X, wp.Z, fr.Yaw * 180f / MathF.PI + pp.YawDeg, pp.Scale));
             }
             w.Write(near.Count);
-            foreach (var p in near)
+            for (int pi = 0; pi < near.Count; pi++)
             {
+                var p = near[pi];
                 int mi = models.IndexOf(p.Model);
                 if (mi < 0) { models.Add(p.Model); mi = models.Count - 1; }
                 // Stood as the game stands them (Track.PropGround: the road's ground near it, the land beyond).
-                float gy = def.Track.PropGround(new Vector2(p.X, p.Z), land.Height);
+                float gy = fixedY.TryGetValue(pi, out float fy) ? fy : def.Track.PropGround(new Vector2(p.X, p.Z), land.Height);
                 w.Write((float)mi); w.Write(p.X); w.Write(gy); w.Write(p.Z); w.Write(p.Yaw); w.Write(p.Scale); w.Write(p.Phase);
             }
         }

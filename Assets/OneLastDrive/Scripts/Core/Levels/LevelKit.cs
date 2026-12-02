@@ -285,6 +285,18 @@ namespace OneLastDrive.Core.Levels
         }
 
         /// <summary>A row of barriers across the corridor (gates and barricade wings).</summary>
+        /// <summary>
+        /// A model laid section after section along the main road from s0 to s1, every <paramref name="length"/> metres,
+        /// <paramref name="d"/> across, its length along the road (turned 90 degrees), its origin a few centimetres under
+        /// the road's own height there (page 9's pier: the deck's top under the road, its piles going down).
+        /// </summary>
+        public void Sections(string model, float s0, float s1, float length, float d = 0f, float yawDeg = 90f)
+        {
+            var main = _def.Track.Main;
+            for (float s = s0 + length * 0.5f; s < s1 + length * 0.5f; s += length)
+                Prop(model, s, d, yawDeg, false).Y = main.Sample(MathX.Min(s, main.Length)).Position.Y - 0.05f;
+        }
+
         public void BarrierRow(float s, float dFrom, float dTo, string model = "jersey_barrier", float step = 3f)
         {
             for (float d = dFrom; d <= dTo + 0.01f; d += step) Prop(model, s, d, 0f);

@@ -38,6 +38,7 @@ bloater, brute. In a horde, odd outfit variants of shamblers and runners are the
 | `cars/rust_saints_raider.glb` | The Rust Saints' raider car | 6,570 | the same |
 | `cars/rust_saints_towrig.glb` | The Rust Saints' tow rig, the Level 3 boss | 13,030 | the same |
 | `cars/vance_thoroughbred.glb` | Vance Thoroughbred, Cal's last car (Levels 17 and 18) | 20,250 | the same |
+| `route66/toll_booth.glb`, `diner_brick.glb`, `chaser_garage.glb`, `power_pole_down.glb`, `adobe_house.glb`, `adobe_wall.glb`, `old_town_garage.glb`, `dealership.glb`, `palm_tree.glb`, `pier_deck.glb`, `ferris_wheel.glb`, `roller_coaster.glb`, `pier_boat.glb`; `cars/dust_kings_grader.glb` | The nine pages' models (owner, 2 Dec 2026), converted from the textured FBXs in `Assets/OneLastDrive/Models/Meshy/` with `meshy_fbx_to_glb.py`; where each goes is in `docs/MODELS_NEEDED.md`, "Delivered" | 2,094 to 45,041 (palm), fitted to 2,094 to 14,000 | the same |
 | `cars/meridian_kestrel.glb` | Meridian Kestrel, the storm-chase car (Level 7) | 23,348 | the same |
 | `cars/coronet_skyliner.glb` | Coronet Skyliner, the 1949 convertible (built open, top down) | 24,048 | the same |
 | `cars/stratos_r9.glb` | Stratos R9, the supercar | 21,006 | the same |

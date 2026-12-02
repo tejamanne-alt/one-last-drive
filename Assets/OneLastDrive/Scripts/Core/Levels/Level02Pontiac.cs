@@ -111,7 +111,7 @@ namespace OneLastDrive.Core.Levels
             Lot(15f, -18f, 36f); Lot(70f, -30f, 36f); Lot(140f, -12f, 34f); Lot(205f, -6f, 34f); Lot(265f, -12f, 30f);
             // The diner faces the far road (the return leg, frame 2), its back to this lot; its water tower behind it to the
             // west, and its pole sign at the lot's edge facing this road.
-            k.Prop("diner", DinerS, DinerD, -90f);
+            k.Prop("diner_brick", DinerS, DinerD, -90f);   // frame 2's streamliner, its winged sign on the roof (2 Dec 2026)
             k.Prop("water_tower", DinerS - 12f, -40f, 0f);
             k.Prop("diner_sign", 32f, -10f, 90f);
             // The pump island the road swings round, and the working pump just past it.

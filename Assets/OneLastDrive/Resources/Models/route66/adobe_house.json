@@ -1,0 +1,15 @@
+{
+  "name": "adobe_house",
+  "kit": "route66",
+  "display_name": "Adobe House",
+  "size": [10.5, 5.66, 6.285],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 3874,
+  "footprint": [9.93, 4.71],
+  "category": "building",
+  "solid": true,
+  "texture": "adobe_house_color",
+  "source": "art/meshy/route66/adobe_house.glb"
+}

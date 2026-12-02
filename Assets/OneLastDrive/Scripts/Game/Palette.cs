@@ -75,12 +75,13 @@ namespace OneLastDrive.Game
                 // creosote (the row colour: the shader dots the scrub with it, thick as the mottle says), bare red
                 // patches, pale caliche flats; red rock, and red-brown cliffs on the horizon going blue far off. No rows.
                 // (The first preview, 1 Dec 2026, lit these to an orange and the cliffs to a pink, #E98470 against frame
-                // 8's #875853: the hard sun needs darker ground.)
-                Crop(OneLastDrive.Core.Crop.Scrub, "#86664C", "#3A3C24", 0f, 1f);
-                Crop(OneLastDrive.Core.Crop.RedDirt, "#8C5038", "#6A3E2C", 0f, 0.35f);
-                Crop(OneLastDrive.Core.Crop.Fallow, "#9A8062", "#4A4A2E", 0f, 0.6f);
-                c.Verge = Hex("#86634A"); c.VergeMottle = 0.4f; c.Gravel = Hex("#9A806A"); c.Margin = Hex("#86664C");
-                c.Lawn = Hex("#6A7040"); c.Lot = Hex("#927A64"); c.Wild = Hex("#74382A");
+                // 8's #875853: the hard sun needs darker ground. Darker again after the Unity check the same day, whose
+                // panel's ground measured L* 63 against frame 8's 23 and had no depth.)
+                Crop(OneLastDrive.Core.Crop.Scrub, "#6C523E", "#34361F", 0f, 1f);
+                Crop(OneLastDrive.Core.Crop.RedDirt, "#784430", "#5E3828", 0f, 0.35f);
+                Crop(OneLastDrive.Core.Crop.Fallow, "#82684E", "#44432A", 0f, 0.6f);
+                c.Verge = Hex("#725440"); c.VergeMottle = 0.4f; c.Gravel = Hex("#8A725E"); c.Margin = Hex("#6C523E");
+                c.Lawn = Hex("#6A7040"); c.Lot = Hex("#927A64"); c.Wild = Hex("#6A4232");   // red-brown rock, not a pure red
                 c.Silhouettes = new[] { Hex("#8A4A36"), Hex("#985A48"), Hex("#8E6E72") };
             }
             else
@@ -148,7 +149,9 @@ namespace OneLastDrive.Game
                         p.SunColor = Hex("#FFCB8E"); p.SunIntensity = 2.3f; p.AmbientColor = Hex("#8E8072"); p.ShadowTint = Hex("#64544A");
                         p.SunDirection = new Vector3(-0.74f, -0.26f, -0.62f); p.FogColor = Hex("#DACBB6");
                         p.GradeTint = Hex("#FFF8EE"); p.GradeSaturation = 0.8f; p.Exposure = 0.95f; p.Contrast = 1.15f;
-                        p.Stars = 0f; p.FogStart = 60f; p.FogEnd = 1500f;
+                        // (The haze thinned, from 250 m to 6 km, 1 Dec 2026: from 60 m to 1.5 km it washed the corn and the
+                        // far trees pale in the owner's recording, where frame 2 has the trees dark and crisp, #494433.)
+                        p.Stars = 0f; p.FogStart = 250f; p.FogEnd = 6000f;
                     }
                     break;
                 case "albuquerque":
@@ -171,9 +174,13 @@ namespace OneLastDrive.Game
                     // Lightning lights it all for a moment (StormFlash).
                     p.SkyTop = Hex("#232D2C"); p.SkyHorizon = Hex("#56645E"); p.SkyGround = Hex("#33352C");
                     p.SunColor = Hex("#B4C2AE"); p.SunIntensity = 0.3f; p.AmbientColor = Hex("#46524C"); p.ShadowTint = Hex("#262E2C");
-                    p.SunDirection = new Vector3(0.3f, -0.8f, 0.5f); p.FogColor = Hex("#323C38");
-                    p.GradeTint = Hex("#E8F0EA"); p.GradeSaturation = 0.75f; p.Exposure = 1f; p.Contrast = 1.1f;
-                    p.FogStart = 20f; p.FogEnd = 260f; p.Stars = 0f; p.Headlights = true;
+                    p.SunDirection = new Vector3(0.3f, -0.8f, 0.5f); p.FogColor = Hex("#3A4042");
+                    p.GradeTint = Hex("#EEF0EC"); p.GradeSaturation = 0.75f; p.Exposure = 1f; p.Contrast = 1.1f;
+                    // (Frame 4 sees the plain to the horizon under the storm, its grass brown, #554543 far off: the haze
+                    // ended the world at 260 m in the owner's recording of 1 Dec 2026, and the green grade and fill turned the
+                    // grass green. A slate haze to 1.6 km, the grade and fill neutral.)
+                    p.AmbientColor = Hex("#4A504E");
+                    p.FogStart = 60f; p.FogEnd = 1600f; p.Stars = 0f; p.Headlights = true;
                     break;
                 case "rain":
                     // Page 3's Saturday morning rain over the Mississippi (docs/NINE_LEVELS.md, frame 3): a low grey sky
@@ -189,11 +196,13 @@ namespace OneLastDrive.Game
                     // Page 1, Friday sunset over a burning city (docs/NINE_LEVELS.md, frame 1): a lilac-grey sky going
                     // to a smoky orange low in the west, the sun on the horizon just left of the towers (west, 4 degrees
                     // up), a warm brown haze the skyline stands in, the shade cool lilac.
-                    p.SkyTop = Hex("#6F6E8C"); p.SkyHorizon = Hex("#F29A5E"); p.SkyGround = Hex("#6E5A54");
+                    // (1 Dec 2026, from the owner's recording beside frame 1: the sky lighter, a lilac grey #9C99A7, and the
+                    // haze lilac-grey, as the skyline stands in it (#847477), not a brown from 80 m that buried the city.)
+                    p.SkyTop = Hex("#8E8CA2"); p.SkyHorizon = Hex("#F29A5E"); p.SkyGround = Hex("#6E5A54");
                     p.SunColor = Hex("#FF9E5E"); p.SunIntensity = 1.5f; p.AmbientColor = Hex("#7E6E78"); p.ShadowTint = Hex("#4A3E58");
-                    p.SunDirection = new Vector3(0.9965f, -0.0698f, 0.0348f); p.FogColor = Hex("#C68E78");
-                    p.GradeTint = Hex("#FFF0E6"); p.GradeSaturation = 0.9f; p.Exposure = 0.95f; p.Contrast = 1.1f;
-                    p.FogStart = 80f; p.FogEnd = 2600f; p.Stars = 0f; p.Headlights = false;
+                    p.SunDirection = new Vector3(0.9965f, -0.0698f, 0.0348f); p.FogColor = Hex("#9A8488");
+                    p.GradeTint = Hex("#FFF0E6"); p.GradeSaturation = 0.9f; p.Exposure = 0.95f; p.Contrast = 1.15f;
+                    p.FogStart = 250f; p.FogEnd = 6000f; p.Stars = 0f; p.Headlights = false;
                     break;
                 case "oklahoma":
                 case "oklahoma_night":
@@ -300,7 +309,9 @@ namespace OneLastDrive.Game
         /// <summary>Between two looks, a share t of the way (colours, light, haze, stars and film; the rest as a has them).</summary>
         public static LookPreset Lerp(LookPreset a, LookPreset b, float t)
         {
-            var p = a;
+            // What can't blend (the moon, the headlights, the print's colour table, the stars' turn) is b's from halfway:
+            // it was a's to the end, and page 7's dawn kept the night's moon and print (Unity check, 1 Dec 2026).
+            var p = t < 0.5f ? a : b;
             p.SkyTop = Color.Lerp(a.SkyTop, b.SkyTop, t); p.SkyHorizon = Color.Lerp(a.SkyHorizon, b.SkyHorizon, t);
             p.SkyGround = Color.Lerp(a.SkyGround, b.SkyGround, t); p.SunColor = Color.Lerp(a.SunColor, b.SunColor, t);
             p.AmbientColor = Color.Lerp(a.AmbientColor, b.AmbientColor, t); p.FogColor = Color.Lerp(a.FogColor, b.FogColor, t);

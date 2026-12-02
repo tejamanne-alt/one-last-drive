@@ -72,7 +72,8 @@ On tight bends:
   in Oklahoma): quarter-mile cells cut into one to three strips, each a crop from the style's table (corn, soy,
   stubble, plowed, pasture, fallow; wheat, red dirt, scrub), rows the long way of the strip, a grass margin and an
   ink line round each, gravel section roads with their wheel tracks on every mile line.
-- **The desert** (`LandStyle.Desert`, since 1 Dec 2026: pages 7 and 8). The owner's recording of page 8 showed
+- **The desert** (`LandStyle.Desert`, since 1 Dec 2026: pages 7 and 8, and page 9's dry Los Angeles until there is a
+  coastal style). The owner's recording of page 8 showed
   Arizona planted as Oklahoma, with hay bales, prairie grass and farmhouses: "the look doesn't match with the look art
   references". Open desert has no fields, farms or section roads (`Landscape.Open`).
   - **Ground.** Patches a few hundred metres across, picked by a smooth noise (`Landscape.ValueNoise`, the shader's
@@ -84,7 +85,15 @@ On tight bends:
     grid seen side-on measured near at every distance, and the scrub drew as streaks.
   - **Rock.** The red buttes' sides are cliffs, three times as steep as the plains'. `LandDef.ButteFrom` brings them
     nearer than the plains' 700 m (page 8's are 400 m off).
-  - **Horizon.** Red cliffs in three rings, hazed blue far off. `LandDef.RangeFrom`, `RangeTo` and `RangeHeight` add a
+  - **Canyon** (`LandDef.CanyonFrom`, `CanyonTo`, `CanyonHeight`; page 8's Black Canyon). Along a stretch of the main
+    road, red rock walls rise either side from 140 m off the road, broken into buttresses and gullies, and fall back to
+    the desert behind them by 300 m. They count as rough country, so nothing is planted on them. They stand clear of
+    everything `TheLandNeverStandsInWalls` covers. The Unity check of 1 Dec 2026 found open, flat desert at 2,500 m:
+    "nothing closes in".
+  - **No camouflage.** The land's large mottle patches are off in open desert; they drew as camouflage there. The scrub
+    is a metre across, not two, so it averages into a dark carpet with distance and doesn't run into blotches.
+  - **Horizon.** Red cliffs in three rings, hazed blue far off, 250 to 320 m high with broken, craggy rims. At 120 to
+    160 m they stood as a low flat band in the Unity check. `LandDef.RangeFrom`, `RangeTo` and `RangeHeight` add a
     mountain range behind them between two bearings, lit as slopes, not walls: page 7's Sandias, 650 m high on the
     7.6 km ring, east of Old Town.
   ![Pages 7 and 8 in the cloud preview beside frames 7 and 8](previews/desert_pages.jpg)
@@ -125,7 +134,9 @@ On tight bends:
   Chicago, until it has a model).
 - **The city is painted as a city** (kind 3 in `ComicHorizonPaint.cginc`): its towers stand on their own ring 2.4 km
   out, with little haze. They have flat facades facing you, dark against the sky, with scattered lit windows. The
-  Unity check of 30 Nov 2026 found them drawn as rock walls (kind 2), small and washed out.
+  Unity check of 30 Nov 2026 found them drawn as rock walls (kind 2), small and washed out. The horizon is sampled
+  every eighth of a degree (`HorizonPlan.Segments`, 2,880): at half a degree each 0.9-degree tower was one or two
+  samples and drew as a spike (the owner's recording of 1 Dec 2026).
 - **Tiles.** A quadtree of square tiles round the camera, 64 m (4 m cells) near it and coarser out to 2.6 km, with
   skirts; a hole along the highway where the strip beside the road is drawn finely instead (WorldView).
 - **The horizon.** Three layers of silhouettes drawn with the sky (`HorizonPlan`): tree lines, woodlots and a

@@ -117,6 +117,11 @@ level select, the save file and the trophy case"). It's built into `GameFlow.Dra
     0.42 across, its wheels 0.2 up. The ground is 25 m below the deck.
 - **The light** is a Friday sunset over a burning city (`Palette.For("chicago", GoldenHour)`): a lilac-grey sky going to a
   smoky orange low in the west, the sun 4 degrees up, a warm brown haze for the skyline to stand in.
+- **The look, 1 Dec 2026** (the owner's recording beside frame 1): the haze is a lilac grey from 250 m to 6 km, not
+  a brown from 80 m that buried the city, and the sky lighter, as frame 1's. The skyline's towers draw as towers, not
+  spikes (see WORLD.md, "A city's skyline"). Still to come: the Calumet's mills and smokestacks, and Chicago's own
+  brick bungalows and two-flats, where the South Side streets have small-town frame houses now.
+- **The toll plaza's booths** are the owner's `toll_booth` (2 Dec 2026): two on their islands, the outer lanes closed by jersey barriers.
 - **Test:** `PlaythroughTests.Page1TheLongWayOutIsCompletable`: about 2.5 minutes. The robot weaves the whole jam
   almost unmarked. Drifting, it spends 11 s sideways.
 
@@ -167,6 +172,9 @@ level select, the save file and the trophy case"). It's built into `GameFlow.Dra
   Its water is 4 m under the hairpin's road, its edge 16 m from the road's middle, so the hairpin hangs over it.
   Cottonwoods line its far bank. At 22 m out and 2.5 m down, the first Unity check never saw it from the road. The trees
   on the bluff are gone too: they stood between the hairpins and the water.
+- **The look, 1 Dec 2026** (the owner's recording beside frame 2): the haze runs from 250 m to 6 km, not 60 m to
+  1.5 km, which washed the corn and the far trees pale where frame 2 has them dark and crisp.
+- **The diner** is the owner's `diner_brick` (2 Dec 2026), frame 2's streamliner with the winged sign on its roof, in place of the old `diner`.
 - **Test:** `PlaythroughTests.Page2SilenceIsCompletable`. The robot refuels at the pump, finishes in about 2.5 minutes,
   says nothing, and earns all three ticks (a 4.1 s best drift).
 
@@ -228,6 +236,10 @@ tests, not played). The chase camera; the Stallion.
 - **The Panel Run** runs from 4,200 m to the end at 4,800 m. The storm is passing: the plain stays a little lit. The
   panel keeps a fork of lightning on the right, as frame 4 has it. The camera is low (1.3 m), 13 m off, with a 70-degree
   lens; the car is at 0.44 across.
+- **The look, 1 Dec 2026** (the owner's recording beside frame 4): a slate haze from 60 m to 1.6 km, so the plain
+  shows to the horizon under the storm as frame 4's does (it ended at 260 m), and the grade and fill neutral, not
+  green, so the grass reads brown.
+- **The owner's models** (2 Dec 2026): the storm chasers' corrugated garage at Catoosa (`chaser_garage`), and five downed power poles (`power_pole_down`) fallen off the verge, their wires toward the shoulder, the lanes clear.
 - **Test:** `PlaythroughTests.Page4LightningSightIsCompletable`: about 2.6 minutes, 22 flashes, each with its thunder.
 
 ## Page 5: Tail-whip
@@ -276,6 +288,7 @@ tests, not played). The chase camera; the Stallion.
   - the land lit by the sky, cool and dim;
   - the sun's last warm rim from below the horizon;
   - the headlights on.
+- **The grader** is the owner's `dust_kings_grader` (2 Dec 2026), in place of the Rust Saints' tow rig. Its wheels aren't cut out yet, so they don't turn.
 - **Test:** `PlaythroughTests.Page5TailWhipIsCompletable`. The robot finishes in about 3.4 minutes. It whips five
   riders, fills the tank circling the pumps, and brings the grader down with three whips.
 
@@ -344,12 +357,18 @@ tests, not played). The chase camera; the Stallion.
 - **The Panel Run** runs from 3,800 m to the end of the road at 4,400 m, with a row of single-storey walls along the
   road's east side, a yard between each, so the Sandias show over and between them (the two-storey fronts hid them).
 - **The land** is high desert (`LandStyle.Desert`, since 1 Dec 2026): junipers and scrub, no fields. The Sandias stand
-  on the horizon east of Old Town, 650 m high on the 7.6 km ring (`LandDef.RangeFrom`, `RangeTo`). The dawn's haze is
+  on the horizon east of Old Town, 1,150 m high on the 7.6 km ring (`LandDef.RangeFrom`, `RangeTo`), about a quarter
+  of the panel's height as frame 7 paints them. At 650 m they stood a twentieth of it in the Unity check.
+- **The garage stop** keeps the chase camera (`Overlook.Sky` false). The camera used to drift up to the sky there, as at
+  page 6's stargazing stops, and, the stop being forced, stayed up.
+- **The dawn** takes the dawn's moon (none) and print table from halfway through the shift (`Palette.Lerp`). The night's
+  moon hung over the dawn panel until 1 Dec 2026. The dawn's haze is
   thinner, from 150 m to 5 km: from 60 m to 1.8 km it washed them out to the sky's pink.
   - The camera is on the car's left, looking east past it to the walls and to the Sandias, black against the dawn
     behind them (`CoreTests.Page7EndsBesideTheAdobeWallsWithNothingInFront`).
   - It ends 18 m from the car's lane, 1.6 m up, with a 60-degree lens, so the car is small beside the walls. The car
     is at 0.6 across, its wheels 0.18 up.
+- **Old Town is adobe** (the owner's models, 2 Dec 2026): the lanes lined with adobe houses and walls with blue doors by turns, the panel's houses with yards between, the town behind in adobe (`Towns.cs`, for any desert town), and the locked garage's front with its blue double doors (`old_town_garage`).
 - **Tests:**
   - `PlaythroughTests.Page7HuntedEndsInTheStratosAtFirstLight`: the robot hops shadow to shadow, takes the garage
     stop and finishes in the Stratos in about 4.6 minutes, seen once.
@@ -409,6 +428,10 @@ tests, not played). The chase camera; the Stallion.
   prairie grass and farmhouses. Then the owner's recording showed it under a milky white haze: "the look doesn't
   match with the look art references". The arizona palette's haze is now a thin blue from 500 m to 9 km, not white
   from 200 m. The shade is deeper (ambient #7E8494, not #A9A6A2) and the contrast 1.22.
+- **The canyon** (2,050 to 3,450 m): red rock walls 70 m high either side, from 140 m off the road
+  (`LandDef.CanyonFrom`).
+- **The Choice's low side shot** is 1.3 m up, behind the rear wheel, looking up the road past both cars. At 0.6 m,
+  level with the front wheel, the flank filled half the frame (Unity check, 1 Dec 2026).
 - **Bishop's boss bar** says "TOO HEAVY TO RAM: STAY AHEAD OF HIM" (`BossDef.Heavy`). The recording showed the tow
   rig's tank and winch bars under his name.
 - **Saguaros** are drawn by the game (`Game/Saguaro.cs`) until there's a model: a ribbed olive column 7 m tall with two
@@ -439,6 +462,9 @@ tests, not played). The chase camera; the Stallion.
 - **The car** is the Vance Thoroughbred, the last car, with a full tank (the page takes about 70 litres of its 90).
 - **The light:** golden hour for the chase. From the drift to the hand-off it eases to the sun touching the water
   (the "california" palette's GoldenHour and Dusk).
+- **The land** is dry scrub and small dark trees on open ground (`LandStyle.Desert`, no saguaros) until there is a
+  coastal style, with the San Gabriel Mountains north on the horizon (`LandDef.RangeFrom` 15, `RangeTo` 95). Until
+  1 Dec 2026 it was Illinois's: corn walls, hay bales and cottonwoods along the Los Angeles freeways.
 - **The sea** (`LandDef.Rivers`, `SeaFrom`/`SeaTo`): the Pacific is a river 6 km wide past the shore. The horizon's
   hills sink to the water's line over 150 degrees facing it (`HorizonPlan.For`).
 - **Bishop's Prelate** comes up behind at 1,150 m:
@@ -453,21 +479,24 @@ tests, not played). The chase camera; the Stallion.
 - **The Panel Run** runs from 4,400 m to the end of the road at 5,200 m, down the ramp and onto the pier.
   - The road ends heading 300 degrees. The camera, off the pier's north side over the water, looks south-south-west
     across the car.
-  - The Ferris wheel stands behind the car on the frame's left, 34 m off, and the sun touches the sea to its right
-    (`CoreTests.Page9EndsOnThePierOverTheSeaWithTheWheelBehind`).
+  - The Ferris wheel and the roller coaster stand across the water behind the car, on the frame's left, and the sun
+    touches the sea to their right (`CoreTests.Page9EndsOnThePierOverTheSeaWithTheWheelBehind`).
   - It ends 18 m from the car's lane, 2.2 m up, with a 70-degree lens.
-- **The Ferris wheel** is drawn by the game (`Game/FerrisWheel.cs`) until there's a model:
-  - A white steel wheel 26 m across on two A-frames.
-  - Sixteen cabins in red, yellow and blue, kept level as it turns once a minute.
-  - Its own plank deck on piles off the pier's side.
+- **The pier** is the owner's models (2 Dec 2026; MODELS_NEEDED.md, "Delivered"):
+  - Timber sections 48 m long under the road from the bluff (`LevelKit.Sections`, `BridgeDef.Model`: no concrete deck),
+    their piles going down into the beach and the sea. Under the road the section is open on the camera's side
+    (`pier_deck_open`), so the car is seen with the railing behind it, as in frame 9, not through it.
+  - Across the water, 110 to 150 m off, the pier's end platform, three sections wide, with the Ferris wheel (rusted:
+    it doesn't turn) and the roller coaster on it, standing at the deck's height (`PropPlacement.Y`). At 16 m off the
+    road, where the game's drawn wheel stood, the model filled the frame.
+  - The fishing boat waits off the end of the road, at the water line.
+- **San Bernardino's dealership** and **the boulevard's palms** are the owner's models too.
 - **The end:** "18:29. The boat is still there." With a high Bond, a last line: years later, June drives Cal down the
   coast. Then the closing comic page, "The Pier": June's drawing of the whole road, and the tape under the watch at 0.
 - **Test:** `PlaythroughTests.Page9HandOffJuneDrivesOntoThePier`. Bishop's last ram, his roll, then June at the wheel
   for about 64 s. The player's pedal is held to the floor with boost all the way, but once she's eased it down the car
   never goes past 12 m/s.
 - **Not built yet:**
-  - The roller coaster, and the boat at the end of the pier.
-  - Palm trees on the boulevard: street lights stand in.
   - The last shot pulling back to the whole spread.
 
 ## Seeing it in Unity

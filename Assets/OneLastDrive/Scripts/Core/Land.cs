@@ -72,6 +72,10 @@ namespace OneLastDrive.Core
         // A mountain range on the horizon between these bearings, degrees (page 7's Sandias east of Old Town), its crest
         // RangeHeight metres high at the horizon's distance, tapering at both ends.
         public float RangeFrom, RangeTo, RangeHeight = 600f;
+        // Canyon walls (page 8's Black Canyon): along the main road between CanyonFrom and CanyonTo, metres, red rock walls
+        // CanyonHeight high both sides, rising from 140 m off the road (clear of the verge and of everything the land's
+        // no-walls rule covers, TheLandNeverStandsInWalls) and falling back to the desert behind them by 300 m.
+        public float CanyonFrom, CanyonTo, CanyonHeight = 70f;
     }
 
     /// <summary>
@@ -525,6 +529,8 @@ namespace OneLastDrive.Core
         {
             int seed = Def.Seed * 13 + 5;
             float r = Def.Relief * (0.62f * Noise.Value2D(x / 610f, z / 610f, seed) + 0.38f * Noise.Value2D(x / 230f, z / 230f, seed + 1));
+            // Broken rock, not a smooth bank: buttresses and gullies down the walls, every 20 m or so.
+            r += Canyon(x, z) * Def.CanyonHeight * (0.75f + 0.35f * Noise.Value2D(x / 90f, z / 90f, seed + 9) + 0.25f * Noise.Value2D(x / 21f, z / 21f, seed + 10));
             if (RedRock)
             {
                 // Long low swells, and far out the red buttes: flat tops on stepped sides, where the noise runs high.
@@ -553,11 +559,23 @@ namespace OneLastDrive.Core
         {
             float wet = 0f;   // a river's banks and bed: rough ground, nothing planted in it
             foreach (var r in Def.Rivers) wet = MathX.Max(wet, 1f - MathX.SmoothStep(r.Half + r.Banks * 0.6f, r.Half + r.Banks + 8f, r.Distance(x, z)));
+            wet = MathX.Max(wet, MathX.SmoothStep(0f, 0.25f, Canyon(x, z)));   // the canyon's walls: red rock
             if (!RedRock || Def.ButteHeight <= 0f) return wet;
             float far = MathX.SmoothStep(Def.ButteFrom - 50f, Def.ButteFrom + 250f, OffRoad(x, z));
             if (far <= 0f) return wet;
             float m = Noise.Value2D(x / 520f, z / 520f, Def.Seed * 13 + 8) * 0.5f + 0.5f;
             return MathX.Max(wet, far * MathX.SmoothStep(0.5f, 0.57f, m));
+        }
+
+        /// <summary>How much a point is in a canyon's wall (LandDef.CanyonFrom), 0..1: up from 140 m off the road over 35 m,
+        /// back down from 240 m to 300 m, easing in and out over 150 m of road at its ends.</summary>
+        public float Canyon(float x, float z)
+        {
+            if (Def.CanyonTo <= Def.CanyonFrom) return 0f;
+            var n = _roads.Nearest(x, z, 300f);
+            if (!n.Found || n.Path != 0) return 0f;
+            float along = MathX.SmoothStep(Def.CanyonFrom - 150f, Def.CanyonFrom, n.MainS) * (1f - MathX.SmoothStep(Def.CanyonTo, Def.CanyonTo + 150f, n.MainS));
+            return along * MathX.SmoothStep(140f, 175f, n.Dist) * (1f - MathX.SmoothStep(240f, 300f, n.Dist));
         }
 
         /// <summary>True in a river's water, or within <paramref name="margin"/> metres of its edge.</summary>

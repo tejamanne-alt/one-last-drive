@@ -134,8 +134,12 @@ namespace OneLastDrive.Core.Levels
             k.Horde(ZombieType.Shambler, 2420, 0f, 6, 4f);
 
             // ---------------- the toll plaza and the high bridge (2510 - End)
-            k.BarrierRow(2900f, -9f, -4f);
-            k.BarrierRow(2900f, 4f, 9f);
+            // The plaza's booths on their islands, lengthwise to the lanes, and jersey barriers closing the outer lanes
+            // between them and the parapets (the owner's toll_booth model, 2 Dec 2026).
+            k.Prop("toll_booth", 2900f, -6.2f, 90f);
+            k.Prop("toll_booth", 2900f, 6.2f, -90f);
+            k.BarrierRow(2900f, -9f, -9f);
+            k.BarrierRow(2900f, 9f, 9f);
             k.Bridge(BridgeS0, End + 40f, false, "Skyway").Ground = -1f;
             k.Checkpoint(3000, "The Skyway");
             def.Shots.Add(new ShotDef { MainS = 3600f, Kind = ShotKind.LookBack, Seconds = 3.5f });
