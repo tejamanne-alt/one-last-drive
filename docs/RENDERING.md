@@ -12,7 +12,8 @@ So the game draws a realistic picture (no dots, bands or hatching in the materia
 
 **No sketch markings (owner, 2 Dec 2026).** Of the Coronet's door: "Why do we have those sketch markings on the cars,
 when we are aiming for realistic and cinematic visuals? ... Don't use those sketch markings." The game draws no ink
-lines, hatching or speed lines on anything. The ink hull, the scene's edge ink and the print stay off (below). The
+lines, hatching or speed lines on anything. The models' ink hull is gone (its pass now draws their inside dark), and
+the scene's edge ink and the print stay off (below). The
 boost's ink speed lines are gone; the boost smears the frame outward instead, as a camera does. The zigzags the owner
 saw were the preview renderer's ink (Blender's Freestyle) along the edges of the cars' cut-out damage parts. The
 previews draw no ink now either (`tools/blender/render_previews.py`). In the game those edges had a faint seam in the
@@ -24,7 +25,7 @@ light, because each cut-out part worked its normals out alone. The car's normals
 | File | What it does |
 | --- | --- |
 | `Resources/Shaders/ComicLight.cginc` | How light falls on everything: soft, realistic, materials that shine as they should |
-| `Resources/Shaders/ComicToon.shader` | Every model: colour, parts, light, the ink hull |
+| `Resources/Shaders/ComicToon.shader` | Every model: colour, parts, light, its inside (back faces, dark) |
 | `Resources/Shaders/ComicFoliage.shader` | Leaves and corn: alpha-cut cards, both faces, light through the leaves; laid flat where the car has driven over them (`Game/Rendering/Trample.cs`) |
 | `Resources/Shaders/ComicGround.shader`, `ComicGroundPaint.cginc` | The land, painted per pixel from world position |
 | `Resources/Shaders/ComicRoad.shader`, `ComicRoadPaint.cginc` | The road in its own metres: blacktop, repairs, cracks, lines |
@@ -187,9 +188,9 @@ and the state's grade, a lens vignette and grain (`OLD_Film`). That is the film,
 
 **The print is off** (`ComicPostFX.Comic` = 0, since 29 Nov 2026). On the phone it covered the whole frame in
 coloured dot noise, cast it red-orange and framed it in a paper border (owner: "The game has become even worse and
-[un]viewable. Revert back the comic filter first and let's work on it again"). The game shows the plain film: the ink
-outlines are off too (`ComicMaterials.InkOutlines` false, `ComicPostFX.Ink` 0: the hull on the models and the scene's
-edges), and the film grain is down to 0.3. What follows describes the
+[un]viewable. Revert back the comic filter first and let's work on it again"). The game shows the plain film: there is no ink
+outline on the models (their old hull pass draws their inside dark instead, `ComicMaterials.InsideFaces`), the scene's
+edge ink is off (`ComicPostFX.Ink` 0), and the film grain is down to 0.3. What follows describes the
 print as it stands, for working the comic look out again; `tools/preview/render_look.py --print` draws it.
 
 ![Left, on the phone with the print on; right, the print off (the preview)](previews/print_off.jpg)
@@ -261,7 +262,7 @@ way. The build stamp in the corner shows what the device is drawing at, e.g. `Hi
 | Pixel lights (headlights, neon) | 1 | 2 | 4 |
 | Sun shadows | off | hard, 50 m | soft, 80 m, cascades |
 | MSAA | off | 2x | 2x phone / 4x desktop |
-| Ink hull outline (off for now: `ComicMaterials.InkOutlines`) | off (ComicToon drops to its LOD 150 sub-shader) | on | on |
+| Inside pass: back faces drawn dark, so an opening into a model shows a dark inside, not the sky (`ComicMaterials.InsideFaces`; it was the ink hull) | off (ComicToon drops to its LOD 150 sub-shader) | on | on |
 | The print (off for now: `ComicPostFX.Comic`) | on | on | on |
 | The scene's ink edges (off for now: `ComicPostFX.Ink`) | off | on | on |
 | Bloom | off | 1 blur pass | 2 blur passes |

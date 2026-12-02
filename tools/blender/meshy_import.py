@@ -305,10 +305,19 @@ def well(b, bvh, hub, r, w, side):
     hub = Vector(hub)
     x_in = hub.x - side * (w / 2 + 0.03)
     x_out = hub.x + side * (w / 2 - 0.01)
+    # Out under the fender to its edge: a fender standing wider than the tyre showed the sky through the gap between
+    # the two, seen from low behind the wheel (the Kestrel's, 2 Dec 2026). Out a centimetre at a time while the
+    # fender is still overhead, so it never reaches out past the car's side.
+    for _ in range(15):
+        x = x_out + side * 0.01
+        if bvh.ray_cast(Vector((x, hub.y, hub.z)), Vector((0, 0, 1)), r * 1.6)[0] is None:
+            break
+        x_out = x
     dirs = [Vector((0, -math.cos(math.radians(i * 5)), math.sin(math.radians(i * 5)))) for i in range(37)]
     q = []
     for d in dirs:
-        hits = [bvh.ray_cast(Vector((x, hub.y, hub.z)), d, r * 1.6) for x in (x_in, hub.x, x_out)]
+        hits = [bvh.ray_cast(Vector((x, hub.y, hub.z)), d, r * 1.6)
+                for x in (x_in, hub.x, hub.x + side * (w / 2 - 0.01), x_out)]
         dist = [h[3] for h in hits if h[0] is not None]
         q.append(max(min(dist) - 0.012, r * 1.04) if dist else None)
     near = [i for i, v in enumerate(q) if v is not None and abs(i - 18) <= 6]

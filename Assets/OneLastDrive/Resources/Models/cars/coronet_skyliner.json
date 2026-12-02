@@ -34,7 +34,7 @@
     "Wheel.RL": [-0.7989, 0.4233, -1.6192],
     "Wheel.RR": [0.7989, 0.4233, -1.6277]
   },
-  "triangles": 26725,
+  "triangles": 26755,
   "kind": "car",
   "brand": "Coronet",
   "paint": "#7FC8C0",

@@ -281,7 +281,6 @@ namespace OneLastDrive.Game
             block.SetColor(ComicMaterials.SkinId, Color.white);
             block.SetColor(ComicMaterials.ClothId, Color.white);
             block.SetFloat(EmissionId, _night ? 1.6f : 1f);
-            block.SetFloat(ComicMaterials.OutlineWidthId, 1f);
             block.SetColor(ComicMaterials.TextureTintId, Color.white);
             return block;
         }

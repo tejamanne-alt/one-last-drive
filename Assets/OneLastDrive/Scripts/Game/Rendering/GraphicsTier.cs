@@ -75,7 +75,7 @@ namespace OneLastDrive.Game.Rendering
             // Print details grow with the screen's density so they read at arm's length on a phone.
             float print = PrintScaleFor(Screen.dpi);
             ComicMaterials.PrintScale = print;
-            ComicMaterials.OutlineScale = tier == Low || !ComicMaterials.InkOutlines ? 0f : print;
+            ComicMaterials.InsideFaces = tier != Low;
             if (SkyRig.Instance != null) SkyRig.Instance.ApplyTier(tier);
             for (int i = 0; i < ComicPostFX.Active.Count; i++)
                 if (ComicPostFX.Active[i] != null) ComicPostFX.Active[i].Tier = tier;
