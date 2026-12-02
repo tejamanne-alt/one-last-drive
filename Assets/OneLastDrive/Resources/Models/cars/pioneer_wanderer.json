@@ -34,7 +34,7 @@
     "Wheel.RL": [-0.7798, 0.4338, -1.1376],
     "Wheel.RR": [0.7798, 0.4338, -1.1426]
   },
-  "triangles": 21528,
+  "triangles": 21408,
   "kind": "car",
   "brand": "Pioneer Coach",
   "paint": "#E9DFC4",
