@@ -1,0 +1,3 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/wheels3/p1_titan/frames
+[SceneryDiag] plan pieces per kind: bush=887, corn_patch=2235, grain_elevator=6, grass_tuft=22933, hay_bale=80, house_bungalow=85, house_foursquare=64, rock_granite=197, store_brick=6, store_low=16, street_light=64, telephone_pole=416, tree_cottonwood=1951, tree_dead=261, verge_grass=2330, water_tow
+[LookCapture] done: 6 frames, 0 failed

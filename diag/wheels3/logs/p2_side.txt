@@ -1,0 +1,3 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/wheels3/p2_side/frames
+[SceneryDiag] plan pieces per kind: barn=17, bush=848, corn_patch=583, farmhouse=16, grain_bin=31, grass_tuft=19276, hay_bale=75, machine_shed=17, rock_granite=91, stave_silo=11, telephone_pole=211, tree_cottonwood=2335, tree_dead=281, verge_grass=778, windmill=6, yard_light=17, 
+[LookCapture] done: 4 frames, 0 failed

@@ -1,0 +1,7 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0.1 s settle, into /home/user/one-last-drive/Builds/LookTest/wheels3/p5_kestrel/frames
+[SceneryDiag] plan pieces per kind: barn=8, bush=61, farmhouse=8, grain_bin=18, grass_tuft_prairie=29410, hay_bale=364, machine_shed=7, prairie_grass=1582, pumpjack=4, rock_large=179, rock_small=470, telephone_pole=308, tree_cedar=128, tree_cottonwood=130, tree_dead=162, windmill=6, yard_light=8, 
+[LookCapture] L5_300_a60: /home/user/one-last-drive/Builds/LookTest/wheels3/p5_kestrel/frames/L5_300_a60.png
+[LookCapture] L5_300_a120: /home/user/one-last-drive/Builds/LookTest/wheels3/p5_kestrel/frames/L5_300_a120.png
+[LookCapture] L5_300_a240: /home/user/one-last-drive/Builds/LookTest/wheels3/p5_kestrel/frames/L5_300_a240.png
+[LookCapture] L5_300_a300: /home/user/one-last-drive/Builds/LookTest/wheels3/p5_kestrel/frames/L5_300_a300.png
+[LookCapture] done: 4 frames, 0 failed
