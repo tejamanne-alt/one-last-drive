@@ -369,8 +369,16 @@ def well(b, bvh, hub, r, w, side):
     run = list(range(i0, i1 + 1))
     qs = [min(q[j] for j in (i - 1, i, i + 1) if i0 <= j <= i1) for i in run]    # inside the nearest, no facets
     pts = [(dirs[i], v) for i, v in zip(run, qs)]
-    for (d0, q0), (d1, q1) in zip(pts, pts[1:]):
-        p = [Vector((x, hub.y, hub.z)) + d * qq for x, d, qq in ((x_in, d0, q0), (x_out, d0, q0), (x_out, d1, q1),
+    # Its outboard edge at x_out, or just inside the body's skin where that comes nearer: the Coronet's skirts curve
+    # in over the front of the wheel, and the liner's edge showed through them as a dark crack (Unity check,
+    # 2 Dec 2026).
+    x_face = hub.x + side * (w / 2 - 0.01)
+    edge = []
+    for d, qq in pts:
+        h = bvh.ray_cast(Vector((x_face, hub.y, hub.z)) + d * qq, Vector((side, 0, 0)), abs(x_out - x_face))
+        edge.append(x_out if h[0] is None else x_face + side * max(0.0, h[3] - 0.005))
+    for (d0, q0), (d1, q1), e0, e1 in zip(pts, pts[1:], edge, edge[1:]):
+        p = [Vector((x, hub.y, hub.z)) + d * qq for x, d, qq in ((x_in, d0, q0), (e0, d0, q0), (e1, d1, q1),
                                                                    (x_in, d1, q1))]
         b.poly(p, expect=-(d0 + d1), color=WELL, part=K.PART_BASE, smooth=False)
     # Sealed round the liner (from low beside the Kestrel's front wheel, June's yellow top showed in her footwell,
@@ -378,27 +386,42 @@ def well(b, bvh, hub, r, w, side):
     # 2 Dec 2026):
     # - inboard, one wall at x_in: up from the liner to the body (into a hollow shell, out to 1.6 radii where the car
     #   is overhead), and down to the floor;
-    # - outboard, the liner's edge up to the fender, 1.35 radii at most, where the fender is there to meet (on the
-    #   Coronet's rounded fender it lay on the paint above the arch);
+    # - outboard, from the liner up to the fender's edge, 1.35 radii at most, at the outermost x where the fender is
+    #   there to meet (on the Coronet's rounded fender a strip at x_out lay on the paint above the arch);
     # - and the inboard wall on a little past the liner's ends while the body is overhead.
-    o_in, o_out = Vector((x_in, hub.y, hub.z)), Vector((x_out, hub.y, hub.z))
+    o_in, inboard = Vector((x_in, hub.y, hub.z)), Vector((-side, 0, 0))
     wall = [o_in + d * qq for d, qq in pts]
-    lip = [o_out + d * qq for d, qq in pts]
-    roof, rim = [], []
-    for d, qq in pts:
+    roof, xs, ts = [], [], []
+    for (d, qq), e in zip(pts, edge):
         # From just outside the liner, past the thin lip ease_lip leaves at 1.02 radii, to the body beyond it.
         h = bvh.ray_cast(o_in + d * (qq + 0.005), d, max(0.0, r * 1.6 - qq))
         far = o_in + d * r * 1.6
         open_far = far.z < floor(far.y) or bvh.ray_cast(far, Vector((0, 0, 1)), 3.0)[0] is None
         roof.append(o_in + d * (qq + 0.005 + h[3]) if h[0] is not None else o_in + d * qq if open_far else far)
-        h = bvh.ray_cast(o_out + d * (qq + 0.005), d, max(0.0, r * 1.35 - qq))
-        t = qq + 0.005 + h[3] if h[0] is not None else qq
-        # Not where it would lie on the outside of the body: the car's side close inboard of it, halfway out or at
-        # its end.
-        inboard = Vector((-side, 0, 0))
-        if any(bvh.ray_cast(o_out + d * u, inboard, 0.12)[0] is not None for u in ((qq + t) / 2, t - 0.01)):
-            t = qq
-        rim.append(o_out + d * t)
+        # Outboard, at the outermost x where the fender is there to meet, from the liner's edge in to the tyre's face:
+        # where the fender tucks in at the top-rear corner of the Kestrel's front arch, a strip at the edge met nothing,
+        # and June's foot showed through the gap between the liner and the fender's edge just inboard (Unity check,
+        # 2 Dec 2026).
+        # Only where it meets the fender's underside face on, and not where it would lie on the outside of the body
+        # (the car's side close inboard of it, halfway out or at its end): on the Coronet's rounded fender it met the
+        # side's paint from behind and lay on it, as black thorns out of the arch.
+        xs.append(None)
+        ts.append(qq)
+        for j in range(round(abs(e - x_face) / 0.0025) + 1):    # in fine steps: 1 cm ones shaded as stripes
+            o = Vector((e - side * 0.0025 * j, hub.y, hub.z))
+            h = bvh.ray_cast(o + d * (qq + 0.005), d, max(0.0, r * 1.35 - qq))
+            if h[0] is None or h[1].dot(d) >= 0:
+                continue
+            t = qq + 0.005 + h[3]
+            if all(bvh.ray_cast(o + d * u, inboard, 0.12)[0] is None for u in ((qq + t) / 2, t - 0.01)):
+                xs[-1], ts[-1] = o.x, t
+                break
+    # Where it stops, it ends in its last column's plane: closed back out to the liner's edge, the end was a slanted
+    # sliver that caught the light inside the Thoroughbred's rear arch.
+    xs = [x if x is not None else next((xs[j] for j in (k - 1, k + 1) if 0 <= j < len(xs) and xs[j] is not None), e)
+          for k, (x, e) in enumerate(zip(xs, edge))]
+    lip = [Vector((x, hub.y, hub.z)) + d * qq for x, (d, qq) in zip(xs, pts)]
+    rim = [Vector((x, hub.y, hub.z)) + d * t for x, t, (d, _) in zip(xs, ts, pts)]
 
     def seal(p, expect):
         if ((p[2] - p[0]).cross(p[3] - p[1])).length > 2e-5:    # not a sliver where the two edges meet

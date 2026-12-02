@@ -103,10 +103,12 @@ The Stratos's yellow brake calipers are split off, so they steer with the wheel 
 At the tyre's edge, every face that isn't dark rubber is the fender's lip and stays with the body, eased just clear of
 the tyre (not on the mud tyres, whose muddy tread is as bright). Cut away with the wheel, the lip had left a jagged
 black-and-paint sawtooth over the wheel. The arch liner runs unbroken round the top of each arch, so no gap shows the
-sky, and it is sealed round to the body: up to it on the tyre's inboard side and at the fender's lip, and down behind
-the tyre to the floor, so no gap shows the car's insides (from low beside the Kestrel's front wheel, June's yellow top
-showed in her footwell; 2 Dec 2026). None of it comes lower than the car's underside beside the wheel, so nothing hangs
-below a lifted truck or a trailer. The lamps are the car's own lamp faces made to
+sky, and it is sealed round to the body: up to it on the tyre's inboard side, up to the fender's underside wherever
+the fender's edge is (it tucks in at the corners), and down behind the tyre to the floor, so no gap shows the car's
+insides (from low beside the Kestrel's front wheel, June's yellow top showed in her footwell; 2 Dec 2026). None of it
+comes lower than the car's underside beside the wheel, so nothing hangs below a lifted truck or a trailer, and none of
+it comes out through the paint (the liner's edge showed through the Coronet's skirts as a dark crack and a curved
+line). The lamps are the car's own lamp faces made to
 glow with their texture (found by place and colour: a headlamp's bright lens, a tail lamp's red), so each keeps its
 lens and reflector. A flat glowing disc or square laid over each lamp hid them. Where none are found (the RV's tail,
 the Raider, the tow rig, the chopper), strips and discs are laid on the body's surface instead. The chopper's wheels
