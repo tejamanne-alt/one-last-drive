@@ -54,7 +54,7 @@ UV2.y is 0, except on a textured model's faces, where it is 1 (see "Meshy models
 | --- | --- | --- |
 | 0 | Base | Vertex colour times atlas, as is |
 | 1 | Paint | Multiplied by `_PaintColor` (vertex colour should be near white) |
-| 2 | Emissive | Neon, lamps, tail lights: `_EmissionColor` times vertex colour, unlit, brighter at night (a lamp with its own map, a Meshy car's lens, at most 1.6 times its map, so the lens's detail shows, and its colour deepened twice as far from grey, so a lens Meshy painted pale by day glows red) |
+| 2 | Emissive | Neon, lamps, tail lights: `_EmissionColor` times vertex colour, unlit, brighter at night (a lamp with its own map, a Meshy car's lens, at most 1.6 times its map, so the lens's detail shows, and its colour deepened away from grey, up to twice as far but never past its weakest channel, so a dull red lens glows red and a strong red one keeps its segments) |
 | 3 | Glass | Dark tinted, glossy rim, slightly see-through look (still opaque) |
 | 4 | Skin | Multiplied by `_SkinColor` (zombies get sick green) |
 | 5 | Cloth | Multiplied by `_ClothColor` (outfit variety) |
@@ -348,6 +348,11 @@ cars kit's `Front` marker. They all come from Meshy
   their length rather than between the axles. The Coronet was built open, so it has no `Roof` to fold.
   A wheel can't always come away whole (a fender over its top, a swing arm
   across its front); what stays behind is round, so it doesn't show while the wheel turns.
+  A car's wheel is cut at its tyre's circle, less the fender's lip hugging it (painted, or facing in at the tyre),
+  and with the tread Meshy built past that circle (dark rubber joined to it): since 3 Dec 2026 a grey tread that
+  faces out is the tyre's however light it is. Before, a test for dark rubber alone left the Thoroughbred's lighter
+  tread on the body, as still shards, with holes in the turning tyre (seen in Unity as jagged black pieces under its
+  corners); the RV, the Titan, the Volta and the trailer had the same holes, fewer.
 - **Characters are skinned humanoids**, not puppets: one mesh, `Body`, on an armature with Meshy's
   Unity humanoid bone names (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftUpperArm`,
   `LeftLowerArm`, `LeftHand`, `LeftUpperLeg`, `LeftLowerLeg`, `LeftFoot`, and the `Right` ones).
