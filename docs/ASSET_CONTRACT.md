@@ -339,13 +339,23 @@ cars kit's `Front` marker. They all come from Meshy
 
   The wheel and lamp cuts read Meshy's own colours, from before the repaint, so the cars' shapes don't change.
 - **Lamps from their own faces.** `Light.Head` and `Light.Tail` are the car's own faces inside each lamp's box
-  (the config's `head`, `head_bars` and `tail`) whose colour is a lens's: bright for a headlamp, red for a tail
-  lamp. So a lamp glows with its own lens, segments and bezel. Where a lamp is painted on a few big faces of a flat
-  panel, too few to tell the lens by colour, the faces are cut along the box and then into triangles of 2 cm or a
-  third of the box, whichever is smaller, and looked at again. Until 3 Dec 2026 the Wanderer's two tail lamps (a red
-  pair over a white reversing lamp each, on five faces of its back wall) were drawn over as flat red boxes, and so
-  was the bike's. Only where no lens shows even then is a flat lamp drawn (the raider's, the tow rig's and the
-  bike's headlamps, and the tow rig's tail lamps).
+  (the config's `head`, `head_bars` and `tail`) whose colour is a lens's, so a lamp glows with its own lens,
+  segments and bezel (`meshy_import.lamp_lens`).
+  - **Where:** facing out within 35 cm of the vehicle's end, or at the lamp's own surface, found by casting at it
+    from outside. Lamps set back behind something standing out further are found this way: the raider's behind its
+    spiked plough, the tow rig's heads behind its plough and its tails inside its boom, the chopper's behind its
+    front tyre, the grader's on its cab roof. A round lamp's box (as wide as it is high) takes its circle only, not
+    the chrome shell in its corners.
+  - **Colour:** a headlamp's lens is bright and white, chrome or a warm halogen, not paint (the Stratos's yellow
+    paint over its LED strip lit until 3 Dec 2026); a tail lamp's is red. A face is sampled at its middle and halfway
+    to each corner, and must be more lens than paint (dark trim counts for neither), so long slivers reaching in to a
+    lamp's ring stay unlit.
+  - **Small lamps on big faces:** where a lamp lies on a few big faces, too few to tell the lens by colour, the
+    faces are cut along the box and then into triangles of 2 cm or a third of the box, whichever is smaller, and
+    looked at again (the Wanderer's tail lamps; the trailer's three round tail lamps a side).
+  - Every vehicle's lamps are found this way since 3 Dec 2026. Before that the raider's, the tow rig's and the
+    bike's headlamps and the tow rig's tail lamps were drawn over as flat discs and boxes. A flat lamp is still drawn
+    if no lens shows.
 - **Real-world sizes.** Each vehicle is scaled to its real counterpart's length, and its catalog size
   (`VehicleSpec` width, length, height and wheelbase) matches the model: the Stratos 4.78 m, the
   Volta 4.26 m, the Kestrel 4.72 m, the Stallion 4.7 m, the Thoroughbred 4.75 m, the Coronet 5.3 m,
