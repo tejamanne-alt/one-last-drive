@@ -46,6 +46,18 @@ fitted by `tools/blender/meshy_import.py` (sources in `art/meshy/`, see its READ
 Still to come from the reference images: the filling station (`station_shamrock`), the Dust Kings' bike and buggy,
 the city and school bus wrecks, the Syndicate's trucks and the searchlight truck, Bishop's Prelate, the saguaro.
 
+## The owner's own models to come
+
+The owner, 3 Dec 2026: "I will provide models for Bulwark M7 and Hoshi Kite later." Until then the two keep the
+models built by script in `tools/blender/cars.py` (`build_hoshi_kite`, `build_bulwark_m7`), and nobody rebuilds or
+restyles them: when the owner's Meshy models come, `tools/blender/meshy_import.py` fits them like the other cars
+([art/meshy/README.md](../art/meshy/README.md)).
+
+| Model | What it is | Where it's used |
+| --- | --- | --- |
+| `hoshi_kite` | The Hoshi Kite, Cal's compact found on the road | `Vehicles.cs`; its prompt is in [MESHY_PROMPTS.md](MESHY_PROMPTS.md) |
+| `bulwark_m7` | The Bulwark M7 armoured truck (page 8: Bishop's Prelate, painted black) | `Vehicles.cs`; its prompt is in [MESHY_PROMPTS.md](MESHY_PROMPTS.md) |
+
 ## Built pages: stand-ins in use
 
 | Page | Needed | Standing in now | Set in |
