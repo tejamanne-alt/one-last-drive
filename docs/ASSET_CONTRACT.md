@@ -331,6 +331,14 @@ cars kit's `Front` marker. They all come from Meshy
     cleaned are the Stallion, Kestrel, Thoroughbred, Stratos and Volta (15 to 21%), and the raider and the bike.
 
   The wheel and lamp cuts read Meshy's own colours, from before the repaint, so the cars' shapes don't change.
+- **Lamps from their own faces.** `Light.Head` and `Light.Tail` are the car's own faces inside each lamp's box
+  (the config's `head`, `head_bars` and `tail`) whose colour is a lens's: bright for a headlamp, red for a tail
+  lamp. So a lamp glows with its own lens, segments and bezel. Where a lamp is painted on a few big faces of a flat
+  panel, too few to tell the lens by colour, the faces are cut along the box and then into triangles of 2 cm or a
+  third of the box, whichever is smaller, and looked at again. Until 3 Dec 2026 the Wanderer's two tail lamps (a red
+  pair over a white reversing lamp each, on five faces of its back wall) were drawn over as flat red boxes, and so
+  was the bike's. Only where no lens shows even then is a flat lamp drawn (the raider's, the tow rig's and the
+  bike's headlamps, and the tow rig's tail lamps).
 - **Real-world sizes.** Each vehicle is scaled to its real counterpart's length, and its catalog size
   (`VehicleSpec` width, length, height and wheelbase) matches the model: the Stratos 4.78 m, the
   Volta 4.26 m, the Kestrel 4.72 m, the Stallion 4.7 m, the Thoroughbred 4.75 m, the Coronet 5.3 m,

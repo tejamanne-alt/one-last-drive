@@ -303,31 +303,97 @@ def lamp_lens(name, boxes, facing, end_y, color, test):
     lens bright, a tail lamp's red), from the body, hood or bumper. They become ``name``, glowing with their texture
     (the emissive part on a textured face), so a lamp keeps its lens and reflector. A flat glowing disc or square laid
     over each lamp hid them: the Kestrel's tail lights read as a flat pale square in the game (2 Dec 2026). Returns
-    the new part, or None where no lamp faces were found."""
-    pieces = []
-    for src in ("Body", "Bumper.F", "Hood"):
-        obj = bpy.data.objects.get(src)
-        if obj is None:
-            continue
-        ids = [p.index for p in obj.data.polygons
-               if p.normal.y * facing > 0.3 and abs(p.center.y - end_y) < 0.35
-               and any(abs(p.center.x - c.x) <= hw and abs(p.center.z - c.z) <= hh for c, hw, hh in boxes)
-               and test(face_color(obj, p.index, color))]
-        if ids:
-            pieces.append((obj, split(obj, ids, name + "." + src)))
-    if sum(len(o.data.polygons) for _, o in pieces) < 6:
-        for src, o in pieces:   # too few to be a lamp: back where they came from
-            join_into(src, o)
+    the new part, or None where no lamp faces were found.
+
+    A lamp painted on a flat panel can lie on a few big faces, too few to tell its lens by colour: the Wanderer's
+    two tail lamps, a red pair over a white reversing lamp each, lay on five faces of its flat back wall, and were
+    drawn over as flat red boxes (Blender check, 3 Dec 2026). Then the faces over the boxes are cut finer and looked
+    at again."""
+    objs = [o for o in map(bpy.data.objects.get, ("Body", "Bumper.F", "Hood")) if o is not None]
+
+    def at_end(normal, centre):
+        return normal.y * facing > 0.3 and abs(centre.y - end_y) < 0.35
+
+    def lens(obj):
+        return [p.index for p in obj.data.polygons if at_end(p.normal, p.center)
+                and any(abs(p.center.x - c.x) <= hw and abs(p.center.z - c.z) <= hh for c, hw, hh in boxes)
+                and test(face_color(obj, p.index, color))]
+    found = [(o, lens(o)) for o in objs]
+    if sum(len(ids) for _, ids in found) < 6:
+        before = [(o, o.data.copy()) for o in objs]
+        for o in objs:
+            finer(o, boxes, at_end)
+        found = [(o, lens(o)) for o in objs]
+        lit = sum(len(ids) for _, ids in found) >= 6
+        for o, me in before:
+            if lit:
+                bpy.data.meshes.remove(me)
+            else:                   # no lamp there all the same: its faces as they were
+                cut, kept = o.data, o.data.name
+                o.data = me
+                bpy.data.meshes.remove(cut)
+                me.name = kept
+    if sum(len(ids) for _, ids in found) < 6:
         print("  %s: no lamp faces found, drawn instead" % name)
         return None
-    lamp = pieces[0][1]
-    for _, o in pieces[1:]:
+    pieces = [split(o, ids, name + "." + o.name) for o, ids in found if ids]
+    lamp = pieces[0]
+    for o in pieces[1:]:
         join_into(lamp, o)
     lamp.name = lamp.data.name = name
     part = lamp.data.uv_layers["UVPart"].data
     for loop in lamp.data.loops:
         part[loop.index].uv = (float(K.PART_EMISSIVE), 1.0)
     return lamp
+
+
+def finer(obj, boxes, at_end, size=0.02):
+    """Cuts the faces of ``obj`` that pass ``at_end`` (normal, centre) along the edges of each box ((centre, half
+    width, half height) across the car), then halves the edges of those inside a box until none is longer than
+    ``size`` or a third of the box's half width or height (the bike's lamp, 7 cm high, came out saw-toothed at
+    2 cm). Flat faces stay flat and the map runs on over them. Halving every face that reached into a box cut the
+    Wanderer's back wall fine far round its lamps (2,000 triangles more; Blender check, 3 Dec 2026).
+
+    The body's fixed normals (freeze_normals) are carried over as plain vectors and fixed again: the new corners
+    blended their stored form instead, and a triangle of the Wanderer's reversing lamp lit pale (the same check)."""
+    me = obj.data
+    me.attributes.new("finer_normal", "FLOAT_VECTOR", "CORNER").data.foreach_set(
+        "vector", [c for n in me.corner_normals for c in n.vector])
+    bm = bmesh.new()
+    bm.from_mesh(me)
+
+    def over(c, hw, hh, inside=False):
+        """The faces at the end reaching into the box, or (``inside``) lying in it."""
+        found = []
+        for f in bm.faces:
+            if not at_end(f.normal, f.calc_center_median()):
+                continue
+            xs, zs = [v.co.x - c.x for v in f.verts], [v.co.z - c.z for v in f.verts]
+            if inside:
+                ok = max(map(abs, xs)) <= hw + 1e-5 and max(map(abs, zs)) <= hh + 1e-5
+            else:
+                ok = min(xs) < hw and max(xs) > -hw and min(zs) < hh and max(zs) > -hh
+            if ok:
+                found.append(f)
+        return found
+    for c, hw, hh in boxes:
+        for co, no in (((c.x - hw, 0, 0), (1, 0, 0)), ((c.x + hw, 0, 0), (1, 0, 0)),
+                       ((0, 0, c.z - hh), (0, 0, 1)), ((0, 0, c.z + hh), (0, 0, 1))):
+            faces = over(c, hw, hh)
+            geom = faces + list({e for f in faces for e in f.edges}) + list({v for f in faces for v in f.verts})
+            bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no)
+    for _ in range(6):         # in triangles: an uneven polygon left by the cuts kept its size (a red one reached
+        inside = [f for c, hw, hh in boxes for f in over(c, hw, hh, inside=True)]   # over the white lamp below)
+        bmesh.ops.triangulate(bm, faces=inside)
+        long = {e for c, hw, hh in boxes for f in over(c, hw, hh, inside=True) for e in f.edges
+                if e.calc_length() > min(size, hw / 3, hh / 3)}
+        if not long:
+            break
+        bmesh.ops.subdivide_edges(bm, edges=list(long), cuts=1, use_grid_fill=True)
+    bm.to_mesh(me)
+    bm.free()
+    me.normals_split_custom_set([tuple(Vector(a.vector).normalized()) for a in me.attributes["finer_normal"].data])
+    me.attributes.remove(me.attributes["finer_normal"])
 
 
 def join_into(target, other):
