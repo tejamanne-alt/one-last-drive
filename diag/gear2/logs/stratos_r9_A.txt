@@ -1,0 +1,11 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0.1 s settle, into /home/user/one-last-drive/Builds/LookTest/gear2/stratos_r9_A/frames
+[SceneryDiag] plan pieces per kind: bush=2082, grass_tuft_prairie=5069, rock_large=294, rock_small=777, saguaro=881, tree_cedar=99, 
+[LookCapture] L8_1000_a0: /home/user/one-last-drive/Builds/LookTest/gear2/stratos_r9_A/frames/L8_1000_a0.png
+[LookCapture] L8_1000_a45: /home/user/one-last-drive/Builds/LookTest/gear2/stratos_r9_A/frames/L8_1000_a45.png
+[LookCapture] L8_1000_a90: /home/user/one-last-drive/Builds/LookTest/gear2/stratos_r9_A/frames/L8_1000_a90.png
+[LookCapture] L8_1000_a135: /home/user/one-last-drive/Builds/LookTest/gear2/stratos_r9_A/frames/L8_1000_a135.png
+[LookCapture] L8_1000_a180: /home/user/one-last-drive/Builds/LookTest/gear2/stratos_r9_A/frames/L8_1000_a180.png
+[LookCapture] L8_1000_a225: /home/user/one-last-drive/Builds/LookTest/gear2/stratos_r9_A/frames/L8_1000_a225.png
+[LookCapture] L8_1000_a270: /home/user/one-last-drive/Builds/LookTest/gear2/stratos_r9_A/frames/L8_1000_a270.png
+[LookCapture] L8_1000_a315: /home/user/one-last-drive/Builds/LookTest/gear2/stratos_r9_A/frames/L8_1000_a315.png
+[LookCapture] done: 8 frames, 0 failed
