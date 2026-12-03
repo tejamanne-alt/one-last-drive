@@ -256,10 +256,6 @@ namespace OneLastDrive.Game.Audio
                     Click(b, 0f, 0.6f);
                     Creak(b, 900f, 760f, 0.02f, 0.4f, 0.15f);
                     break;
-                case SfxKind.EngineStart:
-                    b = Buf(1.5f);
-                    Starter(b, ref r);
-                    break;
                 case SfxKind.Horn:
                     b = Buf(0.65f);
                     Horn(b);
@@ -531,33 +527,6 @@ namespace OneLastDrive.Game.Audio
                 float f = 2000f - 1400f * t / 0.6f;
                 p += f / Sr; if (p >= 1f) p -= 1f;
                 b[i] += (bp.Process(r.Signed()) * 1.2f + crackle * 0.3f + Dsp.Sine(p) * 0.08f) * Dsp.AHR(t, 0.01f, 0.5f, 0.09f);
-            }
-        }
-
-        private static void Starter(float[] b, ref AudioRand r)
-        {
-            var lp = Biquad.LowPass(Sr, 900f, 1f);
-            float p = 0f;
-            for (int i = 0; i < b.Length; i++)
-            {
-                float t = i / Sr;
-                float s = 0f;
-                if (t < 0.75f)
-                {
-                    // Cranking: a whirring starter motor with compression pulses.
-                    float crank = 0.55f + 0.45f * Math.Max(0f, Dsp.Sine(6.5f * t));
-                    p += (55f + 10f * Dsp.Sine(6.5f * t)) / Sr; if (p >= 1f) p -= 1f;
-                    s = (Dsp.Pulse(p, 60f / Sr, 0.3f) * 0.5f + r.Signed() * 0.25f) * crank * 0.6f;
-                }
-                else
-                {
-                    // Catch: a few firing pulses settling to idle.
-                    float tt = t - 0.75f;
-                    float f = 38f + 30f * Dsp.Decay(tt, 0.15f);
-                    p += f / Sr; if (p >= 1f) p -= 1f;
-                    s = Dsp.SoftClip(Dsp.Saw(p, f / Sr) * 2.2f) * Dsp.AD(tt, 0.01f, 0.35f) * 0.9f;
-                }
-                b[i] += lp.Process(s);
             }
         }
 

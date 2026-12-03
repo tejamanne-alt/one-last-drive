@@ -239,7 +239,7 @@ namespace OneLastDrive.Game
             var audio = AudioDirector.Instance;
             if (audio != null && !Attract)
             {
-                audio.SetEngine(VoiceOf(body.Spec), Mathf.Clamp01(body.Speed / body.Spec.TopSpeed), body.Throttle, body.Boosting, body.Grounded, 1f - Sim.Damage.Engine);
+                audio.SetEngine(body.Spec, body.ForwardSpeed, body.Throttle, body.Brake, body.Boosting, body.Grounded, body.Drifting, 1f - Sim.Damage.Engine);
                 audio.SetWind(Mathf.Clamp01(body.Speed / 60f), Def.RoofDown);
                 if (!Def.IsLeisure)
                 {
@@ -289,24 +289,6 @@ namespace OneLastDrive.Game
                 if (_sky != null) _sky.StarsBoost = 0f;
             }
             _overlookShot = want;
-        }
-
-        public static EngineVoice VoiceOf(VehicleSpec s)
-        {
-            switch (s.Class)
-            {
-                case VehicleClass.Race: return EngineVoice.Race;
-                case VehicleClass.Semi: return EngineVoice.Truck;
-                case VehicleClass.Pickup: return EngineVoice.Pickup;
-                case VehicleClass.Armored: return EngineVoice.Armored;
-                case VehicleClass.Cruiser: return EngineVoice.Cruiser;
-                case VehicleClass.Coach: return EngineVoice.Coach;
-                case VehicleClass.Electric: return EngineVoice.Electric;
-                case VehicleClass.GangBike: return EngineVoice.Bike;
-                case VehicleClass.BossTowRig: return EngineVoice.Truck;
-                case VehicleClass.Compact: return EngineVoice.Compact;
-                default: return EngineVoice.Muscle;
-            }
         }
 
         // ------------------------------------------------------------ events

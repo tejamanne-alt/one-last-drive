@@ -176,7 +176,7 @@ namespace OneLastDrive.Game
             var a = AudioDirector.Instance;
             if (a != null)
             {
-                a.Sfx(SfxKind.EngineStart);
+                a.StartEngine(_session.Sim.Spec);   // the car's own starter, unless it's already running
                 if (def.Silent) { a.SetMusic(MusicMode.None, 0.6f); a.SetRadio(-1); }   // the silence rule: not even music
                 else if (def.IsLeisure) { a.SetMusic(MusicMode.Leisure, 0.3f); a.SetRadio(-1); }
                 else a.SetMusic(MusicMode.Battle, 0.3f);
@@ -331,7 +331,7 @@ namespace OneLastDrive.Game
             Time.timeScale = 0f;
             var a = AudioDirector.Instance;
             a?.Sfx(SfxKind.HoodPop);
-            if (f.Condition == SalvageCondition.Ready) a?.Sfx(SfxKind.EngineStart, 0.7f);
+            if (f.Condition == SalvageCondition.Ready) a?.ShowEngine(f.Spec, 0.7f);
             Go(State.Salvage);
         }
 
@@ -369,7 +369,7 @@ namespace OneLastDrive.Game
             if (Menu(items.ToArray(), out int c, r.center.x - 300f, r.y + 340f, 600f))
             {
                 string pick = items[c];
-                if (pick == "TAKE IT") { sim.TakeFind(_find); AudioDirector.Instance?.Sfx(SfxKind.EngineStart); }
+                if (pick == "TAKE IT") { sim.TakeFind(_find); AudioDirector.Instance?.StartEngine(_find.Spec); }
                 else if (pick.StartsWith("STRIP")) sim.StripFind(_find);
                 CloseSalvage();
             }
@@ -584,7 +584,7 @@ namespace OneLastDrive.Game
             string[] items = { "BACK ON THE ROAD  (" + (_session.Sim.CheckpointName) + ")", "QUIT TO TITLE" };
             if (Menu(items, out int c, W * 0.5f - 360f, 470f, 720f))
             {
-                if (c == 0) { _session.RestartFromCheckpoint(); AudioDirector.Instance?.Sfx(SfxKind.EngineStart); Go(State.Driving); }
+                if (c == 0) { _session.RestartFromCheckpoint(); AudioDirector.Instance?.StartEngine(_session.Sim.Spec); Go(State.Driving); }
                 else EnterTitle();
             }
         }

@@ -43,6 +43,7 @@ namespace OneLastDrive.Game.Audio
 
         /// <summary>Engine speed 0 (idle) .. 1 (redline), for a tachometer needle.</summary>
         public float EngineRpm01 => _engineModel.Rpm01;
+        public float EngineRpm => _engineModel.Rpm;
         public int EngineGear => _engineModel.Gear + 1;
         public int RadioStation => _radioStation;
         public string RadioStationName => _radioStation >= 0 && _radioStation < AudioNames.Stations.Length ? AudioNames.Stations[_radioStation] : "";
@@ -52,14 +53,14 @@ namespace OneLastDrive.Game.Audio
 
         // ---------------------------------------------------------------- sources
         private const int Sfx2DCount = 6, Sfx3DCount = 14;   // room for the dead's voices
-        private AudioSource _engineSource, _windSource, _radioSource, _radioFx, _voiceSource, _uiSource;
+        private AudioSource _engineSource, _showSource, _windSource, _radioSource, _radioFx, _voiceSource, _uiSource;
         private readonly AudioSource[] _sfx2D = new AudioSource[Sfx2DCount];
         private readonly AudioSource[] _sfx3D = new AudioSource[Sfx3DCount];
         private int _next2D, _next3D;
-        private EngineSynth _engine;
-        private readonly EngineModel _engineModel = new EngineModel();
-        private EngineVoice _engineVoice;
-        private bool _engineRunning;
+        private EngineSynth _engine, _show;
+        private readonly EngineModel _engineModel = new EngineModel(), _showModel = new EngineModel();
+        private EngineInput _engineIn, _showIn;
+        private float _engineFed = -1f, _showAge = -1f, _showCaught = -1f, _showVolume = 1f;
 
         // ---------------------------------------------------------------- clips
         private readonly Dictionary<SfxKind, AudioClip> _sfx = new Dictionary<SfxKind, AudioClip>();
@@ -132,18 +133,20 @@ namespace OneLastDrive.Game.Audio
         private void OnAudioConfigChanged(bool deviceWasChanged)
         {
             int outRate = AudioSettings.outputSampleRate > 0 ? AudioSettings.outputSampleRate : 48000;
-            var old = _engine;
-            _engine = new EngineSynth(outRate)
-            {
-                Voice = old.Voice, TargetRpm = old.TargetRpm, TargetLoad = old.TargetLoad, Volume = old.Volume, Active = old.Active,
-            };
-            var filter = _engineSource.GetComponent<EngineAudioFilter>();
-            if (filter != null) filter.Synth = _engine;
-            if (_engineRunning) _engineSource.Play();
+            _engine = Rebuild(_engine, _engineSource, outRate);
+            _show = Rebuild(_show, _showSource, outRate);
             if (_wind != null && _windSource.clip != null) _windSource.Play();
             if (_radioPlaying >= 0) { _radioPlaying = -1; _radioSwitchAt = Time.unscaledTime; }
             var deck = _decks[_activeDeck];
             if (deck.Mode != MusicMode.None) { deck.Mode = MusicMode.None; }
+        }
+
+        private static EngineSynth Rebuild(EngineSynth old, AudioSource src, int rate)
+        {
+            var s = new EngineSynth(rate) { Voice = old.Voice, TargetRpm = old.TargetRpm, Volume = old.Volume };
+            src.GetComponent<EngineAudioFilter>().Synth = s;
+            src.Play();
+            return s;
         }
 
         private void OnDestroy()
@@ -175,12 +178,8 @@ namespace OneLastDrive.Game.Audio
         private void BuildSources()
         {
             int outRate = AudioSettings.outputSampleRate > 0 ? AudioSettings.outputSampleRate : 48000;
-            _engineSource = NewSource("Engine", true, 0f);
-            _engineSource.priority = 0;
-            _engineSource.clip = AudioClip.Create("engine_carrier", 1024, 1, outRate, false); // silent: the filter writes the sound
-            _engine = new EngineSynth(outRate);
-            var filter = _engineSource.gameObject.AddComponent<EngineAudioFilter>();
-            filter.Synth = _engine;
+            _engine = EngineSource("Engine", outRate, out _engineSource);
+            _show = EngineSource("EngineShow", outRate, out _showSource);
 
             _windSource = NewSource("Wind", true, 0f);
             _windSource.volume = 0f;
@@ -199,6 +198,19 @@ namespace OneLastDrive.Game.Audio
                     s.volume = 0f;
                     _decks[d].Src[l] = s;
                 }
+        }
+
+        // A live engine: a source playing a silent loop for the synth to write over. It plays all the time; the synth is
+        // silent and nearly free while its engine is off.
+        private EngineSynth EngineSource(string name, int rate, out AudioSource src)
+        {
+            src = NewSource(name, true, 0f);
+            src.priority = 0;
+            src.clip = AudioClip.Create(name + "_carrier", 1024, 1, rate, false);
+            var synth = new EngineSynth(rate);
+            src.gameObject.AddComponent<EngineAudioFilter>().Synth = synth;
+            src.Play();
+            return synth;
         }
 
         private void QueueJobs()
@@ -321,6 +333,7 @@ namespace OneLastDrive.Game.Audio
             UpdateMusic(dt);
             UpdateRadio(dt, now);
             UpdateWind(dt);
+            UpdateEngines(dt, now);
             UpdateVoice(now);
         }
 
@@ -347,34 +360,87 @@ namespace OneLastDrive.Game.Audio
 
         // ================================================================ engine and wind
 
-        public void SetEngine(EngineVoice voice, float speed01, float throttle, bool boosting, bool grounded, float damage01)
+        /// <summary>
+        /// The player's car, every frame while driving: its engine turns with the car's real speed through its gears.
+        /// An engine that is off starts with its own starter.
+        /// </summary>
+        public void SetEngine(VehicleSpec spec, float forwardSpeed, float throttle, float brake, bool boosting, bool grounded, bool drifting, float damage01)
         {
-            if (voice != _engineVoice || _engineModel.Profile == null)
+            var p = EngineProfile.For(AudioNames.VoiceFor(spec));
+            if (_engineModel.State == EngineModel.Phase.Off || _engineModel.Profile != p) StartEngine(spec);
+            _engineIn = new EngineInput
             {
-                _engineVoice = voice;
-                _engineModel.Profile = EngineProfile.For(voice);
-                _engineModel.Gear = 0;
-                _engineModel.Rpm = 0f;
-            }
-            _engineModel.Update(Mathf.Max(Time.deltaTime, 1e-4f), speed01, throttle, boosting, grounded);
-            _engine.Voice = (int)voice;
-            _engine.TargetRpm = _engineModel.Rpm;
-            _engine.TargetLoad = _engineModel.Load;
-            _engine.Boost = boosting ? 1f : 0f;
+                Speed = forwardSpeed, TopSpeed = spec.TopSpeed, Throttle = throttle, Brake = brake,
+                Boosting = boosting, Grounded = grounded, Drifting = drifting,
+            };
             _engine.Damage = Mathf.Clamp01(damage01);
-            _engine.Volume = _sfxVol * 0.9f;
-            _engine.Active = true;
-            if (!_engineRunning)
-            {
-                _engineRunning = true;
-                _engineSource.volume = 1f;
-                _engineSource.Play();
-            }
+            _engineFed = Time.unscaledTime;
         }
 
-        public void StopEngine()
+        /// <summary>
+        /// Turns the key in the player's car (owner, 3 Dec 2026: each car its own engine and its own start): it cranks,
+        /// catches and settles to idle. Nothing happens if this car's engine is already running.
+        /// </summary>
+        public void StartEngine(VehicleSpec spec)
         {
-            if (_engine != null) _engine.Active = false;
+            var p = EngineProfile.For(AudioNames.VoiceFor(spec));
+            if (_engineModel.State != EngineModel.Phase.Off && _engineModel.Profile == p) return;
+            _engineModel.Stop();
+            _engineModel.SetProfile(p);
+            _engineModel.Start();
+            _engineIn = new EngineInput { TopSpeed = spec.TopSpeed, Grounded = true };
+            _engine.Damage = 0f;
+            _engineFed = Time.unscaledTime;
+        }
+
+        public void StopEngine() => _engineModel.Stop();
+
+        /// <summary>
+        /// A found car heard from under its hood: it cranks, catches, takes one blip of the throttle and is switched off,
+        /// on a second engine so the player's own keeps idling.
+        /// </summary>
+        public void ShowEngine(VehicleSpec spec, float volume = 1f)
+        {
+            _showModel.Stop();
+            _showModel.SetProfile(EngineProfile.For(AudioNames.VoiceFor(spec)));
+            _showModel.Start();
+            _showIn = new EngineInput { TopSpeed = spec.TopSpeed, Grounded = true };
+            _showAge = 0f;
+            _showCaught = -1f;
+            _showVolume = Mathf.Clamp01(volume);
+        }
+
+        private void UpdateEngines(float dt, float now)
+        {
+            // Nobody driving (a menu, a hood up, time stopped): the car stands and idles.
+            if (now - _engineFed > 0.25f) _engineIn = new EngineInput { TopSpeed = _engineIn.TopSpeed, Grounded = true };
+            Feed(_engine, _engineModel, _engineIn, dt, _sfxVol * 0.9f);
+
+            if (_showAge >= 0f)
+            {
+                _showAge += dt;
+                var m = _showModel;
+                if (m.State == EngineModel.Phase.Running && _showCaught < 0f) _showCaught = _showAge;
+                float caught = _showCaught < 0f ? -1f : _showAge - _showCaught;
+                _showIn.Throttle = caught > 0.7f && caught < 0.95f ? 0.6f : 0f;     // one blip
+                if (caught > 2.2f) { m.Stop(); _showAge = -1f; }
+            }
+            Feed(_show, _showModel, _showIn, dt, _sfxVol * 0.9f * _showVolume);
+        }
+
+        private static void Feed(EngineSynth s, EngineModel m, in EngineInput u, float dt, float volume)
+        {
+            m.Update(dt, u);
+            s.Voice = (int)m.Profile.Voice;
+            s.TargetRpm = m.Rpm;
+            s.TargetLoad = m.Load;
+            s.Cranking = m.State == EngineModel.Phase.Cranking;
+            s.Cut = m.Cut;
+            s.Jake = m.Jake;
+            s.Upshifts = m.Upshifts;
+            s.Boost = u.Boosting ? 1f : 0f;
+            s.Volume = volume;
+            s.Active = m.State != EngineModel.Phase.Off;
         }
 
         public void SetWind(float speed01, bool roofDown)

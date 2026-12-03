@@ -10,6 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Assets/OneLastDrive/Scripts/Core/**/*.cs" LinkBase="Core" />
+    <!-- The synthesized audio is plain C# too, all but the two files that are Unity components. -->
+    <Compile Include="../../Assets/OneLastDrive/Scripts/Game/Audio/*.cs" Exclude="../../Assets/OneLastDrive/Scripts/Game/Audio/AudioDirector.cs;../../Assets/OneLastDrive/Scripts/Game/Audio/EngineAudioFilter.cs" LinkBase="Audio" />
     <Compile Include="*.cs" />
   </ItemGroup>
   <ItemGroup>

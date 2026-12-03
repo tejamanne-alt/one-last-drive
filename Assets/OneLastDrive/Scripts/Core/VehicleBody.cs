@@ -33,6 +33,7 @@ namespace OneLastDrive.Core
         public float LastLandingSpeed;
         public float Steer;               // smoothed -1..1
         public float Throttle;            // last applied, for audio
+        public float Brake;               // last applied, for audio (the engine downshifts under braking)
         public bool Drifting;
         public float DriftTime;
         public float SlipAngle;           // radians
@@ -124,6 +125,7 @@ namespace OneLastDrive.Core
             }
 
             Throttle = input.Throttle;
+            Brake = input.Brake;
             float targetSteer = MathX.Clamp(input.Steer, -1f, 1f);
             float rate = Spec.SteerRate * (MathX.Abs(targetSteer) < MathX.Abs(Steer) || targetSteer * Steer < 0f ? 1.8f : 1f);
             Steer = MathX.MoveTowards(Steer, targetSteer, rate * dt);

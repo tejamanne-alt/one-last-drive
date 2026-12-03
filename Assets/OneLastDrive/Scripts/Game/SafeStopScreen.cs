@@ -184,7 +184,7 @@ namespace OneLastDrive.Game
                         _reveal = f;
                         _revealAge = 0f;
                         AudioDirector.Instance?.Sfx(SfxKind.HoodPop);
-                        if (f.Condition == SalvageCondition.Ready) AudioDirector.Instance?.Sfx(SfxKind.EngineStart, 0.8f);
+                        if (f.Condition == SalvageCondition.Ready) AudioDirector.Instance?.ShowEngine(f.Spec, 0.8f);
                     }
                 }
                 else
@@ -201,7 +201,7 @@ namespace OneLastDrive.Game
                                 VehicleChanged = true;
                                 left.RemoveAll(u => _run.Upgrades.Contains(u));
                                 Say("The " + f.Spec.DisplayName + " is yours." + (left.Count > 0 ? " Some upgrades stay on the old car." : ""));
-                                AudioDirector.Instance?.Sfx(SfxKind.EngineStart);
+                                AudioDirector.Instance?.ShowEngine(f.Spec);
                             }
                         }
                     }

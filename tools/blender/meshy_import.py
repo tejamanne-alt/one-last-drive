@@ -525,6 +525,30 @@ def well(b, bvh, hub, r, w, side):
         high = Vector((x_in, end.y, max(end.z, roof[k].z)))
         past = Vector((x_in, y, high.z))
         seal([down(high), high, past, down(past)], (side, 0, 0))
+    # And each end of the well closed, as a real wheel well is: a wall across it from the inboard wall out to the body's
+    # skin, from the floor up to the body overhead, at the liner's end or just past the reach of the steered tyre's
+    # corner. Behind the Thoroughbred's front wheel the inboard wall stopped with the liner 40 cm behind the hub, the
+    # sill's skin began at 45, and a look in past the back of the tyre, from low ahead of the car, went on between the
+    # two into the cabin, onto June's yellow top (Unity check, 3 Dec 2026).
+    for k, s in ((0, -1), (-1, 1)):
+        y = hub.y + s * max(abs(wall[k].y - hub.y), math.hypot(r, w / 2) + 0.01)
+        if bvh.ray_cast(Vector((hub.x, y, z0)), Vector((0, 0, 1)), r * 2)[0] is None:
+            continue                                     # no fender over that end: the arch is open there
+        lo = floor(y)
+        h = bvh.ray_cast(Vector((hub.x, y, max(lo, hub.z) + 0.01)), Vector((0, 0, 1)), r * 1.6)
+        hi = h[0].z if h[0] is not None else hub.z + r * 1.04
+        if hi - lo < 0.02:
+            continue
+        rows = []
+        for j in range(7):
+            z = lo + (hi - lo) * j / 6
+            # Out to the skin just past the end of the opening, stopping short of it, and never past the liner's own
+            # edge there (cast past the war-rig's open frame, a cap stood out 4 cm beside it).
+            h = bvh.ray_cast(Vector((x_in, y + s * 0.02, z)), Vector((side, 0, 0)), 0.6)
+            x = min(h[0].x - side * 0.004 if h[0] is not None else x_out, edge[k], key=lambda v: side * v)
+            rows.append((Vector((x_in, y, z)), Vector((x, y, z))))
+        for (a0, a1), (b0, b1) in zip(rows, rows[1:]):
+            seal([a0, a1, b1, b0], (0, -s, 0))
 
 
 def true_round(wheel, hub, r, rim=0.6, bins=120):

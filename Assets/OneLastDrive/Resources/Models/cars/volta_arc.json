@@ -35,7 +35,7 @@
     "Wheel.RL": [-0.783, 0.3606, -1.3405],
     "Wheel.RR": [0.783, 0.3606, -1.3503]
   },
-  "triangles": 6527,
+  "triangles": 6599,
   "kind": "car",
   "brand": "Volta",
   "paint": "#DDE6EA",
