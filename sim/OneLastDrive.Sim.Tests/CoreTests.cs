@@ -427,6 +427,66 @@ public class CoreTests
         Assert.False(bike.Active, "the bike went down");
     }
 
+    /// <summary>Page 5's grader on a straight, 60 m up the road, with the car placed at (ahead, across) of its middle.</summary>
+    private static (LevelSim, BossUnit) GraderBeside(float ahead, float across)
+    {
+        var def = new LevelDef { Number = 96, Title = "Grader", Type = LevelType.Battle, Time = TimeOfDay.Afternoon, EndMainS = 2800f, Seed = 5 };
+        def.Track = StraightTrack();
+        def.Boss = new BossDef { VehicleId = VehicleCatalog.KingsGrader, TriggerMainS = 99999f, Whips = 3, Name = "The Grader" };
+        CommonBarks.AddTo(def.Barks);
+        var sim = new LevelSim(def, Level03Springfield.FreshRun(), 60f);
+        var b = sim.BossSys.Spawn(def.Boss);
+        b.Body.PlaceOnTrack(sim.Track, 0, 60f, 2f);
+        b.Body.Velocity = b.Body.Forward * 22f;
+        sim.Player.PlaceOnTrack(sim.Track, 0, 60f + ahead, 2f + across);
+        sim.Player.Velocity = sim.Player.Forward * 22f;
+        return (sim, b);
+    }
+
+    [Theory]
+    [InlineData(-1f)]
+    [InlineData(1f)]
+    public void TheGradersBladeSwingsOutAtACarLevelWithIt(float side)
+    {
+        // Owner, 3 Dec 2026: "the heavy vehicle's wheels, attacking parts are not functioning". In a side-ram the blade
+        // swings out to the car's side and strikes it, once.
+        var (sim, b) = GraderBeside(1.5f, side * 3.6f);
+        b.Pattern = BossPattern.SideRam; b.PatternTimer = 2.2f;
+        var ev = new List<SimEvent>();
+        for (int i = 0; i < 60 * 2; i++)
+        {
+            sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = 0.5f } });
+            sim.DrainEvents(ev);
+        }
+        int strikes = ev.FindAll(e => e.Type == SimEventType.CarImpact && e.Text == "SKRANNG!").Count;
+        sim.DamageBySource.TryGetValue("boss_blade", out float dmg);
+        _out.WriteLine($"side {side}: blade {b.Blade:0.00}, strikes {strikes}, damage {dmg:0.000}");
+        Assert.True(b.Blade * side > 0.7f, "the blade swung out to the car's side");
+        Assert.Equal(1, strikes);
+        Assert.True(dmg > 0f);
+    }
+
+    [Fact]
+    public void TheGradersRipperHitsACarTailingIt()
+    {
+        // A car sitting behind the grader gets its ripper, down in the road and throwing it back; alongside, it's up.
+        var (sim, b) = GraderBeside(-10f, 0f);
+        sim.Player.Velocity = sim.Player.Forward * 22f;
+        var ev = new List<SimEvent>();
+        float down = 0f;
+        for (int i = 0; i < 60 * 2; i++)
+        {
+            sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = 0.45f } });
+            sim.DrainEvents(ev);
+            down = MathX.Max(down, b.Ripper);
+        }
+        int hits = ev.FindAll(e => e.Type == SimEventType.CarImpact && e.Text == "TOK").Count;
+        _out.WriteLine($"ripper {down:0.00}, hits {hits}");
+        Assert.True(down > 0.8f, "the ripper went down");
+        Assert.True(hits >= 1, "the ripper's spoil hit the car " + hits);
+        Assert.DoesNotContain(ev, e => e.Text == "SKRANNG!");
+    }
+
     private static LevelSim SideOnBend()
     {
         var def = new LevelDef { Number = 98, Title = "Side", Type = LevelType.Battle, Time = TimeOfDay.Afternoon, EndMainS = 900f, Seed = 5, View = ViewStyle.Side };

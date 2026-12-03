@@ -274,7 +274,11 @@ tests, not played). The chase camera; the Stallion.
 - **The grader** (3,800 m on, round the hairpin; `BossDef.Whips`):
   - The Dust Kings' road grader takes nothing from a ram. It's brought down by three tail-whips into its back wheels,
     and falls with a KRANG.
-  - It rides beside the car's tail, where a whip can reach it, and now and then shoulders in with its blade.
+  - It rides beside the car's tail, where a whip can reach it, and now and then shoulders in with its blade
+    (`BossSystem.GraderTools`). The horn sounds and the blade slides out 1 m to the car's side and turns. It strikes
+    once (SKRANNG!) if the car is level with the grader's front half. Drop back beside its back wheels, where the
+    whips land, and it misses.
+  - Sit behind it and its ripper drops into the road and throws the tarmac back at the car (TOK).
   - Its bar shows a mark for each whip it has to take.
   - If it's still up when the Panel Run starts, it drops back and is left behind: a page always ends in its panel.
 - **The Panel Run** runs from 4,600 m to the end of the road at 5,200 m, heading east.
@@ -288,8 +292,10 @@ tests, not played). The chase camera; the Stallion.
   - the land lit by the sky, cool and dim;
   - the sun's last warm rim from below the horizon;
   - the headlights on.
-- **The grader** is the owner's `dust_kings_grader` (2 Dec 2026), in place of the Rust Saints' tow rig. Its wheels aren't cut out yet, so they don't turn.
-- **Test:** `PlaythroughTests.Page5TailWhipIsCompletable`. The robot finishes in about 3.4 minutes. It whips five
+- **The grader** is the owner's `dust_kings_grader` (2 Dec 2026), in place of the Rust Saints' tow rig. Its six wheels turn (the front two steer), and its blade and ripper move
+  as they attack, throwing up dust (`VehicleView.GraderTools`).
+- **Tests:** `CoreTests.TheGradersBladeSwingsOutAtACarLevelWithIt` and `CoreTests.TheGradersRipperHitsACarTailingIt`;
+  `PlaythroughTests.Page5TailWhipIsCompletable`. The robot finishes in about 3.4 minutes. It whips five
   riders, fills the tank circling the pumps, and brings the grader down with three whips.
 
 ## Page 6: Lights off

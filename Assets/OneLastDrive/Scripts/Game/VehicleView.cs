@@ -33,6 +33,10 @@ namespace OneLastDrive.Game
 
         private readonly Dictionary<string, (Transform ok, Transform bad)> _swaps = new Dictionary<string, (Transform, Transform)>();
         private Transform _roof, _hook, _tankL, _tankR, _winch, _hood, _exhaust;
+        private Transform _blade, _ripper;                  // a grader's
+        private Vector3 _bladePos, _ripperPos;
+        private Quaternion _bladeRot, _ripperRot;
+        private ParticleSystem _bladeDustL, _bladeDustR, _spoil;
         private Light _headL, _headR;
         private ParticleSystem _smoke, _fire, _boost;
         private readonly List<GameObject> _upgradeObjects = new List<GameObject>();
@@ -90,6 +94,10 @@ namespace OneLastDrive.Game
             _tankL = ModelLibrary.Find(Body, "WeakPoint.TankL");
             _tankR = ModelLibrary.Find(Body, "WeakPoint.TankR");
             _winch = ModelLibrary.Find(Body, "WeakPoint.Winch");
+            _blade = ModelLibrary.Find(Body, "Blade");
+            _ripper = ModelLibrary.Find(Body, "Ripper");
+            if (_blade != null) { _bladePos = _blade.localPosition; _bladeRot = _blade.localRotation; }
+            if (_ripper != null) { _ripperPos = _ripper.localPosition; _ripperRot = _ripper.localRotation; }
             _hood = ModelLibrary.Find(Body, "Attach.Hood") ?? Body;
             _exhaust = ModelLibrary.Find(Body, "Attach.Exhaust") ?? Body;
             _prevPos = transform.position;
@@ -435,6 +443,49 @@ namespace OneLastDrive.Game
             WeakPoint(_tankL, b.TankL, b.Def.TankHp, b.LastHitTime);
             WeakPoint(_tankR, b.TankR, b.Def.TankHp, b.LastHitTime);
             WeakPoint(_winch, b.Winch, b.Def.WinchHp, b.LastHitTime);
+            if (_blade != null || _ripper != null) GraderTools(b);
+        }
+
+        /// <summary>
+        /// A grader's blade and ripper, as the sim swings them (BossSystem.GraderTools; owner, 3 Dec 2026: "the heavy
+        /// vehicle's wheels, attacking parts are not functioning"): the blade slides 1 m out to the car's side and turns
+        /// 20 degrees, its far end ahead, and drags up dust; the ripper drops its claws 18 cm into the road and throws the
+        /// tarmac back. (Poses checked in Blender renders, 3 Dec 2026.)
+        /// </summary>
+        private void GraderTools(BossUnit b)
+        {
+            if (_blade != null)
+            {
+                _blade.localPosition = _bladePos + Vector3.right * b.Blade;
+                _blade.localRotation = Quaternion.Euler(0f, -20f * b.Blade, 0f) * _bladeRot;
+                if (_bladeDustL == null)
+                {
+                    // At the blade's two ends, 1.85 m out and level with its back edge.
+                    _bladeDustL = Dust("BladeDust.L", _blade, new Vector3(-1.85f, 0.1f, 0.2f));
+                    _bladeDustR = Dust("BladeDust.R", _blade, new Vector3(1.85f, 0.1f, 0.2f));
+                }
+                SetEmit(_bladeDustL, b.Defeated ? 0f : Mathf.Max(0f, -b.Blade - 0.3f) * 60f);
+                SetEmit(_bladeDustR, b.Defeated ? 0f : Mathf.Max(0f, b.Blade - 0.3f) * 60f);
+            }
+            if (_ripper != null)
+            {
+                _ripper.localPosition = _ripperPos + Vector3.down * (0.18f * b.Ripper);
+                _ripper.localRotation = Quaternion.Euler(-8f * b.Ripper, 0f, 0f) * _ripperRot;
+                if (_spoil == null) _spoil = Dust("Spoil", _ripper, new Vector3(0f, 0.15f, -4f), 1.4f);
+                SetEmit(_spoil, b.Defeated ? 0f : Mathf.Max(0f, b.Ripper - 0.5f) * 90f);
+            }
+        }
+
+        /// <summary>Road dust thrown back and up from a point given in the model's own space (+Z ahead), riding on part.</summary>
+        private ParticleSystem Dust(string name, Transform part, Vector3 at, float size = 0.9f)
+        {
+            var ps = MakeParticles(name, part, ComicMaterials.FX, new Color(0.5f, 0.42f, 0.32f, 0.75f), 0.9f, size, 5f);
+            ps.transform.position = Body.TransformPoint(at);
+            ps.transform.rotation = Quaternion.LookRotation(Body.TransformDirection(new Vector3(0f, 0.5f, -1f)));
+            var shape = ps.shape;
+            shape.angle = 25f;
+            SetEmit(ps, 0f);
+            return ps;
         }
 
         private readonly Dictionary<Transform, ParticleSystem> _weakFire = new Dictionary<Transform, ParticleSystem>();

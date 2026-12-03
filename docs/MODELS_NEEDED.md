@@ -34,7 +34,7 @@ fitted by `tools/blender/meshy_import.py` (sources in `art/meshy/`, see its READ
 | 2 | `diner_brick`: frame 2's streamliner, its winged sign on the roof | In place of the `diner` (`Level02Pontiac.cs`) |
 | 4 | `chaser_garage`: the storm chasers' corrugated garage, masts and vanes | Catoosa, in place of the Route 66 garage (`Level04Storm.cs`) |
 | 4 | `power_pole_down`: a fallen pole and its wires | Five, fallen off the verge toward the shoulder, the lanes clear (`Level04Storm.cs`) |
-| 5 | `dust_kings_grader`: the Dust Kings' road grader | The boss's own model (`Vehicles.cs`, `KingsGrader`); its wheels aren't cut out yet, so they don't turn |
+| 5 | `dust_kings_grader`: the Dust Kings' road grader | The boss's own model (`Vehicles.cs`, `KingsGrader`); its six wheels, blade and ripper cut out so they move |
 | 7 | `adobe_house`, `adobe_wall`: Old Town's adobe | The lanes, by turns (`Walls`), the panel's houses with yards between, and the desert's towns (`Towns.cs`) |
 | 7 | `old_town_garage`: the locked garage's front, its blue double doors | The garage stop (`Level07OldTown.cs`) |
 | 9 | `dealership`: the dead dealership, canopy and pole sign | San Bernardino (`Level09SantaMonica.cs`) |

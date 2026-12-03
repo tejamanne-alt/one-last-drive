@@ -44,7 +44,10 @@ REQUIRED = {
     "rust_saints_towrig": CAR_NODES + ["Hook", "WeakPoint.TankL", "WeakPoint.TankR", "WeakPoint.Winch", "Wheel.RL2", "Wheel.RR2"],
     "halvorsen_titan18": CAR_NODES + ["Wheel.RL2", "Wheel.RR2", "Attach.Hitch"],
     "halvorsen_trailer": ["Body", "Wheel.RL", "Wheel.RR", "Wheel.RL2", "Wheel.RR2", "Front", "Attach.Hitch"],
-    "dust_kings_grader": ["Body", "Front"],    # imported whole: its wheels aren't cut out yet (meshy_import.OVERRIDES)
+    # Six wheels, the blade and the ripper cut out (owner, 3 Dec 2026: "the heavy vehicle's wheels, attacking parts are
+    # not functioning"); no hood, doors, bumper or tail lamps to swap.
+    "dust_kings_grader": ["Body", "Front", "Wheel.FL", "Wheel.FR", "Wheel.RL", "Wheel.RR", "Wheel.RL2", "Wheel.RR2",
+                          "Blade", "Ripper", "Light.Head", "Attach.Seat.Driver", "Attach.Exhaust"],
     "wreck_sedan": ["Body", "Front"],
     "wreck_van": ["Body", "Front"],
     "wreck_taxi": ["Body", "Front"],

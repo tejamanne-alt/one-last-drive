@@ -127,6 +127,13 @@ Gang and boss vehicles follow the same rules. The boss tow rig also has:
 | `WeakPoint.TankL`, `WeakPoint.TankR` | mesh | Exposed fuel tanks on each side, the targets for side rams |
 | `WeakPoint.Winch` | mesh | Rear winch drum |
 
+The boss grader (`dust_kings_grader`) has these in place of the crane, tanks and winch:
+
+| Node | Kind | Notes |
+| --- | --- | --- |
+| `Blade` | mesh | The blade and its circle under the middle, origin at the circle; slides across along X and turns about Y |
+| `Ripper` | mesh | The claws at the back, origin at their pivot; drops along Y and tips about X |
+
 ### Characters (`kit: characters`)
 
 Characters are **segmented puppets**, not skinned meshes, so the game can pose them
@@ -356,7 +363,8 @@ cars kit's `Front` marker. They all come from Meshy
   (`Wheel.FL`, `Wheel.RL`); its fuel tank is its `Hood`, its crash bars its `Bumper.F` and its engine
   covers its doors. The tow rig has four wheels, not six, and its crane (`Hook`, pivoting at the
   boom's foot), fuel tanks (`WeakPoint.TankL`, `WeakPoint.TankR`) and winch drum (`WeakPoint.Winch`)
-  are cut out of the body. The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
+  are cut out of the body. The grader has six wheels (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its blade
+  and ripper cut out (`Blade`, `Ripper`); its weathered yellow is left as Meshy painted it. The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
   fifth wheel as `Attach.Hitch`; the trailer has its two rear axles, its kingpin as `Attach.Hitch` and no
   hood, doors or headlights. Long vehicles (the Titan, the RV, the trailer) have their origin midway along
   their length rather than between the axles. The Coronet was built open, so it has no `Roof` to fold.

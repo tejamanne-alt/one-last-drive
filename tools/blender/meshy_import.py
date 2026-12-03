@@ -297,22 +297,34 @@ def tyre_faces(obj, sel, near, hub, r, color):
     return sorted(i for i in keep if not roof(i))
 
 
-def lamp_lens(name, boxes, facing, end_y, color, test):
-    """The lamps as the car's own faces: those facing out of the front (facing -1) or back (+1) within 35 cm of that end,
-    inside a lamp's box ((centre, half width, half height) across the car), whose colour passes ``test`` (a headlamp's
-    lens bright, a tail lamp's red), from the body, hood or bumper. They become ``name``, glowing with their texture
-    (the emissive part on a textured face), so a lamp keeps its lens and reflector. A flat glowing disc or square laid
-    over each lamp hid them: the Kestrel's tail lights read as a flat pale square in the game (2 Dec 2026). Returns
-    the new part, or None where no lamp faces were found.
+def lamp_lens(name, boxes, facing, bvh, color, test):
+    """The lamps as the car's own faces: those facing out of the front (facing -1) or back (+1) at the lamp's own
+    surface, inside a lamp's box ((centre, half width, half height) across the car), whose colour passes ``test`` (a
+    headlamp's lens bright, a tail lamp's red), from the body, hood or bumper. They become ``name``, glowing with their
+    texture (the emissive part on a textured face), so a lamp keeps its lens and reflector. A flat glowing disc or
+    square laid over each lamp hid them: the Kestrel's tail lights read as a flat pale square in the game (2 Dec 2026).
+    Returns the new part, or None where no lamp faces were found.
+
+    The lamp's surface is found by casting at it from outside (lamp_depth), not taken from the end of the vehicle:
+    within 35 cm of the end missed every lamp set back behind something standing out further, so they were drawn as
+    flat discs and boxes instead. The raider's headlamps sit 42 to 47 cm behind its spiked plough, the tow rig's a
+    metre behind its plough and its tail lamps 56 cm in front of its boom's end, and the chopper's 70 cm behind its
+    front tyre (Blender check, 3 Dec 2026; owner, 3 Dec 2026: "Fix the issue with the The raider's, tow rig's and
+    bike's headlamps and the tow rig's tail lamps").
 
     A lamp painted on a flat panel can lie on a few big faces, too few to tell its lens by colour: the Wanderer's
     two tail lamps, a red pair over a white reversing lamp each, lay on five faces of its flat back wall, and were
     drawn over as flat red boxes (Blender check, 3 Dec 2026). Then the faces over the boxes are cut finer and looked
     at again."""
     objs = [o for o in map(bpy.data.objects.get, ("Body", "Bumper.F", "Hood")) if o is not None]
+    depths = [lamp_depth(bvh, c, hw, hh, facing) for c, hw, hh in boxes]
 
     def at_end(normal, centre):
-        return normal.y * facing > 0.3 and abs(centre.y - end_y) < 0.35
+        """Facing out at one of the lamps' surfaces (within its size of it, at most 15 cm: a lamp's dome and bezel,
+        not the fork or grille behind it)."""
+        return normal.y * facing > 0.3 and any(
+            d is not None and abs(centre.y - d) < min(0.15, max(0.05, hw, hh)) and abs(centre.x - c.x) <= 2 * hw
+            and abs(centre.z - c.z) <= 2 * hh for (c, hw, hh), d in zip(boxes, depths))
 
     def lens(obj):
         return [p.index for p in obj.data.polygons if at_end(p.normal, p.center)
@@ -345,6 +357,18 @@ def lamp_lens(name, boxes, facing, end_y, color, test):
     for loop in lamp.data.loops:
         part[loop.index].uv = (float(K.PART_EMISSIVE), 1.0)
     return lamp
+
+
+def lamp_depth(bvh, c, hw, hh, facing):
+    """Where a lamp's face lies along the vehicle: the middle of five casts in from outside, at its centre and halfway
+    to each edge (one ray could pass a lamp's rim, or meet a plough's top bar or a bumper before it). None if all
+    miss."""
+    ys = []
+    for dx, dz in ((0, 0), (hw / 2, 0), (-hw / 2, 0), (0, hh / 2), (0, -hh / 2)):
+        hit = bvh.ray_cast(Vector((c.x + dx, facing * 50.0, c.z + dz)), Vector((0, -facing, 0)), 100.0)[0]
+        if hit is not None:
+            ys.append(hit.y)
+    return sorted(ys)[len(ys) // 2] if ys else None
 
 
 def finer(obj, boxes, at_end, size=0.02):
@@ -997,7 +1021,7 @@ def import_car(name, length, display, extra):
             hit = ray(bvh, (x, front_y - 1.0, lamp_z), (0, 1, 0))
             yy = (hit.y if hit else front_y + 0.12) - 0.004
             heads.append(((x, yy, lamp_z), 0.034 * s, None))
-    if not lamp_lens("Light.Head", [(Vector(c), r_ * 1.15, r_ * 1.15) for c, r_, _ in heads], -1, front_y, color,
+    if not lamp_lens("Light.Head", [(Vector(c), r_ * 1.15, r_ * 1.15) for c, r_, _ in heads], -1, bvh, color,
                      lambda c: max(c) > 0.45):
         glow("Light.Head", heads, "head")
     tail_z = (0.03 - (-0.2947)) * s
@@ -1007,7 +1031,7 @@ def import_car(name, length, display, extra):
         hit = ray(bvh, (x, rear_y + 1.0, tail_z), (0, -1, 0))
         yy = (hit.y if hit else rear_y - 0.12) + 0.004
         tails.append(((x, yy, tail_z), (0.16 * s, 0.032 * s), None))
-    if not lamp_lens("Light.Tail", [(Vector(c), w_ * 0.6, h_ * 0.75) for c, (w_, h_), _ in tails], 1, rear_y, color,
+    if not lamp_lens("Light.Tail", [(Vector(c), w_ * 0.6, h_ * 0.75) for c, (w_, h_), _ in tails], 1, bvh, color,
                      lambda c: c[0] > 0.3 and c[0] > 1.6 * c[1] and c[0] > 1.6 * c[2]):
         glow("Light.Tail", tails, "tail")
 
@@ -1089,8 +1113,9 @@ def import_vehicle(name, length, display, extra, cfg):
     from ``cfg``, measured on the model in Meshy space (length along X, front at -X, Z up; Y across, +Y being the
     vehicle's right). Optional in ``cfg``: ``origin`` "centre" (midway along the length, for long overhangs: trucks,
     the RV, the trailer), ``parts`` cut out on their own (the tow rig's crane, tanks and winch), no ``hood`` /
-    ``bumper`` / ``door`` (the trailer has none), ``head_bars`` for light-bar headlights, and ``extra_nodes``
-    (a hitch). A vehicle with no front wheels (the trailer) gets a wheelbase of 0.
+    ``bumper`` / ``door`` (the trailer has none), ``head_bars`` for light-bar headlights, ``extra_nodes``
+    (a hitch), and ``repaint`` False to leave its maps as Meshy painted them (the grader). A vehicle with no front
+    wheels (the trailer) gets a wheelbase of 0.
     """
     src = source("cars", name)
     K.reset_scene()
@@ -1151,7 +1176,8 @@ def import_vehicle(name, length, display, extra, cfg):
     smooth(body)
     freeze_normals(body)
     color = maps_pixels(image[0])       # Meshy's own colours (as import_car)
-    print("  repaint:", RP.repaint(body, image, extra["paint"], cfg.get("stripes"), cfg.get("panels")))
+    if cfg.get("repaint", True):
+        print("  repaint:", RP.repaint(body, image, extra["paint"], cfg.get("stripes"), cfg.get("panels")))
 
     # Wheels: the tyre, rim and hub inside the tyre's radius, within its lateral band (so a fork, a sissy bar or an
     # exhaust passing the wheel stays put). A car's wheel comes away whole (clean_wheel) and is trued round; the arch
@@ -1287,10 +1313,10 @@ def import_vehicle(name, length, display, extra, cfg):
     # found.
     boxes = ([(C(0, y, z), rad * s * 1.15, rad * s * 1.15) for y, z, rad in cfg.get("head", [])]
              + [(C(0, y, z), w * s * 0.6, h * s * 0.9) for y, z, w, h in cfg.get("head_bars", [])])
-    if heads and not lamp_lens("Light.Head", boxes, -1, front_y, color, lambda c: max(c) > 0.45):
+    if heads and not lamp_lens("Light.Head", boxes, -1, bvh, color, lambda c: max(c) > 0.45):
         glow("Light.Head", heads, "head")
     boxes = [(C(0, y, z), w * s * 0.6, h * s * 0.75) for y, z, w, h in cfg.get("tail", [])]
-    if tails and not lamp_lens("Light.Tail", boxes, 1, rear_y, color,
+    if tails and not lamp_lens("Light.Tail", boxes, 1, bvh, color,
                                lambda c: c[0] > 0.3 and c[0] > 1.6 * c[1] and c[0] > 1.6 * c[2]):
         glow("Light.Tail", tails, "tail")
 
@@ -1495,6 +1521,30 @@ TITAN = {
     "extra_nodes": {"Attach.Hitch": (0.61, 0.0, -0.12)},   # the fifth wheel, between the rear axles
     "nodes": {"front_z": -0.25, "grille_z": -0.1, "seat": (-0.40, -0.146, 0.004),
               "seat2": (-0.40, 0.146, 0.004), "exhaust": (-0.33, -0.27, 0.46)},
+}
+# Page 5's boss, the Dust Kings' road grader (Meshy built it nose to -X, as the others): a front axle under the
+# gooseneck and a tandem behind the cab, all on lugged tyres; its blade (two moldboards crossed under the circle) and
+# the ripper on its tail are cut out on their own, to swing (owner, 3 Dec 2026: "the heavy vehicle's wheels,
+# attacking parts are not functioning"). It was one still mesh, its wheels not cut out.
+GRADER = {
+    "tris": 14000, "origin": "centre", "wheel_cut": 1.06, "lugs": True,
+    "repaint": False,       # its weathered yellow left as Meshy painted it, as it was
+    "wheels": [("Wheel.FL", -0.822, (0.115, 0.22), 0.13), ("Wheel.FR", -0.822, (0.115, 0.22), 0.13),
+               ("Wheel.RL", 0.265, (0.157, 0.29), 0.14), ("Wheel.RR", 0.265, (0.157, 0.29), 0.14),
+               ("Wheel.RL2", 0.555, (0.157, 0.29), 0.14), ("Wheel.RR2", 0.555, (0.157, 0.29), 0.14)],
+    # The blade: everything under the drawbar between the axles (its lower edge is at z -0.2), and the teeth along the
+    # moldboards' tops off the drawbar's line; it turns about the middle of its circle. The ripper: the beam, tines and
+    # links behind the counterweight, hinged at the frame's lower pin (the ladder above it stays).
+    "parts": [
+        ("Blade", lambda m, n: -0.64 <= m.x <= 0.005 and (m.z < -0.205 or (m.z < -0.165 and abs(m.y) > 0.085)),
+         (-0.18, 0.0, -0.22)),
+        ("Ripper", lambda m, n: (m.x > 0.725 and m.z < -0.105) or (m.x > 0.80 and m.z < 0.0), (0.735, 0.0, -0.15)),
+    ],
+    # the four caged work lamps on the cab's roof, and the two small ones under its brim
+    "head": [(0.109, 0.34, 0.026), (0.037, 0.34, 0.026), (-0.035, 0.34, 0.026), (-0.111, 0.34, 0.026),
+             (0.073, 0.28, 0.012), (-0.075, 0.28, 0.012)],
+    "nodes": {"front_z": 0.0, "grille_z": -0.03, "seat": (0.17, 0.0, 0.06), "seat2": (0.17, 0.06, 0.06),
+              "exhaust": (0.505, 0.0, 0.31)},
 }
 TRAILER = {
     "tris": 6000, "origin": "centre", "texture_px": 1024,
@@ -2081,10 +2131,9 @@ OVERRIDES = {
     ("route66", "ferris_wheel"): import_static("ferris_wheel", "Ferris Wheel", "landmark", ("height", 27.0), 14000),
     ("route66", "roller_coaster"): import_static("roller_coaster", "Roller Coaster", "landmark", ("width", 48.0), 14000),
     ("route66", "pier_boat"): import_static("pier_boat", "Fishing Boat", "landmark", ("width", 14.0), 8000),
-    # Page 5's boss: the Dust Kings' road grader (Meshy built it nose to -X). Its wheels aren't cut out yet: they don't turn.
-    ("cars", "dust_kings_grader"): import_static("dust_kings_grader", "Dust Kings Grader", "vehicle", ("length", 8.5), 12000,
-                                                 kit="cars", turn=90.0, front=True,
-                                                 extra={"kind": "car", "brand": "Dust Kings", "paint": "#FFFFFF"}),
+    # Page 5's boss: the Dust Kings' road grader (GRADER).
+    ("cars", "dust_kings_grader"): vehicle("dust_kings_grader", 8.5, "Dust Kings Grader",
+                                           {"kind": "boss", "brand": "Dust Kings", "paint": "#FFFFFF"}, GRADER),
     # the windmill's wheel: the front slab of its head (Meshy units: y < -0.185 above the platform)
     ("route66", "windmill"): import_static("windmill", "Farm Windmill", "landmark", ("height", 9.5), 12000,
                                            rotor=lambda c, n: c.y < -0.185 and c.z > 0.36),
