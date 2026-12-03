@@ -28,6 +28,7 @@ python tools/blender/verify_exports.py               # re-import every FBX and c
 python tools/blender/render_previews.py              # docs/previews/<kit>.png (~2 min, Cycles CPU)
 python tools/blender/render_previews.py --kit cars --damaged   # cars with damage swaps shown
 python tools/blender/atlas.py                        # just the shared atlas
+python tools/review/fit_upgrades.py -- <out_dir> [car ...]   # each car with its upgrades bolted on, as the game does
 ```
 
 `--only` skips writing the kit manifest, so finish with a full kit build.
@@ -36,7 +37,7 @@ python tools/blender/atlas.py                        # just the shared atlas
 
 | File | What it builds |
 | --- | --- |
-| `kit_lib.py` | `MeshBuilder` (boxes, bevelled boxes, beams, cylinders, spheres, lathes, side-profile extrusions, prisms, height-field slabs, stroke-font text), export, manifests, the shared palette |
+| `kit_lib.py` | `MeshBuilder` (boxes, bevelled boxes, beams, cylinders, spheres, lathes, side-profile extrusions, prisms, height-field slabs, stroke-font text), export, manifests, the shared palette. On a vehicle's export, `upgrade_fit` measures where its upgrades bolt on (the `Attach.*` points) and the size the door armour, window bars and windscreen guard take on it (the manifest's `"fit"`), and `deck_profile` its top |
 | `atlas.py` | `Assets/OneLastDrive/Resources/Atlases/shared_atlas.png` (8 x 8 cells of greyscale detail) |
 | `cars.py` | 8 brand vehicles, the Halvorsen trailer, Rust Saints raider + chopper, the boss tow rig, a burnt-out wreck |
 | `characters.py` | Cal, June, shambler, runner, bloater, brute, Rust Saints rider (segmented puppets; each is a stand-in once its Meshy model exists, which all of them now do) |
@@ -47,7 +48,7 @@ python tools/blender/atlas.py                        # just the shared atlas
 | `bk_geo.py`, `bk_parts.py`, `bk_bits.py`, `bk_atlas.py`, `bk_signs.py` | The kick-off buildings kit, ported: mesh pieces with a material per face, walls with openings, windows, doors, roofs, gutters and fixtures, the atlas layout and its weathering maps |
 | `meshy_fbx_to_glb.py` | Converts a textured Meshy FBX to the GLB the prompt sheets ask for, textures inside |
 | `route66_kit.py` | 35 props: motel, diner, gas station, garage, signs, farm, landmarks, trees, rocks, barriers, pickups, hazards |
-| `upgrades_kit.py` | 13 bolt-on parts for the Ram, Armor, Engine and Gear trees, each built by `r66_gear.py` |
+| `upgrades_kit.py` | 13 bolt-on parts for the Ram, Armor, Engine and Gear trees, and the cage's windscreen guard, each built by `r66_gear.py`. The door armour, window bars and guard carry `"spans"`, which the game scales to each car's `"fit"` |
 | `r66_gear.py` | The upgrades and what the car drops on the road (caltrops, oil slick) and the scrap pickup, built from real parts in worn, rusted steel (owner, 3 Dec 2026: "Take care of other props"): plough, spiked bumper, grille, cage, door armour, spotlight, harpoon gun, oil and caltrop droppers, smoke launchers, nitrous bottles, bonnet scoop. Each material is a tile painted at its real size in metres (`metal()`: dark steel or chipped paint, rust in blooms toward the bottom, streaks, scratches, road dust; also chrome, rubber, a lit Fresnel lens, oil) and laid on by a box projection, with a surface map (roughness, metal) beside its colour and normal maps. The scrap heap is thrown together a piece at a time (`Heap`): each falls until it rests on the ground or the heap, plates lean in on a dented drum, so nothing hangs in the air |
 | `build_all.py` | Runs everything and prints a size/triangle table |
 | `verify_exports.py` | Contract checks on the exported FBX files |
@@ -85,7 +86,8 @@ Cars come out of `cars.build_car(cfg)`: you draw the side profile of the lower
 body (with `outline(...)`, which cuts the wheel arches) and of the cabin, give
 rectangles for the hood, doors, windshield, bumper and lights, and it builds
 every node in the contract, including the dented `*.Damaged` and
-`Windshield.Cracked` swaps and all `Attach.*` empties.
+`Windshield.Cracked` swaps and the `Attach.*` empties (the upgrades' ones measured at export by
+`kit_lib.upgrade_fit`, as for the Meshy cars).
 
 ## Notes for the Unity side
 

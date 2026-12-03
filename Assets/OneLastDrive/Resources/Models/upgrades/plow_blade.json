@@ -2,10 +2,10 @@
   "name": "plow_blade",
   "kit": "upgrades",
   "display_name": "Plow Blade",
-  "size": [2.224, 0.718, 0.672],
+  "size": [2.224, 0.718, 0.675],
   "nodes": {
     "Body": [0.0, 0.0, 0.0],
-    "Front": [0.0, 0.0, 1.3362]
+    "Front": [0.0, 0.0, 1.3373]
   },
   "triangles": 1948,
   "category": "upgrade",

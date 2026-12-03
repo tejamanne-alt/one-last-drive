@@ -146,32 +146,66 @@ namespace OneLastDrive.Game
 
         // ------------------------------------------------------------ upgrades
 
+        /// <summary>
+        /// Bolts the upgrades on, each at its Attach.* point. The door armour, the window bars and the windscreen guard
+        /// are built for one car and sized to this one by its manifest's "fit", measured off the body at export
+        /// (kit_lib.upgrade_fit): one size on every car ran the Stratos's plates from wheel to wheel and left its cage
+        /// inside the roof (Unity check, 3 Dec 2026).
+        /// </summary>
         public void SetUpgrades(IEnumerable<string> ids)
         {
             foreach (var go in _upgradeObjects) if (go != null) Destroy(go);
             _upgradeObjects.Clear();
+            var fit = ModelLibrary.MetaOf("cars", Spec.Model).fit;
             foreach (var id in ids)
             {
                 var u = UpgradeCatalog.Get(id);
                 if (u == null || u.Model == null) continue;
                 if (id == "armor_plates")
                 {
-                    Bolt("armor_plate_l", "Attach.ArmorL");
-                    Bolt("armor_plate_r", "Attach.ArmorR");
-                    continue;
+                    Bolt("armor_plate_l", "Attach.ArmorL", fit?.armor);
+                    Bolt("armor_plate_r", "Attach.ArmorR", fit?.armor);
                 }
-                var go = Bolt(u.Model, u.AttachNode);
-                if (go != null && id == "cage_windows") go.transform.localScale = new Vector3(Spec.Width / 1.9f, 1f, 1f);
+                else if (id == "cage_windows")
+                {
+                    // a frame over each side window, from the sill up the glass, leaning in with it (the left one is the
+                    // model; the right one mirrors it), and the guard over the windscreen
+                    var c = fit?.cage;
+                    if (c != null && c.Length == 3 && c[2] > 0f)
+                        foreach (float side in new[] { -1f, 1f })
+                        {
+                            var go = Bolt(u.Model, u.AttachNode, new[] { 0f, c[1], c[2] });
+                            if (go == null) continue;
+                            go.transform.localPosition = new Vector3(side * c[0] / 2f, 0f, 0f);
+                            go.transform.localRotation = Quaternion.Euler(0f, 0f, side * fit.cage_lean);
+                            go.transform.localScale = Vector3.Scale(go.transform.localScale, new Vector3(-side, 1f, 1f));
+                        }
+                    var w = fit?.windshield;
+                    if (w != null && w.Length == 3 && w[2] > 0f) Bolt("cage_windshield", "Attach.Windshield", w);
+                }
+                else Bolt(u.Model, u.AttachNode);
             }
         }
 
-        private GameObject Bolt(string model, string node)
+        /// <summary>
+        /// An upgrade at <paramref name="node"/>, unturned; with <paramref name="size"/>, scaled axis by axis from the
+        /// spans in its manifest to it (0 on either keeps that axis).
+        /// </summary>
+        private GameObject Bolt(string model, string node, float[] size = null)
         {
             var at = Node(node);
             if (at == null) return null;
             var go = ModelLibrary.Spawn("upgrades", model, at, new Vector3(0.5f, 0.4f, 0.5f));
             go.transform.localPosition = Vector3.zero;
             go.transform.localRotation = Quaternion.identity;
+            var spans = ModelLibrary.MetaOf("upgrades", model).spans;
+            if (size != null && spans != null && size.Length == 3 && spans.Length == 3)
+            {
+                var s = Vector3.one;
+                for (int i = 0; i < 3; i++)
+                    if (size[i] > 0f && spans[i] > 0f) s[i] = size[i] / spans[i];
+                go.transform.localScale = s;
+            }
             ModelLibrary.Paint(go, new Color(0.55f, 0.55f, 0.58f), Color.white, Color.white);
             _upgradeObjects.Add(go);
             return go;

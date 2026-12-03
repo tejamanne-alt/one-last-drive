@@ -103,16 +103,21 @@ Unity finds parts by **object name**. Names use dots; keep them exactly.
 | `Light.Head`, `Light.Tail` | mesh | Emissive part (UV2.x = 2) |
 | `Roof` | mesh | Only on cars whose roof can come off (Coronet). Game hides it for roof-down |
 | `Front` | empty | Front-most point of the car, at bumper height |
-| `Attach.Ram` | empty | Front bumper centre, for plow blades and spiked bumpers |
+| `Attach.Ram` | empty | The nose's furthest point on the centre line, 33 to 90 cm up (plough, spiked bumper) \* |
 | `Attach.Grille` | empty | Grille centre |
-| `Attach.Hood` | empty | Hood top centre (turbo scoop, smoke from a damaged engine) |
-| `Attach.Roof` | empty | Roof top centre (spotlight, harpoon) |
-| `Attach.ArmorL`, `Attach.ArmorR` | empty | Middle of each side, at door height |
-| `Attach.Rear` | empty | Rear bumper centre (oil, caltrops, smoke droppers, nitrous) |
-| `Attach.Cabin` | empty | Cabin centre at window height (cage windows) |
+| `Attach.Hood` | empty | The bonnet's top at its middle (turbo scoop, smoke from a damaged engine) \* |
+| `Attach.Roof` | empty | The roof's top at its middle (spotlight, harpoon) \* |
+| `Attach.ArmorL`, `Attach.ArmorR` | empty | Each side's outer face, midway between the wheel arches, over the band where the side is widest (door armour) \* |
+| `Attach.Rear` | empty | The tail's furthest point on the centre line, at bumper height (oil, caltrops, smoke droppers, nitrous) \* |
+| `Attach.Windshield` | empty | The windscreen's foot on the centre line, where the bonnet ends (the cage's windscreen guard) \* |
+| `Attach.Cabin` | empty | The side windows' sill at the front of the bars, on the centre line (cage windows) \* |
 | `Attach.Seat.Driver`, `Attach.Seat.Passenger` | empty | Hip point of a seated character (driver on the left) |
 | `Attach.Headlight.L`, `Attach.Headlight.R` | empty | Where the game puts spot lights |
 | `Attach.Exhaust` | empty | Exhaust tip |
+
+\* Measured off the finished body at export (`kit_lib.upgrade_fit`), for every vehicle with front and rear wheels:
+set by hand, they stood the Stratos's plough a metre off its nose and buried its spotlight, cage and scoop in the body
+(Unity check, 3 Dec 2026). The same measuring writes the manifest's `"fit"` (see Manifests).
 
 Gang and boss vehicles follow the same rules. The boss tow rig also has:
 
@@ -145,6 +150,14 @@ and hands, comic proportions.
 A single mesh (or a few) per model. Moving sub-parts get their own named meshes
 (for example `Rotor` on the windmill). Upgrades have their origin at the attach
 point they bolt onto and face forward like the car.
+
+The door armour (`armor_plate_l`, `_r`), the window bars (`cage_windows`, the left side's frame) and the windscreen
+guard (`cage_windshield`) are built for one car and fitted to each: their manifests add `"spans"` (width, height,
+length; 0 for a span not fitted), and `VehicleView.SetUpgrades` scales each from its spans to the car's `"fit"`. It
+puts a bar frame over each side window, the right one mirrored, both leaning in with the glass.
+`tools/review/fit_upgrades.py` renders every car with them bolted on the same way, to check them without Unity.
+
+![The plough, door armour, window bars, windscreen guard, spotlight, scoop and oil dropper fitted to the Stratos, Kestrel, Stallion, Kite, Ridgeback and Titan](previews/upgrades_fitted.jpg)
 
 The upgrades, the caltrops, the oil slick and the scrap pickup are built from parts in worn, rusted steel
 (`tools/blender/r66_gear.py`, 3 Dec 2026), like the part-built route66 props: each has its own maps beside it,
@@ -372,7 +385,12 @@ body every `step` (0.1) metres from `z0` forward, the first surface met looking 
 the centre line (`mid`) and at `side_x` either side (`side`, the lower of the two). The infected that
 get on lie along it and hang off its sides (`EntityViews.RiderPose`). The game can't measure a model
 itself, since meshes import unreadable. `kit_lib.deck_profile` writes it on export, and
-`tools/blender/car_decks.py` adds it to a car exported before it existed. Characters add `"height"` (and the Meshy ones
+`tools/blender/car_decks.py` adds it to a car exported before it existed. Every vehicle with front and rear wheels
+also has a `"fit"`: the size (width, height, length) the door armour (`armor`), each side's window bars (`cage`: the
+two frames' distance apart, their height up the glass and their length) and the windscreen guard (`windshield`) take
+on it (zeros where there is nothing for it to go on: no side glass to bar on an open car, the chopper or a box-sided RV
+or truck, whose glass doesn't roll in; no guard on the chopper or the RV, whose windscreen is under its bunk), and how far the side glass leans in (`cage_lean`, degrees), all measured
+off the body by `kit_lib.upgrade_fit` with its `Attach.*` points. Characters add `"height"` (and the Meshy ones
 `"skinned"`, `"arm_clear"`, `"texture"` and `"source"`).
 Props add `"footprint": [width, length]` for collision.
 

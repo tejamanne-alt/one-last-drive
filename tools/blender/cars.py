@@ -534,29 +534,14 @@ def build_car(cfg):
 
 
 def default_attach(cfg, ctx, head_pts):
+    """The points set from the build's own numbers. The upgrades' points (Ram, Hood, Roof, ArmorL/R, Rear, Cabin,
+    Windshield) are measured off the finished body at export (kit_lib.upgrade_fit; Unity check, 3 Dec 2026)."""
     lower = cfg["lower"]
-    hw = cfg["hw"]
     fb = cfg["bumper"]
-    h = cfg["hood"]
     d = cfg["doors"]
-    zs = [p[1] for p in lower]
     ys = [p[0] for p in lower]
-    gh = cfg.get("greenhouse")
-    if gh:
-        roof_z = max(p[1] for p in gh)
-        roof_pts = [p for p in gh if p[1] > roof_z - 0.05]
-        roof_y = sum(p[0] for p in roof_pts) / len(roof_pts)
-        cab_y = (min(p[0] for p in gh) + max(p[0] for p in gh)) / 2
-        belt = min(p[1] for p in gh)
-    else:
-        roof_z = max(zs)
-        roof_y = cfg.get("roof_y", 0.0)
-        cab_y = roof_y
-        belt = roof_z - 0.5
     g = fb.get("grille") or fb
-    hood_y = (h["y0"] + h["y1"]) / 2
     rb = cfg.get("rear_bumper")
-    rear_z = (rb["z0"] + rb["z1"]) / 2 if rb else (min(zs) + 0.3)
     rear_y_v = max(ys) + (0.04 if not rb else 0.0)
     if rb:
         rear_y_v = max(rear_y_v, rb["y1"])
@@ -569,14 +554,7 @@ def default_attach(cfg, ctx, head_pts):
     seat_x = cfg.get("seat_x", 0.38)
     return {
         "Front": (0.0, fb["y0"], (fb["z0"] + fb["z1"]) / 2),
-        "Attach.Ram": (0.0, fb["y0"] - 0.01, (fb["z0"] + fb["z1"]) / 2),
         "Attach.Grille": (0.0, g["y0"], (g["z0"] + g["z1"]) / 2),
-        "Attach.Hood": (0.0, hood_y, top_z(h.get("profile", lower), hood_y) + 0.055),
-        "Attach.Roof": (0.0, roof_y, roof_z),
-        "Attach.ArmorL": (hw + 0.03, (d["y0"] + d["y1"]) / 2, (d["z0"] + d["z1"]) / 2),
-        "Attach.ArmorR": (-hw - 0.03, (d["y0"] + d["y1"]) / 2, (d["z0"] + d["z1"]) / 2),
-        "Attach.Rear": (0.0, rear_y_v, rear_z),
-        "Attach.Cabin": (0.0, cab_y, (belt + roof_z) / 2),
         "Attach.Seat.Driver": (seat_x, seat_y, seat_z),
         "Attach.Seat.Passenger": (-seat_x, seat_y, seat_z),
         "Attach.Headlight.L": tuple(hlc),
@@ -1096,7 +1074,6 @@ def build_bulwark_m7():
         wheels=dict(r=0.55, w=0.36, track=2.0, front_y=-1.9, rear_y=1.75, style="truck"),
         exhaust=(-0.7, 3.25, 0.6), seat_y=-0.8, seat_z=1.3, seat_x=0.5,
         roof_y=0.0, body_extra=body_extra,
-        attach={"Attach.Roof": (0.0, 0.0, 2.52), "Attach.Cabin": (0.0, -0.8, 1.9)},
     ))
 
 
@@ -1199,7 +1176,6 @@ def build_coronet_skyliner():
         wheels=dict(r=0.36, w=0.22, track=1.6, front_y=-1.55, rear_y=1.5, style="whitewall"),
         exhaust=(0.5, 2.82, 0.3), seat_y=0.2, seat_z=0.68, seat_x=0.42,
         roof=roof, body_extra=body_extra,
-        attach={"Attach.Roof": (0.0, 0.4, 1.4), "Attach.Cabin": (0.0, 0.35, 1.05)},
         manifest={"roof_removable": True},
     ))
 
@@ -1309,8 +1285,6 @@ def build_pioneer_wanderer():
         wheels=dict(r=0.42, w=0.24, w_rear=0.44, track=2.0, track_rear=1.88, front_y=-3.0, rear_y=1.6, style="truck"),
         exhaust=(0.9, 4.42, 0.5), seat_y=-2.7, seat_z=1.15, seat_x=0.5,
         body_extra=body_extra, roof_y=0.0,
-        attach={"Attach.Roof": (0.0, 0.0, 3.22), "Attach.Cabin": (0.0, -2.7, 1.8), "Attach.ArmorL": (1.28, 1.0, 1.4),
-                "Attach.ArmorR": (-1.28, 1.0, 1.4)},
         manifest={"mobile_safe_stop": True},
     ))
 
@@ -1385,8 +1359,7 @@ def build_halvorsen_titan18():
         wheels=dict(r=0.52, w=0.32, w_rear=0.56, track=2.1, track_rear=1.82, front_y=-2.95, rear_y=1.6, rear2_y=2.9, style="truck"),
         exhaust=(1.15, 1.6, 4.0), seat_y=-0.45, seat_z=1.75, seat_x=0.55,
         body_extra=body_extra, roof_y=0.0,
-        attach={"Attach.Roof": (0.0, 0.3, 3.95), "Attach.Cabin": (0.0, -0.5, 2.7), "Attach.Rear": (0.0, 3.5, 1.0),
-                "Attach.Hitch": (0.0, 2.4, 1.24)},
+        attach={"Attach.Hitch": (0.0, 2.4, 1.24)},
         manifest={"tow_hitch": True},
     ))
 
@@ -1577,7 +1550,6 @@ def build_rust_saints_towrig():
         wheels=dict(r=0.55, w=0.36, w_rear=0.58, track=2.08, track_rear=1.86, front_y=-2.9, rear_y=1.7, rear2_y=3.0, style="steel"),
         exhaust=(1.15, -0.4, 3.6), seat_y=-1.4, seat_z=1.75, seat_x=0.55,
         body_extra=body_extra, roof_y=-1.3,
-        attach={"Attach.Roof": (0.0, -1.3, 3.08), "Attach.Cabin": (0.0, -1.35, 2.5), "Attach.Rear": (0.0, 4.2, 0.72)},
         manifest={"weak_points": ["WeakPoint.TankL", "WeakPoint.TankR", "WeakPoint.Winch"], "hook_pivot_axis": "x"},
         pre_export=lambda ctx: _towrig_extras(),
     ))

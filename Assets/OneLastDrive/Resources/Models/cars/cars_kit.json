@@ -113,6 +113,22 @@
       "texture": "wreck_sedan_color"
     },
     {
+      "name": "vance_thoroughbred",
+      "display_name": "Vance Thoroughbred",
+      "size": [1.946, 1.394, 4.75],
+      "kind": "car",
+      "brand": "Vance Motor Co.",
+      "texture": "vance_thoroughbred_color"
+    },
+    {
+      "name": "meridian_kestrel",
+      "display_name": "Meridian Kestrel",
+      "size": [2.016, 1.478, 4.72],
+      "kind": "car",
+      "brand": "Meridian",
+      "texture": "meridian_kestrel_color"
+    },
+    {
       "name": "wreck_van",
       "display_name": "Rusted Van",
       "size": [2.024, 2.0, 4.08],
@@ -149,20 +165,14 @@
       "texture": "wreck_vintage_color"
     },
     {
-      "name": "vance_thoroughbred",
-      "display_name": "Vance Thoroughbred",
-      "size": [1.946, 1.394, 4.75],
+      "name": "dust_kings_grader",
+      "display_name": "Dust Kings Grader",
+      "size": [3.708, 3.292, 8.5],
+      "footprint": [3.71, 8.36],
+      "category": "vehicle",
       "kind": "car",
-      "brand": "Vance Motor Co.",
-      "texture": "vance_thoroughbred_color"
-    },
-    {
-      "name": "meridian_kestrel",
-      "display_name": "Meridian Kestrel",
-      "size": [2.016, 1.478, 4.72],
-      "kind": "car",
-      "brand": "Meridian",
-      "texture": "meridian_kestrel_color"
+      "brand": "Dust Kings",
+      "texture": "dust_kings_grader_color"
     }
   ]
 }

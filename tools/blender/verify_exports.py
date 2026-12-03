@@ -35,7 +35,7 @@ CAR_NODES = [
     "Body", "Wheel.FL", "Wheel.FR", "Wheel.RL", "Wheel.RR", "Hood", "Hood.Damaged", "Windshield", "Windshield.Cracked",
     "Door.L", "Door.L.Damaged", "Door.R", "Door.R.Damaged", "Bumper.F", "Bumper.F.Damaged", "Light.Head", "Light.Tail",
     "Front", "Attach.Ram", "Attach.Grille", "Attach.Hood", "Attach.Roof", "Attach.ArmorL", "Attach.ArmorR", "Attach.Rear",
-    "Attach.Cabin", "Attach.Seat.Driver", "Attach.Seat.Passenger", "Attach.Headlight.L", "Attach.Headlight.R", "Attach.Exhaust",
+    "Attach.Cabin", "Attach.Windshield", "Attach.Seat.Driver", "Attach.Seat.Passenger", "Attach.Headlight.L", "Attach.Headlight.R", "Attach.Exhaust",
 ]
 CHAR_NODES = ["Torso", "Head", "Arm.L", "Arm.R", "Leg.L", "Leg.R"]
 REQUIRED = {
@@ -44,6 +44,7 @@ REQUIRED = {
     "rust_saints_towrig": CAR_NODES + ["Hook", "WeakPoint.TankL", "WeakPoint.TankR", "WeakPoint.Winch", "Wheel.RL2", "Wheel.RR2"],
     "halvorsen_titan18": CAR_NODES + ["Wheel.RL2", "Wheel.RR2", "Attach.Hitch"],
     "halvorsen_trailer": ["Body", "Wheel.RL", "Wheel.RR", "Wheel.RL2", "Wheel.RR2", "Front", "Attach.Hitch"],
+    "dust_kings_grader": ["Body", "Front"],    # imported whole: its wheels aren't cut out yet (meshy_import.OVERRIDES)
     "wreck_sedan": ["Body", "Front"],
     "wreck_van": ["Body", "Front"],
     "wreck_taxi": ["Body", "Front"],
@@ -112,12 +113,14 @@ def check_model(kit, name):
             errors.append("clip %s missing from the FBX (takes: %s)" % (clip, sorted(takes)))
 
     missing = MANIFEST_KEYS - set(man)
-    if kit == "cars" and man.get("kind") not in ("wreck", "trailer"):
+    if kit == "cars" and man.get("kind") not in ("wreck", "trailer") and "Wheel.FL" in required:
         missing |= CAR_KEYS - set(man)
     if kit == "characters" and "height" not in man:
         missing.add("height")
     if kit == "route66" and "footprint" not in man:
         missing.add("footprint")
+    if "Attach.Windshield" in required:    # placed with the upgrades' fit (kit_lib.upgrade_fit)
+        missing |= {"fit"} - set(man)
     if missing:
         errors.append("manifest missing %s" % sorted(missing))
 
