@@ -134,6 +134,19 @@ The boss grader (`dust_kings_grader`) has these in place of the crane, tanks and
 | `Blade` | mesh | The blade and its circle under the middle, origin at the circle; slides across along X and turns about Y |
 | `Ripper` | mesh | The claws at the back, origin at their pivot; drops along Y and tips about X |
 
+The gang chopper (`rust_saints_bike`) has one wheel at each end (`Wheel.FL`, `Wheel.RL`) and these for its rider:
+
+| Node | Kind | Notes |
+| --- | --- | --- |
+| `Attach.Grip.L`, `Attach.Grip.R` | empty | The middle of each handlebar grip, where the rider's hands close |
+| `Attach.Peg.L`, `Attach.Peg.R` | empty | Each forward foot peg, where the balls of the rider's feet rest |
+
+Its `Attach.Seat.Driver` is the rider's hips in the seat's low pocket, high enough that it sits on the cushion. The game
+bends the rider's arms and legs to these points and leans it forward only if the grips are out of reach
+(`CharacterPuppet.OnBike`). Before 3 Dec 2026 the rider sat on the rise to the pillion, sunk into it, its hands down at
+the tank and its feet inside the engine (owner, 3 Dec 2026: "the raiders' hands are hanging down instead of putting
+their hands on the bike handles").
+
 ### Characters (`kit: characters`)
 
 Characters are **segmented puppets**, not skinned meshes, so the game can pose them
@@ -339,13 +352,23 @@ cars kit's `Front` marker. They all come from Meshy
 
   The wheel and lamp cuts read Meshy's own colours, from before the repaint, so the cars' shapes don't change.
 - **Lamps from their own faces.** `Light.Head` and `Light.Tail` are the car's own faces inside each lamp's box
-  (the config's `head`, `head_bars` and `tail`) whose colour is a lens's: bright for a headlamp, red for a tail
-  lamp. So a lamp glows with its own lens, segments and bezel. Where a lamp is painted on a few big faces of a flat
-  panel, too few to tell the lens by colour, the faces are cut along the box and then into triangles of 2 cm or a
-  third of the box, whichever is smaller, and looked at again. Until 3 Dec 2026 the Wanderer's two tail lamps (a red
-  pair over a white reversing lamp each, on five faces of its back wall) were drawn over as flat red boxes, and so
-  was the bike's. Only where no lens shows even then is a flat lamp drawn (the raider's, the tow rig's and the
-  bike's headlamps, and the tow rig's tail lamps).
+  (the config's `head`, `head_bars` and `tail`) whose colour is a lens's, so a lamp glows with its own lens,
+  segments and bezel (`meshy_import.lamp_lens`).
+  - **Where:** facing out within 35 cm of the vehicle's end, or at the lamp's own surface, found by casting at it
+    from outside. Lamps set back behind something standing out further are found this way: the raider's behind its
+    spiked plough, the tow rig's heads behind its plough and its tails inside its boom, the chopper's behind its
+    front tyre, the grader's on its cab roof. A round lamp's box (as wide as it is high) takes its circle only, not
+    the chrome shell in its corners.
+  - **Colour:** a headlamp's lens is bright and white, chrome or a warm halogen, not paint (the Stratos's yellow
+    paint over its LED strip lit until 3 Dec 2026); a tail lamp's is red. A face is sampled at its middle and halfway
+    to each corner, and must be more lens than paint (dark trim counts for neither), so long slivers reaching in to a
+    lamp's ring stay unlit.
+  - **Small lamps on big faces:** where a lamp lies on a few big faces, too few to tell the lens by colour, the
+    faces are cut along the box and then into triangles of 2 cm or a third of the box, whichever is smaller, and
+    looked at again (the Wanderer's tail lamps; the trailer's three round tail lamps a side).
+  - Every vehicle's lamps are found this way since 3 Dec 2026. Before that the raider's, the tow rig's and the
+    bike's headlamps and the tow rig's tail lamps were drawn over as flat discs and boxes. A flat lamp is still drawn
+    if no lens shows.
 - **Real-world sizes.** Each vehicle is scaled to its real counterpart's length, and its catalog size
   (`VehicleSpec` width, length, height and wheelbase) matches the model: the Stratos 4.78 m, the
   Volta 4.26 m, the Kestrel 4.72 m, the Stallion 4.7 m, the Thoroughbred 4.75 m, the Coronet 5.3 m,
@@ -381,7 +404,8 @@ cars kit's `Front` marker. They all come from Meshy
   the tread's radius and only across the tread, so no hole turns into view as the wheel spins.
 - **Characters are skinned humanoids**, not puppets: one mesh, `Body`, on an armature with Meshy's
   Unity humanoid bone names (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftUpperArm`,
-  `LeftLowerArm`, `LeftHand`, `LeftUpperLeg`, `LeftLowerLeg`, `LeftFoot`, and the `Right` ones).
+  `LeftLowerArm`, `LeftHand`, `LeftUpperLeg`, `LeftLowerLeg`, `LeftFoot`, `LeftToes`, and the `Right` ones; the toe
+  joint is the ball of the foot, which a bike's rider rests on its peg).
   Rest pose is Meshy's relaxed A-pose, facing -Y, feet on the ground. The game turns the bones with
   the same poses it gives the puppets (`CharacterPuppet`). Unity imports every character with a legacy rig
   (`OneLastDriveImport`), so the skin follows those bones; with no rig, Cal, June and the rider came in as

@@ -219,6 +219,26 @@ def face_color(obj, face, color):
     return color[min(hgt - 1, int(v % 1.0 * hgt)), min(wid - 1, int(u % 1.0 * wid))][:3]
 
 
+def lens_colour(obj, face, color, test):
+    """Whether a face is a lamp's by its colour, sampled at its middle and halfway to each corner: more of them lens
+    (``test``) than paint. Dark samples, the black trim a lamp sits in, count for neither. Its middle alone took long
+    slivers of the tow rig's wings, reaching in to the chrome rings of its lamps, for lens; counting the trim against
+    a face left the Volta's tail-light bar unlit at its ends (Blender checks, 3 Dec 2026)."""
+    p = obj.data.polygons[face]
+    uv = obj.data.uv_layers["UVMap"].data
+    corners = [uv[i].uv for i in p.loop_indices]
+    u0, v0 = sum(c[0] for c in corners) / len(corners), sum(c[1] for c in corners) / len(corners)
+    hgt, wid = color.shape[:2]
+    lens = paint = 0
+    for u, v in [(u0, v0)] + [((u0 + c[0]) / 2, (v0 + c[1]) / 2) for c in corners]:
+        c = color[min(hgt - 1, int(v % 1.0 * hgt)), min(wid - 1, int(u % 1.0 * wid))][:3]
+        if test(c):
+            lens += 1
+        elif max(c) > 0.25:
+            paint += 1
+    return lens > paint
+
+
 def dark(obj, face, color):
     """Whether a face's colour could be a tyre's: dark, and not a strong colour (measured on every car's tyres and
     arch lips: rubber reads 0.1 to 0.3 bright, the lips' paint and chrome brighter or coloured)."""
@@ -297,7 +317,7 @@ def tyre_faces(obj, sel, near, hub, r, color):
     return sorted(i for i in keep if not roof(i))
 
 
-def lamp_lens(name, boxes, facing, bvh, color, test):
+def lamp_lens(name, boxes, facing, end_y, bvh, color, test):
     """The lamps as the car's own faces: those facing out of the front (facing -1) or back (+1) at the lamp's own
     surface, inside a lamp's box ((centre, half width, half height) across the car), whose colour passes ``test`` (a
     headlamp's lens bright, a tail lamp's red), from the body, hood or bumper. They become ``name``, glowing with their
@@ -305,9 +325,10 @@ def lamp_lens(name, boxes, facing, bvh, color, test):
     square laid over each lamp hid them: the Kestrel's tail lights read as a flat pale square in the game (2 Dec 2026).
     Returns the new part, or None where no lamp faces were found.
 
-    The lamp's surface is found by casting at it from outside (lamp_depth), not taken from the end of the vehicle:
-    within 35 cm of the end missed every lamp set back behind something standing out further, so they were drawn as
-    flat discs and boxes instead. The raider's headlamps sit 42 to 47 cm behind its spiked plough, the tow rig's a
+    A lamp's faces lie within 35 cm of the vehicle's end (``end_y``), or at its own surface, found by casting at it
+    from outside (lamp_depth). The end alone missed every lamp set back behind something standing out further, so they
+    were drawn as flat discs and boxes instead; the surface alone missed lamps that wrap round a corner, the Volta's
+    red ends to its tail-light bar, 16 to 34 cm deeper than the bar (Blender check, 3 Dec 2026). The raider's headlamps sit 42 to 47 cm behind its spiked plough, the tow rig's a
     metre behind its plough and its tail lamps 56 cm in front of its boom's end, and the chopper's 70 cm behind its
     front tyre (Blender check, 3 Dec 2026; owner, 3 Dec 2026: "Fix the issue with the The raider's, tow rig's and
     bike's headlamps and the tow rig's tail lamps").
@@ -320,16 +341,23 @@ def lamp_lens(name, boxes, facing, bvh, color, test):
     depths = [lamp_depth(bvh, c, hw, hh, facing) for c, hw, hh in boxes]
 
     def at_end(normal, centre):
-        """Facing out at one of the lamps' surfaces (within its size of it, at most 15 cm: a lamp's dome and bezel,
-        not the fork or grille behind it)."""
-        return normal.y * facing > 0.3 and any(
+        """Facing out near the vehicle's end, or at one of the lamps' surfaces (within its size of it, at most 15 cm:
+        a lamp's dome and bezel, not the fork or grille behind it)."""
+        return normal.y * facing > 0.3 and (abs(centre.y - end_y) < 0.35 or any(
             d is not None and abs(centre.y - d) < min(0.15, max(0.05, hw, hh)) and abs(centre.x - c.x) <= 2 * hw
-            and abs(centre.z - c.z) <= 2 * hh for (c, hw, hh), d in zip(boxes, depths))
+            and abs(centre.z - c.z) <= 2 * hh for (c, hw, hh), d in zip(boxes, depths)))
+
+    def inside(p, c, hw, hh):
+        """In a lamp's box; a box as wide as it is high is a round lamp's, and takes its circle: the corners round the
+        bike's headlamp are its chrome shell, as bright and white as the lens, and lit it as a square (Blender check,
+        3 Dec 2026)."""
+        dx, dz = p.x - c.x, p.z - c.z
+        return dx * dx + dz * dz <= hw * hw if hw == hh else abs(dx) <= hw and abs(dz) <= hh
 
     def lens(obj):
         return [p.index for p in obj.data.polygons if at_end(p.normal, p.center)
-                and any(abs(p.center.x - c.x) <= hw and abs(p.center.z - c.z) <= hh for c, hw, hh in boxes)
-                and test(face_color(obj, p.index, color))]
+                and any(inside(p.center, c, hw, hh) for c, hw, hh in boxes)
+                and lens_colour(obj, p.index, color, test)]
     found = [(o, lens(o)) for o in objs]
     if sum(len(ids) for _, ids in found) < 6:
         before = [(o, o.data.copy()) for o in objs]
@@ -357,6 +385,12 @@ def lamp_lens(name, boxes, facing, bvh, color, test):
     for loop in lamp.data.loops:
         part[loop.index].uv = (float(K.PART_EMISSIVE), 1.0)
     return lamp
+
+
+def white_lens(c):
+    """A headlamp's lens: bright, and white, chrome or a warm halogen, not paint. Bright alone took the Stratos's
+    yellow paint over its LED strip for lens, and lit it (Blender check, 3 Dec 2026)."""
+    return max(c) > 0.45 and max(c) - min(c) < 0.45 * max(c)
 
 
 def lamp_depth(bvh, c, hw, hh, facing):
@@ -1021,8 +1055,8 @@ def import_car(name, length, display, extra):
             hit = ray(bvh, (x, front_y - 1.0, lamp_z), (0, 1, 0))
             yy = (hit.y if hit else front_y + 0.12) - 0.004
             heads.append(((x, yy, lamp_z), 0.034 * s, None))
-    if not lamp_lens("Light.Head", [(Vector(c), r_ * 1.15, r_ * 1.15) for c, r_, _ in heads], -1, bvh, color,
-                     lambda c: max(c) > 0.45):
+    if not lamp_lens("Light.Head", [(Vector(c), r_ * 1.15, r_ * 1.15) for c, r_, _ in heads], -1, front_y, bvh, color,
+                     white_lens):
         glow("Light.Head", heads, "head")
     tail_z = (0.03 - (-0.2947)) * s
     tails = []
@@ -1031,7 +1065,7 @@ def import_car(name, length, display, extra):
         hit = ray(bvh, (x, rear_y + 1.0, tail_z), (0, -1, 0))
         yy = (hit.y if hit else rear_y - 0.12) + 0.004
         tails.append(((x, yy, tail_z), (0.16 * s, 0.032 * s), None))
-    if not lamp_lens("Light.Tail", [(Vector(c), w_ * 0.6, h_ * 0.75) for c, (w_, h_), _ in tails], 1, bvh, color,
+    if not lamp_lens("Light.Tail", [(Vector(c), w_ * 0.6, h_ * 0.75) for c, (w_, h_), _ in tails], 1, rear_y, bvh, color,
                      lambda c: c[0] > 0.3 and c[0] > 1.6 * c[1] and c[0] > 1.6 * c[2]):
         glow("Light.Tail", tails, "tail")
 
@@ -1313,10 +1347,10 @@ def import_vehicle(name, length, display, extra, cfg):
     # found.
     boxes = ([(C(0, y, z), rad * s * 1.15, rad * s * 1.15) for y, z, rad in cfg.get("head", [])]
              + [(C(0, y, z), w * s * 0.6, h * s * 0.9) for y, z, w, h in cfg.get("head_bars", [])])
-    if heads and not lamp_lens("Light.Head", boxes, -1, bvh, color, lambda c: max(c) > 0.45):
+    if heads and not lamp_lens("Light.Head", boxes, -1, front_y, bvh, color, white_lens):
         glow("Light.Head", heads, "head")
     boxes = [(C(0, y, z), w * s * 0.6, h * s * 0.75) for y, z, w, h in cfg.get("tail", [])]
-    if tails and not lamp_lens("Light.Tail", boxes, 1, bvh, color,
+    if tails and not lamp_lens("Light.Tail", boxes, 1, rear_y, bvh, color,
                                lambda c: c[0] > 0.3 and c[0] > 1.6 * c[1] and c[0] > 1.6 * c[2]):
         glow("Light.Tail", tails, "tail")
 
@@ -1373,8 +1407,15 @@ BIKE = {
     "door": lambda m, n: _box(-0.15, 0.25, -0.40, 0.0, 0.06, 0.20)(m, n) and abs(n.y) > 0.5,
     "head": [(0.0, 0.226, 0.034)],
     "tail": [(0.0, -0.02, 0.08, 0.035)],
-    "nodes": {"front_z": -0.25, "grille_z": 0.226, "seat": (0.42, 0.0, 0.08), "seat2": (0.62, 0.0, 0.12),
+    # The rider's hips in the seat's low pocket, its seat on the cushion (they sat 18 cm back on the rise to the pillion,
+    # sunk 20 cm into it: Blender check, 3 Dec 2026).
+    "nodes": {"front_z": -0.25, "grille_z": 0.226, "seat": (0.285, 0.0, 0.15), "seat2": (0.62, 0.0, 0.12),
               "exhaust": (0.66, 0.15, -0.27)},
+    # Where the rider's hands and feet go (owner, 3 Dec 2026: "the raiders' hands are hanging down instead of putting
+    # their hands on the bike handles"; measured in Blender): the middle of each rubber grip on the ape-hanger bars, and
+    # each forward foot peg ahead of the engine.
+    "extra_nodes": {"Attach.Grip.L": (0.015, -0.31, 0.395), "Attach.Grip.R": (0.015, 0.31, 0.395),
+                    "Attach.Peg.L": (-0.23, -0.22, -0.26), "Attach.Peg.R": (-0.23, 0.22, -0.26)},
 }
 RAIDER = {
     "tris": 7000,
