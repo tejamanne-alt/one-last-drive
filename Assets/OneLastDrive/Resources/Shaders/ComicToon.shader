@@ -162,15 +162,16 @@ Shader "OneLastDrive/ComicToon"
             // the Kestrel: "Even the car look like having low quality texture").
             // Its colour is deepened away from grey: Meshy paints a lens as it looks by day, and the Kestrel's dull red
             // lit as a pale pink panel in the dusk storm (Unity check, 3 Dec 2026), where light through a red lens is red.
-            // Up to twice as far, but only until its weakest channel reaches none: pushed twice as far, the
-            // Thoroughbred's lens, already a strong red, clipped to one flat bar and lost its segments (Unity check,
-            // 3 Dec 2026). A white headlamp's lens and the chrome bezel, near grey, stay as they are.
+            // Its saturation is doubled, up to full, at the same value: the grey is taken out of the weaker channels and
+            // the brightest stays as painted. Deepened about its luminance instead, a strong red rose past what the glow
+            // can show: 94% of the Thoroughbred's lens over the top against 61% as painted, its segments merged into one
+            // flat bar (Unity check, 3 Dec 2026). A white headlamp's lens and the chrome bezel, near grey, stay as they are.
             if (i.color.a > 0.5)
             {
                 glow = min(glow, 1.6);
-                float l = dot(albedo, float3(0.299, 0.587, 0.114));
+                float hi = max(albedo.r, max(albedo.g, albedo.b));
                 float lo = min(albedo.r, min(albedo.g, albedo.b));
-                albedo = l + (albedo - l) * min(2.0, l / max(l - lo, 1e-4));
+                albedo = hi - (hi - albedo) * min(2.0, hi / max(hi - lo, 1e-4));
             }
             float3 e = albedo * glow;
             e = lerp(e, _OLD_FogColor.rgb, fog * 0.5);

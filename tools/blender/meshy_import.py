@@ -181,15 +181,22 @@ def maps_pixels(image):
 
 def clean_wheel(wheel, nm, hub, r, round_=True, caliper=None, color=None):
     """A Meshy wheel cut away whole, made fit to spin: trued into a circle (true_round; not a mud tyre, whose lugs are
-    its outline), and its brake caliper (faces whose colour passes ``caliper``, read under each face's middle) split
-    off as ``Caliper.<corner>``, which steers with the wheel but does not spin (VehicleView). The owner, 2 Dec 2026:
+    its outline) with the tread Meshy left out under the fender built (fill_tread), and its brake caliper (faces whose
+    colour passes ``caliper``, read under each face's middle) split off as ``Caliper.<corner>``, which steers with the
+    wheel but does not spin (VehicleView). The owner, 2 Dec 2026:
     the cars should match their reference sheets (art/references/<car>_views.png), the alloys most of all; Meshy built
     its rims from those sheets, so its wheels are kept, and only the cut is cleaned up."""
     thaw_normals(wheel)
     if round_:
         true_round(wheel, hub, r)
-    if caliper is None:
-        return
+    if caliper is not None:
+        split_caliper(wheel, nm, hub, caliper, color)
+    if round_:
+        fill_tread(wheel, hub, r, color)
+
+
+def split_caliper(wheel, nm, hub, caliper, color):
+    """Splits the brake caliper off a wheel as ``Caliper.<corner>``: the faces whose colour passes ``caliper``."""
     me = wheel.data
     uv = me.uv_layers["UVMap"].data
     hgt, wid = color.shape[:2]
@@ -243,7 +250,9 @@ def rubber(obj, face, color):
 
 def tyre_faces(obj, sel, near, hub, r, color):
     """The faces a wheel is cut from: ``sel`` (those inside its tyre's cylinder) less the fender's lip hugging the
-    tyre, and with the tread standing proud of the cut (dark rubber among ``near``, the faces round it, joined to it).
+    tyre, and with the tread standing proud of the cut (dark rubber among ``near``, the faces round it, joined to it
+    and facing away from the axle: the arch's dark roof over the tyre faces in at it, and taken with the wheel it
+    turned down to the road as a black flap; Unity check, 3 Dec 2026).
     Out at the tyre's edge (past 0.9 of its radius) a face is the tyre's if it is dark (``dark``), or grey and faces
     away from the axle; the lip is painted, or faces in at the tyre. Cut away with the wheel, the lip's triangles left
     a jagged sawtooth over it (the owner, 2 Dec 2026, of every car). The test was once dark alone, and the
@@ -253,11 +262,14 @@ def tyre_faces(obj, sel, near, hub, r, color):
     me = obj.data
     mid = [Vector((0.0, p.center.y - hub.y, p.center.z - hub.z)) for p in me.polygons]
 
+    def out(i):
+        return me.polygons[i].normal.dot(mid[i].normalized()) > 0.3
+
     def own(i):
         if mid[i].length <= 0.9 * r or dark(obj, i, color):
             return True
         c = face_color(obj, i, color)
-        return max(c) - min(c) < 0.15 * max(c) + 0.01 and me.polygons[i].normal.dot(mid[i].normalized()) > 0.3
+        return max(c) - min(c) < 0.15 * max(c) + 0.01 and out(i)
 
     keep = {i for i in sel if own(i)}
     # Faces meet where they share an edge's two corners (by place: Meshy's mesh is split at its texture's seams).
@@ -266,13 +278,24 @@ def tyre_faces(obj, sel, near, hub, r, color):
     for p in me.polygons:
         for a, b in p.edge_keys:
             edges.setdefault(frozenset((corner[a], corner[b])), []).append(p.index)
-    grow = {i for i in near if i not in keep and rubber(obj, i, color)}
+    grow = {i for i in near if i not in keep and rubber(obj, i, color) and out(i)}
     front = keep
     while front:
         front = {j for i in front for a, b in me.polygons[i].edge_keys
                  for j in edges[frozenset((corner[a], corner[b]))] if j in grow and j not in keep}
         keep |= front
-    return sorted(keep)
+    # Nor the arch's roof where it lies over the tread inside the cut: a face looking in at the axle with the tyre's
+    # own tread just under it (within an eighth of the radius) is a layer of the arch, and stays with it. Taken with
+    # the wheel it turned as a dark cap over the tread (the Stratos's covered a third of its rear tyres; Blender
+    # check, 3 Dec 2026).
+    tread = [i for i in keep if out(i)]
+    bvh = BVHTree.FromPolygons([v.co for v in me.vertices], [me.polygons[i].vertices for i in tread])
+
+    def roof(i):
+        d = -mid[i].normalized()
+        return (mid[i].length > 0.9 * r and me.polygons[i].normal.dot(d) > 0.3
+                and bvh.ray_cast(me.polygons[i].center + d * 0.002, d, 0.12 * r)[0] is not None)
+    return sorted(i for i in keep if not roof(i))
 
 
 def lamp_lens(name, boxes, facing, end_y, color, test):
@@ -535,6 +558,67 @@ def true_round(wheel, hub, r, rim=0.6, bins=120):
     me.update()
 
 
+def fill_tread(wheel, hub, r, color, steps=90, lanes=8):
+    """Builds the tread Meshy left out. Where a fender hid the top of a tyre, Meshy made only what showed: the
+    Coronet's and Stratos's front tyres were a U, open over the top, and the Thoroughbred's had no top to the inboard
+    half of their tread. Spun, the open part turned into view, a hole onto the inside of the far sidewall (Blender
+    check, 3 Dec 2026). Cast out from inside the tread every 4 degrees in eight lanes across it: wherever no tyre is
+    met, a band of rubber (the tyre's own darker tone) is laid at that lane's tread radius, a cell further each way,
+    just under the ragged edge of the tread that is there."""
+    me = wheel.data
+    co = [v.co for v in me.vertices]
+    xs = sorted(v.x for v in co if math.hypot(v.y - hub.y, v.z - hub.z) > 0.92 * r)
+    if len(xs) < 50:
+        return
+    x0, x1 = xs[len(xs) // 50], xs[-1 - len(xs) // 50]
+    bvh = BVHTree.FromPolygons(co, [p.vertices for p in me.polygons])
+
+    def spoke(a):
+        t = 2 * math.pi * a / steps
+        return Vector((0.0, math.cos(t), math.sin(t)))
+
+    def lane(k):
+        return x0 + (x1 - x0) * k / lanes
+    hit = [[bvh.ray_cast(Vector((lane(k + 0.5), hub.y, hub.z)) + spoke(a + 0.5) * 0.85 * r, spoke(a + 0.5), 0.3 * r)[3]
+            for a in range(steps)] for k in range(lanes)]
+    # The lanes the tread crosses, out from the middle: each met at least 0.6 as often as the one inside it, at the
+    # tread's radius (0.92 of the tyre's or more). Past the shoulder only the sidewall's bulge is met, part way round,
+    # and a band filling the rest stood out round the tyre as a ring (the Coronet's and the RV's, Blender check,
+    # 3 Dec 2026).
+    count = [sum(d is not None for d in h) for h in hit]
+    radius = {}
+    for run in (range(lanes // 2, lanes), range(lanes // 2 - 1, -1, -1)):
+        last = None
+        for k in run:
+            ds = sorted(d for d in hit[k] if d is not None)
+            rk = 0.85 * r + ds[len(ds) // 2] if ds else 0.0
+            if len(ds) < 0.15 * steps or rk < 0.92 * r or (last is not None and len(ds) < 0.6 * count[last]):
+                break
+            radius[k], last = 0.99 * rk, k
+    holes = {(a % steps, k) for k in radius for a0 in range(steps) if hit[k][a0] is None for a in (a0 - 1, a0, a0 + 1)}
+    if not holes:
+        return
+    edge = {k: radius.get(k - 1, radius[k]) * 0.5 + radius[k] * 0.5 for k in radius}
+    edge.update({k + 1: radius.get(k + 1, radius[k]) * 0.5 + radius[k] * 0.5 for k in radius})
+    rgb = (0.07, 0.07, 0.075)
+    if color is not None:
+        tread = [face_color(wheel, p.index, color) for p in me.polygons
+                 if (p.center - hub).yz.length > 0.92 * r and rubber(wheel, p.index, color)]
+        if tread:
+            rgb = [sorted(c[i] for c in tread)[len(tread) // 4] for i in range(3)]
+    b = MeshBuilder()
+    for a, k in holes:
+        p = [Vector((lane(kk), hub.y, hub.z)) + spoke(aa) * edge[kk]
+             for aa, kk in ((a, k), (a + 1, k), (a + 1, k + 1), (a, k + 1))]
+        b.poly(p, expect=spoke(a + 0.5), color=K.rgb_hex(rgb), part=K.PART_BASE, smooth=True)
+    patch = b.to_object("Tread")
+    bpy.ops.object.select_all(action="DESELECT")
+    patch.select_set(True)
+    wheel.select_set(True)
+    bpy.context.view_layer.objects.active = wheel
+    bpy.ops.object.join()
+
+
 def fit_wheel(points, hub_x, side, ground):
     """Fits a circle to the tyre's outer sidewall near ``hub_x`` (Meshy space, length along X)."""
     best = None
@@ -735,7 +819,7 @@ def import_car(name, length, display, extra):
         w = split(body, ids, nm)
         ease_lip(body, hub, r, sx * inner, sx * (inner + 0.6))
         outer = max(sx * v.co.x for v in w.data.vertices)
-        clean_wheel(w, nm, hub, r)
+        clean_wheel(w, nm, hub, r, color=color)
         set_origin(w, hub)
         made.append((hub, r, min(max(2 * (outer - track_x), 0.2), 0.36), sx))
     close_arches(body, made)
