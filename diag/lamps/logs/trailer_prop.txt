@@ -1,0 +1,11 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/lamps/trailer_prop/frames
+[SceneryDiag] plan pieces per kind: bush=887, corn_patch=2235, grain_elevator=6, grass_tuft=22933, hay_bale=80, house_bungalow=85, house_foursquare=64, rock_granite=197, store_brick=6, store_low=16, street_light=64, telephone_pole=416, tree_cottonwood=1951, tree_dead=261, verge_grass=2330, water_tow
+[TargetDiag] L1_2270_a0: halvorsen_trailer at 7.2 m from the car
+[LookCapture] L1_2270_a0: /home/user/one-last-drive/Builds/LookTest/lamps/trailer_prop/frames/L1_2270_a0.png
+[TargetDiag] L1_2270_a90: halvorsen_trailer at 7.2 m from the car
+[LookCapture] L1_2270_a90: /home/user/one-last-drive/Builds/LookTest/lamps/trailer_prop/frames/L1_2270_a90.png
+[TargetDiag] L1_2270_a180: halvorsen_trailer at 7.2 m from the car
+[LookCapture] L1_2270_a180: /home/user/one-last-drive/Builds/LookTest/lamps/trailer_prop/frames/L1_2270_a180.png
+[TargetDiag] L1_2270_a270: halvorsen_trailer at 7.2 m from the car
+[LookCapture] L1_2270_a270: /home/user/one-last-drive/Builds/LookTest/lamps/trailer_prop/frames/L1_2270_a270.png
+[LookCapture] done: 4 frames, 0 failed

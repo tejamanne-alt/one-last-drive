@@ -1,0 +1,13 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 5 s settle, into /home/user/one-last-drive/Builds/LookTest/grader/wheels/frames
+[SceneryDiag] plan pieces per kind: barn=8, bush=61, farmhouse=8, grain_bin=18, grass_tuft_prairie=29410, hay_bale=364, machine_shed=7, prairie_grass=1582, pumpjack=4, rock_large=179, rock_small=470, telephone_pole=308, tree_cedar=128, tree_cottonwood=130, tree_dead=162, windmill=6, yard_light=8, 
+[GraderDiag] L5_3900_0: active=True pattern=Chase speed=21.9 blade=0.00 ripper=0.00 strike=-5.03 carLocal=(-7.0,-22.0) Wheel.FL=294,181,180 Wheel.FR=294,181,180 Wheel.RL=294,180,180 Wheel.RR=294,180,180 Wheel.RL2=294,180,180 Wheel.RR2=294,180,180 Blade@(0.00,0.66,0.80) y0 BladeDust.L@(-1.85,-0.56,-0
+[TargetDiag] L5_3900_0_a90: Vehicle_dust_kings_grader at 23.1 m from the car
+[LookCapture] L5_3900_0_a90: /home/user/one-last-drive/Builds/LookTest/grader/wheels/frames/L5_3900_0_a90.png
+[TargetDiag] L5_3900_0_a270: Vehicle_dust_kings_grader at 23.1 m from the car
+[LookCapture] L5_3900_0_a270: /home/user/one-last-drive/Builds/LookTest/grader/wheels/frames/L5_3900_0_a270.png
+[GraderDiag] L5_3900_1: active=True pattern=Chase speed=21.6 blade=0.00 ripper=0.00 strike=-5.27 carLocal=(-7.0,-22.0) Wheel.FL=19,1,0 Wheel.FR=19,1,0 Wheel.RL=19,0,0 Wheel.RR=19,0,0 Wheel.RL2=19,0,0 Wheel.RR2=19,0,0 Blade@(0.00,0.66,0.80) y0 BladeDust.L@(-1.85,-0.56,-0.60) y180 BladeDust.R@(1.85,-0
+[TargetDiag] L5_3900_1_a90: Vehicle_dust_kings_grader at 23.1 m from the car
+[LookCapture] L5_3900_1_a90: /home/user/one-last-drive/Builds/LookTest/grader/wheels/frames/L5_3900_1_a90.png
+[TargetDiag] L5_3900_1_a270: Vehicle_dust_kings_grader at 23.1 m from the car
+[LookCapture] L5_3900_1_a270: /home/user/one-last-drive/Builds/LookTest/grader/wheels/frames/L5_3900_1_a270.png
+[LookCapture] done: 4 frames, 0 failed

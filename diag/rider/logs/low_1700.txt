@@ -1,0 +1,21 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 3 s settle, into /home/user/one-last-drive/Builds/LookTest/rider/low_1700/frames
+[SceneryDiag] plan pieces per kind: barn=8, bush=61, farmhouse=8, grain_bin=18, grass_tuft_prairie=29410, hay_bale=364, machine_shed=7, prairie_grass=1582, pumpjack=4, rock_large=179, rock_small=470, telephone_pole=308, tree_cedar=128, tree_cottonwood=130, tree_dead=162, windmill=6, yard_light=8, 
+[TargetDiag] L5_1700_0_a90: Vehicle_dust_kings_bike at 11.0 m from the car
+[LookCapture] L5_1700_0_a90: /home/user/one-last-drive/Builds/LookTest/rider/low_1700/frames/L5_1700_0_a90.png
+[TargetDiag] L5_1700_0_a180: Vehicle_dust_kings_bike at 11.0 m from the car
+[LookCapture] L5_1700_0_a180: /home/user/one-last-drive/Builds/LookTest/rider/low_1700/frames/L5_1700_0_a180.png
+[TargetDiag] L5_1700_0_a270: Vehicle_dust_kings_bike at 11.0 m from the car
+[LookCapture] L5_1700_0_a270: /home/user/one-last-drive/Builds/LookTest/rider/low_1700/frames/L5_1700_0_a270.png
+[TargetDiag] L5_1700_1_a90: Vehicle_dust_kings_bike at 10.2 m from the car
+[LookCapture] L5_1700_1_a90: /home/user/one-last-drive/Builds/LookTest/rider/low_1700/frames/L5_1700_1_a90.png
+[TargetDiag] L5_1700_1_a180: Vehicle_dust_kings_bike at 10.2 m from the car
+[LookCapture] L5_1700_1_a180: /home/user/one-last-drive/Builds/LookTest/rider/low_1700/frames/L5_1700_1_a180.png
+[TargetDiag] L5_1700_1_a270: Vehicle_dust_kings_bike at 10.2 m from the car
+[LookCapture] L5_1700_1_a270: /home/user/one-last-drive/Builds/LookTest/rider/low_1700/frames/L5_1700_1_a270.png
+[TargetDiag] L5_1700_2_a90: Vehicle_dust_kings_bike at 9.4 m from the car
+[LookCapture] L5_1700_2_a90: /home/user/one-last-drive/Builds/LookTest/rider/low_1700/frames/L5_1700_2_a90.png
+[TargetDiag] L5_1700_2_a180: Vehicle_dust_kings_bike at 9.4 m from the car
+[LookCapture] L5_1700_2_a180: /home/user/one-last-drive/Builds/LookTest/rider/low_1700/frames/L5_1700_2_a180.png
+[TargetDiag] L5_1700_2_a270: Vehicle_dust_kings_bike at 9.4 m from the car
+[LookCapture] L5_1700_2_a270: /home/user/one-last-drive/Builds/LookTest/rider/low_1700/frames/L5_1700_2_a270.png
+[LookCapture] done: 9 frames, 0 failed

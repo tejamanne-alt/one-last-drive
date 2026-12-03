@@ -1,0 +1,28 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 5 s settle, into /home/user/one-last-drive/Builds/LookTest/grader/blade/frames
+[SceneryDiag] plan pieces per kind: barn=8, bush=61, farmhouse=8, grain_bin=18, grass_tuft_prairie=29410, hay_bale=364, machine_shed=7, prairie_grass=1582, pumpjack=4, rock_large=179, rock_small=470, telephone_pole=308, tree_cedar=128, tree_cottonwood=130, tree_dead=162, windmill=6, yard_light=8, 
+[GraderDiag] L5_3900_0: active=True pattern=SideRam speed=18.3 blade=-1.00 ripper=0.00 strike=0.27 carLocal=(-3.1,1.4) Wheel.FL=18,1,0 Wheel.FR=18,1,0 Wheel.RL=18,0,0 Wheel.RR=18,0,0 Wheel.RL2=18,0,0 Wheel.RR2=18,0,0 Blade@(-1.00,0.66,0.80) y20 BladeDust.L@(-1.85,-0.56,-0.60) y180 BladeDust.R@(1.85,
+[TargetDiag] L5_3900_0_a20: Vehicle_dust_kings_grader at 3.4 m from the car
+[LookCapture] L5_3900_0_a20: /home/user/one-last-drive/Builds/LookTest/grader/blade/frames/L5_3900_0_a20.png
+[TargetDiag] L5_3900_0_a330: Vehicle_dust_kings_grader at 3.4 m from the car
+[LookCapture] L5_3900_0_a330: /home/user/one-last-drive/Builds/LookTest/grader/blade/frames/L5_3900_0_a330.png
+[GraderDiag] L5_3900_1: active=True pattern=SideRam speed=17.7 blade=-1.00 ripper=0.00 strike=2.05 carLocal=(-3.1,1.5) Wheel.FL=44,0,0 Wheel.FR=44,0,0 Wheel.RL=44,0,0 Wheel.RR=44,0,0 Wheel.RL2=44,0,0 Wheel.RR2=44,0,0 Blade@(-1.00,0.66,0.80) y20 BladeDust.L@(-1.85,-0.56,-0.60) y180 BladeDust.R@(1.85,
+[TargetDiag] L5_3900_1_a20: Vehicle_dust_kings_grader at 3.4 m from the car
+[LookCapture] L5_3900_1_a20: /home/user/one-last-drive/Builds/LookTest/grader/blade/frames/L5_3900_1_a20.png
+[TargetDiag] L5_3900_1_a330: Vehicle_dust_kings_grader at 3.4 m from the car
+[LookCapture] L5_3900_1_a330: /home/user/one-last-drive/Builds/LookTest/grader/blade/frames/L5_3900_1_a330.png
+[GraderDiag] L5_3900_2: active=True pattern=SideRam speed=17.4 blade=-1.00 ripper=0.00 strike=1.42 carLocal=(-3.1,1.5) Wheel.FL=46,1,0 Wheel.FR=46,1,0 Wheel.RL=46,0,0 Wheel.RR=46,0,0 Wheel.RL2=46,0,0 Wheel.RR2=46,0,0 Blade@(-1.00,0.66,0.80) y20 BladeDust.L@(-1.85,-0.56,-0.60) y180 BladeDust.R@(1.85,
+[TargetDiag] L5_3900_2_a20: Vehicle_dust_kings_grader at 3.4 m from the car
+[LookCapture] L5_3900_2_a20: /home/user/one-last-drive/Builds/LookTest/grader/blade/frames/L5_3900_2_a20.png
+[TargetDiag] L5_3900_2_a330: Vehicle_dust_kings_grader at 3.4 m from the car
+[LookCapture] L5_3900_2_a330: /home/user/one-last-drive/Builds/LookTest/grader/blade/frames/L5_3900_2_a330.png
+[GraderDiag] L5_3900_3: active=True pattern=SideRam speed=13.3 blade=-1.00 ripper=0.00 strike=1.20 carLocal=(-3.1,1.4) Wheel.FL=297,0,0 Wheel.FR=297,0,0 Wheel.RL=297,0,0 Wheel.RR=297,0,0 Wheel.RL2=297,0,0 Wheel.RR2=297,0,0 Blade@(-1.00,0.66,0.80) y20 BladeDust.L@(-1.85,-0.56,-0.60) y180 BladeDust.R@
+[TargetDiag] L5_3900_3_a20: Vehicle_dust_kings_grader at 3.4 m from the car
+[LookCapture] L5_3900_3_a20: /home/user/one-last-drive/Builds/LookTest/grader/blade/frames/L5_3900_3_a20.png
+[TargetDiag] L5_3900_3_a330: Vehicle_dust_kings_grader at 3.4 m from the car
+[LookCapture] L5_3900_3_a330: /home/user/one-last-drive/Builds/LookTest/grader/blade/frames/L5_3900_3_a330.png
+[GraderDiag] L5_3900_4: active=True pattern=SideRam speed=8.5 blade=-1.00 ripper=0.00 strike=1.20 carLocal=(-3.1,1.4) Wheel.FL=317,180,180 Wheel.FR=317,180,180 Wheel.RL=317,180,180 Wheel.RR=317,180,180 Wheel.RL2=317,180,180 Wheel.RR2=317,180,180 Blade@(-1.00,0.66,0.80) y20 BladeDust.L@(-1.85,-0.56,-
+[TargetDiag] L5_3900_4_a20: Vehicle_dust_kings_grader at 3.4 m from the car
+[LookCapture] L5_3900_4_a20: /home/user/one-last-drive/Builds/LookTest/grader/blade/frames/L5_3900_4_a20.png
+[TargetDiag] L5_3900_4_a330: Vehicle_dust_kings_grader at 3.4 m from the car
+[LookCapture] L5_3900_4_a330: /home/user/one-last-drive/Builds/LookTest/grader/blade/frames/L5_3900_4_a330.png
+[LookCapture] done: 10 frames, 0 failed
