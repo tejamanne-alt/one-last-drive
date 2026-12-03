@@ -170,6 +170,7 @@ namespace OneLastDrive.Game
                     int frames = Mathf.Max(1, Mathf.RoundToInt((n == 0 ? settle : every) * 30f));
                     for (int f = 0; f < frames; f++)
                     {
+                        DiagPin(session);   // DIAG
                         session.Update(Time.captureDeltaTime, false);
                         yield return null;
                         if (Time.realtimeSinceStartup - started > timeout) break;
@@ -182,8 +183,10 @@ namespace OneLastDrive.Game
                     string frame0 = burst > 1 ? name + "_" + n : name;
                     try
                     {
+                        DiagPin(session);   // DIAG
                         session.Update(Time.captureDeltaTime, false);
                         SeatDiag(session, frame0);   // DIAG
+                        GraderDiag(session, frame0);   // DIAG
                         int views = orbit.Count > 0 ? orbit.Count : 1;
                         for (int v = 0; v < views; v++)
                         {
@@ -191,7 +194,7 @@ namespace OneLastDrive.Game
                             if (orbit.Count > 0)
                             {
                                 frame += "_a" + Mathf.RoundToInt(orbit[v]);
-                                var car = session.PlayerView.transform;
+                                var car = DiagTarget(session, frame) ?? session.PlayerView.transform;   // DIAG: -diagTarget
                                 var back = Quaternion.Euler(0f, car.eulerAngles.y + orbit[v], 0f) * Vector3.back;
                                 cam.transform.position = car.position + back * orbitDist + Vector3.up * orbitHeight;
                                 cam.transform.LookAt(car.position + Vector3.up * 0.8f);
@@ -608,6 +611,57 @@ namespace OneLastDrive.Game
             }
             Debug.Log(sb.ToString());
             foreach (var c in added) UnityEngine.Object.Destroy(c);
+        }
+
+        // ---------------------------------------------------------------- DIAG (diag-grass-capture only)
+
+        /// <summary>DIAG: -diagTarget substr: the orbit goes round the nearest object (not the player's car) whose name has substr.</summary>
+        private static Transform DiagTarget(DriveSession session, string frame)
+        {
+            string want = Arg("-diagTarget");
+            if (want == null) return null;
+            var me = session.PlayerView.transform;
+            Transform best = null; float bestD = float.MaxValue;
+            foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (!t.name.Contains(want) || t.IsChildOf(me)) continue;
+                if (t.parent != null && t.parent.name.Contains(want)) continue;   // the topmost match
+                float d = Vector3.Distance(t.position, me.position);
+                if (d < bestD) { bestD = d; best = t; }
+            }
+            Debug.Log($"[TargetDiag] {frame}: {(best == null ? "no " + want + " in the scene" : best.name + " at " + bestD.ToString("F1") + " m from the car")}");
+            return best;
+        }
+
+        /// <summary>DIAG: -diagPin side,fwd: hold the player's car at this offset in the boss's own frame, at its speed. -diagRam forces its side-ram.</summary>
+        private static void DiagPin(DriveSession session)
+        {
+            string pin = Arg("-diagPin");
+            var b = session.Sim.Boss;
+            if (pin == null || b == null || b.Removed) return;
+            var xy = pin.Split(',');
+            var w = b.Body.ToWorld(new System.Numerics.Vector2(float.Parse(xy[0], CultureInfo.InvariantCulture), float.Parse(xy[1], CultureInfo.InvariantCulture)));
+            var p = session.Sim.Player;
+            p.Position = new System.Numerics.Vector3(w.X, b.Body.Position.Y, w.Y);
+            p.Yaw = b.Body.Yaw; p.YawRate = 0f; p.Velocity = b.Body.Velocity;
+            if (Arg("-diagRam") != null) b.Pattern = BossPattern.SideRam;
+        }
+
+        /// <summary>DIAG: the boss's blade, ripper and wheels at this frame.</summary>
+        private static void GraderDiag(DriveSession session, string frame)
+        {
+            var b = session.Sim.Boss;
+            if (b == null || Arg("-diagGrader") == null) return;
+            var loc = b.Body.ToLocal(session.Sim.Player.Pos2);
+            var sb = new StringBuilder($"[GraderDiag] {frame}: active={b.Active} pattern={b.Pattern} speed={b.Body.Velocity.Length():F1} blade={b.Blade:F2} ripper={b.Ripper:F2} strike={b.StrikeTimer:F2} carLocal=({loc.X:F1},{loc.Y:F1})");
+            foreach (var v in UnityEngine.Object.FindObjectsByType<VehicleView>(FindObjectsSortMode.None))
+            {
+                if (v.Spec == null || v.Spec.Id != b.Body.Spec.Id) continue;
+                var f = typeof(VehicleView).GetField("_wheels", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                foreach (var t in (List<Transform>)f.GetValue(v)) sb.Append($" {t.name}={t.localEulerAngles.x:F0},{t.localEulerAngles.y:F0},{t.localEulerAngles.z:F0}");
+                foreach (var t in v.GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Blade") || t.name.StartsWith("Ripper")) sb.Append($" {t.name}@({t.localPosition.x:F2},{t.localPosition.y:F2},{t.localPosition.z:F2}) y{t.localEulerAngles.y:F0}");
+            }
+            Debug.Log(sb.ToString());
         }
     }
 }
