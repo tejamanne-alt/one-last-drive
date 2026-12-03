@@ -77,6 +77,10 @@ namespace OneLastDrive.Core.Levels
              .Add("boss_barrels", Speaker.Cal, "Watch the barrels.");
             b.Add("boss_ram", Speaker.June, "It's coming at us!")
              .Add("boss_ram", Speaker.Cal, "Here it comes. Brace.");
+            b.Add("boss_blade", Speaker.June, "The blade! Drop back by its wheels!")
+             .Add("boss_blade", Speaker.Cal, "Blade's coming out. Ease off.");
+            b.Add("boss_ripper", Speaker.June, "It's tearing up the road at us!")
+             .Add("boss_ripper", Speaker.Cal, "Don't sit behind the claws.");
             b.Add("boss_hooked", Speaker.June, "We're hooked! Do something!")
              .Add("boss_hooked", Speaker.Cal, "Hang on!");
             b.Add("boss_tank_down", Speaker.Cal, "One tank down.")

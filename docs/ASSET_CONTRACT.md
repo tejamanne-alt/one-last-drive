@@ -127,6 +127,13 @@ Gang and boss vehicles follow the same rules. The boss tow rig also has:
 | `WeakPoint.TankL`, `WeakPoint.TankR` | mesh | Exposed fuel tanks on each side, the targets for side rams |
 | `WeakPoint.Winch` | mesh | Rear winch drum |
 
+The boss grader (`dust_kings_grader`) has these in place of the crane, tanks and winch:
+
+| Node | Kind | Notes |
+| --- | --- | --- |
+| `Blade` | mesh | The blade and its circle under the middle, origin at the circle; slides across along X and turns about Y |
+| `Ripper` | mesh | The claws at the back, origin at their pivot; drops along Y and tips about X |
+
 ### Characters (`kit: characters`)
 
 Characters are **segmented puppets**, not skinned meshes, so the game can pose them
@@ -312,7 +319,13 @@ cars kit's `Front` marker. They all come from Meshy
   stripes with wobbling, outlined edges, and smeared filler between the map's pieces. `tools/blender/repaint.py`
   cleans the vehicles (not the wrecks) on import. It finds which point of the body each texel colours, then:
   - On the paint (the commonest colour near the configured one), dark lines such as panel gaps and dirt stay, and
-    light scratches and grain drop to a quarter, in all three maps.
+    light scratches and grain drop to a quarter, in all three maps. Meshy paints each crease as a dark hairline
+    with a pale one beside it, so the smooth paint under the detail is averaged only over texels close to the
+    paint's colour, and light detail keeps a quarter of its brightness only, in the paint's own hue. Before that, a
+    pale line ran beside every crease on the Stratos's yellow deck.
+  - A second body colour (the config's `panels`, now only the Stratos's black carbon roof and engine cover) is
+    cleaned the same way where the chase camera looks down on it. Its pale panel outlines were the brightest lines
+    on the car seen from behind. Its tyres, grilles and lenses are not touched.
   - Light dots of a few texels on dark grey trim (the Kestrel's tail panel) are removed.
   - Stripes (the config's `stripes`, now only the Kestrel's) are measured on the body: where across it they run,
     and over which panels. They are drawn again straight and even, as flat paint with no relief, over the paint
@@ -325,6 +338,14 @@ cars kit's `Front` marker. They all come from Meshy
     cleaned are the Stallion, Kestrel, Thoroughbred, Stratos and Volta (15 to 21%), and the raider and the bike.
 
   The wheel and lamp cuts read Meshy's own colours, from before the repaint, so the cars' shapes don't change.
+- **Lamps from their own faces.** `Light.Head` and `Light.Tail` are the car's own faces inside each lamp's box
+  (the config's `head`, `head_bars` and `tail`) whose colour is a lens's: bright for a headlamp, red for a tail
+  lamp. So a lamp glows with its own lens, segments and bezel. Where a lamp is painted on a few big faces of a flat
+  panel, too few to tell the lens by colour, the faces are cut along the box and then into triangles of 2 cm or a
+  third of the box, whichever is smaller, and looked at again. Until 3 Dec 2026 the Wanderer's two tail lamps (a red
+  pair over a white reversing lamp each, on five faces of its back wall) were drawn over as flat red boxes, and so
+  was the bike's. Only where no lens shows even then is a flat lamp drawn (the raider's, the tow rig's and the
+  bike's headlamps, and the tow rig's tail lamps).
 - **Real-world sizes.** Each vehicle is scaled to its real counterpart's length, and its catalog size
   (`VehicleSpec` width, length, height and wheelbase) matches the model: the Stratos 4.78 m, the
   Volta 4.26 m, the Kestrel 4.72 m, the Stallion 4.7 m, the Thoroughbred 4.75 m, the Coronet 5.3 m,
@@ -342,7 +363,8 @@ cars kit's `Front` marker. They all come from Meshy
   (`Wheel.FL`, `Wheel.RL`); its fuel tank is its `Hood`, its crash bars its `Bumper.F` and its engine
   covers its doors. The tow rig has four wheels, not six, and its crane (`Hook`, pivoting at the
   boom's foot), fuel tanks (`WeakPoint.TankL`, `WeakPoint.TankR`) and winch drum (`WeakPoint.Winch`)
-  are cut out of the body. The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
+  are cut out of the body. The grader has six wheels (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its blade
+  and ripper cut out (`Blade`, `Ripper`); its weathered yellow is left as Meshy painted it. The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
   fifth wheel as `Attach.Hitch`; the trailer has its two rear axles, its kingpin as `Attach.Hitch` and no
   hood, doors or headlights. Long vehicles (the Titan, the RV, the trailer) have their origin midway along
   their length rather than between the axles. The Coronet was built open, so it has no `Roof` to fold.

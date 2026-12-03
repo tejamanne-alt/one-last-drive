@@ -179,7 +179,7 @@ def maps_pixels(image):
     return buf.reshape(image.size[1], image.size[0], 4)
 
 
-def clean_wheel(wheel, nm, hub, r, round_=True, caliper=None, color=None):
+def clean_wheel(wheel, nm, hub, r, lugs=False, caliper=None, color=None):
     """A Meshy wheel cut away whole, made fit to spin: trued into a circle (true_round; not a mud tyre, whose lugs are
     its outline) with the tread Meshy left out under the fender built (fill_tread), and its brake caliper (faces whose
     colour passes ``caliper``, read under each face's middle) split off as ``Caliper.<corner>``, which steers with the
@@ -187,12 +187,11 @@ def clean_wheel(wheel, nm, hub, r, round_=True, caliper=None, color=None):
     the cars should match their reference sheets (art/references/<car>_views.png), the alloys most of all; Meshy built
     its rims from those sheets, so its wheels are kept, and only the cut is cleaned up."""
     thaw_normals(wheel)
-    if round_:
+    if not lugs:
         true_round(wheel, hub, r)
     if caliper is not None:
         split_caliper(wheel, nm, hub, caliper, color)
-    if round_:
-        fill_tread(wheel, hub, r, color)
+    fill_tread(wheel, hub, r, color, lugs)
 
 
 def split_caliper(wheel, nm, hub, caliper, color):
@@ -298,37 +297,127 @@ def tyre_faces(obj, sel, near, hub, r, color):
     return sorted(i for i in keep if not roof(i))
 
 
-def lamp_lens(name, boxes, facing, end_y, color, test):
-    """The lamps as the car's own faces: those facing out of the front (facing -1) or back (+1) within 35 cm of that end,
-    inside a lamp's box ((centre, half width, half height) across the car), whose colour passes ``test`` (a headlamp's
-    lens bright, a tail lamp's red), from the body, hood or bumper. They become ``name``, glowing with their texture
-    (the emissive part on a textured face), so a lamp keeps its lens and reflector. A flat glowing disc or square laid
-    over each lamp hid them: the Kestrel's tail lights read as a flat pale square in the game (2 Dec 2026). Returns
-    the new part, or None where no lamp faces were found."""
-    pieces = []
-    for src in ("Body", "Bumper.F", "Hood"):
-        obj = bpy.data.objects.get(src)
-        if obj is None:
-            continue
-        ids = [p.index for p in obj.data.polygons
-               if p.normal.y * facing > 0.3 and abs(p.center.y - end_y) < 0.35
-               and any(abs(p.center.x - c.x) <= hw and abs(p.center.z - c.z) <= hh for c, hw, hh in boxes)
-               and test(face_color(obj, p.index, color))]
-        if ids:
-            pieces.append((obj, split(obj, ids, name + "." + src)))
-    if sum(len(o.data.polygons) for _, o in pieces) < 6:
-        for src, o in pieces:   # too few to be a lamp: back where they came from
-            join_into(src, o)
+def lamp_lens(name, boxes, facing, bvh, color, test):
+    """The lamps as the car's own faces: those facing out of the front (facing -1) or back (+1) at the lamp's own
+    surface, inside a lamp's box ((centre, half width, half height) across the car), whose colour passes ``test`` (a
+    headlamp's lens bright, a tail lamp's red), from the body, hood or bumper. They become ``name``, glowing with their
+    texture (the emissive part on a textured face), so a lamp keeps its lens and reflector. A flat glowing disc or
+    square laid over each lamp hid them: the Kestrel's tail lights read as a flat pale square in the game (2 Dec 2026).
+    Returns the new part, or None where no lamp faces were found.
+
+    The lamp's surface is found by casting at it from outside (lamp_depth), not taken from the end of the vehicle:
+    within 35 cm of the end missed every lamp set back behind something standing out further, so they were drawn as
+    flat discs and boxes instead. The raider's headlamps sit 42 to 47 cm behind its spiked plough, the tow rig's a
+    metre behind its plough and its tail lamps 56 cm in front of its boom's end, and the chopper's 70 cm behind its
+    front tyre (Blender check, 3 Dec 2026; owner, 3 Dec 2026: "Fix the issue with the The raider's, tow rig's and
+    bike's headlamps and the tow rig's tail lamps").
+
+    A lamp painted on a flat panel can lie on a few big faces, too few to tell its lens by colour: the Wanderer's
+    two tail lamps, a red pair over a white reversing lamp each, lay on five faces of its flat back wall, and were
+    drawn over as flat red boxes (Blender check, 3 Dec 2026). Then the faces over the boxes are cut finer and looked
+    at again."""
+    objs = [o for o in map(bpy.data.objects.get, ("Body", "Bumper.F", "Hood")) if o is not None]
+    depths = [lamp_depth(bvh, c, hw, hh, facing) for c, hw, hh in boxes]
+
+    def at_end(normal, centre):
+        """Facing out at one of the lamps' surfaces (within its size of it, at most 15 cm: a lamp's dome and bezel,
+        not the fork or grille behind it)."""
+        return normal.y * facing > 0.3 and any(
+            d is not None and abs(centre.y - d) < min(0.15, max(0.05, hw, hh)) and abs(centre.x - c.x) <= 2 * hw
+            and abs(centre.z - c.z) <= 2 * hh for (c, hw, hh), d in zip(boxes, depths))
+
+    def lens(obj):
+        return [p.index for p in obj.data.polygons if at_end(p.normal, p.center)
+                and any(abs(p.center.x - c.x) <= hw and abs(p.center.z - c.z) <= hh for c, hw, hh in boxes)
+                and test(face_color(obj, p.index, color))]
+    found = [(o, lens(o)) for o in objs]
+    if sum(len(ids) for _, ids in found) < 6:
+        before = [(o, o.data.copy()) for o in objs]
+        for o in objs:
+            finer(o, boxes, at_end)
+        found = [(o, lens(o)) for o in objs]
+        lit = sum(len(ids) for _, ids in found) >= 6
+        for o, me in before:
+            if lit:
+                bpy.data.meshes.remove(me)
+            else:                   # no lamp there all the same: its faces as they were
+                cut, kept = o.data, o.data.name
+                o.data = me
+                bpy.data.meshes.remove(cut)
+                me.name = kept
+    if sum(len(ids) for _, ids in found) < 6:
         print("  %s: no lamp faces found, drawn instead" % name)
         return None
-    lamp = pieces[0][1]
-    for _, o in pieces[1:]:
+    pieces = [split(o, ids, name + "." + o.name) for o, ids in found if ids]
+    lamp = pieces[0]
+    for o in pieces[1:]:
         join_into(lamp, o)
     lamp.name = lamp.data.name = name
     part = lamp.data.uv_layers["UVPart"].data
     for loop in lamp.data.loops:
         part[loop.index].uv = (float(K.PART_EMISSIVE), 1.0)
     return lamp
+
+
+def lamp_depth(bvh, c, hw, hh, facing):
+    """Where a lamp's face lies along the vehicle: the middle of five casts in from outside, at its centre and halfway
+    to each edge (one ray could pass a lamp's rim, or meet a plough's top bar or a bumper before it). None if all
+    miss."""
+    ys = []
+    for dx, dz in ((0, 0), (hw / 2, 0), (-hw / 2, 0), (0, hh / 2), (0, -hh / 2)):
+        hit = bvh.ray_cast(Vector((c.x + dx, facing * 50.0, c.z + dz)), Vector((0, -facing, 0)), 100.0)[0]
+        if hit is not None:
+            ys.append(hit.y)
+    return sorted(ys)[len(ys) // 2] if ys else None
+
+
+def finer(obj, boxes, at_end, size=0.02):
+    """Cuts the faces of ``obj`` that pass ``at_end`` (normal, centre) along the edges of each box ((centre, half
+    width, half height) across the car), then halves the edges of those inside a box until none is longer than
+    ``size`` or a third of the box's half width or height (the bike's lamp, 7 cm high, came out saw-toothed at
+    2 cm). Flat faces stay flat and the map runs on over them. Halving every face that reached into a box cut the
+    Wanderer's back wall fine far round its lamps (2,000 triangles more; Blender check, 3 Dec 2026).
+
+    The body's fixed normals (freeze_normals) are carried over as plain vectors and fixed again: the new corners
+    blended their stored form instead, and a triangle of the Wanderer's reversing lamp lit pale (the same check)."""
+    me = obj.data
+    me.attributes.new("finer_normal", "FLOAT_VECTOR", "CORNER").data.foreach_set(
+        "vector", [c for n in me.corner_normals for c in n.vector])
+    bm = bmesh.new()
+    bm.from_mesh(me)
+
+    def over(c, hw, hh, inside=False):
+        """The faces at the end reaching into the box, or (``inside``) lying in it."""
+        found = []
+        for f in bm.faces:
+            if not at_end(f.normal, f.calc_center_median()):
+                continue
+            xs, zs = [v.co.x - c.x for v in f.verts], [v.co.z - c.z for v in f.verts]
+            if inside:
+                ok = max(map(abs, xs)) <= hw + 1e-5 and max(map(abs, zs)) <= hh + 1e-5
+            else:
+                ok = min(xs) < hw and max(xs) > -hw and min(zs) < hh and max(zs) > -hh
+            if ok:
+                found.append(f)
+        return found
+    for c, hw, hh in boxes:
+        for co, no in (((c.x - hw, 0, 0), (1, 0, 0)), ((c.x + hw, 0, 0), (1, 0, 0)),
+                       ((0, 0, c.z - hh), (0, 0, 1)), ((0, 0, c.z + hh), (0, 0, 1))):
+            faces = over(c, hw, hh)
+            geom = faces + list({e for f in faces for e in f.edges}) + list({v for f in faces for v in f.verts})
+            bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no)
+    for _ in range(6):         # in triangles: an uneven polygon left by the cuts kept its size (a red one reached
+        inside = [f for c, hw, hh in boxes for f in over(c, hw, hh, inside=True)]   # over the white lamp below)
+        bmesh.ops.triangulate(bm, faces=inside)
+        long = {e for c, hw, hh in boxes for f in over(c, hw, hh, inside=True) for e in f.edges
+                if e.calc_length() > min(size, hw / 3, hh / 3)}
+        if not long:
+            break
+        bmesh.ops.subdivide_edges(bm, edges=list(long), cuts=1, use_grid_fill=True)
+    bm.to_mesh(me)
+    bm.free()
+    me.normals_split_custom_set([tuple(Vector(a.vector).normalized()) for a in me.attributes["finer_normal"].data])
+    me.attributes.remove(me.attributes["finer_normal"])
 
 
 def join_into(target, other):
@@ -582,13 +671,13 @@ def true_round(wheel, hub, r, rim=0.6, bins=120):
     me.update()
 
 
-def fill_tread(wheel, hub, r, color, steps=90, lanes=8):
+def fill_tread(wheel, hub, r, color, lugs=False, steps=90, lanes=8):
     """Builds the tread Meshy left out. Where a fender hid the top of a tyre, Meshy made only what showed: the
     Coronet's and Stratos's front tyres were a U, open over the top, and the Thoroughbred's had no top to the inboard
     half of their tread. Spun, the open part turned into view, a hole onto the inside of the far sidewall (Blender
     check, 3 Dec 2026). Cast out from inside the tread every 4 degrees in eight lanes across it: wherever no tyre is
     met, a band of rubber (the tyre's own darker tone) is laid at that lane's tread radius, a cell further each way,
-    just under the ragged edge of the tread that is there."""
+    just under the ragged edge of the tread that is there. A mud tyre takes its own lugs instead (copy_lugs)."""
     me = wheel.data
     co = [v.co for v in me.vertices]
     xs = sorted(v.x for v in co if math.hypot(v.y - hub.y, v.z - hub.z) > 0.92 * r)
@@ -620,7 +709,7 @@ def fill_tread(wheel, hub, r, color, steps=90, lanes=8):
                 break
             radius[k], last = 0.99 * rk, k
     holes = {(a % steps, k) for k in radius for a0 in range(steps) if hit[k][a0] is None for a in (a0 - 1, a0, a0 + 1)}
-    if not holes:
+    if not holes or lugs and copy_lugs(wheel, hub, holes, hit, steps, lambda x: int((x - x0) / (x1 - x0) * lanes)):
         return
     edge = {k: radius.get(k - 1, radius[k]) * 0.5 + radius[k] * 0.5 for k in radius}
     edge.update({k + 1: radius.get(k + 1, radius[k]) * 0.5 + radius[k] * 0.5 for k in radius})
@@ -641,6 +730,45 @@ def fill_tread(wheel, hub, r, color, steps=90, lanes=8):
     wheel.select_set(True)
     bpy.context.view_layer.objects.active = wheel
     bpy.ops.object.join()
+
+
+def copy_lugs(wheel, hub, holes, hit, steps, lane_of):
+    """Fills a mud tyre's holes with its own lugs: the tread faces of the stretch that lines up best with the hole's
+    edges (the depths cast round them match, so the lugs run on across the join), turned round into it. The tow rig's
+    front tyres had a hole over the top where the fender hid them, and a band of plain rubber there would read as a
+    bald patch among the lugs (Blender check, 3 Dec 2026). False when no stretch of whole tread is free to copy."""
+    span = {a for a, _ in holes}
+    ring = {(a + d) % steps for a in span for d in range(-5, 6)} - span
+    lanes = {k for _, k in holes}
+    best = None
+    for j in range(1, steps):
+        if any(hit[k][(a + j) % steps] is None for a, k in holes):
+            continue
+        pairs = [(hit[k][a], hit[k][(a + j) % steps]) for a in ring for k in lanes]
+        pairs = [(p, q) for p, q in pairs if p is not None and q is not None]
+        err = sum((p - q) ** 2 for p, q in pairs) / max(1, len(pairs))
+        if best is None or err < best[0]:
+            best = (err, j)
+    if best is None:
+        return False
+    j = best[1]
+    bm = bmesh.new()
+    bm.from_mesh(wheel.data)
+
+    def cell(f):
+        c = f.calc_center_median() - hub
+        return int((math.atan2(c.z, c.y) % (2 * math.pi)) / (2 * math.pi) * steps) % steps, lane_of(c.x + hub.x)
+    r_tread = max((v.co - hub).yz.length for v in bm.verts)
+    # A step wider each way than the hole, so the copy overlaps the ragged edge round it (a thin seam showed).
+    wide = {((a + d) % steps, k) for a, k in holes for d in (-1, 0, 1)}
+    pick = [f for f in bm.faces if (f.calc_center_median() - hub).yz.length > 0.8 * r_tread
+            and ((cell(f)[0] - j) % steps, cell(f)[1]) in wide]
+    dup = bmesh.ops.duplicate(bm, geom=pick)
+    bmesh.ops.rotate(bm, verts=[g for g in dup["geom"] if isinstance(g, bmesh.types.BMVert)], cent=hub,
+                     matrix=Matrix.Rotation(-2 * math.pi * j / steps, 3, "X"))
+    bm.to_mesh(wheel.data)
+    bm.free()
+    return True
 
 
 def fit_wheel(points, hub_x, side, ground):
@@ -893,7 +1021,7 @@ def import_car(name, length, display, extra):
             hit = ray(bvh, (x, front_y - 1.0, lamp_z), (0, 1, 0))
             yy = (hit.y if hit else front_y + 0.12) - 0.004
             heads.append(((x, yy, lamp_z), 0.034 * s, None))
-    if not lamp_lens("Light.Head", [(Vector(c), r_ * 1.15, r_ * 1.15) for c, r_, _ in heads], -1, front_y, color,
+    if not lamp_lens("Light.Head", [(Vector(c), r_ * 1.15, r_ * 1.15) for c, r_, _ in heads], -1, bvh, color,
                      lambda c: max(c) > 0.45):
         glow("Light.Head", heads, "head")
     tail_z = (0.03 - (-0.2947)) * s
@@ -903,7 +1031,7 @@ def import_car(name, length, display, extra):
         hit = ray(bvh, (x, rear_y + 1.0, tail_z), (0, -1, 0))
         yy = (hit.y if hit else rear_y - 0.12) + 0.004
         tails.append(((x, yy, tail_z), (0.16 * s, 0.032 * s), None))
-    if not lamp_lens("Light.Tail", [(Vector(c), w_ * 0.6, h_ * 0.75) for c, (w_, h_), _ in tails], 1, rear_y, color,
+    if not lamp_lens("Light.Tail", [(Vector(c), w_ * 0.6, h_ * 0.75) for c, (w_, h_), _ in tails], 1, bvh, color,
                      lambda c: c[0] > 0.3 and c[0] > 1.6 * c[1] and c[0] > 1.6 * c[2]):
         glow("Light.Tail", tails, "tail")
 
@@ -985,8 +1113,9 @@ def import_vehicle(name, length, display, extra, cfg):
     from ``cfg``, measured on the model in Meshy space (length along X, front at -X, Z up; Y across, +Y being the
     vehicle's right). Optional in ``cfg``: ``origin`` "centre" (midway along the length, for long overhangs: trucks,
     the RV, the trailer), ``parts`` cut out on their own (the tow rig's crane, tanks and winch), no ``hood`` /
-    ``bumper`` / ``door`` (the trailer has none), ``head_bars`` for light-bar headlights, and ``extra_nodes``
-    (a hitch). A vehicle with no front wheels (the trailer) gets a wheelbase of 0.
+    ``bumper`` / ``door`` (the trailer has none), ``head_bars`` for light-bar headlights, ``extra_nodes``
+    (a hitch), and ``repaint`` False to leave its maps as Meshy painted them (the grader). A vehicle with no front
+    wheels (the trailer) gets a wheelbase of 0.
     """
     src = source("cars", name)
     K.reset_scene()
@@ -1047,7 +1176,8 @@ def import_vehicle(name, length, display, extra, cfg):
     smooth(body)
     freeze_normals(body)
     color = maps_pixels(image[0])       # Meshy's own colours (as import_car)
-    print("  repaint:", RP.repaint(body, image, extra["paint"], cfg.get("stripes")))
+    if cfg.get("repaint", True):
+        print("  repaint:", RP.repaint(body, image, extra["paint"], cfg.get("stripes"), cfg.get("panels")))
 
     # Wheels: the tyre, rim and hub inside the tyre's radius, within its lateral band (so a fork, a sissy bar or an
     # exhaust passing the wheel stays put). A car's wheel comes away whole (clean_wheel) and is trued round; the arch
@@ -1075,6 +1205,12 @@ def import_vehicle(name, length, display, extra, cfg):
                                       and abs(m.x - cx) < reach
                                       and math.hypot(m.x - cx, m.z - (ground + r)) < r * cut))
         lips = side and not cfg.get("lugs")
+        if side and not lips:
+            # A mud tyre takes a face only if all of it lies inside the cut. Long slivers of fender and mud flap whose
+            # middles fell inside came away whole and stood out past the tread, spinning with it (the Ridgeback's front
+            # wheels, the tow rig's rears; Blender check, 3 Dec 2026).
+            h0, r0, vs = C(cx, 0, ground + r), r * s * cut, body.data.vertices
+            sel = [i for i in sel if all((vs[j].co - h0).yz.length < r0 for j in body.data.polygons[i].vertices)]
         if lips:
             # The fender's lip hugging the tyre stays with the body, eased out just clear of it, and the tread standing
             # proud of the cut comes away with the wheel (tyre_faces). Not on a mud tyre, whose muddy tread is as bright.
@@ -1094,7 +1230,7 @@ def import_vehicle(name, length, display, extra, cfg):
             hub.y = (min(ys) + max(ys)) / 2
         hubs[nm] = hub.copy()
         if side:
-            clean_wheel(w, nm, hub, rm, round_=not cfg.get("lugs"), caliper=cfg.get("caliper"), color=color)
+            clean_wheel(w, nm, hub, rm, lugs=cfg.get("lugs", False), caliper=cfg.get("caliper"), color=color)
             made.append((hub.copy(), rm, (band[1] - band[0]) * s * 1.04, side))
             # Scraps of tyre Meshy fused into the arch's lip just outside the cut: dark rubber faces left standing
             # in a jagged line over the wheel. They go, and the arch's dark liner shows clean behind.
@@ -1177,10 +1313,10 @@ def import_vehicle(name, length, display, extra, cfg):
     # found.
     boxes = ([(C(0, y, z), rad * s * 1.15, rad * s * 1.15) for y, z, rad in cfg.get("head", [])]
              + [(C(0, y, z), w * s * 0.6, h * s * 0.9) for y, z, w, h in cfg.get("head_bars", [])])
-    if heads and not lamp_lens("Light.Head", boxes, -1, front_y, color, lambda c: max(c) > 0.45):
+    if heads and not lamp_lens("Light.Head", boxes, -1, bvh, color, lambda c: max(c) > 0.45):
         glow("Light.Head", heads, "head")
     boxes = [(C(0, y, z), w * s * 0.6, h * s * 0.75) for y, z, w, h in cfg.get("tail", [])]
-    if tails and not lamp_lens("Light.Tail", boxes, 1, rear_y, color,
+    if tails and not lamp_lens("Light.Tail", boxes, 1, bvh, color,
                                lambda c: c[0] > 0.3 and c[0] > 1.6 * c[1] and c[0] > 1.6 * c[2]):
         glow("Light.Tail", tails, "tail")
 
@@ -1328,7 +1464,8 @@ CORONET = {
               "seat2": (-0.02, 0.13, 0.0), "exhaust": (0.9, -0.2, -0.24)},
 }
 STRATOS = {
-    "tris": 40000, "caliper": lambda r, g, b: r > 0.5 and g > 0.38 and b < 0.3 and r - b > 0.35,   # yellow
+    "tris": 40000, "panels": "#1A1A1A",     # its black carbon roof and engine cover, cleaned as the paint is (repaint)
+    "caliper": lambda r, g, b: r > 0.5 and g > 0.38 and b < 0.3 and r - b > 0.35,   # yellow
     "wheels": _car_wheels(-0.504, 0.601, (0.261, 0.393), (0.259, 0.398), 0.14, 0.135),
     "hood": lambda m, n: _box(-0.85, -0.38, -0.05, 0.2, 0.0, 0.36)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.82, -0.24, -0.02),
@@ -1384,6 +1521,30 @@ TITAN = {
     "extra_nodes": {"Attach.Hitch": (0.61, 0.0, -0.12)},   # the fifth wheel, between the rear axles
     "nodes": {"front_z": -0.25, "grille_z": -0.1, "seat": (-0.40, -0.146, 0.004),
               "seat2": (-0.40, 0.146, 0.004), "exhaust": (-0.33, -0.27, 0.46)},
+}
+# Page 5's boss, the Dust Kings' road grader (Meshy built it nose to -X, as the others): a front axle under the
+# gooseneck and a tandem behind the cab, all on lugged tyres; its blade (two moldboards crossed under the circle) and
+# the ripper on its tail are cut out on their own, to swing (owner, 3 Dec 2026: "the heavy vehicle's wheels,
+# attacking parts are not functioning"). It was one still mesh, its wheels not cut out.
+GRADER = {
+    "tris": 14000, "origin": "centre", "wheel_cut": 1.06, "lugs": True,
+    "repaint": False,       # its weathered yellow left as Meshy painted it, as it was
+    "wheels": [("Wheel.FL", -0.822, (0.115, 0.22), 0.13), ("Wheel.FR", -0.822, (0.115, 0.22), 0.13),
+               ("Wheel.RL", 0.265, (0.157, 0.29), 0.14), ("Wheel.RR", 0.265, (0.157, 0.29), 0.14),
+               ("Wheel.RL2", 0.555, (0.157, 0.29), 0.14), ("Wheel.RR2", 0.555, (0.157, 0.29), 0.14)],
+    # The blade: everything under the drawbar between the axles (its lower edge is at z -0.2), and the teeth along the
+    # moldboards' tops off the drawbar's line; it turns about the middle of its circle. The ripper: the beam, tines and
+    # links behind the counterweight, hinged at the frame's lower pin (the ladder above it stays).
+    "parts": [
+        ("Blade", lambda m, n: -0.64 <= m.x <= 0.005 and (m.z < -0.205 or (m.z < -0.165 and abs(m.y) > 0.085)),
+         (-0.18, 0.0, -0.22)),
+        ("Ripper", lambda m, n: (m.x > 0.725 and m.z < -0.105) or (m.x > 0.80 and m.z < 0.0), (0.735, 0.0, -0.15)),
+    ],
+    # the four caged work lamps on the cab's roof, and the two small ones under its brim
+    "head": [(0.109, 0.34, 0.026), (0.037, 0.34, 0.026), (-0.035, 0.34, 0.026), (-0.111, 0.34, 0.026),
+             (0.073, 0.28, 0.012), (-0.075, 0.28, 0.012)],
+    "nodes": {"front_z": 0.0, "grille_z": -0.03, "seat": (0.17, 0.0, 0.06), "seat2": (0.17, 0.06, 0.06),
+              "exhaust": (0.505, 0.0, 0.31)},
 }
 TRAILER = {
     "tris": 6000, "origin": "centre", "texture_px": 1024,
@@ -1970,10 +2131,9 @@ OVERRIDES = {
     ("route66", "ferris_wheel"): import_static("ferris_wheel", "Ferris Wheel", "landmark", ("height", 27.0), 14000),
     ("route66", "roller_coaster"): import_static("roller_coaster", "Roller Coaster", "landmark", ("width", 48.0), 14000),
     ("route66", "pier_boat"): import_static("pier_boat", "Fishing Boat", "landmark", ("width", 14.0), 8000),
-    # Page 5's boss: the Dust Kings' road grader (Meshy built it nose to -X). Its wheels aren't cut out yet: they don't turn.
-    ("cars", "dust_kings_grader"): import_static("dust_kings_grader", "Dust Kings Grader", "vehicle", ("length", 8.5), 12000,
-                                                 kit="cars", turn=90.0, front=True,
-                                                 extra={"kind": "car", "brand": "Dust Kings", "paint": "#FFFFFF"}),
+    # Page 5's boss: the Dust Kings' road grader (GRADER).
+    ("cars", "dust_kings_grader"): vehicle("dust_kings_grader", 8.5, "Dust Kings Grader",
+                                           {"kind": "boss", "brand": "Dust Kings", "paint": "#FFFFFF"}, GRADER),
     # the windmill's wheel: the front slab of its head (Meshy units: y < -0.185 above the platform)
     ("route66", "windmill"): import_static("windmill", "Farm Windmill", "landmark", ("height", 9.5), 12000,
                                            rotor=lambda c, n: c.y < -0.185 and c.z > 0.36),

@@ -316,6 +316,9 @@ namespace OneLastDrive.Core
         public float LastHitTime = -10f;
         public float StuckTimer, ReverseTimer;
         public int Whips;              // tail-whips taken in its back wheels (a grader's)
+        public float Blade;            // a grader's blade swung out to a side, -1 its left .. 1 its right
+        public float Ripper;           // a grader's ripper, 0 up .. 1 down in the road
+        public float StrikeTimer;      // a grader: till its blade or ripper can hit again
 
         public bool HookDisabled => Winch <= 0f || Def.Whips > 0;
         public float Health01 => Def.Whips > 0 ? 1f - Whips / (float)Def.Whips
@@ -431,6 +434,7 @@ namespace OneLastDrive.Core
             }
             if (b.Pattern != BossPattern.HookWindup && b.Pattern != BossPattern.HookSwing)
                 b.HookAngle = MathX.MoveTowards(b.HookAngle, 0f, dt * 1.5f);
+            if (b.Def.Whips > 0) GraderTools(b, dt);
 
             float bound = main.HalfWidth + 0.5f;
             targetD = MathX.Clamp(targetD, -bound, bound);
@@ -474,7 +478,7 @@ namespace OneLastDrive.Core
                 {
                     b.Pattern = BossPattern.SideRam; b.PatternTimer = 2.2f;
                     _sim.Emit(new SimEvent(SimEventType.BossTelegraph, b.Body.Position, 1f, 2, "ram"));
-                    _sim.Bark("boss_ram", 0f);
+                    _sim.Bark(b.Def.Whips > 0 ? "boss_blade" : "boss_ram", 0f);
                 }
                 else b.PatternTimer = _rng.Range(2f, 3.5f);
                 return;
@@ -496,6 +500,47 @@ namespace OneLastDrive.Core
                 b.Pattern = BossPattern.SideRam; b.PatternTimer = 2.2f;
                 _sim.Emit(new SimEvent(SimEventType.BossTelegraph, b.Body.Position, 1f, 2, "ram"));
                 _sim.Bark("boss_ram", 0f);
+            }
+        }
+
+        /// <summary>
+        /// A grader's blade and ripper (owner, 3 Dec 2026: "the heavy vehicle's wheels, attacking parts are not
+        /// functioning"). In a side-ram its blade swings out to the car's side and strikes whatever is level with its front
+        /// half, once a ram: drop back beside its back wheels, where the tail-whips land, and it misses. A car tailing it
+        /// gets the ripper, dropped into the road and throwing the tarmac back.
+        /// </summary>
+        private void GraderTools(BossUnit b, float dt)
+        {
+            var body = b.Body;
+            var spec = body.Spec;
+            var p = _sim.Player;
+            Vector2 local = body.ToLocal(p.Pos2);
+            float side = local.X < 0f ? -1f : 1f;
+            bool ram = b.Pattern == BossPattern.SideRam;
+            b.Blade = MathX.MoveTowards(b.Blade, ram ? side : 0f, dt * (ram ? 1.6f : 0.8f));
+            bool tailing = local.Y < -spec.HalfLength && local.Y > -spec.HalfLength - 14f && MathX.Abs(local.X) < spec.HalfWidth + 2.5f;
+            if (tailing && b.Ripper <= 0f) _sim.Bark("boss_ripper", 12f);
+            b.Ripper = MathX.MoveTowards(b.Ripper, tailing ? 1f : 0f, dt * 1.5f);
+            b.StrikeTimer -= dt;
+            if (b.StrikeTimer > 0f) return;
+            // The blade reaches 1.2 m past the grader's side when swung right out; it spans its front half, 0 to 3 m ahead
+            // of its middle.
+            float near = MathX.Abs(local.X) - p.Spec.HalfWidth;
+            if (b.Blade * side > 0.7f && near < spec.HalfWidth + 1.2f * MathX.Abs(b.Blade)
+                && local.Y > -p.Spec.HalfLength && local.Y < 3f + p.Spec.HalfLength)
+            {
+                b.StrikeTimer = 2.4f;
+                Vector2 at = p.Pos2 - body.Right * (side * p.Spec.HalfWidth);
+                p.Velocity += body.Right * (side * 3f);
+                p.YawRate += side * 0.6f;
+                _sim.DamagePlayer(0.04f, p.ZoneOf(at), true, "boss_blade");
+                _sim.Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(at, p.Position.Y + 0.8f), 18f, -1, "SKRANNG!"));
+            }
+            else if (b.Ripper > 0.8f)
+            {
+                b.StrikeTimer = 0.5f;
+                _sim.DamagePlayer(0.012f, HitZone.Front, true, "boss_ripper");
+                _sim.Emit(new SimEvent(SimEventType.CarImpact, MathX.X0Z(p.Pos2 + p.Forward * p.Spec.HalfLength, p.Position.Y + 1f), 5f, -1, "TOK"));
             }
         }
 
