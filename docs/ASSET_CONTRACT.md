@@ -54,7 +54,7 @@ UV2.y is 0, except on a textured model's faces, where it is 1 (see "Meshy models
 | --- | --- | --- |
 | 0 | Base | Vertex colour times atlas, as is |
 | 1 | Paint | Multiplied by `_PaintColor` (vertex colour should be near white) |
-| 2 | Emissive | Neon, lamps, tail lights: `_EmissionColor` times vertex colour, unlit, brighter at night |
+| 2 | Emissive | Neon, lamps, tail lights: `_EmissionColor` times vertex colour, unlit, brighter at night (a lamp with its own map, a Meshy car's lens, at most 1.6 times its map, so the lens's detail shows) |
 | 3 | Glass | Dark tinted, glossy rim, slightly see-through look (still opaque) |
 | 4 | Skin | Multiplied by `_SkinColor` (zombies get sick green) |
 | 5 | Cloth | Multiplied by `_ClothColor` (outfit variety) |
@@ -306,6 +306,25 @@ cars kit's `Front` marker. They all come from Meshy
   from their own colour map (`tools/blender/derived_normal.py`, written by `r66_common.build` on every rebuild). The
   colour map's dark lines are the recesses (mortar, board edges, shingle rows, window gaps), so they shade under a
   low sun instead of reading as paint (owner, 29 Nov 2026: "Their textures are very bad").
+- **Cleaned paint and redrawn stripes** (since 3 Dec 2026; owner, of the Kestrel on the phone: "The stripes on the
+  car are of very low quality. Even the car look like having low quality texture"). Meshy paints each car's map at
+  about 285 texels a metre, close to what the phone shows behind the car, so its flaws show: fine scratches, speckle,
+  stripes with wobbling, outlined edges, and smeared filler between the map's pieces. `tools/blender/repaint.py`
+  cleans the vehicles (not the wrecks) on import. It finds which point of the body each texel colours, then:
+  - On the paint (the commonest colour near the configured one), dark lines such as panel gaps and dirt stay, and
+    light scratches and grain drop to a quarter, in all three maps.
+  - Light dots of a few texels on dark grey trim (the Kestrel's tail panel) are removed.
+  - Stripes (the config's `stripes`, now only the Kestrel's) are measured on the body: where across it they run,
+    and over which panels. They are drawn again straight and even, as flat paint with no relief, over the paint
+    beside them. Faces turned to the side (the bonnet scoop's) and chrome or lenses at a stripe's end keep their
+    paint.
+  - The filler round every piece is rebuilt from the piece's own edge.
+  - A map where the colour found covers more than a third of the map is left as Meshy painted it, because there it
+    is not the paint alone. The Titan, its trailer, the Coronet, the Ridgeback, the Wanderer and the tow rig (49 to
+    70%) share their colour with grey trim, chassis, dirt or rust, and cleaning it blurred those to mud. The cars
+    cleaned are the Stallion, Kestrel, Thoroughbred, Stratos and Volta (15 to 21%), and the raider and the bike.
+
+  The wheel and lamp cuts read Meshy's own colours, from before the repaint, so the cars' shapes don't change.
 - **Real-world sizes.** Each vehicle is scaled to its real counterpart's length, and its catalog size
   (`VehicleSpec` width, length, height and wheelbase) matches the model: the Stratos 4.78 m, the
   Volta 4.26 m, the Kestrel 4.72 m, the Stallion 4.7 m, the Thoroughbred 4.75 m, the Coronet 5.3 m,

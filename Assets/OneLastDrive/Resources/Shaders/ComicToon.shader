@@ -156,7 +156,12 @@ Shader "OneLastDrive/ComicToon"
         // Neon, lamps, tail lights: they shine past white, marked in alpha too; the post pass blooms them.
         if (part > 1.5 && part < 2.5)
         {
-            float3 e = albedo * max(_OLD_NeonBoost, 1.0) * 2.2;
+            float glow = max(_OLD_NeonBoost, 1.0) * 2.2;
+            // A lamp with its own map (a Meshy car's lens, red ribs and chrome bezel) glows no more than 1.6 times its
+            // map: at 2.2 times, and 4.8 at night, the tail lights burned to flat salmon blocks (owner, 3 Dec 2026, of
+            // the Kestrel: "Even the car look like having low quality texture").
+            if (i.color.a > 0.5) glow = min(glow, 1.6);
+            float3 e = albedo * glow;
             e = lerp(e, _OLD_FogColor.rgb, fog * 0.5);
             return float4(e, 1.0);
         }

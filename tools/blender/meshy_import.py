@@ -31,10 +31,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bmesh  # noqa: E402
 import bpy  # noqa: E402
+import numpy as np  # noqa: E402
 from mathutils import Matrix, Quaternion, Vector  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 
 import kit_lib as K  # noqa: E402
+import repaint as RP  # noqa: E402
 from kit_lib import MeshBuilder  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -69,8 +71,14 @@ def textured(obj):
 
 
 def save_image(image, path, size, quality=90):
-    """Writes an image as a JPEG of ``size`` pixels square (colour maps as they are; data maps' values untouched)."""
-    img = image.copy()
+    """Writes an image as a JPEG of ``size`` pixels square (colour maps as they are; data maps' values untouched).
+    From its pixels as they are now: a copy of an image packed in the glTF reloads it, and wrote the Meshy maps
+    unrepainted (repaint.py, 3 Dec 2026)."""
+    w, h = image.size
+    buf = np.empty(w * h * 4, np.float32)
+    image.pixels.foreach_get(buf)
+    img = bpy.data.images.new(image.name + ".save", w, h, alpha=True)
+    img.pixels.foreach_set(buf)
     if img.size[0] != size:
         img.scale(size, size)
     img.filepath_raw = path
@@ -166,7 +174,6 @@ def tri_count(objs):
 
 def maps_pixels(image):
     """A colour map's pixels as a (height, width, 4) array, for reading the colour under a face."""
-    import numpy as np
     buf = np.empty(len(image.pixels), np.float32)
     image.pixels.foreach_get(buf)
     return buf.reshape(image.size[1], image.size[0], 4)
@@ -377,6 +384,23 @@ def well(b, bvh, hub, r, w, side):
     for d, qq in pts:
         h = bvh.ray_cast(Vector((x_face, hub.y, hub.z)) + d * qq, Vector((side, 0, 0)), abs(x_out - x_face))
         edge.append(x_out if h[0] is None else x_face + side * max(0.0, h[3] - 0.005))
+    # And at each angle only as far out as the arch it lines is there: the outermost x where a cast along d meets the
+    # body (not within the tyre's radius, where only the hub's own parts are), a cast missed through a hole bridged by
+    # its neighbours. Below the flare behind the Thoroughbred's rear wheel the body is narrower than the flare, and
+    # the liner's end stood out past it in the open; ComicToon draws a back face dark, so it showed as black slabs
+    # beside the rear quarters and the front wheels (Unity check, 3 Dec 2026).
+    x_tyre = hub.x - side * w / 2
+
+    def reach(d):
+        for j in range(round(abs(x_out - x_tyre) / 0.005) + 1):
+            x = x_out - side * 0.005 * j
+            h = bvh.ray_cast(Vector((x, hub.y, hub.z)), d, r * 1.6)
+            if h[0] is not None and h[3] > r * 0.9:
+                return x
+        return x_tyre
+    far = [reach(d) for d, _ in pts]
+    far = [max(far[max(0, k - 1):k + 2], key=lambda x: side * x) for k in range(len(far))]
+    edge = [min(e, f, key=lambda x: side * x) for e, f in zip(edge, far)]
     # Inside its neighbours' too: from one pulled in to one at x_out, the face between cut out through the paint as a
     # black thorn by the whitewall at the foot of the Coronet's front arches (Unity check, 2 Dec 2026).
     edge = [min(edge[max(0, k - 1):k + 2], key=lambda x: side * x) for k in range(len(edge))]
@@ -410,7 +434,7 @@ def well(b, bvh, hub, r, w, side):
         # side's paint from behind and lay on it, as black thorns out of the arch.
         xs.append(None)
         ts.append(qq)
-        for j in range(round(abs(e - x_face) / 0.0025) + 1):    # in fine steps: 1 cm ones shaded as stripes
+        for j in range(round(max(0.0, side * (e - x_face)) / 0.0025) + 1):    # fine steps: 1 cm ones shaded as stripes
             o = Vector((e - side * 0.0025 * j, hub.y, hub.z))
             h = bvh.ray_cast(o + d * (qq + 0.005), d, max(0.0, r * 1.35 - qq))
             if h[0] is None or h[1].dot(d) >= 0:
@@ -652,6 +676,8 @@ def import_car(name, length, display, extra):
     textured(body)
     smooth(body)
     freeze_normals(body)
+    color = maps_pixels(image[0])       # Meshy's own colours, read before the repaint: the tyre and lamp tests were
+    print("  repaint:", RP.repaint(body, image, extra["paint"]))     # measured on them
 
     pts = [v.co for v in body.data.vertices]
     lo = Vector([min(p[i] for p in pts) for i in range(3)])
@@ -666,7 +692,6 @@ def import_car(name, length, display, extra):
     # (clean_wheel); the arches are closed behind them.
     inner = track_x - 0.17
     made = []
-    color = maps_pixels(image[0])
     for nm, sx, yc, r in (("Wheel.FL", 1, yf, rf), ("Wheel.FR", -1, yf, rf), ("Wheel.RL", 1, yr, rr), ("Wheel.RR", -1, yr, rr)):
         hub = Vector((sx * track_x, yc, r))
         ids = faces_where(body, lambda c, n, hub=hub, sx=sx, r=r: sx * c.x > inner and math.hypot(c.y - hub.y, c.z - hub.z) < r * 1.02)
@@ -879,6 +904,8 @@ def import_vehicle(name, length, display, extra, cfg):
     textured(body)
     smooth(body)
     freeze_normals(body)
+    color = maps_pixels(image[0])       # Meshy's own colours (as import_car)
+    print("  repaint:", RP.repaint(body, image, extra["paint"], cfg.get("stripes")))
 
     # Wheels: the tyre, rim and hub inside the tyre's radius, within its lateral band (so a fork, a sissy bar or an
     # exhaust passing the wheel stays put). A car's wheel comes away whole (clean_wheel) and is trued round; the arch
@@ -886,7 +913,6 @@ def import_vehicle(name, length, display, extra, cfg):
     track = 0.0
     hubs = {}
     made = []
-    color = maps_pixels(image[0])
     scraps = []
     for nm, hub_x, band, r_guess in cfg["wheels"]:
         r, cx, _ = fits[nm]
@@ -1135,7 +1161,7 @@ THOROUGHBRED = {
               "seat2": (0.08, 0.152, -0.04), "exhaust": (0.93, -0.19, -0.12)},
 }
 KESTREL = {
-    "tris": 40000,
+    "tris": 40000, "stripes": "#1D1D1D",       # twin black stripes, nose to tail (repaint draws them again)
     "wheels": _car_wheels(-0.590, 0.551, (0.271, 0.385), (0.27, 0.388), 0.143, 0.144),
     "hood": lambda m, n: _box(-0.88, -0.25, 0.04, 0.2, 0.0, 0.36)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.86, -0.3, 0.04),
