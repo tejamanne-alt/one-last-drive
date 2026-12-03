@@ -2,11 +2,16 @@
   "name": "caltrop_dropper",
   "kit": "upgrades",
   "display_name": "Caltrop Dropper",
-  "size": [0.55, 0.31, 0.3],
+  "size": [0.576, 0.296, 0.303],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.1517]
   },
-  "triangles": 112,
+  "triangles": 2160,
+  "category": "upgrade",
+  "solid": false,
+  "texture": "caltrop_dropper_color",
+  "method": "parts",
   "attach": "Attach.Rear",
   "tree": "Gear"
 }

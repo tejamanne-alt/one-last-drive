@@ -2,12 +2,15 @@
   "name": "caltrops",
   "kit": "route66",
   "display_name": "Caltrops",
-  "size": [1.901, 0.093, 1.794],
+  "size": [1.858, 0.1, 1.803],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.9013]
   },
-  "triangles": 832,
+  "triangles": 4920,
   "footprint": [2.0, 2.0],
   "category": "hazard",
-  "solid": false
+  "solid": false,
+  "texture": "caltrops_color",
+  "method": "parts"
 }

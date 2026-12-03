@@ -563,7 +563,7 @@ SPECS = {
 
 
 # The other groups of models live in their own modules (r66_<group>.py, each with a SPECS dict of its own).
-GROUPS = ("r66_motel", "r66_farm", "r66_props", "r66_land", "r66_town")
+GROUPS = ("r66_motel", "r66_farm", "r66_props", "r66_land", "r66_town", "r66_gear")
 for _g in GROUPS:
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _g + ".py")):
         try:

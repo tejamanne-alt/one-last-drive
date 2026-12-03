@@ -465,8 +465,12 @@ def part(B, name):
 # ---------------------------------------------------------------- the build driver
 class Spec:
     def __init__(self, name, display, category, fn, size, atlas=2048, maps=None, ppm=60, tiles=(), pal=None,
-                 style=None, footprint=None, solid=True, extra=None, rotor=None, centre=None):
+                 style=None, footprint=None, solid=True, extra=None, rotor=None, centre=None, kit="route66",
+                 keep_origin=False):
         self.name, self.display, self.category, self.fn = name, display, category, fn
+        # kit: the folder it exports into (the upgrades: "upgrades"); keep_origin: the model's origin stays where it
+        # was built (an upgrade's is the attach point it bolts onto), not moved to its footprint's centre on the ground.
+        self.kit, self.keep_origin = kit, keep_origin
         self.W, self.D, self.H, self.RH = size        # width (x), depth (y), wall height, roof rise
         self.atlas, self.maps, self.ppm, self.tiles = atlas, maps or {}, ppm, list(tiles)
         self.pal = dict(PAL, **(pal or {}))
@@ -483,8 +487,15 @@ SHARED_FN = {"glass0": ATL.glass(0), "glass1": ATL.glass(1), "glass2": ATL.glass
              "wood": ATL.wood}
 
 
+# A tile painter may return (colour, roughness, metal) instead of the colour alone: then the model also gets a surface
+# map, <name>_surface.jpg (glTF's packing, as the Meshy models': green the roughness, blue the metal), so its bare
+# steel shines, its rust stays dull and its paint sits between (ComicToon's _SurfaceMap). Other tiles read as the base
+# part's material there: roughness 0.72, no metal.
+SURF_DEFAULT = (0.0, 0.72, 0.0)
+
+
 def build(spec):
-    """Build one model from its spec and export it into the route66 kit."""
+    """Build one model from its spec and export it into its kit (route66 unless the spec says otherwise)."""
     K.reset_scene()
     G.set_atlas(spec.atlas, spec.atlas)
     B = Bld(spec.name, spec.W, spec.H, spec.D, spec.RH, spec.pal)
@@ -500,11 +511,20 @@ def build(spec):
     rotor = spec.fn(B)
     # the atlas
     img = np.ones((G.ATH, G.ATW, 3), np.float32)
+    surf = None
     for n, _, _ in shared:
         ATL.put(img, n, SHARED_FN[n])
     for n, _, _, fn in spec.tiles:
         if callable(fn):
-            ATL.put(img, n, fn)
+            sl, U, V, w, h = ATL.grid(n)
+            out = fn(U, V, w, h)
+            if isinstance(out, tuple):
+                out, rough, metal = out
+                if surf is None:
+                    surf = np.ones((G.ATH, G.ATW, 3), np.float32) * np.array(SURF_DEFAULT, np.float32)
+                surf[sl + (1,)] = np.clip(rough, 0, 1)
+                surf[sl + (2,)] = np.clip(metal, 0, 1)
+            img[sl] = np.clip(out, 0, 1)
         else:
             fn[0](img, n, *fn[1:])          # (painter(img, region, ...), args...): a PIL-drawn tile
     for mp in B.maps:
@@ -513,11 +533,17 @@ def build(spec):
     x0, y0, x1, y1 = reg_px("white")
     img[y0 - 6:, x0 - 6:] = 1.0
     tex_name = spec.name + "_color"
+    out_dir = os.path.join(K.MODELS_DIR, spec.kit)
     Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").save(
-        os.path.join(K.MODELS_DIR, "route66", tex_name + ".jpg"), quality=92)
+        os.path.join(out_dir, tex_name + ".jpg"), quality=92)
     # Its relief, from the same map (derived_normal.py): mortar, board edges, shingles and frames for the sun to rake.
     Image.fromarray(derived_normal.normal_from_colour(np.clip(img, 0, 1)), "RGB").save(
-        os.path.join(K.MODELS_DIR, "route66", spec.name + "_normal.jpg"), quality=92)
+        os.path.join(out_dir, spec.name + "_normal.jpg"), quality=92)
+    surf_path = os.path.join(out_dir, spec.name + "_surface.jpg")
+    if surf is not None:
+        Image.fromarray((surf * 255 + 0.5).astype(np.uint8), "RGB").save(surf_path, quality=92)
+    elif os.path.exists(surf_path):
+        os.remove(surf_path)
     body = to_object(B)
     parts = [body]
     if rotor is not None:
@@ -529,7 +555,7 @@ def build(spec):
     co = np.array([body.matrix_world @ v.co for v in body.data.vertices])
     lo, hi = co.min(0), co.max(0)
     cx, cy = spec.centre if spec.centre is not None else ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2)
-    shift = Vector((-cx, -cy, -lo[2]))
+    shift = Vector((0.0, 0.0, 0.0)) if spec.keep_origin else Vector((-cx, -cy, -lo[2]))
     for ob in parts:
         ob.data.transform(__import__("mathutils").Matrix.Translation(shift))
     body.name = body.data.name = "Body"
@@ -541,8 +567,10 @@ def build(spec):
     front = bpy.data.objects.new("Front", None)
     bpy.context.scene.collection.objects.link(front)
     front.location = (0, (lo[1] - hi[1]) / 2 - 1.0, 0)
-    e = {"category": spec.category, "solid": spec.solid, "texture": tex_name,
-         "source": os.path.relpath(os.path.join(REFS, spec.name + "_views.png"), ROOT), "method": "parts"}
+    e = {"category": spec.category, "solid": spec.solid, "texture": tex_name, "method": "parts"}
+    ref = os.path.join(REFS, spec.name + "_views.png")
+    if os.path.exists(ref):
+        e["source"] = os.path.relpath(ref, ROOT)
     e.update(spec.extra)
-    return K.export_model(spec.name, "route66", display_name=spec.display, footprint=spec.footprint, extra=e,
+    return K.export_model(spec.name, spec.kit, display_name=spec.display, footprint=spec.footprint, extra=e,
                           smooth=True)

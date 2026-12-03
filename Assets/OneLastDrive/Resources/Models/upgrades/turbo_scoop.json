@@ -2,11 +2,16 @@
   "name": "turbo_scoop",
   "kit": "upgrades",
   "display_name": "Turbo Scoop",
-  "size": [0.6, 0.3, 0.8],
+  "size": [0.58, 0.167, 0.86],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.43]
   },
-  "triangles": 272,
+  "triangles": 673,
+  "category": "upgrade",
+  "solid": false,
+  "texture": "turbo_scoop_color",
+  "method": "parts",
   "attach": "Attach.Hood",
   "tree": "Engine"
 }

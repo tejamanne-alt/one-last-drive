@@ -2,11 +2,16 @@
   "name": "oil_dropper",
   "kit": "upgrades",
   "display_name": "Oil Slick Dropper",
-  "size": [0.55, 0.345, 0.33],
+  "size": [0.52, 0.367, 0.322],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.1612]
   },
-  "triangles": 168,
+  "triangles": 1238,
+  "category": "upgrade",
+  "solid": false,
+  "texture": "oil_dropper_color",
+  "method": "parts",
   "attach": "Attach.Rear",
   "tree": "Gear"
 }

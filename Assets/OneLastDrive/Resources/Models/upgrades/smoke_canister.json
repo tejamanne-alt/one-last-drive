@@ -2,11 +2,16 @@
   "name": "smoke_canister",
   "kit": "upgrades",
   "display_name": "Smoke Screen",
-  "size": [0.55, 0.2, 0.305],
+  "size": [0.56, 0.215, 0.298],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.149]
   },
-  "triangles": 264,
+  "triangles": 1914,
+  "category": "upgrade",
+  "solid": false,
+  "texture": "smoke_canister_color",
+  "method": "parts",
   "attach": "Attach.Rear",
   "tree": "Gear"
 }

@@ -2,11 +2,17 @@
   "name": "plow_blade",
   "kit": "upgrades",
   "display_name": "Plow Blade",
-  "size": [2.23, 0.756, 0.864],
+  "size": [2.224, 0.718, 0.672],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.3362]
   },
-  "triangles": 348,
+  "triangles": 1948,
+  "category": "upgrade",
+  "solid": false,
+  "texture": "plow_blade_color",
+  "method": "parts",
+  "source": "art/references/plow_blade_views.png",
   "attach": "Attach.Ram",
   "tree": "Ram"
 }
