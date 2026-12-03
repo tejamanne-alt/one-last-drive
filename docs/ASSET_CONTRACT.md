@@ -54,7 +54,7 @@ UV2.y is 0, except on a textured model's faces, where it is 1 (see "Meshy models
 | --- | --- | --- |
 | 0 | Base | Vertex colour times atlas, as is |
 | 1 | Paint | Multiplied by `_PaintColor` (vertex colour should be near white) |
-| 2 | Emissive | Neon, lamps, tail lights: `_EmissionColor` times vertex colour, unlit, brighter at night (a lamp with its own map, a Meshy car's lens, at most 1.6 times its map, so the lens's detail shows) |
+| 2 | Emissive | Neon, lamps, tail lights: `_EmissionColor` times vertex colour, unlit, brighter at night (a lamp with its own map, a Meshy car's lens, at most 1.6 times its map, so the lens's detail shows, and its colour deepened twice as far from grey, so a lens Meshy painted pale by day glows red) |
 | 3 | Glass | Dark tinted, glossy rim, slightly see-through look (still opaque) |
 | 4 | Skin | Multiplied by `_SkinColor` (zombies get sick green) |
 | 5 | Cloth | Multiplied by `_ClothColor` (outfit variety) |
