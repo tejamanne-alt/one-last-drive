@@ -134,6 +134,19 @@ The boss grader (`dust_kings_grader`) has these in place of the crane, tanks and
 | `Blade` | mesh | The blade and its circle under the middle, origin at the circle; slides across along X and turns about Y |
 | `Ripper` | mesh | The claws at the back, origin at their pivot; drops along Y and tips about X |
 
+The gang chopper (`rust_saints_bike`) has one wheel at each end (`Wheel.FL`, `Wheel.RL`) and these for its rider:
+
+| Node | Kind | Notes |
+| --- | --- | --- |
+| `Attach.Grip.L`, `Attach.Grip.R` | empty | The middle of each handlebar grip, where the rider's hands close |
+| `Attach.Peg.L`, `Attach.Peg.R` | empty | Each forward foot peg, where the balls of the rider's feet rest |
+
+Its `Attach.Seat.Driver` is the rider's hips in the seat's low pocket, high enough that it sits on the cushion. The game
+bends the rider's arms and legs to these points and leans it forward only if the grips are out of reach
+(`CharacterPuppet.OnBike`). Before 3 Dec 2026 the rider sat on the rise to the pillion, sunk into it, its hands down at
+the tank and its feet inside the engine (owner, 3 Dec 2026: "the raiders' hands are hanging down instead of putting
+their hands on the bike handles").
+
 ### Characters (`kit: characters`)
 
 Characters are **segmented puppets**, not skinned meshes, so the game can pose them
@@ -391,7 +404,8 @@ cars kit's `Front` marker. They all come from Meshy
   the tread's radius and only across the tread, so no hole turns into view as the wheel spins.
 - **Characters are skinned humanoids**, not puppets: one mesh, `Body`, on an armature with Meshy's
   Unity humanoid bone names (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftUpperArm`,
-  `LeftLowerArm`, `LeftHand`, `LeftUpperLeg`, `LeftLowerLeg`, `LeftFoot`, and the `Right` ones).
+  `LeftLowerArm`, `LeftHand`, `LeftUpperLeg`, `LeftLowerLeg`, `LeftFoot`, `LeftToes`, and the `Right` ones; the toe
+  joint is the ball of the foot, which a bike's rider rests on its peg).
   Rest pose is Meshy's relaxed A-pose, facing -Y, feet on the ground. The game turns the bones with
   the same poses it gives the puppets (`CharacterPuppet`). Unity imports every character with a legacy rig
   (`OneLastDriveImport`), so the skin follows those bones; with no rig, Cal, June and the rider came in as

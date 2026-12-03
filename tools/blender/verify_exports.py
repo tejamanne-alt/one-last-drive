@@ -39,7 +39,7 @@ CAR_NODES = [
 ]
 CHAR_NODES = ["Torso", "Head", "Arm.L", "Arm.R", "Leg.L", "Leg.R"]
 REQUIRED = {
-    "rust_saints_bike": [n for n in CAR_NODES if n not in ("Wheel.FR", "Wheel.RR")],
+    "rust_saints_bike": [n for n in CAR_NODES if n not in ("Wheel.FR", "Wheel.RR")] + ["Attach.Grip.L", "Attach.Grip.R", "Attach.Peg.L", "Attach.Peg.R"],
     "coronet_skyliner": CAR_NODES + ["Roof"],
     "rust_saints_towrig": CAR_NODES + ["Hook", "WeakPoint.TankL", "WeakPoint.TankR", "WeakPoint.Winch", "Wheel.RL2", "Wheel.RR2"],
     "halvorsen_titan18": CAR_NODES + ["Wheel.RL2", "Wheel.RR2", "Attach.Hitch"],

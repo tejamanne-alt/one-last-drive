@@ -45,15 +45,27 @@ namespace OneLastDrive.Game
         public float Drag;
         /// <summary>The hand that holds something modelled in it (manifest "holds": the attendant's fuel nozzle), -1 the left, 1 the right, 0 none: that arm stays low, or the hose stretches across the frame.</summary>
         public int Holds;
+        /// <summary>
+        /// Ride: the bike's handlebar grips and foot pegs (its Attach.Grip.L/R and Attach.Peg.L/R). The hands close on the
+        /// grips, the rider leaning forward as far as it needs to reach them, and the balls of the feet rest on the pegs
+        /// (owner, 3 Dec 2026: "the raiders' hands are hanging down instead of putting their hands on the bike handles").
+        /// Skinned riders only.
+        /// </summary>
+        public Transform GripL, GripR, PegL, PegR;
 
         private Transform _torso, _head, _armL, _armR, _legL, _legR, _prop;
         private Vector3 _torsoRest;
 
         // Skinned humanoids: bones, and each one's rest rotation relative to this root (arms hanging down).
         private bool _skinned;
-        private Transform _hips, _shinL, _shinR, _foreL, _foreR;
+        private Transform _hips, _shinL, _shinR, _foreL, _foreR, _handL, _handR, _footL, _footR;
         private Quaternion _rHips, _rHead, _rArmL, _rArmR, _rLegL, _rLegR, _rShinL, _rShinR, _rForeL, _rForeR;
         private Vector3 _hipsRest;
+        // At rest, in the root's space: each shoulder from the hips (the pivot a lean turns about), an arm's reach from
+        // the shoulder to the middle of the palm, and each ankle from the ball of its foot (the toe joint); the feet's rest.
+        private Vector3 _shoulderL, _shoulderR, _ballL, _ballR;
+        private float _reach;
+        private Quaternion _rFootL, _rFootR;
         // The whole skeleton and its rest: a pose turns only the main joints, so the rest (spine, neck, hands) go back to
         // rest when a clip hands the bones back; and what was drawn last, to fade into a new pose or clip from.
         private Transform[] _bones;
@@ -142,6 +154,27 @@ namespace OneLastDrive.Game
             _rForeL = hangL * Rest(_foreL);
             _rForeR = hangR * Rest(_foreR);
             _hipsRest = _hips.localPosition;
+            _handL = ModelLibrary.Find(t, "LeftHand");
+            _handR = ModelLibrary.Find(t, "RightHand");
+            if (_armL != null && _armR != null && _foreL != null && _foreR != null && _handL != null && _handR != null)
+            {
+                Vector3 hips = t.InverseTransformPoint(_hips.position);
+                _shoulderL = t.InverseTransformPoint(_armL.position) - hips;
+                _shoulderR = t.InverseTransformPoint(_armR.position) - hips;
+                _reach = Mathf.Min(ArmReach(_armL, _foreL, _handL), ArmReach(_armR, _foreR, _handR));
+            }
+            _footL = ModelLibrary.Find(t, "LeftFoot");
+            _footR = ModelLibrary.Find(t, "RightFoot");
+            var toeL = ModelLibrary.Find(t, "LeftToes");
+            var toeR = ModelLibrary.Find(t, "RightToes");
+            if (_footL != null && _footR != null && toeL != null && toeR != null)
+            {
+                _ballL = t.InverseTransformPoint(_footL.position) - t.InverseTransformPoint(toeL.position);
+                _ballR = t.InverseTransformPoint(_footR.position) - t.InverseTransformPoint(toeR.position);
+                _rFootL = Rest(_footL);
+                _rFootR = Rest(_footR);
+            }
+            else _footL = _footR = null;
             _bones = _hips.GetComponentsInChildren<Transform>();
             _boneRest = new Quaternion[_bones.Length];
             _boneFrom = new Quaternion[_bones.Length];
@@ -355,11 +388,17 @@ namespace OneLastDrive.Game
                     torsoOff = new Vector3(0f, 0.05f * Mathf.Abs(s), 0f);
                     break;
                 case PuppetPose.Ride:
-                    legL = XYZ(-60f, 0f, 12f); legR = XYZ(-60f, 0f, -12f);
-                    armL = XYZ(-70f, 0f, 18f); armR = XYZ(-70f, 0f, -18f);
-                    torso = X(14f);
-                    head = X(-10f);
+                {
+                    // Knees and arms out round the tank to the bars and pegs (OnBike then puts the hands and feet on them,
+                    // where the bike has them). A positive Z turned the left limbs in, so the feet met inside the engine and
+                    // the hands at the tank (Blender check, 3 Dec 2026).
+                    legL = XYZ(-60f, 0f, -12f); legR = XYZ(-60f, 0f, 12f);
+                    armL = XYZ(-70f, 0f, -18f); armR = XYZ(-70f, 0f, 18f);
+                    float lean = RideLean();
+                    torso = X(lean);
+                    head = X(4f - lean);   // eyes on the road however far it leans
                     break;
+                }
                 case PuppetPose.Shamble:
                     torso = XYZ(18f, 0f, s * 5f);
                     head = XYZ(10f + c * 6f, 0f, 14f);
@@ -505,6 +544,7 @@ namespace OneLastDrive.Game
             if (_skinned)
             {
                 ApplySkinned(torso, head, armL, armR, legL, legR, torsoOff, elbowL, elbowR);
+                if (Pose == PuppetPose.Ride) OnBike();
                 return;
             }
             Set(_torso, torso); Set(_head, head);
@@ -579,6 +619,70 @@ namespace OneLastDrive.Game
                 elbow = Mathf.Lerp(cocked + 6f, hit, k);
                 body = Mathf.Lerp(-12f, 6f, k);
             }
+        }
+
+        // The grip sits in the palm, this far past the wrist as a share of the forearm (7 cm on the 1.8 m rider).
+        private const float Palm = 0.3f;
+
+        private bool Grips => _skinned && _reach > 0f && GripL != null && GripR != null;
+
+        /// <summary>An arm's reach in the root's space, shoulder to the middle of the palm.</summary>
+        private float ArmReach(Transform upper, Transform fore, Transform hand)
+        {
+            Vector3 a = transform.InverseTransformPoint(upper.position), b = transform.InverseTransformPoint(fore.position);
+            return (b - a).magnitude + (transform.InverseTransformPoint(hand.position) - b).magnitude * (1f + Palm);
+        }
+
+        /// <summary>
+        /// Ride: how far forward the rider leans, degrees: 14 sitting up, or as little more as brings both grips within
+        /// 95% of an arm's reach, so the elbows keep a little bend.
+        /// </summary>
+        private float RideLean()
+        {
+            const float Upright = 14f, Most = 45f;
+            if (!Grips) return Upright;
+            Vector3 hips = transform.InverseTransformPoint(_hips.position);
+            Vector3 l = transform.InverseTransformPoint(GripL.position) - hips, r = transform.InverseTransformPoint(GripR.position) - hips;
+            for (float lean = Upright; lean < Most; lean += 2f)
+            {
+                var q = X(lean);
+                if ((l - q * _shoulderL).magnitude < 0.95f * _reach && (r - q * _shoulderR).magnitude < 0.95f * _reach) return lean;
+            }
+            return Most;
+        }
+
+        /// <summary>Ride: the hands closed on the bike's grips and the balls of the feet on its pegs, flat as they stand.</summary>
+        private void OnBike()
+        {
+            if (!Grips) return;
+            // Elbows out to the sides, down and back, as a rider's are on high bars; knees up and a little out.
+            Limb(_armL, _foreL, _handL, GripL.position, new Vector3(-1f, -0.6f, -0.3f), Palm);
+            Limb(_armR, _foreR, _handR, GripR.position, new Vector3(1f, -0.6f, -0.3f), Palm);
+            if (PegL == null || PegR == null || _footL == null) return;
+            Limb(_legL, _shinL, _footL, PegL.position + transform.TransformVector(_ballL), new Vector3(-0.4f, 1f, 0.2f), 0f);
+            Limb(_legR, _shinR, _footR, PegR.position + transform.TransformVector(_ballR), new Vector3(0.4f, 1f, 0.2f), 0f);
+            _footL.rotation = transform.rotation * _rFootL;
+            _footR.rotation = transform.rotation * _rFootR;
+        }
+
+        /// <summary>
+        /// Bends a limb so its end reaches <paramref name="target"/> (world), the end bone carried straight on from the
+        /// lower one by <paramref name="extend"/> of its length (the palm past the wrist; 0 for an ankle). Two bones: the
+        /// joint between (elbow, knee) from their lengths by the law of cosines, bent toward <paramref name="pole"/>
+        /// (root space).
+        /// </summary>
+        private void Limb(Transform upper, Transform lower, Transform end, Vector3 target, Vector3 pole, float extend)
+        {
+            if (upper == null || lower == null || end == null) return;
+            Vector3 a = upper.position, to = target - a;
+            float l1 = (lower.position - a).magnitude, l2 = (end.position - lower.position).magnitude * (1f + extend);
+            float d = Mathf.Clamp(to.magnitude, Mathf.Abs(l1 - l2) + 0.001f, (l1 + l2) * 0.999f);
+            Vector3 dir = to.normalized;
+            Vector3 bend = Vector3.ProjectOnPlane(transform.TransformDirection(pole), dir).normalized;
+            float cos = (l1 * l1 + d * d - l2 * l2) / (2f * l1 * d);
+            Vector3 joint = a + (dir * cos + bend * Mathf.Sqrt(Mathf.Max(0f, 1f - cos * cos))) * l1;
+            upper.rotation = Quaternion.FromToRotation(lower.position - a, joint - a) * upper.rotation;
+            lower.rotation = Quaternion.FromToRotation(end.position - lower.position, a + dir * d - joint) * lower.rotation;
         }
 
         /// <summary>The arm whose hand holds something (Holds) kept low, at <paramref name="angle"/>, so what it holds stays by the body.</summary>

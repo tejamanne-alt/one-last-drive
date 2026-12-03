@@ -65,7 +65,8 @@ and HUD lettering. Views:
   wheels hang from the car, so they stay on the road), swap-in damaged panels, smoke and fire,
   headlights, bolted-on upgrades, and the people inside (`CharacterPuppet`).
 - `CharacterPuppet` poses the segmented Blender characters procedurally and plays the Meshy
-  characters' clips, every frame.
+  characters' clips, every frame. A bike's rider closes its hands on the grips and rests its feet on the pegs, each
+  limb bent to its point by two-bone IK (`OnBike`).
 - `EntityViews` pools zombie puppets and shows gangs, the boss, pickups and hazards.
 - `ChaseCamera` (on side-on levels it takes its pose from `SideRig`; on every page's Panel Run it eases into `PanelRig`; the page freezes into `PanelFreeze`, [PAGES.md](PAGES.md); one camera serves every drive, and each new drive's `Snap()` clears any shot, shake or zoom kick left by the last), `Hud` (IMGUI with generated textures, see `ComicGui`), `InputRouter`,
   `CutscenePlayer` (comic pages built from live 3D shots), `SafeStopScreen`.

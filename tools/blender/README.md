@@ -105,7 +105,8 @@ every node in the contract, including the dented `*.Damaged` and
 - **Bike.** `rust_saints_bike` has two wheels, `Wheel.FL` (front) and `Wheel.RL`
   (rear), and `"wheels": 2`. Its swap meshes map onto bike parts: `Hood` is the
   fuel tank, `Windshield` the fairing screen, `Door.L/R` the saddlebags and
-  `Bumper.F` the front fender with crash bar.
+  `Bumper.F` the front fender with crash bar. `Attach.Grip.L/R` and `Attach.Peg.L/R`
+  mark its handlebar grips and forward foot pegs, where the rider's hands and feet go.
 - **Boss.** `rust_saints_towrig` adds `Hook` (origin at the boom pivot; swing it
   about local X), `WeakPoint.TankL`, `WeakPoint.TankR` and `WeakPoint.Winch`
   (origins at their centres), listed under `weak_points` in the manifest.

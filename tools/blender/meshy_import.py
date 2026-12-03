@@ -1407,8 +1407,15 @@ BIKE = {
     "door": lambda m, n: _box(-0.15, 0.25, -0.40, 0.0, 0.06, 0.20)(m, n) and abs(n.y) > 0.5,
     "head": [(0.0, 0.226, 0.034)],
     "tail": [(0.0, -0.02, 0.08, 0.035)],
-    "nodes": {"front_z": -0.25, "grille_z": 0.226, "seat": (0.42, 0.0, 0.08), "seat2": (0.62, 0.0, 0.12),
+    # The rider's hips in the seat's low pocket, its seat on the cushion (they sat 18 cm back on the rise to the pillion,
+    # sunk 20 cm into it: Blender check, 3 Dec 2026).
+    "nodes": {"front_z": -0.25, "grille_z": 0.226, "seat": (0.285, 0.0, 0.15), "seat2": (0.62, 0.0, 0.12),
               "exhaust": (0.66, 0.15, -0.27)},
+    # Where the rider's hands and feet go (owner, 3 Dec 2026: "the raiders' hands are hanging down instead of putting
+    # their hands on the bike handles"; measured in Blender): the middle of each rubber grip on the ape-hanger bars, and
+    # each forward foot peg ahead of the engine.
+    "extra_nodes": {"Attach.Grip.L": (0.015, -0.31, 0.395), "Attach.Grip.R": (0.015, 0.31, 0.395),
+                    "Attach.Peg.L": (-0.23, -0.22, -0.26), "Attach.Peg.R": (-0.23, 0.22, -0.26)},
 }
 RAIDER = {
     "tris": 7000,

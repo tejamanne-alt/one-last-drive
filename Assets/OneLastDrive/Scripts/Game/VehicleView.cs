@@ -141,6 +141,11 @@ namespace OneLastDrive.Game
             Driver = CharacterPuppet.Build(model, seat);
             Seat(Driver);
             Driver.Pose = Spec.Class == VehicleClass.GangBike ? PuppetPose.Ride : PuppetPose.Drive;
+            // A bike's handlebar grips and foot pegs: its rider's hands close on them and its feet rest on them.
+            Driver.GripL = Node("Attach.Grip.L");
+            Driver.GripR = Node("Attach.Grip.R");
+            Driver.PegL = Node("Attach.Peg.L");
+            Driver.PegR = Node("Attach.Peg.R");
         }
 
         private static void Seat(CharacterPuppet puppet)
