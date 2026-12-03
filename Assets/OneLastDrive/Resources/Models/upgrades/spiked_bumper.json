@@ -2,11 +2,17 @@
   "name": "spiked_bumper",
   "kit": "upgrades",
   "display_name": "Spiked Bumper",
-  "size": [2.0, 0.28, 0.5],
+  "size": [1.96, 0.321, 0.46],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.23]
   },
-  "triangles": 188,
+  "triangles": 4296,
+  "category": "upgrade",
+  "solid": false,
+  "texture": "spiked_bumper_color",
+  "method": "parts",
+  "source": "art/references/spiked_bumper_views.png",
   "attach": "Attach.Ram",
   "tree": "Ram"
 }

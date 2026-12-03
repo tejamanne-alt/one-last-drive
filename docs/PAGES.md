@@ -19,8 +19,8 @@ A page's last stretch, from `PanelRunDef.StartS` to the end of the road (`LevelD
   in the picture. The framing is the side-on camera's (`SideRig.Rail`, one method for both).
 - **The freeze** (`Game/PanelFreeze.cs`). The moment the car reaches the end of the road, time stops and there's a
   shutter flash.
-  - A paper gutter closes round the frame, with an ink border and June's pencil construction lines running past its
-    corners.
+  - A paper gutter closes round the frame, with an ink border. No pencil construction lines run past its corners any
+    more (owner, 3 Dec 2026: "remove the pencil construction lines from the end-of-page panel").
   - The page's caption sits top left.
   - The panel's line, if it has one, appears in a balloon over the car (page 2: June's first words; `SayInk` is how
     she says it when the page earned Ink).

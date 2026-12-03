@@ -2,11 +2,17 @@
   "name": "harpoon_launcher",
   "kit": "upgrades",
   "display_name": "Harpoon Launcher",
-  "size": [0.36, 0.286, 1.07],
+  "size": [0.3, 0.359, 1.379],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.6893]
   },
-  "triangles": 264,
+  "triangles": 1708,
+  "category": "upgrade",
+  "solid": false,
+  "texture": "harpoon_launcher_color",
+  "method": "parts",
+  "source": "art/references/harpoon_launcher_views.png",
   "attach": "Attach.Roof",
   "tree": "Gear"
 }

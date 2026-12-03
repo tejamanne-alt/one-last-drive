@@ -121,6 +121,32 @@ def preview_material(manifest, night=False):
     bsdf = n.new("ShaderNodeBsdfPrincipled")
     bsdf.inputs["Roughness"].default_value = 0.65
     link(base, bsdf.inputs["Base Color"])
+    if manifest.get("texture"):
+        # Its surface map (green roughness, blue metal) and normal map on the textured faces, as ComicToon reads them.
+        stem = os.path.join(K.MODELS_DIR, manifest["kit"], manifest["texture"][:-len("_color")])
+        if os.path.exists(stem + "_surface.jpg"):
+            stex = n.new("ShaderNodeTexImage")
+            stex.image = bpy.data.images.load(stem + "_surface.jpg", check_existing=True)
+            stex.image.colorspace_settings.name = "Non-Color"
+            link(uv0.outputs["UV"], stex.inputs["Vector"])
+            sc = n.new("ShaderNodeSeparateColor")
+            link(stex.outputs["Color"], sc.inputs["Color"])
+            for chan, socket, default in (("Green", "Roughness", 0.65), ("Blue", "Metallic", 0.0)):
+                mx = n.new("ShaderNodeMix")
+                link(sep.outputs["Y"], mx.inputs["Factor"])
+                mx.inputs[2].default_value = default
+                link(sc.outputs[chan], mx.inputs[3])
+                link(mx.outputs[0], bsdf.inputs[socket])
+        if os.path.exists(stem + "_normal.jpg"):
+            ntex = n.new("ShaderNodeTexImage")
+            ntex.image = bpy.data.images.load(stem + "_normal.jpg", check_existing=True)
+            ntex.image.colorspace_settings.name = "Non-Color"
+            link(uv0.outputs["UV"], ntex.inputs["Vector"])
+            nm = n.new("ShaderNodeNormalMap")
+            nm.uv_map = "UVMap"
+            link(ntex.outputs["Color"], nm.inputs["Color"])
+            link(sep.outputs["Y"], nm.inputs["Strength"])
+            link(nm.outputs["Normal"], bsdf.inputs["Normal"])
     glass = n.new("ShaderNodeBsdfPrincipled")
     glass.inputs["Roughness"].default_value = 0.08
     glass.inputs["Metallic"].default_value = 0.2
@@ -231,8 +257,9 @@ def frame_camera(objs):
     so = bpy.data.objects.new("Sun", sun)
     so.rotation_euler = (math.radians(50), math.radians(10), math.radians(-35))
     bpy.context.scene.collection.objects.link(so)
-    # shadow catcher ground
-    bpy.ops.mesh.primitive_plane_add(size=max(radius * 6, 4), location=(ctr.x, ctr.y, min(0.0, lo.z)))
+    # shadow catcher ground, 2 mm under the model: a flat decal (the oil slick) lies at 0 and the game lifts it, so a
+    # ground at 0 would fight it, triangle by triangle
+    bpy.ops.mesh.primitive_plane_add(size=max(radius * 6, 4), location=(ctr.x, ctr.y, min(0.0, lo.z) - 0.002))
     ground = bpy.context.active_object
     ground.is_shadow_catcher = True
     return cam

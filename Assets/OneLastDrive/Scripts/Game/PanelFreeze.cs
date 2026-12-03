@@ -9,8 +9,9 @@ namespace OneLastDrive.Game
     /// The end of a page (docs/NINE_LEVELS.md, "Every level ends in its panel"). As the car reaches the end of the road in
     /// the page's frame, the game freezes: a shutter flash, and the frame becomes a panel in June's sketchbook.
     /// <list type="bullet">
-    /// <item>A paper gutter closes in round the frame with an ink border, and June's pencil construction lines run past
-    /// its corners.</item>
+    /// <item>A paper gutter closes in round the frame with an ink border. Nothing else is drawn on the gutter: the pencil
+    /// construction lines that ran past its corners are gone ("remove the pencil construction lines from the end-of-page
+    /// panel", owner, 3 Dec 2026).</item>
     /// <item>The page's caption sits top left, and a line spoken on the panel (page 2: June's first words) in a balloon
     /// over the car.</item>
     /// <item>The three ticks come one by one in the margin: Arrived, Ink, Kept. The frame starts as pencil (grey), and
@@ -116,7 +117,6 @@ namespace OneLastDrive.Game
             // A storm page's panel keeps its fork of lightning on the right, as frame 4 has it.
             if (_session.Def.LightningEvery > 0f) Hud.DrawFork(panel.x + panel.width * 0.8f, panel.y + panel.height * 0.18f, panel.y + panel.height * 0.5f, 4, 0.95f);
             ComicGui.Outline(panel, ComicGui.Ink, 6f);
-            PencilLines(panel);
 
             if (!string.IsNullOrEmpty(_def.Caption))
                 ComicGui.CaptionBox(new Rect(panel.x + 26f, panel.y + 22f, 560f, 64f), _def.Caption.ToUpperInvariant(), 30);
@@ -135,21 +135,6 @@ namespace OneLastDrive.Game
             {
                 float a = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 4f);
                 ComicGui.Lettering(new Vector2(W * 0.5f, panel.yMax - 40f), "TAP TO TURN THE PAGE", 30, new Color(1f, 1f, 1f, a), 0f, 3f);
-            }
-        }
-
-        /// <summary>June's light pencil construction lines along each edge, running past the corners.</summary>
-        private void PencilLines(Rect r)
-        {
-            var c = new Color(0.32f, 0.3f, 0.3f, 0.55f);
-            int seed = (_session.Def.Number * 7919) & 255;
-            for (int i = 0; i < 2; i++)
-            {
-                float j = ((seed >> i) & 3) * 1.5f, o = 8f + i * 7f;
-                ComicGui.Line(new Vector2(r.x - 40f - j, r.y - o), new Vector2(r.xMax + 30f, r.y - o + 2f - j * 0.5f), 1.6f, c);
-                ComicGui.Line(new Vector2(r.x - 30f, r.yMax + o + j * 0.4f), new Vector2(r.xMax + 45f - j, r.yMax + o), 1.6f, c);
-                ComicGui.Line(new Vector2(r.x - o, r.y - 45f + j), new Vector2(r.x - o + 2f, r.yMax + 35f), 1.6f, c);
-                ComicGui.Line(new Vector2(r.xMax + o + j * 0.3f, r.y - 30f), new Vector2(r.xMax + o, r.yMax + 40f + j), 1.6f, c);
             }
         }
 

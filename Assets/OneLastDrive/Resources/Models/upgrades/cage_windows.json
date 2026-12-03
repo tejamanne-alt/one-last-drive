@@ -2,11 +2,16 @@
   "name": "cage_windows",
   "kit": "upgrades",
   "display_name": "Cage Windows",
-  "size": [1.605, 0.513, 1.888],
+  "size": [1.619, 0.537, 1.901],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.9505]
   },
-  "triangles": 396,
+  "triangles": 1720,
+  "category": "upgrade",
+  "solid": false,
+  "texture": "cage_windows_color",
+  "method": "parts",
   "attach": "Attach.Cabin",
   "tree": "Armor"
 }

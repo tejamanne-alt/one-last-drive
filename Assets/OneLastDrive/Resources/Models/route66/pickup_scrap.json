@@ -2,13 +2,17 @@
   "name": "pickup_scrap",
   "kit": "route66",
   "display_name": "Scrap",
-  "size": [0.877, 0.409, 0.721],
+  "size": [1.233, 0.547, 1.172],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.5858]
   },
-  "triangles": 376,
-  "footprint": [0.877, 0.721],
+  "triangles": 3816,
+  "footprint": [1.233, 1.172],
   "category": "pickup",
   "solid": false,
+  "texture": "pickup_scrap_color",
+  "method": "parts",
+  "source": "art/references/pickup_scrap_views.png",
   "pickup": "scrap"
 }

@@ -2,11 +2,16 @@
   "name": "reinforced_grille",
   "kit": "upgrades",
   "display_name": "Reinforced Grille",
-  "size": [1.42, 0.5, 0.195],
+  "size": [1.44, 0.54, 0.113],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.0565]
   },
-  "triangles": 164,
+  "triangles": 1884,
+  "category": "upgrade",
+  "solid": false,
+  "texture": "reinforced_grille_color",
+  "method": "parts",
   "attach": "Attach.Grille",
   "tree": "Ram"
 }

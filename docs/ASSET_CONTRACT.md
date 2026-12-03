@@ -146,6 +146,14 @@ A single mesh (or a few) per model. Moving sub-parts get their own named meshes
 (for example `Rotor` on the windmill). Upgrades have their origin at the attach
 point they bolt onto and face forward like the car.
 
+The upgrades, the caltrops, the oil slick and the scrap pickup are built from parts in worn, rusted steel
+(`tools/blender/r66_gear.py`, 3 Dec 2026), like the part-built route66 props: each has its own maps beside it,
+`<name>_color.jpg`, `<name>_normal.jpg` and `<name>_surface.jpg` (green roughness, blue metal), which `ModelLibrary`
+loads for any kit. The oil slick lies flat at height 0 and the game lifts it 3 cm onto the road
+(`EntityViews.RenderHazards`); its whole spread is about 3 m, as the game scales it (radius / 1.5).
+
+![Before and after: the upgrades, caltrops, oil slick and scrap](previews/gear_before_after.jpg)
+
 ### Trees, shrubs and corn (grown, `tools/blender/r66_trees.py`)
 
 `tree_cottonwood`, `tree_dead`, `tree_cedar` (an eastern red cedar, Oklahoma's: a narrow cone on one leader),

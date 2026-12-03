@@ -273,6 +273,8 @@ windows, round separate wheels, no lettering or badges.
 
 ### Hoshi Kite (`hoshi_kite`, a compact found on the road, 4.7 m long)
 
+The owner will supply this model (3 Dec 2026); see [MODELS_NEEDED.md](MODELS_NEEDED.md).
+
 ```
 3/4 front view from the front-left, camera slightly above, of an original compact four-door sedan
 in the style of a 1990s Japanese economy car: rounded wedge body, short sloping hood, small
@@ -406,6 +408,8 @@ four round separate wheels, no lettering, no logos, no badges. Plain light grey 
 ```
 
 ### Bulwark M7 (`bulwark_m7`, armoured truck)
+
+The owner will supply this model (3 Dec 2026); see [MODELS_NEEDED.md](MODELS_NEEDED.md).
 
 ```
 3/4 front view from the front-left, camera slightly above, of an original armoured security truck:

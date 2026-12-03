@@ -2,11 +2,16 @@
   "name": "nitrous_tanks",
   "kit": "upgrades",
   "display_name": "Nitrous Tanks",
-  "size": [0.98, 0.22, 0.278],
+  "size": [0.9, 0.255, 0.27],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.135]
   },
-  "triangles": 392,
+  "triangles": 1940,
+  "category": "upgrade",
+  "solid": false,
+  "texture": "nitrous_tanks_color",
+  "method": "parts",
   "attach": "Attach.Rear",
   "tree": "Engine"
 }
