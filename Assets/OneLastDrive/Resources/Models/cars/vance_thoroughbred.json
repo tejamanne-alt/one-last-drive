@@ -35,7 +35,7 @@
     "Wheel.RL": [-0.7836, 0.3801, -1.3995],
     "Wheel.RR": [0.7836, 0.3801, -1.3996]
   },
-  "triangles": 24862,
+  "triangles": 24958,
   "kind": "car",
   "brand": "Vance Motor Co.",
   "paint": "#2F6DB5",
