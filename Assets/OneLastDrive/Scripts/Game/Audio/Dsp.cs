@@ -84,6 +84,16 @@ namespace OneLastDrive.Game.Audio
             return x * (27f + x2) / (27f + 9f * x2);
         }
 
+        /// <summary>Untouched below 0.8, then bends smoothly to a ceiling of 1: a loud pop rounds off instead of
+        /// clipping flat.</summary>
+        public static float Limit(float x)
+        {
+            float m = Math.Abs(x);
+            if (m <= 0.8f) return x;
+            float y = 0.8f + 0.2f * SoftClip((m - 0.8f) / 0.2f);
+            return x < 0f ? -y : y;
+        }
+
         public static float Decay(float t, float tau) => (float)Math.Exp(-t / tau);
 
         /// <summary>Attack/decay envelope, attack linear, decay exponential.</summary>
