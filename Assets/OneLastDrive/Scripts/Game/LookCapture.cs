@@ -145,6 +145,17 @@ namespace OneLastDrive.Game
                 if (session.Bot != null) session.Bot.DriftBends = drift;
                 string diagCar = Arg("-diagCar");   // DIAG: show another car as the player's (page 7's swap, any id)
                 if (diagCar != null) { session.Sim.SwapCar(diagCar); session.Update(Time.captureDeltaTime, false); yield return null; }
+                string diagUp = Arg("-diagUpgrades");   // DIAG: bolt these upgrades onto the player's car (comma list of ids)
+                if (diagUp != null) session.PlayerView.SetUpgrades(diagUp.Split(','));
+                if (Arg("-diagGear") != null)   // DIAG: an oil slick, caltrops and a scrap pickup on the road by the parked car
+                {
+                    var pc = session.Sim.Player; session.Parked = true; pc.Velocity = System.Numerics.Vector2.Zero;
+                    System.Numerics.Vector3 At(float side, float fwd) { var q = pc.ToWorld(new System.Numerics.Vector2(side, fwd)); return new System.Numerics.Vector3(q.X, pc.Position.Y, q.Y); }
+                    session.Sim.Hazards.Add(new Hazard { Kind = HazardKind.OilSlick, Position = At(-1.8f, 7f), Radius = 3.3f, Life = 999f });
+                    session.Sim.Hazards.Add(new Hazard { Kind = HazardKind.Caltrops, Position = At(2.2f, 9f), Radius = 2.8f, Life = 999f });
+                    session.Sim.Pickups.Add(new Pickup { Id = 9901, Kind = PickupKind.Scrap, Position = At(0f, 12f), Amount = 10f });
+                    Debug.Log("[GearDiag] slick, caltrops and scrap placed ahead of the car");
+                }
                 if (Arg("-driveCapture") != null)   // DIAG (diag-grass-capture only): every frame of a drive, timed
                 {
                     for (int f = 0; f < Mathf.RoundToInt(settle * 30f); f++) { session.Update(Time.captureDeltaTime, false); yield return null; }
