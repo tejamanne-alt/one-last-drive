@@ -1137,15 +1137,22 @@ def upgrade_fit(objs):
         return h.y if h else None
 
     nodes, fit = {}, {}
-    # The doors: the gap between the arches, and the band of the door's height where the side stands within 8 cm of
-    # its widest (above it the side tumbles in to the glass).
+    # The doors: the gap between the arches (a truck's cab door is a quarter of it, the sleeper and tanks the rest, so
+    # there just the door), and the band of the door's height where the side stands within 8 cm of its widest (above
+    # it the side tumbles in to the glass), not counting a step or tank standing out 15 cm below it: on the Titan the
+    # plate ran 4 m along at its step's height, standing off over the tank (Unity check, 3 Dec 2026).
     y0 = max(o.matrix_world.translation.y for o in front) + max(radius(o) for o in front) + ARCH_CLEAR
     y1 = min(o.matrix_world.translation.y for o in rear) - max(radius(o) for o in rear) - ARCH_CLEAR
-    ym = (y0 + y1) / 2
     door = next((o for o in objs if o.type == "MESH" and o.name == "Door.L"), None)
-    d_lo, d_hi = scene_bounds([door]) if door is not None else (Vector((0, 0, 0.05)), Vector((0, 0, hi.z)))
+    d_lo, d_hi = scene_bounds([door]) if door is not None else (Vector((0, y0, 0.05)), Vector((0, y1, hi.z)))
+    dy0, dy1 = max(d_lo.y, y0), min(d_hi.y, y1)
+    if 0.6 <= dy1 - dy0 < 0.35 * (y1 - y0):
+        y0, y1 = dy0, dy1
+    ym = (y0 + y1) / 2
     prof = [(z, side(ym, z)) for z in steps(d_lo.z, d_hi.z, 0.01)]
     prof = [(z, w) for z, w in prof if w]
+    med = sorted(w for _, w in prof)[len(prof) // 2]
+    prof = [(z, w) for z, w in prof if w <= med + 0.15]
     k = max(range(len(prof)), key=lambda i: prof[i][1])
     a = b = k
     while a > 0 and prof[a - 1][1] >= prof[k][1] - 0.08:

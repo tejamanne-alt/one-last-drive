@@ -7,7 +7,7 @@
     "Body": [0.0, 0.0, 0.0],
     "Front": [0.0, 0.0, 1.9]
   },
-  "triangles": 5604,
+  "triangles": 804,
   "category": "upgrade",
   "solid": false,
   "texture": "armor_plate_l_color",

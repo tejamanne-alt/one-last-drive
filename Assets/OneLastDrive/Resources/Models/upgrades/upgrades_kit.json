@@ -6,98 +6,112 @@
       "display_name": "Plow Blade",
       "size": [2.224, 0.718, 0.675],
       "category": "upgrade",
-      "attach": "Attach.Ram"
+      "attach": "Attach.Ram",
+      "texture": "plow_blade_color"
     },
     {
       "name": "spiked_bumper",
       "display_name": "Spiked Bumper",
       "size": [1.96, 0.321, 0.46],
       "category": "upgrade",
-      "attach": "Attach.Ram"
+      "attach": "Attach.Ram",
+      "texture": "spiked_bumper_color"
     },
     {
       "name": "reinforced_grille",
       "display_name": "Reinforced Grille",
       "size": [1.44, 0.54, 0.113],
       "category": "upgrade",
-      "attach": "Attach.Grille"
+      "attach": "Attach.Grille",
+      "texture": "reinforced_grille_color"
     },
     {
       "name": "cage_windows",
       "display_name": "Cage Windows",
       "size": [0.067, 0.484, 1.3],
       "category": "upgrade",
-      "attach": "Attach.Cabin"
+      "attach": "Attach.Cabin",
+      "texture": "cage_windows_color"
     },
     {
       "name": "cage_windshield",
       "display_name": "Cage Windows (windscreen)",
       "size": [1.336, 0.443, 0.6],
       "category": "upgrade",
-      "attach": "Attach.Windshield"
+      "attach": "Attach.Windshield",
+      "texture": "cage_windshield_color"
     },
     {
       "name": "armor_plate_l",
       "display_name": "Armor Plate (left)",
       "size": [0.111, 0.502, 1.8],
       "category": "upgrade",
-      "attach": "Attach.ArmorL"
+      "attach": "Attach.ArmorL",
+      "texture": "armor_plate_l_color"
     },
     {
       "name": "armor_plate_r",
       "display_name": "Armor Plate (right)",
       "size": [0.106, 0.5, 1.8],
       "category": "upgrade",
-      "attach": "Attach.ArmorR"
+      "attach": "Attach.ArmorR",
+      "texture": "armor_plate_r_color"
     },
     {
       "name": "roof_spotlight",
       "display_name": "Roof Spotlight",
       "size": [0.335, 0.389, 0.25],
       "category": "upgrade",
-      "attach": "Attach.Roof"
+      "attach": "Attach.Roof",
+      "texture": "roof_spotlight_color"
     },
     {
       "name": "harpoon_launcher",
       "display_name": "Harpoon Launcher",
       "size": [0.3, 0.359, 1.379],
       "category": "upgrade",
-      "attach": "Attach.Roof"
+      "attach": "Attach.Roof",
+      "texture": "harpoon_launcher_color"
     },
     {
       "name": "oil_dropper",
       "display_name": "Oil Slick Dropper",
       "size": [0.52, 0.367, 0.322],
       "category": "upgrade",
-      "attach": "Attach.Rear"
+      "attach": "Attach.Rear",
+      "texture": "oil_dropper_color"
     },
     {
       "name": "caltrop_dropper",
       "display_name": "Caltrop Dropper",
       "size": [0.576, 0.296, 0.303],
       "category": "upgrade",
-      "attach": "Attach.Rear"
+      "attach": "Attach.Rear",
+      "texture": "caltrop_dropper_color"
     },
     {
       "name": "smoke_canister",
       "display_name": "Smoke Screen",
       "size": [0.56, 0.215, 0.298],
       "category": "upgrade",
-      "attach": "Attach.Rear"
+      "attach": "Attach.Rear",
+      "texture": "smoke_canister_color"
     },
     {
       "name": "nitrous_tanks",
       "display_name": "Nitrous Tanks",
       "size": [0.9, 0.255, 0.27],
       "category": "upgrade",
-      "attach": "Attach.Rear"
+      "attach": "Attach.Rear",
+      "texture": "nitrous_tanks_color"
     },
     {
       "name": "turbo_scoop",
       "display_name": "Turbo Scoop",
       "size": [0.58, 0.167, 0.86],
       "category": "upgrade",
-      "attach": "Attach.Hood"
+      "attach": "Attach.Hood",
+      "texture": "turbo_scoop_color"
     }
   ]
 }
