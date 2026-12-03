@@ -538,7 +538,7 @@ ARMOR = {1: _armor_tiles(541), -1: _armor_tiles(543)}
 
 def _armor(B, side):
     """A door's armour: a 10 mm plate 1.8 m long and 0.5 m tall with its corners cut, standing off the side on
-    spacer blocks, each bolted through, an angle along its top and a lip turned in from it to the body,
+    spacer blocks, each bolted through, and a lip turned in from its top edge to the body,
     grey primer worn to the steel and rusting. Its origin is on the body midway along it (Attach.ArmorL/R);
     VehicleView scales its length and height to each car's gap between the wheel arches, sill to shoulder
     (kit_lib.upgrade_fit). One 2.8 m pair of plates on every car ran from wheel to wheel on the Stratos, its top
@@ -557,11 +557,9 @@ def _armor(B, side):
     at(lip, G.T(side * off, 0, H - 0.004) @ G.basis((0, 0, 0), (0, 1, 0), (-side * 0.7071, 0, -0.7071),
                                                     (-0.7071, 0, side * 0.7071)))
     B.add(G.fix_normals(lip))
-    # an angle along the top of its face (unwelded: 200 five-millimetre beads in bare steel drew a dashed white line
-    # along every plate at play distance, Unity check, 3 Dec 2026)
+    # no angle along the face's top: its 3 cm lit top and the shadow under it, a pixel each at play distance, drew a
+    # broken white line along every plate, first with its weld beads, then bare (Unity checks, 3 Dec 2026)
     o = side * (off + t)
-    B.add(plate((min(o, o + side * 0.03), -L + 0.1, H - 0.08), (max(o, o + side * 0.03), L - 0.1, H - 0.055), "g_paint",
-                0.003))
     for y in (-0.65, -0.22, 0.22, 0.65):
         for z in (-0.12, 0.1):
             B.add(plate((min(0, side * off), y - 0.05, z - 0.05), (max(0, side * off), y + 0.05, z + 0.05), "g_steel",

@@ -2,12 +2,12 @@
   "name": "armor_plate_l",
   "kit": "upgrades",
   "display_name": "Armor Plate (left)",
-  "size": [0.111, 0.502, 1.8],
+  "size": [0.094, 0.502, 1.8],
   "nodes": {
     "Body": [0.0, 0.0, 0.0],
     "Front": [0.0, 0.0, 1.9]
   },
-  "triangles": 804,
+  "triangles": 760,
   "category": "upgrade",
   "solid": false,
   "texture": "armor_plate_l_color",
