@@ -39,7 +39,7 @@
     "Wheel.RL": [-0.8249, 0.3644, -1.3886],
     "Wheel.RR": [0.8249, 0.3644, -1.3852]
   },
-  "triangles": 23589,
+  "triangles": 23585,
   "kind": "car",
   "brand": "Stratos Racing",
   "paint": "#F2B705",

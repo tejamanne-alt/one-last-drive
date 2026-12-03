@@ -90,7 +90,7 @@
     {
       "name": "rust_saints_towrig",
       "display_name": "Rust Saints Tow Rig",
-      "size": [2.861, 3.65, 8.5],
+      "size": [2.824, 3.65, 8.5],
       "kind": "boss",
       "brand": "Rust Saints",
       "texture": "rust_saints_towrig_color"

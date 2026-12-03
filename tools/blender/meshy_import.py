@@ -384,6 +384,23 @@ def well(b, bvh, hub, r, w, side):
     for d, qq in pts:
         h = bvh.ray_cast(Vector((x_face, hub.y, hub.z)) + d * qq, Vector((side, 0, 0)), abs(x_out - x_face))
         edge.append(x_out if h[0] is None else x_face + side * max(0.0, h[3] - 0.005))
+    # And at each angle only as far out as the arch it lines is there: the outermost x where a cast along d meets the
+    # body (not within the tyre's radius, where only the hub's own parts are), a cast missed through a hole bridged by
+    # its neighbours. Below the flare behind the Thoroughbred's rear wheel the body is narrower than the flare, and
+    # the liner's end stood out past it in the open; ComicToon draws a back face dark, so it showed as black slabs
+    # beside the rear quarters and the front wheels (Unity check, 3 Dec 2026).
+    x_tyre = hub.x - side * w / 2
+
+    def reach(d):
+        for j in range(round(abs(x_out - x_tyre) / 0.005) + 1):
+            x = x_out - side * 0.005 * j
+            h = bvh.ray_cast(Vector((x, hub.y, hub.z)), d, r * 1.6)
+            if h[0] is not None and h[3] > r * 0.9:
+                return x
+        return x_tyre
+    far = [reach(d) for d, _ in pts]
+    far = [max(far[max(0, k - 1):k + 2], key=lambda x: side * x) for k in range(len(far))]
+    edge = [min(e, f, key=lambda x: side * x) for e, f in zip(edge, far)]
     # Inside its neighbours' too: from one pulled in to one at x_out, the face between cut out through the paint as a
     # black thorn by the whitewall at the foot of the Coronet's front arches (Unity check, 2 Dec 2026).
     edge = [min(edge[max(0, k - 1):k + 2], key=lambda x: side * x) for k in range(len(edge))]
@@ -417,7 +434,7 @@ def well(b, bvh, hub, r, w, side):
         # side's paint from behind and lay on it, as black thorns out of the arch.
         xs.append(None)
         ts.append(qq)
-        for j in range(round(abs(e - x_face) / 0.0025) + 1):    # in fine steps: 1 cm ones shaded as stripes
+        for j in range(round(max(0.0, side * (e - x_face)) / 0.0025) + 1):    # fine steps: 1 cm ones shaded as stripes
             o = Vector((e - side * 0.0025 * j, hub.y, hub.z))
             h = bvh.ray_cast(o + d * (qq + 0.005), d, max(0.0, r * 1.35 - qq))
             if h[0] is None or h[1].dot(d) >= 0:
