@@ -1,0 +1,4 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/tex6/kestrel_front/frames
+[SceneryDiag] plan pieces per kind: barn=19, bush=272, farmhouse=19, grain_bin=30, grass_tuft_prairie=20686, hay_bale=420, machine_shed=19, prairie_grass=2411, pumpjack=15, rock_large=125, rock_small=333, telephone_pole=459, tree_cedar=473, tree_cottonwood=450, tree_dead=452, windmill=14, yard_light
+[LookCapture] L4_300_a180: /home/user/one-last-drive/Builds/LookTest/tex6/kestrel_front/frames/L4_300_a180.png
+[LookCapture] done: 1 frames, 0 failed
