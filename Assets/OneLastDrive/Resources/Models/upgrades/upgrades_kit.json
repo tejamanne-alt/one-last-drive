@@ -44,7 +44,7 @@
     {
       "name": "armor_plate_l",
       "display_name": "Armor Plate (left)",
-      "size": [0.111, 0.502, 1.8],
+      "size": [0.094, 0.502, 1.8],
       "category": "upgrade",
       "attach": "Attach.ArmorL",
       "texture": "armor_plate_l_color"
@@ -52,7 +52,7 @@
     {
       "name": "armor_plate_r",
       "display_name": "Armor Plate (right)",
-      "size": [0.106, 0.5, 1.8],
+      "size": [0.088, 0.5, 1.8],
       "category": "upgrade",
       "attach": "Attach.ArmorR",
       "texture": "armor_plate_r_color"
