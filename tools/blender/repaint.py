@@ -8,7 +8,8 @@ smeared filler that bleeds into the pieces' edges in the smaller mips.
 Each texel is mapped to the point of the body it colours (texel_map), and then:
 
 - the paint (``paint`` near its configured colour) keeps its dark lines (panel gaps, dirt) but loses most of its fine
-  light scratches and grain, in the colour, normal and surface maps alike;
+  light scratches and grain, in the colour, normal and surface maps alike; so does a second body colour (cfg
+  ``panels``) where the chase camera looks down on it;
 - stripes (cfg ``stripes``: their colour) are measured on the body (where across it they run, and over which panels)
   and drawn again straight and even, their edges as sharp as a texel allows;
 - the filler round every piece is rebuilt from the piece's own edge.
@@ -204,11 +205,14 @@ def _stripes(P, N, cov, med_lab, paint_lab, stripe_lab, half_w):
     return bands, cov & vote[gy, gz]
 
 
-def _exposed(P, N, cov, size=0.02, depth=0.03):
-    """Texels on the body's outside seen from above, the front or the back: facing that way and within 3 cm of the
-    topmost (frontmost, rearmost) surface over their 2 cm cell."""
+ABOVE, FRONT, BACK = (2, 1.0, 0, 1), (1, 1.0, 0, 2), (1, -1.0, 0, 2)
+
+
+def _exposed(P, N, cov, size=0.02, depth=0.03, views=(ABOVE, FRONT, BACK)):
+    """Texels on the body's outside seen from above, the front or the back (``views``): facing that way and within
+    3 cm of the topmost (frontmost, rearmost) surface over their 2 cm cell."""
     out = np.zeros(cov.shape, bool)
-    for axis, sign, a, b in ((2, 1.0, 0, 1), (1, 1.0, 0, 2), (1, -1.0, 0, 2)):
+    for axis, sign, a, b in views:
         ga = ((P[..., a] - P[..., a][cov].min()) / size).astype(np.int32)
         gb = ((P[..., b] - P[..., b][cov].min()) / size).astype(np.int32)
         ga, gb = np.where(cov, ga, 0), np.where(cov, gb, 0)
@@ -238,10 +242,36 @@ def _cells(P, cov, size=0.02):
     return gy, gz, (int(gy.max()) + 1, int(gz.max()) + 1)
 
 
-def repaint(obj, maps, paint, stripes=None):
+def _measured(med_lab, outside, hexcode):
+    """The colour Meshy painted for ``hexcode``: the median of the outside texels near it, or None if few are."""
+    near = outside & (_dist(med_lab, _lab(_rgb(hexcode))) < 35)
+    return np.median(med_lab[near], axis=0) if near.sum() >= 0.03 * outside.sum() else None
+
+
+def _clean(A, R, ref_lab):
+    """The paint over ``R`` (Lab ``ref_lab``) cleaned: a smooth base plus its detail, dark lines kept and light marks
+    cut. Returns the colour, the base and how much of the detail each texel kept (for the normal and surface maps).
+
+    Meshy paints each crease as a pair of hairlines, a dark one and a light one beside it. Averaged in, the light one
+    tinted the base along the crease, and its colour kept a quarter of its detail: a pale line ran beside every crease
+    on the Stratos's yellow deck and round its black engine cover (Blender check, 3 Dec 2026). So the base is averaged
+    over the texels nearest the paint's own colour, and light detail keeps a quarter of its brightness only, in the
+    paint's own hue and never more than a quarter of the paint's brightness: on black, a light line is all but gone."""
+    lum = lambda x: x @ np.array([0.299, 0.587, 0.114], np.float32)
+    C = _blur_in(A, R / (1 + (_dist(_lab(np.clip(A, 0, 1)), ref_lab) / 8) ** 4), 2.5)
+    D = A - C
+    t = np.clip((-lum(D) - 0.05) / 0.07, 0.0, 1.0)
+    s = (t * t * (3 - 2 * t))[..., None]
+    light = np.clip(0.25 * lum(D)[..., None] / np.maximum(lum(C)[..., None], 0.05), -0.25, 0.25)
+    return C * (1 + (1 - s) * light) + 0.9 * s * D, C, 0.25 + 0.65 * s[..., 0]
+
+
+def repaint(obj, maps, paint, stripes=None, panels=None):
     """Cleans the colour, normal and surface maps (``maps``: Blender images, the last two may be None) of ``obj``
     in place. ``paint``: the body colour as configured (hex); the one measured on the body near it is used.
-    ``stripes``: the stripes' colour (hex), or None for a car without them. Returns what it did, for the log."""
+    ``stripes``: the stripes' colour (hex), or None for a car without them. ``panels``: a second body colour (hex)
+    cleaned as the paint is where the chase camera looks down on it (the Stratos's black roof and engine cover), or
+    None. Returns what it did, for the log."""
     color, normal, surface = maps
     w, h = color.size
     P, N, S, cov = texel_map(obj, w, h)
@@ -250,10 +280,9 @@ def repaint(obj, maps, paint, stripes=None):
     med_lab = _lab(med)
     # The paint as Meshy painted it: the commonest colour near the configured one, on the outside of the body
     outside = cov & (N[..., 2] > -0.3)
-    near = outside & (_dist(med_lab, _lab(_rgb(paint))) < 35)
-    if near.sum() < 0.03 * outside.sum():
+    paint_lab = _measured(med_lab, outside, paint)
+    if paint_lab is None:
         return "paint %s not found on the body: left as it is" % paint
-    paint_lab = np.median(med_lab[near], axis=0)
     R = cov & (_dist(med_lab, paint_lab) < 20)
     # A body's paint covers a fifth of its map (the Kestrel 18%, the Stallion 21%). Where the colour found covers
     # half, it is not the paint alone: the Titan's dark grey chassis and tyres, the Ridgeback's dirt, the Coronet's
@@ -262,13 +291,20 @@ def repaint(obj, maps, paint, stripes=None):
     if R.mean() > 0.35:
         return "paint %s measured as %.0f%% of the map: not the paint alone, left as it is" % (paint, 100 * R.mean())
 
-    # Paint: a smooth base (averaged over paint only) plus its detail; dark lines kept, light marks and grain cut
+    # Paint: a smooth base plus its detail; dark lines kept, light marks and grain cut (_clean)
     lum = lambda x: x @ np.array([0.299, 0.587, 0.114], np.float32)
-    C = _blur_in(A, R, 2.5)
-    D = A - C
-    t = np.clip((-lum(D) - 0.05) / 0.07, 0.0, 1.0)
-    keep = 0.25 + 0.65 * t * t * (3 - 2 * t)
-    out = np.where(R[..., None], C + keep[..., None] * D, A)
+    clean, C, keep = _clean(A, R, paint_lab)
+    out = np.where(R[..., None], clean, A)
+    share, note = R.mean(), ""
+    if panels:      # the second body colour, where seen from above (its tyres, grilles and lenses stay)
+        panel_lab = _measured(med_lab, outside, panels)
+        if panel_lab is not None:
+            R2 = cov & ~R & _exposed(P, N, cov, views=(ABOVE,)) & (_dist(med_lab, panel_lab) < 20)
+            clean2, _, keep2 = _clean(A, R2, panel_lab)
+            out = np.where(R2[..., None], clean2, out)
+            keep = np.where(R2, keep2, keep)
+            note = "; panels %.0f%% of the map" % (100.0 * R2.mean())
+            R = R | R2
     # Light dots of a few texels on the dark grey trim (the Kestrel's black tail panel, which the chase camera always
     # sees, was dusted with them): each takes the texels round it. Lines (chrome) and coloured lenses stay.
     ml = med_lab
@@ -291,7 +327,7 @@ def repaint(obj, maps, paint, stripes=None):
     hexcode = lambda rgb: "#%02X%02X%02X" % tuple(int(v * 255) for v in np.clip(rgb, 0, 1).ravel())
     paint_rgb = cv2.cvtColor(paint_lab.reshape(1, 1, 3).astype(np.float32), cv2.COLOR_Lab2RGB)
     note = "%d dots off the trim; paint %s, %.0f%% of the map" % (int(small.sum()), hexcode(paint_rgb),
-                                                                  100.0 * R.sum() / R.size)
+                                                                  100.0 * share) + note
 
     if stripes:
         stripe_lab = _lab(_rgb(stripes))

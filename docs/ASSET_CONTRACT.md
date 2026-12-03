@@ -312,7 +312,13 @@ cars kit's `Front` marker. They all come from Meshy
   stripes with wobbling, outlined edges, and smeared filler between the map's pieces. `tools/blender/repaint.py`
   cleans the vehicles (not the wrecks) on import. It finds which point of the body each texel colours, then:
   - On the paint (the commonest colour near the configured one), dark lines such as panel gaps and dirt stay, and
-    light scratches and grain drop to a quarter, in all three maps.
+    light scratches and grain drop to a quarter, in all three maps. Meshy paints each crease as a dark hairline
+    with a pale one beside it, so the smooth paint under the detail is averaged only over texels close to the
+    paint's colour, and light detail keeps a quarter of its brightness only, in the paint's own hue. Before that, a
+    pale line ran beside every crease on the Stratos's yellow deck.
+  - A second body colour (the config's `panels`, now only the Stratos's black carbon roof and engine cover) is
+    cleaned the same way where the chase camera looks down on it. Its pale panel outlines were the brightest lines
+    on the car seen from behind. Its tyres, grilles and lenses are not touched.
   - Light dots of a few texels on dark grey trim (the Kestrel's tail panel) are removed.
   - Stripes (the config's `stripes`, now only the Kestrel's) are measured on the body: where across it they run,
     and over which panels. They are drawn again straight and even, as flat paint with no relief, over the paint

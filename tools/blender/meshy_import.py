@@ -1085,7 +1085,7 @@ def import_vehicle(name, length, display, extra, cfg):
     smooth(body)
     freeze_normals(body)
     color = maps_pixels(image[0])       # Meshy's own colours (as import_car)
-    print("  repaint:", RP.repaint(body, image, extra["paint"], cfg.get("stripes")))
+    print("  repaint:", RP.repaint(body, image, extra["paint"], cfg.get("stripes"), cfg.get("panels")))
 
     # Wheels: the tyre, rim and hub inside the tyre's radius, within its lateral band (so a fork, a sissy bar or an
     # exhaust passing the wheel stays put). A car's wheel comes away whole (clean_wheel) and is trued round; the arch
@@ -1372,7 +1372,8 @@ CORONET = {
               "seat2": (-0.02, 0.13, 0.0), "exhaust": (0.9, -0.2, -0.24)},
 }
 STRATOS = {
-    "tris": 40000, "caliper": lambda r, g, b: r > 0.5 and g > 0.38 and b < 0.3 and r - b > 0.35,   # yellow
+    "tris": 40000, "panels": "#1A1A1A",     # its black carbon roof and engine cover, cleaned as the paint is (repaint)
+    "caliper": lambda r, g, b: r > 0.5 and g > 0.38 and b < 0.3 and r - b > 0.35,   # yellow
     "wheels": _car_wheels(-0.504, 0.601, (0.261, 0.393), (0.259, 0.398), 0.14, 0.135),
     "hood": lambda m, n: _box(-0.85, -0.38, -0.05, 0.2, 0.0, 0.36)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.82, -0.24, -0.02),
