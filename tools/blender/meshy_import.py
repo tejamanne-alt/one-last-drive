@@ -179,7 +179,7 @@ def maps_pixels(image):
     return buf.reshape(image.size[1], image.size[0], 4)
 
 
-def clean_wheel(wheel, nm, hub, r, round_=True, caliper=None, color=None):
+def clean_wheel(wheel, nm, hub, r, lugs=False, caliper=None, color=None):
     """A Meshy wheel cut away whole, made fit to spin: trued into a circle (true_round; not a mud tyre, whose lugs are
     its outline) with the tread Meshy left out under the fender built (fill_tread), and its brake caliper (faces whose
     colour passes ``caliper``, read under each face's middle) split off as ``Caliper.<corner>``, which steers with the
@@ -187,12 +187,11 @@ def clean_wheel(wheel, nm, hub, r, round_=True, caliper=None, color=None):
     the cars should match their reference sheets (art/references/<car>_views.png), the alloys most of all; Meshy built
     its rims from those sheets, so its wheels are kept, and only the cut is cleaned up."""
     thaw_normals(wheel)
-    if round_:
+    if not lugs:
         true_round(wheel, hub, r)
     if caliper is not None:
         split_caliper(wheel, nm, hub, caliper, color)
-    if round_:
-        fill_tread(wheel, hub, r, color)
+    fill_tread(wheel, hub, r, color, lugs)
 
 
 def split_caliper(wheel, nm, hub, caliper, color):
@@ -582,13 +581,13 @@ def true_round(wheel, hub, r, rim=0.6, bins=120):
     me.update()
 
 
-def fill_tread(wheel, hub, r, color, steps=90, lanes=8):
+def fill_tread(wheel, hub, r, color, lugs=False, steps=90, lanes=8):
     """Builds the tread Meshy left out. Where a fender hid the top of a tyre, Meshy made only what showed: the
     Coronet's and Stratos's front tyres were a U, open over the top, and the Thoroughbred's had no top to the inboard
     half of their tread. Spun, the open part turned into view, a hole onto the inside of the far sidewall (Blender
     check, 3 Dec 2026). Cast out from inside the tread every 4 degrees in eight lanes across it: wherever no tyre is
     met, a band of rubber (the tyre's own darker tone) is laid at that lane's tread radius, a cell further each way,
-    just under the ragged edge of the tread that is there."""
+    just under the ragged edge of the tread that is there. A mud tyre takes its own lugs instead (copy_lugs)."""
     me = wheel.data
     co = [v.co for v in me.vertices]
     xs = sorted(v.x for v in co if math.hypot(v.y - hub.y, v.z - hub.z) > 0.92 * r)
@@ -620,7 +619,7 @@ def fill_tread(wheel, hub, r, color, steps=90, lanes=8):
                 break
             radius[k], last = 0.99 * rk, k
     holes = {(a % steps, k) for k in radius for a0 in range(steps) if hit[k][a0] is None for a in (a0 - 1, a0, a0 + 1)}
-    if not holes:
+    if not holes or lugs and copy_lugs(wheel, hub, holes, hit, steps, lambda x: int((x - x0) / (x1 - x0) * lanes)):
         return
     edge = {k: radius.get(k - 1, radius[k]) * 0.5 + radius[k] * 0.5 for k in radius}
     edge.update({k + 1: radius.get(k + 1, radius[k]) * 0.5 + radius[k] * 0.5 for k in radius})
@@ -641,6 +640,45 @@ def fill_tread(wheel, hub, r, color, steps=90, lanes=8):
     wheel.select_set(True)
     bpy.context.view_layer.objects.active = wheel
     bpy.ops.object.join()
+
+
+def copy_lugs(wheel, hub, holes, hit, steps, lane_of):
+    """Fills a mud tyre's holes with its own lugs: the tread faces of the stretch that lines up best with the hole's
+    edges (the depths cast round them match, so the lugs run on across the join), turned round into it. The tow rig's
+    front tyres had a hole over the top where the fender hid them, and a band of plain rubber there would read as a
+    bald patch among the lugs (Blender check, 3 Dec 2026). False when no stretch of whole tread is free to copy."""
+    span = {a for a, _ in holes}
+    ring = {(a + d) % steps for a in span for d in range(-5, 6)} - span
+    lanes = {k for _, k in holes}
+    best = None
+    for j in range(1, steps):
+        if any(hit[k][(a + j) % steps] is None for a, k in holes):
+            continue
+        pairs = [(hit[k][a], hit[k][(a + j) % steps]) for a in ring for k in lanes]
+        pairs = [(p, q) for p, q in pairs if p is not None and q is not None]
+        err = sum((p - q) ** 2 for p, q in pairs) / max(1, len(pairs))
+        if best is None or err < best[0]:
+            best = (err, j)
+    if best is None:
+        return False
+    j = best[1]
+    bm = bmesh.new()
+    bm.from_mesh(wheel.data)
+
+    def cell(f):
+        c = f.calc_center_median() - hub
+        return int((math.atan2(c.z, c.y) % (2 * math.pi)) / (2 * math.pi) * steps) % steps, lane_of(c.x + hub.x)
+    r_tread = max((v.co - hub).yz.length for v in bm.verts)
+    # A step wider each way than the hole, so the copy overlaps the ragged edge round it (a thin seam showed).
+    wide = {((a + d) % steps, k) for a, k in holes for d in (-1, 0, 1)}
+    pick = [f for f in bm.faces if (f.calc_center_median() - hub).yz.length > 0.8 * r_tread
+            and ((cell(f)[0] - j) % steps, cell(f)[1]) in wide]
+    dup = bmesh.ops.duplicate(bm, geom=pick)
+    bmesh.ops.rotate(bm, verts=[g for g in dup["geom"] if isinstance(g, bmesh.types.BMVert)], cent=hub,
+                     matrix=Matrix.Rotation(-2 * math.pi * j / steps, 3, "X"))
+    bm.to_mesh(wheel.data)
+    bm.free()
+    return True
 
 
 def fit_wheel(points, hub_x, side, ground):
@@ -1075,6 +1113,12 @@ def import_vehicle(name, length, display, extra, cfg):
                                       and abs(m.x - cx) < reach
                                       and math.hypot(m.x - cx, m.z - (ground + r)) < r * cut))
         lips = side and not cfg.get("lugs")
+        if side and not lips:
+            # A mud tyre takes a face only if all of it lies inside the cut. Long slivers of fender and mud flap whose
+            # middles fell inside came away whole and stood out past the tread, spinning with it (the Ridgeback's front
+            # wheels, the tow rig's rears; Blender check, 3 Dec 2026).
+            h0, r0, vs = C(cx, 0, ground + r), r * s * cut, body.data.vertices
+            sel = [i for i in sel if all((vs[j].co - h0).yz.length < r0 for j in body.data.polygons[i].vertices)]
         if lips:
             # The fender's lip hugging the tyre stays with the body, eased out just clear of it, and the tread standing
             # proud of the cut comes away with the wheel (tyre_faces). Not on a mud tyre, whose muddy tread is as bright.
@@ -1094,7 +1138,7 @@ def import_vehicle(name, length, display, extra, cfg):
             hub.y = (min(ys) + max(ys)) / 2
         hubs[nm] = hub.copy()
         if side:
-            clean_wheel(w, nm, hub, rm, round_=not cfg.get("lugs"), caliper=cfg.get("caliper"), color=color)
+            clean_wheel(w, nm, hub, rm, lugs=cfg.get("lugs", False), caliper=cfg.get("caliper"), color=color)
             made.append((hub.copy(), rm, (band[1] - band[0]) * s * 1.04, side))
             # Scraps of tyre Meshy fused into the arch's lip just outside the cut: dark rubber faces left standing
             # in a jagged line over the wheel. They go, and the arch's dark liner shows clean behind.
