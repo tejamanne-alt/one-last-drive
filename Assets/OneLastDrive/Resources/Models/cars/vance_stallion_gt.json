@@ -4,8 +4,8 @@
   "display_name": "Vance Stallion GT",
   "size": [1.877, 1.454, 4.7],
   "nodes": {
-    "Attach.ArmorL": [-0.8864, 0.6468, -0.0001],
-    "Attach.ArmorR": [0.8864, 0.6468, -0.0001],
+    "Attach.ArmorL": [-0.8864, 0.6468, -0.0003],
+    "Attach.ArmorR": [0.8864, 0.6468, -0.0003],
     "Attach.Cabin": [0.0, 0.9868, 0.044],
     "Attach.Exhaust": [-0.4198, 0.3943, -2.4513],
     "Attach.Grille": [0.0, 0.7153, 2.114],
@@ -35,7 +35,7 @@
     "Wheel.RL": [-0.7534, 0.3556, -1.3967],
     "Wheel.RR": [0.7534, 0.3556, -1.3967]
   },
-  "triangles": 34460,
+  "triangles": 34450,
   "brand": "Vance Motor Co.",
   "paint": "#8C1C13",
   "kind": "car",

@@ -241,6 +241,40 @@ def rubber(obj, face, color):
     return max(r, g, b) < 0.22 and max(r, g, b) - min(r, g, b) < 0.07
 
 
+def tyre_faces(obj, sel, near, hub, r, color):
+    """The faces a wheel is cut from: ``sel`` (those inside its tyre's cylinder) less the fender's lip hugging the
+    tyre, and with the tread standing proud of the cut (dark rubber among ``near``, the faces round it, joined to it).
+    Out at the tyre's edge (past 0.9 of its radius) a face is the tyre's if it is dark (``dark``), or grey and faces
+    away from the axle; the lip is painted, or faces in at the tyre. Cut away with the wheel, the lip's triangles left
+    a jagged sawtooth over it (the owner, 2 Dec 2026, of every car). The test was once dark alone, and the
+    Thoroughbred's lighter grey tread (0.36 to 0.55 bright) stayed on the body, as did the tread Meshy built past the
+    cut (its tyres bulge round the top): holes in the turning tyre and still shards of tread under the car, seen
+    as jagged black fragments under its rear corners (Unity check, 3 Dec 2026)."""
+    me = obj.data
+    mid = [Vector((0.0, p.center.y - hub.y, p.center.z - hub.z)) for p in me.polygons]
+
+    def own(i):
+        if mid[i].length <= 0.9 * r or dark(obj, i, color):
+            return True
+        c = face_color(obj, i, color)
+        return max(c) - min(c) < 0.15 * max(c) + 0.01 and me.polygons[i].normal.dot(mid[i].normalized()) > 0.3
+
+    keep = {i for i in sel if own(i)}
+    # Faces meet where they share an edge's two corners (by place: Meshy's mesh is split at its texture's seams).
+    corner = [tuple(round(c, 5) for c in v.co) for v in me.vertices]
+    edges = {}
+    for p in me.polygons:
+        for a, b in p.edge_keys:
+            edges.setdefault(frozenset((corner[a], corner[b])), []).append(p.index)
+    grow = {i for i in near if i not in keep and rubber(obj, i, color)}
+    front = keep
+    while front:
+        front = {j for i in front for a, b in me.polygons[i].edge_keys
+                 for j in edges[frozenset((corner[a], corner[b]))] if j in grow and j not in keep}
+        keep |= front
+    return sorted(keep)
+
+
 def lamp_lens(name, boxes, facing, end_y, color, test):
     """The lamps as the car's own faces: those facing out of the front (facing -1) or back (+1) within 35 cm of that end,
     inside a lamp's box ((centre, half width, half height) across the car), whose colour passes ``test`` (a headlamp's
@@ -695,9 +729,9 @@ def import_car(name, length, display, extra):
     for nm, sx, yc, r in (("Wheel.FL", 1, yf, rf), ("Wheel.FR", -1, yf, rf), ("Wheel.RL", 1, yr, rr), ("Wheel.RR", -1, yr, rr)):
         hub = Vector((sx * track_x, yc, r))
         ids = faces_where(body, lambda c, n, hub=hub, sx=sx, r=r: sx * c.x > inner and math.hypot(c.y - hub.y, c.z - hub.z) < r * 1.02)
-        # The fender's lip at the tyre's edge stays with the body, as on the other cars (import_vehicle).
-        ids = [i for i in ids if not (math.hypot(body.data.polygons[i].center.y - hub.y, body.data.polygons[i].center.z - hub.z)
-                                      > 0.9 * r and not dark(body, i, color))]
+        # Less the fender's lip at the tyre's edge, with the tread standing proud of the cut (tyre_faces).
+        near = faces_where(body, lambda c, n, hub=hub, sx=sx, r=r: sx * c.x > inner and math.hypot(c.y - hub.y, c.z - hub.z) < r * 1.15)
+        ids = tyre_faces(body, ids, near, hub, r, color)
         w = split(body, ids, nm)
         ease_lip(body, hub, r, sx * inner, sx * (inner + 0.6))
         outer = max(sx * v.co.x for v in w.data.vertices)
@@ -934,13 +968,13 @@ def import_vehicle(name, length, display, extra, cfg):
                                       and math.hypot(m.x - cx, m.z - (ground + r)) < r * cut))
         lips = side and not cfg.get("lugs")
         if lips:
-            # Out at the tyre's edge, a face that isn't dark rubber is the fender's lip hugging the tyre: it stays with
-            # the body (cut away, its triangles left the lip a jagged sawtooth over the wheel; the owner, 2 Dec 2026,
-            # of every car), eased out just clear of the tyre. Not on a mud tyre, whose muddy tread is as bright.
+            # The fender's lip hugging the tyre stays with the body, eased out just clear of it, and the tread standing
+            # proud of the cut comes away with the wheel (tyre_faces). Not on a mud tyre, whose muddy tread is as bright.
             h0, r0 = C(cx, 0, ground + r), r * s
-            sel = [i for i in sel if not (math.hypot(body.data.polygons[i].center.y - h0.y,
-                                                     body.data.polygons[i].center.z - h0.z) > 0.9 * r0
-                                          and not dark(body, i, color))]
+            near = faces_where(body, where(lambda m, n, cx=cx, r=r, side=side, reach=reach, lo_y=lo_y, hi_y=hi_y:
+                                           lo_y <= abs(m.y) <= hi_y and -side * m.y > 0 and abs(m.x - cx) < reach
+                                           and math.hypot(m.x - cx, m.z - (ground + r)) < r * 1.15))
+            sel = tyre_faces(body, sel, near, h0, r0, color)
         w = split(body, sel, nm)
         if lips:
             ease_lip(body, h0, r0, side * lo_y * s, side * hi_y * s)
