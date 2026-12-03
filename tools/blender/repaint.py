@@ -255,6 +255,12 @@ def repaint(obj, maps, paint, stripes=None):
         return "paint %s not found on the body: left as it is" % paint
     paint_lab = np.median(med_lab[near], axis=0)
     R = cov & (_dist(med_lab, paint_lab) < 20)
+    # A body's paint covers a fifth of its map (the Kestrel 18%, the Stallion 21%). Where the colour found covers
+    # half, it is not the paint alone: the Titan's dark grey chassis and tyres, the Ridgeback's dirt, the Coronet's
+    # grey trim, the tow rig's rust. Cleaning that blurred the trucks' frames and the tow rig's tread plate to mud
+    # (Blender check, 3 Dec 2026), so such a map is left as Meshy painted it.
+    if R.mean() > 0.35:
+        return "paint %s measured as %.0f%% of the map: not the paint alone, left as it is" % (paint, 100 * R.mean())
 
     # Paint: a smooth base (averaged over paint only) plus its detail; dark lines kept, light marks and grain cut
     lum = lambda x: x @ np.array([0.299, 0.587, 0.114], np.float32)

@@ -319,6 +319,10 @@ cars kit's `Front` marker. They all come from Meshy
     beside them. Faces turned to the side (the bonnet scoop's) and chrome or lenses at a stripe's end keep their
     paint.
   - The filler round every piece is rebuilt from the piece's own edge.
+  - A map where the colour found covers more than a third of the map is left as Meshy painted it, because there it
+    is not the paint alone. The Titan, its trailer, the Coronet, the Ridgeback, the Wanderer and the tow rig (49 to
+    70%) share their colour with grey trim, chassis, dirt or rust, and cleaning it blurred those to mud. The cars
+    cleaned are the Stallion, Kestrel, Thoroughbred, Stratos and Volta (15 to 21%), and the raider and the bike.
 
   The wheel and lamp cuts read Meshy's own colours, from before the repaint, so the cars' shapes don't change.
 - **Real-world sizes.** Each vehicle is scaled to its real counterpart's length, and its catalog size
