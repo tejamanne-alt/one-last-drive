@@ -162,16 +162,22 @@ Shader "OneLastDrive/ComicToon"
             // the Kestrel: "Even the car look like having low quality texture").
             // Its colour is deepened away from grey: Meshy paints a lens as it looks by day, and the Kestrel's dull red
             // lit as a pale pink panel in the dusk storm (Unity check, 3 Dec 2026), where light through a red lens is red.
-            // Its saturation is doubled, up to full, at the same value: the grey is taken out of the weaker channels and
-            // the brightest stays as painted. Deepened about its luminance instead, a strong red rose past what the glow
-            // can show: 94% of the Thoroughbred's lens over the top against 61% as painted, its segments merged into one
-            // flat bar (Unity check, 3 Dec 2026). A white headlamp's lens and the chrome bezel, near grey, stay as they are.
+            // About its luminance, each point only as far as a saturation of 0.85, never more than twice and never past
+            // its weakest channel; a point already as strong stays as painted. Pushed twice as far
+            // everywhere, the Thoroughbred's strong red rose past what the glow can show, 94% of the lens over the top
+            // against 61% as painted, and its segments merged into one flat bar. Taking all the grey out at the painted
+            // brightness turned the separators as red as the cells (the Stallion's fine lines went) and left the
+            // Kestrel a dark red that no longer glowed (Unity checks, 3 Dec 2026). A white headlamp's lens and the
+            // chrome bezel, near grey, stay as they are.
             if (i.color.a > 0.5)
             {
                 glow = min(glow, 1.6);
+                float l = dot(albedo, float3(0.299, 0.587, 0.114));
                 float hi = max(albedo.r, max(albedo.g, albedo.b));
                 float lo = min(albedo.r, min(albedo.g, albedo.b));
-                albedo = hi - (hi - albedo) * min(2.0, hi / max(hi - lo, 1e-4));
+                float d = (hi - lo) - 0.85 * (hi - l);
+                float f = d > 1e-4 ? 0.85 * l / d : 2.0;
+                albedo = l + (albedo - l) * clamp(f, 1.0, min(2.0, l / max(l - lo, 1e-4)));
             }
             float3 e = albedo * glow;
             e = lerp(e, _OLD_FogColor.rgb, fog * 0.5);
