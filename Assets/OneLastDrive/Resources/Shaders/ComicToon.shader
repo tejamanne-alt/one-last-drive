@@ -160,7 +160,15 @@ Shader "OneLastDrive/ComicToon"
             // A lamp with its own map (a Meshy car's lens, red ribs and chrome bezel) glows no more than 1.6 times its
             // map: at 2.2 times, and 4.8 at night, the tail lights burned to flat salmon blocks (owner, 3 Dec 2026, of
             // the Kestrel: "Even the car look like having low quality texture").
-            if (i.color.a > 0.5) glow = min(glow, 1.6);
+            // Its colour is deepened, twice as far from grey: Meshy paints a lens as it looks by day, and the Kestrel's
+            // pale pink lit as a pale pink panel in the dusk storm (Unity check, 3 Dec 2026), where light through a red
+            // lens is red. A white headlamp's lens and the chrome bezel, near grey, stay as they are.
+            if (i.color.a > 0.5)
+            {
+                glow = min(glow, 1.6);
+                float l = dot(albedo, float3(0.299, 0.587, 0.114));
+                albedo = max(l + (albedo - l) * 2.0, 0.0);
+            }
             float3 e = albedo * glow;
             e = lerp(e, _OLD_FogColor.rgb, fog * 0.5);
             return float4(e, 1.0);
