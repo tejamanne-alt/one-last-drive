@@ -740,26 +740,16 @@ def import_car(name, length, display, extra):
                      lambda c: c[0] > 0.3 and c[0] > 1.6 * c[1] and c[0] > 1.6 * c[2]):
         glow("Light.Tail", tails, "tail")
 
-    def top(y):
-        h = ray(bvh, (0, y, 4), (0, 0, -1))
-        return h.z if h else 1.0
-
     def face(y_from, z, direction):
         h = ray(bvh, (0, y_from, z), (0, direction, 0))
         return h.y if h else y_from
 
     grille_y = face(front_y - 1, lamp_z, 1)
-    roof_y = ws_base + 1.15
+    # the upgrades' points (Ram, Hood, Roof, ArmorL/R, Rear, Cabin, Windshield) are measured at export
+    # (kit_lib.upgrade_fit)
     nodes = {
         "Front": (0, front_y, 0.55),
-        "Attach.Ram": (0, front_y + 0.06, 0.45),
         "Attach.Grille": (0, grille_y, lamp_z),
-        "Attach.Hood": (0, front_y + 0.75, top(front_y + 0.75)),
-        "Attach.Roof": (0, roof_y, top(roof_y)),
-        "Attach.ArmorL": (half_w * 0.96, (door_y0 + door_y1) / 2, 0.62),
-        "Attach.ArmorR": (-half_w * 0.96, (door_y0 + door_y1) / 2, 0.62),
-        "Attach.Rear": (0, rear_y - 0.04, 0.45),
-        "Attach.Cabin": (0, roof_y, 1.1),
         # Hip points: high enough that a seated character's feet (shins angled into the footwell) stay above the
         # floor, low enough that Cal's head clears the roof.
         "Attach.Seat.Driver": (0.38, ws_base + 1.0, 0.60),
@@ -1026,30 +1016,18 @@ def import_vehicle(name, length, display, extra, cfg):
                                lambda c: c[0] > 0.3 and c[0] > 1.6 * c[1] and c[0] > 1.6 * c[2]):
         glow("Light.Tail", tails, "tail")
 
-    def top(x, y=0.0):
-        c = C(x, y, 0)
-        h = ray(bvh, (c.x, c.y, 50), (0, 0, -1))
-        return h.z if h else c.z
-
+    # the upgrades' points (Ram, Hood, Roof, ArmorL/R, Rear, Cabin, Windshield) are measured at export
+    # (kit_lib.upgrade_fit): set here by hand, Roof and Hood were cast down from 50 m on a 20 m ray and fell back
+    # inside the body (Unity check, 3 Dec 2026)
     n = cfg.get("nodes")
-    nodes = {
-        "Front": (0, front_y, C(0, 0, cfg.get("front_z", (lo.z + hi.z) / 2)).z),
-        "Attach.Rear": (0, rear_y - 0.04, C(0, 0, cfg.get("rear_z", lo.z + 0.3 * (hi.z - lo.z))).z),
-    }
+    nodes = {"Front": (0, front_y, C(0, 0, cfg.get("front_z", (lo.z + hi.z) / 2)).z)}
     for nm, p in cfg.get("extra_nodes", {}).items():
         nodes[nm] = tuple(C(*p))
     lamp = C(0, *(cfg["head"][0][:2] if cfg.get("head") else cfg["head_bars"][0][:2])) if n else None
     grille = C(lo.x, 0, n["grille_z"]) if n else None
     nodes.update({} if not n else {
         "Front": (0, front_y, C(0, 0, n["front_z"]).z),
-        "Attach.Ram": (0, front_y + 0.05, C(0, 0, n["front_z"]).z),
         "Attach.Grille": (0, face_y(grille, 1), grille.z),
-        "Attach.Hood": tuple(C(n["hood_x"], 0, 0).xy) + (top(n["hood_x"]),),
-        "Attach.Roof": tuple(C(n["roof_x"], 0, 0).xy) + (top(n["roof_x"]),),
-        "Attach.Cabin": tuple(C(n["roof_x"], 0, n["cabin_z"])),
-        "Attach.ArmorL": tuple(C(n["door_x"], -n["side_y"], n["door_z"])),
-        "Attach.ArmorR": tuple(C(n["door_x"], n["side_y"], n["door_z"])),
-        "Attach.Rear": (0, rear_y - 0.04, C(0, 0, n["rear_z"]).z),
         "Attach.Seat.Driver": tuple(C(*n["seat"])),
         "Attach.Seat.Passenger": tuple(C(*n["seat2"])),
         "Attach.Headlight.L": (abs(lamp.x), face_y(lamp, 1) - 0.03, lamp.z),
@@ -1091,8 +1069,7 @@ BIKE = {
     "door": lambda m, n: _box(-0.15, 0.25, -0.40, 0.0, 0.06, 0.20)(m, n) and abs(n.y) > 0.5,
     "head": [(0.0, 0.226, 0.034)],
     "tail": [(0.0, -0.02, 0.08, 0.035)],
-    "nodes": {"front_z": -0.25, "grille_z": 0.226, "hood_x": -0.08, "roof_x": 0.42, "cabin_z": 0.35, "door_x": 0.05,
-              "side_y": 0.16, "door_z": -0.15, "rear_z": -0.1, "seat": (0.42, 0.0, 0.08), "seat2": (0.62, 0.0, 0.12),
+    "nodes": {"front_z": -0.25, "grille_z": 0.226, "seat": (0.42, 0.0, 0.08), "seat2": (0.62, 0.0, 0.12),
               "exhaust": (0.66, 0.15, -0.27)},
 }
 RAIDER = {
@@ -1104,8 +1081,7 @@ RAIDER = {
     "door": lambda m, n: _box(-0.29, 0.41, -0.23, 0.03, 0.30, 0.40)(m, n) and abs(n.y) > 0.55,
     "head": [(0.20, -0.078, 0.029), (-0.20, -0.078, 0.029), (0.265, -0.078, 0.029), (-0.265, -0.078, 0.029)],
     "tail": [(0.22, -0.066, 0.175, 0.022), (-0.22, -0.066, 0.175, 0.022)],
-    "nodes": {"front_z": -0.12, "grille_z": -0.08, "hood_x": -0.6, "roof_x": 0.06, "cabin_z": 0.08, "door_x": 0.06,
-              "side_y": 0.36, "door_z": -0.1, "rear_z": -0.12, "seat": (-0.11, -0.15, -0.10),
+    "nodes": {"front_z": -0.12, "grille_z": -0.08, "seat": (-0.11, -0.15, -0.10),
               "seat2": (-0.11, 0.15, -0.10), "exhaust": (0.93, -0.2, -0.24)},
 }
 TOWRIG = {
@@ -1125,8 +1101,7 @@ TOWRIG = {
     "door": lambda m, n: _box(-0.30, -0.06, -0.15, 0.20, 0.15, 0.30)(m, n) and abs(n.y) > 0.6,
     "head": [(0.20, -0.111, 0.043), (-0.193, -0.111, 0.043)],
     "tail": [(0.226, -0.13, 0.09, 0.03), (-0.226, -0.13, 0.09, 0.03)],
-    "nodes": {"front_z": -0.2, "grille_z": -0.05, "hood_x": -0.6, "roof_x": -0.18, "cabin_z": 0.15, "door_x": -0.18,
-              "side_y": 0.25, "door_z": 0.0, "rear_z": -0.2, "seat": (-0.18, -0.10, 0.02), "seat2": (-0.18, 0.10, 0.02),
+    "nodes": {"front_z": -0.2, "grille_z": -0.05, "seat": (-0.18, -0.10, 0.02), "seat2": (-0.18, 0.10, 0.02),
               "exhaust": (0.035, -0.222, 0.41)},
 }
 
@@ -1156,8 +1131,7 @@ THOROUGHBRED = {
     "door": lambda m, n: _box(-0.18, 0.20, -0.16, 0.13, 0.31, 0.40)(m, n) and abs(n.y) > 0.55,
     "head": [(0.243, -0.013, 0.041), (-0.243, -0.013, 0.041), (0.12, -0.013, 0.033), (-0.12, -0.013, 0.033)],
     "tail": [(0.21, 0.03, 0.18, 0.035), (-0.21, 0.03, 0.18, 0.035)],
-    "nodes": {"front_z": -0.05, "grille_z": -0.01, "hood_x": -0.55, "roof_x": 0.1, "cabin_z": 0.18, "door_x": 0.0,
-              "side_y": 0.37, "door_z": -0.02, "rear_z": -0.05, "seat": (0.08, -0.152, -0.04),
+    "nodes": {"front_z": -0.05, "grille_z": -0.01, "seat": (0.08, -0.152, -0.04),
               "seat2": (0.08, 0.152, -0.04), "exhaust": (0.93, -0.19, -0.12)},
 }
 KESTREL = {
@@ -1168,8 +1142,7 @@ KESTREL = {
     "door": lambda m, n: _box(-0.16, 0.22, -0.18, 0.12, 0.33, 0.42)(m, n) and abs(n.y) > 0.55,
     "head": [(0.291, -0.008, 0.041), (-0.293, -0.008, 0.041)],
     "tail": [(0.268, 0.031, 0.1, 0.06), (-0.268, 0.031, 0.1, 0.06)],
-    "nodes": {"front_z": -0.06, "grille_z": -0.01, "hood_x": -0.55, "roof_x": 0.15, "cabin_z": 0.18, "door_x": 0.03,
-              "side_y": 0.39, "door_z": -0.03, "rear_z": -0.06, "seat": (0.08, -0.152, -0.056),
+    "nodes": {"front_z": -0.06, "grille_z": -0.01, "seat": (0.08, -0.152, -0.056),
               "seat2": (0.08, 0.152, -0.056), "exhaust": (0.93, -0.23, -0.13)},
 }
 CORONET = {
@@ -1183,8 +1156,7 @@ CORONET = {
     # An open convertible as built (no top to cut out as "Roof"). Its bench cushions are modelled, 0.76 m up, so the
     # hip points sit on them (0.85 m), not inside them: down at 0.57 m the cushions, the seat backs and the folded top
     # hid Cal and June entirely.
-    "nodes": {"front_z": -0.08, "grille_z": -0.03, "hood_x": -0.6, "roof_x": 0.0, "cabin_z": 0.12, "door_x": 0.03,
-              "side_y": 0.37, "door_z": -0.04, "rear_z": -0.1, "seat": (-0.02, -0.13, 0.0),
+    "nodes": {"front_z": -0.08, "grille_z": -0.03, "seat": (-0.02, -0.13, 0.0),
               "seat2": (-0.02, 0.13, 0.0), "exhaust": (0.9, -0.2, -0.24)},
 }
 STRATOS = {
@@ -1195,8 +1167,7 @@ STRATOS = {
     "door": lambda m, n: _box(-0.30, 0.12, -0.12, 0.12, 0.34, 0.45)(m, n) and abs(n.y) > 0.55,
     "head_bars": [(0.272, -0.014, 0.19, 0.014), (-0.267, -0.014, 0.19, 0.014)],
     "tail": [(0.24, 0.087, 0.19, 0.014), (-0.247, 0.087, 0.19, 0.014)],
-    "nodes": {"front_z": -0.1, "grille_z": -0.05, "hood_x": -0.6, "roof_x": 0.0, "cabin_z": 0.1, "door_x": -0.1,
-              "side_y": 0.42, "door_z": -0.03, "rear_z": -0.08, "seat": (-0.05, -0.15, -0.128),
+    "nodes": {"front_z": -0.1, "grille_z": -0.05, "seat": (-0.05, -0.15, -0.128),
               "seat2": (-0.05, 0.15, -0.128), "exhaust": (0.93, -0.17, -0.11)},   # a supercar's low seat: hips 0.25 m up
 }
 VOLTA = {
@@ -1207,8 +1178,7 @@ VOLTA = {
     "door": lambda m, n: _box(-0.30, 0.45, -0.22, 0.15, 0.36, 0.48)(m, n) and abs(n.y) > 0.55,
     "head_bars": [(0.25, 0.022, 0.2, 0.014), (0.0, 0.005, 0.3, 0.012), (-0.25, 0.022, 0.2, 0.014)],
     "tail": [(0.0, 0.108, 0.68, 0.018)],
-    "nodes": {"front_z": -0.12, "grille_z": -0.1, "hood_x": -0.65, "roof_x": 0.2, "cabin_z": 0.15, "door_x": 0.05,
-              "side_y": 0.42, "door_z": -0.05, "rear_z": -0.12, "seat": (-0.08, -0.17, -0.093),
+    "nodes": {"front_z": -0.12, "grille_z": -0.1, "seat": (-0.08, -0.17, -0.093),
               "seat2": (-0.08, 0.17, -0.093), "exhaust": (0.92, 0.0, -0.25)},
 }
 RIDGEBACK = {
@@ -1220,8 +1190,7 @@ RIDGEBACK = {
     "door": lambda m, n: _box(-0.36, -0.02, -0.12, 0.2, 0.30, 0.40)(m, n) and abs(n.y) > 0.55,
     "head": [(0.254, 0.028, 0.036), (-0.257, 0.028, 0.036)],
     "tail": [(0.308, 0.035, 0.05, 0.09), (-0.315, 0.035, 0.05, 0.09)],
-    "nodes": {"front_z": -0.05, "grille_z": 0.03, "hood_x": -0.65, "roof_x": -0.1, "cabin_z": 0.25, "door_x": -0.19,
-              "side_y": 0.38, "door_z": 0.0, "rear_z": -0.08, "seat": (-0.12, -0.145, -0.11),
+    "nodes": {"front_z": -0.05, "grille_z": 0.03, "seat": (-0.12, -0.145, -0.11),
               "seat2": (-0.12, 0.145, -0.11), "exhaust": (0.9, -0.25, -0.2)},
 }
 WANDERER = {
@@ -1232,8 +1201,7 @@ WANDERER = {
     "door": lambda m, n: _box(-0.80, -0.62, -0.2, 0.15, 0.24, 0.33)(m, n) and abs(n.y) > 0.55,
     "head": [(0.171, -0.167, 0.028), (-0.171, -0.167, 0.028)],
     "tail": [(0.226, -0.119, 0.035, 0.04), (-0.233, -0.119, 0.035, 0.04)],
-    "nodes": {"front_z": -0.2, "grille_z": -0.17, "hood_x": -0.9, "roof_x": -0.3, "cabin_z": 0.15, "door_x": -0.7,
-              "side_y": 0.3, "door_z": -0.05, "rear_z": -0.2, "seat": (-0.68, -0.11, -0.146),
+    "nodes": {"front_z": -0.2, "grille_z": -0.17, "seat": (-0.68, -0.11, -0.146),
               "seat2": (-0.68, 0.11, -0.146), "exhaust": (0.9, -0.2, -0.33)},
 }
 TITAN = {
@@ -1246,8 +1214,7 @@ TITAN = {
     "head": [(0.17, -0.174, 0.022), (0.23, -0.174, 0.022), (-0.17, -0.174, 0.022), (-0.23, -0.174, 0.022)],
     "tail": [(0.212, -0.224, 0.09, 0.025), (-0.218, -0.224, 0.09, 0.025)],
     "extra_nodes": {"Attach.Hitch": (0.61, 0.0, -0.12)},   # the fifth wheel, between the rear axles
-    "nodes": {"front_z": -0.25, "grille_z": -0.1, "hood_x": -0.7, "roof_x": -0.42, "cabin_z": 0.2, "door_x": -0.38,
-              "side_y": 0.3, "door_z": -0.05, "rear_z": -0.25, "seat": (-0.40, -0.146, 0.004),
+    "nodes": {"front_z": -0.25, "grille_z": -0.1, "seat": (-0.40, -0.146, 0.004),
               "seat2": (-0.40, 0.146, 0.004), "exhaust": (-0.33, -0.27, 0.46)},
 }
 TRAILER = {

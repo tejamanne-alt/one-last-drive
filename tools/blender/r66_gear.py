@@ -333,7 +333,7 @@ def m_plow_blade(B):
     prof = []
     for k in range(13):
         a = math.radians(-50 + 110 * k / 12)
-        prof.append((-0.85 + 0.4 * math.cos(a), 0.06 + 0.4 * math.sin(a)))
+        prof.append((-0.65 + 0.4 * math.cos(a), 0.06 + 0.4 * math.sin(a)))
     th = 0.012
     for sx0, sx1 in ((-W, W),):
         mb = []
@@ -356,7 +356,7 @@ def m_plow_blade(B):
     B.add(rod([(-W - 0.005, top_y + 0.005, top_z), (W + 0.005, top_y + 0.005, top_z)], 0.016, "g_steel", 10))
     # end plates closing each side of the curve
     for sx in (-1, 1):
-        pts = list(prof) + [(-0.4, prof[-1][1] - 0.07), (-0.4, prof[0][1] + 0.07)]
+        pts = list(prof) + [(-0.2, prof[-1][1] - 0.07), (-0.2, prof[0][1] + 0.07)]
         ep = G.extrude_poly(pts, 0.012, "g_steel", back=True)
         at(ep, G.T(sx * (W + (0.0 if sx > 0 else 0.012)), 0, 0) @ G.R(PI / 2, "Y") @ G.R(PI / 2, "Z"))
         B.add(G.fix_normals(ep))
@@ -375,11 +375,13 @@ def m_plow_blade(B):
         path = [(x, y + 0.012, z) for y, z in prof[1:-1]]
         sec = [(0.0, -0.006), (0.05, -0.006), (0.05, 0.006), (0.0, 0.006)]
         B.add(G.sweep(path, lambda i, p, t: Vector((0, t.z, -t.y)), sec, "g_dark"))
-    # the push frames: an A of box section from the blade's back to the bumper, the pivot lugs
+    # the push frames: an A of box section from the blade's back into the bumper (its origin is the bumper's face,
+    # Attach.Ram), the pivot lugs. The blade stood 45 cm off the face with frames stopping short of it, and on the
+    # Stratos it looked a metre off the nose with its arms in the air (Unity check, 3 Dec 2026).
     for sx in (-0.52, 0.52):
         mid_y, mid_z = prof[len(prof) // 2]
         for zz in (mid_z + 0.14, mid_z - 0.14):
-            B.add(G.sweep([(sx, mid_y + 0.05, zz), (sx, -0.06, 0.03)], (0, 0, 1),
+            B.add(G.sweep([(sx, mid_y + 0.05, zz), (sx, 0.2, 0.03)], (0, 0, 1),
                           [(-0.03, -0.03), (0.03, -0.03), (0.03, 0.03), (-0.03, 0.03)], "g_dark"))
         B.add(plate((sx - 0.06, -0.08, -0.08), (sx + 0.06, 0.0, 0.14), "g_dark", 0.004))
         for dx in (-0.035, 0.035):
@@ -469,45 +471,65 @@ def m_reinforced_grille(B):
 
 CAGE = Tiles(260, steel=((1.9, 1.9), metal((1.9, 1.9), 531, rust=0.35, scratch=0.3)),
              dark=((1.9, 1.9), metal((1.9, 1.9), 532, paint=BLACK_PAINT, cover=0.65, rust=0.4, gloss=0.55)))
+CAGE_T = 0.017          # the frame's square tube, half its side
+
+
+def _tube(B, path):
+    B.add(G.sweep(path, (0, 0, 1), [(-CAGE_T, -CAGE_T), (CAGE_T, -CAGE_T), (CAGE_T, CAGE_T), (-CAGE_T, CAGE_T)], "g_dark"))
 
 
 def m_cage_windows(B):
-    """A cage over the windshield and side windows of a 1.9 m wide car, centred on the cabin attach point: round bar
-    welded across a frame of square tube, tabs bolted to the pillars and the roof. (VehicleView scales it on X to
-    each car's width.)"""
-    w, yf, yr, zb, zt = 0.78, -0.85, 0.95, -0.2, 0.25
-    t = 0.017
-    sq = [(-t, -t), (t, -t), (t, t), (-t, t)]
-    # the frame: rails at the windshield's foot and head, the side rails, the roof's cross rails
-    rail = lambda path: B.add(G.sweep(path, (0, 0, 1), sq, "g_dark"))  # noqa: E731
-    rail([(-0.68, yf, zb), (0.68, yf, zb)])
-    rail([(-0.68 * 0.92, yf + 0.38, zt), (0.68 * 0.92, yf + 0.38, zt)])
+    """Bars over a side window: square tube along its sill and its head, a post at each end, round bar welded between
+    them every 18 cm, tabs bolted down to the sill and in to the roof. Built for the left side, standing upright, 1.3 m
+    long and 0.45 m from sill to head, its origin the sill's front end. VehicleView sets one on each side of the cabin
+    (the right one mirrored), each leant in with the glass and scaled to it (kit_lib.upgrade_fit). One box over the
+    whole cabin stood off the Stratos's narrow canopy like a fence (3 Dec 2026)."""
+    L, top = 1.3, 0.45
+    _tube(B, [(0.0, 0.0, 0.0), (0.0, L, 0.0)])
+    _tube(B, [(0.0, 0.0, top), (0.0, L, top)])
+    for y in (0.0, L):
+        _tube(B, [(0.0, y, 0.0), (0.0, y, top)])
+    n = int(L / 0.18)
+    for k in range(1, n):
+        y = k * L / n
+        B.add(rod([(0.0, y, 0.0), (0.0, y, top)], 0.011, "g_steel", 6))
+        weld(B, [(0.0, y - 0.012, CAGE_T), (0.0, y + 0.012, CAGE_T)], 0.006)
+        weld(B, [(0.0, y - 0.012, top - CAGE_T), (0.0, y + 0.012, top - CAGE_T)], 0.006)
+    for y in (0.15, L - 0.15):
+        B.add(plate((-0.05, y - 0.04, -0.006), (-CAGE_T, y + 0.04, 0.006), "g_steel", 0.003))
+        bolt(B, (-0.035, y, 0.006), (0, 0, 1), 0.009)
+        B.add(plate((-0.05, y - 0.04, top - 0.006), (-CAGE_T, y + 0.04, top + 0.006), "g_steel", 0.003))
+        bolt(B, (-0.035, y, top + 0.006), (0, 0, 1), 0.009)
+    CAGE.skin(B)
+
+
+def m_cage_windshield(B):
+    """The windscreen's guard: square tube across its foot and its head and up each pillar, round bar welded between
+    foot and head every 18 cm, tabs bolted to the scuttle and the roof. Its origin is the windscreen's foot on the
+    centre line (Attach.Windshield); the head runs 0.5 m back and 0.4 m up, 1.3 m across the foot. Every bar is
+    straight from foot to head, so scaled to any car's screen (kit_lib.upgrade_fit) it lies along the glass."""
+    w, L, top = 0.65, 0.5, 0.4
+    wt = 0.92 * w
+    _tube(B, [(-w, 0.0, 0.0), (w, 0.0, 0.0)])
+    _tube(B, [(-wt, L, top), (wt, L, top)])
     for s in (1, -1):
-        rail([(s * w, yf + 0.38, zb), (s * w, yr, zb)])
-        rail([(s * (w - 0.08), yf + 0.38, zt), (s * (w - 0.08), yr, zt)])
-        rail([(s * 0.68, yf, zb), (s * 0.68 * 0.92, yf + 0.38, zt)])
-    for y in (yf + 0.38, 0.1, yr):
-        rail([(-w + 0.08, y, zt + 0.02), (w - 0.08, y, zt + 0.02)])
-    # the bars: round, welded at each end
-    for k in range(7):
-        x = -0.6 + k * 0.2
-        B.add(rod([(x, yf, zb), (x * 0.92, yf + 0.38, zt)], 0.011, "g_steel", 6))
-    for s in (1, -1):
-        for k in range(8):
-            y = yf + 0.45 + k * 0.2
-            B.add(rod([(s * w, y, zb), (s * (w - 0.08), y, zt)], 0.011, "g_steel", 6))
-            weld(B, [(s * w, y - 0.012, zb + t), (s * w, y + 0.012, zb + t)], 0.006)
-    # tabs where it bolts on
-    for s in (1, -1):
-        for y, z in ((yf, zb), (yr, zb)):
-            B.add(plate((s * w - 0.025, y - 0.04, z - 0.05), (s * w + 0.025, y + 0.04, z - t), "g_steel", 0.003))
-            bolt(B, (s * w + 0.025, y, z - 0.035), (s, 0, 0), 0.009)
+        _tube(B, [(s * w, 0.0, 0.0), (s * wt, L, top)])
+    n = int(2 * w / 0.18)
+    for k in range(1, n):
+        f = -1 + 2 * k / n
+        B.add(rod([(f * w, 0.0, 0.0), (f * wt, L, top)], 0.011, "g_steel", 6))
+        weld(B, [(f * w - 0.012, 0.02, CAGE_T), (f * w + 0.012, 0.02, CAGE_T)], 0.006)
+    for x in (-0.4, 0.4):
+        B.add(plate((x - 0.03, -0.05, -0.012), (x + 0.03, 0.0, CAGE_T), "g_steel", 0.003))
+        bolt(B, (x, -0.025, CAGE_T), (0, 0, 1), 0.009)
+        B.add(plate((x * 0.92 - 0.03, L, top - 0.012), (x * 0.92 + 0.03, L + 0.05, top + CAGE_T), "g_steel", 0.003))
+        bolt(B, (x * 0.92, L + 0.025, top + CAGE_T), (0, 0, 1), 0.009)
     CAGE.skin(B)
 
 
 def _armor_tiles(seed):
-    return Tiles(220, steel=((2.9, 0.7), metal((2.9, 0.7), seed, rust=0.4, scratch=0.5)),
-                 paint=((2.9, 0.7), metal((2.9, 0.7), seed + 1, paint=(0.44, 0.44, 0.40), cover=0.72, rust=0.45,
+    return Tiles(220, steel=((1.9, 0.6), metal((1.9, 0.6), seed, rust=0.4, scratch=0.5)),
+                 paint=((1.9, 0.6), metal((1.9, 0.6), seed + 1, paint=(0.44, 0.44, 0.40), cover=0.72, rust=0.45,
                                          streak=0.5)))
 
 
@@ -515,28 +537,36 @@ ARMOR = {1: _armor_tiles(541), -1: _armor_tiles(543)}
 
 
 def _armor(B, side):
-    """A door's armour: two 10 mm plates welded end to end with their corners cut, a torch-cut slot to see out of,
-    standing off the door on spacer blocks, each bolted through, grey primer worn to the steel and rusting."""
+    """A door's armour: a 10 mm plate 1.8 m long and 0.5 m tall with its corners cut, standing off the side on
+    spacer blocks, each bolted through, an angle welded along its top and a lip turned in from it to the body,
+    grey primer worn to the steel and rusting. Its origin is on the body midway along it (Attach.ArmorL/R);
+    VehicleView scales its length and height to each car's gap between the wheel arches, sill to shoulder
+    (kit_lib.upgrade_fit). One 2.8 m pair of plates on every car ran from wheel to wheel on the Stratos, its top
+    standing clear of the body with sky behind it (Unity check, 3 Dec 2026); the lip closes that gap."""
     t, off = 0.012, 0.045
-    L, H = 1.4, 0.3
-    for x0 in (-L, 0.0):
-        x1 = x0 + L
-        cut = 0.06
-        pts = [(x0 + (cut if x0 < 0 else 0), -H), (x1 - (cut if x1 > 0 else 0), -H), (x1, -H + (cut if x1 > 0 else 0)),
-               (x1, H - (cut if x1 > 0 else 0)), (x1 - (cut if x1 > 0 else 0), H), (x0 + (cut if x0 < 0 else 0), H),
-               (x0, H - (cut if x0 < 0 else 0)), (x0, -H + (cut if x0 < 0 else 0))]
-        p = G.extrude_poly(pts, t, "g_paint", back=True)
-        # local (x, y) is the car's (y, z); local z points out of the door
-        at(p, G.T(side * off, 0, 0) @ G.basis((0, 0, 0), (0, 1, 0), (0, 0, 1), (side, 0, 0)))
-        B.add(G.fix_normals(p))
-    weld(B, [(side * (off + t), 0.0, -H + 0.01), (side * (off + t), 0.0, H - 0.01)], 0.006, "g_steel")
-    # a horizontal stiffener along the top, welded on
-    B.add(plate((min(side * (off + t), side * (off + t + 0.03)), -L + 0.1, H - 0.09),
-                (max(side * (off + t), side * (off + t + 0.03)), L - 0.1, H - 0.06), "g_paint", 0.003))
-    for y in (-1.1, -0.4, 0.4, 1.1):
-        for z in (-0.15, 0.15):
-            B.add(plate((min(0, side * off), y - 0.05, z - 0.05), (max(0, side * off), y + 0.05, z + 0.05), "g_steel", 0.003))
-            bolt(B, (side * (off + t), y, z), (side, 0, 0), 0.013)
+    L, H, cut = 0.9, 0.25, 0.06
+    pts = [(-L + cut, -H), (L - cut, -H), (L, -H + cut), (L, H - cut), (L - cut, H), (-L + cut, H), (-L, H - cut),
+           (-L, -H + cut)]
+    p = G.extrude_poly(pts, t, "g_paint", back=True)
+    # local (x, y) is the car's (y, z); local z points out of the side
+    at(p, G.T(side * off, 0, 0) @ G.basis((0, 0, 0), (0, 1, 0), (0, 0, 1), (side, 0, 0)))
+    B.add(G.fix_normals(p))
+    # the lip: turned in from the plate's top edge, down to the body
+    lip = G.extrude_poly([(-L + cut, 0.0), (L - cut, 0.0), (L - cut - 0.06, 0.09), (-L + cut + 0.06, 0.09)], 0.008,
+                         "g_paint", back=True)
+    at(lip, G.T(side * off, 0, H - 0.004) @ G.basis((0, 0, 0), (0, 1, 0), (-side * 0.7071, 0, -0.7071),
+                                                    (-0.7071, 0, side * 0.7071)))
+    B.add(G.fix_normals(lip))
+    # an angle along the top of its face, welded
+    o = side * (off + t)
+    B.add(plate((min(o, o + side * 0.03), -L + 0.1, H - 0.08), (max(o, o + side * 0.03), L - 0.1, H - 0.055), "g_paint",
+                0.003))
+    weld(B, [(o + side * 0.004, -L + 0.1, H - 0.08), (o + side * 0.004, L - 0.1, H - 0.08)], 0.005, "g_steel")
+    for y in (-0.65, -0.22, 0.22, 0.65):
+        for z in (-0.12, 0.1):
+            B.add(plate((min(0, side * off), y - 0.05, z - 0.05), (max(0, side * off), y + 0.05, z + 0.05), "g_steel",
+                        0.003))
+            bolt(B, (o, y, z), (side, 0, 0), 0.013)
     ARMOR[side].skin(B)
 
 
@@ -905,18 +935,28 @@ def m_turbo_scoop(B):
     SCOOP.skin(B)
 
 
-def _u(name, display, fn, tiles, attach, tree, atlas=1024):
+def _u(name, display, fn, tiles, attach, tree, atlas=1024, spans=None):
+    """An upgrade. ``spans``: for one a car's fit scales, the lengths that fit gives, as built (Unity axes: across,
+    up, along; 0 is not scaled): rail to rail, sill to roof rail, plate height and length."""
+    extra = {"attach": attach, "tree": tree}
+    if spans:
+        extra["spans"] = list(spans)
     return Spec(name, display, "upgrade", fn, (1.0, 1.0, 1.0, 0.0), atlas=atlas, tiles=tiles.specs(), solid=False,
-                extra={"attach": attach, "tree": tree}, kit="upgrades", keep_origin=True)
+                extra=extra, kit="upgrades", keep_origin=True)
 
 
 UPGRADES = {
     "plow_blade": _u("plow_blade", "Plow Blade", m_plow_blade, PLOW, "Attach.Ram", "Ram", 2048),
     "spiked_bumper": _u("spiked_bumper", "Spiked Bumper", m_spiked_bumper, SPIKE, "Attach.Ram", "Ram", 2048),
     "reinforced_grille": _u("reinforced_grille", "Reinforced Grille", m_reinforced_grille, GRILLE, "Attach.Grille", "Ram"),
-    "cage_windows": _u("cage_windows", "Cage Windows", m_cage_windows, CAGE, "Attach.Cabin", "Armor", 2048),
-    "armor_plate_l": _u("armor_plate_l", "Armor Plate (left)", m_armor_plate_l, ARMOR[1], "Attach.ArmorL", "Armor"),
-    "armor_plate_r": _u("armor_plate_r", "Armor Plate (right)", m_armor_plate_r, ARMOR[-1], "Attach.ArmorR", "Armor"),
+    "cage_windows": _u("cage_windows", "Cage Windows", m_cage_windows, CAGE, "Attach.Cabin", "Armor",
+                       spans=(0.0, 0.45, 1.3)),
+    "cage_windshield": _u("cage_windshield", "Cage Windows (windscreen)", m_cage_windshield, CAGE, "Attach.Windshield",
+                          "Armor", spans=(1.3, 0.4, 0.5)),
+    "armor_plate_l": _u("armor_plate_l", "Armor Plate (left)", m_armor_plate_l, ARMOR[1], "Attach.ArmorL", "Armor",
+                        spans=(0.0, 0.5, 1.8)),
+    "armor_plate_r": _u("armor_plate_r", "Armor Plate (right)", m_armor_plate_r, ARMOR[-1], "Attach.ArmorR", "Armor",
+                        spans=(0.0, 0.5, 1.8)),
     "roof_spotlight": _u("roof_spotlight", "Roof Spotlight", m_roof_spotlight, LAMP, "Attach.Roof", "Gear"),
     "harpoon_launcher": _u("harpoon_launcher", "Harpoon Launcher", m_harpoon_launcher, HARPOON, "Attach.Roof", "Gear"),
     "oil_dropper": _u("oil_dropper", "Oil Slick Dropper", m_oil_dropper, OIL_DROP, "Attach.Rear", "Gear"),

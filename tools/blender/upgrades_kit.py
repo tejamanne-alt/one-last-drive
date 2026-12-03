@@ -7,7 +7,9 @@ backward, side plates reach outward. The manifest adds ``attach`` (the node it m
 Armor, Engine or Gear, matching the upgrade trees in the design doc), and each part has its own colour, normal and
 surface maps beside it (``<name>_color.jpg``, ``_normal.jpg``, ``_surface.jpg``).
 
-``cage_windows`` is sized for a 1.9 m wide car; VehicleView scales it on X by (car width / 1.9) for other cars.
+The door armour (``armor_plate_l``/``_r``) and the window cage (``cage_windows``, with ``cage_windshield`` over the
+windscreen) are built for one car; each car's manifest gives the size they take on it ("fit", measured off the body
+by kit_lib.upgrade_fit), and VehicleView scales them to it.
 """
 
 from __future__ import annotations

@@ -67,6 +67,21 @@ namespace OneLastDrive.Game
             public Deck deck;         // vehicles: the top of the body along its length (riders lie on it)
             public Letters[] lettering;   // words on the model's faces (a sign's), set as lettering in front of them
             public float[] size;          // its size as built (width, height, length), metres
+            public Fit fit;               // vehicles: the size the upgrades built for one car take on it
+            public float[] spans;         // those upgrades: the spans (width, height, length) a fit is measured against
+        }
+
+        /// <summary>
+        /// The size (metres: width, height, length; 0 keeps the part's own) that the upgrades built for one car take on
+        /// this one, measured off its body at export (kit_lib.upgrade_fit): the door armour between the arches, the bars
+        /// over each side window (the two frames sill to sill apart, leaning in with the glass by cage_lean degrees;
+        /// length 0 when it has no side glass to bar) and the windscreen guard.
+        /// </summary>
+        [System.Serializable]
+        public sealed class Fit
+        {
+            public float[] armor, cage, windshield;
+            public float cage_lean;
         }
 
         /// <summary>

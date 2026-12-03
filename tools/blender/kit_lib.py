@@ -1050,16 +1050,9 @@ def triangle_count(objects):
     return tris
 
 
-def deck_profile(objs, step=0.1):
-    """
-    The top of a vehicle along its length, for whatever rides on it (the infected that leap on lie across the bonnet
-    and the boot, and hang off the doors): the height of the first surface met looking straight down, every ``step``
-    metres from the back to the front, along the centre line ("mid") and at ``side_x`` either side, the window line's
-    reach ("side", the lower of the two). Unity metres: z forward, y up, x across (``to_unity``).
-    The game can't measure the model itself (meshes import unreadable), so it reads this from the manifest.
-    """
+def _body_tree(objs):
+    """A BVH of the meshes in ``objs`` as they stand in the scene, and their bounds (None when there are none)."""
     from mathutils.bvhtree import BVHTree
-    import bmesh
     dg = bpy.context.evaluated_depsgraph_get()
     bm = bmesh.new()
     for o in objs:
@@ -1068,18 +1061,219 @@ def deck_profile(objs, step=0.1):
         tmp = bmesh.new()
         tmp.from_object(o, dg)
         tmp.transform(o.matrix_world)
-        me = bpy.data.meshes.new("_deck")
+        me = bpy.data.meshes.new("_tree")
         tmp.to_mesh(me)
         bm.from_mesh(me)
         bpy.data.meshes.remove(me)
         tmp.free()
     if not bm.verts:
         bm.free()
-        return None
+        return None, None, None
     tree = BVHTree.FromBMesh(bm)
     lo = Vector((min(v.co.x for v in bm.verts), min(v.co.y for v in bm.verts), min(v.co.z for v in bm.verts)))
     hi = Vector((max(v.co.x for v in bm.verts), max(v.co.y for v in bm.verts), max(v.co.z for v in bm.verts)))
     bm.free()
+    return tree, lo, hi
+
+
+ARCH_CLEAR = 0.1   # past a wheel's radius: the arch's lip and the air round the tyre
+
+
+def upgrade_fit(objs):
+    """
+    Where a vehicle's bolt-on upgrades go and the size they take there, measured off its body (Blender metres: -Y
+    forward, +X its left, Z up, the ground at 0). Places the upgrades' Attach.* empties and returns the manifest's
+    "fit": the size the door armour, the window cage and the windscreen guard take on this vehicle, Unity axes
+    (x across, y up, z along; 0 keeps the model's own). VehicleView scales each from the spans in its own manifest to
+    it; zeros where the vehicle has nothing for it to go on (the guard and the bars are left off).
+
+    - ``Attach.ArmorL``/``R``: on each side, midway between the wheel arches, over the band where the side stands at
+      its widest (the sill to the shoulder); the plate fills that band and the gap between the arches.
+    - ``Attach.Windshield``: the windscreen's foot on the centre line; the guard reaches up the glass to where it
+      levels off, as wide as the pillars (none over an RV's windscreen, which is under the bunk over its cab).
+    - ``Attach.Cabin``: the side windows' sill (where the side has rolled in from its widest) at the front of the
+      bars; the bars over each side window run back as far as the glass keeps its width, sill to the roof's edge,
+      leaning in with the glass ("cage": sill to sill, sill to head up the glass, length; "cage_lean": degrees).
+      None on a box-sided RV or truck, whose glass doesn't roll in.
+    - ``Attach.Roof``, ``Attach.Hood``: the first surface met looking down on the roof's middle and on the bonnet.
+    - ``Attach.Ram``, ``Attach.Rear``: the nose's and the tail's furthest point at bumper height.
+
+    Points set by hand and one size on every car ran the Stratos's plates from wheel to wheel, stood its plough a
+    metre off the nose and buried its spotlight, cage and scoop inside the body (Unity check, 3 Dec 2026). A vehicle
+    without front and rear wheels (the trailer, the wrecks) gets none.
+    """
+    wheels = [o for o in objs if o.type == "MESH" and o.name.startswith("Wheel.")]
+    front = [o for o in wheels if o.name.startswith("Wheel.F")]
+    rear = [o for o in wheels if o.name.startswith("Wheel.R")]
+    if not front or not rear:
+        return None
+    body = [o for o in objs if o.type == "MESH" and not o.name.startswith(("Wheel.", "Caliper.", "Light.", "Hook", "WeakPoint."))
+            and not o.name.endswith((".Damaged", ".Cracked")) and ".LOD" not in o.name]
+    tree, lo, hi = _body_tree(body)
+    if tree is None:
+        return None
+
+    def radius(o):
+        zs = [(o.matrix_world @ Vector(c)).z for c in o.bound_box]
+        return (max(zs) - min(zs)) / 2
+
+    def steps(a, b, d):
+        return [a + i * d for i in range(max(1, int((b - a) / d) + 1))]
+
+    def cast(origin, direction):
+        return tree.ray_cast(Vector(origin), Vector(direction), 100.0)[0]
+
+    def down(x, y):
+        h = cast((x, y, hi.z + 1.0), (0, 0, -1))
+        return h.z if h else None
+
+    def side(y, z):                     # the body's half width at (y, z): the further out of its two sides
+        far = hi.x - lo.x + 1.0
+        ws = [abs(h.x) for h in (cast((s * far, y, z), (-s, 0, 0)) for s in (1, -1)) if h]
+        return max(ws) if ws else None
+
+    def face(z, d):                     # the centre line's furthest point forward (d 1) or back (d -1) at height z
+        h = cast((0.0, lo.y - 1.0 if d > 0 else hi.y + 1.0, z), (0, d, 0))
+        return h.y if h else None
+
+    nodes, fit = {}, {}
+    # The doors: the gap between the arches, and the band of the door's height where the side stands within 8 cm of
+    # its widest (above it the side tumbles in to the glass).
+    y0 = max(o.matrix_world.translation.y for o in front) + max(radius(o) for o in front) + ARCH_CLEAR
+    y1 = min(o.matrix_world.translation.y for o in rear) - max(radius(o) for o in rear) - ARCH_CLEAR
+    ym = (y0 + y1) / 2
+    door = next((o for o in objs if o.type == "MESH" and o.name == "Door.L"), None)
+    d_lo, d_hi = scene_bounds([door]) if door is not None else (Vector((0, 0, 0.05)), Vector((0, 0, hi.z)))
+    prof = [(z, side(ym, z)) for z in steps(d_lo.z, d_hi.z, 0.01)]
+    prof = [(z, w) for z, w in prof if w]
+    k = max(range(len(prof)), key=lambda i: prof[i][1])
+    a = b = k
+    while a > 0 and prof[a - 1][1] >= prof[k][1] - 0.08:
+        a -= 1
+    while b + 1 < len(prof) and prof[b + 1][1] >= prof[k][1] - 0.08:
+        b += 1
+    sill, belt = prof[a][0], prof[b][0]
+    # the window's sill: where the side has rolled in 10 cm from its widest, above the shoulder
+    glass = next((z for z in steps(belt, hi.z, 0.01) if (side(ym, z) or 0.0) < prof[k][1] - 0.1), belt)
+    z0, z1 = sill + 0.02, min(belt - 0.02, sill + 0.72)
+    if z1 - z0 < 0.25:
+        z0, z1 = (sill + belt) / 2 - 0.125, (sill + belt) / 2 + 0.125
+    span = y1 - y0
+    xs = [side(y, z) for y in steps(y0 + 0.1 * span, y1 - 0.1 * span, 0.8 * span / 6)
+          for z in steps(z0, z1, (z1 - z0) / 4)]
+    xp = max(x for x in xs if x)
+    nodes["Attach.ArmorL"] = (xp, ym, (z0 + z1) / 2)
+    nodes["Attach.ArmorR"] = (-xp, ym, (z0 + z1) / 2)
+    fit["armor"] = [0.0, z1 - z0, span]
+
+    # The greenhouse, from the windscreen's foot (where the bonnet ends; a truck's bonnet runs on under its upright
+    # glass, an RV's under the bunk over its cab, so there it's where the bonnet comes out from under them, looking
+    # down) back along the centre line, at most 3 m (a truck's bed or trailer is no cabin), its top smoothed over 20 cm
+    # (no aerials, lamps or crane posts): the roof is the run round its highest point within 6 cm of it, if it runs
+    # 30 cm (an open car has none, and no cage). The windscreen climbs from its foot until it levels off (rising under
+    # 1.5 cm in 10 cm: a truck's sleeper behind its cab rises higher than the cab's roof), as wide as the pillars beside
+    # it halfway along (met low down: the glass curves down to them, so a level cast higher up passes over it).
+    hood = next((o for o in objs if o.type == "MESH" and o.name == "Hood"), None)
+    if hood is not None:
+        h_lo, h_hi = scene_bounds([hood])
+        y_ws = h_hi.y
+        z_ws = down(0.0, y_ws + 0.02) or h_hi.z
+        if z_ws > h_hi.z + 0.15:
+            y_ws, z_ws = next(((y, z) for y, z in ((y_ws - 0.02 * i, down(0.0, y_ws - 0.02 * i)) for i in range(1, 50))
+                               if z is not None and z <= h_hi.z + 0.05), (y_ws, z_ws))
+        ys = steps(y_ws, min(hi.y, y_ws + 3.0), 0.02)
+        raw = [down(0.0, y) or 0.0 for y in ys]
+        tops = [sorted(raw[max(0, i - 5):i + 6])[len(raw[max(0, i - 5):i + 6]) // 2] for i in range(len(raw))]
+        k = max(range(len(ys)), key=lambda i: tops[i])
+        a, b = k, k
+        while a > 0 and tops[a - 1] >= tops[k] - 0.06:
+            a -= 1
+        while b + 1 < len(ys) and tops[b + 1] >= tops[k] - 0.06:
+            b += 1
+        y_head, y_back, roof_z = ys[a], ys[b], tops[k]
+        roofed = y_back - y_head >= 0.3
+        if not roofed:                  # an open car: the windscreen's frame is its top, within 80 cm of its foot
+            a = max(range(min(len(ys), 40)), key=lambda i: raw[i])
+            y_head = y_back = ys[a]
+        y_roof = (y_head + y_back) / 2
+        w = next((i for i in range(5, min(a, len(ys) - 5)) if tops[i + 5] - tops[i] < 0.015), a) if roofed else a
+        z_head = raw[w]
+        if ys[w] - y_ws < 0.5 * (z_head - z_ws):    # upright (a truck's): a level cast runs along the glass, so the cab
+            x = side(ys[w] + 0.1, (z_ws + z_head) / 2) or 0.0       # behind it gives the width
+        else:
+            x = side((ys[0] + ys[w]) / 2, max(belt + 0.05, z_ws + 0.2 * (z_head - z_ws))) or 0.0
+        nodes["Attach.Windshield"] = (0.0, y_ws, z_ws)
+        fit["windshield"] = [2 * x, z_head + 0.02 - z_ws, ys[w] - y_ws]
+        # no windscreen is over a metre tall: an RV's sits under the bunk over its cab, and looking down, the bunk's
+        # front is what's measured (1.5 m), so it gets no guard
+        if not (x > 0.0 and 0.05 < z_head - z_ws < 1.0):
+            fit["windshield"] = [0.0, 0.0, 0.0]
+        # the side windows' bars: a frame each side from the sill up the glass to the roof's edge, leaning in with it,
+        # measured where the sill was found (a mid-engined car's haunches rise wider behind it), and as long as the
+        # glass stays that wide at the top (the cabin narrows to the windscreen and the back light, and a straight rail
+        # past that stood off in the air)
+        z_edge = (down(0.0, ym) or roof_z) - 0.06
+        wc, wr = side(ym, glass + 0.01), side(ym, z_edge)
+        y_c0 = y_c1 = y_head
+        if roofed and wc and wr:
+            yc = steps(y_head, y_back, 0.02)
+            ok = [(side(y, z_edge) or 0.0) >= wr - 0.03 for y in yc]
+            a = b = min(range(len(yc)), key=lambda j: abs(yc[j] - ym))
+            while a > 0 and ok[a - 1]:
+                a -= 1
+            while b + 1 < len(yc) and ok[b + 1]:
+                b += 1
+            y_c0, y_c1 = (yc[a], yc[b]) if ok[a] else (y_head, y_head)
+        nodes["Attach.Cabin"] = (0.0, y_c0, glass)
+        fit["cage"], fit["cage_lean"] = [0.0, 0.0, 0.0], 0.0
+        # a side window is 20 to 80 cm of glass, upright or leaning in; anything else (a box-sided RV's or truck's side,
+        # where the widest point is a step or a tank and the glass doesn't roll in) gets no bars
+        lean = math.degrees(math.atan2((wc or 0.0) - (wr or 0.0), z_edge - glass))
+        tall = math.hypot((wc or 0.0) - (wr or 0.0), z_edge - glass)
+        if y_c1 - y_c0 >= 0.3 and 0.2 <= tall <= 0.8 and -5.0 <= lean <= 45.0:
+            fit["cage"], fit["cage_lean"] = [2 * (wc + 0.02), tall, y_c1 - y_c0], round(lean, 1)
+        y_hood = (h_lo.y + y_ws) / 2         # the bonnet seen from above (an RV's runs on under its bunk)
+    else:                               # no bonnet (the chopper): the top's highest point stands for the cabin
+        ys = steps(lo.y, hi.y, 0.02)
+        tops = [down(0.0, y) or 0.0 for y in ys]
+        k = max(range(len(ys)), key=lambda i: tops[i])
+        y_roof = ys[k]
+        nodes["Attach.Windshield"] = nodes["Attach.Cabin"] = (0.0, y_roof, tops[k])
+        fit["windshield"], fit["cage"], fit["cage_lean"] = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], 0.0
+        y_hood = min(o.matrix_world.translation.y for o in front)
+    nodes["Attach.Roof"] = (0.0, y_roof, down(0.0, y_roof) or hi.z)
+    nodes["Attach.Hood"] = (0.0, y_hood, down(0.0, y_hood) or belt)
+
+    # The bumpers: the nose's and tail's furthest points between 33 cm up (a plough's foot then clears the road) and
+    # bumper height.
+    band = steps(0.33, max(0.45, min(0.9, 0.4 * hi.z)), 0.02)
+    nose = [(face(z, 1), z) for z in band]
+    tail = [(face(z, -1), z) for z in band]
+    y, z = min((y, z) for y, z in nose if y is not None)
+    nodes["Attach.Ram"] = (0.0, y, z)
+    y, z = max((y, z) for y, z in tail if y is not None)
+    nodes["Attach.Rear"] = (0.0, y, z)
+
+    for name, p in nodes.items():
+        e = bpy.data.objects.get(name)
+        if e is None:
+            add_empty(name, p)
+        else:
+            e.location = Vector(p)
+    return {k: _round(v, 3) if isinstance(v, list) else v for k, v in fit.items()}
+
+
+def deck_profile(objs, step=0.1):
+    """
+    The top of a vehicle along its length, for whatever rides on it (the infected that leap on lie across the bonnet
+    and the boot, and hang off the doors): the height of the first surface met looking straight down, every ``step``
+    metres from the back to the front, along the centre line ("mid") and at ``side_x`` either side, the window line's
+    reach ("side", the lower of the two). Unity metres: z forward, y up, x across (``to_unity``).
+    The game can't measure the model itself (meshes import unreadable), so it reads this from the manifest.
+    """
+    tree, lo, hi = _body_tree(objs)
+    if tree is None:
+        return None
     top = hi.z + 1.0
 
     def down(bx, by):
@@ -1108,6 +1302,9 @@ def export_model(name, kit, display_name=None, extra=None, footprint=None, out_d
     out_dir = out_dir or os.path.join(MODELS_DIR, kit)
     os.makedirs(out_dir, exist_ok=True)
     bpy.context.view_layer.update()  # new objects have no matrix_world until this
+    fit = upgrade_fit(list(bpy.context.scene.objects)) if kit == "cars" else None
+    if fit:
+        bpy.context.view_layer.update()     # its Attach.* empties
     objs = list(bpy.context.scene.objects)
     mat = shared_material()
     for o in objs:
@@ -1147,6 +1344,8 @@ def export_model(name, kit, display_name=None, extra=None, footprint=None, out_d
         deck = deck_profile(objs)
         if deck:
             manifest["deck"] = deck
+        if fit:
+            manifest["fit"] = fit
 
     path = os.path.join(out_dir, name + ".fbx")
     for o in bpy.context.scene.objects:
@@ -1258,7 +1457,7 @@ def write_kit_manifest(kit, manifests, out_dir=None):
         entry = {"name": m["name"], "display_name": m.get("display_name"), "size": m["size"]}
         if "footprint" in m:
             entry["footprint"] = m["footprint"]
-        for k in ("category", "kind", "attach", "brand", "height"):
+        for k in ("category", "kind", "attach", "brand", "height", "texture"):
             if k in m:
                 entry[k] = m[k]
         models.append(entry)

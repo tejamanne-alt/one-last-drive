@@ -2,16 +2,17 @@
   "name": "armor_plate_l",
   "kit": "upgrades",
   "display_name": "Armor Plate (left)",
-  "size": [0.087, 0.6, 2.8],
+  "size": [0.111, 0.502, 1.8],
   "nodes": {
     "Body": [0.0, 0.0, 0.0],
-    "Front": [0.0, 0.0, 2.4]
+    "Front": [0.0, 0.0, 1.9]
   },
-  "triangles": 2260,
+  "triangles": 5604,
   "category": "upgrade",
   "solid": false,
   "texture": "armor_plate_l_color",
   "method": "parts",
   "attach": "Attach.ArmorL",
-  "tree": "Armor"
+  "tree": "Armor",
+  "spans": [0.0, 0.5, 1.8]
 }
