@@ -7,13 +7,13 @@
     "Attach.Hitch": [0.0, 1.1472, 5.8074],
     "Body": [0.0, 0.0, 0.0],
     "Front": [0.0, 2.0693, 6.5],
-    "Light.Tail": [0.0, 0.0, 0.0],
+    "Light.Tail": [-0.0068, 1.2565, 0.002],
     "Wheel.RL": [-0.8981, 0.5689, -3.8686],
     "Wheel.RL2": [-0.8981, 0.5668, -5.065],
     "Wheel.RR": [0.8981, 0.5689, -3.8471],
     "Wheel.RR2": [0.8981, 0.5668, -5.0704]
   },
-  "triangles": 10105,
+  "triangles": 4026,
   "kind": "trailer",
   "brand": "Halvorsen Freight",
   "paint": "#1E3F66",
@@ -27,6 +27,7 @@
   "track": 1.796,
   "wheels": 4,
   "texture": "halvorsen_trailer_color",
+  "lenses": true,
   "source": "art/meshy/cars/halvorsen_trailer.glb",
   "deck": {
     "z0": -6.5,

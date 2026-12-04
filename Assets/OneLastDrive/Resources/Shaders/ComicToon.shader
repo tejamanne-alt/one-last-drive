@@ -7,7 +7,9 @@
 // textured faces only (a wrecked Meshy car darkens, a boss's weak point reddens as it takes damage); paint, skin
 // and cloth don't reach them, since their colour is already painted in. Textured faces also read the model's normal
 // map (_NormalMap: rivets, seams, brick, tread) and its surface map (_SurfaceMap, glTF's packing: green roughness,
-// blue metal; only where _SurfaceOn is 1), so rust, chrome, rubber and paint each shine as they should.
+// blue metal; only where _SurfaceOn is 1), so rust, chrome, rubber and paint each shine as they should. A Meshy
+// vehicle's surface map also marks its lamps' lenses in red (where _LensesOn is 1; meshy_import.lamp_mask): those
+// texels glow with their own colour, texel by texel, as an emissive part does.
 // Light falls as ComicLight.cginc says (realistic, as L1_key_art); the colour is HDR, tone-mapped and printed as a
 // comic by ComicPostFX. A pass of the back faces draws a model's inside dark (Medium and High), so a gap into a shell
 // (an arch over a wheel, a Meshy seam) shows a dark inside, not the sky through it. Emissive parts glow past 1 and the
@@ -23,6 +25,7 @@ Shader "OneLastDrive/ComicToon"
         _NormalMap ("Model normal map (tangent space, +Y up; linear)", 2D) = "bump" {}
         _SurfaceMap ("Model surface map (G roughness, B metal; linear)", 2D) = "white" {}
         _SurfaceOn ("Has a surface map", Float) = 0
+        _LensesOn ("Surface map's red marks lamp lenses", Float) = 0
         _PaintColor ("Paint (part 1)", Color) = (1,1,1,1)
         _SkinColor ("Skin (part 4)", Color) = (1,1,1,1)
         _ClothColor ("Cloth (part 5)", Color) = (1,1,1,1)
@@ -56,6 +59,7 @@ Shader "OneLastDrive/ComicToon"
     sampler2D _NormalMap;
     sampler2D _SurfaceMap;
     float _SurfaceOn;
+    float _LensesOn;
 
     // The face's colour detail: the model's own texture where UV2.y = 1 (carried in colour alpha), else the atlas.
     float3 OLD_Detail(float2 uv, float textured)
@@ -64,8 +68,10 @@ Shader "OneLastDrive/ComicToon"
     }
 
     // A textured face's normal and material from the model's own maps; other faces keep the mesh's and their part's.
-    // Sampled outside any branch: the normal's frame needs screen derivatives, which a branch would break.
-    void OLD_ModelSurface(float2 uv, float textured, float part, float3 worldPos, inout float3 N, out float4 mat)
+    // lens: how much of it is a lamp's lens (0 to 1). Sampled outside any branch: the normal's frame needs screen
+    // derivatives, which a branch would break.
+    void OLD_ModelSurface(float2 uv, float textured, float part, float3 worldPos, inout float3 N, out float4 mat,
+                          out float lens)
     {
         float3 nts = tex2D(_NormalMap, uv).xyz * 2.0 - 1.0;
         float4 surface = tex2D(_SurfaceMap, uv);
@@ -73,6 +79,29 @@ Shader "OneLastDrive/ComicToon"
         float on = textured > 0.5 ? 1.0 : 0.0;
         N = on > 0.5 ? bent : N;
         mat = on * _SurfaceOn > 0.5 ? OLD_SurfaceMaterial(part, surface) : float4(OLD_Material(part), 0.0);
+        // Above JPEG's and the texture compression's noise (a few hundredths), so nothing round a lens glows faintly.
+        lens = on * _LensesOn > 0.5 ? saturate((surface.r - 0.1) * 1.25) : 0.0;
+    }
+
+    // A lamp with its own map (a Meshy vehicle's lens, red ribs and chrome bezel; a part-built bulb) glows at 1.6 times
+    // its map: at 2.2 times, and 4.8 at night, the tail lights burned to flat salmon blocks (owner, 3 Dec 2026, of the
+    // Kestrel: "Even the car look like having low quality texture").
+    // Its colour is deepened away from grey: Meshy paints a lens as it looks by day, and the Kestrel's dull red lit as a
+    // pale pink panel in the dusk storm (Unity check, 3 Dec 2026), where light through a red lens is red. About its
+    // luminance, each point only as far as a saturation of 0.85, never more than twice and never past its weakest
+    // channel; a point already as strong stays as painted. Pushed twice as far everywhere, the Thoroughbred's strong red
+    // rose past what the glow can show, 94% of the lens over the top against 61% as painted, and its segments merged
+    // into one flat bar. Taking all the grey out at the painted brightness turned the separators as red as the cells
+    // (the Stallion's fine lines went) and left the Kestrel a dark red that no longer glowed (Unity checks, 3 Dec 2026).
+    // A white headlamp's lens and the chrome bezel, near grey, stay as they are.
+    float3 OLD_LensGlow(float3 albedo)
+    {
+        float l = dot(albedo, float3(0.299, 0.587, 0.114));
+        float hi = max(albedo.r, max(albedo.g, albedo.b));
+        float lo = min(albedo.r, min(albedo.g, albedo.b));
+        float d = (hi - lo) - 0.85 * (hi - l);
+        float f = d > 1e-4 ? 0.85 * l / d : 2.0;
+        return (l + (albedo - l) * clamp(f, 1.0, min(2.0, l / max(l - lo, 1e-4)))) * 1.6;
     }
 
     UNITY_INSTANCING_BUFFER_START(OLDProps)
@@ -156,43 +185,23 @@ Shader "OneLastDrive/ComicToon"
         // Neon, lamps, tail lights: they shine past white, marked in alpha too; the post pass blooms them.
         if (part > 1.5 && part < 2.5)
         {
-            float glow = max(_OLD_NeonBoost, 1.0) * 2.2;
-            // A lamp with its own map (a Meshy car's lens, red ribs and chrome bezel) glows no more than 1.6 times its
-            // map: at 2.2 times, and 4.8 at night, the tail lights burned to flat salmon blocks (owner, 3 Dec 2026, of
-            // the Kestrel: "Even the car look like having low quality texture").
-            // Its colour is deepened away from grey: Meshy paints a lens as it looks by day, and the Kestrel's dull red
-            // lit as a pale pink panel in the dusk storm (Unity check, 3 Dec 2026), where light through a red lens is red.
-            // About its luminance, each point only as far as a saturation of 0.85, never more than twice and never past
-            // its weakest channel; a point already as strong stays as painted. Pushed twice as far
-            // everywhere, the Thoroughbred's strong red rose past what the glow can show, 94% of the lens over the top
-            // against 61% as painted, and its segments merged into one flat bar. Taking all the grey out at the painted
-            // brightness turned the separators as red as the cells (the Stallion's fine lines went) and left the
-            // Kestrel a dark red that no longer glowed (Unity checks, 3 Dec 2026). A white headlamp's lens and the
-            // chrome bezel, near grey, stay as they are.
-            if (i.color.a > 0.5)
-            {
-                glow = min(glow, 1.6);
-                float l = dot(albedo, float3(0.299, 0.587, 0.114));
-                float hi = max(albedo.r, max(albedo.g, albedo.b));
-                float lo = min(albedo.r, min(albedo.g, albedo.b));
-                float d = (hi - lo) - 0.85 * (hi - l);
-                float f = d > 1e-4 ? 0.85 * l / d : 2.0;
-                albedo = l + (albedo - l) * clamp(f, 1.0, min(2.0, l / max(l - lo, 1e-4)));
-            }
-            float3 e = albedo * glow;
+            float3 e = i.color.a > 0.5 ? OLD_LensGlow(albedo) : albedo * max(_OLD_NeonBoost, 1.0) * 2.2;
             e = lerp(e, _OLD_FogColor.rgb, fog * 0.5);
             return float4(e, 1.0);
         }
 
         float3 N = normalize(i.worldNormal);
         float4 mat;
-        OLD_ModelSurface(i.uvPart.xy, i.color.a, part, i.worldPos, N, mat);
+        float lens;
+        OLD_ModelSurface(i.uvPart.xy, i.color.a, part, i.worldPos, N, mat, lens);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
         float3 col = OLD_ShadeSurface(albedo, N, V, L, _LightColor0.rgb, atten, mat, part);
         col = lerp(col, _OLD_FogColor.rgb, fog);
-        return float4(col, 0.0);
+        // A lamp's lens glows as an emissive part does, texel by texel (its outline is painted, not modelled).
+        float3 e = lerp(OLD_LensGlow(albedo), _OLD_FogColor.rgb, fog * 0.5);
+        return float4(lerp(col, e, lens), lens);
     }
 
     float4 fragAdd(v2f i) : SV_Target
@@ -203,12 +212,13 @@ Shader "OneLastDrive/ComicToon"
         float3 albedo = i.color.rgb * OLD_Detail(i.uvPart.xy, i.color.a);
         float3 N = normalize(i.worldNormal);
         float4 mat;
-        OLD_ModelSurface(i.uvPart.xy, i.color.a, part, i.worldPos, N, mat);
+        float lens;
+        OLD_ModelSurface(i.uvPart.xy, i.color.a, part, i.worldPos, N, mat, lens);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
         float3 col = OLD_ShadeAdd(albedo, N, V, L, _LightColor0.rgb, atten, part);
-        col *= 1.0 - i.uvPart.w;
+        col *= (1.0 - i.uvPart.w) * (1.0 - lens);
         return float4(col, 0.0);
     }
 

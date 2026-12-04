@@ -28,8 +28,8 @@
     "Front": [0.0, 0.55, 2.2287],
     "Hood": [0.0, 0.0, 0.0],
     "Hood.Damaged": [0.0, 0.0, 0.0],
-    "Light.Head": [0.0, 0.0, 0.0],
-    "Light.Tail": [0.0, 0.0, 0.0],
+    "Light.Head": [0.0, 0.7153, 2.0965],
+    "Light.Tail": [0.0, 0.8017, -2.3854],
     "Wheel.FL": [-0.7534, 0.3556, 1.3967],
     "Wheel.FR": [0.7534, 0.3556, 1.3967],
     "Wheel.RL": [-0.7534, 0.3556, -1.3967],
@@ -45,6 +45,7 @@
   "track": 1.507,
   "wheels": 4,
   "texture": "vance_stallion_gt_color",
+  "lenses": true,
   "source": "art/meshy/cars/vance_stallion_gt.glb",
   "deck": {
     "z0": -2.5,

@@ -28,8 +28,8 @@
     "Front": [0.0, 0.625, 2.4913],
     "Hood": [0.0, 0.0, 0.0],
     "Hood.Damaged": [0.0, 0.0, 0.0],
-    "Light.Head": [0.0, 0.0, 0.0],
-    "Light.Tail": [0.0, 0.0, 0.0],
+    "Light.Head": [0.0028, 0.8811, -0.1583],
+    "Light.Tail": [-0.0028, 0.767, -0.1583],
     "Wheel.FL": [-0.8059, 0.4219, 1.6286],
     "Wheel.FR": [0.8059, 0.4219, 1.628],
     "Wheel.RL": [-0.7989, 0.4233, -1.6192],
@@ -46,6 +46,7 @@
   "track": 1.612,
   "wheels": 4,
   "texture": "coronet_skyliner_color",
+  "lenses": true,
   "source": "art/meshy/cars/coronet_skyliner.glb",
   "deck": {
     "z0": -2.9,

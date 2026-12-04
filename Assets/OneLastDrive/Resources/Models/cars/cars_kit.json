@@ -90,7 +90,7 @@
     {
       "name": "rust_saints_towrig",
       "display_name": "Rust Saints Tow Rig",
-      "size": [2.824, 3.65, 8.5],
+      "size": [2.824, 3.669, 8.5],
       "kind": "boss",
       "brand": "Rust Saints",
       "texture": "rust_saints_towrig_color"
@@ -168,9 +168,7 @@
       "name": "dust_kings_grader",
       "display_name": "Dust Kings Grader",
       "size": [3.708, 3.292, 8.5],
-      "footprint": [3.71, 8.36],
-      "category": "vehicle",
-      "kind": "car",
+      "kind": "boss",
       "brand": "Dust Kings",
       "texture": "dust_kings_grader_color"
     }

@@ -29,8 +29,8 @@
     "Hood": [0.0, 0.0, 0.0],
     "Hood.Damaged": [0.0, 0.0, 0.0],
     "Hook": [0.0, 2.0428, -1.498],
-    "Light.Head": [0.0, 0.0, 0.0],
-    "Light.Tail": [0.0, 0.0, 0.0],
+    "Light.Head": [0.0156, 1.3243, 0.1087],
+    "Light.Tail": [0.0, 1.2395, 0.1087],
     "WeakPoint.TankL": [-1.0711, 0.7262, 0.6889],
     "WeakPoint.TankR": [1.0711, 0.7262, 0.6889],
     "WeakPoint.Winch": [0.0, 2.199, -0.9624],
@@ -55,6 +55,7 @@
   "track": 2.231,
   "wheels": 4,
   "texture": "rust_saints_towrig_color",
+  "lenses": true,
   "source": "art/meshy/cars/rust_saints_towrig.glb",
   "deck": {
     "z0": -4.2,

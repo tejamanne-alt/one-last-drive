@@ -28,8 +28,8 @@
     "Front": [0.0, 0.5849, 2.312],
     "Hood": [0.0, 0.0, 0.0],
     "Hood.Damaged": [0.0, 0.0, 0.0],
-    "Light.Head": [0.0, 0.0, 0.0],
-    "Light.Tail": [0.0, 0.0, 0.0],
+    "Light.Head": [-0.0025, 0.7139, -0.0482],
+    "Light.Tail": [0.0, 0.8105, -0.0482],
     "Wheel.FL": [-0.8132, 0.3829, 1.4132],
     "Wheel.FR": [0.8132, 0.3829, 1.4179],
     "Wheel.RL": [-0.8157, 0.3838, -1.4195],
@@ -45,6 +45,7 @@
   "track": 1.631,
   "wheels": 4,
   "texture": "meridian_kestrel_color",
+  "lenses": true,
   "source": "art/meshy/cars/meridian_kestrel.glb",
   "deck": {
     "z0": -2.5,

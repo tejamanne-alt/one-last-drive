@@ -32,8 +32,8 @@
     "Front": [0.0, 0.3367, 2.5131],
     "Hood": [0.0, 0.0, 0.0],
     "Hood.Damaged": [0.0, 0.0, 0.0],
-    "Light.Head": [0.0, 0.0, 0.0],
-    "Light.Tail": [0.0, 0.0, 0.0],
+    "Light.Head": [0.0063, 0.5526, 0.1213],
+    "Light.Tail": [-0.0088, 0.8063, 0.1213],
     "Wheel.FL": [-0.8211, 0.3709, 1.3917],
     "Wheel.FR": [0.8211, 0.3709, 1.3941],
     "Wheel.RL": [-0.8249, 0.3644, -1.3845],
@@ -49,6 +49,7 @@
   "track": 1.65,
   "wheels": 4,
   "texture": "stratos_r9_color",
+  "lenses": true,
   "source": "art/meshy/cars/stratos_r9.glb",
   "deck": {
     "z0": -2.3,
