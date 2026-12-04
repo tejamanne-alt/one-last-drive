@@ -1,0 +1,38 @@
+[GraderDiag] L5_3900_0: active=True pattern=SideRam speed=18.3 blade=-1.00 ripper=0.00 strike=0.27 carLocal=(-3.1,1.4) Wheel.FL=18,1,0 Wheel.FR=18,1,0 Wheel.RL=18,0,0 Wheel.RR=18,0,0 Wheel.RL2=18,0,0 Wheel.RR2=18,0,0 Blade@(-1.00,0.66,0.80) rot(0,20,0) BladeDust.L@(-1.85,-0.56,-0.60) rot(333,180,360) BladeDust.R@(1.85,-0.56,-0.60) rot(333,180,360) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust.L: count=38 playing=True rate=42.0 cull=AlwaysSimulate visible=False | BladeDust.R: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=False | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=False
+[TargetDiag] L5_3900_0_a20: Vehicle_dust_kings_grader at 3.4 m from the car
+[DustDiag] L5_3900_0_a20: BladeDust.L
+  1 enabled=True active=True layer=0(Default) camMask=0xFFFFFFFF inMask=True renderMode=Billboard
+  2 material=ComicFX shader=OneLastDrive/ComicUnlit supported=True queue=3000 color=RGBA(1.000, 1.000, 1.000, 1.000)
+  3 scaling=Local space=World lossy=(1.00, 1.00, 1.00) parentLossy=(1.00, 1.00, 1.00) bounds c=(-3577.87, 1.71, -492.14) s=(22.56, 6.15, 5.69) startColor=RGBA(0.500, 0.420, 0.320, 0.750)
+  4 p0 pos=(-3581.86, 0.71, -493.04) start=0.90 cur=0.98 left=0.62s col=RGBA(128, 107, 82, 132) fromEmitter=6.58m fromCam=8.60m
+  4 p1 pos=(-3583.06, 0.78, -492.78) start=0.90 cur=0.91 left=0.67s col=RGBA(128, 107, 82, 142) fromEmitter=5.42m fromCam=9.55m
+  4 p2 pos=(-3584.31, 0.83, -493.14) start=0.90 cur=0.83 left=0.72s col=RGBA(128, 107, 82, 152) fromEmitter=4.17m fromCam=10.50m
+  4 n=38 emitterPos=(-3588.41, 0.08, -493.31) camPos=(-3575.33, 6.00, -494.84)
+  5 boundsInFrustum=True isVisible(before)=False
+[DustDiag] L5_3900_0_a20: 6 copies made: DustCopy n=37 bounds=(6.77, 5.57, 5.43); DustCopyPlain shader=Sprites/Default n=37
+[DustDiag] L5_3900_0_a20: 6 after render DustCopy isVisible=True n=37
+[DustDiag] L5_3900_0_a20: 6 after render DustCopyPlain isVisible=True n=37
+[DustDiag] L5_3900_0_a20: 5 after render original isVisible=True
+[LookCapture] L5_3900_0_a20: /home/user/one-last-drive/Builds/LookTest/fix2/blade_dust/frames/L5_3900_0_a20.png
+[GraderDiag] L5_3900_1: active=True pattern=SideRam speed=17.7 blade=-1.00 ripper=0.00 strike=2.05 carLocal=(-3.1,1.5) Wheel.FL=44,0,0 Wheel.FR=44,0,0 Wheel.RL=44,0,0 Wheel.RR=44,0,0 Wheel.RL2=44,0,0 Wheel.RR2=44,0,0 Blade@(-1.00,0.66,0.80) rot(0,20,0) BladeDust.L@(-1.85,-0.56,-0.60) rot(333,180,360) BladeDust.R@(1.85,-0.56,-0.60) rot(333,180,360) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust.L: count=38 playing=True rate=42.0 cull=AlwaysSimulate visible=False | BladeDust.R: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=False | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=False
+[TargetDiag] L5_3900_1_a20: Vehicle_dust_kings_grader at 3.4 m from the car
+[DustDiag] L5_3900_1_a20: BladeDust.L
+  1 enabled=True active=True layer=0(Default) camMask=0xFFFFFFFF inMask=True renderMode=Billboard
+  2 material=ComicFX shader=OneLastDrive/ComicUnlit supported=True queue=3000 color=RGBA(1.000, 1.000, 1.000, 1.000)
+  3 scaling=Local space=World lossy=(1.00, 1.00, 1.00) parentLossy=(1.00, 1.00, 1.00) bounds c=(-3589.18, 1.62, -493.98) s=(22.97, 5.95, 5.90) startColor=RGBA(0.500, 0.420, 0.320, 0.750)
+  4 p0 pos=(-3599.18, 0.21, -493.37) start=0.90 cur=0.59 left=0.87s col=RGBA(128, 107, 82, 185) fromEmitter=0.68m fromCam=13.78m
+  4 p1 pos=(-3580.50, 2.63, -492.43) start=0.90 cur=1.92 left=0.04s col=RGBA(128, 107, 82, 8) fromEmitter=19.52m fromCam=7.57m
+  4 p2 pos=(-3582.22, 3.19, -493.46) start=0.90 cur=1.84 left=0.09s col=RGBA(128, 107, 82, 18) fromEmitter=17.89m fromCam=5.57m
+  4 n=38 emitterPos=(-3599.84, 0.09, -493.29) camPos=(-3586.78, 6.00, -495.00)
+  5 boundsInFrustum=True isVisible(before)=False
+[DustDiag] L5_3900_1_a20: 6 copies made: DustCopy n=37 bounds=(6.57, 5.89, 5.38); DustCopyPlain shader=Sprites/Default n=37
+[DustDiag] L5_3900_1_a20: 6 after render DustCopy isVisible=True n=37
+[DustDiag] L5_3900_1_a20: 6 after render DustCopyPlain isVisible=True n=37
+[DustDiag] L5_3900_1_a20: 5 after render original isVisible=True
+[LookCapture] L5_3900_1_a20: /home/user/one-last-drive/Builds/LookTest/fix2/blade_dust/frames/L5_3900_1_a20.png
+[LookCapture] done: 2 frames, 0 failed
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
