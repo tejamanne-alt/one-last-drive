@@ -278,7 +278,7 @@ tests, not played). The chase camera; the Stallion.
     (`BossSystem.GraderTools`). The horn sounds and the blade slides out 1 m to the car's side and turns. It strikes
     once (SKRANNG!) if the car is level with the grader's front half. Drop back beside its back wheels, where the
     whips land, and it misses.
-  - Sit behind it and its ripper drops into the road and throws the tarmac back at the car (TOK).
+  - Sit behind it and its ripper swings down on its hinge into the road and throws the tarmac back at the car (TOK).
   - Its bar shows a mark for each whip it has to take.
   - If it's still up when the Panel Run starts, it drops back and is left behind: a page always ends in its panel.
 - **The Panel Run** runs from 4,600 m to the end of the road at 5,200 m, heading east.

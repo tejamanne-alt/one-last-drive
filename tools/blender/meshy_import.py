@@ -33,6 +33,7 @@ import bmesh  # noqa: E402
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
+import mathutils.geometry  # noqa: E402
 from mathutils import Matrix, Quaternion, Vector  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 
@@ -905,6 +906,53 @@ def set_origin(obj, origin):
     obj.location = Vector(origin)
 
 
+def level_cut(obj, z, zone):
+    """Cuts the faces ``zone`` takes (a face test, as faces_where's) along the level ``z``, so a part split off below
+    it comes away along a straight line, not along its triangles' edges. The grader's blade, cut by face middles out
+    of the circle it hangs from, left the circle's walls under the drawbar as a crown of dark shards when it swung out
+    (Unity check, 3 Dec 2026)."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    faces = [f for f in bm.faces if zone(f.calc_center_median(), f.normal)]
+    edges = list({e for f in faces for e in f.edges})
+    verts = list({v for f in faces for v in f.verts})
+    bmesh.ops.bisect_plane(bm, geom=verts + edges + faces, plane_co=(0, 0, z), plane_no=(0, 0, 1))
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
+def close_level(obj, z, up, color):
+    """Closes what a level cut leaves open in ``obj`` along ``z`` with one flat plate over the cut's outline (its
+    convex hull), facing up (the part below the cut) or down (the body above), in the middle shade of the walls it
+    meets, so nothing shows through to the inside (which ComicToon draws near black). Meshy's walls are open sheets,
+    so the cut leaves open chains, not loops to fill (the grader's circle: 12 chains; Blender check, 4 Dec 2026).
+    Returns the plate's corner count."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    rim = [e for e in bm.edges if e.is_boundary and all(abs(v.co.z - z) < 1e-4 for v in e.verts)]
+    pts = list({v.co.to_2d().freeze() for e in rim for v in e.verts})
+    hull = [pts[i] for i in mathutils.geometry.convex_hull_2d(pts)] if len(pts) > 2 else []
+    if hull:
+        uv = bm.loops.layers.uv["UVMap"]
+        hgt, wid = color.shape[:2]
+        wall = [lp[uv].uv.copy() for e in rim for f in e.link_faces for lp in f.loops]
+        mid = sorted(wall, key=lambda t: color[min(hgt - 1, int(t.y % 1.0 * hgt)),
+                                               min(wid - 1, int(t.x % 1.0 * wid))][:3].sum())[len(wall) // 2]
+        vs = [bm.verts.new((p.x, p.y, z)) for p in hull]
+        cap = bm.faces.new(vs)
+        cap.normal_update()
+        if (cap.normal.z > 0) != up:
+            cap.normal_flip()
+        part, col = bm.loops.layers.uv["UVPart"], bm.loops.layers.color["Col"]
+        for f in bmesh.ops.triangulate(bm, faces=[cap])["faces"]:
+            f.smooth = False
+            for lp in f.loops:      # textured, as every face is (textured())
+                lp[uv].uv, lp[part].uv, lp[col] = mid, (0.0, 1.0), (1.0, 1.0, 1.0, 1.0)
+    bm.to_mesh(obj.data)
+    bm.free()
+    return len(hull)
+
+
 def dented_copy(obj, name, seed, amount, push=Vector((0, 0, 0)), crumple_axis=None, crumple_at=None, tilt=None):
     """A damaged twin: the same faces pushed in by smooth noise, optionally tipped and shoved."""
     me = obj.data.copy()
@@ -1318,9 +1366,17 @@ def import_vehicle(name, length, display, extra, cfg):
 
     close_arches(body, made)
 
-    # Moving and damageable parts (the tow rig's crane, tanks and winch).
-    for nm, test, pivot in cfg.get("parts", []):
+    # Moving and damageable parts (the tow rig's crane, tanks and winch; the grader's blade and ripper). A part that
+    # grows out of the body (the grader's blade, out of its drawbar) is given a level and the faces where it joins:
+    # it comes away cut straight along that level, and the openings on both sides are closed.
+    for nm, test, pivot, *level in cfg.get("parts", []):
+        if level:
+            z = C(0, 0, level[0][0]).z
+            level_cut(body, z, where(level[0][1]))
         part = split(body, faces_where(body, where(test)), nm)
+        if level:
+            print("  %s: cut level, closed with plates of %d and %d corners" % (nm, close_level(part, z, True, color),
+                                                                                  close_level(body, z, False, color)))
         set_origin(part, C(*pivot))
 
     # Damage swaps (dents scaled to a car's size: a truck's are no deeper than a car's).
@@ -1614,12 +1670,16 @@ GRADER = {
     "wheels": [("Wheel.FL", -0.822, (0.115, 0.22), 0.13), ("Wheel.FR", -0.822, (0.115, 0.22), 0.13),
                ("Wheel.RL", 0.265, (0.157, 0.29), 0.14), ("Wheel.RR", 0.265, (0.157, 0.29), 0.14),
                ("Wheel.RL2", 0.555, (0.157, 0.29), 0.14), ("Wheel.RR2", 0.555, (0.157, 0.29), 0.14)],
-    # The blade: everything under the drawbar between the axles (its lower edge is at z -0.2), and the teeth along the
-    # moldboards' tops off the drawbar's line; it turns about the middle of its circle. The ripper: the beam, tines and
-    # links behind the counterweight, hinged at the frame's lower pin (the ladder above it stays).
+    # The blade: the two moldboards and their teeth between the axles, and under the drawbar (|y| < 0.148, behind
+    # x -0.447) the circle they hang from, cut off level at z -0.189, the neck where the circle meets the drawbar (the
+    # drawbar's narrowest section; Blender check, 4 Dec 2026). Cut by face middles at the moldboards' tops, the
+    # circle's walls were split between the two, and when the blade swung out they stood under the drawbar as dark
+    # shards (Unity check, 3 Dec 2026). It turns about the middle of its circle. The ripper: the beam, tines and links
+    # behind the counterweight, hinged at the frame's lower pin (the ladder above it stays).
     "parts": [
-        ("Blade", lambda m, n: -0.64 <= m.x <= 0.005 and (m.z < -0.205 or (m.z < -0.165 and abs(m.y) > 0.085)),
-         (-0.18, 0.0, -0.22)),
+        ("Blade", lambda m, n: -0.64 <= m.x <= 0.005 and m.z < (
+            ((-0.189 if m.x >= -0.447 else -0.205) if abs(m.y) < 0.148 else -0.165)),
+         (-0.18, 0.0, -0.22), (-0.189, lambda m, n: abs(m.y) < 0.148 and -0.447 <= m.x <= 0.005)),
         ("Ripper", lambda m, n: (m.x > 0.725 and m.z < -0.105) or (m.x > 0.80 and m.z < 0.0), (0.735, 0.0, -0.15)),
     ],
     # the four caged work lamps on the cab's roof, and the two small ones under its brim

@@ -34,7 +34,7 @@ namespace OneLastDrive.Game
         private readonly Dictionary<string, (Transform ok, Transform bad)> _swaps = new Dictionary<string, (Transform, Transform)>();
         private Transform _roof, _hook, _tankL, _tankR, _winch, _hood, _exhaust;
         private Transform _blade, _ripper;                  // a grader's
-        private Vector3 _bladePos, _ripperPos;
+        private Vector3 _bladePos;
         private Quaternion _bladeRot, _ripperRot;
         private ParticleSystem _bladeDustL, _bladeDustR, _spoil;
         private Light _headL, _headR;
@@ -97,7 +97,7 @@ namespace OneLastDrive.Game
             _blade = ModelLibrary.Find(Body, "Blade");
             _ripper = ModelLibrary.Find(Body, "Ripper");
             if (_blade != null) { _bladePos = _blade.localPosition; _bladeRot = _blade.localRotation; }
-            if (_ripper != null) { _ripperPos = _ripper.localPosition; _ripperRot = _ripper.localRotation; }
+            if (_ripper != null) _ripperRot = _ripper.localRotation;
             _hood = ModelLibrary.Find(Body, "Attach.Hood") ?? Body;
             _exhaust = ModelLibrary.Find(Body, "Attach.Exhaust") ?? Body;
             _prevPos = transform.position;
@@ -399,6 +399,10 @@ namespace OneLastDrive.Game
             main.startColor = color;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 120;
+            // Always run: each starts empty (rate 0 until wanted), and an empty system has no bounds to be seen by, so
+            // automatic culling could pause it before its first puff. The grader's blade dust and ripper spoil never
+            // showed (Unity check, 3 Dec 2026).
+            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
             main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);     // each puff its own way round
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;
@@ -454,8 +458,10 @@ namespace OneLastDrive.Game
         /// <summary>
         /// A grader's blade and ripper, as the sim swings them (BossSystem.GraderTools; owner, 3 Dec 2026: "the heavy
         /// vehicle's wheels, attacking parts are not functioning"): the blade slides 1 m out to the car's side and turns
-        /// 20 degrees, its far end ahead, and drags up dust; the ripper drops its claws 18 cm into the road and throws the
-        /// tarmac back. (Poses checked in Blender renders, 3 Dec 2026.)
+        /// 20 degrees, its far end ahead, and drags up dust; the ripper swings down 12 degrees on its hinge, its claws
+        /// down to the road, and throws the tarmac back. It only turns: dropped 18 cm as well, it pulled away from the
+        /// frame and opened a black gap under the grille (Unity check, 3 Dec 2026); turned about the hinge, its seam
+        /// with the frame moves 7 cm at most (Blender check, 4 Dec 2026).
         /// </summary>
         private void GraderTools(BossUnit b)
         {
@@ -474,8 +480,7 @@ namespace OneLastDrive.Game
             }
             if (_ripper != null)
             {
-                _ripper.localPosition = _ripperPos + Vector3.down * (0.18f * b.Ripper);
-                _ripper.localRotation = Quaternion.Euler(-8f * b.Ripper, 0f, 0f) * _ripperRot;
+                _ripper.localRotation = Quaternion.Euler(-12f * b.Ripper, 0f, 0f) * _ripperRot;
                 if (_spoil == null) _spoil = Dust("Spoil", _ripper, new Vector3(0f, 0.15f, -4f), 1.4f);
                 SetEmit(_spoil, b.Defeated ? 0f : Mathf.Max(0f, b.Ripper - 0.5f) * 90f);
             }

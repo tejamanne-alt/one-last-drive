@@ -131,8 +131,8 @@ The boss grader (`dust_kings_grader`) has these in place of the crane, tanks and
 
 | Node | Kind | Notes |
 | --- | --- | --- |
-| `Blade` | mesh | The blade and its circle under the middle, origin at the circle; slides across along X and turns about Y |
-| `Ripper` | mesh | The claws at the back, origin at their pivot; drops along Y and tips about X |
+| `Blade` | mesh | The blade and the circle it hangs from, cut off level where the circle meets the drawbar (both cuts closed with a flat plate), origin at the circle; slides across along X and turns about Y |
+| `Ripper` | mesh | The claws and their links at the back, origin at the links' hinge on the frame; swings down about X (only turns, so it stays on its hinge) |
 
 The gang chopper (`rust_saints_bike`) has one wheel at each end (`Wheel.FL`, `Wheel.RL`) and these for its rider:
 
@@ -403,7 +403,11 @@ cars kit's `Front` marker. They all come from Meshy
   covers its doors. The tow rig has four wheels, not six, and its crane (`Hook`, pivoting at the
   boom's foot), fuel tanks (`WeakPoint.TankL`, `WeakPoint.TankR`) and winch drum (`WeakPoint.Winch`)
   are cut out of the body. The grader has six wheels (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its blade
-  and ripper cut out (`Blade`, `Ripper`); its weathered yellow is left as Meshy painted it. The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
+  and ripper cut out (`Blade`, `Ripper`); its weathered yellow is left as Meshy painted it. A part that grows out of
+  the body is cut off at a level (`level_cut`): the blade's circle is cut straight across at the drawbar's narrowest
+  section, not by face middles, which left its walls under the drawbar as dark shards when the blade swung out
+  (Unity check, 3 Dec 2026). Meshy's walls are open sheets, so each side of the cut is closed with one flat plate over
+  the cut's outline, in the walls' middle shade (`close_level`). The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
   fifth wheel as `Attach.Hitch`; the trailer has its two rear axles, its kingpin as `Attach.Hitch` and no
   hood, doors or headlights. Long vehicles (the Titan, the RV, the trailer) have their origin midway along
   their length rather than between the axles. The Coronet was built open, so it has no `Roof` to fold.
