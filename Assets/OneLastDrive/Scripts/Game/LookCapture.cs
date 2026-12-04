@@ -202,7 +202,9 @@ namespace OneLastDrive.Game
                                 if (pick != null) DiagPick(session, cam.Cam, pick, w, h, frame);
                             }
                             string file = Path.Combine(outDir, frame + ".png");
+                            var dustCopies = DustDiagBefore(session, cam.Cam, frame);   // DIAG: -diagDust
                             File.WriteAllBytes(file, Render(cam.Cam, w, h));
+                            DustDiagAfter(dustCopies, frame);   // DIAG
                             bool night = session.Def.Time == TimeOfDay.Night;
                             if (done > 0) manifest.Append(",\n");
                             manifest.Append($"  {{\"path\": \"{frame}.png\", \"group\": \"{(night ? "night" : "day")}\", \"level\": {level}, " +
@@ -668,6 +670,58 @@ namespace OneLastDrive.Game
                 }
             }
             Debug.Log(sb.ToString());
+        }
+
+        /// <summary>DIAG (-diagDust): everything about BladeDust.L at the moment of the shot, plus two unparented copies as controls.</summary>
+        private static List<ParticleSystem> DustDiagBefore(DriveSession session, Camera cam, string frame)
+        {
+            if (Arg("-diagDust") == null) return null;
+            ParticleSystem ps = null;
+            foreach (var p in UnityEngine.Object.FindObjectsByType<ParticleSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (p.name == Arg("-diagDust")) { ps = p; break; }
+            if (ps == null) { Debug.Log($"[DustDiag] {frame}: no {Arg("-diagDust")}"); return null; }
+            var r = ps.GetComponent<ParticleSystemRenderer>();
+            var sb = new StringBuilder($"[DustDiag] {frame}: {ps.name}");
+            sb.Append($"\n  1 enabled={r.enabled} active={ps.gameObject.activeInHierarchy} layer={ps.gameObject.layer}({LayerMask.LayerToName(ps.gameObject.layer)}) camMask=0x{cam.cullingMask:X} inMask={(cam.cullingMask & (1 << ps.gameObject.layer)) != 0} renderMode={r.renderMode}");
+            var m = r.sharedMaterial;
+            sb.Append($"\n  2 material={(m == null ? "NULL" : m.name)} shader={(m == null || m.shader == null ? "NULL" : m.shader.name)} supported={(m != null && m.shader != null && m.shader.isSupported)} queue={(m == null ? -1 : m.renderQueue)} color={(m != null && m.HasProperty("_Color") ? m.color.ToString() : "-")}");
+            var main = ps.main;
+            sb.Append($"\n  3 scaling={main.scalingMode} space={main.simulationSpace} lossy={ps.transform.lossyScale} parentLossy={(ps.transform.parent == null ? "-" : ps.transform.parent.lossyScale.ToString())} bounds c={r.bounds.center} s={r.bounds.size} startColor={main.startColor.color}");
+            var parts = new ParticleSystem.Particle[ps.particleCount];
+            int n = ps.GetParticles(parts);
+            var bladeEnd = ps.transform.position;
+            for (int i = 0; i < Mathf.Min(3, n); i++)
+                sb.Append($"\n  4 p{i} pos={parts[i].position} start={parts[i].startSize:F2} cur={parts[i].GetCurrentSize(ps):F2} left={parts[i].remainingLifetime:F2}s col={parts[i].GetCurrentColor(ps)} fromEmitter={Vector3.Distance(parts[i].position, bladeEnd):F2}m fromCam={Vector3.Distance(parts[i].position, cam.transform.position):F2}m");
+            sb.Append($"\n  4 n={n} emitterPos={bladeEnd} camPos={cam.transform.position}");
+            var planes = GeometryUtility.CalculateFrustumPlanes(cam);
+            sb.Append($"\n  5 boundsInFrustum={GeometryUtility.TestPlanesAABB(planes, r.bounds)} isVisible(before)={r.isVisible}");
+            Debug.Log(sb.ToString());
+            // 6: controls. A copy at the scene root, simulated 1 s so it has puffs; and a second with a plain unlit material.
+            var copies = new List<ParticleSystem>();
+            var c1 = UnityEngine.Object.Instantiate(ps, ps.transform.position, ps.transform.rotation);
+            c1.name = "DustCopy"; c1.transform.SetParent(null, true); c1.Simulate(1f, true, true); c1.Play();
+            copies.Add(c1);
+            var c2 = UnityEngine.Object.Instantiate(ps, ps.transform.position, ps.transform.rotation);
+            c2.name = "DustCopyPlain"; c2.transform.SetParent(null, true);
+            var sh = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Standard");
+            if (sh != null) c2.GetComponent<ParticleSystemRenderer>().sharedMaterial = new Material(sh) { color = Color.magenta };
+            var m2 = c2.main; m2.startColor = Color.magenta;
+            c2.Simulate(1f, true, true); c2.Play();
+            copies.Add(c2);
+            Debug.Log($"[DustDiag] {frame}: 6 copies made: DustCopy n={c1.particleCount} bounds={c1.GetComponent<ParticleSystemRenderer>().bounds.size}; DustCopyPlain shader={(sh == null ? "none found" : sh.name)} n={c2.particleCount}");
+            return copies;
+        }
+
+        private static void DustDiagAfter(List<ParticleSystem> copies, string frame)
+        {
+            if (copies == null) return;
+            foreach (var c in copies)
+            {
+                Debug.Log($"[DustDiag] {frame}: 6 after render {c.name} isVisible={c.GetComponent<ParticleSystemRenderer>().isVisible} n={c.particleCount}");
+                UnityEngine.Object.Destroy(c.gameObject);
+            }
+            foreach (var p in UnityEngine.Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None))
+                if (p.name == Arg("-diagDust")) Debug.Log($"[DustDiag] {frame}: 5 after render original isVisible={p.GetComponent<ParticleSystemRenderer>().isVisible}");
         }
     }
 }
