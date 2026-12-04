@@ -1,0 +1,5 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/fix1/volta_rear/frames
+[SceneryDiag] plan pieces per kind: barn=16, bush=89, farmhouse=16, grain_bin=33, grass_tuft_prairie=27170, hay_bale=313, machine_shed=16, prairie_grass=3170, pumpjack=15, rock_large=259, rock_small=639, telephone_pole=313, tree_cedar=194, tree_cottonwood=278, tree_dead=312, wind_turbine=25, windmill=10, yard_light=16, 
+[LookCapture] L6_1000_a0: /home/user/one-last-drive/Builds/LookTest/fix1/volta_rear/frames/L6_1000_a0.png
+[LookCapture] L6_1000_a25: /home/user/one-last-drive/Builds/LookTest/fix1/volta_rear/frames/L6_1000_a25.png
+[LookCapture] done: 2 frames, 0 failed
