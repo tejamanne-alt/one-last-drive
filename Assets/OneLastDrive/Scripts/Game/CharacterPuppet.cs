@@ -655,9 +655,11 @@ namespace OneLastDrive.Game
         private void OnBike()
         {
             if (!Grips) return;
-            // Elbows out to the sides, down and back, as a rider's are on high bars; knees up and a little out.
-            Limb(_armL, _foreL, _handL, GripL.position, new Vector3(-1f, -0.6f, -0.3f), Palm);
-            Limb(_armR, _foreR, _handR, GripR.position, new Vector3(1f, -0.6f, -0.3f), Palm);
+            // Elbows down under the high bars, a little out and back; knees up and a little out. Bent out to the sides
+            // first, they stood at shoulder height (Unity check, 3 Dec 2026); bent down first, 7 cm lower (Blender
+            // check, 4 Dec 2026).
+            Limb(_armL, _foreL, _handL, GripL.position, new Vector3(-0.5f, -1f, -0.2f), Palm);
+            Limb(_armR, _foreR, _handR, GripR.position, new Vector3(0.5f, -1f, -0.2f), Palm);
             if (PegL == null || PegR == null || _footL == null) return;
             Limb(_legL, _shinL, _footL, PegL.position + transform.TransformVector(_ballL), new Vector3(-0.4f, 1f, 0.2f), 0f);
             Limb(_legR, _shinR, _footR, PegR.position + transform.TransformVector(_ballR), new Vector3(0.4f, 1f, 0.2f), 0f);
