@@ -659,7 +659,13 @@ namespace OneLastDrive.Game
                 if (v.Spec == null || v.Spec.Id != b.Body.Spec.Id) continue;
                 var f = typeof(VehicleView).GetField("_wheels", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
                 foreach (var t in (List<Transform>)f.GetValue(v)) sb.Append($" {t.name}={t.localEulerAngles.x:F0},{t.localEulerAngles.y:F0},{t.localEulerAngles.z:F0}");
-                foreach (var t in v.GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Blade") || t.name.StartsWith("Ripper")) sb.Append($" {t.name}@({t.localPosition.x:F2},{t.localPosition.y:F2},{t.localPosition.z:F2}) y{t.localEulerAngles.y:F0}");
+                foreach (var t in v.GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Blade") || t.name.StartsWith("Ripper")) sb.Append($" {t.name}@({t.localPosition.x:F2},{t.localPosition.y:F2},{t.localPosition.z:F2}) rot({t.localEulerAngles.x:F0},{t.localEulerAngles.y:F0},{t.localEulerAngles.z:F0})");
+                foreach (var ps in v.GetComponentsInChildren<ParticleSystem>(true))
+                {
+                    if (ps.name != "BladeDust.L" && ps.name != "BladeDust.R" && ps.name != "Spoil") continue;
+                    var r = ps.GetComponent<ParticleSystemRenderer>();
+                    sb.Append($" | {ps.name}: count={ps.particleCount} playing={ps.isPlaying} rate={ps.emission.rateOverTime.constant:F1} cull={ps.main.cullingMode} visible={(r != null && r.isVisible)}");
+                }
             }
             Debug.Log(sb.ToString());
         }
