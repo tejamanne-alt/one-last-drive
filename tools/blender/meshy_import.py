@@ -303,16 +303,18 @@ def tyre_faces(obj, sel, near, hub, r, color):
     return sorted(i for i in keep if not roof(i))
 
 
-def lamps(head, tail, front_y, rear_y, bvh, color, surface, paint):
+def lamps(head, tail, front_y, rear_y, bvh, color, surface, paint, bright=0.45):
     """A vehicle's lamps. ``head`` and ``tail`` are (boxes, drawn): boxes as lamp_mask takes them, drawn as glow does.
     Each kind's lenses are marked in the mask returned (None if none were), which the surface map's red channel takes
     to the game (save_maps), and the empty ``Light.Head`` or ``Light.Tail`` is set at their middle. Where a kind's
     lenses can't be found, or the model has no surface map to carry them, they are drawn over as flat discs and boxes
     instead (glow). ``paint``: the body's paint as repaint measured it (Lab), or None: no lens is the paint's colour.
     The Volta's white paint is as white as a headlamp's lens, and lit with its LED strip, 3 cm below it behind a dark
-    rim (Blender check, 4 Dec 2026); its strip is whiter still (0.99 to the paint's 0.82)."""
+    rim (Blender check, 4 Dec 2026); its strip is whiter still (0.99 to the paint's 0.82). ``bright``: how bright a
+    headlamp's lens is at least (white_lens)."""
     lenses = np.zeros(color.shape[:2], bool)
-    for name, (boxes, drawn), facing, end_y, test in (("Light.Head", head, -1, front_y, white_lens),
+    heads_lens = lambda c: white_lens(c, bright)
+    for name, (boxes, drawn), facing, end_y, test in (("Light.Head", head, -1, front_y, heads_lens),
                                                       ("Light.Tail", tail, 1, rear_y, red_lens)):
         if not drawn:
             continue
@@ -355,9 +357,13 @@ def lamp_mask(mask, boxes, facing, end_y, bvh, color, test):
     headlamps sit 42 to 47 cm behind its spiked plough, the tow rig's a metre behind its plough and its tail lamps 56 cm
     in front of its boom's end, the chopper's 70 cm behind its front tyre. The surface alone missed lamps that wrap
     round a corner, the Volta's red ends to its tail-light bar, 16 to 34 cm deeper than the bar (Blender checks,
-    3 Dec 2026). A round lamp keeps to its circle: the corners round the bike's headlamp are its chrome shell, as bright
-    and white as the lens, and grown past it the raider's lenses ran out over the pale bezels framing them; grown from
-    the whole circle they took the flecks of white on those bezels inside it (Blender checks, 3 Dec 2026)."""
+    3 Dec 2026). Or else the first thing seen looking straight at it from that end (in_view): the Stratos's LED strips
+    wrap 43 cm back round its nose's corners, and their outer tips, more than 15 cm deeper than the lamp's middle and
+    half a metre from the nose, stayed dark (Unity check, 3 Dec 2026; Blender check, 4 Dec 2026).
+
+    A round lamp keeps to its circle: the corners round the bike's headlamp are its chrome shell, as bright and white
+    as the lens, and grown past it the raider's lenses ran out over the pale bezels framing them; grown from the whole
+    circle they took the flecks of white on those bezels inside it (Blender checks, 3 Dec 2026)."""
     hgt, wid = mask.shape
     depths = [lamp_depth(bvh, c, hw, hh, facing) for c, hw, hh in boxes]
     found = [[] for _ in boxes]               # per box: (ys, xs, in the box) of the lens-coloured texels round it
@@ -382,6 +388,8 @@ def lamp_mask(mask, boxes, facing, end_y, bvh, color, test):
                 at = np.abs(p[:, 1] - end_y) < 0.35
                 if d is not None:
                     at |= np.abs(p[:, 1] - d) < min(0.15, max(0.05, hw, hh))
+                ask = near & lens & ~at
+                at[ask] = [in_view(bvh, q, facing) for q in p[ask]]
                 keep = near & at & lens
                 if keep.any():
                     out.append((ys[keep], xs[keep], inside[keep]))
@@ -474,11 +482,18 @@ def finish_mask(lenses):
     return m | (grow(m, 2) & ~covered)
 
 
-def white_lens(c):
-    """A headlamp's lens (colours, any shape by 3): bright, and white, chrome or a warm halogen, not paint. Bright alone
-    took the Stratos's yellow paint over its LED strip for lens (Blender check, 3 Dec 2026)."""
+def white_lens(c, bright=0.45):
+    """A headlamp's lens (colours, any shape by 3): at least ``bright``, and white, chrome or a warm halogen, not paint.
+    Bright alone took the Stratos's yellow paint over its LED strip for lens (Blender check, 3 Dec 2026)."""
     hi, lo = c.max(-1), c.min(-1)
-    return (hi > 0.45) & (hi - lo < 0.45 * hi)
+    return (hi > bright) & (hi - lo < 0.45 * hi)
+
+
+def in_view(bvh, p, facing):
+    """Whether the point ``p`` on the vehicle is the first thing seen looking straight along the vehicle at it, from
+    the front (``facing`` -1) or the back (+1)."""
+    hit = bvh.ray_cast(Vector((p[0], facing * 50.0, p[2])), Vector((0, -facing, 0)), 100.0)[0]
+    return hit is not None and abs(hit.y - p[1]) < 0.02
 
 
 def red_lens(c):
@@ -926,7 +941,8 @@ def close_level(obj, z, up, color):
     convex hull), facing up (the part below the cut) or down (the body above), in the middle shade of the walls it
     meets, so nothing shows through to the inside (which ComicToon draws near black). Meshy's walls are open sheets,
     so the cut leaves open chains, not loops to fill (the grader's circle: 12 chains; Blender check, 4 Dec 2026).
-    Returns the plate's corner count."""
+    The plate's uv is that one texel, so ComicToon's normal map has no frame on it and leaves it flat (ComicLight's
+    OLD_NormalFromMap). Returns the plate's corner count."""
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     rim = [e for e in bm.edges if e.is_boundary and all(abs(v.co.z - z) < 1e-4 for v in e.verts)]
@@ -1443,7 +1459,7 @@ def import_vehicle(name, length, display, extra, cfg):
     lenses = lamps(([(C(0, y, z), rad * s * 1.15, rad * s * 1.15) for y, z, rad in cfg.get("head", [])]
                     + [(C(0, y, z), w * s * 0.6, h * s * 0.9) for y, z, w, h in cfg.get("head_bars", [])], heads),
                    ([(C(0, y, z), w * s * 0.6, h * s * 0.75) for y, z, w, h in cfg.get("tail", [])], tails),
-                   front_y, rear_y, bvh, color, image[2], paint)
+                   front_y, rear_y, bvh, color, image[2], paint, cfg.get("lens_bright", 0.45))
 
     # the upgrades' points (Ram, Hood, Roof, ArmorL/R, Rear, Cabin, Windshield) are measured at export
     # (kit_lib.upgrade_fit): set here by hand, Roof and Hood were cast down from 50 m on a 20 m ray and fell back
@@ -1452,7 +1468,12 @@ def import_vehicle(name, length, display, extra, cfg):
     nodes = {"Front": (0, front_y, C(0, 0, cfg.get("front_z", (lo.z + hi.z) / 2)).z)}
     for nm, p in cfg.get("extra_nodes", {}).items():
         nodes[nm] = tuple(C(*p))
-    lamp = C(0, *(cfg["head"][0][:2] if cfg.get("head") else cfg["head_bars"][0][:2])) if n else None
+    lamp = None
+    if n:
+        # The first headlamp; or the middle of the first light bar, which may be measured as several lengths on its
+        # side (the Stratos's slanting strips).
+        bars = cfg.get("head", [])[:1] or [b for b in cfg["head_bars"] if b[0] * cfg["head_bars"][0][0] > 0]
+        lamp = C(0, sum(b[0] for b in bars) / len(bars), sum(b[1] for b in bars) / len(bars))
     grille = C(lo.x, 0, n["grille_z"]) if n else None
     nodes.update({} if not n else {
         "Front": (0, front_y, C(0, 0, n["front_z"]).z),
@@ -1604,7 +1625,10 @@ STRATOS = {
     "hood": lambda m, n: _box(-0.85, -0.38, -0.05, 0.2, 0.0, 0.36)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.82, -0.24, -0.02),
     "door": lambda m, n: _box(-0.30, 0.12, -0.12, 0.12, 0.34, 0.45)(m, n) and abs(n.y) > 0.55,
-    "head_bars": [(0.272, -0.014, 0.19, 0.014), (-0.267, -0.014, 0.19, 0.014)],
+    # Each LED strip slants 7.5 cm down from its outer tip to its inner end over 50 cm, so it's measured as two
+    # lengths: one box along it all cut its inner end off below (Blender check, 4 Dec 2026).
+    "head_bars": [(0.319, -0.016, 0.1, 0.013), (0.219, -0.033, 0.1, 0.013),
+                  (-0.319, -0.016, 0.1, 0.013), (-0.219, -0.033, 0.1, 0.013)],
     "tail": [(0.24, 0.087, 0.19, 0.014), (-0.247, 0.087, 0.19, 0.014)],
     "nodes": {"front_z": -0.1, "grille_z": -0.05, "seat": (-0.05, -0.15, -0.128),
               "seat2": (-0.05, 0.15, -0.128), "exhaust": (0.93, -0.17, -0.11)},   # a supercar's low seat: hips 0.25 m up
@@ -1655,6 +1679,9 @@ TITAN = {
     # Its headlamps are square twin lamps, 54 by 21 cm a side, their middle 6 cm below where four round ones were
     # measured (Blender check, 3 Dec 2026): as circles they lost their corners once a round lamp kept to its circle.
     "head_bars": [(0.20, -0.188, 0.093, 0.022), (-0.20, -0.188, 0.093, 0.022)],
+    # Its lenses are white (0.8 and up); the chrome frames round them are cream (0.5 to 0.8), and glowed with them
+    # (Unity check, 3 Dec 2026; Blender check, 4 Dec 2026).
+    "lens_bright": 0.8,
     "tail": [(0.212, -0.224, 0.09, 0.025), (-0.218, -0.224, 0.09, 0.025)],
     "extra_nodes": {"Attach.Hitch": (0.61, 0.0, -0.12)},   # the fifth wheel, between the rear axles
     "nodes": {"front_z": -0.25, "grille_z": -0.1, "seat": (-0.40, -0.146, 0.004),

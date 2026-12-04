@@ -321,7 +321,8 @@ cars kit's `Front` marker. They all come from Meshy
   `<name>_surface.jpg`, its metallic-roughness map as glTF packs it (green roughness, blue metal; on a vehicle
   whose manifest says `"lenses": true`, red marks its lamps' lenses, see the lamps below). Both are data,
   imported linear. ComicToon bends a textured face's normal by the first (its frame from screen derivatives, so the
-  meshes carry no tangents) and lights it by the second, so seams, rivets, brick and tread show, and chrome, bare
+  meshes carry no tangents; a face whose uv doesn't change across it, as a plate closing a cut, keeps its own
+  normal) and lights it by the second, so seams, rivets, brick and tread show, and chrome, bare
   steel, paint, rust and rubber each shine as they should. `wreck_compact` and `wreck_vintage` came with colour only.
   The part-built buildings (stores, houses, farmhouse, barn, church, sheds, bins, silo) have a `_normal.jpg` derived
   from their own colour map (`tools/blender/derived_normal.py`, written by `r66_common.build` on every rebuild). The
@@ -366,15 +367,21 @@ cars kit's `Front` marker. They all come from Meshy
   - **Where:** the body's, hood's and bumper's texels facing out, within 35 cm of the vehicle's end or at the
     lamp's own surface, found by casting at it from outside. Lamps set back behind something standing out further
     are found this way: the raider's behind its spiked plough, the tow rig's heads behind its plough and its tails
-    inside its boom, the chopper's behind its front tyre, the grader's on its cab roof.
+    inside its boom, the chopper's behind its front tyre, the grader's on its cab roof. Or else the first thing seen
+    looking straight at the lamp from that end: the Stratos's LED strips wrap 43 cm back round its nose's corners,
+    and their outer tips stayed dark until 4 Dec 2026.
   - **The box:** each lamp's box comes from the config's `head` (round lamps), `head_bars` and `tail`, measured on
     the model. A lens grows from the texels in its box to those joined to them, up to half as far again round it,
-    so a lens painted past its box is lit whole (the Stratos's slanting LED strips and the Titan's tail lamps) and a
-    fleck of lens colour on a bezel, not joined to the lens, is not. A round lamp grows from the middle three
+    so a lens painted past its box is lit whole (the Titan's tail lamps) and a fleck of lens colour on a bezel, not
+    joined to the lens, is not. A bar that slants is measured as several lengths: the Stratos's LED strips drop
+    7.5 cm over 50 cm, and one box cut their inner ends off (until 4 Dec 2026). The headlights hang at the middle of
+    the first bar's lengths (`Attach.Headlight.L` and `.R`). A round lamp grows from the middle three
     quarters of its circle out to the circle and no further. Grown past it, the raider's lenses ran out over the
     pale bezels framing them.
   - **Colour:** a headlamp's lens is bright and white, chrome or a warm halogen, not coloured paint (the Stratos's
-    yellow paint over its LED strip lit until 3 Dec 2026). A tail lamp's is red, strong and of a red's hue, so rust
+    yellow paint over its LED strip lit until 3 Dec 2026). A config's `lens_bright` raises how bright (0.45 by
+    default): the Titan 18's lenses are white (0.8 and up) and the chrome frames round them cream, and the frames
+    glowed with them until 4 Dec 2026. A tail lamp's is red, strong and of a red's hue, so rust
     and orange paint stay unlit. No lens is the body's own paint as the repaint measured it: the Volta's white
     paint is as white as a lens, and the Stallion's dark red as its tail lamps' edges, and both lit with them
     until 4 Dec 2026.
@@ -407,7 +414,8 @@ cars kit's `Front` marker. They all come from Meshy
   the body is cut off at a level (`level_cut`): the blade's circle is cut straight across at the drawbar's narrowest
   section, not by face middles, which left its walls under the drawbar as dark shards when the blade swung out
   (Unity check, 3 Dec 2026). Meshy's walls are open sheets, so each side of the cut is closed with one flat plate over
-  the cut's outline, in the walls' middle shade (`close_level`). The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
+  the cut's outline, in the walls' middle shade (`close_level`). The plate's uv is that one texel, so the normal map
+  doesn't bend it (it drew as a dark striped panel until 4 Dec 2026). The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
   fifth wheel as `Attach.Hitch`; the trailer has its two rear axles, its kingpin as `Attach.Hitch` and no
   hood, doors or headlights. Long vehicles (the Titan, the RV, the trailer) have their origin midway along
   their length rather than between the axles. The Coronet was built open, so it has no `Roof` to fold.

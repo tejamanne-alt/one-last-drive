@@ -72,6 +72,11 @@ float4 OLD_SurfaceMaterial(float part, float4 surface)
 
 // A normal map's normal (tangent space, +Y up as glTF and Meshy write them) set onto the surface. The surface's frame
 // comes from the screen derivatives of its position and uv (Schueler 2013), so meshes need no tangents.
+// A face whose uv doesn't change across it (the plate closing a cut, all on one texel) has no frame: its uv's
+// derivatives are only rounding, which the frame's scaling blew up into a direction of its own at each pixel, and
+// the grader's blade plate, where the map leans 15 degrees, drew as a dark striped panel (Unity check, 3 Dec 2026).
+// Such a face keeps the mesh's normal. A millionth of the map a pixel is a 4096 map's texel over 240 pixels; a car's
+// paint seen from the chase camera moves about a thousandth.
 float3 OLD_NormalFromMap(float3 N, float3 p, float2 uv, float3 nts)
 {
     float3 dp1 = ddx(p), dp2 = ddy(p);
@@ -82,7 +87,8 @@ float3 OLD_NormalFromMap(float3 N, float3 p, float2 uv, float3 nts)
     float3 B = dp2perp * duv1.y + dp1perp * duv2.y;
     float k = rsqrt(max(max(dot(T, T), dot(B, B)), 1e-24));
     float3 n = T * (k * nts.x) + B * (k * nts.y) + N * nts.z;
-    return dot(n, n) > 1e-12 ? normalize(n) : N;
+    float2 moves = max(abs(duv1), abs(duv2));
+    return max(moves.x, moves.y) > 1e-6 && dot(n, n) > 1e-12 ? normalize(n) : N;
 }
 
 // The light on a surface. albedo linear; N, V, L unit (L toward the light); lightCol the sun's colour times its
