@@ -28,8 +28,8 @@
     "Front": [0.0, 0.5733, 2.2843],
     "Hood": [0.0, 0.0, 0.0],
     "Hood.Damaged": [0.0, 0.0, 0.0],
-    "Light.Head": [0.0, 0.0, 0.0],
-    "Light.Tail": [0.0, 0.0, 0.0],
+    "Light.Head": [0.0, 0.6657, -0.093],
+    "Light.Tail": [0.0, 0.773, -0.093],
     "Wheel.FL": [-0.7424, 0.3774, 1.4056],
     "Wheel.FR": [0.7424, 0.3774, 1.4096],
     "Wheel.RL": [-0.7836, 0.3801, -1.3995],
@@ -45,6 +45,7 @@
   "track": 1.567,
   "wheels": 4,
   "texture": "vance_thoroughbred_color",
+  "lenses": true,
   "source": "art/meshy/cars/vance_thoroughbred.glb",
   "deck": {
     "z0": -2.5,

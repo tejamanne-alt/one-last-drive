@@ -121,6 +121,7 @@ def preview_material(manifest, night=False):
     bsdf = n.new("ShaderNodeBsdfPrincipled")
     bsdf.inputs["Roughness"].default_value = 0.65
     link(base, bsdf.inputs["Base Color"])
+    glow = mask(2)
     if manifest.get("texture"):
         # Its surface map (green roughness, blue metal) and normal map on the textured faces, as ComicToon reads them.
         stem = os.path.join(K.MODELS_DIR, manifest["kit"], manifest["texture"][:-len("_color")])
@@ -137,6 +138,16 @@ def preview_material(manifest, night=False):
                 mx.inputs[2].default_value = default
                 link(sc.outputs[chan], mx.inputs[3])
                 link(mx.outputs[0], bsdf.inputs[socket])
+            if manifest.get("lenses"):
+                # A vehicle's lamps' lenses, marked in its surface map's red: they glow as ComicToon lights them.
+                lens = n.new("ShaderNodeMapRange")
+                lens.inputs["From Min"].default_value = 0.1
+                link(sc.outputs["Red"], lens.inputs["Value"])
+                either = n.new("ShaderNodeMath")
+                either.operation = "MAXIMUM"
+                link(glow, either.inputs[0])
+                link(lens.outputs[0], either.inputs[1])
+                glow = either.outputs[0]
         if os.path.exists(stem + "_normal.jpg"):
             ntex = n.new("ShaderNodeTexImage")
             ntex.image = bpy.data.images.load(stem + "_normal.jpg", check_existing=True)
@@ -160,7 +171,7 @@ def preview_material(manifest, night=False):
     link(bsdf.outputs[0], mix_glass.inputs[1])
     link(glass.outputs[0], mix_glass.inputs[2])
     mix_emit = n.new("ShaderNodeMixShader")
-    link(mask(2), mix_emit.inputs["Fac"])
+    link(glow, mix_emit.inputs["Fac"])
     link(mix_glass.outputs[0], mix_emit.inputs[1])
     link(emit.outputs[0], mix_emit.inputs[2])
     surface = mix_emit.outputs[0]

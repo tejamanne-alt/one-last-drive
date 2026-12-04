@@ -54,7 +54,7 @@ UV2.y is 0, except on a textured model's faces, where it is 1 (see "Meshy models
 | --- | --- | --- |
 | 0 | Base | Vertex colour times atlas, as is |
 | 1 | Paint | Multiplied by `_PaintColor` (vertex colour should be near white) |
-| 2 | Emissive | Neon, lamps, tail lights: `_EmissionColor` times vertex colour, unlit, brighter at night (a lamp with its own map, a Meshy car's lens, at most 1.6 times its map, so the lens's detail shows, and its colour pushed away from grey only as far as a saturation of 0.85, at most twice, so a dull red lens glows red and a strong red one stays as painted and keeps its segments) |
+| 2 | Emissive | Neon, lamps, tail lights: `_EmissionColor` times vertex colour, unlit, brighter at night (a lamp with its own map, a Meshy car's lens, whether a part or a texel marked in the surface map's red, at most 1.6 times its map, so the lens's detail shows, and its colour pushed away from grey only as far as a saturation of 0.85, at most twice, so a dull red lens glows red and a strong red one stays as painted and keeps its segments) |
 | 3 | Glass | Dark tinted, glossy rim, slightly see-through look (still opaque) |
 | 4 | Skin | Multiplied by `_SkinColor` (zombies get sick green) |
 | 5 | Cloth | Multiplied by `_ClothColor` (outfit variety) |
@@ -100,7 +100,7 @@ Unity finds parts by **object name**. Names use dots; keep them exactly.
 | `Windshield`, `Windshield.Cracked` | mesh | Glass part (UV2.x = 3); cracked version has white crack lines in vertex colour |
 | `Door.L`, `Door.L.Damaged`, `Door.R`, `Door.R.Damaged` | mesh | Side panels |
 | `Bumper.F`, `Bumper.F.Damaged` | mesh | Front bumper/grille |
-| `Light.Head`, `Light.Tail` | mesh | Emissive part (UV2.x = 2) |
+| `Light.Head`, `Light.Tail` | empty or mesh | The lamps' middle. An empty where the lenses glow from the surface map ("Meshy models", lamps); a mesh of the emissive part (UV2.x = 2) where they are drawn |
 | `Roof` | mesh | Only on cars whose roof can come off (Coronet). Game hides it for roof-down |
 | `Front` | empty | Front-most point of the car, at bumper height |
 | `Attach.Ram` | empty | The nose's furthest point on the centre line, 33 to 90 cm up (plough, spiked bumper) \* |
@@ -131,8 +131,8 @@ The boss grader (`dust_kings_grader`) has these in place of the crane, tanks and
 
 | Node | Kind | Notes |
 | --- | --- | --- |
-| `Blade` | mesh | The blade and its circle under the middle, origin at the circle; slides across along X and turns about Y |
-| `Ripper` | mesh | The claws at the back, origin at their pivot; drops along Y and tips about X |
+| `Blade` | mesh | The blade and the circle it hangs from, cut off level where the circle meets the drawbar (both cuts closed with a flat plate), origin at the circle; slides across along X and turns about Y |
+| `Ripper` | mesh | The claws and their links at the back, origin at the links' hinge on the frame; swings down about X (only turns, so it stays on its hinge) |
 
 The gang chopper (`rust_saints_bike`) has one wheel at each end (`Wheel.FL`, `Wheel.RL`) and these for its rider:
 
@@ -318,7 +318,8 @@ cars kit's `Front` marker. They all come from Meshy
   tow rig's weak points redden as they take damage).
 - **Their normal and surface maps** (since 29 Nov 2026; owner: "make use of them for great texture"). Beside the
   colour map, at its size: `<name>_normal.jpg`, Meshy's tangent-space normal map (+Y up, as glTF writes it), and
-  `<name>_surface.jpg`, its metallic-roughness map as glTF packs it (green roughness, blue metal). Both are data,
+  `<name>_surface.jpg`, its metallic-roughness map as glTF packs it (green roughness, blue metal; on a vehicle
+  whose manifest says `"lenses": true`, red marks its lamps' lenses, see the lamps below). Both are data,
   imported linear. ComicToon bends a textured face's normal by the first (its frame from screen derivatives, so the
   meshes carry no tangents) and lights it by the second, so seams, rivets, brick and tread show, and chrome, bare
   steel, paint, rust and rubber each shine as they should. `wreck_compact` and `wreck_vintage` came with colour only.
@@ -351,24 +352,39 @@ cars kit's `Front` marker. They all come from Meshy
     cleaned are the Stallion, Kestrel, Thoroughbred, Stratos and Volta (15 to 21%), and the raider and the bike.
 
   The wheel and lamp cuts read Meshy's own colours, from before the repaint, so the cars' shapes don't change.
-- **Lamps from their own faces.** `Light.Head` and `Light.Tail` are the car's own faces inside each lamp's box
-  (the config's `head`, `head_bars` and `tail`) whose colour is a lens's, so a lamp glows with its own lens,
-  segments and bezel (`meshy_import.lamp_lens`).
-  - **Where:** facing out within 35 cm of the vehicle's end, or at the lamp's own surface, found by casting at it
-    from outside. Lamps set back behind something standing out further are found this way: the raider's behind its
-    spiked plough, the tow rig's heads behind its plough and its tails inside its boom, the chopper's behind its
-    front tyre, the grader's on its cab roof. A round lamp's box (as wide as it is high) takes its circle only, not
-    the chrome shell in its corners.
-  - **Colour:** a headlamp's lens is bright and white, chrome or a warm halogen, not paint (the Stratos's yellow
-    paint over its LED strip lit until 3 Dec 2026); a tail lamp's is red. A face is sampled at its middle and halfway
-    to each corner, and must be more lens than paint (dark trim counts for neither), so long slivers reaching in to a
-    lamp's ring stay unlit.
-  - **Small lamps on big faces:** where a lamp lies on a few big faces, too few to tell the lens by colour, the
-    faces are cut along the box and then into triangles of 2 cm or a third of the box, whichever is smaller, and
-    looked at again (the Wanderer's tail lamps; the trailer's three round tail lamps a side).
-  - Every vehicle's lamps are found this way since 3 Dec 2026. Before that the raider's, the tow rig's and the
-    bike's headlamps and the tow rig's tail lamps were drawn over as flat discs and boxes. A flat lamp is still drawn
-    if no lens shows.
+- **Lamps from their own lenses** (since 4 Dec 2026; owner, 3 Dec 2026: "the raider's, tow rig's and bike's
+  headlamps and the tow rig's tail lamps are still drawn as flat lamps"). A lamp glows texel by texel, with its own
+  lens's outline, segments and detail. The import marks each lens texel in the surface map's red channel, which
+  glTF leaves unused, and sets `"lenses": true` in the manifest. ComicToon reads that red only on such models
+  (`_LensesOn`), since Meshy's own maps carry red near 1 and the upgrades' carry 0. A marked texel shows the lens's
+  colour deepened as a lit lens is (see the parts table: up to 1.6 times its map), and the alpha it writes marks
+  it for bloom. `Light.Head` and `Light.Tail` are then empties at the lamps' middle (`meshy_import.lamps`,
+  `lamp_mask`).
+  - **Why texels and not faces:** Meshy's big triangles don't follow a lens's painted outline. Lighting whole faces
+    lit dark wedges across the raider's lenses, the tow rig's rusty and cream bezels, half of the bike's lens and
+    only the middle of the Stratos's LED strip (Unity check, 3 Dec 2026).
+  - **Where:** the body's, hood's and bumper's texels facing out, within 35 cm of the vehicle's end or at the
+    lamp's own surface, found by casting at it from outside. Lamps set back behind something standing out further
+    are found this way: the raider's behind its spiked plough, the tow rig's heads behind its plough and its tails
+    inside its boom, the chopper's behind its front tyre, the grader's on its cab roof.
+  - **The box:** each lamp's box comes from the config's `head` (round lamps), `head_bars` and `tail`, measured on
+    the model. A lens grows from the texels in its box to those joined to them, up to half as far again round it,
+    so a lens painted past its box is lit whole (the Stratos's slanting LED strips and the Titan's tail lamps) and a
+    fleck of lens colour on a bezel, not joined to the lens, is not. A round lamp grows from the middle three
+    quarters of its circle out to the circle and no further. Grown past it, the raider's lenses ran out over the
+    pale bezels framing them.
+  - **Colour:** a headlamp's lens is bright and white, chrome or a warm halogen, not coloured paint (the Stratos's
+    yellow paint over its LED strip lit until 3 Dec 2026). A tail lamp's is red, strong and of a red's hue, so rust
+    and orange paint stay unlit. No lens is the body's own paint as the repaint measured it: the Volta's white
+    paint is as white as a lens, and the Stallion's dark red as its tail lamps' edges, and both lit with them
+    until 4 Dec 2026.
+  - **The mask** loses lone texels and pinholes and is grown two texels into the map's gaps between pieces, so a
+    lens cut by a seam doesn't fade to a dark line. The normal and surface maps are written at full colour
+    resolution (JPEG 4:4:4), so the mask in red doesn't bleed into roughness and metal.
+  - Every vehicle with lamps is done this way: the Stallion, Kestrel, Thoroughbred, Coronet, Stratos, Volta,
+    Ridgeback, Wanderer, Titan 18 and its trailer, the grader, and the Rust Saints' raider, tow rig and chopper. A
+    kind of lamp where fewer than 40 texels show in a box, or a model with no surface map, still gets the old flat
+    lamp: discs and strips laid on the lamps (`glow`), as the mesh `Light.Head` or `Light.Tail`.
 - **Real-world sizes.** Each vehicle is scaled to its real counterpart's length, and its catalog size
   (`VehicleSpec` width, length, height and wheelbase) matches the model: the Stratos 4.78 m, the
   Volta 4.26 m, the Kestrel 4.72 m, the Stallion 4.7 m, the Thoroughbred 4.75 m, the Coronet 5.3 m,
@@ -387,7 +403,11 @@ cars kit's `Front` marker. They all come from Meshy
   covers its doors. The tow rig has four wheels, not six, and its crane (`Hook`, pivoting at the
   boom's foot), fuel tanks (`WeakPoint.TankL`, `WeakPoint.TankR`) and winch drum (`WeakPoint.Winch`)
   are cut out of the body. The grader has six wheels (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its blade
-  and ripper cut out (`Blade`, `Ripper`); its weathered yellow is left as Meshy painted it. The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
+  and ripper cut out (`Blade`, `Ripper`); its weathered yellow is left as Meshy painted it. A part that grows out of
+  the body is cut off at a level (`level_cut`): the blade's circle is cut straight across at the drawbar's narrowest
+  section, not by face middles, which left its walls under the drawbar as dark shards when the blade swung out
+  (Unity check, 3 Dec 2026). Meshy's walls are open sheets, so each side of the cut is closed with one flat plate over
+  the cut's outline, in the walls' middle shade (`close_level`). The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
   fifth wheel as `Attach.Hitch`; the trailer has its two rear axles, its kingpin as `Attach.Hitch` and no
   hood, doors or headlights. Long vehicles (the Titan, the RV, the trailer) have their origin midway along
   their length rather than between the axles. The Coronet was built open, so it has no `Roof` to fold.

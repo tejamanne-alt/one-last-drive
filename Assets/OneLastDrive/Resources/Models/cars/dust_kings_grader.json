@@ -21,7 +21,7 @@
     "Blade": [0.0, 0.6631, 0.8027],
     "Body": [0.0, 0.0, 0.0],
     "Front": [0.0, 1.6466, 4.25],
-    "Light.Head": [0.0, 0.0, 0.0],
+    "Light.Head": [-0.0015, 3.0771, -0.002],
     "Ripper": [0.0, 0.976, -3.2878],
     "Wheel.FL": [-0.7488, 0.5812, 3.6661],
     "Wheel.FR": [0.7488, 0.5812, 3.6676],
@@ -30,7 +30,7 @@
     "Wheel.RR": [0.9992, 0.6259, -1.1622],
     "Wheel.RR2": [0.9992, 0.629, -2.4704]
   },
-  "triangles": 11777,
+  "triangles": 11961,
   "kind": "boss",
   "brand": "Dust Kings",
   "paint": "#FFFFFF",
@@ -40,6 +40,7 @@
   "track": 1.998,
   "wheels": 6,
   "texture": "dust_kings_grader_color",
+  "lenses": true,
   "source": "art/meshy/cars/dust_kings_grader.glb",
   "deck": {
     "z0": -4.3,

@@ -48,6 +48,7 @@ namespace OneLastDrive.Game
                 Color = color,
                 Normal = Resources.Load<Texture2D>("Models/" + key + "_normal"),
                 Surface = Resources.Load<Texture2D>("Models/" + key + "_surface"),
+                Lenses = MetaOf(kit, name).lenses,
             };
             _maps[key] = m;
             return m;
@@ -69,6 +70,7 @@ namespace OneLastDrive.Game
             public float[] size;          // its size as built (width, height, length), metres
             public Fit fit;               // vehicles: the size the upgrades built for one car take on it
             public float[] spans;         // those upgrades: the spans (width, height, length) a fit is measured against
+            public bool lenses;           // vehicles: the surface map's red marks the lamps' lenses, which glow
         }
 
         /// <summary>

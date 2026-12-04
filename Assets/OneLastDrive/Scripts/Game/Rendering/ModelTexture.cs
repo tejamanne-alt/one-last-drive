@@ -7,16 +7,19 @@ namespace OneLastDrive.Game.Rendering
     /// (&lt;name&gt;_color), and its normal map (&lt;name&gt;_normal) and surface map (&lt;name&gt;_surface: green roughness,
     /// blue metal) where Meshy made them. Faces with UV2.y = 1 read them through UV0 (ComicToon). Until 29 Nov 2026 the
     /// game kept only the colour (owner: "I have provided you model right? make use of them for great texture").
+    /// A vehicle's surface map also marks its lamps' lenses in red (Lenses; meshy_import.lamp_mask), which glow.
     /// </summary>
     public sealed class ModelMaps
     {
         public static readonly int NormalMapId = Shader.PropertyToID("_NormalMap");
         public static readonly int SurfaceMapId = Shader.PropertyToID("_SurfaceMap");
         public static readonly int SurfaceOnId = Shader.PropertyToID("_SurfaceOn");
+        public static readonly int LensesOnId = Shader.PropertyToID("_LensesOn");
 
         public Texture2D Color, Normal, Surface;
+        public bool Lenses;     // the surface map's red marks the lamps' lenses (the manifest's "lenses")
 
-        /// <summary>Sets the maps on a block (ComicToon's _BaseMap, _NormalMap, _SurfaceMap and _SurfaceOn).</summary>
+        /// <summary>Sets the maps on a block (ComicToon's _BaseMap, _NormalMap, _SurfaceMap, _SurfaceOn and _LensesOn).</summary>
         public void BindTo(MaterialPropertyBlock block)
         {
             if (Color != null) block.SetTexture(ComicMaterials.BaseMapId, Color);
@@ -25,6 +28,7 @@ namespace OneLastDrive.Game.Rendering
             {
                 block.SetTexture(SurfaceMapId, Surface);
                 block.SetFloat(SurfaceOnId, 1f);
+                if (Lenses) block.SetFloat(LensesOnId, 1f);
             }
         }
     }

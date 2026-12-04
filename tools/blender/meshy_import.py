@@ -32,6 +32,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bmesh  # noqa: E402
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
+from PIL import Image  # noqa: E402
+import mathutils.geometry  # noqa: E402
 from mathutils import Matrix, Quaternion, Vector  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 
@@ -70,10 +72,12 @@ def textured(obj):
     me.materials.append(K.shared_material())
 
 
-def save_image(image, path, size, quality=90):
+def save_image(image, path, size, quality=90, data=False, red=None):
     """Writes an image as a JPEG of ``size`` pixels square (colour maps as they are; data maps' values untouched).
     From its pixels as they are now: a copy of an image packed in the glTF reloads it, and wrote the Meshy maps
-    unrepainted (repaint.py, 3 Dec 2026)."""
+    unrepainted (repaint.py, 3 Dec 2026). A data map (``data``: normal, surface) keeps its colour at full resolution:
+    JPEG's usual halving of it would run the surface map's red, which carries the lamps' lenses, into its roughness and
+    metal. ``red`` (0 to 1, any size, rows from the bottom as Blender keeps them) replaces the red channel."""
     w, h = image.size
     buf = np.empty(w * h * 4, np.float32)
     image.pixels.foreach_get(buf)
@@ -81,13 +85,14 @@ def save_image(image, path, size, quality=90):
     img.pixels.foreach_set(buf)
     if img.size[0] != size:
         img.scale(size, size)
-    img.filepath_raw = path
-    img.file_format = "JPEG"
-    try:
-        img.save(filepath=path, quality=quality)
-    except TypeError:
-        img.save()
+    buf = np.empty(size * size * 4, np.float32)
+    img.pixels.foreach_get(buf)
     bpy.data.images.remove(img)
+    px = buf.reshape(size, size, 4)[:, :, :3]
+    if red is not None:
+        px[:, :, 0] = np.asarray(Image.fromarray(np.uint8(red * 255)).resize((size, size), Image.BOX)) / 255.0
+    Image.fromarray(np.uint8(np.clip(px[::-1] * 255 + 0.5, 0, 255))).save(path, quality=quality,
+                                                                         subsampling=0 if data else 2)
 
 
 def meshy_maps(obj):
@@ -114,16 +119,17 @@ def meshy_maps(obj):
     return color, normal, surface
 
 
-def save_maps(maps, folder, name, size):
+def save_maps(maps, folder, name, size, lenses=None):
     """Writes <name>_color.jpg, and <name>_normal.jpg and <name>_surface.jpg where the model has them, all ``size``
     square (owner, 29 Nov 2026: "make use of them for great texture": the game kept only the colour until then).
-    A map the model no longer has is removed, so a stale one can't light it."""
+    A vehicle's ``lenses`` (lamps) go in the surface map's red channel, which Meshy leaves unused (the manifest's
+    "lenses" says so). A map the model no longer has is removed, so a stale one can't light it."""
     color, normal, surface = maps
     save_image(color, os.path.join(folder, name + "_color.jpg"), size)
     for tag, img, q in (("normal", normal, 95), ("surface", surface, 92)):
         path = os.path.join(folder, name + "_" + tag + ".jpg")
         if img is not None:
-            save_image(img, path, size, q)
+            save_image(img, path, size, q, data=True, red=lenses if tag == "surface" else None)
         elif os.path.exists(path):
             os.remove(path)
 
@@ -219,26 +225,6 @@ def face_color(obj, face, color):
     return color[min(hgt - 1, int(v % 1.0 * hgt)), min(wid - 1, int(u % 1.0 * wid))][:3]
 
 
-def lens_colour(obj, face, color, test):
-    """Whether a face is a lamp's by its colour, sampled at its middle and halfway to each corner: more of them lens
-    (``test``) than paint. Dark samples, the black trim a lamp sits in, count for neither. Its middle alone took long
-    slivers of the tow rig's wings, reaching in to the chrome rings of its lamps, for lens; counting the trim against
-    a face left the Volta's tail-light bar unlit at its ends (Blender checks, 3 Dec 2026)."""
-    p = obj.data.polygons[face]
-    uv = obj.data.uv_layers["UVMap"].data
-    corners = [uv[i].uv for i in p.loop_indices]
-    u0, v0 = sum(c[0] for c in corners) / len(corners), sum(c[1] for c in corners) / len(corners)
-    hgt, wid = color.shape[:2]
-    lens = paint = 0
-    for u, v in [(u0, v0)] + [((u0 + c[0]) / 2, (v0 + c[1]) / 2) for c in corners]:
-        c = color[min(hgt - 1, int(v % 1.0 * hgt)), min(wid - 1, int(u % 1.0 * wid))][:3]
-        if test(c):
-            lens += 1
-        elif max(c) > 0.25:
-            paint += 1
-    return lens > paint
-
-
 def dark(obj, face, color):
     """Whether a face's colour could be a tyre's: dark, and not a strong colour (measured on every car's tyres and
     arch lips: rubber reads 0.1 to 0.3 bright, the lips' paint and chrome brighter or coloured)."""
@@ -317,80 +303,191 @@ def tyre_faces(obj, sel, near, hub, r, color):
     return sorted(i for i in keep if not roof(i))
 
 
-def lamp_lens(name, boxes, facing, end_y, bvh, color, test):
-    """The lamps as the car's own faces: those facing out of the front (facing -1) or back (+1) at the lamp's own
-    surface, inside a lamp's box ((centre, half width, half height) across the car), whose colour passes ``test`` (a
-    headlamp's lens bright, a tail lamp's red), from the body, hood or bumper. They become ``name``, glowing with their
-    texture (the emissive part on a textured face), so a lamp keeps its lens and reflector. A flat glowing disc or
-    square laid over each lamp hid them: the Kestrel's tail lights read as a flat pale square in the game (2 Dec 2026).
-    Returns the new part, or None where no lamp faces were found.
+def lamps(head, tail, front_y, rear_y, bvh, color, surface, paint):
+    """A vehicle's lamps. ``head`` and ``tail`` are (boxes, drawn): boxes as lamp_mask takes them, drawn as glow does.
+    Each kind's lenses are marked in the mask returned (None if none were), which the surface map's red channel takes
+    to the game (save_maps), and the empty ``Light.Head`` or ``Light.Tail`` is set at their middle. Where a kind's
+    lenses can't be found, or the model has no surface map to carry them, they are drawn over as flat discs and boxes
+    instead (glow). ``paint``: the body's paint as repaint measured it (Lab), or None: no lens is the paint's colour.
+    The Volta's white paint is as white as a headlamp's lens, and lit with its LED strip, 3 cm below it behind a dark
+    rim (Blender check, 4 Dec 2026); its strip is whiter still (0.99 to the paint's 0.82)."""
+    lenses = np.zeros(color.shape[:2], bool)
+    for name, (boxes, drawn), facing, end_y, test in (("Light.Head", head, -1, front_y, white_lens),
+                                                      ("Light.Tail", tail, 1, rear_y, red_lens)):
+        if not drawn:
+            continue
+        found = np.zeros_like(lenses)
+        if paint is not None:
+            test = (lambda t: lambda c: t(c) & (np.linalg.norm(RP._lab(c) - paint, axis=-1) >= 8))(test)
+        counts = lamp_mask(found, boxes, facing, end_y, bvh, color, test) if surface is not None else [0]
+        print("  %s: lens texels per lamp %s" % (name, counts))
+        if min(counts) < 40:
+            glow(name, drawn, "head" if facing < 0 else "tail")
+        else:
+            lenses |= found
+            K.add_empty(name, tuple(sum((c for c, _, _ in boxes), Vector()) / len(boxes)))
+    return finish_mask(lenses) if lenses.any() else None
 
-    A lamp's faces lie within 35 cm of the vehicle's end (``end_y``), or at its own surface, found by casting at it
-    from outside (lamp_depth). The end alone missed every lamp set back behind something standing out further, so they
-    were drawn as flat discs and boxes instead; the surface alone missed lamps that wrap round a corner, the Volta's
-    red ends to its tail-light bar, 16 to 34 cm deeper than the bar (Blender check, 3 Dec 2026). The raider's headlamps sit 42 to 47 cm behind its spiked plough, the tow rig's a
-    metre behind its plough and its tail lamps 56 cm in front of its boom's end, and the chopper's 70 cm behind its
-    front tyre (Blender check, 3 Dec 2026; owner, 3 Dec 2026: "Fix the issue with the The raider's, tow rig's and
-    bike's headlamps and the tow rig's tail lamps").
 
-    A lamp painted on a flat panel can lie on a few big faces, too few to tell its lens by colour: the Wanderer's
-    two tail lamps, a red pair over a white reversing lamp each, lay on five faces of its flat back wall, and were
-    drawn over as flat red boxes (Blender check, 3 Dec 2026). Then the faces over the boxes are cut finer and looked
-    at again."""
-    objs = [o for o in map(bpy.data.objects.get, ("Body", "Bumper.F", "Hood")) if o is not None]
+def lamp_mask(mask, boxes, facing, end_y, bvh, color, test):
+    """Marks a vehicle's lamp lenses in ``mask`` (True on a lens; the colour map's size, rows from the bottom as Blender
+    keeps them), each grown from its box ((centre, half width, half height) across the car): the texels of the body's,
+    hood's or bumper's faces facing out of the front (``facing`` -1) or back (+1) at the lamp's surface whose colour
+    passes ``test`` (white_lens, red_lens), those in the box and those joined to them, texel by texel, up to half as far
+    again round it. A box as wide as it is high is a round lamp's: its lens grows from the middle three quarters of the
+    circle out to the circle and no further. ComicToon lights those texels with their own colour and no others. Returns
+    how many texels each box gave.
+
+    Texel by texel: Meshy's big triangles don't follow a lens's painted outline. Lighting whole faces (Light.Head and
+    Light.Tail split off the body) lit dark wedges across the raider's lenses and a strip above them, the tow rig's
+    rusty and cream bezels, the bike's lens as a ragged blob over half of it, only the middle of the Stratos's LED strip
+    and the Titan 18's tail lamps as half-lit triangles under a band of every colour (Unity check, 3 Dec 2026; owner,
+    3 Dec 2026: "the raider's, tow rig's and bike's headlamps and the tow rig's tail lamps are still drawn as flat
+    lamps"). Before that, flat discs and boxes were drawn over the lamps.
+
+    Grown from the box: a box is measured by eye and a lens's outline is painted, so the box alone cut lenses short
+    where they ran past it (the bike's headlamp, 3 cm off its middle; the Stratos's tail bars, which sit just under
+    theirs, and its slanting LED strips; the Titan 18's tail lamps) and took in flecks of white on the raider's bezels
+    and of rust on its wings, the colour of a lens but not joined to one (Blender checks, 3 Dec 2026).
+
+    Where: within 35 cm of the vehicle's end, or at the lamp's own surface, found by casting at it from outside
+    (lamp_depth). The end alone missed every lamp set back behind something standing out further: the raider's
+    headlamps sit 42 to 47 cm behind its spiked plough, the tow rig's a metre behind its plough and its tail lamps 56 cm
+    in front of its boom's end, the chopper's 70 cm behind its front tyre. The surface alone missed lamps that wrap
+    round a corner, the Volta's red ends to its tail-light bar, 16 to 34 cm deeper than the bar (Blender checks,
+    3 Dec 2026). A round lamp keeps to its circle: the corners round the bike's headlamp are its chrome shell, as bright
+    and white as the lens, and grown past it the raider's lenses ran out over the pale bezels framing them; grown from
+    the whole circle they took the flecks of white on those bezels inside it (Blender checks, 3 Dec 2026)."""
+    hgt, wid = mask.shape
     depths = [lamp_depth(bvh, c, hw, hh, facing) for c, hw, hh in boxes]
+    found = [[] for _ in boxes]               # per box: (ys, xs, in the box) of the lens-coloured texels round it
 
-    def at_end(normal, centre):
-        """Facing out near the vehicle's end, or at one of the lamps' surfaces (within its size of it, at most 15 cm:
-        a lamp's dome and bezel, not the fork or grille behind it)."""
-        return normal.y * facing > 0.3 and (abs(centre.y - end_y) < 0.35 or any(
-            d is not None and abs(centre.y - d) < min(0.15, max(0.05, hw, hh)) and abs(centre.x - c.x) <= 2 * hw
-            and abs(centre.z - c.z) <= 2 * hh for (c, hw, hh), d in zip(boxes, depths)))
+    def facing_a_lamp(corners, normal, uv):
+        lo, hi = corners.min(0), corners.max(0)
+        return normal.y * facing > 0.3 and any(lo[0] <= c.x + 1.5 * hw and hi[0] >= c.x - 1.5 * hw
+                                               and lo[2] <= c.z + 1.5 * hh and hi[2] >= c.z - 1.5 * hh
+                                               for c, hw, hh in boxes)
+    for obj in filter(None, map(bpy.data.objects.get, ("Body", "Bumper.F", "Hood"))):
+        for corners, xs, ys, w in texels(obj, wid, hgt, facing_a_lamp):
+            p = w @ corners                     # each texel's point on the vehicle
+            lens = test(color[ys, xs, :3])
+            for (c, hw, hh), d, out in zip(boxes, depths, found):
+                dx, dz = p[:, 0] - c.x, p[:, 2] - c.z
+                if hw == hh:
+                    r = dx * dx + dz * dz
+                    inside, near = r <= 0.5625 * hw * hw, r <= hw * hw
+                else:
+                    inside = (np.abs(dx) <= hw) & (np.abs(dz) <= hh)
+                    near = (np.abs(dx) <= 1.5 * hw) & (np.abs(dz) <= 1.5 * hh)
+                at = np.abs(p[:, 1] - end_y) < 0.35
+                if d is not None:
+                    at |= np.abs(p[:, 1] - d) < min(0.15, max(0.05, hw, hh))
+                keep = near & at & lens
+                if keep.any():
+                    out.append((ys[keep], xs[keep], inside[keep]))
+    counts = []
+    for out in found:
+        if not out:
+            counts.append(0)
+            continue
+        ys, xs, seed = (np.concatenate(a) for a in zip(*out))
+        lit = joined(ys, xs, seed)
+        mask[ys[lit], xs[lit]] = True
+        counts.append(int(lit.sum()))
+    return counts
 
-    def inside(p, c, hw, hh):
-        """In a lamp's box; a box as wide as it is high is a round lamp's, and takes its circle: the corners round the
-        bike's headlamp are its chrome shell, as bright and white as the lens, and lit it as a square (Blender check,
-        3 Dec 2026)."""
-        dx, dz = p.x - c.x, p.z - c.z
-        return dx * dx + dz * dz <= hw * hw if hw == hh else abs(dx) <= hw and abs(dz) <= hh
 
-    def lens(obj):
-        return [p.index for p in obj.data.polygons if at_end(p.normal, p.center)
-                and any(inside(p.center, c, hw, hh) for c, hw, hh in boxes)
-                and lens_colour(obj, p.index, color, test)]
-    found = [(o, lens(o)) for o in objs]
-    if sum(len(ids) for _, ids in found) < 6:
-        before = [(o, o.data.copy()) for o in objs]
-        for o in objs:
-            finer(o, boxes, at_end)
-        found = [(o, lens(o)) for o in objs]
-        lit = sum(len(ids) for _, ids in found) >= 6
-        for o, me in before:
-            if lit:
-                bpy.data.meshes.remove(me)
-            else:                   # no lamp there all the same: its faces as they were
-                cut, kept = o.data, o.data.name
-                o.data = me
-                bpy.data.meshes.remove(cut)
-                me.name = kept
-    if sum(len(ids) for _, ids in found) < 6:
-        print("  %s: no lamp faces found, drawn instead" % name)
-        return None
-    pieces = [split(o, ids, name + "." + o.name) for o, ids in found if ids]
-    lamp = pieces[0]
-    for o in pieces[1:]:
-        join_into(lamp, o)
-    lamp.name = lamp.data.name = name
-    part = lamp.data.uv_layers["UVPart"].data
-    for loop in lamp.data.loops:
-        part[loop.index].uv = (float(K.PART_EMISSIVE), 1.0)
-    return lamp
+def joined(ys, xs, seed):
+    """Which of the texels (ys, xs) join one marked ``seed`` through texels next to each other, corners too."""
+    at = {}
+    for i, key in enumerate(zip(ys.tolist(), xs.tolist())):
+        at.setdefault(key, []).append(i)
+    lit = seed.copy()
+    todo = [key for key, ids in at.items() if lit[ids].any()]
+    seen = set(todo)
+    while todo:
+        y, x = todo.pop()
+        lit[at[(y, x)]] = True
+        for key in ((y + dy, x + dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)):
+            if key in at and key not in seen:
+                seen.add(key)
+                todo.append(key)
+    return lit
+
+
+def texels(obj, wid, hgt, keep):
+    """The texels (centres) of a ``wid`` by ``hgt`` map that each triangle of ``obj`` covers, for the triangles ``keep``
+    (corners in world space, normal, corners on the map in texels) takes: (corners, xs, ys, weights), each texel's
+    point on the triangle being weights @ corners."""
+    me = obj.data
+    me.calc_loop_triangles()
+    mw = obj.matrix_world
+    co = np.array([mw @ v.co for v in me.vertices])
+    uv = np.empty(len(me.loops) * 2)
+    me.uv_layers["UVMap"].data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2) * (wid, hgt) - 0.5
+    turn = mw.to_3x3()
+    for t in me.loop_triangles:
+        corners, a, b, c = co[list(t.vertices)], *uv[list(t.loops)]
+        if not keep(corners, (turn @ t.normal).normalized(), (a, b, c)):
+            continue
+        lo = np.maximum(np.floor(np.minimum(np.minimum(a, b), c)), 0).astype(int)
+        hi = np.minimum(np.ceil(np.maximum(np.maximum(a, b), c)), (wid - 1, hgt - 1)).astype(int)
+        e, f = b - a, c - a
+        den = e[0] * f[1] - f[0] * e[1]
+        if (hi < lo).any() or abs(den) < 1e-9:
+            continue
+        xs, ys = (g.ravel() for g in np.meshgrid(np.arange(lo[0], hi[0] + 1), np.arange(lo[1], hi[1] + 1)))
+        px, py = xs - a[0], ys - a[1]
+        wb, wc = (px * f[1] - f[0] * py) / den, (e[0] * py - px * e[1]) / den
+        w = np.stack([1.0 - wb - wc, wb, wc], 1)
+        on = (w >= -1e-6).all(1)
+        if on.any():
+            yield corners, xs[on], ys[on], w[on]
+
+
+def finish_mask(lenses):
+    """The lenses' mask (lamp_mask) made ready for the map: no lone texels (a glint of chrome or a scratch the colour of
+    a lens: owner, no single-pixel specks), no pinholes, and grown two texels into the map's gaps between its pieces, so
+    a lens cut by a seam doesn't fade to a dark line along it where the map is filtered."""
+    def grow(m, r=1):
+        out = m.copy()
+        for dy in range(-r, r + 1):
+            for dx in range(-r, r + 1):
+                out |= np.roll(m, (dy, dx), (0, 1))
+        return out
+
+    def shrink(m, r=1):
+        return ~grow(~m, r)
+    m = shrink(grow(grow(shrink(lenses))))
+    hgt, wid = m.shape
+    near, covered = grow(m, 3), np.zeros_like(m)
+
+    def by_a_lens(corners, normal, uv):
+        lo = np.maximum(np.floor(np.min(uv, 0)), 0).astype(int)
+        hi = np.ceil(np.max(uv, 0)).astype(int)
+        return near[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1].any()
+    for obj in bpy.context.scene.objects:
+        if obj.type == "MESH" and "UVMap" in obj.data.uv_layers:
+            for _, xs, ys, _ in texels(obj, wid, hgt, by_a_lens):
+                covered[ys, xs] = True
+    return m | (grow(m, 2) & ~covered)
 
 
 def white_lens(c):
-    """A headlamp's lens: bright, and white, chrome or a warm halogen, not paint. Bright alone took the Stratos's
-    yellow paint over its LED strip for lens, and lit it (Blender check, 3 Dec 2026)."""
-    return max(c) > 0.45 and max(c) - min(c) < 0.45 * max(c)
+    """A headlamp's lens (colours, any shape by 3): bright, and white, chrome or a warm halogen, not paint. Bright alone
+    took the Stratos's yellow paint over its LED strip for lens (Blender check, 3 Dec 2026)."""
+    hi, lo = c.max(-1), c.min(-1)
+    return (hi > 0.45) & (hi - lo < 0.45 * hi)
+
+
+def red_lens(c):
+    """A tail lamp's lens: red, strong enough to tell from rust and paint, and no more than 15 degrees of hue toward
+    orange or magenta. Red half again its green and blue alone took orange rust on the raider's wings for lens (Blender
+    check, 3 Dec 2026)."""
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    span = r - np.minimum(g, b)
+    return (r > 0.3) & (span > 0.4 * r) & (np.abs(g - b) < 0.25 * span)
 
 
 def lamp_depth(bvh, c, hw, hh, facing):
@@ -403,63 +500,6 @@ def lamp_depth(bvh, c, hw, hh, facing):
         if hit is not None:
             ys.append(hit.y)
     return sorted(ys)[len(ys) // 2] if ys else None
-
-
-def finer(obj, boxes, at_end, size=0.02):
-    """Cuts the faces of ``obj`` that pass ``at_end`` (normal, centre) along the edges of each box ((centre, half
-    width, half height) across the car), then halves the edges of those inside a box until none is longer than
-    ``size`` or a third of the box's half width or height (the bike's lamp, 7 cm high, came out saw-toothed at
-    2 cm). Flat faces stay flat and the map runs on over them. Halving every face that reached into a box cut the
-    Wanderer's back wall fine far round its lamps (2,000 triangles more; Blender check, 3 Dec 2026).
-
-    The body's fixed normals (freeze_normals) are carried over as plain vectors and fixed again: the new corners
-    blended their stored form instead, and a triangle of the Wanderer's reversing lamp lit pale (the same check)."""
-    me = obj.data
-    me.attributes.new("finer_normal", "FLOAT_VECTOR", "CORNER").data.foreach_set(
-        "vector", [c for n in me.corner_normals for c in n.vector])
-    bm = bmesh.new()
-    bm.from_mesh(me)
-
-    def over(c, hw, hh, inside=False):
-        """The faces at the end reaching into the box, or (``inside``) lying in it."""
-        found = []
-        for f in bm.faces:
-            if not at_end(f.normal, f.calc_center_median()):
-                continue
-            xs, zs = [v.co.x - c.x for v in f.verts], [v.co.z - c.z for v in f.verts]
-            if inside:
-                ok = max(map(abs, xs)) <= hw + 1e-5 and max(map(abs, zs)) <= hh + 1e-5
-            else:
-                ok = min(xs) < hw and max(xs) > -hw and min(zs) < hh and max(zs) > -hh
-            if ok:
-                found.append(f)
-        return found
-    for c, hw, hh in boxes:
-        for co, no in (((c.x - hw, 0, 0), (1, 0, 0)), ((c.x + hw, 0, 0), (1, 0, 0)),
-                       ((0, 0, c.z - hh), (0, 0, 1)), ((0, 0, c.z + hh), (0, 0, 1))):
-            faces = over(c, hw, hh)
-            geom = faces + list({e for f in faces for e in f.edges}) + list({v for f in faces for v in f.verts})
-            bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no)
-    for _ in range(6):         # in triangles: an uneven polygon left by the cuts kept its size (a red one reached
-        inside = [f for c, hw, hh in boxes for f in over(c, hw, hh, inside=True)]   # over the white lamp below)
-        bmesh.ops.triangulate(bm, faces=inside)
-        long = {e for c, hw, hh in boxes for f in over(c, hw, hh, inside=True) for e in f.edges
-                if e.calc_length() > min(size, hw / 3, hh / 3)}
-        if not long:
-            break
-        bmesh.ops.subdivide_edges(bm, edges=list(long), cuts=1, use_grid_fill=True)
-    bm.to_mesh(me)
-    bm.free()
-    me.normals_split_custom_set([tuple(Vector(a.vector).normalized()) for a in me.attributes["finer_normal"].data])
-    me.attributes.remove(me.attributes["finer_normal"])
-
-
-def join_into(target, other):
-    bpy.ops.object.select_all(action="DESELECT")
-    other.select_set(True)
-    target.select_set(True)
-    bpy.context.view_layer.objects.active = target
-    bpy.ops.object.join()
 
 
 def close_arches(body, made):
@@ -866,6 +906,53 @@ def set_origin(obj, origin):
     obj.location = Vector(origin)
 
 
+def level_cut(obj, z, zone):
+    """Cuts the faces ``zone`` takes (a face test, as faces_where's) along the level ``z``, so a part split off below
+    it comes away along a straight line, not along its triangles' edges. The grader's blade, cut by face middles out
+    of the circle it hangs from, left the circle's walls under the drawbar as a crown of dark shards when it swung out
+    (Unity check, 3 Dec 2026)."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    faces = [f for f in bm.faces if zone(f.calc_center_median(), f.normal)]
+    edges = list({e for f in faces for e in f.edges})
+    verts = list({v for f in faces for v in f.verts})
+    bmesh.ops.bisect_plane(bm, geom=verts + edges + faces, plane_co=(0, 0, z), plane_no=(0, 0, 1))
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
+def close_level(obj, z, up, color):
+    """Closes what a level cut leaves open in ``obj`` along ``z`` with one flat plate over the cut's outline (its
+    convex hull), facing up (the part below the cut) or down (the body above), in the middle shade of the walls it
+    meets, so nothing shows through to the inside (which ComicToon draws near black). Meshy's walls are open sheets,
+    so the cut leaves open chains, not loops to fill (the grader's circle: 12 chains; Blender check, 4 Dec 2026).
+    Returns the plate's corner count."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    rim = [e for e in bm.edges if e.is_boundary and all(abs(v.co.z - z) < 1e-4 for v in e.verts)]
+    pts = list({v.co.to_2d().freeze() for e in rim for v in e.verts})
+    hull = [pts[i] for i in mathutils.geometry.convex_hull_2d(pts)] if len(pts) > 2 else []
+    if hull:
+        uv = bm.loops.layers.uv["UVMap"]
+        hgt, wid = color.shape[:2]
+        wall = [lp[uv].uv.copy() for e in rim for f in e.link_faces for lp in f.loops]
+        mid = sorted(wall, key=lambda t: color[min(hgt - 1, int(t.y % 1.0 * hgt)),
+                                               min(wid - 1, int(t.x % 1.0 * wid))][:3].sum())[len(wall) // 2]
+        vs = [bm.verts.new((p.x, p.y, z)) for p in hull]
+        cap = bm.faces.new(vs)
+        cap.normal_update()
+        if (cap.normal.z > 0) != up:
+            cap.normal_flip()
+        part, col = bm.loops.layers.uv["UVPart"], bm.loops.layers.color["Col"]
+        for f in bmesh.ops.triangulate(bm, faces=[cap])["faces"]:
+            f.smooth = False
+            for lp in f.loops:      # textured, as every face is (textured())
+                lp[uv].uv, lp[part].uv, lp[col] = mid, (0.0, 1.0), (1.0, 1.0, 1.0, 1.0)
+    bm.to_mesh(obj.data)
+    bm.free()
+    return len(hull)
+
+
 def dented_copy(obj, name, seed, amount, push=Vector((0, 0, 0)), crumple_axis=None, crumple_at=None, tilt=None):
     """A damaged twin: the same faces pushed in by smooth noise, optionally tipped and shoved."""
     me = obj.data.copy()
@@ -981,7 +1068,8 @@ def import_car(name, length, display, extra):
     smooth(body)
     freeze_normals(body)
     color = maps_pixels(image[0])       # Meshy's own colours, read before the repaint: the tyre and lamp tests were
-    print("  repaint:", RP.repaint(body, image, extra["paint"]))     # measured on them
+    note, paint = RP.repaint(body, image, extra["paint"])               # measured on them
+    print("  repaint:", note)
 
     pts = [v.co for v in body.data.vertices]
     lo = Vector([min(p[i] for p in pts) for i in range(3)])
@@ -1055,9 +1143,6 @@ def import_car(name, length, display, extra):
             hit = ray(bvh, (x, front_y - 1.0, lamp_z), (0, 1, 0))
             yy = (hit.y if hit else front_y + 0.12) - 0.004
             heads.append(((x, yy, lamp_z), 0.034 * s, None))
-    if not lamp_lens("Light.Head", [(Vector(c), r_ * 1.15, r_ * 1.15) for c, r_, _ in heads], -1, front_y, bvh, color,
-                     white_lens):
-        glow("Light.Head", heads, "head")
     tail_z = (0.03 - (-0.2947)) * s
     tails = []
     for sx in (1, -1):
@@ -1065,9 +1150,9 @@ def import_car(name, length, display, extra):
         hit = ray(bvh, (x, rear_y + 1.0, tail_z), (0, -1, 0))
         yy = (hit.y if hit else rear_y - 0.12) + 0.004
         tails.append(((x, yy, tail_z), (0.16 * s, 0.032 * s), None))
-    if not lamp_lens("Light.Tail", [(Vector(c), w_ * 0.6, h_ * 0.75) for c, (w_, h_), _ in tails], 1, rear_y, bvh, color,
-                     lambda c: c[0] > 0.3 and c[0] > 1.6 * c[1] and c[0] > 1.6 * c[2]):
-        glow("Light.Tail", tails, "tail")
+    lenses = lamps(([(Vector(c), r_ * 1.15, r_ * 1.15) for c, r_, _ in heads], heads),
+                   ([(Vector(c), w_ * 0.6, h_ * 0.75) for c, (w_, h_), _ in tails], tails), front_y, rear_y, bvh, color,
+                   image[2], paint)
 
     def face(y_from, z, direction):
         h = ray(bvh, (0, y_from, z), (0, direction, 0))
@@ -1095,11 +1180,12 @@ def import_car(name, length, display, extra):
         if o.type == "MESH" and o.name not in ("Light.Head", "Light.Tail"):
             smooth(o)
     tex = name + "_color"
-    save_maps(image, os.path.join(K.MODELS_DIR, "cars"), name, 2048)
+    save_maps(image, os.path.join(K.MODELS_DIR, "cars"), name, 2048, lenses)
     e = dict(extra)
     e.update({
         "kind": "car", "wheel_radius": round(rf, 3), "wheel_radius_rear": round(rr, 3), "wheelbase": round(yr - yf, 3),
-        "track": round(2 * track_x, 3), "wheels": 4, "texture": tex, "source": os.path.relpath(src, ROOT),
+        "track": round(2 * track_x, 3), "wheels": 4, "texture": tex, "lenses": lenses is not None,
+        "source": os.path.relpath(src, ROOT),
     })
     return K.export_model(name, "cars", display_name=display, extra=e, smooth=True)
 
@@ -1210,8 +1296,10 @@ def import_vehicle(name, length, display, extra, cfg):
     smooth(body)
     freeze_normals(body)
     color = maps_pixels(image[0])       # Meshy's own colours (as import_car)
+    paint = None
     if cfg.get("repaint", True):
-        print("  repaint:", RP.repaint(body, image, extra["paint"], cfg.get("stripes"), cfg.get("panels")))
+        note, paint = RP.repaint(body, image, extra["paint"], cfg.get("stripes"), cfg.get("panels"))
+        print("  repaint:", note)
 
     # Wheels: the tyre, rim and hub inside the tyre's radius, within its lateral band (so a fork, a sissy bar or an
     # exhaust passing the wheel stays put). A car's wheel comes away whole (clean_wheel) and is trued round; the arch
@@ -1278,9 +1366,17 @@ def import_vehicle(name, length, display, extra, cfg):
 
     close_arches(body, made)
 
-    # Moving and damageable parts (the tow rig's crane, tanks and winch).
-    for nm, test, pivot in cfg.get("parts", []):
+    # Moving and damageable parts (the tow rig's crane, tanks and winch; the grader's blade and ripper). A part that
+    # grows out of the body (the grader's blade, out of its drawbar) is given a level and the faces where it joins:
+    # it comes away cut straight along that level, and the openings on both sides are closed.
+    for nm, test, pivot, *level in cfg.get("parts", []):
+        if level:
+            z = C(0, 0, level[0][0]).z
+            level_cut(body, z, where(level[0][1]))
         part = split(body, faces_where(body, where(test)), nm)
+        if level:
+            print("  %s: cut level, closed with plates of %d and %d corners" % (nm, close_level(part, z, True, color),
+                                                                                  close_level(body, z, False, color)))
         set_origin(part, C(*pivot))
 
     # Damage swaps (dents scaled to a car's size: a truck's are no deeper than a car's).
@@ -1343,16 +1439,11 @@ def import_vehicle(name, length, display, extra, cfg):
     tails = []
     for (y, z, w, h) in cfg.get("tail", []):
         bar(y, z, w, h, -1, tails)
-    # The lamps' own faces glow, with their texture (see lamp_lens); the discs and strips above only where none are
-    # found.
-    boxes = ([(C(0, y, z), rad * s * 1.15, rad * s * 1.15) for y, z, rad in cfg.get("head", [])]
-             + [(C(0, y, z), w * s * 0.6, h * s * 0.9) for y, z, w, h in cfg.get("head_bars", [])])
-    if heads and not lamp_lens("Light.Head", boxes, -1, front_y, bvh, color, white_lens):
-        glow("Light.Head", heads, "head")
-    boxes = [(C(0, y, z), w * s * 0.6, h * s * 0.75) for y, z, w, h in cfg.get("tail", [])]
-    if tails and not lamp_lens("Light.Tail", boxes, 1, rear_y, bvh, color,
-                               lambda c: c[0] > 0.3 and c[0] > 1.6 * c[1] and c[0] > 1.6 * c[2]):
-        glow("Light.Tail", tails, "tail")
+    # The lamps' own lenses glow, texel by texel (see lamp_mask); the discs and strips above only where none are found.
+    lenses = lamps(([(C(0, y, z), rad * s * 1.15, rad * s * 1.15) for y, z, rad in cfg.get("head", [])]
+                    + [(C(0, y, z), w * s * 0.6, h * s * 0.9) for y, z, w, h in cfg.get("head_bars", [])], heads),
+                   ([(C(0, y, z), w * s * 0.6, h * s * 0.75) for y, z, w, h in cfg.get("tail", [])], tails),
+                   front_y, rear_y, bvh, color, image[2], paint)
 
     # the upgrades' points (Ram, Hood, Roof, ArmorL/R, Rear, Cabin, Windshield) are measured at export
     # (kit_lib.upgrade_fit): set here by hand, Roof and Hood were cast down from 50 m on a 20 m ray and fell back
@@ -1380,14 +1471,14 @@ def import_vehicle(name, length, display, extra, cfg):
         if o.type == "MESH" and o.name not in ("Light.Head", "Light.Tail"):
             smooth(o)
     tex = name + "_color"
-    save_maps(image, os.path.join(K.MODELS_DIR, "cars"), name, cfg.get("texture_px", 2048))
+    save_maps(image, os.path.join(K.MODELS_DIR, "cars"), name, cfg.get("texture_px", 2048), lenses)
     e = dict(extra)
     e.update({
         "wheel_radius": round(r_front * s, 3), "wheel_radius_rear": round(r_rear * s, 3),
         "wheelbase": round(sum(h.y for n, h in hubs.items() if n.startswith("Wheel.R")) / len(rear)
                            - sum(h.y for n, h in hubs.items() if n.startswith("Wheel.F")) / len(front), 3) if front else 0.0,
         "track": round(track, 3), "wheels": len(cfg["wheels"]),
-        "texture": tex, "source": os.path.relpath(src, ROOT),
+        "texture": tex, "lenses": lenses is not None, "source": os.path.relpath(src, ROOT),
     })
     return K.export_model(name, "cars", display_name=display, extra=e, smooth=True)
 
@@ -1405,7 +1496,9 @@ BIKE = {
     "hood": lambda m, n: _box(-0.26, 0.11, 0.02, 0.24, 0.0, 0.10)(m, n) and n.z > 0.2,
     "bumper": _box(-0.36, -0.10, -0.36, -0.04, 0.10, 0.30),
     "door": lambda m, n: _box(-0.15, 0.25, -0.40, 0.0, 0.06, 0.20)(m, n) and abs(n.y) > 0.5,
-    "head": [(0.0, 0.226, 0.034)],
+    # The headlamp's whole dome is its lens, 15 cm across with its middle 2 cm below the bucket's (Blender check,
+    # 3 Dec 2026; it was measured as 9 cm, which cut the lens short once a round lamp kept to its circle).
+    "head": [(0.0, 0.213, 0.05)],
     "tail": [(0.0, -0.02, 0.08, 0.035)],
     # The rider's hips in the seat's low pocket, its seat on the cushion (they sat 18 cm back on the rise to the pillion,
     # sunk 20 cm into it: Blender check, 3 Dec 2026).
@@ -1522,7 +1615,9 @@ VOLTA = {
     "hood": lambda m, n: _box(-0.88, -0.42, 0.0, 0.2, 0.0, 0.4)(m, n) and n.z > 0.55,
     "bumper": _box(-0.96, -0.86, -0.36, 0.0),
     "door": lambda m, n: _box(-0.30, 0.45, -0.22, 0.15, 0.36, 0.48)(m, n) and abs(n.y) > 0.55,
-    "head_bars": [(0.25, 0.022, 0.2, 0.014), (0.0, 0.005, 0.3, 0.012), (-0.25, 0.022, 0.2, 0.014)],
+    # The LED strip in the black bar across the nose: its ends were measured 4 cm high, on the white paint above the
+    # bar, which is as white as the strip and lit with it (Blender check, 4 Dec 2026).
+    "head_bars": [(0.25, 0.003, 0.2, 0.012), (0.0, -0.004, 0.3, 0.012), (-0.25, 0.003, 0.2, 0.012)],
     "tail": [(0.0, 0.108, 0.68, 0.018)],
     "nodes": {"front_z": -0.12, "grille_z": -0.1, "seat": (-0.08, -0.17, -0.093),
               "seat2": (-0.08, 0.17, -0.093), "exhaust": (0.92, 0.0, -0.25)},
@@ -1557,7 +1652,9 @@ TITAN = {
     "hood": lambda m, n: _box(-0.93, -0.52, -0.1, 0.1, 0.0, 0.3)(m, n) and n.z > 0.5,
     "bumper": _box(-0.97, -0.9, -0.46, -0.25),
     "door": lambda m, n: _box(-0.46, -0.30, -0.25, 0.15, 0.22, 0.32)(m, n) and abs(n.y) > 0.55,
-    "head": [(0.17, -0.174, 0.022), (0.23, -0.174, 0.022), (-0.17, -0.174, 0.022), (-0.23, -0.174, 0.022)],
+    # Its headlamps are square twin lamps, 54 by 21 cm a side, their middle 6 cm below where four round ones were
+    # measured (Blender check, 3 Dec 2026): as circles they lost their corners once a round lamp kept to its circle.
+    "head_bars": [(0.20, -0.188, 0.093, 0.022), (-0.20, -0.188, 0.093, 0.022)],
     "tail": [(0.212, -0.224, 0.09, 0.025), (-0.218, -0.224, 0.09, 0.025)],
     "extra_nodes": {"Attach.Hitch": (0.61, 0.0, -0.12)},   # the fifth wheel, between the rear axles
     "nodes": {"front_z": -0.25, "grille_z": -0.1, "seat": (-0.40, -0.146, 0.004),
@@ -1573,12 +1670,16 @@ GRADER = {
     "wheels": [("Wheel.FL", -0.822, (0.115, 0.22), 0.13), ("Wheel.FR", -0.822, (0.115, 0.22), 0.13),
                ("Wheel.RL", 0.265, (0.157, 0.29), 0.14), ("Wheel.RR", 0.265, (0.157, 0.29), 0.14),
                ("Wheel.RL2", 0.555, (0.157, 0.29), 0.14), ("Wheel.RR2", 0.555, (0.157, 0.29), 0.14)],
-    # The blade: everything under the drawbar between the axles (its lower edge is at z -0.2), and the teeth along the
-    # moldboards' tops off the drawbar's line; it turns about the middle of its circle. The ripper: the beam, tines and
-    # links behind the counterweight, hinged at the frame's lower pin (the ladder above it stays).
+    # The blade: the two moldboards and their teeth between the axles, and under the drawbar (|y| < 0.148, behind
+    # x -0.447) the circle they hang from, cut off level at z -0.189, the neck where the circle meets the drawbar (the
+    # drawbar's narrowest section; Blender check, 4 Dec 2026). Cut by face middles at the moldboards' tops, the
+    # circle's walls were split between the two, and when the blade swung out they stood under the drawbar as dark
+    # shards (Unity check, 3 Dec 2026). It turns about the middle of its circle. The ripper: the beam, tines and links
+    # behind the counterweight, hinged at the frame's lower pin (the ladder above it stays).
     "parts": [
-        ("Blade", lambda m, n: -0.64 <= m.x <= 0.005 and (m.z < -0.205 or (m.z < -0.165 and abs(m.y) > 0.085)),
-         (-0.18, 0.0, -0.22)),
+        ("Blade", lambda m, n: -0.64 <= m.x <= 0.005 and m.z < (
+            ((-0.189 if m.x >= -0.447 else -0.205) if abs(m.y) < 0.148 else -0.165)),
+         (-0.18, 0.0, -0.22), (-0.189, lambda m, n: abs(m.y) < 0.148 and -0.447 <= m.x <= 0.005)),
         ("Ripper", lambda m, n: (m.x > 0.725 and m.z < -0.105) or (m.x > 0.80 and m.z < 0.0), (0.735, 0.0, -0.15)),
     ],
     # the four caged work lamps on the cab's roof, and the two small ones under its brim

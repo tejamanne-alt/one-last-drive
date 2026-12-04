@@ -271,7 +271,8 @@ def repaint(obj, maps, paint, stripes=None, panels=None):
     in place. ``paint``: the body colour as configured (hex); the one measured on the body near it is used.
     ``stripes``: the stripes' colour (hex), or None for a car without them. ``panels``: a second body colour (hex)
     cleaned as the paint is where the chase camera looks down on it (the Stratos's black roof and engine cover), or
-    None. Returns what it did, for the log."""
+    None. Returns what it did, for the log, and the paint as measured (Lab; None where the map was left as it is),
+    which a lamp's lens is told from (meshy_import.lamps)."""
     color, normal, surface = maps
     w, h = color.size
     P, N, S, cov = texel_map(obj, w, h)
@@ -282,14 +283,14 @@ def repaint(obj, maps, paint, stripes=None, panels=None):
     outside = cov & (N[..., 2] > -0.3)
     paint_lab = _measured(med_lab, outside, paint)
     if paint_lab is None:
-        return "paint %s not found on the body: left as it is" % paint
+        return "paint %s not found on the body: left as it is" % paint, None
     R = cov & (_dist(med_lab, paint_lab) < 20)
     # A body's paint covers a fifth of its map (the Kestrel 18%, the Stallion 21%). Where the colour found covers
     # half, it is not the paint alone: the Titan's dark grey chassis and tyres, the Ridgeback's dirt, the Coronet's
     # grey trim, the tow rig's rust. Cleaning that blurred the trucks' frames and the tow rig's tread plate to mud
     # (Blender check, 3 Dec 2026), so such a map is left as Meshy painted it.
     if R.mean() > 0.35:
-        return "paint %s measured as %.0f%% of the map: not the paint alone, left as it is" % (paint, 100 * R.mean())
+        return "paint %s measured as %.0f%% of the map: not the paint alone, left as it is" % (paint, 100 * R.mean()), None
 
     # Paint: a smooth base plus its detail; dark lines kept, light marks and grain cut (_clean)
     lum = lambda x: x @ np.array([0.299, 0.587, 0.114], np.float32)
@@ -380,4 +381,4 @@ def repaint(obj, maps, paint, stripes=None, panels=None):
         rgba[..., :3] = fill(np.clip(rgba[..., :3], 0.0, 1.0), cov)
         rgba[..., 3] = 1.0
         put(img, rgba)
-    return note
+    return note, paint_lab

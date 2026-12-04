@@ -28,8 +28,8 @@
     "Front": [0.0, 1.0341, 2.3887],
     "Hood": [0.0, 0.0, 0.0],
     "Hood.Damaged": [0.0, 0.0, 0.0],
-    "Light.Head": [0.0, 0.0, 0.0],
-    "Light.Tail": [0.0, 0.0, 0.0],
+    "Light.Head": [-0.0039, 1.239, -0.1111],
+    "Light.Tail": [-0.0092, 1.2574, -0.1111],
     "Wheel.FL": [-0.8408, 0.4759, 1.4569],
     "Wheel.FR": [0.8408, 0.4759, 1.4531],
     "Wheel.RL": [-0.8408, 0.475, -1.4511],
@@ -45,6 +45,7 @@
   "track": 1.682,
   "wheels": 4,
   "texture": "ridgeback_outlaw_color",
+  "lenses": true,
   "source": "art/meshy/cars/ridgeback_outlaw.glb",
   "deck": {
     "z0": -2.7,

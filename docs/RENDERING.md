@@ -49,7 +49,8 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
 
 1. **Colour.** Vertex colour (sRGB, linearised) times the shared atlas, or the model's own colour map on faces with
    UV2.y = 1 (the Meshy models), which also read the model's normal and surface maps (roughness and metal; see
-   ASSET_CONTRACT.md, "Meshy models"). UV2.x is the part: 0 base, 1 paint, 2 emissive, 3 glass, 4 skin, 5 cloth; the land
+   ASSET_CONTRACT.md, "Meshy models"; on a vehicle whose manifest says `lenses`, the surface map's red marks its
+   lamps' lenses, which glow as the emissive part does and mark themselves for bloom). UV2.x is the part: 0 base, 1 paint, 2 emissive, 3 glass, 4 skin, 5 cloth; the land
    and the road light as part 6, rough and matte (with the base's sky reflection the road read magenta-grey).
 2. **Light** (`ComicLight.cginc`). The sun falls off across a form as on a real one; the shade is lit by the sky and the
    ground, leaning toward the state's shadow tint; paint and glass reflect the sky (Schlick Fresnel) and carry a GGX

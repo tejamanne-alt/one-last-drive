@@ -28,8 +28,8 @@
     "Front": [0.0, 0.6013, 2.6532],
     "Hood": [0.0, 0.0, 0.0],
     "Hood.Damaged": [0.0, 0.0, 0.0],
-    "Light.Head": [0.0, 0.0, 0.0],
-    "Light.Tail": [0.0, 0.0, 0.0],
+    "Light.Head": [0.0, 0.7205, -0.0483],
+    "Light.Tail": [0.0, 0.7545, -0.0483],
     "Wheel.FL": [-0.8227, 0.3567, 1.4492],
     "Wheel.FR": [0.8227, 0.3567, 1.451],
     "Wheel.RL": [-0.8227, 0.3531, -1.4469],
@@ -45,6 +45,7 @@
   "track": 1.645,
   "wheels": 4,
   "texture": "rust_saints_raider_color",
+  "lenses": true,
   "source": "art/meshy/cars/rust_saints_raider.glb",
   "deck": {
     "z0": -2.8,
