@@ -366,15 +366,21 @@ cars kit's `Front` marker. They all come from Meshy
   - **Where:** the body's, hood's and bumper's texels facing out, within 35 cm of the vehicle's end or at the
     lamp's own surface, found by casting at it from outside. Lamps set back behind something standing out further
     are found this way: the raider's behind its spiked plough, the tow rig's heads behind its plough and its tails
-    inside its boom, the chopper's behind its front tyre, the grader's on its cab roof.
+    inside its boom, the chopper's behind its front tyre, the grader's on its cab roof. Or else the first thing seen
+    looking straight at the lamp from that end: the Stratos's LED strips wrap 43 cm back round its nose's corners,
+    and their outer tips stayed dark until 4 Dec 2026.
   - **The box:** each lamp's box comes from the config's `head` (round lamps), `head_bars` and `tail`, measured on
     the model. A lens grows from the texels in its box to those joined to them, up to half as far again round it,
-    so a lens painted past its box is lit whole (the Stratos's slanting LED strips and the Titan's tail lamps) and a
-    fleck of lens colour on a bezel, not joined to the lens, is not. A round lamp grows from the middle three
+    so a lens painted past its box is lit whole (the Titan's tail lamps) and a fleck of lens colour on a bezel, not
+    joined to the lens, is not. A bar that slants is measured as several lengths: the Stratos's LED strips drop
+    7.5 cm over 50 cm, and one box cut their inner ends off (until 4 Dec 2026). The headlights hang at the middle of
+    the first bar's lengths (`Attach.Headlight.L` and `.R`). A round lamp grows from the middle three
     quarters of its circle out to the circle and no further. Grown past it, the raider's lenses ran out over the
     pale bezels framing them.
   - **Colour:** a headlamp's lens is bright and white, chrome or a warm halogen, not coloured paint (the Stratos's
-    yellow paint over its LED strip lit until 3 Dec 2026). A tail lamp's is red, strong and of a red's hue, so rust
+    yellow paint over its LED strip lit until 3 Dec 2026). A config's `lens_bright` raises how bright (0.45 by
+    default): the Titan 18's lenses are white (0.8 and up) and the chrome frames round them cream, and the frames
+    glowed with them until 4 Dec 2026. A tail lamp's is red, strong and of a red's hue, so rust
     and orange paint stay unlit. No lens is the body's own paint as the repaint measured it: the Volta's white
     paint is as white as a lens, and the Stallion's dark red as its tail lamps' edges, and both lit with them
     until 4 Dec 2026.
