@@ -414,8 +414,11 @@ cars kit's `Front` marker. They all come from Meshy
   the body is cut off at a level (`level_cut`): the blade's circle is cut straight across at the drawbar's narrowest
   section, not by face middles, which left its walls under the drawbar as dark shards when the blade swung out
   (Unity check, 3 Dec 2026). Meshy's walls are open sheets, so each side of the cut is closed with one flat plate over
-  the cut's outline, in the walls' middle shade (`close_level`). The plate's uv is that one texel, so the normal map
-  doesn't bend it (it drew as a dark striped panel until 4 Dec 2026). The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
+  the cut's outline (`close_level`). The blade's plate, which shows when the blade slides out, is laid over the
+  cleanest square of the yellow top of the frame beam above it (`top_block`), so it wears the same painted steel;
+  until 4 Dec 2026 it sat on one dark texel of the walls' shade and read as a hole in page 5's dusk. The body's
+  plate, facing down under the drawbar, keeps that one texel, where the normal map doesn't bend it (it drew as a
+  dark striped panel until 4 Dec 2026). The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
   fifth wheel as `Attach.Hitch`; the trailer has its two rear axles, its kingpin as `Attach.Hitch` and no
   hood, doors or headlights. Long vehicles (the Titan, the RV, the trailer) have their origin midway along
   their length rather than between the axles. The Coronet was built open, so it has no `Roof` to fold.
