@@ -941,7 +941,8 @@ def close_level(obj, z, up, color):
     convex hull), facing up (the part below the cut) or down (the body above), in the middle shade of the walls it
     meets, so nothing shows through to the inside (which ComicToon draws near black). Meshy's walls are open sheets,
     so the cut leaves open chains, not loops to fill (the grader's circle: 12 chains; Blender check, 4 Dec 2026).
-    Returns the plate's corner count."""
+    The plate's uv is that one texel, so ComicToon's normal map has no frame on it and leaves it flat (ComicLight's
+    OLD_NormalFromMap). Returns the plate's corner count."""
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     rim = [e for e in bm.edges if e.is_boundary and all(abs(v.co.z - z) < 1e-4 for v in e.verts)]

@@ -321,7 +321,8 @@ cars kit's `Front` marker. They all come from Meshy
   `<name>_surface.jpg`, its metallic-roughness map as glTF packs it (green roughness, blue metal; on a vehicle
   whose manifest says `"lenses": true`, red marks its lamps' lenses, see the lamps below). Both are data,
   imported linear. ComicToon bends a textured face's normal by the first (its frame from screen derivatives, so the
-  meshes carry no tangents) and lights it by the second, so seams, rivets, brick and tread show, and chrome, bare
+  meshes carry no tangents; a face whose uv doesn't change across it, as a plate closing a cut, keeps its own
+  normal) and lights it by the second, so seams, rivets, brick and tread show, and chrome, bare
   steel, paint, rust and rubber each shine as they should. `wreck_compact` and `wreck_vintage` came with colour only.
   The part-built buildings (stores, houses, farmhouse, barn, church, sheds, bins, silo) have a `_normal.jpg` derived
   from their own colour map (`tools/blender/derived_normal.py`, written by `r66_common.build` on every rebuild). The
@@ -413,7 +414,8 @@ cars kit's `Front` marker. They all come from Meshy
   the body is cut off at a level (`level_cut`): the blade's circle is cut straight across at the drawbar's narrowest
   section, not by face middles, which left its walls under the drawbar as dark shards when the blade swung out
   (Unity check, 3 Dec 2026). Meshy's walls are open sheets, so each side of the cut is closed with one flat plate over
-  the cut's outline, in the walls' middle shade (`close_level`). The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
+  the cut's outline, in the walls' middle shade (`close_level`). The plate's uv is that one texel, so the normal map
+  doesn't bend it (it drew as a dark striped panel until 4 Dec 2026). The Titan 18 has three axles (`Wheel.RL2`, `Wheel.RR2` the rearmost) and its
   fifth wheel as `Attach.Hitch`; the trailer has its two rear axles, its kingpin as `Attach.Hitch` and no
   hood, doors or headlights. Long vehicles (the Titan, the RV, the trailer) have their origin midway along
   their length rather than between the axles. The Coronet was built open, so it has no `Roof` to fold.
