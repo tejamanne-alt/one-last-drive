@@ -476,9 +476,11 @@ namespace OneLastDrive.Game
             if (_ripper != null)
             {
                 _ripper.localRotation = Quaternion.Euler(-12f * b.Ripper, 0f, 0f) * _ripperRot;
-                // Across the claws' tips. (The ripper only turns, so where it is now is where it rests.)
-                if (_spoil == null) _spoil = Dust("Spoil", _ripper, _ripper.localPosition, _ripperRot, new Vector3(0f, 0.15f, -4f), 1.6f, 1.6f);
-                SetEmit(_spoil, b.Defeated ? 0f : Mathf.Max(0f, b.Ripper - 0.5f) * 90f);
+                // Across the claws' tips. (The ripper only turns, so where it is now is where it rests.) A quarter less
+                // than the blade's: at 1.6 m and 45 puffs a second it stood as a wall 2 m high behind the claws, over
+                // the road the player sees while following the grader to whip its back wheels (Unity check, 4 Dec 2026).
+                if (_spoil == null) _spoil = Dust("Spoil", _ripper, _ripper.localPosition, _ripperRot, new Vector3(0f, 0.15f, -4f), 1.6f, 1.2f);
+                SetEmit(_spoil, b.Defeated ? 0f : Mathf.Max(0f, b.Ripper - 0.5f) * 70f);
             }
         }
 
