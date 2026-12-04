@@ -30,6 +30,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bmesh  # noqa: E402
+import cv2  # noqa: E402
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -936,13 +937,36 @@ def level_cut(obj, z, zone):
     bm.free()
 
 
-def close_level(obj, z, up, color):
+def top_block(obj, color, near, side=41):
+    """The square of the map (``color``, rows from the bottom as Blender keeps them) ``side`` texels across, laid only
+    on faces of ``obj`` facing up within half a metre of ``near``, two texels in from their edges so nothing else
+    bleeds in, whose colours vary least: the cleanest paint there. Stretched over a plate, a block with a rust patch
+    in it showed the patch as a blur a foot across (the grader's, Blender check, 4 Dec 2026). Returns its first
+    column and row (from the top, as texel_map counts them) and its side, in texels."""
+    hgt, wid = color.shape[:2]
+    P, N, _, cov = RP.texel_map(obj, wid, hgt)
+    d = cv2.distanceTransform((cov & (N[..., 2] > 0.9)).astype(np.uint8), cv2.DIST_C, 3)
+    lum = np.ascontiguousarray(color[::-1, :, :3] @ np.float32([0.299, 0.587, 0.114]))
+    mean = cv2.blur(lum, (side, side))
+    spread = cv2.blur(lum * lum, (side, side)) - mean * mean
+    spread[(d < side // 2 + 3) | (np.linalg.norm(P - np.float32(near), axis=-1) > 0.5)] = np.inf
+    r, c = np.unravel_index(np.argmin(spread), spread.shape)
+    assert np.isfinite(spread[r, c]), "no top %d texels square near %s" % (side, tuple(near))
+    return c - side // 2, r - side // 2, side
+
+
+def close_level(obj, z, up, color, skin=None):
     """Closes what a level cut leaves open in ``obj`` along ``z`` with one flat plate over the cut's outline (its
-    convex hull), facing up (the part below the cut) or down (the body above), in the middle shade of the walls it
-    meets, so nothing shows through to the inside (which ComicToon draws near black). Meshy's walls are open sheets,
-    so the cut leaves open chains, not loops to fill (the grader's circle: 12 chains; Blender check, 4 Dec 2026).
-    The plate's uv is that one texel, so ComicToon's normal map has no frame on it and leaves it flat (ComicLight's
-    OLD_NormalFromMap). Returns the plate's corner count."""
+    convex hull), facing up (the part below the cut) or down (the body above), so nothing shows through to the inside
+    (which ComicToon draws near black). Meshy's walls are open sheets, so the cut leaves open chains, not loops to fill
+    (the grader's circle: 12 chains; Blender check, 4 Dec 2026). Returns the plate's corner count.
+
+    The plate is laid over ``skin``, a square of the map (top_block: column, row, side), from above, so it wears that
+    painted steel with its grain and bumps; or, without one, the middle shade of the walls it meets, on one texel, where
+    ComicToon's normal map has no frame and leaves it flat (ComicLight's OLD_NormalFromMap). The grader's blade, slid
+    out from under the drawbar, showed its plate on one texel as a flat umber panel, darker than the beam above it and
+    nearly black in page 5's dusk, where a top takes a fifth of the low sun a side does: it read as a hole, not steel
+    (Unity check, 4 Dec 2026)."""
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     rim = [e for e in bm.edges if e.is_boundary and all(abs(v.co.z - z) < 1e-4 for v in e.verts)]
@@ -951,9 +975,16 @@ def close_level(obj, z, up, color):
     if hull:
         uv = bm.loops.layers.uv["UVMap"]
         hgt, wid = color.shape[:2]
-        wall = [lp[uv].uv.copy() for e in rim for f in e.link_faces for lp in f.loops]
-        mid = sorted(wall, key=lambda t: color[min(hgt - 1, int(t.y % 1.0 * hgt)),
-                                               min(wid - 1, int(t.x % 1.0 * wid))][:3].sum())[len(wall) // 2]
+        if skin is None:
+            wall = [lp[uv].uv.copy() for e in rim for f in e.link_faces for lp in f.loops]
+            mid = sorted(wall, key=lambda t: color[min(hgt - 1, int(t.y % 1.0 * hgt)),
+                                                   min(wid - 1, int(t.x % 1.0 * wid))][:3].sum())[len(wall) // 2]
+            at = lambda co: mid
+        else:
+            c0, r0, side = skin
+            x0, y0 = min(p.x for p in hull), min(p.y for p in hull)
+            k = (side - 1) / max(max(p.x for p in hull) - x0, max(p.y for p in hull) - y0)    # texels a metre
+            at = lambda co: ((c0 + 0.5 + (co.x - x0) * k) / wid, 1.0 - (r0 + 0.5 + (co.y - y0) * k) / hgt)
         vs = [bm.verts.new((p.x, p.y, z)) for p in hull]
         cap = bm.faces.new(vs)
         cap.normal_update()
@@ -963,7 +994,7 @@ def close_level(obj, z, up, color):
         for f in bmesh.ops.triangulate(bm, faces=[cap])["faces"]:
             f.smooth = False
             for lp in f.loops:      # textured, as every face is (textured())
-                lp[uv].uv, lp[part].uv, lp[col] = mid, (0.0, 1.0), (1.0, 1.0, 1.0, 1.0)
+                lp[uv].uv, lp[part].uv, lp[col] = at(lp.vert.co), (0.0, 1.0), (1.0, 1.0, 1.0, 1.0)
     bm.to_mesh(obj.data)
     bm.free()
     return len(hull)
@@ -1384,15 +1415,17 @@ def import_vehicle(name, length, display, extra, cfg):
 
     # Moving and damageable parts (the tow rig's crane, tanks and winch; the grader's blade and ripper). A part that
     # grows out of the body (the grader's blade, out of its drawbar) is given a level and the faces where it joins:
-    # it comes away cut straight along that level, and the openings on both sides are closed.
+    # it comes away cut straight along that level, and the openings on both sides are closed; the part's plate wears
+    # the body's top nearest the point given with the level.
     for nm, test, pivot, *level in cfg.get("parts", []):
         if level:
             z = C(0, 0, level[0][0]).z
             level_cut(body, z, where(level[0][1]))
         part = split(body, faces_where(body, where(test)), nm)
         if level:
-            print("  %s: cut level, closed with plates of %d and %d corners" % (nm, close_level(part, z, True, color),
-                                                                                  close_level(body, z, False, color)))
+            skin = top_block(body, color, C(*level[0][2]))
+            print("  %s: cut level, closed with plates of %d and %d corners; the first on %d texels square at (%d, %d)"
+                  % (nm, close_level(part, z, True, color, skin), close_level(body, z, False, color), skin[2], *skin[:2]))
         set_origin(part, C(*pivot))
 
     # Damage swaps (dents scaled to a car's size: a truck's are no deeper than a car's).
@@ -1701,12 +1734,14 @@ GRADER = {
     # x -0.447) the circle they hang from, cut off level at z -0.189, the neck where the circle meets the drawbar (the
     # drawbar's narrowest section; Blender check, 4 Dec 2026). Cut by face middles at the moldboards' tops, the
     # circle's walls were split between the two, and when the blade swung out they stood under the drawbar as dark
-    # shards (Unity check, 3 Dec 2026). It turns about the middle of its circle. The ripper: the beam, tines and links
-    # behind the counterweight, hinged at the frame's lower pin (the ladder above it stays).
+    # shards (Unity check, 3 Dec 2026). It turns about the middle of its circle; the plate over its cut wears the
+    # yellow top of the frame beam above it (Unity check, 4 Dec 2026). The ripper: the beam, tines and links behind
+    # the counterweight, hinged at the frame's lower pin (the ladder above it stays).
     "parts": [
         ("Blade", lambda m, n: -0.64 <= m.x <= 0.005 and m.z < (
             ((-0.189 if m.x >= -0.447 else -0.205) if abs(m.y) < 0.148 else -0.165)),
-         (-0.18, 0.0, -0.22), (-0.189, lambda m, n: abs(m.y) < 0.148 and -0.447 <= m.x <= 0.005)),
+         (-0.18, 0.0, -0.22),
+         (-0.189, lambda m, n: abs(m.y) < 0.148 and -0.447 <= m.x <= 0.005, (-0.269, 0.0, 0.061))),
         ("Ripper", lambda m, n: (m.x > 0.725 and m.z < -0.105) or (m.x > 0.80 and m.z < 0.0), (0.735, 0.0, -0.15)),
     ],
     # the four caged work lamps on the cab's roof, and the two small ones under its brim
