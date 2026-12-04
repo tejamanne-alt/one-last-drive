@@ -205,6 +205,7 @@ namespace OneLastDrive.Game
                             var dustCopies = DustDiagBefore(session, cam.Cam, frame);   // DIAG: -diagDust
                             File.WriteAllBytes(file, Render(cam.Cam, w, h));
                             DustDiagAfter(dustCopies, frame);   // DIAG
+                            if (Arg("-diagGrader") != null) GraderDiag(session, frame + " (after render)");   // DIAG
                             bool night = session.Def.Time == TimeOfDay.Night;
                             if (done > 0) manifest.Append(",\n");
                             manifest.Append($"  {{\"path\": \"{frame}.png\", \"group\": \"{(night ? "night" : "day")}\", \"level\": {level}, " +
@@ -664,7 +665,7 @@ namespace OneLastDrive.Game
                 foreach (var t in v.GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Blade") || t.name.StartsWith("Ripper")) sb.Append($" {t.name}@({t.localPosition.x:F2},{t.localPosition.y:F2},{t.localPosition.z:F2}) rot({t.localEulerAngles.x:F0},{t.localEulerAngles.y:F0},{t.localEulerAngles.z:F0})");
                 foreach (var ps in v.GetComponentsInChildren<ParticleSystem>(true))
                 {
-                    if (ps.name != "BladeDust.L" && ps.name != "BladeDust.R" && ps.name != "Spoil") continue;
+                    if (!ps.name.StartsWith("BladeDust") && ps.name != "Spoil") continue;
                     var r = ps.GetComponent<ParticleSystemRenderer>();
                     sb.Append($" | {ps.name}: count={ps.particleCount} playing={ps.isPlaying} rate={ps.emission.rateOverTime.constant:F1} cull={ps.main.cullingMode} visible={(r != null && r.isVisible)}");
                 }
