@@ -470,14 +470,14 @@ namespace OneLastDrive.Game
                 _blade.localPosition = _bladePos + Vector3.right * b.Blade;
                 _blade.localRotation = Quaternion.Euler(0f, -20f * b.Blade, 0f) * _bladeRot;
                 // All along the blade's bottom edge (3.7 m across, level with its back), out to either side.
-                if (_bladeDust == null) _bladeDust = Dust("BladeDust", _blade, _bladePos, _bladeRot, new Vector3(0f, 0.1f, 0.2f), 3.6f, 0.9f);
+                if (_bladeDust == null) _bladeDust = Dust("BladeDust", _blade, _bladePos, _bladeRot, new Vector3(0f, 0.1f, 0.2f), 3.6f, 1.1f);
                 SetEmit(_bladeDust, b.Defeated ? 0f : Mathf.Max(0f, Mathf.Abs(b.Blade) - 0.3f) * 110f);
             }
             if (_ripper != null)
             {
                 _ripper.localRotation = Quaternion.Euler(-12f * b.Ripper, 0f, 0f) * _ripperRot;
                 // Across the claws' tips. (The ripper only turns, so where it is now is where it rests.)
-                if (_spoil == null) _spoil = Dust("Spoil", _ripper, _ripper.localPosition, _ripperRot, new Vector3(0f, 0.15f, -4f), 1.6f, 1.4f);
+                if (_spoil == null) _spoil = Dust("Spoil", _ripper, _ripper.localPosition, _ripperRot, new Vector3(0f, 0.15f, -4f), 1.6f, 1.6f);
                 SetEmit(_spoil, b.Defeated ? 0f : Mathf.Max(0f, b.Ripper - 0.5f) * 90f);
             }
         }
@@ -487,14 +487,16 @@ namespace OneLastDrive.Game
         /// with the part at rest, and its width. It's simulated in the vehicle's own space, so the cloud stays with the
         /// part. Dropped on the road as the grader drove on at 18 m/s, the blade's dust fell 20 m behind within a second,
         /// thinned as it went, and while it was still thick it was inside the car the blade was ramming, so it never
-        /// showed (Unity check, 4 Dec 2026).
+        /// showed (Unity check, 4 Dec 2026). Pale and billowing up: mid brown, and thrown more back than up, it showed
+        /// only as a faint haze under the drawbar and beside the rammed car, darker than the sunlit road (Unity check,
+        /// 4 Dec 2026).
         /// </summary>
         private ParticleSystem Dust(string name, Transform part, Vector3 restPos, Quaternion restRot, Vector3 at, float width, float size)
         {
-            var ps = MakeParticles(name, part, ComicMaterials.FX, new Color(0.62f, 0.54f, 0.42f, 0.8f), 0.9f, size, 4f);
+            var ps = MakeParticles(name, part, ComicMaterials.FX, new Color(0.82f, 0.74f, 0.6f, 1f), 1.2f, size, 4f);
             var unrest = Quaternion.Inverse(restRot);
             ps.transform.localPosition = unrest * (at - restPos);
-            ps.transform.localRotation = unrest * Quaternion.LookRotation(new Vector3(0f, 0.6f, -1f));
+            ps.transform.localRotation = unrest * Quaternion.LookRotation(new Vector3(0f, 0.8f, -1f));
             var main = ps.main;
             main.simulationSpace = ParticleSystemSimulationSpace.Custom;
             main.customSimulationSpace = transform;     // the vehicle: it moves and turns with it, not with the shell's lean
