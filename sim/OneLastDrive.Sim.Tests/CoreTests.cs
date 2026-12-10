@@ -1090,6 +1090,51 @@ public class CoreTests
         }
     }
 
+    [Theory]
+    [InlineData(2)]
+    [InlineData(5)]
+    public void EveryCurveOfASideOnPageIsCuedAndDriftedRoundOnTheRoad(int n)
+    {
+        // Owner, 10 Dec 2026: "Whenever there is a curve assist the drift. The drifts at multi-continuous curves is not
+        // rightly done." A player with the gas held who taps DRIFT on each cue drifts every curve and stays on the road;
+        // page 2's opening S-bend (three curves back to back) takes one cue. Before, curves wider than 75 m had no cue and
+        // were run off flat out, and the S-bend's second curve came uncued while the first was held.
+        var sim = new LevelSim(LevelRegistry.Build(n), LevelRegistry.StartRun(n));
+        sim.Run.Fuel = sim.Player.Spec.FuelCapacity;   // page 2's tank is filled at the diner, which this player drives past
+        var curves = sim.DriftCue.Bends;
+        var held = new bool[curves.Count];
+        var widest = new float[curves.Count];
+        var cues = new List<float>();
+        float waited = 0f;
+        for (int i = 0; i < 60 * 600 && sim.Outcome == LevelOutcome.Running; i++)
+        {
+            bool before = sim.DriftCue.Active;
+            waited = before ? waited + LevelSim.FixedDt / DriftCue.Slow : 0f;
+            bool tap = before && waited >= 0.3f && waited < 0.3f + LevelSim.FixedDt / DriftCue.Slow;
+            sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = sim.Dialogue.AwaitingChoice ? 0 : -1, Drift = tap, Drive = new DriveInput { Throttle = 1f } });
+            if (sim.DriftCue.Active && !before) cues.Add(sim.Player.Loc.MainS);
+            float ms = sim.Player.Loc.MainS;
+            for (int k = 0; k < curves.Count; k++)
+            {
+                if (ms < curves[k].S0 || ms > curves[k].S1 || sim.Player.Loc.Path != 0) continue;
+                held[k] |= sim.DriftCue.Holding;
+                widest[k] = MathX.Max(widest[k], MathX.Abs(sim.Player.Loc.D));
+            }
+        }
+        var main = sim.Track.Main;
+        for (int k = 0; k < curves.Count; k++)
+            _out.WriteLine($"page {n} curve {curves[k].S0:0}-{curves[k].S1:0} m, r {curves[k].Radius:0} m, {curves[k].TurnDeg:0} deg: held {held[k]}, widest {widest[k]:0.0} m");
+        Assert.Equal(LevelOutcome.Complete, sim.Outcome);
+        Assert.Equal(sim.DriftCue.Runs, cues.Count);
+        Assert.All(held, Assert.True);
+        Assert.All(widest, w => Assert.True(w < main.HalfWidth + main.Shoulder, "off the road in a curve: " + w));
+        if (n == 2)
+        {
+            Assert.InRange(curves[0].S0, 140f, 150f);
+            Assert.Single(cues, c => c < curves[2].S1);   // the S-bend: one cue, held through all three curves
+        }
+    }
+
     private static void Run(LevelSim sim, float seconds, Func<LevelSim, PlayerCommands> input)
     {
         int steps = (int)(seconds / LevelSim.FixedDt);

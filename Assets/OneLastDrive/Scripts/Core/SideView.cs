@@ -91,7 +91,10 @@ namespace OneLastDrive.Core
                 float grip = MathX.Max(0.5f, p.Spec.DriftGrip * 0.8f);
                 want += MathX.Clamp(k * v / grip, -0.75f, 0.75f);
             }
-            if (input.Handbrake) want -= Alongside(sim) * 0.6f;
+            // A whip (DRIFT pressed beside a rider, LevelSim.TailWhip) turns the nose away for its 0.4 s, so the tail
+            // swings into the rider. Only then: held for as long as DRIFT was down, a rider coming alongside in a drifted
+            // bend spun the car off the road (page 5, 10 Dec 2026).
+            want -= sim.WhipSide * 0.6f;
             float err = MathX.WrapAngle(want - p.Yaw);
             float steer = MathX.Clamp(err * 2.6f - p.YawRate * 0.12f, -1f, 1f);
             // Facing well off the road (out of a fuel stop's circling, the wrong way round): full lock to turn back onto

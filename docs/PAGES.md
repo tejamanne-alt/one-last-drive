@@ -255,8 +255,11 @@ tests, not played). The chase camera; the Stallion.
   weapon.
   - Pull DRIFT with a gang's bike, buggy or boss alongside, within a car's length of the car's middle and a lane
     over. The car kicks its tail across toward it: the nose swings away and the car slides over.
-  - For 0.4 s, whatever the tail's corner reaches is hit once. A bike goes down; a buggy is knocked spinning and badly
-    hurt; a grader's back wheels take a whip.
+  - For 0.4 s, whatever the tail's corner reaches is hit once, and the wheel holds the nose away (`LevelSim.WhipSide`).
+    A bike goes down; a buggy is knocked spinning and badly hurt; a grader's back wheels take a whip.
+  - The tap that answers a drift cue is not a whip, and a held DRIFT doesn't keep pulling the nose away from a rider
+    who comes alongside later: both spun the car off its line in a bend (10 Dec 2026). A press in a drifted bend
+    still whips.
   - It takes 0.9 s to whip again. BOOST still rams whatever is ahead.
   - Left to the car's own slide, the tail never swept across a lane in the half second the handbrake is held
     (`CoreTests.TheTailWhipTakesDownABikeAlongside`, both sides).
