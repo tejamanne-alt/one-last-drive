@@ -1,0 +1,477 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/drift/p5_bend/frames
+[CueDiag] L5_180 f=0 s=185.6 d=2.13 holding=False kmh=38 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=0 t=0.00 s=185.6 d=2.1 kmh=38 drawn=1240 updateMs=11.5 renderMs=0
+[CueDiag] L5_180 f=1 s=186.0 d=2.13 holding=False kmh=40 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=1 t=0.03 s=186.0 d=2.1 kmh=40 drawn=1245 updateMs=1.5 renderMs=0
+[CueDiag] L5_180 f=2 s=186.4 d=2.12 holding=False kmh=41 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=2 t=0.07 s=186.4 d=2.1 kmh=41 drawn=1247 updateMs=1.4 renderMs=0
+[CueDiag] L5_180 f=3 s=186.7 d=2.11 holding=False kmh=42 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_180 f=3 t=0.10 s=186.7 d=2.1 kmh=42 drawn=1247 updateMs=1.6 renderMs=0
+[CueDiag] L5_180 f=4 s=187.1 d=2.11 holding=False kmh=43 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_180 f=4 t=0.13 s=187.1 d=2.1 kmh=43 drawn=1245 updateMs=1.6 renderMs=0
+[CueDiag] L5_180 f=5 s=187.6 d=2.10 holding=False kmh=44 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_180 f=5 t=0.17 s=187.6 d=2.1 kmh=44 drawn=1250 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=6 s=188.0 d=2.09 holding=False kmh=46 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_180 f=6 t=0.20 s=188.0 d=2.1 kmh=46 drawn=1250 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=7 s=188.4 d=2.09 holding=False kmh=47 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_180 f=7 t=0.23 s=188.4 d=2.1 kmh=47 drawn=1243 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=8 s=188.8 d=2.08 holding=False kmh=48 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_180 f=8 t=0.27 s=188.8 d=2.1 kmh=48 drawn=1249 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=9 s=189.3 d=2.07 holding=False kmh=49 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_180 f=9 t=0.30 s=189.3 d=2.1 kmh=49 drawn=1254 updateMs=1.4 renderMs=0
+[CueDiag] L5_180 f=10 s=189.8 d=2.07 holding=False kmh=50 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_180 f=10 t=0.33 s=189.8 d=2.1 kmh=50 drawn=1258 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=11 s=190.2 d=2.06 holding=False kmh=52 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[PoseDiag] L5_180 f=11 s=190.2 grounded=True vy=0.07 y=0.64 root=359.7,0.0 shell=357.4,0.0 Wheel.FL=(733,399) r=40px local=(-0.81,0.38,1.41) Wheel.FR=(737,407) r=43px local=(0.81,0.38,1.42) Wheel.RL=(451,400) r=40px local=(-0.82,0.38,-1.42) Wheel.RR=(432,409) r=43px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=11 t=0.37 s=190.2 d=2.1 kmh=52 drawn=1260 updateMs=1.2 renderMs=2210
+[CueDiag] L5_180 f=12 s=190.7 d=2.05 holding=False kmh=53 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_180 f=12 t=0.40 s=190.7 d=2.1 kmh=53 drawn=1260 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=13 s=191.2 d=2.05 holding=False kmh=54 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_180 f=13 t=0.43 s=191.2 d=2.0 kmh=54 drawn=1257 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=14 s=191.7 d=2.04 holding=False kmh=55 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_180 f=14 t=0.47 s=191.7 d=2.0 kmh=55 drawn=1256 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=15 s=192.2 d=2.03 holding=False kmh=56 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_180 f=15 t=0.50 s=192.2 d=2.0 kmh=56 drawn=1258 updateMs=1.3 renderMs=0
+[CueDiag] L5_180 f=16 s=192.8 d=2.03 holding=False kmh=58 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_180 f=16 t=0.53 s=192.8 d=2.0 kmh=58 drawn=1255 updateMs=1.3 renderMs=0
+[CueDiag] L5_180 f=17 s=193.3 d=2.02 holding=False kmh=59 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=17 t=0.57 s=193.3 d=2.0 kmh=59 drawn=1259 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=18 s=193.9 d=2.02 holding=False kmh=60 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=18 t=0.60 s=193.9 d=2.0 kmh=60 drawn=1261 updateMs=1.4 renderMs=0
+[CueDiag] L5_180 f=19 s=194.4 d=2.01 holding=False kmh=61 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=19 t=0.63 s=194.4 d=2.0 kmh=61 drawn=1255 updateMs=1.3 renderMs=0
+[CueDiag] L5_180 f=20 s=195.0 d=2.01 holding=False kmh=62 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=20 t=0.67 s=195.0 d=2.0 kmh=62 drawn=1263 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=21 s=195.6 d=2.00 holding=False kmh=63 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=21 t=0.70 s=195.6 d=2.0 kmh=63 drawn=1266 updateMs=1.6 renderMs=0
+[CueDiag] L5_180 f=22 s=196.2 d=2.00 holding=False kmh=64 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=22 t=0.73 s=196.2 d=2.0 kmh=64 drawn=1258 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=23 s=196.8 d=1.99 holding=False kmh=66 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=23 t=0.77 s=196.8 d=2.0 kmh=66 drawn=1257 updateMs=1.9 renderMs=0
+[CueDiag] L5_180 f=24 s=197.4 d=1.99 holding=False kmh=67 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=24 t=0.80 s=197.4 d=2.0 kmh=67 drawn=1250 updateMs=1.3 renderMs=0
+[CueDiag] L5_180 f=25 s=198.0 d=1.98 holding=False kmh=68 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=25 t=0.83 s=198.0 d=2.0 kmh=68 drawn=1256 updateMs=1.3 renderMs=0
+[CueDiag] L5_180 f=26 s=198.7 d=1.98 holding=False kmh=69 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=26 t=0.87 s=198.7 d=2.0 kmh=69 drawn=1250 updateMs=1.5 renderMs=0
+[CueDiag] L5_180 f=27 s=199.3 d=1.98 holding=False kmh=70 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=27 t=0.90 s=199.3 d=2.0 kmh=70 drawn=1250 updateMs=1.5 renderMs=0
+[CueDiag] L5_180 f=28 s=200.0 d=1.97 holding=False kmh=71 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=28 t=0.93 s=200.0 d=2.0 kmh=71 drawn=1249 updateMs=1.3 renderMs=0
+[CueDiag] L5_180 f=29 s=200.6 d=1.97 holding=False kmh=72 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[PoseDiag] L5_180 f=29 s=200.6 grounded=True vy=0.09 y=0.69 root=359.7,0.0 shell=357.5,0.1 Wheel.FL=(709,400) r=38px local=(-0.81,0.38,1.41) Wheel.FR=(709,408) r=42px local=(0.81,0.38,1.42) Wheel.RL=(436,402) r=38px local=(-0.82,0.38,-1.42) Wheel.RR=(414,410) r=42px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=29 t=0.97 s=200.6 d=2.0 kmh=72 drawn=1252 updateMs=9.4 renderMs=2120
+[CueDiag] L5_180 f=30 s=201.3 d=1.97 holding=False kmh=74 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=30 t=1.00 s=201.3 d=2.0 kmh=74 drawn=1248 updateMs=1.3 renderMs=0
+[CueDiag] L5_180 f=31 s=202.0 d=1.96 holding=False kmh=75 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=31 t=1.03 s=202.0 d=2.0 kmh=75 drawn=1245 updateMs=1.3 renderMs=0
+[CueDiag] L5_180 f=32 s=202.7 d=1.96 holding=False kmh=76 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=32 t=1.07 s=202.7 d=2.0 kmh=76 drawn=1243 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=33 s=203.4 d=1.96 holding=False kmh=77 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=33 t=1.10 s=203.4 d=2.0 kmh=77 drawn=1241 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=34 s=204.1 d=1.96 holding=False kmh=78 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=34 t=1.13 s=204.1 d=2.0 kmh=78 drawn=1233 updateMs=1.3 renderMs=0
+[CueDiag] L5_180 f=35 s=204.9 d=1.95 holding=False kmh=79 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=35 t=1.17 s=204.9 d=2.0 kmh=79 drawn=1239 updateMs=17.5 renderMs=0
+[CueDiag] L5_180 f=36 s=205.6 d=1.95 holding=False kmh=80 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=36 t=1.20 s=205.6 d=2.0 kmh=80 drawn=1237 updateMs=22.5 renderMs=0
+[CueDiag] L5_180 f=37 s=206.4 d=1.95 holding=False kmh=81 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=37 t=1.23 s=206.4 d=1.9 kmh=81 drawn=1239 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=38 s=207.1 d=1.95 holding=False kmh=82 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=38 t=1.27 s=207.1 d=1.9 kmh=82 drawn=1234 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=39 s=207.9 d=1.95 holding=False kmh=83 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=39 t=1.30 s=207.9 d=1.9 kmh=83 drawn=1237 updateMs=1.3 renderMs=0
+[CueDiag] L5_180 f=40 s=208.7 d=1.95 holding=False kmh=85 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=40 t=1.33 s=208.7 d=1.9 kmh=85 drawn=1241 updateMs=1.4 renderMs=0
+[CueDiag] L5_180 f=41 s=209.5 d=1.94 holding=False kmh=86 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=41 t=1.37 s=209.5 d=1.9 kmh=86 drawn=1242 updateMs=1.3 renderMs=0
+[CueDiag] L5_180 f=42 s=210.3 d=1.94 holding=False kmh=87 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[PoseDiag] L5_180 f=42 s=210.3 grounded=True vy=0.11 y=0.73 root=359.7,0.0 shell=357.5,0.1 Wheel.FL=(692,401) r=38px local=(-0.81,0.38,1.41) Wheel.FR=(691,409) r=41px local=(0.81,0.38,1.42) Wheel.RL=(426,403) r=38px local=(-0.82,0.38,-1.42) Wheel.RR=(403,410) r=41px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=42 t=1.40 s=210.3 d=1.9 kmh=87 drawn=1246 updateMs=1.3 renderMs=1782
+[CueDiag] L5_180 f=43 s=211.1 d=1.94 holding=False kmh=88 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=43 t=1.43 s=211.1 d=1.9 kmh=88 drawn=1245 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=44 s=211.9 d=1.94 holding=False kmh=89 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=44 t=1.47 s=211.9 d=1.9 kmh=89 drawn=1249 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=45 s=212.7 d=1.94 holding=False kmh=90 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=45 t=1.50 s=212.7 d=1.9 kmh=90 drawn=1247 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=46 s=213.6 d=1.94 holding=False kmh=91 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=46 t=1.53 s=213.6 d=1.9 kmh=91 drawn=1247 updateMs=1.9 renderMs=0
+[CueDiag] L5_180 f=47 s=214.4 d=1.94 holding=False kmh=92 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=47 t=1.57 s=214.4 d=1.9 kmh=92 drawn=1245 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=48 s=215.3 d=1.94 holding=False kmh=93 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=48 t=1.60 s=215.3 d=1.9 kmh=93 drawn=1245 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=49 s=216.1 d=1.94 holding=False kmh=94 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=49 t=1.63 s=216.1 d=1.9 kmh=94 drawn=1239 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=50 s=217.0 d=1.94 holding=False kmh=95 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=50 t=1.67 s=217.0 d=1.9 kmh=95 drawn=1235 updateMs=1.4 renderMs=0
+[CueDiag] L5_180 f=51 s=217.9 d=1.94 holding=False kmh=96 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=51 t=1.70 s=217.9 d=1.9 kmh=96 drawn=1235 updateMs=1.5 renderMs=0
+[CueDiag] L5_180 f=52 s=218.8 d=1.94 holding=False kmh=97 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=52 t=1.73 s=218.8 d=1.9 kmh=97 drawn=1230 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=53 s=219.7 d=1.94 holding=False kmh=98 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=53 t=1.77 s=219.7 d=1.9 kmh=98 drawn=1227 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=54 s=220.6 d=1.94 holding=False kmh=99 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[PoseDiag] L5_180 f=54 s=220.6 grounded=True vy=0.12 y=0.78 root=359.7,0.0 shell=357.5,0.1 Wheel.FL=(678,402) r=37px local=(-0.81,0.38,1.41) Wheel.FR=(675,410) r=40px local=(0.81,0.38,1.42) Wheel.RL=(417,403) r=37px local=(-0.82,0.38,-1.42) Wheel.RR=(393,411) r=40px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=54 t=1.80 s=220.6 d=1.9 kmh=99 drawn=1230 updateMs=1.3 renderMs=2005
+[CueDiag] L5_180 f=55 s=221.5 d=1.94 holding=False kmh=100 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=55 t=1.83 s=221.5 d=1.9 kmh=100 drawn=1220 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=56 s=222.5 d=1.94 holding=False kmh=101 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=56 t=1.87 s=222.5 d=1.9 kmh=101 drawn=1223 updateMs=12.1 renderMs=0
+[CueDiag] L5_180 f=57 s=223.4 d=1.95 holding=False kmh=102 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=57 t=1.90 s=223.4 d=1.9 kmh=102 drawn=1214 updateMs=12.4 renderMs=0
+[CueDiag] L5_180 f=58 s=224.4 d=1.95 holding=False kmh=103 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=58 t=1.93 s=224.4 d=1.9 kmh=103 drawn=1211 updateMs=1.3 renderMs=0
+[CueDiag] L5_180 f=59 s=225.3 d=1.95 holding=False kmh=104 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=59 t=1.97 s=225.3 d=1.9 kmh=104 drawn=1206 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=60 s=226.3 d=1.95 holding=False kmh=105 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[DriveDiag] L5_180 f=60 t=2.00 s=226.3 d=1.9 kmh=105 drawn=1209 updateMs=1.5 renderMs=0
+[CueDiag] L5_180 f=61 s=227.3 d=1.95 holding=False kmh=106 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.06
+[DriveDiag] L5_180 f=61 t=2.03 s=227.3 d=1.9 kmh=106 drawn=1210 updateMs=1.3 renderMs=0
+[CueDiag] L5_180 f=62 s=228.3 d=1.95 holding=False kmh=107 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.05
+[DriveDiag] L5_180 f=62 t=2.07 s=228.3 d=1.9 kmh=107 drawn=1209 updateMs=1.3 renderMs=0
+[CueDiag] L5_180 f=63 s=229.2 d=1.95 holding=False kmh=108 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.04
+[DriveDiag] L5_180 f=63 t=2.10 s=229.2 d=1.9 kmh=108 drawn=1217 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=64 s=230.3 d=1.95 holding=False kmh=109 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.03
+[PoseDiag] L5_180 f=64 s=230.3 grounded=True vy=0.13 y=0.82 root=359.8,0.0 shell=357.5,360.0 Wheel.FL=(667,403) r=36px local=(-0.81,0.38,1.41) Wheel.FR=(664,410) r=39px local=(0.81,0.38,1.42) Wheel.RL=(409,404) r=36px local=(-0.82,0.38,-1.42) Wheel.RR=(386,411) r=39px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=64 t=2.13 s=230.3 d=1.9 kmh=109 drawn=1217 updateMs=1.3 renderMs=1930
+[CueDiag] L5_180 f=65 s=231.3 d=1.95 holding=False kmh=110 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_180 f=65 t=2.17 s=231.3 d=1.9 kmh=110 drawn=1212 updateMs=12.5 renderMs=0
+[CueDiag] L5_180 f=66 s=232.3 d=1.94 holding=False kmh=111 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_180 f=66 t=2.20 s=232.3 d=1.9 kmh=111 drawn=1220 updateMs=63.1 renderMs=0
+[CueDiag] L5_180 f=67 s=233.3 d=1.94 holding=False kmh=112 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=67 t=2.23 s=233.3 d=1.9 kmh=112 drawn=1213 updateMs=11.8 renderMs=4
+[CueDiag] L5_180 f=68 s=234.4 d=1.93 holding=False kmh=112 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=68 t=2.27 s=234.4 d=1.9 kmh=112 drawn=1215 updateMs=1.4 renderMs=0
+[CueDiag] L5_180 f=69 s=235.4 d=1.93 holding=False kmh=113 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=69 t=2.30 s=235.4 d=1.9 kmh=113 drawn=1213 updateMs=1.2 renderMs=0
+[CueDiag] L5_180 f=70 s=236.5 d=1.92 holding=False kmh=114 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=70 t=2.33 s=236.5 d=1.9 kmh=114 drawn=1212 updateMs=1.3 renderMs=0
+[CueDiag] L5_180 f=71 s=237.5 d=1.92 holding=False kmh=115 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=71 t=2.37 s=237.5 d=1.9 kmh=115 drawn=1207 updateMs=1.4 renderMs=0
+[CueDiag] L5_180 f=72 s=238.6 d=1.91 holding=False kmh=116 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=72 t=2.40 s=238.6 d=1.9 kmh=116 drawn=1196 updateMs=2.2 renderMs=0
+[CueDiag] L5_180 f=73 s=239.7 d=1.91 holding=False kmh=117 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=73 t=2.43 s=239.7 d=1.9 kmh=117 drawn=1187 updateMs=1.4 renderMs=0
+[CueDiag] L5_180 f=74 s=240.8 d=1.90 holding=False kmh=118 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[PoseDiag] L5_180 f=74 s=240.8 grounded=True vy=0.13 y=0.86 root=359.8,0.0 shell=357.5,359.8 Wheel.FL=(692,399) r=36px local=(-0.81,0.38,1.41) Wheel.FR=(640,409) r=39px local=(0.81,0.38,1.42) Wheel.RL=(462,395) r=35px local=(-0.82,0.38,-1.42) Wheel.RR=(395,404) r=37px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=74 t=2.47 s=240.8 d=1.9 kmh=118 drawn=1187 updateMs=18.1 renderMs=1841
+[CueDiag] L5_180 f=75 s=241.9 d=1.89 holding=False kmh=119 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=75 t=2.50 s=241.9 d=1.9 kmh=119 drawn=1205 updateMs=7.9 renderMs=0
+[CueDiag] L5_180 f=76 s=243.0 d=1.89 holding=False kmh=120 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=76 t=2.53 s=243.0 d=1.9 kmh=120 drawn=1213 updateMs=10.4 renderMs=0
+[CueDiag] L5_180 f=77 s=244.1 d=1.88 holding=False kmh=121 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=77 t=2.57 s=244.1 d=1.9 kmh=121 drawn=1224 updateMs=11.3 renderMs=0
+[CueDiag] L5_180 f=78 s=245.2 d=1.88 holding=False kmh=121 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=78 t=2.60 s=245.2 d=1.9 kmh=121 drawn=1244 updateMs=11.0 renderMs=0
+[CueDiag] L5_180 f=79 s=246.3 d=1.87 holding=False kmh=122 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=79 t=2.63 s=246.3 d=1.9 kmh=122 drawn=1262 updateMs=6.2 renderMs=0
+[CueDiag] L5_180 f=80 s=247.5 d=1.86 holding=False kmh=123 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=80 t=2.67 s=247.5 d=1.9 kmh=123 drawn=1267 updateMs=13.5 renderMs=0
+[CueDiag] L5_180 f=81 s=248.6 d=1.86 holding=False kmh=124 active=True waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=81 t=2.70 s=248.6 d=1.9 kmh=124 drawn=1230 updateMs=13.1 renderMs=0
+[CueDiag] L5_180 f=82 s=249.8 d=1.85 holding=False kmh=125 active=True waited=0.13 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=82 t=2.73 s=249.8 d=1.9 kmh=125 drawn=1215 updateMs=10.4 renderMs=0
+[CueDiag] L5_180 f=83 s=249.8 d=1.85 holding=False kmh=125 active=True waited=0.13 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=83 t=2.77 s=249.8 d=1.9 kmh=125 drawn=1223 updateMs=11.8 renderMs=0
+[CueDiag] HUD frame: /home/user/one-last-drive/Builds/LookTest/drift/p5_bend/frames/L5_180_cuehud0.png
+[CueDiag] L5_180 f=84 s=250.4 d=1.85 holding=False kmh=125 active=True waited=0.20 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[PoseDiag] L5_180 f=84 s=250.4 grounded=True vy=0.13 y=0.90 root=359.8,0.0 shell=357.5,360.0 Wheel.FL=(751,354) r=16px local=(-0.81,0.38,1.41) Wheel.FR=(687,355) r=16px local=(0.81,0.38,1.42) Wheel.RL=(730,345) r=15px local=(-0.82,0.38,-1.42) Wheel.RR=(668,346) r=15px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=84 t=2.80 s=250.4 d=1.8 kmh=125 drawn=1223 updateMs=3848.9 renderMs=945
+[CueDiag] L5_180 f=85 s=250.4 d=1.85 holding=False kmh=125 active=True waited=0.20 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=85 t=2.83 s=250.4 d=1.8 kmh=125 drawn=1236 updateMs=14.1 renderMs=0
+[CueDiag] L5_180 f=86 s=250.9 d=1.84 holding=False kmh=126 active=True waited=0.27 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=86 t=2.87 s=250.9 d=1.8 kmh=126 drawn=1238 updateMs=12.8 renderMs=0
+[CueDiag] L5_180 f=87 s=250.9 d=1.84 holding=False kmh=126 active=True waited=0.27 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=87 t=2.90 s=250.9 d=1.8 kmh=126 drawn=1237 updateMs=20.9 renderMs=0
+[CueDiag] HUD frame: /home/user/one-last-drive/Builds/LookTest/drift/p5_bend/frames/L5_180_cuehud1.png
+[CueDiag] L5_180 f=88 s=251.5 d=1.84 holding=False kmh=126 active=True waited=0.33 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=88 t=2.93 s=251.5 d=1.8 kmh=126 drawn=1241 updateMs=3570.6 renderMs=0
+[CueDiag] L5_180 f=89 s=251.5 d=1.84 holding=False kmh=126 active=True waited=0.33 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=89 t=2.97 s=251.5 d=1.8 kmh=126 drawn=1237 updateMs=10.5 renderMs=0
+[CueDiag] L5_180 f=90 s=252.1 d=1.84 holding=False kmh=126 active=True waited=0.40 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=90 t=3.00 s=252.1 d=1.8 kmh=126 drawn=1244 updateMs=1.5 renderMs=0
+[CueDiag] L5_180 f=91 s=252.1 d=1.84 holding=False kmh=126 active=True waited=0.40 timeScale=0.25 tap=True drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=91 t=3.03 s=252.1 d=1.8 kmh=126 drawn=1243 updateMs=1.1 renderMs=0
+[CueDiag] L5_180 f=92 s=252.7 d=1.84 holding=True kmh=127 active=False waited=0.47 timeScale=0.25 tap=True drifting=True yawRate=0.01
+[DriveDiag] L5_180 f=92 t=3.07 s=252.7 d=1.8 kmh=127 drawn=1252 updateMs=1.9 renderMs=0
+[CueDiag] L5_180 f=93 s=252.7 d=1.84 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=True drifting=True yawRate=0.01
+[DriveDiag] L5_180 f=93 t=3.10 s=252.7 d=1.8 kmh=127 drawn=1250 updateMs=1.1 renderMs=0
+[CueDiag] L5_180 f=94 s=253.9 d=1.83 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=True drifting=True yawRate=0.02
+[DriveDiag] L5_180 f=94 t=3.13 s=253.9 d=1.8 kmh=127 drawn=1246 updateMs=2.3 renderMs=0
+[CueDiag] L5_180 cue ended after 0.47 real s, tapped=True
+[CueDiag] L5_180 f=95 s=255.0 d=1.82 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.02
+[DriveDiag] L5_180 f=95 t=3.17 s=255.0 d=1.8 kmh=127 drawn=1256 updateMs=6.6 renderMs=0
+[CueDiag] L5_180 f=96 s=256.2 d=1.82 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.01
+[DriveDiag] L5_180 f=96 t=3.20 s=256.2 d=1.8 kmh=127 drawn=1247 updateMs=18.6 renderMs=0
+[CueDiag] L5_180 f=97 s=257.4 d=1.81 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.03
+[DriveDiag] L5_180 f=97 t=3.23 s=257.4 d=1.8 kmh=128 drawn=1243 updateMs=24.3 renderMs=0
+[CueDiag] L5_180 f=98 s=258.6 d=1.81 holding=True kmh=122 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.06
+[DriveDiag] L5_180 f=98 t=3.27 s=258.6 d=1.8 kmh=122 drawn=1235 updateMs=36.6 renderMs=0
+[CueDiag] L5_180 f=99 s=259.7 d=1.80 holding=True kmh=121 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.07
+[DriveDiag] L5_180 f=99 t=3.30 s=259.7 d=1.8 kmh=121 drawn=1211 updateMs=19.5 renderMs=0
+[CueDiag] L5_180 f=100 s=260.8 d=1.80 holding=True kmh=121 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.04
+[PoseDiag] L5_180 f=100 s=260.8 grounded=True vy=0.12 y=0.94 root=359.8,0.0 shell=359.2,0.0 Wheel.FL=(745,346) r=14px local=(-0.81,0.38,1.41) Wheel.FR=(688,346) r=14px local=(0.81,0.38,1.42) Wheel.RL=(745,338) r=14px local=(-0.82,0.38,-1.42) Wheel.RR=(689,338) r=14px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=100 t=3.33 s=260.8 d=1.8 kmh=121 drawn=1199 updateMs=21.2 renderMs=2466
+[CueDiag] L5_180 f=101 s=262.0 d=1.79 holding=True kmh=121 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.03
+[DriveDiag] L5_180 f=101 t=3.37 s=262.0 d=1.8 kmh=121 drawn=1179 updateMs=12.5 renderMs=0
+[CueDiag] L5_180 f=102 s=263.1 d=1.79 holding=True kmh=122 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.02
+[DriveDiag] L5_180 f=102 t=3.40 s=263.1 d=1.8 kmh=122 drawn=1166 updateMs=1.9 renderMs=0
+[CueDiag] L5_180 f=103 s=264.2 d=1.78 holding=True kmh=122 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.02
+[DriveDiag] L5_180 f=103 t=3.43 s=264.2 d=1.8 kmh=122 drawn=1165 updateMs=5.9 renderMs=0
+[CueDiag] L5_180 f=104 s=265.3 d=1.77 holding=True kmh=122 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.05
+[DriveDiag] L5_180 f=104 t=3.47 s=265.3 d=1.8 kmh=122 drawn=1156 updateMs=12.0 renderMs=0
+[CueDiag] L5_180 f=105 s=266.5 d=1.77 holding=True kmh=122 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.11
+[DriveDiag] L5_180 f=105 t=3.50 s=266.5 d=1.8 kmh=122 drawn=1151 updateMs=7.2 renderMs=0
+[CueDiag] L5_180 f=106 s=267.6 d=1.76 holding=True kmh=123 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.18
+[DriveDiag] L5_180 f=106 t=3.53 s=267.6 d=1.8 kmh=123 drawn=1153 updateMs=29.4 renderMs=0
+[CueDiag] L5_180 f=107 s=268.7 d=1.75 holding=True kmh=123 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.25
+[DriveDiag] L5_180 f=107 t=3.57 s=268.7 d=1.8 kmh=123 drawn=1153 updateMs=8.2 renderMs=0
+[CueDiag] L5_180 f=108 s=269.9 d=1.74 holding=True kmh=123 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.32
+[DriveDiag] L5_180 f=108 t=3.60 s=269.9 d=1.7 kmh=123 drawn=1152 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=109 s=271.0 d=1.73 holding=True kmh=124 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.39
+[PoseDiag] L5_180 f=109 s=271.0 grounded=True vy=0.11 y=0.97 root=359.8,0.0 shell=0.4,359.9 Wheel.FL=(759,352) r=20px local=(-0.81,0.38,1.41) Wheel.FR=(678,352) r=20px local=(0.81,0.38,1.42) Wheel.RL=(755,339) r=20px local=(-0.82,0.38,-1.42) Wheel.RR=(675,339) r=20px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=109 t=3.63 s=271.0 d=1.7 kmh=124 drawn=1152 updateMs=2.2 renderMs=2193
+[CueDiag] L5_180 f=110 s=272.2 d=1.72 holding=True kmh=124 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.44
+[DriveDiag] L5_180 f=110 t=3.67 s=272.2 d=1.7 kmh=124 drawn=1152 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=111 s=273.3 d=1.71 holding=True kmh=124 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.47
+[DriveDiag] L5_180 f=111 t=3.70 s=273.3 d=1.7 kmh=124 drawn=1152 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=112 s=274.5 d=1.69 holding=True kmh=124 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.49
+[DriveDiag] L5_180 f=112 t=3.73 s=274.5 d=1.7 kmh=124 drawn=1152 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=113 s=275.6 d=1.67 holding=True kmh=124 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.51
+[DriveDiag] L5_180 f=113 t=3.77 s=275.6 d=1.7 kmh=124 drawn=1152 updateMs=2.6 renderMs=0
+[CueDiag] L5_180 f=114 s=276.8 d=1.64 holding=True kmh=124 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.51
+[DriveDiag] L5_180 f=114 t=3.80 s=276.8 d=1.6 kmh=124 drawn=1152 updateMs=1.9 renderMs=0
+[CueDiag] L5_180 f=115 s=278.0 d=1.61 holding=True kmh=124 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.50
+[DriveDiag] L5_180 f=115 t=3.83 s=278.0 d=1.6 kmh=124 drawn=1152 updateMs=1.9 renderMs=0
+[CueDiag] L5_180 f=116 s=279.1 d=1.58 holding=True kmh=124 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.49
+[DriveDiag] L5_180 f=116 t=3.87 s=279.1 d=1.6 kmh=124 drawn=1152 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=117 s=280.3 d=1.54 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.47
+[PoseDiag] L5_180 f=117 s=280.3 grounded=True vy=0.10 y=1.00 root=359.8,0.0 shell=359.1,358.9 Wheel.FL=(777,356) r=23px local=(-0.81,0.38,1.41) Wheel.FR=(682,357) r=24px local=(0.81,0.38,1.42) Wheel.RL=(751,340) r=23px local=(-0.82,0.38,-1.42) Wheel.RR=(658,341) r=23px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=117 t=3.90 s=280.3 d=1.5 kmh=125 drawn=1152 updateMs=1.8 renderMs=2365
+[CueDiag] L5_180 f=118 s=281.4 d=1.50 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.46
+[DriveDiag] L5_180 f=118 t=3.93 s=281.4 d=1.5 kmh=125 drawn=1152 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=119 s=282.6 d=1.46 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.43
+[DriveDiag] L5_180 f=119 t=3.97 s=282.6 d=1.5 kmh=125 drawn=1152 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=120 s=283.8 d=1.42 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.41
+[DriveDiag] L5_180 f=120 t=4.00 s=283.8 d=1.4 kmh=125 drawn=1152 updateMs=1.9 renderMs=0
+[CueDiag] L5_180 f=121 s=284.9 d=1.39 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.39
+[DriveDiag] L5_180 f=121 t=4.03 s=284.9 d=1.4 kmh=125 drawn=1152 updateMs=1.9 renderMs=0
+[CueDiag] L5_180 f=122 s=286.1 d=1.36 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.37
+[DriveDiag] L5_180 f=122 t=4.07 s=286.1 d=1.4 kmh=125 drawn=1152 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=123 s=287.2 d=1.33 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.35
+[DriveDiag] L5_180 f=123 t=4.10 s=287.2 d=1.3 kmh=125 drawn=1160 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=124 s=288.4 d=1.30 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.33
+[DriveDiag] L5_180 f=124 t=4.13 s=288.4 d=1.3 kmh=125 drawn=1185 updateMs=2.2 renderMs=0
+[CueDiag] L5_180 f=125 s=289.6 d=1.28 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.31
+[DriveDiag] L5_180 f=125 t=4.17 s=289.6 d=1.3 kmh=125 drawn=1217 updateMs=2.6 renderMs=0
+[CueDiag] L5_180 f=126 s=290.7 d=1.25 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.29
+[PoseDiag] L5_180 f=126 s=290.7 grounded=True vy=0.10 y=1.03 root=359.8,0.0 shell=358.9,357.2 Wheel.FL=(804,366) r=28px local=(-0.81,0.38,1.41) Wheel.FR=(692,364) r=29px local=(0.81,0.38,1.42) Wheel.RL=(745,342) r=27px local=(-0.82,0.38,-1.42) Wheel.RR=(637,341) r=27px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=126 t=4.20 s=290.7 d=1.3 kmh=125 drawn=1236 updateMs=2.6 renderMs=2877
+[CueDiag] L5_180 f=127 s=291.9 d=1.22 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.28
+[DriveDiag] L5_180 f=127 t=4.23 s=291.9 d=1.2 kmh=125 drawn=1254 updateMs=2.8 renderMs=0
+[CueDiag] L5_180 f=128 s=293.1 d=1.20 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.26
+[DriveDiag] L5_180 f=128 t=4.27 s=293.1 d=1.2 kmh=125 drawn=1281 updateMs=2.2 renderMs=0
+[CueDiag] L5_180 f=129 s=294.2 d=1.18 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.25
+[DriveDiag] L5_180 f=129 t=4.30 s=294.2 d=1.2 kmh=125 drawn=1258 updateMs=2.3 renderMs=0
+[CueDiag] L5_180 f=130 s=295.4 d=1.16 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.24
+[DriveDiag] L5_180 f=130 t=4.33 s=295.4 d=1.2 kmh=125 drawn=1230 updateMs=2.1 renderMs=0
+[CueDiag] L5_180 f=131 s=296.6 d=1.14 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.23
+[DriveDiag] L5_180 f=131 t=4.37 s=296.6 d=1.1 kmh=125 drawn=1259 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=132 s=297.8 d=1.12 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.22
+[DriveDiag] L5_180 f=132 t=4.40 s=297.8 d=1.1 kmh=125 drawn=1243 updateMs=3.1 renderMs=0
+[CueDiag] L5_180 f=133 s=298.9 d=1.10 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.22
+[DriveDiag] L5_180 f=133 t=4.43 s=298.9 d=1.1 kmh=125 drawn=1247 updateMs=1.6 renderMs=0
+[CueDiag] L5_180 f=134 s=300.1 d=1.09 holding=True kmh=125 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.21
+[PoseDiag] L5_180 f=134 s=300.1 grounded=True vy=0.10 y=1.06 root=359.8,0.0 shell=358.9,357.0 Wheel.FL=(1126,437) r=77px local=(-0.81,0.38,1.41) Wheel.FR=(913,432) r=89px local=(0.81,0.38,1.42) Wheel.RL=(755,365) r=62px local=(-0.82,0.38,-1.42) Wheel.RR=(547,352) r=69px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=134 t=4.47 s=300.1 d=1.1 kmh=125 drawn=1252 updateMs=794.7 renderMs=907
+[CueDiag] L5_180 f=135 s=301.3 d=1.07 holding=True kmh=126 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.21
+[DriveDiag] L5_180 f=135 t=4.50 s=301.3 d=1.1 kmh=126 drawn=1248 updateMs=2.2 renderMs=0
+[CueDiag] L5_180 f=136 s=302.5 d=1.06 holding=True kmh=126 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.21
+[DriveDiag] L5_180 f=136 t=4.53 s=302.5 d=1.1 kmh=126 drawn=1244 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=137 s=303.6 d=1.04 holding=True kmh=126 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.21
+[DriveDiag] L5_180 f=137 t=4.57 s=303.6 d=1.0 kmh=126 drawn=1251 updateMs=1.6 renderMs=0
+[CueDiag] L5_180 f=138 s=304.8 d=1.03 holding=True kmh=126 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.21
+[DriveDiag] L5_180 f=138 t=4.60 s=304.8 d=1.0 kmh=126 drawn=1259 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=139 s=306.0 d=1.02 holding=True kmh=126 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.21
+[DriveDiag] L5_180 f=139 t=4.63 s=306.0 d=1.0 kmh=126 drawn=1265 updateMs=2.2 renderMs=0
+[CueDiag] L5_180 f=140 s=307.2 d=1.01 holding=True kmh=126 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.21
+[DriveDiag] L5_180 f=140 t=4.67 s=307.2 d=1.0 kmh=126 drawn=1264 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=141 s=308.4 d=1.00 holding=True kmh=126 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.21
+[DriveDiag] L5_180 f=141 t=4.70 s=308.4 d=1.0 kmh=126 drawn=1259 updateMs=1.6 renderMs=0
+[CueDiag] L5_180 f=142 s=309.6 d=0.99 holding=True kmh=126 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.22
+[DriveDiag] L5_180 f=142 t=4.73 s=309.6 d=1.0 kmh=126 drawn=1250 updateMs=1.6 renderMs=0
+[CueDiag] L5_180 f=143 s=310.7 d=0.99 holding=True kmh=126 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.22
+[PoseDiag] L5_180 f=143 s=310.7 grounded=True vy=0.11 y=1.09 root=359.8,0.0 shell=359.0,357.0 Wheel.FL=(1048,417) r=63px local=(-0.81,0.38,1.41) Wheel.FR=(875,412) r=72px local=(0.81,0.38,1.42) Wheel.RL=(749,358) r=50px local=(-0.82,0.38,-1.42) Wheel.RR=(580,348) r=56px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=143 t=4.77 s=310.7 d=1.0 kmh=126 drawn=1242 updateMs=2.1 renderMs=1621
+[CueDiag] L5_180 f=144 s=311.9 d=0.98 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.22
+[DriveDiag] L5_180 f=144 t=4.80 s=311.9 d=1.0 kmh=127 drawn=1239 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=145 s=313.1 d=0.98 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.22
+[DriveDiag] L5_180 f=145 t=4.83 s=313.1 d=1.0 kmh=127 drawn=1235 updateMs=2.4 renderMs=0
+[CueDiag] L5_180 f=146 s=314.3 d=0.98 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.23
+[DriveDiag] L5_180 f=146 t=4.87 s=314.3 d=1.0 kmh=127 drawn=1239 updateMs=2.5 renderMs=0
+[CueDiag] L5_180 f=147 s=315.5 d=0.98 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.23
+[DriveDiag] L5_180 f=147 t=4.90 s=315.5 d=1.0 kmh=127 drawn=1243 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=148 s=316.7 d=0.98 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.23
+[DriveDiag] L5_180 f=148 t=4.93 s=316.7 d=1.0 kmh=127 drawn=1252 updateMs=2.2 renderMs=0
+[CueDiag] L5_180 f=149 s=317.9 d=0.98 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.24
+[DriveDiag] L5_180 f=149 t=4.97 s=317.9 d=1.0 kmh=127 drawn=1266 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=150 s=319.1 d=0.98 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.24
+[DriveDiag] L5_180 f=150 t=5.00 s=319.1 d=1.0 kmh=127 drawn=1274 updateMs=2.2 renderMs=0
+[CueDiag] L5_180 f=151 s=320.3 d=0.99 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.24
+[PoseDiag] L5_180 f=151 s=320.3 grounded=True vy=0.11 y=1.12 root=359.8,0.0 shell=359.0,357.0 Wheel.FL=(1038,414) r=61px local=(-0.81,0.38,1.41) Wheel.FR=(871,410) r=70px local=(0.81,0.38,1.42) Wheel.RL=(747,357) r=49px local=(-0.82,0.38,-1.42) Wheel.RR=(584,347) r=54px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=151 t=5.03 s=320.3 d=1.0 kmh=127 drawn=1282 updateMs=1.8 renderMs=1847
+[CueDiag] L5_180 f=152 s=321.5 d=0.99 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.25
+[DriveDiag] L5_180 f=152 t=5.07 s=321.5 d=1.0 kmh=127 drawn=1285 updateMs=2.7 renderMs=0
+[CueDiag] L5_180 f=153 s=322.6 d=1.00 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.25
+[DriveDiag] L5_180 f=153 t=5.10 s=322.6 d=1.0 kmh=127 drawn=1282 updateMs=3.3 renderMs=0
+[CueDiag] L5_180 f=154 s=323.8 d=1.01 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.25
+[DriveDiag] L5_180 f=154 t=5.13 s=323.8 d=1.0 kmh=127 drawn=1281 updateMs=2.2 renderMs=0
+[CueDiag] L5_180 f=155 s=325.0 d=1.02 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.26
+[DriveDiag] L5_180 f=155 t=5.17 s=325.0 d=1.0 kmh=127 drawn=1279 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=156 s=326.2 d=1.03 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.26
+[DriveDiag] L5_180 f=156 t=5.20 s=326.2 d=1.0 kmh=127 drawn=1294 updateMs=2.2 renderMs=0
+[CueDiag] L5_180 f=157 s=327.4 d=1.04 holding=True kmh=127 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.26
+[DriveDiag] L5_180 f=157 t=5.23 s=327.4 d=1.0 kmh=127 drawn=1292 updateMs=2.2 renderMs=0
+[CueDiag] L5_180 f=158 s=328.6 d=1.06 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.26
+[DriveDiag] L5_180 f=158 t=5.27 s=328.6 d=1.1 kmh=128 drawn=1301 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=159 s=329.8 d=1.07 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.26
+[DriveDiag] L5_180 f=159 t=5.30 s=329.8 d=1.1 kmh=128 drawn=1298 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=160 s=331.0 d=1.09 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.27
+[PoseDiag] L5_180 f=160 s=331.0 grounded=True vy=0.11 y=1.15 root=359.8,0.0 shell=359.0,357.0 Wheel.FL=(1036,414) r=60px local=(-0.81,0.38,1.41) Wheel.FR=(872,409) r=69px local=(0.81,0.38,1.42) Wheel.RL=(745,357) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(584,347) r=54px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=160 t=5.33 s=331.0 d=1.1 kmh=128 drawn=1303 updateMs=1.8 renderMs=1595
+[CueDiag] L5_180 f=161 s=332.2 d=1.10 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.27
+[DriveDiag] L5_180 f=161 t=5.37 s=332.2 d=1.1 kmh=128 drawn=1311 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=162 s=333.4 d=1.12 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.27
+[DriveDiag] L5_180 f=162 t=5.40 s=333.4 d=1.1 kmh=128 drawn=1301 updateMs=2.1 renderMs=0
+[CueDiag] L5_180 f=163 s=334.6 d=1.14 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.27
+[DriveDiag] L5_180 f=163 t=5.43 s=334.6 d=1.1 kmh=128 drawn=1299 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=164 s=335.8 d=1.15 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.27
+[DriveDiag] L5_180 f=164 t=5.47 s=335.8 d=1.2 kmh=128 drawn=1299 updateMs=2.2 renderMs=0
+[CueDiag] L5_180 f=165 s=337.0 d=1.18 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.27
+[DriveDiag] L5_180 f=165 t=5.50 s=337.0 d=1.2 kmh=128 drawn=1293 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=166 s=338.2 d=1.20 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.28
+[DriveDiag] L5_180 f=166 t=5.53 s=338.2 d=1.2 kmh=128 drawn=1293 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=167 s=339.4 d=1.22 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.28
+[DriveDiag] L5_180 f=167 t=5.57 s=339.4 d=1.2 kmh=128 drawn=1288 updateMs=2.1 renderMs=0
+[CueDiag] L5_180 f=168 s=340.6 d=1.24 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.28
+[PoseDiag] L5_180 f=168 s=340.6 grounded=True vy=0.12 y=1.19 root=359.8,0.0 shell=359.0,357.0 Wheel.FL=(1036,413) r=60px local=(-0.81,0.38,1.41) Wheel.FR=(874,410) r=69px local=(0.81,0.38,1.42) Wheel.RL=(743,357) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(583,347) r=54px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=168 t=5.60 s=340.6 d=1.2 kmh=128 drawn=1284 updateMs=1.8 renderMs=1563
+[CueDiag] L5_180 f=169 s=341.8 d=1.26 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.28
+[DriveDiag] L5_180 f=169 t=5.63 s=341.8 d=1.3 kmh=128 drawn=1282 updateMs=2.6 renderMs=0
+[CueDiag] L5_180 f=170 s=343.0 d=1.29 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.28
+[DriveDiag] L5_180 f=170 t=5.67 s=343.0 d=1.3 kmh=128 drawn=1287 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=171 s=344.2 d=1.31 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.28
+[DriveDiag] L5_180 f=171 t=5.70 s=344.2 d=1.3 kmh=128 drawn=1277 updateMs=9.3 renderMs=0
+[CueDiag] L5_180 f=172 s=345.4 d=1.33 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.28
+[DriveDiag] L5_180 f=172 t=5.73 s=345.4 d=1.3 kmh=128 drawn=1276 updateMs=2.5 renderMs=0
+[CueDiag] L5_180 f=173 s=346.6 d=1.36 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.28
+[DriveDiag] L5_180 f=173 t=5.77 s=346.6 d=1.4 kmh=128 drawn=1273 updateMs=2.8 renderMs=0
+[CueDiag] L5_180 f=174 s=347.8 d=1.38 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.28
+[DriveDiag] L5_180 f=174 t=5.80 s=347.8 d=1.4 kmh=128 drawn=1265 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=175 s=349.0 d=1.41 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.28
+[DriveDiag] L5_180 f=175 t=5.83 s=349.0 d=1.4 kmh=128 drawn=1260 updateMs=2.6 renderMs=0
+[CueDiag] L5_180 f=176 s=350.2 d=1.44 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.29
+[PoseDiag] L5_180 f=176 s=350.2 grounded=True vy=0.11 y=1.22 root=359.8,0.0 shell=359.0,357.0 Wheel.FL=(1036,413) r=60px local=(-0.81,0.38,1.41) Wheel.FR=(877,410) r=69px local=(0.81,0.38,1.42) Wheel.RL=(742,357) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(582,347) r=54px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=176 t=5.87 s=350.2 d=1.4 kmh=128 drawn=1253 updateMs=1.7 renderMs=1626
+[CueDiag] L5_180 f=177 s=351.5 d=1.46 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.29
+[DriveDiag] L5_180 f=177 t=5.90 s=351.5 d=1.5 kmh=128 drawn=1247 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=178 s=352.7 d=1.49 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.29
+[DriveDiag] L5_180 f=178 t=5.93 s=352.7 d=1.5 kmh=128 drawn=1244 updateMs=18.8 renderMs=0
+[CueDiag] L5_180 f=179 s=353.8 d=1.51 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.29
+[DriveDiag] L5_180 f=179 t=5.97 s=353.8 d=1.5 kmh=128 drawn=1244 updateMs=32.9 renderMs=0
+[CueDiag] L5_180 f=180 s=355.1 d=1.54 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.29
+[DriveDiag] L5_180 f=180 t=6.00 s=355.1 d=1.5 kmh=128 drawn=1236 updateMs=10.7 renderMs=0
+[CueDiag] L5_180 f=181 s=356.3 d=1.57 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.29
+[DriveDiag] L5_180 f=181 t=6.03 s=356.3 d=1.6 kmh=128 drawn=1244 updateMs=2.3 renderMs=0
+[CueDiag] L5_180 f=182 s=357.5 d=1.59 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.29
+[DriveDiag] L5_180 f=182 t=6.07 s=357.5 d=1.6 kmh=128 drawn=1241 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=183 s=358.7 d=1.62 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.29
+[DriveDiag] L5_180 f=183 t=6.10 s=358.7 d=1.6 kmh=128 drawn=1244 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=184 s=359.9 d=1.64 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.28
+[DriveDiag] L5_180 f=184 t=6.13 s=359.9 d=1.6 kmh=128 drawn=1242 updateMs=2.5 renderMs=0
+[CueDiag] L5_180 f=185 s=361.1 d=1.67 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.27
+[PoseDiag] L5_180 f=185 s=361.1 grounded=True vy=0.12 y=1.25 root=359.8,0.0 shell=359.0,357.0 Wheel.FL=(1036,413) r=60px local=(-0.81,0.38,1.41) Wheel.FR=(879,410) r=69px local=(0.81,0.38,1.42) Wheel.RL=(740,357) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(582,348) r=54px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=185 t=6.17 s=361.1 d=1.7 kmh=128 drawn=1238 updateMs=24.4 renderMs=1584
+[CueDiag] L5_180 f=186 s=362.3 d=1.70 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.24
+[DriveDiag] L5_180 f=186 t=6.20 s=362.3 d=1.7 kmh=128 drawn=1245 updateMs=25.0 renderMs=0
+[CueDiag] L5_180 f=187 s=363.5 d=1.72 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.20
+[DriveDiag] L5_180 f=187 t=6.23 s=363.5 d=1.7 kmh=128 drawn=1244 updateMs=1.9 renderMs=0
+[CueDiag] L5_180 f=188 s=364.7 d=1.75 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.11
+[DriveDiag] L5_180 f=188 t=6.27 s=364.7 d=1.8 kmh=128 drawn=1246 updateMs=1.8 renderMs=0
+[CueDiag] L5_180 f=189 s=365.9 d=1.78 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.03
+[DriveDiag] L5_180 f=189 t=6.30 s=365.9 d=1.8 kmh=128 drawn=1254 updateMs=2.0 renderMs=0
+[CueDiag] L5_180 f=190 s=367.1 d=1.80 holding=True kmh=128 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.06
+[DriveDiag] L5_180 f=190 t=6.33 s=367.1 d=1.8 kmh=128 drawn=1254 updateMs=1.9 renderMs=0
+[CueDiag] L5_180 f=191 s=368.3 d=1.83 holding=True kmh=129 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.13
+[DriveDiag] L5_180 f=191 t=6.37 s=368.3 d=1.8 kmh=129 drawn=1258 updateMs=5.2 renderMs=0
+[CueDiag] L5_180 f=192 s=369.5 d=1.86 holding=True kmh=129 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.19
+[DriveDiag] L5_180 f=192 t=6.40 s=369.5 d=1.9 kmh=129 drawn=1265 updateMs=17.0 renderMs=0
+[CueDiag] L5_180 f=193 s=370.7 d=1.89 holding=True kmh=130 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.23
+[PoseDiag] L5_180 f=193 s=370.7 grounded=True vy=0.12 y=1.28 root=359.8,0.0 shell=359.0,357.0 Wheel.FL=(1046,335) r=61px local=(-0.81,0.38,1.41) Wheel.FR=(878,371) r=69px local=(0.81,0.38,1.42) Wheel.RL=(757,349) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(595,378) r=54px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=193 t=6.43 s=370.7 d=1.9 kmh=130 drawn=1261 updateMs=18.0 renderMs=1578
+[CueDiag] L5_180 f=194 s=371.9 d=1.92 holding=True kmh=130 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.25
+[DriveDiag] L5_180 f=194 t=6.47 s=371.9 d=1.9 kmh=130 drawn=1257 updateMs=2.2 renderMs=0
+[CueDiag] L5_180 f=195 s=373.1 d=1.96 holding=True kmh=131 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.26
+[DriveDiag] L5_180 f=195 t=6.50 s=373.1 d=2.0 kmh=131 drawn=1257 updateMs=2.1 renderMs=0
+[CueDiag] L5_180 f=196 s=374.3 d=2.00 holding=True kmh=131 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.27
+[DriveDiag] L5_180 f=196 t=6.53 s=374.3 d=2.0 kmh=131 drawn=1256 updateMs=2.1 renderMs=0
+[CueDiag] L5_180 f=197 s=375.5 d=2.04 holding=True kmh=131 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.26
+[DriveDiag] L5_180 f=197 t=6.57 s=375.5 d=2.0 kmh=131 drawn=1251 updateMs=2.0 renderMs=0
+[CueDiag] L5_180 f=198 s=376.7 d=2.10 holding=True kmh=132 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.25
+[DriveDiag] L5_180 f=198 t=6.60 s=376.7 d=2.1 kmh=132 drawn=1252 updateMs=1.6 renderMs=0
+[CueDiag] L5_180 f=199 s=377.9 d=2.15 holding=True kmh=132 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.24
+[DriveDiag] L5_180 f=199 t=6.63 s=377.9 d=2.1 kmh=132 drawn=1251 updateMs=2.1 renderMs=0
+[CueDiag] L5_180 f=200 s=379.2 d=2.20 holding=False kmh=133 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.21
+[DriveDiag] L5_180 f=200 t=6.67 s=379.2 d=2.2 kmh=133 drawn=1251 updateMs=2.2 renderMs=0
+[CueDiag] L5_180 f=201 s=380.4 d=2.25 holding=False kmh=134 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.19
+[PoseDiag] L5_180 f=201 s=380.4 grounded=True vy=0.12 y=1.31 root=359.8,0.0 shell=359.1,357.0 Wheel.FL=(1008,322) r=47px local=(-0.81,0.38,1.41) Wheel.FR=(1017,377) r=54px local=(0.81,0.38,1.42) Wheel.RL=(676,339) r=45px local=(-0.82,0.38,-1.42) Wheel.RR=(634,393) r=51px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=201 t=6.70 s=380.4 d=2.3 kmh=134 drawn=1247 updateMs=8.2 renderMs=1937
+[CueDiag] L5_180 f=202 s=381.6 d=2.30 holding=False kmh=134 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.16
+[DriveDiag] L5_180 f=202 t=6.73 s=381.6 d=2.3 kmh=134 drawn=1244 updateMs=53.1 renderMs=0
+[CueDiag] L5_180 f=203 s=382.9 d=2.34 holding=False kmh=135 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.14
+[DriveDiag] L5_180 f=203 t=6.77 s=382.9 d=2.3 kmh=135 drawn=1242 updateMs=15.3 renderMs=0
+[CueDiag] L5_180 f=204 s=384.2 d=2.38 holding=False kmh=136 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.12
+[DriveDiag] L5_180 f=204 t=6.80 s=384.2 d=2.4 kmh=136 drawn=1235 updateMs=3.3 renderMs=0
+[CueDiag] L5_180 f=205 s=385.4 d=2.41 holding=False kmh=137 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.10
+[DriveDiag] L5_180 f=205 t=6.83 s=385.4 d=2.4 kmh=137 drawn=1233 updateMs=1.5 renderMs=0
+[CueDiag] L5_180 f=206 s=386.7 d=2.45 holding=False kmh=137 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.08
+[DriveDiag] L5_180 f=206 t=6.87 s=386.7 d=2.4 kmh=137 drawn=1225 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=207 s=388.0 d=2.48 holding=False kmh=138 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.07
+[DriveDiag] L5_180 f=207 t=6.90 s=388.0 d=2.5 kmh=138 drawn=1221 updateMs=1.9 renderMs=0
+[CueDiag] L5_180 f=208 s=389.3 d=2.50 holding=False kmh=139 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_180 f=208 t=6.93 s=389.3 d=2.5 kmh=139 drawn=1218 updateMs=2.1 renderMs=0
+[CueDiag] L5_180 f=209 s=390.5 d=2.51 holding=False kmh=140 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.03
+[PoseDiag] L5_180 f=209 s=390.5 grounded=True vy=0.12 y=1.35 root=359.8,0.0 shell=357.9,357.9 Wheel.FL=(774,332) r=29px local=(-0.81,0.38,1.41) Wheel.FR=(844,353) r=30px local=(0.81,0.38,1.42) Wheel.RL=(591,365) r=30px local=(-0.82,0.38,-1.42) Wheel.RR=(654,390) r=32px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=209 t=6.97 s=390.5 d=2.5 kmh=140 drawn=1215 updateMs=1.8 renderMs=2188
+[CueDiag] L5_180 f=210 s=391.8 d=2.52 holding=False kmh=140 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_180 f=210 t=7.00 s=391.8 d=2.5 kmh=140 drawn=1212 updateMs=1.6 renderMs=0
+[CueDiag] L5_180 f=211 s=393.1 d=2.53 holding=False kmh=141 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_180 f=211 t=7.03 s=393.1 d=2.5 kmh=141 drawn=1208 updateMs=1.6 renderMs=0
+[CueDiag] L5_180 f=212 s=394.5 d=2.53 holding=False kmh=142 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=212 t=7.07 s=394.5 d=2.5 kmh=142 drawn=1216 updateMs=1.9 renderMs=0
+[CueDiag] L5_180 f=213 s=395.8 d=2.53 holding=False kmh=143 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_180 f=213 t=7.10 s=395.8 d=2.5 kmh=143 drawn=1221 updateMs=1.6 renderMs=0
+[CueDiag] L5_180 f=214 s=397.1 d=2.53 holding=False kmh=143 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_180 f=214 t=7.13 s=397.1 d=2.5 kmh=143 drawn=1230 updateMs=2.0 renderMs=0
+[CueDiag] L5_180 f=215 s=398.4 d=2.52 holding=False kmh=144 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_180 f=215 t=7.17 s=398.4 d=2.5 kmh=144 drawn=1229 updateMs=17.1 renderMs=0
+[CueDiag] L5_180 f=216 s=399.8 d=2.52 holding=False kmh=145 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_180 f=216 t=7.20 s=399.8 d=2.5 kmh=145 drawn=1208 updateMs=13.6 renderMs=0
+[CueDiag] L5_180 f=217 s=401.1 d=2.51 holding=False kmh=145 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[PoseDiag] L5_180 f=217 s=401.1 grounded=True vy=0.13 y=1.38 root=359.8,0.0 shell=357.5,358.2 Wheel.FL=(666,395) r=35px local=(-0.81,0.38,1.41) Wheel.FR=(704,410) r=38px local=(0.81,0.38,1.42) Wheel.RL=(414,403) r=37px local=(-0.82,0.38,-1.42) Wheel.RR=(433,419) r=39px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_180 f=217 t=7.23 s=401.1 d=2.5 kmh=145 drawn=1207 updateMs=19.1 renderMs=2156
+[CueDiag] L5_180 f=218 s=402.5 d=2.50 holding=False kmh=146 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_180 f=218 t=7.27 s=402.5 d=2.5 kmh=146 drawn=1213 updateMs=5.1 renderMs=0
+[CueDiag] L5_180 f=219 s=403.8 d=2.49 holding=False kmh=147 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_180 f=219 t=7.30 s=403.8 d=2.5 kmh=147 drawn=1224 updateMs=1.6 renderMs=0
+[CueDiag] L5_180 f=220 s=405.2 d=2.48 holding=False kmh=147 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_180 f=220 t=7.33 s=405.2 d=2.5 kmh=147 drawn=1223 updateMs=1.7 renderMs=0
+[CueDiag] L5_180 f=221 s=406.6 d=2.47 holding=False kmh=148 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_180 f=221 t=7.37 s=406.6 d=2.5 kmh=148 drawn=1225 updateMs=2.4 renderMs=0
+[CueDiag] L5_180 f=222 s=407.9 d=2.46 holding=False kmh=149 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_180 f=222 t=7.40 s=407.9 d=2.5 kmh=149 drawn=1228 updateMs=1.5 renderMs=0
+[CueDiag] L5_180 f=223 s=409.3 d=2.45 holding=False kmh=149 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_180 f=223 t=7.43 s=409.3 d=2.4 kmh=149 drawn=1229 updateMs=2.0 renderMs=0
+[CueDiag] L5_180 f=224 s=410.7 d=2.43 holding=False kmh=150 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[CueDiag] L5_180 stop at s=410.7 f=224
+[LookCapture] done: 0 frames, 0 failed

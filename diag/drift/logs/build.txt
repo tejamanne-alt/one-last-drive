@@ -1,0 +1,2 @@
+[DiagBuild] result Succeeded, 0 errors, 630282936 bytes
+[DiagBuild] scenes: Assets/OneLastDrive/Scenes/Boot.unity; m_InstancingStripping=0

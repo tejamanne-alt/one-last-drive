@@ -1,0 +1,253 @@
+[LookCapture] 1 shots at 1920x885, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/drift/jump/frames
+[DriveDiag] L5_2330 f=0 t=0.00 s=2335.6 d=2.1 kmh=38 drawn=1457 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=1 t=0.03 s=2335.9 d=2.1 kmh=39 drawn=1461 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=2 t=0.07 s=2336.3 d=2.1 kmh=40 drawn=1460 updateMs=1.5 renderMs=0
+[DriveDiag] L5_2330 f=3 t=0.10 s=2336.7 d=2.1 kmh=42 drawn=1461 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=4 t=0.13 s=2337.1 d=2.1 kmh=43 drawn=1465 updateMs=1.8 renderMs=0
+[DriveDiag] L5_2330 f=5 t=0.17 s=2337.5 d=2.1 kmh=44 drawn=1460 updateMs=1.5 renderMs=0
+[DriveDiag] L5_2330 f=6 t=0.20 s=2337.9 d=2.1 kmh=45 drawn=1461 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=7 t=0.23 s=2338.3 d=2.1 kmh=46 drawn=1464 updateMs=2.1 renderMs=0
+[DriveDiag] L5_2330 f=8 t=0.27 s=2338.8 d=2.1 kmh=48 drawn=1467 updateMs=2.4 renderMs=0
+[DriveDiag] L5_2330 f=9 t=0.30 s=2339.2 d=2.1 kmh=49 drawn=1471 updateMs=2.3 renderMs=0
+[DriveDiag] L5_2330 f=10 t=0.33 s=2339.7 d=2.1 kmh=50 drawn=1472 updateMs=2.1 renderMs=0
+[DriveDiag] L5_2330 f=11 t=0.37 s=2340.1 d=2.1 kmh=51 drawn=1479 updateMs=2.2 renderMs=0
+[DriveDiag] L5_2330 f=12 t=0.40 s=2340.6 d=2.1 kmh=52 drawn=1476 updateMs=6.4 renderMs=0
+[DriveDiag] L5_2330 f=13 t=0.43 s=2341.1 d=2.0 kmh=53 drawn=1474 updateMs=2.0 renderMs=0
+[DriveDiag] L5_2330 f=14 t=0.47 s=2341.6 d=2.0 kmh=55 drawn=1471 updateMs=2.0 renderMs=0
+[DriveDiag] L5_2330 f=15 t=0.50 s=2342.1 d=2.0 kmh=56 drawn=1467 updateMs=2.0 renderMs=0
+[DriveDiag] L5_2330 f=16 t=0.53 s=2342.6 d=2.0 kmh=57 drawn=1464 updateMs=2.1 renderMs=0
+[DriveDiag] L5_2330 f=17 t=0.57 s=2343.2 d=2.0 kmh=58 drawn=1466 updateMs=2.1 renderMs=0
+[DriveDiag] L5_2330 f=18 t=0.60 s=2343.7 d=2.0 kmh=59 drawn=1464 updateMs=1.9 renderMs=0
+[DriveDiag] L5_2330 f=19 t=0.63 s=2344.3 d=2.0 kmh=60 drawn=1458 updateMs=2.0 renderMs=0
+[DriveDiag] L5_2330 f=20 t=0.67 s=2344.9 d=2.0 kmh=62 drawn=1458 updateMs=2.0 renderMs=0
+[DriveDiag] L5_2330 f=21 t=0.70 s=2345.4 d=2.0 kmh=63 drawn=1457 updateMs=2.0 renderMs=0
+[DriveDiag] L5_2330 f=22 t=0.73 s=2346.0 d=2.0 kmh=64 drawn=1461 updateMs=2.0 renderMs=0
+[DriveDiag] L5_2330 f=23 t=0.77 s=2346.6 d=2.0 kmh=65 drawn=1465 updateMs=2.3 renderMs=0
+[DriveDiag] L5_2330 f=24 t=0.80 s=2347.2 d=2.0 kmh=66 drawn=1450 updateMs=2.0 renderMs=0
+[DriveDiag] L5_2330 f=25 t=0.83 s=2347.8 d=2.0 kmh=67 drawn=1452 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=26 t=0.87 s=2348.5 d=2.0 kmh=68 drawn=1451 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=27 t=0.90 s=2349.1 d=2.0 kmh=70 drawn=1450 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=28 t=0.93 s=2349.8 d=2.0 kmh=71 drawn=1451 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=29 t=0.97 s=2350.4 d=2.0 kmh=72 drawn=1452 updateMs=1.7 renderMs=0
+[DriveDiag] L5_2330 f=30 t=1.00 s=2351.1 d=2.0 kmh=73 drawn=1460 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=31 t=1.03 s=2351.8 d=2.0 kmh=74 drawn=1464 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=32 t=1.07 s=2352.5 d=2.0 kmh=75 drawn=1470 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=33 t=1.10 s=2353.2 d=2.0 kmh=76 drawn=1464 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=34 t=1.13 s=2353.9 d=2.0 kmh=77 drawn=1457 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=35 t=1.17 s=2354.6 d=2.0 kmh=78 drawn=1456 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=36 t=1.20 s=2355.4 d=2.0 kmh=79 drawn=1462 updateMs=7.0 renderMs=0
+[DriveDiag] L5_2330 f=37 t=1.23 s=2356.1 d=2.0 kmh=81 drawn=1465 updateMs=1.5 renderMs=0
+[DriveDiag] L5_2330 f=38 t=1.27 s=2356.9 d=1.9 kmh=82 drawn=1458 updateMs=1.5 renderMs=0
+[DriveDiag] L5_2330 f=39 t=1.30 s=2357.6 d=1.9 kmh=83 drawn=1461 updateMs=1.9 renderMs=0
+[DriveDiag] L5_2330 f=40 t=1.33 s=2358.4 d=1.9 kmh=84 drawn=1462 updateMs=3.8 renderMs=0
+[DriveDiag] L5_2330 f=41 t=1.37 s=2359.2 d=1.9 kmh=85 drawn=1457 updateMs=1.5 renderMs=0
+[DriveDiag] L5_2330 f=42 t=1.40 s=2360.0 d=1.9 kmh=86 drawn=1456 updateMs=2.5 renderMs=0
+[DriveDiag] L5_2330 f=43 t=1.43 s=2360.8 d=1.9 kmh=87 drawn=1457 updateMs=1.5 renderMs=0
+[DriveDiag] L5_2330 f=44 t=1.47 s=2361.6 d=1.9 kmh=88 drawn=1458 updateMs=3.3 renderMs=0
+[DriveDiag] L5_2330 f=45 t=1.50 s=2362.4 d=1.9 kmh=89 drawn=1464 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=46 t=1.53 s=2363.2 d=1.9 kmh=90 drawn=1463 updateMs=2.6 renderMs=0
+[DriveDiag] L5_2330 f=47 t=1.57 s=2364.1 d=1.9 kmh=91 drawn=1465 updateMs=7.4 renderMs=0
+[DriveDiag] L5_2330 f=48 t=1.60 s=2364.9 d=1.9 kmh=92 drawn=1470 updateMs=9.5 renderMs=0
+[DriveDiag] L5_2330 f=49 t=1.63 s=2365.8 d=1.9 kmh=93 drawn=1459 updateMs=5.8 renderMs=0
+[DriveDiag] L5_2330 f=50 t=1.67 s=2366.7 d=1.9 kmh=94 drawn=1454 updateMs=8.0 renderMs=0
+[DriveDiag] L5_2330 f=51 t=1.70 s=2367.5 d=1.9 kmh=95 drawn=1450 updateMs=1.5 renderMs=0
+[DriveDiag] L5_2330 f=52 t=1.73 s=2368.4 d=1.9 kmh=96 drawn=1449 updateMs=1.5 renderMs=0
+[DriveDiag] L5_2330 f=53 t=1.77 s=2369.3 d=1.9 kmh=97 drawn=1446 updateMs=1.4 renderMs=0
+[DriveDiag] L5_2330 f=54 t=1.80 s=2370.2 d=1.9 kmh=98 drawn=1455 updateMs=1.5 renderMs=0
+[DriveDiag] L5_2330 f=55 t=1.83 s=2371.1 d=1.9 kmh=99 drawn=1444 updateMs=1.5 renderMs=0
+[DriveDiag] L5_2330 f=56 t=1.87 s=2372.1 d=1.9 kmh=100 drawn=1449 updateMs=1.4 renderMs=0
+[DriveDiag] L5_2330 f=57 t=1.90 s=2373.0 d=2.0 kmh=101 drawn=1449 updateMs=8.2 renderMs=0
+[DriveDiag] L5_2330 f=58 t=1.93 s=2374.0 d=2.0 kmh=102 drawn=1452 updateMs=1.5 renderMs=0
+[DriveDiag] L5_2330 f=59 t=1.97 s=2374.9 d=2.0 kmh=103 drawn=1450 updateMs=1.5 renderMs=0
+[DriveDiag] L5_2330 f=60 t=2.00 s=2375.9 d=2.0 kmh=104 drawn=1449 updateMs=1.5 renderMs=0
+[DriveDiag] L5_2330 f=61 t=2.03 s=2376.8 d=2.0 kmh=105 drawn=1447 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=62 t=2.07 s=2377.8 d=2.0 kmh=106 drawn=1441 updateMs=1.7 renderMs=0
+[DriveDiag] L5_2330 f=63 t=2.10 s=2378.8 d=2.0 kmh=107 drawn=1437 updateMs=1.8 renderMs=0
+[DriveDiag] L5_2330 f=64 t=2.13 s=2379.8 d=2.0 kmh=108 drawn=1439 updateMs=1.7 renderMs=0
+[PoseDiag] L5_2330 f=65 s=2380.8 grounded=True vy=0.17 y=4.94 root=359.6,0.0 shell=357.5,0.0 Wheel.FL=(893,540) r=49px local=(-0.81,0.38,1.41) Wheel.FR=(888,550) r=53px local=(0.81,0.38,1.42) Wheel.RL=(549,542) r=49px local=(-0.82,0.38,-1.42) Wheel.RR=(516,552) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=65 t=2.17 s=2380.8 d=2.0 kmh=109 drawn=1444 updateMs=1.8 renderMs=16700
+[PoseDiag] L5_2330 f=66 s=2381.8 grounded=True vy=0.16 y=4.95 root=359.7,0.0 shell=357.5,0.0 Wheel.FL=(892,540) r=49px local=(-0.81,0.38,1.41) Wheel.FR=(887,550) r=52px local=(0.81,0.38,1.42) Wheel.RL=(548,542) r=49px local=(-0.82,0.38,-1.42) Wheel.RR=(515,552) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=66 t=2.20 s=2381.8 d=2.0 kmh=110 drawn=1447 updateMs=10.6 renderMs=5575
+[PoseDiag] L5_2330 f=67 s=2382.8 grounded=True vy=0.16 y=4.96 root=359.7,0.0 shell=357.5,0.0 Wheel.FL=(891,540) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(886,550) r=52px local=(0.81,0.38,1.42) Wheel.RL=(548,542) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(514,552) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=67 t=2.23 s=2382.8 d=2.0 kmh=110 drawn=1446 updateMs=1.5 renderMs=5191
+[PoseDiag] L5_2330 f=68 s=2383.9 grounded=True vy=0.15 y=4.96 root=359.7,0.0 shell=357.5,0.0 Wheel.FL=(890,540) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(885,550) r=52px local=(0.81,0.38,1.42) Wheel.RL=(547,542) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(514,552) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=68 t=2.27 s=2383.9 d=2.0 kmh=111 drawn=1449 updateMs=1.7 renderMs=5213
+[PoseDiag] L5_2330 f=69 s=2384.9 grounded=True vy=0.14 y=4.97 root=359.7,0.0 shell=357.5,0.0 Wheel.FL=(889,540) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(884,550) r=52px local=(0.81,0.38,1.42) Wheel.RL=(547,542) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(513,552) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=69 t=2.30 s=2384.9 d=2.0 kmh=112 drawn=1452 updateMs=1.7 renderMs=5247
+[PoseDiag] L5_2330 f=70 s=2385.9 grounded=True vy=0.13 y=4.97 root=359.7,0.0 shell=357.5,0.0 Wheel.FL=(888,540) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(883,550) r=52px local=(0.81,0.38,1.42) Wheel.RL=(546,542) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(513,552) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=70 t=2.33 s=2385.9 d=2.0 kmh=112 drawn=1449 updateMs=2.2 renderMs=5714
+[PoseDiag] L5_2330 f=71 s=2387.0 grounded=True vy=0.12 y=4.97 root=359.7,0.0 shell=357.5,0.0 Wheel.FL=(888,540) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(882,550) r=52px local=(0.81,0.38,1.42) Wheel.RL=(546,542) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(512,552) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=71 t=2.37 s=2387.0 d=2.0 kmh=113 drawn=1453 updateMs=1.7 renderMs=5639
+[PoseDiag] L5_2330 f=72 s=2388.0 grounded=True vy=0.12 y=4.98 root=359.8,0.0 shell=357.5,0.0 Wheel.FL=(887,540) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(881,550) r=52px local=(0.81,0.38,1.42) Wheel.RL=(546,542) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(512,552) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=72 t=2.40 s=2388.0 d=2.0 kmh=113 drawn=1456 updateMs=2.2 renderMs=5547
+[PoseDiag] L5_2330 f=73 s=2389.1 grounded=True vy=0.10 y=4.98 root=359.8,0.0 shell=357.6,0.0 Wheel.FL=(886,540) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(881,550) r=52px local=(0.81,0.38,1.42) Wheel.RL=(545,542) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(512,551) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=73 t=2.43 s=2389.1 d=2.0 kmh=114 drawn=1452 updateMs=1.7 renderMs=5556
+[PoseDiag] L5_2330 f=74 s=2390.1 grounded=True vy=0.10 y=4.98 root=359.8,0.0 shell=357.6,0.0 Wheel.FL=(886,540) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(880,550) r=52px local=(0.81,0.38,1.42) Wheel.RL=(545,541) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(511,551) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=74 t=2.47 s=2390.1 d=2.0 kmh=114 drawn=1462 updateMs=7.4 renderMs=5663
+[PoseDiag] L5_2330 f=75 s=2391.2 grounded=True vy=0.08 y=4.99 root=359.8,0.0 shell=357.7,0.0 Wheel.FL=(885,540) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(879,550) r=52px local=(0.81,0.38,1.42) Wheel.RL=(545,541) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(511,551) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=75 t=2.50 s=2391.2 d=2.0 kmh=114 drawn=1459 updateMs=1.7 renderMs=5488
+[PoseDiag] L5_2330 f=76 s=2392.2 grounded=True vy=0.08 y=4.99 root=359.8,0.0 shell=357.8,0.0 Wheel.FL=(885,540) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(879,550) r=52px local=(0.81,0.38,1.42) Wheel.RL=(545,541) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(511,551) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=76 t=2.53 s=2392.2 d=2.0 kmh=115 drawn=1467 updateMs=1.7 renderMs=5555
+[PoseDiag] L5_2330 f=77 s=2393.3 grounded=True vy=0.06 y=4.99 root=359.8,0.0 shell=358.0,0.0 Wheel.FL=(884,541) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(878,550) r=52px local=(0.81,0.38,1.42) Wheel.RL=(544,541) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(511,551) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=77 t=2.57 s=2393.3 d=2.0 kmh=115 drawn=1466 updateMs=1.6 renderMs=5511
+[PoseDiag] L5_2330 f=78 s=2394.4 grounded=True vy=0.06 y=5.00 root=359.9,0.0 shell=358.1,0.0 Wheel.FL=(884,541) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(878,550) r=52px local=(0.81,0.38,1.42) Wheel.RL=(544,541) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(510,551) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=78 t=2.60 s=2394.4 d=2.0 kmh=115 drawn=1466 updateMs=2.2 renderMs=5260
+[PoseDiag] L5_2330 f=79 s=2395.4 grounded=True vy=0.04 y=5.00 root=359.9,0.0 shell=358.2,0.0 Wheel.FL=(883,541) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(877,550) r=52px local=(0.81,0.38,1.42) Wheel.RL=(544,541) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(510,551) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=79 t=2.63 s=2395.4 d=2.0 kmh=116 drawn=1468 updateMs=1.6 renderMs=5361
+[PoseDiag] L5_2330 f=80 s=2396.5 grounded=True vy=0.04 y=5.00 root=359.9,0.0 shell=358.3,360.0 Wheel.FL=(883,541) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(877,550) r=52px local=(0.81,0.38,1.42) Wheel.RL=(544,541) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(510,551) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=80 t=2.67 s=2396.5 d=2.0 kmh=116 drawn=1464 updateMs=1.9 renderMs=5032
+[PoseDiag] L5_2330 f=81 s=2397.6 grounded=True vy=0.02 y=5.00 root=359.9,0.0 shell=358.4,360.0 Wheel.FL=(883,541) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(877,551) r=52px local=(0.81,0.38,1.42) Wheel.RL=(544,541) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(511,551) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=81 t=2.70 s=2397.6 d=2.0 kmh=116 drawn=1467 updateMs=2.2 renderMs=5099
+[PoseDiag] L5_2330 f=82 s=2398.7 grounded=True vy=0.01 y=5.00 root=359.9,0.0 shell=358.6,360.0 Wheel.FL=(883,541) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(878,551) r=52px local=(0.81,0.38,1.42) Wheel.RL=(545,541) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(511,551) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=82 t=2.73 s=2398.7 d=2.0 kmh=116 drawn=1464 updateMs=2.0 renderMs=5114
+[PoseDiag] L5_2330 f=83 s=2399.7 grounded=True vy=-0.04 y=5.00 root=0.1,0.0 shell=358.8,360.0 Wheel.FL=(884,541) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(878,551) r=52px local=(0.81,0.38,1.42) Wheel.RL=(545,541) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(511,550) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=83 t=2.77 s=2399.7 d=2.0 kmh=116 drawn=1472 updateMs=1.8 renderMs=5566
+[PoseDiag] L5_2330 f=84 s=2400.8 grounded=False vy=-0.04 y=5.00 root=0.3,0.0 shell=359.0,360.0 Wheel.FL=(884,542) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(878,551) r=52px local=(0.81,0.38,1.42) Wheel.RL=(545,540) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(511,549) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=84 t=2.80 s=2400.8 d=2.0 kmh=116 drawn=1473 updateMs=19.6 renderMs=5233
+[PoseDiag] L5_2330 f=85 s=2401.9 grounded=False vy=-0.36 y=4.99 root=0.7,0.0 shell=359.1,360.0 Wheel.FL=(884,543) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(879,552) r=52px local=(0.81,0.38,1.42) Wheel.RL=(545,539) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(512,548) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=85 t=2.83 s=2401.9 d=2.0 kmh=116 drawn=1472 updateMs=1.9 renderMs=5421
+[PoseDiag] L5_2330 f=86 s=2402.9 grounded=False vy=-0.69 y=4.97 root=1.0,0.0 shell=359.3,360.0 Wheel.FL=(885,545) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(879,553) r=52px local=(0.81,0.38,1.42) Wheel.RL=(546,538) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(512,546) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=86 t=2.87 s=2402.9 d=2.0 kmh=115 drawn=1469 updateMs=2.0 renderMs=5201
+[PoseDiag] L5_2330 f=87 s=2404.0 grounded=False vy=-1.02 y=4.94 root=1.5,0.0 shell=359.5,360.0 Wheel.FL=(885,546) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(879,554) r=52px local=(0.81,0.38,1.42) Wheel.RL=(546,537) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(513,545) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=87 t=2.90 s=2404.0 d=2.0 kmh=115 drawn=1468 updateMs=1.9 renderMs=5244
+[PoseDiag] L5_2330 f=88 s=2405.1 grounded=False vy=-1.34 y=4.89 root=1.9,0.0 shell=359.6,360.0 Wheel.FL=(885,548) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(880,555) r=52px local=(0.81,0.38,1.42) Wheel.RL=(547,536) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(514,543) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=88 t=2.93 s=2405.1 d=2.0 kmh=115 drawn=1476 updateMs=1.9 renderMs=5208
+[PoseDiag] L5_2330 f=89 s=2406.1 grounded=False vy=-1.67 y=4.84 root=2.4,0.0 shell=359.7,360.0 Wheel.FL=(886,549) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(880,556) r=52px local=(0.81,0.38,1.42) Wheel.RL=(547,535) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(514,541) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=89 t=2.97 s=2406.1 d=2.0 kmh=115 drawn=1484 updateMs=1.9 renderMs=4950
+[PoseDiag] L5_2330 f=90 s=2407.2 grounded=False vy=-2.00 y=4.78 root=2.9,0.0 shell=359.8,0.0 Wheel.FL=(886,551) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(881,558) r=52px local=(0.81,0.38,1.42) Wheel.RL=(548,534) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(515,539) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=90 t=3.00 s=2407.2 d=2.0 kmh=115 drawn=1485 updateMs=13.1 renderMs=4929
+[PoseDiag] L5_2330 f=91 s=2408.3 grounded=False vy=-2.32 y=4.70 root=3.4,0.0 shell=359.9,0.0 Wheel.FL=(887,553) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(881,559) r=52px local=(0.81,0.38,1.42) Wheel.RL=(548,533) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(515,537) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=91 t=3.03 s=2408.3 d=2.0 kmh=115 drawn=1484 updateMs=11.6 renderMs=4667
+[PoseDiag] L5_2330 f=92 s=2409.3 grounded=False vy=-2.65 y=4.62 root=3.8,0.0 shell=359.9,0.0 Wheel.FL=(887,555) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(882,560) r=52px local=(0.81,0.38,1.42) Wheel.RL=(549,532) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(516,535) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=92 t=3.07 s=2409.3 d=2.0 kmh=115 drawn=1479 updateMs=1.8 renderMs=4782
+[PoseDiag] L5_2330 f=93 s=2410.4 grounded=False vy=-2.98 y=4.52 root=4.3,0.0 shell=360.0,0.0 Wheel.FL=(887,556) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(882,561) r=52px local=(0.81,0.38,1.42) Wheel.RL=(549,531) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(517,533) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=93 t=3.10 s=2410.4 d=2.0 kmh=115 drawn=1486 updateMs=2.0 renderMs=4806
+[PoseDiag] L5_2330 f=94 s=2411.5 grounded=False vy=-3.31 y=4.41 root=4.8,0.0 shell=0.0,0.0 Wheel.FL=(888,558) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(883,563) r=52px local=(0.81,0.38,1.42) Wheel.RL=(550,529) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(517,532) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=94 t=3.13 s=2411.5 d=2.0 kmh=115 drawn=1482 updateMs=1.8 renderMs=4636
+[PoseDiag] L5_2330 f=95 s=2412.5 grounded=False vy=-3.63 y=4.29 root=5.3,0.0 shell=0.0,0.0 Wheel.FL=(888,560) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(883,564) r=52px local=(0.81,0.38,1.42) Wheel.RL=(551,528) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(518,530) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=95 t=3.17 s=2412.5 d=2.0 kmh=115 drawn=1484 updateMs=1.9 renderMs=4500
+[PoseDiag] L5_2330 f=96 s=2413.6 grounded=False vy=-3.96 y=4.17 root=5.8,0.0 shell=0.0,0.0 Wheel.FL=(889,562) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(883,565) r=52px local=(0.81,0.38,1.42) Wheel.RL=(551,527) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(519,528) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=96 t=3.20 s=2413.6 d=2.0 kmh=115 drawn=1489 updateMs=1.8 renderMs=4506
+[PoseDiag] L5_2330 f=97 s=2414.7 grounded=False vy=-4.29 y=4.03 root=6.3,0.0 shell=360.0,0.0 Wheel.FL=(889,563) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(884,566) r=52px local=(0.81,0.38,1.42) Wheel.RL=(552,526) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(519,526) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=97 t=3.23 s=2414.7 d=2.0 kmh=115 drawn=1491 updateMs=1.8 renderMs=4336
+[PoseDiag] L5_2330 f=98 s=2415.7 grounded=False vy=-4.61 y=3.87 root=6.8,0.0 shell=360.0,0.0 Wheel.FL=(889,565) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(884,568) r=52px local=(0.81,0.38,1.42) Wheel.RL=(552,525) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(520,524) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=98 t=3.27 s=2415.7 d=2.0 kmh=115 drawn=1495 updateMs=13.9 renderMs=4664
+[PoseDiag] L5_2330 f=99 s=2416.8 grounded=False vy=-4.94 y=3.71 root=7.3,0.0 shell=359.9,0.0 Wheel.FL=(890,567) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(885,569) r=52px local=(0.81,0.38,1.42) Wheel.RL=(553,524) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(521,523) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=99 t=3.30 s=2416.8 d=2.0 kmh=114 drawn=1499 updateMs=11.0 renderMs=4360
+[PoseDiag] L5_2330 f=100 s=2417.8 grounded=False vy=-5.27 y=3.54 root=7.8,0.0 shell=359.9,0.0 Wheel.FL=(890,568) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(885,570) r=52px local=(0.81,0.38,1.42) Wheel.RL=(554,522) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(521,521) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=100 t=3.33 s=2417.8 d=2.0 kmh=114 drawn=1492 updateMs=10.6 renderMs=4315
+[PoseDiag] L5_2330 f=101 s=2418.9 grounded=False vy=-5.59 y=3.36 root=8.2,0.0 shell=359.9,0.0 Wheel.FL=(890,570) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(885,572) r=52px local=(0.81,0.38,1.42) Wheel.RL=(554,521) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(522,519) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=101 t=3.37 s=2418.9 d=2.0 kmh=114 drawn=1501 updateMs=13.4 renderMs=4401
+[PoseDiag] L5_2330 f=102 s=2419.9 grounded=False vy=-5.92 y=3.16 root=8.7,0.0 shell=359.9,0.0 Wheel.FL=(890,572) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(886,573) r=52px local=(0.81,0.38,1.42) Wheel.RL=(555,520) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(523,518) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=102 t=3.40 s=2419.9 d=2.0 kmh=114 drawn=1495 updateMs=11.2 renderMs=4146
+[PoseDiag] L5_2330 f=103 s=2421.0 grounded=False vy=-6.25 y=2.96 root=9.2,0.0 shell=359.8,0.0 Wheel.FL=(891,573) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(886,575) r=52px local=(0.81,0.38,1.42) Wheel.RL=(556,519) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(524,516) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=103 t=3.43 s=2421.0 d=2.0 kmh=114 drawn=1493 updateMs=12.7 renderMs=4391
+[PoseDiag] L5_2330 f=104 s=2422.1 grounded=False vy=-6.58 y=2.74 root=9.7,0.0 shell=359.8,0.0 Wheel.FL=(891,575) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(886,577) r=52px local=(0.81,0.38,1.42) Wheel.RL=(557,517) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(524,515) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=104 t=3.47 s=2422.1 d=2.0 kmh=114 drawn=1488 updateMs=1.8 renderMs=4456
+[PoseDiag] L5_2330 f=105 s=2423.1 grounded=False vy=-6.90 y=2.51 root=10.2,0.0 shell=359.8,0.0 Wheel.FL=(891,576) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(886,578) r=52px local=(0.81,0.38,1.42) Wheel.RL=(557,516) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(525,513) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=105 t=3.50 s=2423.1 d=2.0 kmh=114 drawn=1491 updateMs=1.7 renderMs=4310
+[PoseDiag] L5_2330 f=106 s=2424.2 grounded=False vy=-7.23 y=2.27 root=10.7,0.0 shell=359.7,0.0 Wheel.FL=(891,577) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(887,580) r=52px local=(0.81,0.38,1.42) Wheel.RL=(558,514) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(526,512) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=106 t=3.53 s=2424.2 d=2.0 kmh=114 drawn=1492 updateMs=2.1 renderMs=4065
+[PoseDiag] L5_2330 f=107 s=2425.2 grounded=False vy=-7.56 y=2.02 root=11.2,0.0 shell=359.7,0.0 Wheel.FL=(892,579) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(887,582) r=52px local=(0.81,0.38,1.42) Wheel.RL=(559,513) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(527,510) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=107 t=3.57 s=2425.2 d=2.0 kmh=114 drawn=1491 updateMs=1.9 renderMs=4357
+[PoseDiag] L5_2330 f=108 s=2426.3 grounded=False vy=-7.88 y=1.76 root=11.7,0.0 shell=359.7,0.0 Wheel.FL=(892,580) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(887,584) r=52px local=(0.81,0.38,1.42) Wheel.RL=(559,511) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(528,510) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=108 t=3.60 s=2426.3 d=2.0 kmh=114 drawn=1491 updateMs=1.7 renderMs=4530
+[PoseDiag] L5_2330 f=109 s=2427.3 grounded=False vy=-8.21 y=1.49 root=12.1,0.0 shell=359.6,0.0 Wheel.FL=(892,580) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(887,587) r=52px local=(0.81,0.38,1.42) Wheel.RL=(560,509) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(528,510) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=109 t=3.63 s=2427.3 d=2.0 kmh=114 drawn=1485 updateMs=1.8 renderMs=4407
+[PoseDiag] L5_2330 f=110 s=2428.4 grounded=False vy=-8.54 y=1.21 root=12.3,0.0 shell=359.6,0.0 Wheel.FL=(892,579) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(888,588) r=52px local=(0.81,0.38,1.42) Wheel.RL=(561,507) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(529,510) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=110 t=3.67 s=2428.4 d=2.0 kmh=114 drawn=1496 updateMs=1.9 renderMs=4685
+[PoseDiag] L5_2330 f=111 s=2429.4 grounded=False vy=-8.86 y=0.92 root=12.4,0.0 shell=359.6,0.0 Wheel.FL=(892,579) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(888,589) r=52px local=(0.81,0.38,1.42) Wheel.RL=(561,506) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(529,510) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=111 t=3.70 s=2429.4 d=2.1 kmh=114 drawn=1499 updateMs=1.7 renderMs=5046
+[PoseDiag] L5_2330 f=112 s=2430.5 grounded=False vy=-9.19 y=0.62 root=12.5,0.0 shell=359.5,0.0 Wheel.FL=(892,579) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(888,590) r=52px local=(0.81,0.38,1.42) Wheel.RL=(561,505) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(529,511) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=112 t=3.73 s=2430.5 d=2.1 kmh=113 drawn=1494 updateMs=2.3 renderMs=4801
+[PoseDiag] L5_2330 f=113 s=2431.5 grounded=False vy=-9.52 y=0.30 root=12.6,0.0 shell=359.5,0.0 Wheel.FL=(893,578) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(888,592) r=52px local=(0.81,0.38,1.42) Wheel.RL=(561,504) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(530,512) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=113 t=3.77 s=2431.5 d=2.1 kmh=113 drawn=1492 updateMs=1.6 renderMs=4580
+[PoseDiag] L5_2330 f=114 s=2432.6 grounded=True vy=-5.24 y=0.12 root=11.3,0.0 shell=359.6,0.0 Wheel.FL=(892,574) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(888,589) r=52px local=(0.81,0.38,1.42) Wheel.RL=(559,507) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(528,517) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=114 t=3.80 s=2432.6 d=2.1 kmh=114 drawn=1489 updateMs=2.6 renderMs=4742
+[PoseDiag] L5_2330 f=115 s=2433.6 grounded=True vy=-4.81 y=-0.04 root=10.4,0.0 shell=359.8,0.0 Wheel.FL=(891,570) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(886,586) r=52px local=(0.81,0.38,1.42) Wheel.RL=(557,509) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(525,520) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=115 t=3.83 s=2433.6 d=2.1 kmh=114 drawn=1488 updateMs=2.1 renderMs=4887
+[PoseDiag] L5_2330 f=116 s=2434.7 grounded=True vy=-4.64 y=-0.20 root=9.6,0.0 shell=0.1,360.0 Wheel.FL=(890,568) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(885,584) r=52px local=(0.81,0.38,1.42) Wheel.RL=(556,511) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(523,523) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=116 t=3.87 s=2434.7 d=2.1 kmh=115 drawn=1487 updateMs=1.7 renderMs=5084
+[PoseDiag] L5_2330 f=117 s=2435.8 grounded=True vy=-4.25 y=-0.34 root=8.9,0.0 shell=0.2,360.0 Wheel.FL=(889,565) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(884,582) r=52px local=(0.81,0.38,1.42) Wheel.RL=(554,513) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(522,525) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=117 t=3.90 s=2435.8 d=2.1 kmh=115 drawn=1485 updateMs=1.5 renderMs=5124
+[PoseDiag] L5_2330 f=118 s=2436.8 grounded=True vy=-3.86 y=-0.48 root=8.2,0.0 shell=0.3,360.0 Wheel.FL=(888,563) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(883,580) r=52px local=(0.81,0.38,1.42) Wheel.RL=(553,515) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(521,528) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=118 t=3.93 s=2436.8 d=2.1 kmh=116 drawn=1493 updateMs=1.8 renderMs=5381
+[PoseDiag] L5_2330 f=119 s=2437.9 grounded=True vy=-3.57 y=-0.60 root=7.5,0.0 shell=0.3,360.0 Wheel.FL=(887,561) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(882,578) r=52px local=(0.81,0.38,1.42) Wheel.RL=(551,517) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(519,530) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=119 t=3.97 s=2437.9 d=2.1 kmh=116 drawn=1487 updateMs=1.8 renderMs=5253
+[PoseDiag] L5_2330 f=120 s=2439.0 grounded=True vy=-2.88 y=-0.70 root=6.8,0.0 shell=0.2,360.0 Wheel.FL=(886,559) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(881,576) r=51px local=(0.81,0.38,1.42) Wheel.RL=(550,519) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(518,532) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=120 t=4.00 s=2439.0 d=2.1 kmh=116 drawn=1496 updateMs=2.1 renderMs=5284
+[PoseDiag] L5_2330 f=121 s=2440.1 grounded=True vy=-2.76 y=-0.80 root=6.1,0.0 shell=0.1,360.0 Wheel.FL=(885,556) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(881,574) r=51px local=(0.81,0.38,1.42) Wheel.RL=(549,521) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(517,535) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=121 t=4.03 s=2440.1 d=2.1 kmh=117 drawn=1489 updateMs=1.8 renderMs=5403
+[PoseDiag] L5_2330 f=122 s=2441.2 grounded=True vy=-1.84 y=-0.87 root=5.3,0.0 shell=360.0,360.0 Wheel.FL=(885,554) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(880,571) r=51px local=(0.81,0.38,1.42) Wheel.RL=(548,523) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(516,538) r=51px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=122 t=4.07 s=2441.2 d=2.1 kmh=117 drawn=1495 updateMs=1.7 renderMs=5606
+[PoseDiag] L5_2330 f=123 s=2442.2 grounded=True vy=-1.85 y=-0.93 root=4.5,0.0 shell=359.9,359.9 Wheel.FL=(884,551) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(879,569) r=51px local=(0.81,0.38,1.42) Wheel.RL=(547,525) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(515,540) r=51px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=123 t=4.10 s=2442.2 d=2.1 kmh=117 drawn=1499 updateMs=1.4 renderMs=5417
+[PoseDiag] L5_2330 f=124 s=2443.3 grounded=True vy=-0.82 y=-0.97 root=3.6,0.0 shell=359.8,359.9 Wheel.FL=(883,549) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(878,566) r=51px local=(0.81,0.38,1.42) Wheel.RL=(546,528) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(513,543) r=51px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=124 t=4.13 s=2443.3 d=2.1 kmh=117 drawn=1489 updateMs=1.8 renderMs=5422
+[PoseDiag] L5_2330 f=125 s=2444.4 grounded=True vy=-0.82 y=-1.00 root=2.7,0.0 shell=359.7,359.9 Wheel.FL=(883,547) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(878,562) r=51px local=(0.81,0.38,1.42) Wheel.RL=(546,530) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(513,545) r=51px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=125 t=4.17 s=2444.4 d=2.1 kmh=117 drawn=1486 updateMs=5.4 renderMs=4963
+[PoseDiag] L5_2330 f=126 s=2445.5 grounded=True vy=-0.03 y=-1.00 root=1.9,0.0 shell=359.7,0.2 Wheel.FL=(882,544) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(879,559) r=51px local=(0.81,0.38,1.42) Wheel.RL=(544,533) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(514,547) r=51px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=126 t=4.20 s=2445.5 d=2.1 kmh=117 drawn=1486 updateMs=1.8 renderMs=4723
+[PoseDiag] L5_2330 f=127 s=2446.6 grounded=True vy=-0.02 y=-1.00 root=1.3,0.0 shell=359.8,0.4 Wheel.FL=(879,542) r=47px local=(-0.81,0.38,1.41) Wheel.FR=(881,557) r=51px local=(0.81,0.38,1.42) Wheel.RL=(541,535) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(515,550) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=127 t=4.23 s=2446.6 d=2.1 kmh=117 drawn=1479 updateMs=1.6 renderMs=4532
+[PoseDiag] L5_2330 f=128 s=2447.7 grounded=True vy=0.02 y=-1.00 root=0.8,0.0 shell=359.8,0.5 Wheel.FL=(877,541) r=47px local=(-0.81,0.38,1.41) Wheel.FR=(882,555) r=51px local=(0.81,0.38,1.42) Wheel.RL=(538,537) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(515,551) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=128 t=4.27 s=2447.7 d=2.1 kmh=117 drawn=1476 updateMs=2.5 renderMs=4274
+[PoseDiag] L5_2330 f=129 s=2448.8 grounded=True vy=0.03 y=-1.00 root=0.5,0.0 shell=359.8,0.3 Wheel.FL=(877,540) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(883,554) r=51px local=(0.81,0.38,1.42) Wheel.RL=(537,539) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(515,553) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=129 t=4.30 s=2448.8 d=2.0 kmh=117 drawn=1476 updateMs=2.3 renderMs=4302
+[PoseDiag] L5_2330 f=130 s=2449.8 grounded=True vy=0.04 y=-1.00 root=0.3,0.0 shell=360.0,359.9 Wheel.FL=(883,541) r=48px local=(-0.81,0.38,1.41) Wheel.FR=(877,553) r=52px local=(0.81,0.38,1.42) Wheel.RL=(544,539) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(511,552) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=130 t=4.33 s=2449.8 d=1.9 kmh=116 drawn=1468 updateMs=2.3 renderMs=3932
+[PoseDiag] L5_2330 f=131 s=2450.9 grounded=True vy=0.05 y=-1.00 root=0.1,0.0 shell=0.1,359.4 Wheel.FL=(897,541) r=49px local=(-0.81,0.38,1.41) Wheel.FR=(878,553) r=53px local=(0.81,0.38,1.42) Wheel.RL=(557,539) r=48px local=(-0.82,0.38,-1.42) Wheel.RR=(510,551) r=52px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=131 t=4.37 s=2450.9 d=1.8 kmh=115 drawn=1466 updateMs=1.8 renderMs=3916
+[PoseDiag] L5_2330 f=132 s=2452.0 grounded=True vy=0.05 y=-0.99 root=0.1,0.0 shell=0.2,358.8 Wheel.FL=(926,541) r=51px local=(-0.81,0.38,1.41) Wheel.FR=(890,554) r=55px local=(0.81,0.38,1.42) Wheel.RL=(579,540) r=50px local=(-0.82,0.38,-1.42) Wheel.RR=(514,553) r=54px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=132 t=4.40 s=2452.0 d=1.6 kmh=113 drawn=1461 updateMs=2.0 renderMs=3511
+[PoseDiag] L5_2330 f=133 s=2453.1 grounded=True vy=0.06 y=-0.99 root=0.0,0.0 shell=0.2,358.3 Wheel.FL=(970,539) r=54px local=(-0.81,0.38,1.41) Wheel.FR=(911,554) r=59px local=(0.81,0.38,1.42) Wheel.RL=(613,540) r=52px local=(-0.82,0.38,-1.42) Wheel.RR=(525,555) r=57px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=133 t=4.43 s=2453.1 d=1.5 kmh=111 drawn=1466 updateMs=2.1 renderMs=4220
+[PoseDiag] L5_2330 f=134 s=2454.1 grounded=True vy=0.06 y=-0.99 root=360.0,0.0 shell=0.3,357.9 Wheel.FL=(1029,535) r=58px local=(-0.81,0.38,1.41) Wheel.FR=(941,554) r=64px local=(0.81,0.38,1.42) Wheel.RL=(663,538) r=55px local=(-0.82,0.38,-1.42) Wheel.RR=(546,555) r=60px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=134 t=4.47 s=2454.1 d=1.4 kmh=109 drawn=1462 updateMs=2.4 renderMs=3919
+[PoseDiag] L5_2330 f=135 s=2455.2 grounded=True vy=0.08 y=-0.99 root=359.9,0.0 shell=0.2,357.9 Wheel.FL=(1103,529) r=64px local=(-0.81,0.38,1.41) Wheel.FR=(976,552) r=71px local=(0.81,0.38,1.42) Wheel.RL=(731,533) r=59px local=(-0.82,0.38,-1.42) Wheel.RR=(580,554) r=64px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=135 t=4.50 s=2455.2 d=1.3 kmh=107 drawn=1458 updateMs=1.8 renderMs=3448
+[PoseDiag] L5_2330 f=136 s=2456.3 grounded=True vy=0.08 y=-0.98 root=359.9,0.0 shell=0.2,358.1 Wheel.FL=(1189,520) r=71px local=(-0.81,0.38,1.41) Wheel.FR=(1012,548) r=79px local=(0.81,0.38,1.42) Wheel.RL=(818,524) r=63px local=(-0.82,0.38,-1.42) Wheel.RR=(629,549) r=68px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=136 t=4.53 s=2456.3 d=1.3 kmh=105 drawn=1444 updateMs=2.0 renderMs=3370
+[PoseDiag] L5_2330 f=137 s=2457.3 grounded=True vy=0.09 y=-0.98 root=359.9,0.0 shell=0.0,358.7 Wheel.FL=(1276,509) r=80px local=(-0.81,0.38,1.41) Wheel.FR=(1036,545) r=87px local=(0.81,0.38,1.42) Wheel.RL=(922,510) r=67px local=(-0.82,0.38,-1.42) Wheel.RR=(693,539) r=72px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=137 t=4.57 s=2457.3 d=1.2 kmh=103 drawn=1443 updateMs=1.9 renderMs=3195
+[PoseDiag] L5_2330 f=138 s=2458.4 grounded=True vy=0.09 y=-0.98 root=359.9,0.0 shell=359.9,359.5 Wheel.FL=(1347,498) r=88px local=(-0.81,0.38,1.41) Wheel.FR=(1037,542) r=96px local=(0.81,0.38,1.42) Wheel.RL=(1032,492) r=71px local=(-0.82,0.38,-1.42) Wheel.RR=(766,526) r=75px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=138 t=4.60 s=2458.4 d=1.2 kmh=101 drawn=1446 updateMs=20.7 renderMs=3227
+[PoseDiag] L5_2330 f=139 s=2459.5 grounded=True vy=0.10 y=-0.98 root=359.9,0.0 shell=359.7,0.3 Wheel.FL=(1380,491) r=96px local=(-0.81,0.38,1.41) Wheel.FR=(1009,540) r=102px local=(0.81,0.38,1.42) Wheel.RL=(1128,474) r=74px local=(-0.82,0.38,-1.42) Wheel.RR=(835,510) r=77px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=139 t=4.63 s=2459.5 d=1.2 kmh=99 drawn=1455 updateMs=2.4 renderMs=4379
+[PoseDiag] L5_2330 f=140 s=2460.5 grounded=True vy=0.10 y=-0.97 root=359.9,0.0 shell=359.5,1.0 Wheel.FL=(1371,487) r=102px local=(-0.81,0.38,1.41) Wheel.FR=(962,538) r=104px local=(0.81,0.38,1.42) Wheel.RL=(1195,459) r=75px local=(-0.82,0.38,-1.42) Wheel.RR=(888,497) r=77px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=140 t=4.67 s=2460.5 d=1.2 kmh=97 drawn=1461 updateMs=2.2 renderMs=3666
+[PoseDiag] L5_2330 f=141 s=2461.6 grounded=True vy=0.12 y=-0.97 root=359.8,0.0 shell=359.2,1.6 Wheel.FL=(1341,486) r=103px local=(-0.81,0.38,1.41) Wheel.FR=(921,537) r=104px local=(0.81,0.38,1.42) Wheel.RL=(1229,450) r=76px local=(-0.82,0.38,-1.42) Wheel.RR=(920,488) r=76px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=141 t=4.70 s=2461.6 d=1.2 kmh=96 drawn=1455 updateMs=1.9 renderMs=3518
+[PoseDiag] L5_2330 f=142 s=2462.6 grounded=True vy=0.12 y=-0.96 root=359.8,0.0 shell=359.0,2.1 Wheel.FL=(1321,485) r=102px local=(-0.81,0.38,1.41) Wheel.FR=(906,535) r=102px local=(0.81,0.38,1.42) Wheel.RL=(1234,447) r=74px local=(-0.82,0.38,-1.42) Wheel.RR=(931,484) r=74px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=142 t=4.73 s=2462.6 d=1.2 kmh=95 drawn=1460 updateMs=15.7 renderMs=3045
+[PoseDiag] L5_2330 f=143 s=2463.6 grounded=True vy=0.13 y=-0.96 root=359.8,0.0 shell=358.9,2.4 Wheel.FL=(1316,484) r=100px local=(-0.81,0.38,1.41) Wheel.FR=(910,533) r=99px local=(0.81,0.38,1.42) Wheel.RL=(1227,447) r=73px local=(-0.82,0.38,-1.42) Wheel.RR=(930,483) r=72px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=143 t=4.77 s=2463.6 d=1.3 kmh=96 drawn=1450 updateMs=2.6 renderMs=2887
+[PoseDiag] L5_2330 f=144 s=2464.7 grounded=True vy=0.13 y=-0.96 root=359.8,0.0 shell=358.7,2.7 Wheel.FL=(1295,567) r=98px local=(-0.81,0.38,1.41) Wheel.FR=(897,518) r=98px local=(0.81,0.38,1.42) Wheel.RL=(1208,509) r=71px local=(-0.82,0.38,-1.42) Wheel.RR=(917,474) r=71px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=144 t=4.80 s=2464.7 d=1.3 kmh=96 drawn=1451 updateMs=1.8 renderMs=2871
+[PoseDiag] L5_2330 f=145 s=2465.7 grounded=True vy=0.14 y=-0.95 root=359.8,0.0 shell=358.6,2.9 Wheel.FL=(1299,565) r=96px local=(-0.81,0.38,1.41) Wheel.FR=(908,518) r=97px local=(0.81,0.38,1.42) Wheel.RL=(1196,507) r=70px local=(-0.82,0.38,-1.42) Wheel.RR=(910,473) r=70px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=145 t=4.83 s=2465.7 d=1.4 kmh=98 drawn=1454 updateMs=2.3 renderMs=2899
+[PoseDiag] L5_2330 f=146 s=2466.7 grounded=True vy=0.14 y=-0.95 root=359.8,0.0 shell=358.5,3.0 Wheel.FL=(1306,564) r=94px local=(-0.81,0.38,1.41) Wheel.FR=(922,520) r=96px local=(0.81,0.38,1.42) Wheel.RL=(1183,505) r=69px local=(-0.82,0.38,-1.42) Wheel.RR=(901,472) r=70px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=146 t=4.87 s=2466.7 d=1.5 kmh=100 drawn=1452 updateMs=1.9 renderMs=2999
+[PoseDiag] L5_2330 f=147 s=2467.7 grounded=True vy=0.15 y=-0.94 root=359.8,0.0 shell=358.4,3.1 Wheel.FL=(1315,564) r=93px local=(-0.81,0.38,1.41) Wheel.FR=(938,522) r=95px local=(0.81,0.38,1.42) Wheel.RL=(1169,502) r=68px local=(-0.82,0.38,-1.42) Wheel.RR=(891,471) r=69px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=147 t=4.90 s=2467.7 d=1.7 kmh=102 drawn=1452 updateMs=1.6 renderMs=2939
+[PoseDiag] L5_2330 f=148 s=2468.7 grounded=True vy=0.15 y=-0.94 root=359.8,0.0 shell=358.3,3.1 Wheel.FL=(1323,563) r=92px local=(-0.81,0.38,1.41) Wheel.FR=(954,524) r=95px local=(0.81,0.38,1.42) Wheel.RL=(1155,500) r=67px local=(-0.82,0.38,-1.42) Wheel.RR=(881,470) r=69px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=148 t=4.93 s=2468.7 d=1.8 kmh=104 drawn=1457 updateMs=1.8 renderMs=3019
+[PoseDiag] L5_2330 f=149 s=2469.7 grounded=True vy=0.16 y=-0.93 root=359.8,0.0 shell=358.2,3.1 Wheel.FL=(1331,563) r=91px local=(-0.81,0.38,1.41) Wheel.FR=(970,525) r=95px local=(0.81,0.38,1.42) Wheel.RL=(1142,498) r=67px local=(-0.82,0.38,-1.42) Wheel.RR=(872,469) r=69px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=149 t=4.97 s=2469.7 d=2.0 kmh=106 drawn=1459 updateMs=2.1 renderMs=3002
+[PoseDiag] L5_2330 f=150 s=2470.7 grounded=True vy=0.16 y=-0.93 root=359.8,0.0 shell=358.0,3.1 Wheel.FL=(1338,562) r=90px local=(-0.81,0.38,1.41) Wheel.FR=(985,527) r=94px local=(0.81,0.38,1.42) Wheel.RL=(1130,496) r=66px local=(-0.82,0.38,-1.42) Wheel.RR=(863,468) r=69px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=150 t=5.00 s=2470.7 d=2.2 kmh=107 drawn=1469 updateMs=1.8 renderMs=2925
+[PoseDiag] L5_2330 f=151 s=2471.7 grounded=True vy=0.17 y=-0.92 root=359.7,0.0 shell=357.9,3.1 Wheel.FL=(1345,562) r=89px local=(-0.81,0.38,1.41) Wheel.FR=(1000,529) r=94px local=(0.81,0.38,1.42) Wheel.RL=(1119,495) r=66px local=(-0.82,0.38,-1.42) Wheel.RR=(855,468) r=69px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=151 t=5.03 s=2471.7 d=2.4 kmh=109 drawn=1463 updateMs=2.2 renderMs=3119
+[PoseDiag] L5_2330 f=152 s=2472.8 grounded=True vy=0.17 y=-0.92 root=359.7,0.0 shell=357.8,3.1 Wheel.FL=(1351,561) r=88px local=(-0.81,0.38,1.41) Wheel.FR=(1015,531) r=94px local=(0.81,0.38,1.42) Wheel.RL=(1108,493) r=66px local=(-0.82,0.38,-1.42) Wheel.RR=(847,467) r=69px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=152 t=5.07 s=2472.8 d=2.6 kmh=110 drawn=1464 updateMs=1.8 renderMs=3014
+[PoseDiag] L5_2330 f=153 s=2473.8 grounded=True vy=0.18 y=-0.91 root=359.7,0.0 shell=357.7,3.1 Wheel.FL=(1355,560) r=87px local=(-0.81,0.38,1.41) Wheel.FR=(1030,533) r=94px local=(0.81,0.38,1.42) Wheel.RL=(1095,492) r=65px local=(-0.82,0.38,-1.42) Wheel.RR=(839,467) r=69px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=153 t=5.10 s=2473.8 d=2.8 kmh=112 drawn=1465 updateMs=2.1 renderMs=2998
+[PoseDiag] L5_2330 f=154 s=2474.8 grounded=True vy=0.18 y=-0.90 root=359.7,0.0 shell=357.6,3.0 Wheel.FL=(1357,558) r=85px local=(-0.81,0.38,1.41) Wheel.FR=(1049,535) r=92px local=(0.81,0.38,1.42) Wheel.RL=(1078,490) r=64px local=(-0.82,0.38,-1.42) Wheel.RR=(829,468) r=69px local=(0.82,0.38,-1.42)
+[DriveDiag] L5_2330 f=154 t=5.13 s=2474.8 d=3.0 kmh=112 drawn=1463 updateMs=1.7 renderMs=2766
+[DriveDiag] L5_2330 f=155 t=5.17 s=2475.8 d=3.3 kmh=113 drawn=1462 updateMs=1.8 renderMs=0
+[DriveDiag] L5_2330 f=156 t=5.20 s=2476.9 d=3.5 kmh=114 drawn=1465 updateMs=1.6 renderMs=0
+[DriveDiag] L5_2330 f=157 t=5.23 s=2477.9 d=3.8 kmh=114 drawn=1467 updateMs=1.5 renderMs=0
+[DriveDiag] L5_2330 f=158 t=5.27 s=2478.9 d=4.0 kmh=115 drawn=1473 updateMs=1.5 renderMs=0
+[DriveDiag] L5_2330 f=159 t=5.30 s=2480.0 d=4.3 kmh=115 drawn=1462 updateMs=6.5 renderMs=0
+[CueDiag] L5_2330 stop at s=2481.0 f=160
+[LookCapture] done: 0 frames, 0 failed
