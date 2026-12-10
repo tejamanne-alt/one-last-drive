@@ -340,7 +340,11 @@ namespace OneLastDrive.Game
             float cueReal = -1f; bool tapped = false; int tapHold = 0; int hudShots = 0;
             bool cueHud = Arg("-diagCueHud") != null;
             if (cueHud) InputRouter.DiagForceTouch = true;
-            var drive = new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = 0.7f } };
+            var drive = new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = FloatArg("-diagThrottle", 0.7f) } };
+            float everyM = FloatArg("-driveEveryM", 0f);   // DIAG: render only when the car passes each everyM metres
+            var allFrom = ParseAngles(Arg("-driveAll"));     // DIAG: "a,b": render every frame while a <= s <= b
+            var hudAt = ParseAngles(Arg("-diagHudAt"));      // DIAG: HUD shots (the DRIFT button) when the car passes these metres
+            float prevS = session.Sim.Player.Loc.MainS;
             if (cue) { session.DiagSetAttract(false); session.DiagCmd = drive; }
             for (int f = 0; f < frames; f++)
             {
@@ -369,12 +373,33 @@ namespace OneLastDrive.Game
                         RenderTexture.ReleaseTemporary(rt);
                     }
                     var pb = session.Sim.Player;
-                    Debug.Log($"[CueDiag] {name} f={f} s={pb.Loc.MainS:F1} kmh={pb.ForwardSpeed * 3.6f:F0} active={c.Active} waited={c.Waited:F2} timeScale={Time.timeScale:F2} tap={tap} drifting={pb.Drifting} yawRate={pb.YawRate:F2}");
+                    Debug.Log($"[CueDiag] {name} f={f} s={pb.Loc.MainS:F1} d={pb.Loc.D:F2} holding={c.Holding} kmh={pb.ForwardSpeed * 3.6f:F0} active={c.Active} waited={c.Waited:F2} timeScale={Time.timeScale:F2} tap={tap} drifting={pb.Drifting} yawRate={pb.YawRate:F2}");
                 }
                 else session.Update(Time.captureDeltaTime, false);
                 float t1 = Time.realtimeSinceStartup;
                 long drawn = SceneryView.DiagDrawnRead();
-                File.WriteAllBytes(Path.Combine(dir, $"f{f:0000}.png"), Render(cam, w, h));
+                float sNow = session.Sim.Player.Loc.MainS;
+                bool want = everyM <= 0f && allFrom.Count < 2;
+                if (everyM > 0f && Mathf.Floor(sNow / everyM) != Mathf.Floor(prevS / everyM)) want = true;
+                if (allFrom.Count >= 2 && sNow >= allFrom[0] && sNow <= allFrom[1]) want = true;
+                foreach (float hv in hudAt)
+                    if (prevS < hv && sNow >= hv)
+                    {
+                        var rt2 = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                        var pt2 = cam.targetTexture; cam.targetTexture = rt2; cam.Render(); cam.targetTexture = pt2;
+                        _hudShot = rt2; _hudSession = session; _hudFile = Path.Combine(outDir, $"{name}_hud_s{Mathf.RoundToInt(hv)}.png");
+                        for (int k = 0; k < 30 && _hudShot != null; k++) yield return null;
+                        if (_hudShot != null) { Debug.LogWarning("[CueDiag] OnGUI drew nothing (batch mode?)"); _hudShot = null; }
+                        RenderTexture.ReleaseTemporary(rt2);
+                        Debug.Log($"[CueDiag] {name} HUD at s={sNow:F1} holding={session.Sim.DriftCue.Holding} active={session.Sim.DriftCue.Active}");
+                    }
+                prevS = sNow;
+                if (FloatArg("-driveStopS", 1e9f) < sNow) { Debug.Log($"[CueDiag] {name} stop at s={sNow:F1} f={f}"); break; }
+                if (want)
+                {
+                    File.WriteAllBytes(Path.Combine(dir, $"f{f:0000}.png"), Render(cam, w, h));
+                    PoseDiag(session, cam, w, h, name, f);
+                }
                 float t2 = Time.realtimeSinceStartup;
                 var b = session.Sim.Player;
                 Debug.Log($"[DriveDiag] {name} f={f} t={f / 30f:F2} s={b.Loc.MainS:F1} d={b.Loc.D:F1} kmh={b.ForwardSpeed * 3.6f:F0} drawn={drawn} updateMs={(t1 - t0) * 1000f:F1} renderMs={(t2 - t1) * 1000f:F0}");
@@ -723,6 +748,24 @@ namespace OneLastDrive.Game
             }
             foreach (var p in UnityEngine.Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None))
                 if (p.name == Arg("-diagDust")) Debug.Log($"[DustDiag] {frame}: 5 after render original isVisible={p.GetComponent<ParticleSystemRenderer>().isVisible}");
+        }
+
+        /// <summary>DIAG: the car's pose in the air, and each wheel's centre on the frame (pixels from the top left).</summary>
+        private static void PoseDiag(DriveSession session, Camera cam, int w, int h, string name, int f)
+        {
+            var b = session.Sim.Player; var v = session.PlayerView;
+            var sb = new StringBuilder($"[PoseDiag] {name} f={f} s={b.Loc.MainS:F1} grounded={b.Grounded} vy={b.VerticalVelocity:F2} y={b.Position.Y:F2} root={v.transform.eulerAngles.x:F1},{v.transform.eulerAngles.z:F1} shell={v.Body.localEulerAngles.x:F1},{v.Body.localEulerAngles.z:F1}");
+            var fl = typeof(VehicleView).GetField("_wheels", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            float sx = w / (float)cam.pixelWidth, sy = h / (float)cam.pixelHeight;
+            float aspect = cam.aspect; cam.aspect = w / (float)h;
+            foreach (var t in (List<Transform>)fl.GetValue(v))
+            {
+                var p = cam.WorldToViewportPoint(t.position);
+                var top = cam.WorldToViewportPoint(t.position + Vector3.up * 0.4f);
+                sb.Append($" {t.name}=({p.x * w:F0},{(1f - p.y) * h:F0}) r={(top.y - p.y) * h / 0.4f * 0.4f:F0}px local=({t.localPosition.x:F2},{t.localPosition.y:F2},{t.localPosition.z:F2})");
+            }
+            cam.aspect = aspect;
+            Debug.Log(sb.ToString());
         }
     }
 }
