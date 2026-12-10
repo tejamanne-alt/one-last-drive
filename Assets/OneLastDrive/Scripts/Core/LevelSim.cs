@@ -97,7 +97,6 @@ namespace OneLastDrive.Core
         public readonly DriftCue DriftCue;
         private bool _sliding;
         private float _whipWindow, _whipCooldown, _whipSide;
-        private bool _handbrakeWas;
         private readonly HashSet<int> _whipped = new HashSet<int>();
         /// <summary>The car is in a slide: drifting, well across its line (a drift for Ink, Rush and the tail-whip).</summary>
         public bool Sliding => _sliding;
@@ -374,7 +373,7 @@ namespace OneLastDrive.Core
             if (OutOfFuel) { drive.Throttle = 0f; drive.Boost = false; }
             bool tapped = cmd.Drift || (drive.Handbrake && !_driftWas);
             _driftWas = drive.Handbrake;
-            if (DriftCue.Step(this, tapped, drive.Handbrake, dt)) drive.Handbrake = true;
+            bool answered = DriftCue.Step(this, ref drive, tapped, dt);
             if (Def.SideOn || InPanelRun) drive.Steer = _sideSteer.Steer(this, drive);   // side-on: the wheel is steered for the player
             HandOff(ref drive, dt);
             bool canBoost = Rush > 0.02f;
@@ -385,7 +384,7 @@ namespace OneLastDrive.Core
             bool wasGrounded = Player.Grounded;
             Player.Step(dt, drive, Track);
             if (Circling) Orbit(drive, dt);
-            TailWhip(drive, dt);
+            TailWhip(tapped && !answered, dt);
             PlayerDecel = (prevFwd - Player.ForwardSpeed) / dt;
             if (Player.Boosting)
             {
@@ -1220,18 +1219,20 @@ namespace OneLastDrive.Core
             Progress.JuneHeard = true;
         }
 
+        /// <summary>While a whip lands, the side it swings to (1 right, -1 left); else 0.</summary>
+        public float WhipSide => _whipWindow > 0f ? _whipSide : 0f;
+
         /// <summary>
         /// The tail-whip (docs/NINE_LEVELS.md page 5; side-on there's no steering, so a slide is the weapon). DRIFT pulled
         /// with a gang's rider, buggy or boss alongside kicks the car's tail across toward it; for 0.4 s whatever the
         /// tail's corner reaches is hit, once: a bike goes down, a buggy spins out, a grader's back wheels take a whip.
         /// (Left to the car's own slide and the contact solver, the tail never swept across a lane in the half second
-        /// the handbrake is held.)
+        /// the handbrake is held.) <paramref name="pressed"/> is the player's own press, so a whip still lands in a bend
+        /// whose drift the cue holds; not the press that answers the cue (DriftCue).
         /// </summary>
-        private void TailWhip(DriveInput drive, float dt)
+        private void TailWhip(bool pressed, float dt)
         {
             _whipCooldown -= dt;
-            bool pressed = drive.Handbrake && !_handbrakeWas;
-            _handbrakeWas = drive.Handbrake;
             if (pressed && _whipCooldown <= 0f && !Circling && Player.Speed > 8f && Player.Grounded)
             {
                 float side = SideSteer.Alongside(this);

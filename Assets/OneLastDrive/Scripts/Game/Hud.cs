@@ -921,7 +921,10 @@ namespace OneLastDrive.Game
             // PHOTO blinks lit while a landmark is in the viewfinder (owner's playtest, 29 Nov 2026: no photo taken in
             // Level 8, the prompt a small caption under June's choices and the button dim).
             bool photoNow = sim.LandmarkInView != null && Mathf.Repeat(Time.unscaledTime, 0.7f) < 0.45f;
-            bool On(TouchButton id) => Input.Held.Contains(id) || (id == TouchButton.Photo && photoNow);
+            // DRIFT stays lit while the cue holds the drift round a run of curves for the player (DriftCue.Holding): the
+            // tap's drift is seen to last to the run's end.
+            bool On(TouchButton id) => Input.Held.Contains(id) || (id == TouchButton.Photo && photoNow)
+                                       || (id == TouchButton.Handbrake && sim.DriftCue.Holding);
             Color Wash(TouchButton id) => On(id) ? ComicGui.ControlHeldWash : ComicGui.ControlWash;
             Color Line(TouchButton id, Color idle) => On(id) ? ComicGui.ControlHeld : idle;
             void Pedal(TouchButton id, Rect r, string label, string sub)

@@ -45,24 +45,34 @@ phone, DRIFT moves under the left thumb, as big as a steering button, and the ri
 
 The owner asked on 2 Dec 2026 (by way of the checker) for a prompt before each turn: slow motion and a ripple on
 DRIFT. A tap stops the slow motion and drifts the car. With no tap in about two seconds, time runs on and the bend
-plays without the drift.
+plays without the drift. On 10 Dec 2026, after a playtest where the cue missed curves and the car slid off an S-bend:
+"Whenever there is a curve assist the drift. The drifts at multi-continuous curves is not rightly done."
 
 `Core/DriftCue.cs` runs it, and `LevelSim.DriftCue` holds it.
 
-- **Which bends.** Every bend of the main road tighter than 75 m (`RoadBends.Find`), the bends the robot drifts.
-  That is 6 on page 2 and 5 on page 5. A bend gets no cue in four cases:
-  - the car is under 14 m/s;
-  - DRIFT is already down or the car is already sliding;
-  - the car is off the main road;
-  - it is the Panel Run, a fuel stop or a hold.
-- **When.** Early enough that the wait and a moment to catch the slide come before the turn-in: about 0.85 s of
-  driving plus 3 m ahead of the bend.
+- **Which curves.** Every curve of the main road that turns it 12 degrees or more, up to 400 m wide
+  (`RoadBends.Find`): 12 on page 2 and 9 on page 5. (It was only bends tighter than 75 m. The wider ones went uncued
+  and were run off the road flat out.)
+- **Runs.** Curves less than 50 m apart, like an S-bend's, are one run: one cue, and one tap drifts the lot. (Each
+  curve was its own; the second came while the first was still held, went uncued, and the car slid off on it.) Page
+  2 has 9 runs, page 5 has 9.
+- **When.** Early enough that the wait, the braking down to the run's speed, and a moment to catch the slide all come
+  before the turn-in: about 0.85 s of driving, plus 3 m, plus the braking distance.
+- **No cue** when the car is under 14 m/s, off the main road, in the Panel Run, at a fuel stop or a hold. With DRIFT
+  already down there's no need to ask: the drift is held straight away. A tap after the cue ran out, or with no cue,
+  still drifts the run.
 - **The wait.** Time runs at a quarter (`DriftCue.Slow`) for up to 2 real seconds (`DriftCue.Wait`), which is
   half a second of the game. `DriveSession` sets `Time.timeScale` from `DriftCue.TimeScale`, so the dead, the dust
   and the camera slow with it. The HUD lights DRIFT and sends rings rippling out from it (`Hud.Ripple`).
 - **A tap.** A DRIFT press counts even if it falls between two steps of the sim (`PlayerCommands.Drift`, latched by
-  `InputRouter`). It ends the slow motion at once, and the drift is held for the player to the end of the bend, so
-  one tap takes the car round.
+  `InputRouter`). It ends the slow motion at once. The drift is held for the player to the run's end
+  (`DriftCue.Holding`), and the HUD keeps DRIFT lit while it is.
+- **The assist's speed.** While it holds the drift, the throttle eases off and the brake comes on as the car runs over
+  what the slide can carry round the run's curves still to come (`DriftCue.DriftSpeed`). A slide turns the car's path
+  by at most half its drift grip a second (grip x sin(2 slip) / 2 at the 0.75 rad of slip `SideSteer` allows). So a
+  curve of radius r is taken at half the grip times r: about 14 m/s for page 2's 24 m hairpins in the Stallion, and
+  38 m/s for page 5's 70 m bends in the Kestrel. At 0.6, the 70 m curves reached the shoulder. The car's handling is
+  untouched: the assist only works the pedals, as a player would.
 - **No tap.** Time runs on and the bend is taken as the wheel takes it, braked or run wide.
 
 The chase pages and the Panel Run have no cue.
@@ -91,6 +101,9 @@ do, and each one starts with a tyre squeal and a "SKRRRT" in the air.
   game time (2 s real) at a quarter speed, and an untapped bend has no slide.
 - `ATapOnTheDriftCueDriftsTheCarRound`: a tap ends the wait at once, and the car slides round the bend.
 - `TheDriftCueIsOnlyOnSideOnPages`: none on a chase page or its Panel Run; pages 2 and 5 have bends cued.
+- `EveryCurveOfASideOnPageIsCuedAndDriftedRoundOnTheRoad` (pages 2 and 5): with the gas held and a tap on each cue,
+  every run is cued once and every curve is drifted with the car on the road. The widest is 4.8 m from the line, in
+  page 2's S-bend, against the road's edge at 6.8 m. Page 2's S-bend takes one cue.
 
 To capture frames: the look capture (`Game/LookCapture.cs`) with `-lookBurst` and `-lookEvery` for a run of frames
 through a bend. On side-on levels the robot drifts the bends by itself.

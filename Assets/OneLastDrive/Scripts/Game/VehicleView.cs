@@ -244,8 +244,12 @@ namespace OneLastDrive.Game
         /// <param name="pitchDeg">The road's slope under the car, nose up positive (VehicleBody.Pitch).</param>
         public void PoseRaw(Vector3 pos, float yawDeg, VehicleBody body, float dt, float pitchDeg = 0f)
         {
-            // The slope eases in (a landing onto a steeper or gentler road than the one it left, a crest's top).
-            _slope = dt > 0f ? Mathf.Lerp(_slope, pitchDeg, 1f - Mathf.Exp(-14f * dt)) : pitchDeg;
+            // In the air the whole car follows its arc, nose up rising and down falling, wheels and all: only the shell
+            // tipped, so the wheels hung half a metre out of the arches at one end and sank into the other (owner,
+            // 10 Dec 2026: "The tyres are going out of the banner when car jumping of the high road"). The slope eases in
+            // (a landing onto a steeper or gentler road than the one it left, a crest's top).
+            float air = body.Grounded ? 0f : Mathf.Clamp(body.VerticalVelocity * 1.5f, -12f, 12f);
+            _slope = dt > 0f ? Mathf.Lerp(_slope, pitchDeg + air, 1f - Mathf.Exp(-14f * dt)) : pitchDeg + air;
             transform.SetPositionAndRotation(pos, Quaternion.Euler(-_slope, yawDeg, 0f));
             if (dt <= 0f) return;
 
@@ -262,9 +266,8 @@ namespace OneLastDrive.Game
             if (Spec.Class == VehicleClass.GangBike) targetRoll = Mathf.Clamp(-body.YawRate * body.Speed * 1.6f, -35f, 35f);
             Spring(ref _pitch, ref _pitchVel, targetPitch, dt);
             Spring(ref _roll, ref _rollVel, targetRoll, dt);
-            float airPitch = body.Grounded ? 0f : Mathf.Clamp(-body.VerticalVelocity * 1.5f, -12f, 12f);
             float spin = body.SpinTimer > 0f ? Mathf.Sin(Time.time * 30f) * 1.5f : 0f;
-            Body.localRotation = Quaternion.Euler(_pitch + airPitch, 0f, _roll + spin);
+            Body.localRotation = Quaternion.Euler(_pitch, 0f, _roll + spin);
 
             // Wheels.
             float fwd = body.ForwardSpeed;
