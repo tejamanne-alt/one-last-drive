@@ -114,5 +114,18 @@ do, and each one starts with a tyre squeal and a "SKRRRT" in the air.
   every run is cued once and every curve is drifted with the car on the road. The widest is 4.8 m from the line, in
   page 2's S-bend, against the road's edge at 6.8 m. Page 2's S-bend takes one cue.
 
+The camera's steadiness (Unity check, 11 Dec 2026, `c3c5764` against `0a15ea2`): page 5, gas held, with a phone's
+uneven frame times (1/60 s, ±1 ms, a 22 ms frame and then an 11 ms one every 13th). The car's place across the
+screen, as a share of its width:
+
+| Stretch | Before, largest move in a frame | After |
+| --- | --- | --- |
+| A straight at 150–189 km/h | 0.047 | 0.0002 |
+| The drift cue's slow motion | 0.039 (a sawtooth every 4th frame) | 0.005, a smooth pan as the bend shot comes in |
+| In the air off the crest at 2,400 m | 0.014 | 0.0004 |
+
+The camera now moves 0.999 to 1.008 times the car's travel every frame, where before it moved no step or two. The drift
+shot's tilt in page 2's S-bend now changes at most 0.3 degrees in a frame, where before it was 4.2.
+
 To capture frames: the look capture (`Game/LookCapture.cs`) with `-lookBurst` and `-lookEvery` for a run of frames
 through a bend. On side-on levels the robot drifts the bends by itself.
