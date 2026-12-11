@@ -156,6 +156,14 @@ namespace OneLastDrive.Game
                     session.Sim.Pickups.Add(new Pickup { Id = 9901, Kind = PickupKind.Scrap, Position = At(0f, 12f), Amount = 10f });
                     Debug.Log("[GearDiag] slick, caltrops and scrap placed ahead of the car");
                 }
+                if (Arg("-shakeCapture") != null)   // DIAG: phone-like uneven frames, the car's screen x, the camera's advance and roll
+                {
+                    for (int f = 0; f < Mathf.RoundToInt(settle * 30f); f++) { session.Update(Time.captureDeltaTime, false); yield return null; }
+                    yield return ShakeCapture(session, cam.Cam, outDir, name, w, h, (int)FloatArg("-shakeCapture", 2000f));
+                    session.Dispose();
+                    yield return null;
+                    continue;
+                }
                 if (Arg("-driveCapture") != null)   // DIAG (diag-grass-capture only): every frame of a drive, timed
                 {
                     for (int f = 0; f < Mathf.RoundToInt(settle * 30f); f++) { session.Update(Time.captureDeltaTime, false); yield return null; }
@@ -766,6 +774,59 @@ namespace OneLastDrive.Game
             }
             cam.aspect = aspect;
             Debug.Log(sb.ToString());
+        }
+
+        /// <summary>
+        /// DIAG: drive with a phone's frame times (1/60 s, seeded +-1 ms; every 13th frame 22 ms then one 11.3 ms), dt =
+        /// Time.deltaTime as GameFlow does (so the drift cue's slow motion applies), and log after each Update the car's
+        /// viewport x, the camera's world advance and its roll. Renders the first -shakeRenders frames of slow motion.
+        /// </summary>
+        private IEnumerator ShakeCapture(DriveSession session, Camera cam, string outDir, string name, int w, int h, int frames)
+        {
+            string dir = Path.Combine(outDir, name + "_shake");
+            Directory.CreateDirectory(dir);
+            var rng = new System.Random(1);
+            float tapAt = FloatArg("-diagCueTap", -1f), stopS = FloatArg("-driveStopS", 1e9f);
+            int maxRenders = (int)FloatArg("-shakeRenders", 0f), renders = 0;
+            float cueReal = -1f; bool tapped = false; int tapHold = 0;
+            var drive = new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = FloatArg("-diagThrottle", 1f) } };
+            session.DiagSetAttract(false); session.DiagCmd = drive;
+            var ct = cam.transform;
+            Vector3 prevCam = ct.position;
+            float prevX = cam.WorldToViewportPoint(session.PlayerView.transform.position).x;
+            float saved = Time.captureDeltaTime;
+            for (int f = 0; f < frames; f++)
+            {
+                float raw = f % 13 == 12 ? 0.022f : (f % 13 == 0 && f > 0 ? 0.0113f : 1f / 60f + ((float)rng.NextDouble() * 2f - 1f) * 0.001f);
+                Time.captureDeltaTime = raw;
+                yield return null;
+                float dt = Time.deltaTime;
+                var c = session.Sim.DriftCue;
+                if (c.Active && cueReal < 0f) cueReal = 0f;
+                bool tap = c.Active && tapAt >= 0f && !tapped && cueReal >= tapAt;
+                if (tap) { tapped = true; tapHold = 4; }
+                if (tapHold > 0) { tap = true; tapHold--; }
+                var cmd = drive; cmd.Drift = tap; session.DiagCmd = cmd;
+                session.Update(dt, false);
+                if (cueReal >= 0f) cueReal += raw;
+                if (!c.Active && !tap) cueReal = -1f;
+                var b = session.Sim.Player;
+                float x = cam.WorldToViewportPoint(session.PlayerView.transform.position).x;
+                Vector3 cp = ct.position;
+                float adv = new Vector2(cp.x - prevCam.x, cp.z - prevCam.z).magnitude;
+                float roll = Mathf.DeltaAngle(0f, ct.eulerAngles.z);
+                Debug.Log($"[ShakeDiag] {name} f={f} raw={raw * 1000f:F2} dt={dt * 1000f:F2} ts={Time.timeScale:F2} s={b.Loc.MainS:F2} kmh={b.ForwardSpeed * 3.6f:F1} speed={b.Speed:F3} grounded={b.Grounded} cue={c.Active} holding={c.Holding} tap={tap} x={x:F5} dx={x - prevX:F5} camAdv={adv:F4} roll={roll:F3}");
+                prevX = x; prevCam = cp;
+                if (renders < maxRenders && Time.timeScale < 0.99f)
+                {
+                    File.WriteAllBytes(Path.Combine(dir, $"f{f:0000}.png"), Render(cam, w, h));
+                    var vp = cam.WorldToViewportPoint(session.PlayerView.transform.position);
+                    Debug.Log($"[ShakeDiag] {name} render f={f} carPx=({vp.x * w:F1},{(1f - vp.y) * h:F1})");
+                    renders++;
+                }
+                if (b.Loc.MainS > stopS) break;
+            }
+            Time.captureDeltaTime = saved;
         }
     }
 }
