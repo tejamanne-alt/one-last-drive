@@ -19,6 +19,7 @@ namespace OneLastDrive.Game
         private readonly System.Func<float, float, float> _land;
         private LevelSim _sim;
         private float _w;
+        private int _hint = -1;
 
         public PanelRig(PanelRunDef def, TrackNetwork track, System.Func<float, float, float> landHeight)
         {
@@ -27,7 +28,7 @@ namespace OneLastDrive.Game
             _land = landHeight;
         }
 
-        public void Bind(LevelSim sim) { _sim = sim; _w = 0f; }
+        public void Bind(LevelSim sim) { _sim = sim; _w = 0f; _hint = -1; }
 
         /// <summary>How far the camera has eased into the frame, 0 to 1.</summary>
         public float Weight => Mathf.SmoothStep(0f, 1f, _w);
@@ -47,13 +48,16 @@ namespace OneLastDrive.Game
             var body = _sim.Player;
             var road = _track.Paths[0];
             float end = _sim.Def.EndMainS;
-            float s = Mathf.Min(body.Loc.Path == 0 ? body.Loc.MainS : _def.StartS, end);
+            // Where the car is drawn, as the side-on camera has it (SideRig.Along).
+            float s = _def.StartS, d = body.Loc.D;
+            if (body.Loc.Path == 0) SideRig.Along(road, car.position, ref _hint, out s, out d);
+            s = Mathf.Min(s, end);
             float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_def.StartS, end, s));
             float carX = Mathf.Lerp(_def.StartX, _def.CarX, k);
             // The car's place across the frame as how far the camera stands ahead of it: behind the middle on the side
             // it comes from (the left with the camera on the right of the road, as the L2 frames have it).
             float lead = _def.Side * (1f - 2f * carX);
-            SideRig.Rail(road, s, body.Loc.D, _def.Side, _def.Distance, _def.Height, _def.HFov, lead, _def.CarLow,
+            SideRig.Rail(road, s, d, _def.Side, _def.Distance, _def.Height, _def.HFov, lead, _def.CarLow,
                          aspect > 0.1f ? aspect : 16f / 9f, car.position, _land, out pos, out look);
             return true;
         }

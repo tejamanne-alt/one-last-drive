@@ -35,7 +35,8 @@ namespace OneLastDrive.Game
         private readonly List<RoadBend> _bends;
         private readonly System.Func<float, float, float> _land;
         private LevelSim _sim;
-        private float _wBend, _wDrift, _hfov = -1f;
+        private float _wBend, _wDrift, _hfov = -1f, _roll;
+        private int _hint = -1, _hintPath = -1;
         private bool _fresh = true;
 
         public SideRig(TrackNetwork track, System.Func<float, float, float> landHeight)
@@ -45,7 +46,7 @@ namespace OneLastDrive.Game
             _bends = RoadBends.Find(track.Main);
         }
 
-        public void Bind(LevelSim sim) { _sim = sim; _fresh = true; }
+        public void Bind(LevelSim sim) { _sim = sim; _fresh = true; _hintPath = -1; }
 
         /// <summary>Starts the next pose where it is, without easing in from the last one (a restart, a cut).</summary>
         public void Reset() { _fresh = true; }
@@ -60,8 +61,10 @@ namespace OneLastDrive.Game
         {
             var body = _sim.Player;
             var road = _track.Paths[body.Loc.Path];
-            float s = body.Loc.S, speed = Mathf.Max(0f, body.ForwardSpeed);
             Vector3 carPos = car.position;
+            if (body.Loc.Path != _hintPath) { _hint = -1; _hintPath = body.Loc.Path; }
+            Along(road, carPos, ref _hint, out float s, out float d);
+            float speed = Mathf.Max(0f, body.ForwardSpeed);
             aspect = aspect > 0.1f ? aspect : 16f / 9f;
             int side = _sim.CameraSide;   // the camera's side of the road (the L2 frames: the right, the car going left to right)
 
@@ -70,7 +73,7 @@ namespace OneLastDrive.Game
             // road it's going to ahead of it; its wheels CarLow up.
             float speed01 = Mathf.Clamp01(speed / 50f);
             float railFov = HFov + speed01 * 10f;
-            Rail(road, s, body.Loc.D, side, Distance, Height, railFov, 0.1f + 0.15f * speed01, CarLow, aspect, carPos, _land,
+            Rail(road, s, d, side, Distance, Height, railFov, 0.1f + 0.15f * speed01, CarLow, aspect, carPos, _land,
                  out Vector3 railPos, out Vector3 railLook);
 
             // Trackside through a bend: on the camera's side of its apex, weighted in ahead of the bend and out after
@@ -107,7 +110,7 @@ namespace OneLastDrive.Game
             Vector3 driftLook = carPos + Vector3.up * 0.6f - travel * 1.2f;
             const float driftFov = 58f;
 
-            if (_fresh) { _wBend = wantBend; _wDrift = sliding ? 1f : 0f; _hfov = -1f; _fresh = false; }
+            if (_fresh) { _wBend = wantBend; _wDrift = sliding ? 1f : 0f; _hfov = -1f; _roll = 0f; _fresh = false; }
             _wBend = Mathf.MoveTowards(_wBend, wantBend, dt * 1.6f);
             _wDrift = Mathf.MoveTowards(_wDrift, sliding ? 1f : 0f, dt * (sliding ? 2.5f : 1.2f));
             float kb = Mathf.SmoothStep(0f, 1f, _wBend), kd = Mathf.SmoothStep(0f, 1f, _wDrift);
@@ -118,10 +121,26 @@ namespace OneLastDrive.Game
             float wantFov = Mathf.Lerp(Mathf.Lerp(railFov, bendFov, kb), driftFov, kd);
             _hfov = _hfov < 0f ? wantFov : Mathf.Lerp(_hfov, wantFov, 1f - Mathf.Exp(-6f * dt));
             hfov = _hfov;
-            roll = -7f * kd * Mathf.Sign(body.YawRate);
+            // The frame tips into the slide by how hard the car is turning, and eases over to the other side when the slide
+            // changes direction (an S-bend). It flipped from one side to the other in a frame whenever the yaw rate crossed
+            // zero, at every change of direction and as a slide straightened out (owner, 11 Dec 2026: "It should be smooth
+            // and realistic").
+            _roll = Mathf.Lerp(_roll, -7f * kd * Mathf.Clamp(body.YawRate * 3f, -1f, 1f), 1f - Mathf.Exp(-5f * dt));
+            roll = _roll;
         }
 
         private float Ground(Vector3 p) => _land != null ? _land(p.x, p.z) : p.y - 10f;
+
+        /// <summary>
+        /// Where the car is drawn on <paramref name="road"/>, along it and across. The side-on cameras frame the car as it is
+        /// drawn, between the last two 60 Hz steps (DriveSession), not where the latest step put it: standing at the latest
+        /// step, the camera moved a whole step whenever a frame ran a step, and none in a frame that ran none, while the car
+        /// moved by the frame's time, so a frame a few milliseconds long or short jumped the car up to a step (0.8 m at
+        /// 170 km/h) forward or back across the screen and the background stuttered (owner, 11 Dec 2026: "When the car is in
+        /// motion, it is juggling to left and right. Even when the car is jumping from the up hill").
+        /// </summary>
+        public static void Along(RoadPath road, Vector3 car, ref int hint, out float s, out float d) =>
+            road.Project(new System.Numerics.Vector2(car.x, car.z), ref hint, out s, out d);
 
         /// <summary>
         /// A camera square to the road beside the car, the side-on shot (and the Panel Run's, PanelRig).
