@@ -22,6 +22,15 @@ blends between them:
 `ChaseCamera` takes the pose from the rig. The fixed shots (the overlook), the shake and the foliage's sightline cut
 (the corn and grass between the camera and the car dissolve) stay `ChaseCamera`'s.
 
+The rig frames the car where it is drawn (`SideRig.Along`, the drawn car's place along and across the road), not where
+the simulation's latest step put it. The car is drawn between the last two 60 Hz steps (`DriveSession`), so it moves by
+each frame's time; a camera standing at the latest step moves a whole step or none. The owner's recording of
+11 Dec 2026 showed what that did: the car jumped about 0.2 m forward and back across the screen whenever a frame ran a
+few milliseconds long, and in the drift cue's slow motion (a quarter speed, a step every fourth frame) it crept forward
+and snapped back a whole step 15 times a second, in the air off a crest too. The Panel Run's camera (`PanelRig`) does
+the same. The drift shot's tilt follows how hard the car is turning and eases from side to side; it used to flip in a
+frame whenever the slide changed direction.
+
 Nothing tall stands between the camera and the road: `LandDef.OpenSide` names the camera's side, and on that side the
 land plants no corn walls, no tall verge grass and no fence-line rocks or cedars. The scenery plan (farms, trees) keeps
 60 m clear of it. A side-on level puts its own buildings, poles, corn and landmarks across the road.
