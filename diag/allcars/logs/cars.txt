@@ -1,0 +1,21 @@
+[LookCapture] 1 shots at 1920x885, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/allcars/cars/frames
+[AllCars] 18 vehicles: hoshi_kite,vance_stallion_gt,stratos_r9,meridian_kestrel,vance_thoroughbred,halvorsen_titan18,ridgeback_outlaw,bulwark_m7,coronet_skyliner,pioneer_wanderer,volta_arc,rust_saints_bike,rust_saints_raider,rust_saints_towrig,dust_kings_bike,dust_kings_buggy,dust_kings_grader,dominion_prelate
+[AllCars] hoshi_kite class=Compact wheels=4 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000
+[AllCars] vance_stallion_gt class=Muscle wheels=4 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000
+[AllCars] stratos_r9 class=Race wheels=4 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000
+[AllCars] meridian_kestrel class=Muscle wheels=4 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000
+[AllCars] vance_thoroughbred class=Muscle wheels=4 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000
+[AllCars] halvorsen_titan18 class=Semi wheels=6 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000 Wheel.RL2:0.000 Wheel.RR2:0.000
+[AllCars] ridgeback_outlaw class=Pickup wheels=4 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000
+[AllCars] bulwark_m7 class=Armored wheels=4 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000
+[AllCars] coronet_skyliner class=Cruiser wheels=4 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000
+[AllCars] pioneer_wanderer class=Coach wheels=4 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000
+[AllCars] volta_arc class=Electric wheels=4 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000
+[AllCars] rust_saints_bike class=GangBike wheels=2 underBody=True rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.RL:0.000
+[AllCars] rust_saints_raider class=GangRaider wheels=4 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000
+[AllCars] rust_saints_towrig class=BossTowRig wheels=4 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000
+[AllCars] dust_kings_bike class=GangBike wheels=2 underBody=True rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.RL:0.000
+[AllCars] dust_kings_buggy class=GangRaider wheels=4 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000
+[AllCars] dust_kings_grader class=BossTowRig wheels=6 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000 Wheel.RL2:0.000 Wheel.RR2:0.000
+[AllCars] dominion_prelate class=BossTowRig wheels=4 underBody=False rootPitch up=-12.0 down=12.0 maxWheelShift=0.000 Wheel.FL:0.000 Wheel.FR:0.000 Wheel.RL:0.000 Wheel.RR:0.000
+[LookCapture] done: 0 frames, 0 failed
