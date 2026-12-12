@@ -1,0 +1,5 @@
+[LookCapture] 1 shots at 1920x886, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/shots4/p1_905/frames
+[ShotDiag] Crane_905_15 k=0.15 s=921.9 carPx=42640 box=(792,517)-(1064,776) boxShare=0.042 hidden=0.000 roadAhead=True roadAheadPx=(859,361) file=L1_835_Crane_905_15.png
+[ShotDiag] Crane_905_50 k=0.50 s=961.3 carPx=38513 box=(814,488)-(1062,790) boxShare=0.044 hidden=0.000 roadAhead=True roadAheadPx=(970,174) file=L1_835_Crane_905_50.png
+[ShotDiag] Crane_905_85 k=0.86 s=996.0 carPx=35348 box=(822,474)-(1063,784) boxShare=0.044 hidden=0.000 roadAhead=True roadAheadPx=(1022,16) file=L1_835_Crane_905_85.png
+[LookCapture] done: 0 frames, 0 failed
