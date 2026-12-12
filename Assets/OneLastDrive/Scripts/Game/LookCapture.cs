@@ -1006,7 +1006,20 @@ namespace OneLastDrive.Game
                             if (k >= tgt && !taken.Contains(key)) { taken.Add(key); ShotMeasure(session, cam, w, h, Path.Combine(outDir, $"{name}_{key}.png"), key, k); }
                         }
                     }
-                    if (taken.Count > 0 && sh == null && FloatArg("-shotStopAfter", 0f) > 0f && taken.Count >= 3) break;
+                    // Every frame through the shot and 10 after: the car's screen x, y and dy; the first 3 and the 3 after saved.
+                    if (sh != null) { if (_shotIn < 0) { _shotIn = 0; _shotAfter = -1; } _shotKey = $"{sh.Kind}_{Mathf.RoundToInt(sh.MainS)}"; }
+                    else if (_shotIn >= 0) { _shotIn = -1; _shotAfter = 0; }
+                    if (_shotIn >= 0 || (_shotAfter >= 0 && _shotAfter < 10))
+                    {
+                        var vp = cam.WorldToViewportPoint(session.PlayerView.transform.position + Vector3.up * 0.6f);
+                        bool on = vp.z > 0f && vp.x >= 0f && vp.x <= 1f && vp.y >= 0f && vp.y <= 1f;
+                        string ph = _shotIn >= 0 ? $"in{_shotIn}" : $"after{_shotAfter}";
+                        Debug.Log($"[ShotTrack] {_shotKey} {ph} f={f} s={b.Loc.MainS:F1} x={vp.x:F4} y={vp.y:F4} dy={vp.y - _shotPrevY:F4} dx={vp.x - _shotPrevX:F4} onScreen={on} z={vp.z:F1}");
+                        if ((_shotIn >= 0 && _shotIn < 3) || (_shotAfter >= 0 && _shotAfter < 3)) File.WriteAllBytes(Path.Combine(outDir, $"{name}_{_shotKey}_{ph}.png"), Render(cam, w, h));
+                        if (_shotIn >= 0) _shotIn++; else _shotAfter++;
+                    }
+                    { var v2 = cam.WorldToViewportPoint(session.PlayerView.transform.position + Vector3.up * 0.6f); _shotPrevX = v2.x; _shotPrevY = v2.y; }
+                    if (taken.Count >= 3 && sh == null && FloatArg("-shotStopAfter", 0f) > 0f && _shotAfter >= 10) break;
                 }
                 if (fx)
                 {
@@ -1049,6 +1062,8 @@ namespace OneLastDrive.Game
                 if (b.Loc.MainS > FloatArg("-driveStopS", 1e9f)) break;
             }
         }
+
+        private static int _shotIn = -1, _shotAfter = -1; private static string _shotKey = ""; private static float _shotPrevX, _shotPrevY;
 
         private static Color32[] Pixels(RenderTexture rt)
         {
