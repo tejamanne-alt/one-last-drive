@@ -1,0 +1,5 @@
+[LookCapture] 1 shots at 1920x886, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/shots/p8_2470/frames
+[ShotDiag] Trackside_2470_15 k=0.16 s=2493.5 carPx=1153 box=(926,435)-(995,463) boxShare=0.001 hidden=0.000 roadAhead=True roadAheadPx=(1388,578) file=L8_2400_Trackside_2470_15.png
+[ShotDiag] Trackside_2470_50 k=0.50 s=2553.2 carPx=5921 box=(867,422)-(1045,496) boxShare=0.008 hidden=0.000 roadAhead=True roadAheadPx=(1443,311) file=L8_2400_Trackside_2470_50.png
+[ShotDiag] Trackside_2470_85 k=0.85 s=2621.7 carPx=234 box=(944,439)-(974,453) boxShare=0.000 hidden=0.004 roadAhead=True roadAheadPx=(973,430) file=L8_2400_Trackside_2470_85.png
+[LookCapture] done: 0 frames, 0 failed

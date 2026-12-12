@@ -1,0 +1,9 @@
+[LookCapture] 1 shots at 1920x886, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/fx/p3/frames
+[FxDiag] L3_1800 kind=Debris cull=AlwaysSimulate parent=Level 3 The road eats itself s=1805
+[FxDiag] L3_1800 kind=Fire cull=AlwaysSimulate parent=Attach.Hood s=1805
+[FxDiag] L3_1800 kind=Fireball cull=AlwaysSimulate parent=Level 3 The road eats itself s=1805
+[FxDiag] L3_1800 kind=BlastSmoke cull=AlwaysSimulate parent=Level 3 The road eats itself s=1805
+[FxDiag] L3_1800 kind=Smoke cull=AlwaysSimulate parent=Attach.Hood s=1805
+[FxDiag] L3_1800 kind=Rain cull=AlwaysSimulate parent=Main Camera s=1805
+[FxDiag] L3_1800 kind=Boost cull=AlwaysSimulate parent=Attach.Exhaust s=1805
+[LookCapture] done: 0 frames, 0 failed

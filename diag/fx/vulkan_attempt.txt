@@ -1,2 +1,0 @@
-[Vulkan init] Physical Device 0x4ed0ae0 [0]: "llvmpipe (LLVM 15.0.7, 256 bits)" deviceType=4 vendorID=10005 deviceID=0
-Forced renderer 21 is not supported, exiting

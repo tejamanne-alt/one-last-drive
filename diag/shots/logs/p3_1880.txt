@@ -1,0 +1,5 @@
+[LookCapture] 1 shots at 1920x886, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/shots/p3_1880/frames
+[ShotDiag] LongLens_1880_15 k=0.15 s=1896.3 carPx=2383 box=(928,424)-(991,473) boxShare=0.002 hidden=0.810 roadAhead=True roadAheadPx=(1045,487) file=L3_1810_LongLens_1880_15.png
+[ShotDiag] LongLens_1880_50 k=0.50 s=1936.9 carPx=5405 box=(913,415)-(1006,488) boxShare=0.004 hidden=0.906 roadAhead=True roadAheadPx=(1104,523) file=L3_1810_LongLens_1880_50.png
+[ShotDiag] LongLens_1880_85 k=0.86 s=1976.0 carPx=27436 box=(819,391)-(1104,531) boxShare=0.024 hidden=0.955 roadAhead=True roadAheadPx=(1706,723) file=L3_1810_LongLens_1880_85.png
+[LookCapture] done: 0 frames, 0 failed

@@ -1,2 +1,2 @@
-Assets/OneLastDrive/Scripts/Game/LookCapture.cs(364,32): error CS1061: 'DriveSession' does not contain a definition for 'DiagSetAttract' and no accessible extension method 'DiagSetAttract' accepting a first argument of type 'DriveSession' could be found (are you missing a using directive or an assembly reference?)
-Assets/OneLastDrive/Scripts/Game/LookCapture.cs(801,21): error CS1061: 'DriveSession' does not contain a definition for 'DiagSetAttract' and no accessible extension method 'DiagSetAttract' accepting a first argument of type 'DriveSession' could be found (are you missing a using directive or an assembly reference?)
+[DiagBuild] result Succeeded, 0 errors, 630299320 bytes
+[DiagBuild] scenes: Assets/OneLastDrive/Scenes/Boot.unity; m_InstancingStripping=0

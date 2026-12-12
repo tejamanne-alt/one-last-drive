@@ -1,0 +1,100 @@
+[LookCapture] 1 shots at 1920x886, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/fx/p4/frames
+[FxDiag] L4_2950 kind=Smoke cull=AlwaysSimulate parent=Attach.Hood s=2956
+[FxDiag] L4_2950 kind=Fire cull=AlwaysSimulate parent=Attach.Hood s=2956
+[FxDiag] L4_2950 kind=Fireball cull=AlwaysSimulate parent=Level 4 Lightning sight s=2956
+[FxDiag] L4_2950 kind=BlastSmoke cull=AlwaysSimulate parent=Level 4 Lightning sight s=2956
+[FxDiag] L4_2950 kind=Rain cull=AlwaysSimulate parent=Main Camera s=2956
+[FxDiag] L4_2950 kind=Dust cull=AlwaysSimulate parent=Funnel s=2956
+[FxDiag] L4_2950 kind=Debris cull=AlwaysSimulate parent=Level 4 Lightning sight s=2956
+[FxDiag] L4_2950 kind=Boost cull=AlwaysSimulate parent=Attach.Exhaust s=2956
+[FxDiag] L4_2950 t=1.0 s=2956 tornado F0: active=False particles=0 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=2.0 s=2971 tornado F0: active=False particles=0 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=3.0 s=2996 tornado F0: active=False particles=0 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=4.0 s=3028 tornado F0: active=False particles=0 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=5.0 s=3061 tornado F0: active=True particles=13 inView=True F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=6.0 s=3094 tornado F0: active=True particles=53 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=7.0 s=3127 tornado F0: active=True particles=93 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=8.0 s=3161 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=9.0 s=3194 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=10.0 s=3227 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=11.0 s=3260 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=12.0 s=3293 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=13.0 s=3327 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=14.0 s=3360 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=15.0 s=3371 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=16.0 s=3371 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=17.0 s=3368 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=18.0 s=3364 tornado F0: active=True particles=120 inView=True F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=19.0 s=3371 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=20.0 s=3387 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=21.0 s=3412 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=22.0 s=3444 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=23.0 s=3477 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=24.0 s=3510 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=25.0 s=3543 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=26.0 s=3576 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=27.0 s=3609 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=28.0 s=3643 tornado F0: active=True particles=120 inView=False F1: active=False particles=0 inView=False
+[FxDiag] L4_2950 t=29.0 s=3676 tornado F0: active=True particles=120 inView=False F1: active=True particles=30 inView=False
+[FxDiag] L4_2950 t=30.0 s=3709 tornado F0: active=True particles=120 inView=False F1: active=True particles=70 inView=False
+[FxDiag] L4_2950 t=31.0 s=3742 tornado F0: active=True particles=120 inView=False F1: active=True particles=110 inView=False
+[FxDiag] L4_2950 t=32.0 s=3775 tornado F0: active=True particles=120 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=33.0 s=3808 tornado F0: active=True particles=120 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=34.0 s=3842 tornado F0: active=True particles=120 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=35.0 s=3875 tornado F0: active=True particles=120 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=36.0 s=3908 tornado F0: active=True particles=120 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=37.0 s=3941 tornado F0: active=True particles=120 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=38.0 s=3971 tornado F0: active=True particles=120 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=39.0 s=4003 tornado F0: active=True particles=120 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=40.0 s=4036 tornado F0: active=True particles=120 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=41.0 s=4069 tornado F0: active=True particles=120 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=42.0 s=4103 tornado F0: active=True particles=120 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=43.0 s=4136 tornado F0: active=True particles=120 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=44.0 s=4169 tornado F0: active=True particles=120 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=45.0 s=4202 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=46.0 s=4235 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=47.0 s=4267 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=48.0 s=4299 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=49.0 s=4331 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=50.0 s=4364 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=51.0 s=4398 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=52.0 s=4431 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=53.0 s=4464 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=54.0 s=4497 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=55.0 s=4530 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=56.0 s=4564 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=57.0 s=4597 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=58.0 s=4630 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=59.0 s=4663 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=60.0 s=4696 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=61.0 s=4730 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=62.0 s=4763 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=63.0 s=4796 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=64.0 s=4825 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=65.0 s=4842 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=66.0 s=4848 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=67.0 s=4847 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=68.0 s=4844 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=69.0 s=4840 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=70.0 s=4833 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=71.0 s=4824 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=72.0 s=4814 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=73.0 s=4802 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=74.0 s=4790 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=75.0 s=4778 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=76.0 s=4766 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=77.0 s=4754 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=78.0 s=4742 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=79.0 s=4730 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=80.0 s=4718 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=81.0 s=4706 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=82.0 s=4694 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=83.0 s=4682 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=84.0 s=4670 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=85.0 s=4658 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=86.0 s=4646 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=87.0 s=4634 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=88.0 s=4622 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=89.0 s=4610 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[FxDiag] L4_2950 t=90.0 s=4598 tornado F0: active=False particles=0 inView=False F1: active=True particles=120 inView=False
+[LookCapture] done: 0 frames, 0 failed
