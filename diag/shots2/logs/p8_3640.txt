@@ -1,0 +1,5 @@
+[LookCapture] 1 shots at 1920x886, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/shots2/p8_3640/frames
+[ShotDiag] LowSide_3640_15 k=0.15 s=3664.8 carPx=33124 box=(487,442)-(876,589) boxShare=0.034 hidden=0.000 roadAhead=True roadAheadPx=(990,460) file=L8_3570_LowSide_3640_15.png
+[ShotDiag] LowSide_3640_50 k=0.51 s=3723.5 carPx=31310 box=(481,438)-(873,584) boxShare=0.034 hidden=0.000 roadAhead=True roadAheadPx=(991,457) file=L8_3570_LowSide_3640_50.png
+[ShotDiag] LowSide_3640_85 k=0.85 s=3781.2 carPx=32145 box=(481,438)-(873,584) boxShare=0.034 hidden=0.000 roadAhead=True roadAheadPx=(991,457) file=L8_3570_LowSide_3640_85.png
+[LookCapture] done: 0 frames, 0 failed

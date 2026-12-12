@@ -1,0 +1,100 @@
+[LookCapture] 1 shots at 1920x886, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/shots2/blast_p5/frames
+[FxDiag] L5_1000 kind=Smoke cull=AlwaysSimulate parent=Attach.Hood s=1005
+[FxDiag] L5_1000 kind=Fireball cull=AlwaysSimulate parent=Level 5 Tail-whip s=1005
+[FxDiag] L5_1000 kind=BlastSmoke cull=AlwaysSimulate parent=Level 5 Tail-whip s=1005
+[FxDiag] L5_1000 kind=Fire cull=AlwaysSimulate parent=Attach.Hood s=1005
+[FxDiag] L5_1000 kind=Debris cull=AlwaysSimulate parent=Level 5 Tail-whip s=1005
+[FxDiag] L5_1000 kind=Boost cull=AlwaysSimulate parent=Attach.Exhaust s=1005
+[FxDiag] L5_1000 staged blast at f=60 12 m ahead pos=(-887.09, 4.16, -282.48)
+[FxDiag] L5_1000 blast+0 s=1045 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+1 s=1046 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+2 s=1047 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+3 s=1048 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+4 s=1049 fireball=38 debris=58 blastInView=True
+[FxDiag] L5_1000 blast+5 s=1050 fireball=38 debris=58 blastInView=True
+[FxDiag] L5_1000 blast+6 s=1051 fireball=38 debris=58 blastInView=True
+[FxDiag] L5_1000 blast+7 s=1052 fireball=38 debris=58 blastInView=True
+[FxDiag] L5_1000 blast+8 s=1053 fireball=38 debris=58 blastInView=True
+[FxDiag] L5_1000 blast+9 s=1054 fireball=38 debris=58 blastInView=True
+[FxDiag] L5_1000 blast+10 s=1055 fireball=38 debris=58 blastInView=True
+[FxDiag] L5_1000 blast+11 s=1056 fireball=38 debris=58 blastInView=True
+[FxDiag] L5_1000 blast+12 s=1057 fireball=38 debris=58 blastInView=True
+[FxDiag] L5_1000 blast+13 s=1058 fireball=38 debris=58 blastInView=True
+[FxDiag] L5_1000 blast+14 s=1059 fireball=37 debris=58 blastInView=True
+[FxDiag] L5_1000 blast+15 s=1060 fireball=34 debris=58 blastInView=True
+[FxDiag] L5_1000 blast+16 s=1061 fireball=31 debris=58 blastInView=True
+[FxDiag] L5_1000 blast+17 s=1062 fireball=29 debris=58 blastInView=True
+[FxDiag] L5_1000 blast+18 s=1063 fireball=23 debris=58 blastInView=True
+[FxDiag] L5_1000 blast+19 s=1064 fireball=21 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+20 s=1065 fireball=19 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+21 s=1066 fireball=18 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+22 s=1067 fireball=16 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+23 s=1068 fireball=13 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+24 s=1069 fireball=10 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+25 s=1070 fireball=9 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+26 s=1071 fireball=7 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+27 s=1073 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+28 s=1074 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+29 s=1075 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+30 s=1076 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+31 s=1077 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+32 s=1078 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+33 s=1079 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+34 s=1080 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+35 s=1081 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+36 s=1082 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+37 s=1083 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+38 s=1084 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+39 s=1085 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+40 s=1087 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+41 s=1088 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+42 s=1089 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+43 s=1090 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+44 s=1091 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 staged blast at f=240 60 m behind pos=(-940.35, -0.21, -393.26)
+[FxDiag] L5_1000 blast+0 s=1233 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+1 s=1234 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+2 s=1235 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+3 s=1236 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+4 s=1237 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+5 s=1237 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+6 s=1238 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+7 s=1239 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+8 s=1240 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+9 s=1241 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+10 s=1241 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+11 s=1242 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+12 s=1243 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+13 s=1244 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+14 s=1245 fireball=38 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+15 s=1246 fireball=35 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+16 s=1246 fireball=30 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+17 s=1247 fireball=27 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+18 s=1248 fireball=25 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+19 s=1249 fireball=21 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+20 s=1250 fireball=16 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+21 s=1250 fireball=15 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+22 s=1251 fireball=12 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+23 s=1252 fireball=8 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+24 s=1253 fireball=6 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+25 s=1254 fireball=2 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+26 s=1255 fireball=1 debris=58 blastInView=False
+[FxDiag] L5_1000 blast+27 s=1255 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+28 s=1256 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+29 s=1257 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+30 s=1258 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+31 s=1259 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+32 s=1260 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+33 s=1261 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+34 s=1261 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+35 s=1262 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+36 s=1263 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+37 s=1264 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+38 s=1265 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+39 s=1266 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+40 s=1267 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+41 s=1268 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+42 s=1268 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+43 s=1269 fireball=0 debris=0 blastInView=False
+[FxDiag] L5_1000 blast+44 s=1270 fireball=0 debris=0 blastInView=False
+[LookCapture] done: 0 frames, 0 failed

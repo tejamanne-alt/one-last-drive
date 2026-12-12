@@ -1,0 +1,5 @@
+[LookCapture] 1 shots at 1920x886, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/shots2/p4_3300/frames
+[ShotDiag] Drone_3300_15 k=0.15 s=3319.1 carPx=15485 box=(810,534)-(953,745) boxShare=0.018 hidden=0.019 roadAhead=True roadAheadPx=(1054,33) file=L4_3230_Drone_3300_15.png
+[ShotDiag] Drone_3300_50 k=0.50 s=3365.3 carPx=9140 box=(830,497)-(948,657) boxShare=0.011 hidden=0.004 roadAhead=True roadAheadPx=(938,32) file=L4_3230_Drone_3300_50.png
+[ShotDiag] Drone_3300_85 k=0.86 s=3370.8 carPx=9182 box=(831,496)-(949,656) boxShare=0.011 hidden=0.005 roadAhead=True roadAheadPx=(513,134) file=L4_3230_Drone_3300_85.png
+[LookCapture] done: 0 frames, 0 failed
