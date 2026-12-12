@@ -35,7 +35,7 @@ light, because each cut-out part worked its normals out alone. The car's normals
 | `Resources/Shaders/ComicPostFX.shader`, `ComicPrint.cginc` | The film (tone curve, grade) and the comic print |
 | `Resources/Shaders/ComicHorizon.shader`, `ComicHorizonPaint.cginc` | The far land's silhouettes, lit as buttes, tree lines and swells |
 | `Resources/Shaders/ComicWire.shader` | The wires between telephone poles, never thinner than a pixel |
-| `Resources/Shaders/ComicUnlit.shader` | Decals, particles, additive glows. Particle renderers take it through `ComicMaterials.UseEffect` (material, largest screen size, exactly the vertex data it reads). `ComicMaterials.Apply` paints models' meshes only: repainting a wreck once gave the smoke and fire on it ComicToon, and they drew as opaque, sunlit squares (until 30 Nov 2026) |
+| `Resources/Shaders/ComicUnlit.shader` | Decals, particles, additive glows. Particle renderers take it through `ComicMaterials.UseEffect` (material, largest screen size, exactly the vertex data it reads; and every effect always runs, so an empty one is never paused before its first puff). `ComicMaterials.Apply` paints models' meshes only: repainting a wreck once gave the smoke and fire on it ComicToon, and they drew as opaque, sunlit squares (until 30 Nov 2026) |
 | `Scripts/Game/Rendering/ComicMaterials.cs` | Shared materials, per-object colours, the look's globals |
 | `Resources/Materials/ComicToon.mat`, `ComicFoliage.mat` | The two shaders drawn instanced, as material assets with instancing on: a build keeps a shader's instanced variants only for such an asset (the leaves had none until 29 Nov 2026 and never drew on the phone) |
 | `Scripts/Game/Rendering/ComicPostFX.cs` | The camera's film and print, and their settings |
