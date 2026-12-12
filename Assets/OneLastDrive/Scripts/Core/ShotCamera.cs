@@ -1,0 +1,176 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace OneLastDrive.Core
+{
+    /// <summary>
+    /// Where each authored shot's camera stands and looks (ShotDef; docs/PAGES.md, "Camera shots"). DriveSession draws it and
+    /// PlaythroughTests.EveryShotSeesTheCar checks it on every page, so a shot that loses the car fails a test, not a
+    /// playtest (the Unity check of every shot, 12 Dec 2026, found five that did; the owner, 12 Dec 2026: "fix all the
+    /// cars and all the levels").
+    /// </summary>
+    public static class ShotCamera
+    {
+        /// <summary>The most a fixed camera's lens shows at the car, metres tall: it zooms in on a far car. Page 8's and
+        /// page 9's trackside cameras showed the car a few pixels tall at 50 and 55 degrees (Unity check, 12 Dec 2026).</summary>
+        public const float FrameAtCar = 22f;
+        private const float Clear = 0.4f;   // the line from a fixed camera to the car clears the land and props by this
+        /// <summary>The line to the car is checked from this far off it: a wall the car's nose is up against hides it from
+        /// any camera beyond (page 3's toll, the last frames before the car breaks through).</summary>
+        public const float Near = 6f;
+
+        /// <summary>
+        /// Shots whose camera stands ahead of the car or at a fixed spot cut in and out. Eased along a line from behind the
+        /// car, the camera flew through it and the car left the screen (page 3's long lens), and easing out of a far fixed
+        /// camera swept the car across the screen (page 5's trackside): Unity check of 12 Dec 2026.
+        /// </summary>
+        public static bool Cuts(ShotKind k) => k == ShotKind.LookBack || k == ShotKind.LongLens || k == ShotKind.Trackside;
+
+        /// <summary>
+        /// A fixed camera's spot (long lens, trackside), worked out once as its shot starts, for a car at
+        /// <paramref name="mainS"/> doing <paramref name="speed"/> m/s.
+        /// <list type="bullet">
+        /// <item>A trackside camera stands at its marked spot (AtS, AtD, Height up).</item>
+        /// <item>A long lens stands on the road ahead, as far as the car goes in the shot and 60 m more (at least 100 m), so
+        /// the car is still far enough off at the end for the lens to hold all of it. It stood along the car's heading,
+        /// which on a bend put it in a hillside: page 6's lens saw the car half under a rise (Unity check, 12 Dec 2026).</item>
+        /// <item>Either rises until it sees the car over the land (<paramref name="land"/>) and everything standing on it,
+        /// from anywhere across the road the car will drive in the shot: page 3's lens looked at the car through the toll's
+        /// barricade of buses (the same check), and a car swerving for a gap in it would have gone behind one again.</item>
+        /// </list>
+        /// </summary>
+        public static Vector3 Spot(LevelSim sim, ShotDef sh, float mainS, float speed, Func<float, float, float> land)
+        {
+            var main = sim.Track.Main;
+            float run = MathX.Max(0f, speed) * sh.Seconds;
+            float eyeS = sh.Kind == ShotKind.Trackside ? sh.AtS : mainS + MathX.Max(100f, run + 60f);
+            Vector3 eye = sh.Kind == ShotKind.Trackside ? main.WorldAt(sh.AtS, sh.AtD, sh.Height) : main.WorldAt(eyeS, 0f, 1.6f);
+            float lo = MathX.Min(mainS, eyeS), hi = MathX.Max(mainS + run, eyeS);
+            var near = sim.NearbyObstacles(0.5f * (lo + hi), 0.5f * (hi - lo) + 30f);
+            // The car's road through the shot every 6 m, in five lanes out to the verges (page 3's robot went round the
+            // barricade 9 m off the middle).
+            float need = eye.Y, wide = main.HalfWidth + main.Shoulder + 4f;
+            int steps = 2 + (int)(run / 6f);
+            for (int i = 0; i <= steps; i++)
+                for (int lane = -2; lane <= 2; lane++)
+                    need = MathX.Max(need, Needed(main.WorldAt(mainS + run * i / steps, wide * lane / 2f, 0.7f), eye, land, near, Clear));
+            eye.Y = MathX.Min(need, eye.Y + 60f);
+            return eye;
+        }
+
+        /// <summary>
+        /// How high a camera standing over <paramref name="eye"/>'s place must be to see <paramref name="car"/> over the
+        /// land and the props on it, with <paramref name="clear"/> to spare, from Near off the car. The land is smooth and
+        /// is sampled every 3 m; a prop is met exactly, where the line enters and leaves its footprint (sampled, the line
+        /// stepped over page 3's buses, 2 m deep). A post, pole or sign under a metre across can't hide a car and is let be
+        /// (page 6's lens rose 2 m for a Route 66 shield's post).
+        /// </summary>
+        public static float Needed(Vector3 car, Vector3 eye, Func<float, float, float> land, List<Obstacle> near, float clear)
+        {
+            float len = Vector3.Distance(car, eye);
+            float u0 = MathX.Min(1f, Near / MathX.Max(1f, len)), need = float.MinValue;
+            int n = (int)(len / 3f) + 1;
+            for (int j = 0; j <= n; j++)
+            {
+                float u = u0 + (1f - u0) * j / n;   // from the car (0) to the camera (1)
+                Vector3 q = car + (eye - car) * u;
+                need = Meet(need, car, u, land(q.X, q.Z) + clear);
+            }
+            Vector2 a = new Vector2(car.X, car.Z), d = new Vector2(eye.X, eye.Z) - a;
+            foreach (var o in near)
+            {
+                if (o.Circle ? o.Radius < 0.5f : o.HalfX < 0.5f && o.HalfZ < 0.5f) continue;
+                float ua = u0, ub = 1f;
+                bool across;
+                if (o.Circle)
+                {
+                    Vector2 m = a - o.Center;
+                    float dd = Vector2.Dot(d, d), md = Vector2.Dot(m, d), disc = md * md - dd * (Vector2.Dot(m, m) - o.Radius * o.Radius);
+                    across = dd > 1e-6f && disc >= 0f;
+                    if (across)
+                    {
+                        float root = MathX.Sqrt(disc);
+                        ua = MathX.Max(ua, (-md - root) / dd);
+                        ub = MathX.Min(ub, (-md + root) / dd);
+                    }
+                }
+                else
+                {
+                    var box = o.Box;
+                    Vector2 p = a - box.Center;
+                    across = Slab(Vector2.Dot(p, box.AxisX), Vector2.Dot(d, box.AxisX), box.HalfX, ref ua, ref ub)
+                          && Slab(Vector2.Dot(p, box.AxisZ), Vector2.Dot(d, box.AxisZ), box.HalfZ, ref ua, ref ub);
+                }
+                if (!across || ua > ub) continue;
+                float top = o.GroundY + o.Height + clear;
+                need = Meet(Meet(need, car, ua, top), car, ub, top);
+            }
+            return need;
+        }
+
+        /// <summary>The camera height that clears <paramref name="top"/> a share <paramref name="u"/> of the way out.</summary>
+        private static float Meet(float need, Vector3 car, float u, float top) => MathX.Max(need, car.Y + (top - car.Y) / MathX.Max(1e-3f, u));
+
+        /// <summary>Narrows [ua, ub], the share of the line inside a box, by one of its axes.</summary>
+        private static bool Slab(float p, float d, float half, ref float ua, ref float ub)
+        {
+            if (MathX.Abs(d) < 1e-6f) return MathX.Abs(p) <= half;
+            float t0 = (-half - p) / d, t1 = (half - p) / d;
+            ua = MathX.Max(ua, MathX.Min(t0, t1));
+            ub = MathX.Min(ub, MathX.Max(t0, t1));
+            return ua <= ub;
+        }
+
+        /// <summary>A point to look at that puts <paramref name="target"/> <paramref name="degrees"/> under the middle of the
+        /// frame, as far off as the target.</summary>
+        private static Vector3 Above(Vector3 eye, Vector3 target, float degrees)
+        {
+            Vector3 d = target - eye;
+            float flat = MathX.Max(0.01f, MathX.Sqrt(d.X * d.X + d.Z * d.Z));
+            float pitch = MathX.Atan2(d.Y, flat) + degrees * MathX.Deg2Rad;
+            return eye + (new Vector3(d.X / flat, 0f, d.Z / flat) * MathX.Cos(pitch) + Vector3.UnitY * MathX.Sin(pitch)) * d.Length();
+        }
+
+        /// <summary>
+        /// The camera of shot <paramref name="sh"/> a share <paramref name="k"/> of the way through it, for a car at
+        /// <paramref name="car"/> heading <paramref name="yaw"/> (radians); <paramref name="spot"/> is a fixed camera's
+        /// (Spot). The field of view is vertical, degrees. The car's heading is taken flat, so a shot doesn't tip with it
+        /// over a crest.
+        /// </summary>
+        public static void Pose(ShotDef sh, Vector3 spot, float k, Vector3 car, float yaw, out Vector3 eye, out Vector3 look, out float fov)
+        {
+            Vector2 f2 = MathX.Forward(yaw), r2 = MathX.Right(yaw);
+            Vector3 f = new Vector3(f2.X, 0f, f2.Y), r = new Vector3(r2.X, 0f, r2.Y), up = Vector3.UnitY;
+            switch (sh.Kind)
+            {
+                case ShotKind.Drone:
+                    eye = car + up * 24f - f * 7f + r * 5f; look = car + f * 5f; fov = 56f;
+                    return;
+                case ShotKind.Crane:
+                    // From 4 m up, over the verge grass (from 1.5 m, then 3 m, it lost the car's wheels in it, Unity checks
+                    // of 30 Nov 2026), rising to 11.5 m, tilting down with the car held 10 degrees under the middle of the
+                    // frame and the road ahead above it. Aimed 12 m up the road all the way, the car slid off the bottom
+                    // of page 1's frame for the shot's last third (Unity check, 12 Dec 2026).
+                    eye = car - f * (10f - 4f * k) + up * (4f + 7.5f * k) + r * 3f; look = Above(eye, car + up * 0.7f, 10f); fov = 55f;
+                    return;
+                case ShotKind.LookBack:
+                    eye = car + f * 9f + up * 1.6f + r * 1.5f; look = car - f * 8f + up; fov = 60f;
+                    return;
+                case ShotKind.LowSide:
+                    // Low on the right, behind the rear wheel, up the road past both cars door to door (page 8's Choice).
+                    // (Level with the front wheel at 0.6 m, the flank filled half the frame and the road ahead couldn't be
+                    // read: Unity check, 1 Dec 2026. From 3 m back the car's tail was cut by the frame's edge: Unity check,
+                    // 12 Dec 2026. The barrier on the right leaves no room to pull out sideways.)
+                    eye = car + r * 4.2f + up * 1.3f - f * 6.5f; look = car + f * 10f + up * 0.9f; fov = 64f;
+                    return;
+                default:   // a fixed camera, turning to follow the car and zooming in on it when it is far
+                    eye = spot; look = car + up * 0.8f;
+                    float widest = sh.Kind == ShotKind.LongLens ? 12f : sh.Fov;
+                    float dist = Vector3.Distance(eye, look);
+                    fov = MathX.Clamp(2f * (float)Math.Atan(0.5f * FrameAtCar / MathX.Max(1f, dist)) * MathX.Rad2Deg, 4f, widest);
+                    return;
+            }
+        }
+    }
+}

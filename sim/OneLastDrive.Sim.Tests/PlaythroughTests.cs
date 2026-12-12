@@ -25,7 +25,7 @@ public class PlaythroughTests
         public int Count(SimEventType t) { int n = 0; foreach (var e in Events) if (e.Type == t) n++; return n; }
     }
 
-    private Result Play(LevelDef def, RunState run, AutoDriver bot, float maxSeconds, string trace = null)
+    private Result Play(LevelDef def, RunState run, AutoDriver bot, float maxSeconds, string trace = null, Action<LevelSim> each = null)
     {
         var sim = new LevelSim(def, run);
         var res = new Result { Sim = sim };
@@ -38,6 +38,7 @@ public class PlaythroughTests
         {
             sim.Tick(LevelSim.FixedDt, bot.Drive(sim, LevelSim.FixedDt));
             sim.DrainEvents(res.Events);
+            each?.Invoke(sim);
             res.Seconds += LevelSim.FixedDt;
             if (csv != null && i % 15 == 0)
             {
@@ -260,6 +261,100 @@ public class PlaythroughTests
         Assert.True(fastest < 14f, "fastest in her hands " + fastest);
         Assert.False(boosted);
     }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(8)]
+    [InlineData(9)]
+    public void EveryShotSeesTheCar(int n)
+    {
+        // Every authored shot on the page, driven by the robot, step by step, as DriveSession poses it (Core's
+        // ShotCamera): the car is inside a 16:9 frame clear of its edges by the car's reach, and the line from the
+        // camera to it clears the land and the props on it. Other cars may cross it for a moment, not for long. The
+        // Unity check of every shot (12 Dec 2026) found the car off the frame on pages 1 and 2, behind the toll's buses
+        // on page 3, under a rise on page 6 and behind the convoy on page 9 (the owner, 12 Dec 2026: "fix all the cars
+        // and all the levels"; LEARNINGS.md C6, C9).
+        var def = LevelRegistry.Build(n);
+        var land = new Landscape(def);
+        var failed = new List<string>();
+        ShotDef shot = null;
+        System.Numerics.Vector3 spot = default;
+        float from = 0f, last = -1f, smallest = 9f, startY = 0f;
+        int frames = 0, outside = 0, scenery = 0, cars = 0, seen = 0;
+        string first = "";
+        var r = Play(def, LevelRegistry.StartRun(n), new AutoDriver(), 900f, each: sim =>
+        {
+            var body = sim.Player;
+            float ms = body.Loc.Path == 0 ? body.Loc.MainS : last;
+            if (shot == null && last >= 0f && !sim.InPanelRun)
+                foreach (var sh in def.Shots)
+                    if (last < sh.MainS && ms >= sh.MainS)
+                    {
+                        shot = sh; from = sim.Time; seen++;
+                        spot = ShotCamera.Spot(sim, sh, ms, body.ForwardSpeed, land.Height);
+                        frames = outside = scenery = cars = 0; smallest = 9f; startY = body.Position.Y; first = "";
+                        break;
+                    }
+            last = ms;
+            if (shot == null) return;
+            float k = (sim.Time - from) / MathX.Max(0.5f, shot.Seconds);
+            if (k >= 1f || sim.InPanelRun)
+            {
+                string name = $"{shot.Kind} at {shot.MainS:0} m";
+                string fixedCam = ShotCamera.Cuts(shot.Kind) && shot.Kind != ShotKind.LookBack ? $", camera {spot.Y - startY:0.0} m over the car at the start" : "";
+                _out.WriteLine($"page {n} {name}: {frames} frames, outside {outside}, behind scenery {scenery}, behind cars {cars}, car at least {smallest:0.00} of the frame's height{fixedCam}{first}");
+                if (outside > 0) failed.Add($"{name}: the car left the frame in {outside} of {frames} frames");
+                if (scenery > 0) failed.Add($"{name}: the car was behind the land or a prop in {scenery} of {frames} frames");
+                if (cars > frames / 10) failed.Add($"{name}: the car was behind other cars in {cars} of {frames} frames");
+                shot = null;
+                return;
+            }
+            ShotCamera.Pose(shot, spot, k, body.Position, body.Yaw, out var eye, out var look, out float fov);
+            var target = body.Position + System.Numerics.Vector3.UnitY * 0.7f;
+            var fwd = System.Numerics.Vector3.Normalize(look - eye);
+            var right = System.Numerics.Vector3.Normalize(System.Numerics.Vector3.Cross(System.Numerics.Vector3.UnitY, fwd));
+            var up = System.Numerics.Vector3.Cross(fwd, right);
+            var c = target - eye;
+            float z = System.Numerics.Vector3.Dot(c, fwd), dist = c.Length();
+            float margin = MathX.Atan2(2.6f, dist) * MathX.Rad2Deg + 1f;
+            float halfV = fov * 0.5f, halfH = (float)Math.Atan(Math.Tan(halfV * MathX.Deg2Rad) * 16.0 / 9.0) * MathX.Rad2Deg;
+            float ax = MathX.Atan2(System.Numerics.Vector3.Dot(c, right), z) * MathX.Rad2Deg;
+            float ay = MathX.Atan2(System.Numerics.Vector3.Dot(c, up), z) * MathX.Rad2Deg;
+            frames++;
+            if (z <= 0f || MathX.Abs(ax) > MathX.Max(0f, halfH - margin) || MathX.Abs(ay) > MathX.Max(0f, halfV - margin))
+            {
+                if (outside++ == 0) first += $"; first outside at {k:0.00}: {ax:0.0}, {ay:0.0} degrees off the middle, {dist:0} m off, lens {fov:0.0}";
+            }
+            smallest = MathX.Min(smallest, body.Spec.Length / (2f * MathX.Max(0.1f, z) * (float)Math.Tan(halfV * MathX.Deg2Rad)));
+            // The line from the camera to the car, up to ShotCamera.Near short of it, over the land and props and past the
+            // other cars.
+            bool byLand = ShotCamera.Needed(target, eye, land.Height, sim.NearbyObstacles(body.Loc.MainS, 200f), 0f) > eye.Y, byCar = false;
+            int steps = (int)MathX.Max(8f, dist * 2f);
+            for (int i = 0; i < steps; i++)
+            {
+                float u = i / (float)steps;
+                if ((1f - u) * dist < ShotCamera.Near) break;
+                var q = eye + (target - eye) * u;
+                var xz = new System.Numerics.Vector2(q.X, q.Z);
+                foreach (var g in sim.Gangs.Units)
+                    if (!g.Removed && Blocks(g.Body, xz, q.Y)) byCar = true;
+                if (sim.Boss != null && !sim.Boss.Removed && Blocks(sim.Boss.Body, xz, q.Y)) byCar = true;
+            }
+            if (byLand && scenery++ == 0) first += $"; first behind scenery at {k:0.00}, car at {body.Loc.MainS:0} m, {body.Loc.D:0.0} off the middle, {dist:0} m off";
+            if (!byLand && byCar && cars++ == 0) first += $"; first behind a car at {k:0.00}";
+        });
+        _out.WriteLine($"page {n}: {r.Sim.Outcome}, {seen} of {def.Shots.Count} shots seen");
+        Assert.Equal(def.Shots.Count, seen);
+        Assert.Empty(failed);
+    }
+
+    private static bool Blocks(VehicleBody b, System.Numerics.Vector2 xz, float y) =>
+        y < b.Position.Y + b.Spec.Height && y > b.Position.Y - 0.5f && new Obb(b.Pos2, b.Yaw, b.Spec.Width * 0.5f, b.Spec.Length * 0.5f).Contains(xz);
 
     [Fact]
     public void Page1TheLongWayOutIsCompletable()
