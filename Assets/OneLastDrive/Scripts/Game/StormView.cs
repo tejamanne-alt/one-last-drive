@@ -19,6 +19,7 @@ namespace OneLastDrive.Game
         private readonly LookPreset _dark, _lit;
         private float _flashAt = -99f, _shown = -1f;
         private readonly GameObject[] _funnels;
+        private System.Numerics.Vector2[] _funnelWas = new System.Numerics.Vector2[0];
 
         public StormView(DriveSession session, SkyRig sky, Transform root)
         {
@@ -32,7 +33,15 @@ namespace OneLastDrive.Game
 
         public void Flash() => _flashAt = Time.time;
 
-        public void Tick()
+        /// <summary>The funnels before a sim step, so they move between steps as the car does (EntityViews.BeforeStep).</summary>
+        public void BeforeStep()
+        {
+            var f = _session.Sim.Funnels;
+            if (_funnelWas.Length != f.Count) _funnelWas = new System.Numerics.Vector2[f.Count];
+            f.CopyTo(_funnelWas);
+        }
+
+        public void Tick(float alpha)
         {
             float t = Time.time - _flashAt;
             float f = t < 0.08f ? 1f : Mathf.Exp(-(t - 0.08f) * 9f);
@@ -50,6 +59,7 @@ namespace OneLastDrive.Game
                 _funnels[i].SetActive(on);
                 if (!on) continue;
                 var at = funnels[i];
+                if (i < _funnelWas.Length && !float.IsNaN(_funnelWas[i].X)) at = System.Numerics.Vector2.Lerp(_funnelWas[i], at, alpha);
                 var road = _session.Sim.Track.Main;
                 float ground = road.Sample(Mathf.Clamp(_session.Sim.Player.Loc.MainS, 0f, road.Length)).Position.Y;
                 _funnels[i].transform.position = new Vector3(at.X, ground - 2f, at.Y);

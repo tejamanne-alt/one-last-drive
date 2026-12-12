@@ -169,6 +169,8 @@ namespace OneLastDrive.Game
                 _prev = Copy(Sim.Player);
                 _entities.BeforeStep();
                 _entities.BeforeStepBoss();
+                _hunt?.BeforeStep();
+                _storm?.BeforeStep();
                 _input.SteerFor = Sim.Player;
                 var cmd = DiagCmd ?? (Parked ? new PlayerCommands { Choice = -1, Drive = new DriveInput { Handbrake = true } }
                         : Attract ? _bot.Drive(Sim, LevelSim.FixedDt) : _input.Consume());   // DIAG: DiagCmd
@@ -188,8 +190,8 @@ namespace OneLastDrive.Game
 
         private void Render(float alpha, float dt)
         {
-            _storm?.Tick();
-            _hunt?.Tick();
+            _storm?.Tick(alpha);
+            _hunt?.Tick(alpha);
             ShiftLook();
             var body = Sim.Player;
             PlayerView.Pose(_prev, body, alpha, dt);
@@ -224,8 +226,10 @@ namespace OneLastDrive.Game
 
             DialogueActions();
 
-            float ground = Conv.V(body.Position).y;
-            float travel = body.Speed > 1f ? MathX.YawOf(body.Velocity) * Mathf.Rad2Deg : float.NaN;
+            // From the car as drawn, between the last two steps, as everything the camera frames is (SideRig.Along).
+            float ground = PlayerView.transform.position.y;
+            var vel = System.Numerics.Vector2.Lerp(_prev.Velocity, body.Velocity, alpha);
+            float travel = vel.Length() > 1f ? MathX.YawOf(vel) * Mathf.Rad2Deg : float.NaN;
             _cam.Follow(body.ForwardSpeed, body.Boosting, ground, dt > 0f ? dt : 0.016f, travel);
             if (_sky != null) _sky.Follow(_cam.transform.position);
             if (_post != null)

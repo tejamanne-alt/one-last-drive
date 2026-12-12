@@ -23,6 +23,7 @@ namespace OneLastDrive.Game
         private readonly Light[] _lights;
         private readonly Renderer[] _shafts;
         private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
+        private float[] _yawWas = new float[0];
 
         public HuntView(DriveSession session, Transform root)
         {
@@ -74,7 +75,15 @@ namespace OneLastDrive.Game
             }
         }
 
-        public void Tick()
+        /// <summary>The beams' yaw before a sim step, so they turn between steps as the car moves (EntityViews.BeforeStep).</summary>
+        public void BeforeStep()
+        {
+            var yaw = _session.Sim.BeamYaw;
+            if (_yawWas.Length != yaw.Count) _yawWas = new float[yaw.Count];
+            yaw.CopyTo(_yawWas);
+        }
+
+        public void Tick(float alpha)
         {
             var sim = _session.Sim;
             Color c = Color.Lerp(Pale, Caught, Mathf.Clamp01(sim.Alarm * 1.4f));
@@ -85,7 +94,10 @@ namespace OneLastDrive.Game
                 bool near = (_lamps[i].position - car).sqrMagnitude < 170f * 170f;
                 _lamps[i].gameObject.SetActive(near);
                 if (!near) continue;
-                if (i < sim.BeamYaw.Count) _lamps[i].rotation = Conv.Yaw(sim.BeamYaw[i]);
+                if (i < sim.BeamYaw.Count)
+                    _lamps[i].rotation = Quaternion.Euler(0f, i < _yawWas.Length
+                        ? Mathf.LerpAngle(_yawWas[i] * Mathf.Rad2Deg, sim.BeamYaw[i] * Mathf.Rad2Deg, alpha)
+                        : sim.BeamYaw[i] * Mathf.Rad2Deg, 0f);
                 _lights[i].color = c;
                 _block.SetColor(ColorId, c * 0.5f);
                 _shafts[i].SetPropertyBlock(_block);
