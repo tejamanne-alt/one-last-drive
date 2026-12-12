@@ -82,6 +82,10 @@ plays without the drift. On 10 Dec 2026, after a playtest where the cue missed c
   curve of radius r is taken at half the grip times r: about 14 m/s for page 2's 24 m hairpins in the Stallion, and
   38 m/s for page 5's 70 m bends in the Kestrel. At 0.6, the 70 m curves reached the shoulder. The car's handling is
   untouched: the assist only works the pedals, as a player would.
+- **Knocked to a crawl.** A ram or a crash that drops the car under half the slide's speed (and under the cue's
+  14 m/s) lets the hold go, and the car drives on. Held at a crawl, the handbrake's drag kept it slow and it turned on
+  the spot: the RV never got past page 2's S-bend, and the RV and the Bulwark never finished page 5 (lab, 12 Dec 2026).
+  DRIFT pressed again holds it again.
 - **No tap.** Time runs on and the bend is taken as the wheel takes it, braked or run wide.
 
 The chase pages and the Panel Run have no cue.
@@ -113,6 +117,9 @@ do, and each one starts with a tyre squeal and a "SKRRRT" in the air.
 - `EveryCurveOfASideOnPageIsCuedAndDriftedRoundOnTheRoad` (pages 2 and 5): with the gas held and a tap on each cue,
   every run is cued once and every curve is drifted with the car on the road. The widest is 4.8 m from the line, in
   page 2's S-bend, against the road's edge at 6.8 m. Page 2's S-bend takes one cue.
+- `EveryCarFinishesASideOnPageWithTheDriftCue` (pages 2 and 5): all eleven cars a player can drive, tapping each cue,
+  finish both pages, and on page 2 every curve stays on the road (the widest is 4.9 m, in the Kestrel). Page 5 always
+  gives the Kestrel; there a light car like the Kite can still be pushed wide by a gang's bike, which isn't the drift.
 
 The camera's steadiness (Unity check, 11 Dec 2026, `c3c5764` against `0a15ea2`): page 5, gas held, with a phone's
 uneven frame times (1/60 s, ±1 ms, a 22 ms frame and then an 11 ms one every 13th). The car's place across the

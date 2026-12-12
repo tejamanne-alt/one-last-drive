@@ -106,10 +106,15 @@ namespace OneLastDrive.Core
             }
 
             if (_held < 0) return answered;
+            // Knocked to a crawl (a ram, a crash: under half the slide's speed and under the cue's), the hold lets go and
+            // the car drives on: held at a crawl, the handbrake's drag kept it slow and it turned on the spot, out to the
+            // verge (the Stratos rammed in page 5's last bend, the lab of 12 Dec 2026). DRIFT pressed again holds it again.
+            float vh = Speed(p.Spec, _held, s);
+            if (v < MathX.Min(MinSpeed, 0.5f * vh) && !tapped) { _held = -1; return answered; }
             // Held: DRIFT down, the throttle eased off and the brake on as the car runs over the speed the slide can
             // carry round the run's bends still to come.
             drive.Handbrake = true;
-            float over = v - Speed(p.Spec, _held, s);
+            float over = v - vh;
             if (over <= 0f) return answered;
             drive.Throttle *= MathX.Clamp01(1f - over);
             drive.Boost = false;

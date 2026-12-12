@@ -1135,6 +1135,45 @@ public class CoreTests
         }
     }
 
+    [Theory]
+    [InlineData(2)]
+    [InlineData(5)]
+    public void EveryCarFinishesASideOnPageWithTheDriftCue(int n)
+    {
+        // Owner, 12 Dec 2026: "fix all the cars and all the levels". Every car the player can drive, tapping each cue:
+        // it finishes the page, and on page 2 (driven in whatever car the run has) every curve stays on the road. Before
+        // 12 Dec the hold stayed on at a crawl: the RV never got past page 2's S-bend, the RV and the Bulwark never
+        // finished page 5, and a Stratos rammed in page 5's last bend turned on the spot out to the verge. Page 5 always
+        // gives the Kestrel; there a light car can still be pushed wide by a gang's bike, which isn't the drift.
+        var failed = new List<string>();
+        foreach (var spec in VehicleCatalog.PlayerVehicles)
+        {
+            var def = LevelRegistry.Build(n);
+            if (def.ForcedVehicle != null) def.ForcedVehicle = spec.Id;
+            var run = LevelRegistry.StartRun(n);
+            run.VehicleId = spec.Id;
+            var sim = new LevelSim(def, run);
+            sim.Run.Fuel = sim.Player.Spec.FuelCapacity;
+            var curves = sim.DriftCue.Bends;
+            float waited = 0f, widest = 0f;
+            for (int i = 0; i < 60 * 600 && sim.Outcome == LevelOutcome.Running; i++)
+            {
+                bool before = sim.DriftCue.Active;
+                waited = before ? waited + LevelSim.FixedDt / DriftCue.Slow : 0f;
+                bool tap = before && waited >= 0.3f && waited < 0.3f + LevelSim.FixedDt / DriftCue.Slow;
+                sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = sim.Dialogue.AwaitingChoice ? 0 : -1, Drift = tap, Drive = new DriveInput { Throttle = 1f } });
+                float ms = sim.Player.Loc.MainS;
+                if (sim.Player.Loc.Path == 0)
+                    foreach (var c in curves) if (ms >= c.S0 && ms <= c.S1) widest = MathX.Max(widest, MathX.Abs(sim.Player.Loc.D));
+            }
+            var main = sim.Track.Main;
+            _out.WriteLine($"page {n} {spec.Id}: {sim.Outcome}, widest in a curve {widest:0.0} m (edge {main.HalfWidth + main.Shoulder:0.0})");
+            if (sim.Outcome != LevelOutcome.Complete) failed.Add(spec.Id + " " + sim.Outcome);
+            else if (n == 2 && widest >= main.HalfWidth + main.Shoulder) failed.Add(spec.Id + $" off the road ({widest:0.0} m)");
+        }
+        Assert.Empty(failed);
+    }
+
     private static void Run(LevelSim sim, float seconds, Func<LevelSim, PlayerCommands> input)
     {
         int steps = (int)(seconds / LevelSim.FixedDt);

@@ -17,6 +17,7 @@ namespace OneLastDrive.Game
         private readonly Dictionary<string, Stack<CharacterPuppet>> _pool = new Dictionary<string, Stack<CharacterPuppet>>();
         private readonly Dictionary<int, VehicleView> _gangs = new Dictionary<int, VehicleView>();
         private readonly Dictionary<int, (VehicleBody prev, float wreck)> _gangPrev = new Dictionary<int, (VehicleBody, float)>();
+        private readonly Dictionary<int, (System.Numerics.Vector3 pos, float yaw)> _zPrev = new Dictionary<int, (System.Numerics.Vector3, float)>();
         private readonly Dictionary<int, GameObject> _pickups = new Dictionary<int, GameObject>();
         private readonly Dictionary<Hazard, GameObject> _hazards = new Dictionary<Hazard, GameObject>();
         private VehicleView _boss;
@@ -78,6 +79,7 @@ namespace OneLastDrive.Game
             foreach (var kv in _gangs) if (kv.Value != null) Destroy(kv.Value.gameObject);
             _gangs.Clear();
             _gangPrev.Clear();
+            _zPrev.Clear();
             if (_boss != null) Destroy(_boss.gameObject);
             _boss = null;
             _bossUnit = null;
@@ -87,10 +89,12 @@ namespace OneLastDrive.Game
             _hazards.Clear();
         }
 
-        /// <summary>Snapshot of gang bodies before a sim step, for interpolation.</summary>
+        /// <summary>Snapshot of the gangs and the dead before a sim step, for interpolation.</summary>
         public void BeforeStep()
         {
             if (_sim == null) return;
+            _zPrev.Clear();
+            foreach (var z in _sim.Zombies.All) if (!z.Removed) _zPrev[z.Id] = (z.Position, z.Yaw);
             foreach (var u in _sim.Gangs.Units)
             {
                 if (u.Removed) continue;
@@ -102,7 +106,7 @@ namespace OneLastDrive.Game
         public void Render(float alpha, float dt)
         {
             if (_sim == null) return;
-            RenderZombies(dt);
+            RenderZombies(alpha, dt);
             RenderGangs(alpha, dt);
             RenderBoss(alpha, dt);
             RenderPickups();
@@ -167,7 +171,7 @@ namespace OneLastDrive.Game
             _voiceFree = now + VoiceGap;
         }
 
-        private void RenderZombies(float dt)
+        private void RenderZombies(float alpha, float dt)
         {
             _seen.Clear();
             foreach (var z in _sim.Zombies.All)
@@ -195,8 +199,18 @@ namespace OneLastDrive.Game
                 else v.Since += dt;
 
                 var tr = p.transform;
+                // Drawn between the last two steps, as the cars are: drawn where the latest step put them, the dead moved
+                // in whole steps while the car and the camera moved by each frame's time, so a thrown body stuttered, most
+                // of all in slow motion (a step every fourth or fifth frame; owner, 11 Dec 2026: "It should be smooth and
+                // realistic"). A jump of over 5 m in a step is a body put somewhere new, drawn there at once.
                 Vector3 pos = Conv.V(z.Position);
-                Quaternion rot = Quaternion.Euler(0f, z.Yaw * Mathf.Rad2Deg, 0f);
+                float yaw = z.Yaw * Mathf.Rad2Deg;
+                if (_zPrev.TryGetValue(z.Id, out var was) && (z.Position - was.pos).LengthSquared() < 25f)
+                {
+                    pos = Vector3.Lerp(Conv.V(was.pos), pos, alpha);
+                    yaw = Mathf.LerpAngle(was.yaw * Mathf.Rad2Deg, yaw, alpha);
+                }
+                Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
                 // Models with clips play them (the falls fall, the hit staggers); the rest are posed by code and
                 // turned here to fake the same.
                 SetClip(p, z, v);

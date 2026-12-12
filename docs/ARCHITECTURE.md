@@ -57,8 +57,11 @@ which owns the camera, post effect, sky, input, audio and the current `DriveSess
 
 A `DriveSession` steps the simulation at a fixed 60 Hz from `Update`, interpolates the player's car
 between the last two steps, and turns `SimEvent`s into sound, camera shake, print flashes, debris
-and HUD lettering. Cameras follow the car as drawn, never the latest step's state: that moves in whole
-steps, so a camera on it shook the car across the screen ([SIDE_ON.md](SIDE_ON.md)). Views:
+and HUD lettering. Everything that moves is drawn between the last two steps: the cars (`VehicleView.Pose`),
+the dead (`EntityViews`), page 7's searchlights (`HuntView`) and page 4's funnels (`StormView`), each snapshotting
+its state before a step. Cameras follow the car as drawn, never the latest step's state: that moves in whole steps,
+so a camera on it shook the car across the screen, and a thing drawn at it stutters, most of all in slow motion
+([SIDE_ON.md](SIDE_ON.md)). Views:
 
 - `WorldView` streams 100 m chunks of road, terrain, props, ramps and detour signs around the
   player (one chunk per frame), and moves or hides props the simulation pushed or broke.
