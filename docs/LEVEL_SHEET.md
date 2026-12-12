@@ -455,7 +455,7 @@ Palette picked from the frame: #52433F #976950 #9FADC1 #DDBEA6 #FBB075.
 
 ## What these need that the game doesn't have yet
 
-- **Shot triggers (every level).** The game has the chase camera and slow motion. The other shots need a trigger that holds an authored camera for 2 to 4 s and goes back to the chase, with the player still steering: eased from a shot behind or above the car, cut from one ahead of it.
+- **Shot triggers (every level).** The game has the chase camera and slow motion. The other shots need a trigger that holds an authored camera for 2 to 4 s and goes back to the chase, with the player still steering: eased from a shot behind or above the car, cut from a look-back, a long lens or a trackside camera.
 - **Bridge kit (Levels 4, 7, 8).** Through-truss and pony-truss spans, piers, grid and brick decks, and a span that can fall.
 - **Water (Levels 4, 11, 18).** A river with rapids, a clear spring and the ocean with surf.
 - **Weather and sky (Levels 4, 7, 9, 13, 18).** Rain and wet roads, a supercell with hail and a tornado, heat mirage and dust devils, the Belt of Venus at dawn, and marine fog.

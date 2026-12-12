@@ -361,6 +361,10 @@ cars kit's `Front` marker. They all come from Meshy
   colour deepened as a lit lens is (see the parts table: up to 1.6 times its map), and the alpha it writes marks
   it for bloom. `Light.Head` and `Light.Tail` are then empties at the lamps' middle (`meshy_import.lamps`,
   `lamp_mask`).
+  - **Measured on every car at once:** `tools/review/lens_glow.py` glows every vehicle's lens texels as ComicToon
+    does and prints, for its tail and head lamps, the mean glow, how saturated it is, how much is over the top and
+    how much of a tail glows pale. Run it before sending any change to the lens colour to Unity (12 Dec 2026: no
+    tail glows pale; the Coronet's and Kestrel's are the darkest reds).
   - **Why texels and not faces:** Meshy's big triangles don't follow a lens's painted outline. Lighting whole faces
     lit dark wedges across the raider's lenses, the tow rig's rusty and cream bezels, half of the bike's lens and
     only the middle of the Stratos's LED strip (Unity check, 3 Dec 2026).

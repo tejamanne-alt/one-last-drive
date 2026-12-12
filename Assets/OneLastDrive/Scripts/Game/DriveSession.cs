@@ -64,7 +64,7 @@ namespace OneLastDrive.Game
         // An authored camera shot in progress (Core/Pages.cs ShotDef), from when, and where a long lens stands.
         private ShotDef _shot;
         private float _shotFrom;
-        private Vector3 _shotAnchor;
+        private System.Numerics.Vector3 _shotSpot;
         private float _lastMainS = -1f;
         private bool _overlookShot;
 
@@ -272,7 +272,7 @@ namespace OneLastDrive.Game
                         {
                             var t = PlayerView.transform;
                             Vector3 eye = t.position - t.forward * 4.5f + t.right * 1.2f + Vector3.up * 2.4f;
-                            _cam.SetShot(eye, eye + _sky.ConstellationDirection(name) * 60f, 64f);
+                            _cam.SetShot(eye, eye + _sky.ConstellationDirection(name) * 60f, 64f, keepCar: false);
                         }
                     }
                     else if (act == "look_up") _sky.StarsBoost = 1.5f;
@@ -284,7 +284,7 @@ namespace OneLastDrive.Game
             if (want && !_overlookShot)
             {
                 var t = PlayerView.transform;
-                _cam.SetShot(t.position - t.forward * 4.5f + t.right * 1.2f + Vector3.up * 2.4f, t.position + t.forward * 20f + Vector3.up * 26f, 62f);
+                _cam.SetShot(t.position - t.forward * 4.5f + t.right * 1.2f + Vector3.up * 2.4f, t.position + t.forward * 20f + Vector3.up * 26f, 62f, keepCar: false);
             }
             else if (!want && _overlookShot)
             {
@@ -473,8 +473,9 @@ namespace OneLastDrive.Game
 
         /// <summary>
         /// The page's authored shots (Core/Pages.cs ShotDef; docs/NINE_LEVELS.md, "Shot triggers"): as the car passes a
-        /// shot's metre, the camera takes the shot for its seconds, following the car, and eases back to the page's
-        /// camera (ChaseCamera's fixed-shot blend) while the player keeps driving. Not during the Panel Run.
+        /// shot's metre, the camera takes the shot for its seconds, following the car, and goes back to the page's camera
+        /// (ChaseCamera's fixed-shot blend) while the player keeps driving. Not during the Panel Run. Where each camera
+        /// stands and looks is Core's ShotCamera, which the tests check on every page.
         /// </summary>
         private void UpdateShot(VehicleBody body)
         {
@@ -486,12 +487,7 @@ namespace OneLastDrive.Game
                     {
                         _shot = sh;
                         _shotFrom = Time.time;
-                        // A long lens stands up the road, 70 m or as far as the car goes in the shot and 30 m more:
-                        // at page 3's 80 to 120 km/h the car drove up to the lens at 70 m before its 3.5 s were out
-                        // (Unity check of 12 Dec 2026).
-                        _shotAnchor = sh.Kind == ShotKind.Trackside
-                            ? Conv.V(Def.Track.Main.WorldAt(sh.AtS, sh.AtD, sh.Height))      // a trackside camera's spot
-                            : t.position + t.forward * Mathf.Max(70f, body.ForwardSpeed * sh.Seconds + 30f) + Vector3.up * 1.6f;
+                        _shotSpot = ShotCamera.Spot(Sim, sh, ms, body.ForwardSpeed, _world.LandHeight);
                         break;
                     }
             _lastMainS = ms;
@@ -503,33 +499,10 @@ namespace OneLastDrive.Game
                 _cam.ClearShot();
                 return;
             }
-            Vector3 p = t.position, f = t.forward, r = t.right, up = Vector3.up;
-            switch (_shot.Kind)
-            {
-                case ShotKind.Drone:
-                    _cam.SetShot(p + up * 24f - f * 7f + r * 5f, p + f * 5f, 56f);
-                    break;
-                case ShotKind.Crane:
-                    // From 4 m up, over the verge grass (from 1.5 m, then 3 m, it lost the car's wheels in it, Unity checks
-                    // of 30 Nov 2026).
-                    _cam.SetShot(p - f * (10f - 4f * k) + up * (4f + 7.5f * k) + r * 3f, p + f * 12f + up, 55f);
-                    break;
-                case ShotKind.LookBack:
-                    _cam.SetShot(p + f * 9f + up * 1.6f + r * 1.5f, p - f * 8f + up, 60f);
-                    break;
-                case ShotKind.LongLens:
-                    _cam.SetShot(_shotAnchor, p + up * 0.9f, 12f);
-                    break;
-                case ShotKind.LowSide:
-                    // Low on the right, behind the rear wheel, up the road past both cars door to door (page 8's Choice).
-                    // (Level with the front wheel at 0.6 m, the flank filled half the frame and the road ahead couldn't be
-                    // read: Unity check, 1 Dec 2026. The barrier on the right leaves no room to pull out sideways.)
-                    _cam.SetShot(p + r * 4.2f + up * 1.3f - f * 3f, p + f * 10f + up * 0.9f, 64f);
-                    break;
-                case ShotKind.Trackside:
-                    _cam.SetShot(_shotAnchor, p + up * 0.8f, _shot.Fov);
-                    break;
-            }
+            var p = t.position;
+            ShotCamera.Pose(_shot, _shotSpot, k, new System.Numerics.Vector3(p.x, p.y, p.z), t.eulerAngles.y * Mathf.Deg2Rad,
+                out var eye, out var look, out float fov);
+            _cam.SetShot(Conv.V(eye), Conv.V(look), fov, ShotCamera.Cuts(_shot.Kind));
         }
 
         private GameObject _rain;

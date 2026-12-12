@@ -16,7 +16,7 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 1. **Nothing is done until it has been seen in Unity, and the phone has the last word.** The working session has no Unity. Sim tests, compile checks, Blender renders and the cloud preview are stand-ins: they prove "it builds" and "the mock looks right", never "the game looks right". The checker session runs Unity in the cloud; the owner's phone recordings are the final test. Every commit says what was not run in Unity (A1, A4, F1, G2).
 2. **A fix for one car or one page is a fix for all of them.** The owner, 2 Dec 2026, of the wheel arches: "Not just for this car, analyze each and every car and fix them." Rebuild every vehicle the import touches and run every page's tests, with every car. When a fix reaches only some, say which in a *Covers:* line (B5, B8, B9, D4, E4).
 3. **Cameras and views follow the car as drawn.** The car is drawn between the last two 60 Hz simulation steps. A camera that stands on the latest step moves in whole steps and shakes the car across the screen. Anything that tips the car as a whole tips its wheels with it (C2, C3, C8).
-4. **Nothing may block the view of the road or the car:** not the car itself from a low camera, not corn or grass, not a shot's foreground, not dust (C4, C6, C7, G11).
+4. **Nothing may block the view of the road or the car:** not the car itself from a low camera, not corn or grass, not a shot's foreground, not dust, not a barricade, a hill or another car in front of a shot. Every authored shot on every page is tested for it (C4, C6, C7, C10, G11).
 5. **Find the cause before you write the fix, and call a guess a guess.** A fix built on a wrong reading stays in the code and misleads the next person (A7, G5).
 6. **Check every page against its colour-script frame and the look art, in the game's own frames.** The preview's tone was wrong at night, and pages were built on the wrong land, in the wrong haze, facing the wrong way (A4, E4, E5, E10).
 7. **When the style changes, rebuild everything made the old way, and find what an old feature was doing before you turn it off.** Lollipop trees and toy upgrades outlived the move to realistic models; turning off the ink outline took away the dark insides it drew (B13, G6).
@@ -120,14 +120,14 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Why:* the lamp finder looked only within 35 cm of the car's end; a simplified wall left too few faces to tell a lens by its colour; Meshy's big triangles don't follow a lens's outline.
 - *Fix:* the import marks each lens pixel of the map in the shine map's spare red channel (`"lenses": true`), and `ComicToon` lights only those. Lamps are found by casting at the lamp itself (`lamp_depth`, `in_view`); a round lamp keeps to its circle; a lens is never the body's own paint; a car can ask for a brighter lens (`lens_bright`, the Titan's 0.8).
 - *Rule:* light a lamp from its own painted lens, pixel by pixel; check every vehicle's front and back.
-- *Covers:* 14 of the 21 vehicles in the cars kit glow from their own lenses. A lamp with fewer than 40 lens pixels still gets the old flat lamp; the commits don't list which ones.
+- *Covers:* every vehicle with lamps. The 14 Meshy vehicles glow from their own lenses; the Hoshi Kite and Bulwark M7 (and the Prelate on the Bulwark's model) are scripted stand-ins with their own lamps; the five wrecks have none lit. Seen in Unity at night, front and back, on all 18 drivable vehicles (12 Dec 2026): every headlamp lit, the Titan's chrome dark, every painted tail lamp red. The grader's back has no lamps painted on it. A lamp with fewer than 40 lens pixels would still get the old flat lamp.
 
 **B8. Tail lights: five tries at the colour (6d43f4e, fdeda15, de7ef3b, 48a91d0, 4086c1e; 3 Dec).**
 - *What:* tail lights burned to flat salmon; then the Kestrel's read as pale pink panels (#9B594A); then the Thoroughbred's clipped to one flat bar; then the separators turned as red as the cells and the Kestrel went a dark red that didn't glow.
 - *Why:* Meshy paints a lens as it looks by day, often pale. Each rule for deepening it was tried on one car and broke another: doubling the colour clipped strong reds, and taking all the grey out lost the separators.
 - *Fix:* a lamp glows at most 1.6 times its map, and each pixel is pushed away from grey only up to a saturation of 0.85, at most twice, and never past its weakest channel; a strong red is left as painted.
 - *Rule:* work a colour rule out on every car's maps at once, in numbers, before sending it to Unity, and keep the last approved look as the target.
-- *Covers:* measured on the Kestrel, Thoroughbred and Stallion only. The last rule (4086c1e) is not yet seen in Unity.
+- *Covers:* every vehicle, in numbers and in Unity (12 Dec 2026). From the shipped maps, no vehicle's tail lens glows pale; the Coronet's (1949, small) and the Kestrel's are the darkest reds, and the Stratos's and Volta's LED strips the most over the top. In Unity at night every one reads as a lit red lamp.
 
 **B9. Car paint maps: low quality, then over-cleaned, then too big (6d43f4e, 57adadf, f3f6c19; 4a5ea96, 53cee18).**
 - *What:* the owner, 3 Dec 2026, of the Kestrel on the phone: "The stripes on the car are of very low quality. Even the car look like having low quality texture." The clean-up then blurred the trucks' frames and the tow rig's tread plate, and left pale lines along the Stratos's creases. Separately, high-quality compression on every car's maps doubled them to 257 MB in the build.
@@ -182,6 +182,7 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Why:* at first the whole model, wheels included, turned about a point under the car to squat and lean, lifting the front wheels 12 cm. e8be462 hung the wheels from the car and left only the body shell on its springs, but the tilt in the air stayed on the shell: in the air only the shell tipped (up to 12 degrees) while the wheels stayed level.
 - *Fix:* the sim keeps the road's slope under each car (`VehicleBody.Pitch`), and a car in the air keeps the attitude it left the road with. Only the springs move the shell (squat up to 2.5 degrees, lean up to 3). In the air the whole car, wheels and all, follows its arc (`VehicleView.PoseRaw`, 0a15ea2). A bike's lean stays the whole bike's.
 - *Rule:* anything that tips the car as a whole (air, slope) goes on the root with the wheels; only the springs (squat and lean) go on the shell.
+- *Covers:* all 18 vehicles in the catalogue, seen in Unity on 12 Dec 2026: tipped 12 degrees nose up and nose down in the air, no wheel moved in its arch (0.000 m).
 
 **C3. The side-on car shook forward and back on screen (d2859cb, c3c5764, 0c8d175).**
 - *What:* the owner's recording of 11 Dec 2026: the car jumped about 16 px forward for a frame whenever a frame ran a few milliseconds long, and in the drift cue's slow motion it crept forward 11 px a frame and snapped back 34 px every fourth frame, in the air too. The drift shot's roll flipped side to side in a single frame. (An earlier round, d2859cb: the lead ahead of the car was in metres, putting it 13% from the left edge at speed, and smoothing a pose that follows a car at 30 m/s left the camera metres behind.)
@@ -207,7 +208,7 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Why:* shots were placed by numbers without the corn, grass or models they would stand among. A forced stop is never left on the throttle, which is what brings the camera back down.
 - *Fix:* the Choice shot 1.3 m up behind the rear wheel; page 8's camera north of the road; the crane starting past the corn; no sky swing at a forced stop (`Overlook.Sky` false); the pier's end 110 to 150 m off. (Lowering page 2's panel camera to 1.5 m, as one check suggested, would have hidden the diner behind the corn: it went up to 2.6 m instead.)
 - *Rule:* rule 4. See every shot in Unity among the page's real scenery; a page's end test asserts nothing stands between the camera and the car.
-- *Covers:* the shots named on pages 2, 7, 8 and 9. No commit records a check of the other pages' shots.
+- *Covers:* the shots named on pages 2, 7, 8 and 9. The Unity check of every shot on 12 Dec 2026 found five more that lost the car, and every authored shot is now tested on every page (C10).
 
 **C7. Corn and grass filled the screen (91dfff9, b43ed4c, a9d98cd).**
 - *What:* driven off the road into the corn or the tall verge grass, the screen was all leaves and the car was hidden (the owner's iPhone clips, 30 Nov 2026).
@@ -220,14 +221,37 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Why:* each view read the simulation's newest values directly. Gangs, the boss and the player's car were already drawn between steps; these were added later and never were.
 - *Fix:* `EntityViews` keeps each of the dead's place and heading from the step before (`_zPrev`) and draws them between the two, except after a jump of more than 5 m (a respawn). `HuntView` turns each beam between its last two headings and `StormView` moves each funnel between its last two places, both fed by `BeforeStep` hooks in `DriveSession`. The chase camera takes its ground height from the drawn car and its travel from the blended velocity.
 - *Rule:* rule 3. When something new is drawn, give it a `BeforeStep` copy and draw it between steps; search every view for the newest step's values whenever this rule is broken once.
-- *Covers:* every view in `Scripts/Game` that draws something the simulation moves. Not yet run in Unity; the all-pages check is asked for.
+- *Covers:* every view in `Scripts/Game` that draws something the simulation moves. Seen in Unity on all nine pages (12 Dec 2026): the dead drawn at their own pace (0.98 to 1.04 of it on page 7) except in the frame a body is hit, page 7's beams turning about 33 degrees a second with no jumps, page 4's funnels at a steady 12 m/s, and the side-on car steady on pages 2 and 5.
 
 **C9. Shots that flew the camera through the car (12 Dec 2026).**
 - *What:* the Unity check of every page on 12 Dec 2026: as page 3's long lens began, the car shot off the screen for a moment (its height on screen jumped by 5.6 screen heights in a frame), and at 80 to 120 km/h it drove right up to the lens before the 3.5 s shot was out.
 - *Why:* every authored shot eased in from the chase camera over about 0.8 s, along a straight line from behind the car to the shot's spot. For a spot ahead of the car (the long lens 70 m up the road, the look-back 9 m ahead, the trackside cameras) that line runs through or just past the car, and the view swings round with it. The long lens stood 70 m ahead whatever the speed.
-- *Fix:* `ChaseCamera.SetShot` cuts in, and `ClearShot` cuts out, when the shot's camera stands ahead of the car; shots behind or above it (drone, crane, low side, the overlook) still ease. The long lens stands as far as the car goes in the shot and 30 m more, at least 70 m.
+- *Fix:* first (a43bc07), `ChaseCamera.SetShot` cut in, and `ClearShot` cut out, when the shot's camera stood ahead of the car. Page 5's trackside camera then stood behind the car by the end and eased out, sweeping the car across the screen. So a look-back, long lens or trackside shot now always cuts, whichever side of the car its camera ends up (`ShotCamera.Cuts`, passed to `SetShot`); a drone, crane, low side or the overlook eases. The long lens stands as far as the car goes in the shot and 60 m more, at least 100 m, on the road (C10).
 - *Rule:* rule 4. A camera move never passes through or past the car: cut instead. Watch every shot's first and last frames, not only its middle.
-- *Covers:* every authored shot on every page (14, on pages 1 to 6, 8 and 9) and the overlook. Not yet run in Unity: the check of every shot is asked for.
+- *Covers:* every authored shot on every page (14, on pages 1 to 6, 8 and 9) and the overlook. Seen in Unity on a43bc07 (12 Dec 2026): page 3's long lens cuts in with the car steady (7 frames with it off the screen before, none after) and the look-backs cut cleanly both ways. The always-cut rule for page 5 is not yet run in Unity.
+
+**C10. Shots that lost the car: off the frame, behind a barricade, under a hill, behind the convoy (12 Dec 2026).**
+- *What:* the Unity check of every shot on a43bc07 (12 Dec 2026):
+  - Page 1's crane let the car slide off the bottom of the frame for its last 21 frames.
+  - Page 2's crane lost it for 10 frames halfway through the blend from the side-on camera, in the hairpin.
+  - Page 3's long lens watched the car through the toll's barricade of buses (0.81 to 0.96 of the car hidden).
+  - Page 6's lens saw the car half under a rise, the frame mostly field and sky.
+  - Page 9's trackside camera lost it behind the convoy and the Prelate rolling over (a third of it, then all of it).
+  - Pages 8 and 9 showed it a few pixels tall, and page 8's low side cut off its tail.
+- *Why:*
+  - Shots were numbers placed without the props, the land, the traffic or the speed they would meet.
+  - The crane aimed at a fixed point 12 m ahead while it rose.
+  - The long lens stood along the car's heading, which on a bend is in the hills.
+  - A fixed camera's lens never closed in on a far car.
+  - A blend between two framings framed the car at each end, not in the middle.
+- *Fix:* `Core/ShotCamera.cs` poses every shot; `DriveSession` draws it and the test checks the same maths.
+  - The crane tilts down with the car held 10 degrees under the middle of the frame. The low side stands 6.5 m back.
+  - A long lens stands on the road ahead. A long lens or trackside camera rises until it sees the car over the land and props from anywhere across the road, out to the verges, that the car will drive in the shot at its speed (`ShotCamera.Spot`). Props are met exactly, and posts under a metre across are let be. It zooms so it shows at most 22 m at the car.
+  - `ChaseCamera.KeepInFrame` turns the view to keep the car in the frame through any blend (not the overlook's look at the stars).
+  - Page 9's trackside camera moved to the inside of the last bend, 12 m up.
+  - `PlaythroughTests.EveryShotSeesTheCar` drives every page with the robot and checks every frame of every shot: the car inside a 16:9 frame and clear of its edges, not behind the land or a prop, and behind other cars for no more than a tenth of the shot. While the fix was being written it caught both cranes, page 6's lens letting the car come too close to hold it, and page 3's lens planning for one lane while the robot went round the barricade on the verge.
+- *Rule:* rule 4. Test a shot against the page's real props, land and traffic at the speed it will be driven, and check a blend in its middle, not only at its ends.
+- *Covers:* all 14 authored shots on the 8 pages that have them. The test checks the car's middle and props as boxes: leaf crowns and a building's overhangs are not in it. Page 3's lens now stands about 15 m up to see over the buses. Not yet run in Unity: the checker's re-run of every shot is asked for.
 
 ## D. Driving
 
