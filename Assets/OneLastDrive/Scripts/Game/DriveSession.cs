@@ -486,9 +486,12 @@ namespace OneLastDrive.Game
                     {
                         _shot = sh;
                         _shotFrom = Time.time;
+                        // A long lens stands up the road, 70 m or as far as the car goes in the shot and 30 m more:
+                        // at page 3's 80 to 120 km/h the car drove up to the lens at 70 m before its 3.5 s were out
+                        // (Unity check of 12 Dec 2026).
                         _shotAnchor = sh.Kind == ShotKind.Trackside
                             ? Conv.V(Def.Track.Main.WorldAt(sh.AtS, sh.AtD, sh.Height))      // a trackside camera's spot
-                            : t.position + t.forward * 70f + Vector3.up * 1.6f;             // a long lens's spot up the road
+                            : t.position + t.forward * Mathf.Max(70f, body.ForwardSpeed * sh.Seconds + 30f) + Vector3.up * 1.6f;
                         break;
                     }
             _lastMainS = ms;

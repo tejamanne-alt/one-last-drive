@@ -103,15 +103,29 @@ namespace OneLastDrive.Game
         public void Shake(float amount) { _shake = Mathf.Min(1.2f, _shake + amount); }
         public void Kick(float fov) { _fovKick = Mathf.Max(_fovKick, fov); }
 
+        /// <summary>
+        /// Takes an authored shot (DriveSession.UpdateShot), called each frame it runs. A shot behind or above the car
+        /// (drone, crane, low side) eases in and out; one whose camera stands ahead of the car (look-back, long lens,
+        /// trackside) cuts in and out: eased, the camera flew through the car on its way up the road and the car left
+        /// the screen for a moment, 5.6 screen heights at page 3's long lens (Unity check of 12 Dec 2026; the owner,
+        /// 11 Dec 2026: "It should be smooth and realistic").
+        /// </summary>
         public void SetShot(Vector3 position, Vector3 lookAt, float fov)
         {
+            if (!_hasShot && Ahead(position)) _shotBlend = 1f;
             _hasShot = true;
             _shotPos = position;
             _shotLook = lookAt;
             _shotFov = fov;
         }
 
-        public void ClearShot() { _hasShot = false; }
+        public void ClearShot()
+        {
+            if (_hasShot && Ahead(_shotPos)) _shotBlend = 0f;
+            _hasShot = false;
+        }
+
+        private bool Ahead(Vector3 p) => Target != null && Vector3.Dot(p - Target.position, Target.forward) > 0f;
 
         public bool LookBack { set { _lookBack = value ? 1f : 0f; } }
 

@@ -190,13 +190,6 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* rule 3. Cameras, and everything drawn, follow the interpolated drawn state, never the latest simulation step. Frame by the screen, and never smooth a pose that has to keep up with the car.
 - *Covers:* the side-on camera (pages 2 and 5) and every page's Panel Run camera. Measured on page 5, and the roll in page 2's S-bend. Everything else that moves: C8.
 
-**C8. The dead, the searchlights, the funnels and the chase camera still moved in whole steps (6a9288d).**
-- *What:* after C3, a search of every view for things drawn at the latest step found four more: the dead on every page that has them, page 7's searchlight beams, page 4's storm funnels, and the chase camera's ground height and travel direction. Each would step and shake on long frames exactly as the side-on car did.
-- *Why:* each view read the simulation's newest values directly. Gangs, the boss and the player's car were already drawn between steps; these were added later and never were.
-- *Fix:* `EntityViews` keeps each of the dead's place and heading from the step before (`_zPrev`) and draws them between the two, except after a jump of more than 5 m (a respawn). `HuntView` turns each beam between its last two headings and `StormView` moves each funnel between its last two places, both fed by `BeforeStep` hooks in `DriveSession`. The chase camera takes its ground height from the drawn car and its travel from the blended velocity.
-- *Rule:* rule 3. When something new is drawn, give it a `BeforeStep` copy and draw it between steps; search every view for the newest step's values whenever this rule is broken once.
-- *Covers:* every view in `Scripts/Game` that draws something the simulation moves. Not yet run in Unity; the all-pages check is asked for.
-
 **C4. The night camera was lowered and the car blocked the road (c7d6545, 625c575).**
 - *What:* the owner, 30 Nov 2026: "In the level, under the stars, the road ahead is not visible, the car is blocking the view. It was good before."
 - *Why:* to fill a third of the frame with sky as the night references do, c7d6545 lowered the chase camera to 1.5 m at night (`LookPreset.ChaseHeight`).
@@ -221,6 +214,20 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Why:* the chase camera stood among the leaf cards. The first fix only cleared leaves within 2.5 m of the camera; the cards 3 to 5 m out, between the camera and the car, still filled it. The next left a straight vertical cut through the grass beside the car.
 - *Fix:* `ComicFoliage` dissolves leaves near the camera and along the line from the camera to the car (`ChaseCamera` shares the car's place), with a ragged edge. The leaves round the car itself, flattened stalks and shadows stay.
 - *Rule:* rule 4. Clear the line from the camera to the car, not just the camera's own spot.
+
+**C8. The dead, the searchlights, the funnels and the chase camera still moved in whole steps (6a9288d).**
+- *What:* after C3, a search of every view for things drawn at the latest step found four more: the dead on every page that has them, page 7's searchlight beams, page 4's storm funnels, and the chase camera's ground height and travel direction. Each would step and shake on long frames exactly as the side-on car did.
+- *Why:* each view read the simulation's newest values directly. Gangs, the boss and the player's car were already drawn between steps; these were added later and never were.
+- *Fix:* `EntityViews` keeps each of the dead's place and heading from the step before (`_zPrev`) and draws them between the two, except after a jump of more than 5 m (a respawn). `HuntView` turns each beam between its last two headings and `StormView` moves each funnel between its last two places, both fed by `BeforeStep` hooks in `DriveSession`. The chase camera takes its ground height from the drawn car and its travel from the blended velocity.
+- *Rule:* rule 3. When something new is drawn, give it a `BeforeStep` copy and draw it between steps; search every view for the newest step's values whenever this rule is broken once.
+- *Covers:* every view in `Scripts/Game` that draws something the simulation moves. Not yet run in Unity; the all-pages check is asked for.
+
+**C9. Shots that flew the camera through the car (12 Dec 2026).**
+- *What:* the Unity check of every page on 12 Dec 2026: as page 3's long lens began, the car shot off the screen for a moment (its height on screen jumped by 5.6 screen heights in a frame), and at 80 to 120 km/h it drove right up to the lens before the 3.5 s shot was out.
+- *Why:* every authored shot eased in from the chase camera over about 0.8 s, along a straight line from behind the car to the shot's spot. For a spot ahead of the car (the long lens 70 m up the road, the look-back 9 m ahead, the trackside cameras) that line runs through or just past the car, and the view swings round with it. The long lens stood 70 m ahead whatever the speed.
+- *Fix:* `ChaseCamera.SetShot` cuts in, and `ClearShot` cuts out, when the shot's camera stands ahead of the car; shots behind or above it (drone, crane, low side, the overlook) still ease. The long lens stands as far as the car goes in the shot and 30 m more, at least 70 m.
+- *Rule:* rule 4. A camera move never passes through or past the car: cut instead. Watch every shot's first and last frames, not only its middle.
+- *Covers:* every authored shot on every page (14, on pages 1 to 6, 8 and 9) and the overlook. Not yet run in Unity: the check of every shot is asked for.
 
 ## D. Driving
 
