@@ -421,7 +421,7 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Why:* an effect starts empty, and an empty one has no size to be seen by, so Unity paused it before its first puff. The dust came off the blade's end, inside the rammed car, and was dropped on the road while the grader drove on at 18 m/s.
 - *Fix:* vehicle effects always run; one dust system along the whole blade, moving with the grader; paler, fuller dust; the spoil a quarter lighter.
 - *Rule:* rule 4. See an effect in Unity beside what it comes off; it never stands over the road the player needs.
-- *Covers:* the always-run setting is in `VehicleView`'s effects (exhaust, smoke, fire, weak-point fire, grader dust). Effects made in `EntityViews`, `StormView` and `DriveSession` still let Unity pause them.
+- *Covers:* every effect in the game, from 12 Dec 2026: the always-run setting moved from `VehicleView` into `ComicMaterials.UseEffect`, which sets up every effect (the cars' exhaust, smoke, fire and dust; the blasts, debris and smoke screens in `EntityViews`; the tornado's dust; page 3's rain). Not yet seen in Unity for the blasts and the tornado's dust.
 
 **G12. Values left over from an earlier look (98360c9, d69d869).**
 - *What:* a saturated blue strip along the night horizon; a moon hanging over page 7's dawn panel.

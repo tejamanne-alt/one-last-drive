@@ -109,10 +109,16 @@ namespace OneLastDrive.Game.Rendering
         /// <summary>
         /// A particle renderer drawn with an effect material: the material, the largest a particle may stand on screen
         /// (a share of its height), and the vertex data exactly as ComicUnlit reads it, position, colour, uv, nothing
-        /// else.
+        /// else. Every effect in the game is set up here, so every one always runs.
         /// </summary>
         public static void UseEffect(ParticleSystemRenderer r, Material material, float maxScreen)
         {
+            // Always run: an effect starts empty (a rate of 0 until wanted, or bursts emitted by hand), and an empty
+            // system has no bounds to be seen by, so automatic culling could pause it before its first puff. The
+            // grader's blade dust and ripper spoil never showed (Unity check, 3 Dec 2026); set here for every effect,
+            // not only the cars' ("fix all the cars and all the levels", the owner, 12 Dec 2026).
+            var main = r.GetComponent<ParticleSystem>().main;
+            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
             r.sharedMaterial = material;
             r.maxParticleSize = maxScreen;
             r.SetActiveVertexStreams(EffectStreams);

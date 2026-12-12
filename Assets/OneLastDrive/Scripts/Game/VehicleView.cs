@@ -402,10 +402,6 @@ namespace OneLastDrive.Game
             main.startColor = color;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 120;
-            // Always run: each starts empty (rate 0 until wanted), and an empty system has no bounds to be seen by, so
-            // automatic culling could pause it before its first puff. The grader's blade dust and ripper spoil never
-            // showed (Unity check, 3 Dec 2026).
-            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
             main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);     // each puff its own way round
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;
