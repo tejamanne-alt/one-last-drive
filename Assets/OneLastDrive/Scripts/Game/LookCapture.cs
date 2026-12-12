@@ -143,6 +143,7 @@ namespace OneLastDrive.Game
                     continue;
                 }
                 if (session.Bot != null) session.Bot.DriftBends = drift;
+                if (session.Bot != null && Arg("-diagOverlook") != null) session.Bot.StopAtOverlooks = true;   // DIAG: stage the overlook stop
                 string diagCar = Arg("-diagCar");   // DIAG: show another car as the player's (page 7's swap, any id)
                 if (diagCar != null) { session.Sim.SwapCar(diagCar); session.Update(Time.captureDeltaTime, false); yield return null; }
                 string diagUp = Arg("-diagUpgrades");   // DIAG: bolt these upgrades onto the player's car (comma list of ids)
@@ -427,7 +428,8 @@ namespace OneLastDrive.Game
                 }
                 float t2 = Time.realtimeSinceStartup;
                 var b = session.Sim.Player;
-                Debug.Log($"[DriveDiag] {name} f={f} t={f / 30f:F2} s={b.Loc.MainS:F1} d={b.Loc.D:F1} kmh={b.ForwardSpeed * 3.6f:F0} drawn={drawn} updateMs={(t1 - t0) * 1000f:F1} renderMs={(t2 - t1) * 1000f:F0}");
+                var vpo = cam.WorldToViewportPoint(session.PlayerView.transform.position + Vector3.up * 0.6f);
+                Debug.Log($"[DriveDiag] {name} f={f} t={f / 30f:F2} s={b.Loc.MainS:F1} d={b.Loc.D:F1} kmh={b.ForwardSpeed * 3.6f:F0} holding={session.Sim.HoldingAtOverlook} stargazing={session.Sim.Stargazing} camPitch={Mathf.DeltaAngle(0f, cam.transform.eulerAngles.x):F2} camYaw={cam.transform.eulerAngles.y:F1} carY={vpo.y:F4} carX={vpo.x:F4} carZ={vpo.z:F1} drawn={drawn} updateMs={(t1 - t0) * 1000f:F1} renderMs={(t2 - t1) * 1000f:F0}");
             }
         }
 
