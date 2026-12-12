@@ -1015,7 +1015,7 @@ namespace OneLastDrive.Game
                     // Every frame through the shot and 10 after: the car's screen x, y and dy; the first 3 and the 3 after saved.
                     if (sh != null) { if (_shotIn < 0) { _shotIn = 0; _shotAfter = -1; } _shotKey = $"{sh.Kind}_{Mathf.RoundToInt(sh.MainS)}"; }
                     else if (_shotIn >= 0) { _shotIn = -1; _shotAfter = 0; }
-                    if (_shotIn >= 0 || (_shotAfter >= 0 && _shotAfter < 10))
+                    if (_shotIn >= 0 || (_shotAfter >= 0 && _shotAfter < 31))
                     {
                         var vp = cam.WorldToViewportPoint(session.PlayerView.transform.position + Vector3.up * 0.6f);
                         bool on = vp.z > 0f && vp.x >= 0f && vp.x <= 1f && vp.y >= 0f && vp.y <= 1f;
@@ -1025,7 +1025,7 @@ namespace OneLastDrive.Game
                         if (_shotIn >= 0) _shotIn++; else _shotAfter++;
                     }
                     { var v2 = cam.WorldToViewportPoint(session.PlayerView.transform.position + Vector3.up * 0.6f); _shotPrevX = v2.x; _shotPrevY = v2.y; }
-                    if (taken.Count >= 3 && sh == null && FloatArg("-shotStopAfter", 0f) > 0f && _shotAfter >= 10) break;
+                    if (taken.Count >= 3 && sh == null && FloatArg("-shotStopAfter", 0f) > 0f && _shotAfter >= 31) break;
                 }
                 if (fx)
                 {
