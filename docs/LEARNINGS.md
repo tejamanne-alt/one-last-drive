@@ -1,0 +1,514 @@
+# Learnings: every mistake, its cause, its fix, and the rule it taught
+
+Read this before changing anything. Each entry is something that went wrong, or had to be fixed, reverted or redone, in building One Last Drive. Every entry gives:
+- **What** happened, as it was seen, with the commit;
+- **Why** it happened;
+- **The fix**, naming the files or types;
+- **The rule** to follow from now on;
+- **Covers**, when the fix reached only some cars, characters or pages: what it reached and what it didn't, so it can be carried to the rest.
+
+Add a new entry whenever something has to be fixed, reverted or redone, in the same commit as the fix. The rules at the top are the ones broken most often or at the highest cost. The sources are the commits of 27 Nov to 12 Dec 2026 and the Unity checks written up in the docs.
+
+How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](SIDE_ON.md), [PAGES.md](PAGES.md).
+
+## The rules that matter most
+
+1. **Nothing is done until it has been seen in Unity, and the phone has the last word.** The working session has no Unity. Sim tests, compile checks, Blender renders and the cloud preview are stand-ins: they prove "it builds" and "the mock looks right", never "the game looks right". The checker session runs Unity in the cloud; the owner's phone recordings are the final test. Every commit says what was not run in Unity (A1, A4, F1, G2).
+2. **A fix for one car or one page is a fix for all of them.** The owner, 2 Dec 2026, of the wheel arches: "Not just for this car, analyze each and every car and fix them." Rebuild every vehicle the import touches and run every page's tests, with every car. When a fix reaches only some, say which in a *Covers:* line (B5, B8, B9, D4, E4).
+3. **Cameras and views follow the car as drawn.** The car is drawn between the last two 60 Hz simulation steps. A camera that stands on the latest step moves in whole steps and shakes the car across the screen. Anything that tips the car as a whole tips its wheels with it (C2, C3, C8).
+4. **Nothing may block the view of the road or the car:** not the car itself from a low camera, not corn or grass, not a shot's foreground, not dust (C4, C6, C7, G11).
+5. **Find the cause before you write the fix, and call a guess a guess.** A fix built on a wrong reading stays in the code and misleads the next person (A7, G5).
+6. **Check every page against its colour-script frame and the look art, in the game's own frames.** The preview's tone was wrong at night, and pages were built on the wrong land, in the wrong haze, facing the wrong way (A4, E4, E5, E10).
+7. **When the style changes, rebuild everything made the old way, and find what an old feature was doing before you turn it off.** Lollipop trees and toy upgrades outlived the move to realistic models; turning off the ink outline took away the dark insides it drew (B13, G6).
+8. **Settings live in code and are enforced on every editor load and before every build.** `ProjectSettings/` isn't in git, so a one-time setup lets whichever machine builds decide (A8).
+9. **Diagnostic code never runs in the game.** DIAG hooks run only in a look capture (A6).
+
+## A. Process and verification
+
+**A1. Most of the work was never seen in Unity by the session that wrote it (27 Nov to 11 Dec).**
+- *What:* almost every commit ends "Not run in Unity". What did run was the sim tests, the compile check against Unity's reference libraries, the shader compiles and Blender renders. One commit claimed 49 tests passing where 48 did (corrected in c3a4008). New zombie sounds were rendered and measured, but "no one has listened to them yet" (316b75c).
+- *Why:* the working environment has no Unity. Unity runs only in the separate checker session, on the `diag-grass-capture` branch (a Linux player at Medium, in Docker), and on the owner's iPhone.
+- *Fix:* every commit says what was and wasn't run and asks the checker for the exact frames to take; its findings come back as "From the Unity check of ..." commits.
+- *Rule:* rule 1. Take counts from the tool's own output, never from memory. Name what is still to be seen in Unity and on the phone.
+
+**A2. The shader checks passed shaders that Unity rejected (903a58e, bac5a2a).**
+- *What:* the Metal build failed with "unrecognized identifier 'SHADOW_COORDS'" in `ComicToon`, which the offline check had passed. Later `tools/shadercheck` failed every shader that uses `ComicLight.cginc`.
+- *Why:* the offline check treated Unity's shadow macros as always defined, while Unity leaves them out of the shadow-caster and outline passes. Then `tools/shadercheck` dropped the game's own include files.
+- *Fix:* those passes get neutral stand-ins; the check follows Unity's rules per pass and reproduced the old failure. `tools/shadercheck` was retired: CI runs `tools/shaders/check_unity_shaders.py` and `check_ground.sh`, which compile each shader with its includes.
+- *Rule:* a check is trusted only once it has caught the failure it exists for. Plant one whenever the check changes.
+
+**A3. The CI check failed on every run, unnoticed (bac5a2a).**
+- *What:* "Simulation and compile check" had failed on every GitHub run, with 585 errors and no UnityEngine found at all.
+- *Why:* Unity's reference libraries unzip with no read permission. The cloud session runs as root, so it never showed; GitHub's runner user was refused every file.
+- *Fix:* `fetch_unity_refs.sh` makes them readable.
+- *Rule:* look at CI after every push. A check that only passes as root hasn't passed.
+
+**A4. The cloud preview set the night's tone wrong (c20fcf9, b057b8d).**
+- *What:* tuned to the cloud preview, the game's night came out twice too bright (16 of 24 look-test measures off), and the day flat (7 of 36 off).
+- *Why:* the preview draws no headlights and lights the moonlit land a third as bright as the game.
+- *Fix:* the light and the film were tried in the game itself, in two rounds, and set to the nearest (`Palette.cs`): night 8 of 24 off, day 1 of 36.
+- *Rule:* rule 6. The preview is for shapes and colours; tone is measured in the game's own frames ([RENDERING.md](RENDERING.md)).
+
+**A5. The look capture hung, or drew at the wrong size, in batch mode (0b64e09, 8c27bce).**
+- *What:* the first Unity run of `LookCapture` hung an hour before its first shot. Later the end-of-page panel stills came out at 640x480, or without the panel.
+- *Why:* in a batch-mode editor `WaitForEndOfFrame` never resumes and `OnGUI` never runs, and the batch player's screen is 640x480.
+- *Fix:* the capture renders the camera into its own picture and waits one frame; the panel is drawn into that picture at the capture's size (`ComicGui.Canvas`), in a run with a screen under Xvfb. In batch mode the log says so and keeps the frame alone.
+- *Rule:* in a capture, never wait for the end of a frame or read the screen; anything drawn in `OnGUI` needs a run with a screen.
+
+**A6. Diagnostic hooks ran in the game after a merge (7a52f4b, 2b019a5).**
+- *What:* after the checker's branch was merged into `art`, some DIAG hooks ran in the game itself: a load timer's log, a log line on every PHOTO press, a scenery report at each level load. The checker flagged most of them; the scenery report was missed.
+- *Why:* the hooks were written for the checker's branch and came over in a merge of 72 commits.
+- *Fix:* each runs only in a look capture (`LookCapture.Active`, read once); `-diagLook` is read once, not on every palette fetch; an unused stub is gone.
+- *Rule:* rule 9. After merging the checker's branch, search for every DIAG mark and make sure it sits behind `LookCapture.Active`.
+
+**A7. A guess was committed as the cause (eef3d45, be32212; 1f6d224).**
+- *What:* the tow rig's fire drew as hard squares on the iPhone. eef3d45 blamed Metal for reading the particles' corner data in the wrong order and changed it. The squares stayed.
+- *Why:* the real cause (be32212) was that repainting a wreck gave its smoke and fire particles the car-body material (G5). The Linux test never had a wreck, so it never showed there.
+- *Fix:* be32212 fixed the cause and took the wrong claim out of eef3d45's comment; its change stays as harmless. 1f6d224 (G4) is still marked as "the likely cause", not confirmed on a phone.
+- *Rule:* rule 5. Reproduce the fault where it shows before fixing it. Write "likely" when it is a guess, and correct the comment when the guess proves wrong.
+
+**A8. Settings applied once per checkout lost to whatever the building machine had (3cbfb50, ae54036, a30e5fa).**
+- *What:* the bundle identifier and signing could be overridden by a Build Profile, an Xcode project built with Append, or an unticked box. The game opened in portrait on a phone with its rotation lock on (owner, 29 Nov 2026: "The game should always open in landscape mode when when phone orientation is locked in portrait mode.").
+- *Why:* `ProjectSetup` applied these once per checkout, and `ProjectSettings.asset` isn't in git, so the machine that built the app decided.
+- *Fix:* `ProjectSetup.EnsureEnforced` re-applies the identity and landscape-only on every editor load and before every build; `XcodeProject` writes the identifier, signing and orientations into every iOS build's Xcode project and Info.plist; `GameBoot` holds landscape at boot.
+- *Rule:* rule 8.
+
+## B. Cars and models
+
+**B1. Models lit as if their detail were painted on (4eb2728, 14c75f1).**
+- *What:* chrome, rust, rubber and paint all shone alike; brick, siding and shingles read as flat boxes under a low sun. The owner, 29 Nov 2026: "I have provided you model right? make use of them for great texture." and "The grass, soil, and buildings are not good. Their textures are very bad."
+- *Why:* the Meshy import kept only each model's colour map and dropped the relief (normal) map and the shine (roughness and metal) map every model carries. The part-built buildings had a colour atlas and no relief map at all.
+- *Fix:* `meshy_import` saves `<name>_normal.jpg` and `<name>_surface.jpg`, and `ComicToon` lights by them. `tools/blender/derived_normal.py` makes a relief map from each part-built building's colour map on every rebuild.
+- *Rule:* when importing a model, use every map it brings.
+- *Covers:* every Meshy building, prop, car and character (62 maps) and the twelve part-built buildings. Not the two wrecks that came with a colour map only, and not the stores' blank stucco side walls, which stay flat until they are remodelled.
+
+**B2. Vehicles at the wrong size (3e66e3b; a55f2fb, 1ba8cf4).**
+- *What:* the Titan 18 came out smaller than the RV. Meshy built the van and the taxi stubby.
+- *Why:* each was scaled by eye, not to a real counterpart.
+- *Fix:* each Meshy vehicle is scaled to its real counterpart's length (Titan 8.6 m, RV 7.4 m, and so on), and its catalog size matches the model so collisions agree. The stubby wrecks are fitted to a real height or width.
+- *Rule:* give every model a real-world size from a real counterpart, and keep the catalog in step with the model.
+- *Covers:* every Meshy vehicle except the tow rig, kept at 8.5 m: at 8.0 m the boss fight's tuning no longer held.
+
+**B3. Cal and June disappeared inside the Coronet's seats (eb04bbf).**
+- *What:* in Level 8's open Coronet, Cal and June didn't show at all.
+- *Why:* the seats' hip points were at 0.57 m, but the Meshy cushions are 0.76 m up, so they sank into the seats and the seat backs and folded top hid them.
+- *Fix:* the hip points sit on the cushions at 0.85 m. A probe of every car's seat against what is under and over it found the Coronet the only one wrong.
+- *Rule:* when one car's seat is wrong, probe every car's.
+
+**B4. Modelled wheels replaced Meshy's and were reverted the same day (fdc5e18, 4a5ea96).**
+- *What:* Meshy fuses each tyre into the body, so the cut-out wheels were ragged, with bits of arch spinning with them. fdc5e18 put modelled wheels on every car. The owner, 2 Dec 2026: "the alloy wheels aren't a realistic match; match them with the images we have for the respective cars ... make them as clear and realistic as possible."
+- *Why:* Meshy had built every rim from the car's reference sheet, and generic rims lost that. The tyre's radius had also been measured by eye, 5 to 14% small, which left a ring of the old tyre showing.
+- *Fix:* `wheels.py` deleted. Meshy's own wheels are cut out whole at the tyre's measured size (`true_tyre`) and made round (`true_round`); the Stratos's brake calipers are split off to steer.
+- *Rule:* keep what the reference sheets gave and clean it up; don't swap in generic parts. Measure sizes off the model, never by eye.
+
+**B5. Wheel arches showed sky, the cabin, sawteeth and black flaps (53cee18, 4bdb173, 1ec31d5, 7f9792c, d63932a, 6555744, 9980c2b, a11e743; 2 and 3 Dec).**
+- *What:* round after round of Unity checks: a yellow-and-black sawtooth on the Stratos's arch tops; black flaps under the Ridgeback, raider, tow rig, Titan and trailer; sky through the Stratos's rear arch; June's yellow top seen through gaps round the Kestrel's arch; black thorns on the Coronet's skirts; black slabs beside the Thoroughbred's rear quarters; the cabin seen past the back of the tyre.
+- *Why:* cutting the wheel out takes some of the arch's lip with it and leaves the arch open. Each fix to the dark liner that closes it (`meshy_import.well()`) followed one car's shape and broke another's.
+- *Fix:* the lip rule on every car (a face at the tyre's edge that isn't dark rubber stays with the body); a liner that reaches out only as far as the body does at each angle, sealed to the body, never below the floor, kept inside the paint and inside its neighbours'; each end of the well walled off. All 12 Meshy vehicles were rebuilt each round, with leaks counted by rays cast from low round each wheel.
+- *Rule:* rule 2. Render every car's arches from low, before and after; count the leaks; draw the model's insides in a loud colour to find them.
+- *Covers:* the 12 Meshy vehicles. Left as they are: a thin crack over the raider's rear arches, and ragged tops on the Titan's and trailer's dual tyres (open frames with no fender). Leaks still counted: Thoroughbred 188, Stratos 83, Ridgeback 35 (in its open chassis), Titan 26, Coronet 8, and 445 px of slivers at the Thoroughbred's arch lip. The lip rule skips the mud tyres (Ridgeback, tow rig). The grader's wheels were cut out later (8bfa6b9). The Hoshi Kite and Bulwark M7 are still scripted models.
+
+**B6. Tyres with holes, still shards and spinning slivers (de7ef3b, 6b7dc01, ec7ffd2; 3 Dec).**
+- *What:* jagged black pieces under the Thoroughbred's rear corners; holes in the turning tyres of the Wanderer, Titan and Volta; then a thin black flap turning down to the road; slivers of fender and mud flap spinning with the Ridgeback's and tow rig's wheels.
+- *Why:* a face counted as tyre only if it was dark, so lighter grey tread stayed on the body. The next rule grew the wheel into the arch's roof. Under the fenders Meshy built only what showed (the Coronet's and Stratos's front tyres were a U, open on top). Mud tyres took any face whose middle fell inside the cut.
+- *Fix:* one helper for both importers, `tyre_faces`: a face that faces away from the axle is tyre however light it is, and only those join the wheel. `fill_tread` lays rubber over the tread Meshy never built (the tyre's own lugs on mud tyres, `copy_lugs`). A mud tyre takes a face only if all its corners are inside the cut.
+- *Rule:* try a cut on the lightest and the darkest tyre, and on a mud tyre, before rebuilding every car.
+- *Covers:* the Stallion, Thoroughbred, Kestrel, Coronet, Stratos, Volta, Wanderer, Titan, trailer, raider, Ridgeback and tow rig, checked in Blender only. Still open: the Thoroughbred's overlapping tread faces (thin dark cracks, in Meshy's model), a few gaps left on the Stratos (0 to 4%), the trailer's and RV's tread past the shoulder, and the undersides of the mud tyres' shoulder lugs.
+
+**B7. Lamps drawn as flat discs and boxes over their own lenses (98644f6, 7282600, 8bfa6b9, 7698176, 4eaab9e, 70b6261; 2 to 4 Dec).**
+- *What:* the Kestrel's tail lights a flat pale square; a disc hiding a headlamp's lens; flat red boxes on the Wanderer; the raider's, tow rig's and bike's lamps still flat (owner, 3 Dec 2026: "the raider's, tow rig's and bike's headlamps and the tow rig's tail lamps are still drawn as flat lamps"); then dark wedges across lenses, the Stratos's LED strip dark at its tip, and the Titan's chrome frames glowing.
+- *Why:* the lamp finder looked only within 35 cm of the car's end; a simplified wall left too few faces to tell a lens by its colour; Meshy's big triangles don't follow a lens's outline.
+- *Fix:* the import marks each lens pixel of the map in the shine map's spare red channel (`"lenses": true`), and `ComicToon` lights only those. Lamps are found by casting at the lamp itself (`lamp_depth`, `in_view`); a round lamp keeps to its circle; a lens is never the body's own paint; a car can ask for a brighter lens (`lens_bright`, the Titan's 0.8).
+- *Rule:* light a lamp from its own painted lens, pixel by pixel; check every vehicle's front and back.
+- *Covers:* 14 of the 21 vehicles in the cars kit glow from their own lenses. A lamp with fewer than 40 lens pixels still gets the old flat lamp; the commits don't list which ones.
+
+**B8. Tail lights: five tries at the colour (6d43f4e, fdeda15, de7ef3b, 48a91d0, 4086c1e; 3 Dec).**
+- *What:* tail lights burned to flat salmon; then the Kestrel's read as pale pink panels (#9B594A); then the Thoroughbred's clipped to one flat bar; then the separators turned as red as the cells and the Kestrel went a dark red that didn't glow.
+- *Why:* Meshy paints a lens as it looks by day, often pale. Each rule for deepening it was tried on one car and broke another: doubling the colour clipped strong reds, and taking all the grey out lost the separators.
+- *Fix:* a lamp glows at most 1.6 times its map, and each pixel is pushed away from grey only up to a saturation of 0.85, at most twice, and never past its weakest channel; a strong red is left as painted.
+- *Rule:* work a colour rule out on every car's maps at once, in numbers, before sending it to Unity, and keep the last approved look as the target.
+- *Covers:* measured on the Kestrel, Thoroughbred and Stallion only. The last rule (4086c1e) is not yet seen in Unity.
+
+**B9. Car paint maps: low quality, then over-cleaned, then too big (6d43f4e, 57adadf, f3f6c19; 4a5ea96, 53cee18).**
+- *What:* the owner, 3 Dec 2026, of the Kestrel on the phone: "The stripes on the car are of very low quality. Even the car look like having low quality texture." The clean-up then blurred the trucks' frames and the tow rig's tread plate, and left pale lines along the Stratos's creases. Separately, high-quality compression on every car's maps doubled them to 257 MB in the build.
+- *Why:* on the trucks, the colour measured as paint was really chassis, dirt or rust (49 to 70% of the map). The clean-up averaged Meshy's pale line beside each crease into the paint.
+- *Fix:* `tools/blender/repaint.py` cleans the paint and redraws stripes straight. It leaves alone any map whose "paint" covers more than a third, and averages only pixels close to the paint's colour. A wider rule for thin light lines on dark trim was tried and dropped: it wiped the Stallion's window-grille bars. High-quality maps on Cal's five cars only.
+- *Rule:* before a clean-up runs on every car, render each before and after; a rule that hurts one car is narrowed, not forced.
+- *Covers:* cleaned: Stratos, Stallion, Kestrel, Thoroughbred, Volta, raider, bike. Left as Meshy painted them: Titan, trailer, Coronet, Ridgeback, Wanderer, tow rig, grader. Sharp maps: Cal's five cars only.
+
+**B10. "Sketch markings" on the cars (5490ba8, 28e44fb).**
+- *What:* the owner, 2 Dec 2026, of the Coronet's door: "Why do we have those sketch markings on the cars, when we are aiming for realistic and cinematic visuals? ... Don't use those sketch markings."
+- *Why:* the zigzags were the preview renderer's ink lines (Blender's Freestyle) along the edges of the cut-out damage parts. In the game the same edges showed a faint seam, because each cut-out part worked out its shading alone.
+- *Fix:* previews draw no ink (`render_previews.py`), and all 98 models' preview sheets were redrawn; `meshy_import.freeze_normals` fixes the body's shading while it is whole. The boost's speed lines went too.
+- *Rule:* no ink lines, outlines, hatching, dots or speed lines anywhere, in the game or in the pictures the owner sees.
+
+**B11. Upgrades bolted on in the wrong place (3ce45a8, 269574c, 063ba43; 3 Dec).**
+- *What:* the Stratos's door armour ran wheel to wheel, its plough a metre off the nose, its spotlight, window cage and scoop inside the body. Then a dashed white line along every armour plate's top, and the Titan's armour a 4 m plank at step height.
+- *Why:* the upgrade points were set by hand, or cast down from 50 m on a 20 m ray that never hit, so Roof and Hood fell back to mid-height inside every Meshy car but the Stallion; every car got one-size parts. The line was 200 weld beads, then the angle iron left after them: a lit strip and a shadow a pixel each at play distance.
+- *Fix:* `kit_lib.upgrade_fit` measures each body at export and writes the points and a `"fit"` that the game scales the parts to; a truck's armour takes its cab door; the welds and the angle are gone.
+- *Rule:* measure attach points off the finished body; never set them by hand.
+- *Covers:* Unity checked the Stratos, Kestrel, RV and Titan; the Stratos's and Kestrel's armour top edge after 063ba43 is not yet seen. Box-sided vehicles (RV, Titan, Bulwark) get no window bars, and the RV no windscreen guard. The other cars are checked only in Blender renders (`tools/review/fit_upgrades.py`).
+
+**B12. The grader: imported whole, then shards, stripes and a dark slab (8bfa6b9, ddb2436, c28309f, 08475b6; d13bbb7).**
+- *What:* the owner, 3 Dec 2026: "the heavy vehicle's wheels, attacking parts are not functioning". Then dark shards under the drawbar when the blade swung out, a black gap under the grille when the ripper dropped, and a dark striped panel, then a near-black slab, where the blade's cut was closed. Earlier the player's car sat inside the grader when alongside.
+- *Why:* it was imported in one piece; the blade's cut split the walls of the circle it hangs from; the ripper moved off its hinge. `ComicToon` worked out the relief map's direction from how the map moves across each screen pixel, and on a plate painted from one map pixel that was only rounding. One flat umber pixel under a 12-degree sun reads as a hole. The grader's collision width wasn't its blade's.
+- *Fix:* wheels, blade and ripper cut out as parts; the blade cut level and closed (`level_cut`, `close_level`); the ripper only turns on its hinge; a face whose map hardly moves keeps its plain shading (in `ComicToon`, for every model); the plate wears the frame beam's yellow paint (`top_block`); the width is the blade's 3.6 m.
+- *Rule:* a boss's moving parts are cut out at import and checked posed, under the page's own sun.
+- *Covers:* the grader only, apart from the `ComicToon` shading fix. The plate under the drawbar keeps its one pixel.
+
+**B13. Stand-ins left from the first kit (54f0f97, 4220018, 46cd21f, 51554b9).**
+- *What:* the owner, 29 Nov 2026: "Why do we have lollipop trees? I said everything should be realistic right?" The trees, bush and corn were smooth balls on a stick; the rocks faceted gems of 80 and 160 triangles; the hay bale a smooth drum with a painted spiral; the 13 upgrades, caltrops, oil slick and scrap toy blocks in flat grey and mustard.
+- *Why:* the move to realistic models rebuilt the cars and buildings, but nobody listed what else the first kit had made.
+- *Fix:* trees grown in Blender (`r66_trees.py`, later from the owner's photos), sculpted rocks (`r66_rocks.py`), a textured bale (`r66_bale.py`), and upgrades built from parts in worn steel (`r66_gear.py`).
+- *Rule:* rule 7. When the style changes, list every model by how it was made and rebuild them all in one change.
+- *Covers:* still stand-ins: the Hoshi Kite and Bulwark M7 (the owner will supply them, 3 Dec), and the pages' placeholders in `docs/MODELS_NEEDED.md` (the Dust Kings' bikes and buggies and the Syndicate's trucks as the Rust Saints', Bishop's Prelate as the Bulwark's model, saguaros drawn by the game, Chicago as a skyline on the horizon).
+
+**B14. Big models shrank to nothing (d13bbb7).**
+- *What:* page 9's pier sections and roller coaster weren't there in Unity.
+- *Why:* `ModelLibrary.Sanitize` judged whether an import had gone astray against the model's footprint, a metre cube for a model without one, and shrank anything over 52 m across to 1%.
+- *Fix:* it judges by the manifest's size (`ModelLibrary.SizeOf`), which also gives those models their shadows.
+- *Rule:* a safety check judges by the model's real size; give every model one in its manifest.
+
+## C. Car motion and cameras
+
+**C1. The chase camera shrank the car with speed (69b845a, 084f892).**
+- *What:* on a 2.17:1 phone the car spanned about 6% of the screen's width at 100 km/h; it shrank the faster it went and grew when reversing.
+- *Why:* the field of view was set up the screen, so a wide phone shrank the car; the camera trailed a smoothed position, with a pull-back for speed and boost on top.
+- *Fix:* the field of view is set across the screen; the camera's distance is worked out each frame to hold the car's width between the two signed-off views (35% stopped, 20% from 80 km/h), measured on the bare model so every car fills the screen the same way.
+- *Rule:* frame the car by its size on the screen, not by metres behind it.
+
+**C2. Wheels off the road, then out of the arches in the air (e8be462, 51c72ed, dd4634b, 0a15ea2).**
+- *What:* the owner, 2 Dec 2026: "the car seems lifted up in the front ... Even when the drifting is performed the car is being lifted on one side." On hills every car stood level, its front sunk in the road. Then, in the owner's recordings of 10 Dec 2026, the wheels hung half a metre out of the arches at one end on jumps off the high road.
+- *Why:* at first the whole model, wheels included, turned about a point under the car to squat and lean, lifting the front wheels 12 cm. e8be462 hung the wheels from the car and left only the body shell on its springs, but the tilt in the air stayed on the shell: in the air only the shell tipped (up to 12 degrees) while the wheels stayed level.
+- *Fix:* the sim keeps the road's slope under each car (`VehicleBody.Pitch`), and a car in the air keeps the attitude it left the road with. Only the springs move the shell (squat up to 2.5 degrees, lean up to 3). In the air the whole car, wheels and all, follows its arc (`VehicleView.PoseRaw`, 0a15ea2). A bike's lean stays the whole bike's.
+- *Rule:* anything that tips the car as a whole (air, slope) goes on the root with the wheels; only the springs (squat and lean) go on the shell.
+
+**C3. The side-on car shook forward and back on screen (d2859cb, c3c5764, 0c8d175).**
+- *What:* the owner's recording of 11 Dec 2026: the car jumped about 16 px forward for a frame whenever a frame ran a few milliseconds long, and in the drift cue's slow motion it crept forward 11 px a frame and snapped back 34 px every fourth frame, in the air too. The drift shot's roll flipped side to side in a single frame. (An earlier round, d2859cb: the lead ahead of the car was in metres, putting it 13% from the left edge at speed, and smoothing a pose that follows a car at 30 m/s left the camera metres behind.)
+- *Why:* the car is drawn between the last two 60 Hz steps, so it moves by each frame's time. `SideRig` and `PanelRig` stood the camera at the latest step's place, which moves a whole step or none. The roll was 7 degrees times the sign of the car's turning rate, so it flipped whenever the slide changed direction.
+- *Fix:* both rigs take the drawn car's place on the road (`SideRig.Along`), and the roll follows how hard the car turns and eases over. Measured in Unity on page 5 with a phone's uneven frame times, the car's largest move in a frame went from 0.047 to 0.0002 of the screen's width on a straight, from 0.039 to 0.005 in slow motion (the sawtooth gone), and from 0.014 to 0.0004 in the air; the roll now changes at most 0.3 degrees a frame, not 4.2.
+- *Rule:* rule 3. Cameras, and everything drawn, follow the interpolated drawn state, never the latest simulation step. Frame by the screen, and never smooth a pose that has to keep up with the car.
+- *Covers:* the side-on camera (pages 2 and 5) and every page's Panel Run camera. Measured on page 5, and the roll in page 2's S-bend. Everything else that moves: C8.
+
+**C8. The dead, the searchlights, the funnels and the chase camera still moved in whole steps (6a9288d).**
+- *What:* after C3, a search of every view for things drawn at the latest step found four more: the dead on every page that has them, page 7's searchlight beams, page 4's storm funnels, and the chase camera's ground height and travel direction. Each would step and shake on long frames exactly as the side-on car did.
+- *Why:* each view read the simulation's newest values directly. Gangs, the boss and the player's car were already drawn between steps; these were added later and never were.
+- *Fix:* `EntityViews` keeps each of the dead's place and heading from the step before (`_zPrev`) and draws them between the two, except after a jump of more than 5 m (a respawn). `HuntView` turns each beam between its last two headings and `StormView` moves each funnel between its last two places, both fed by `BeforeStep` hooks in `DriveSession`. The chase camera takes its ground height from the drawn car and its travel from the blended velocity.
+- *Rule:* rule 3. When something new is drawn, give it a `BeforeStep` copy and draw it between steps; search every view for the newest step's values whenever this rule is broken once.
+- *Covers:* every view in `Scripts/Game` that draws something the simulation moves. Not yet run in Unity; the all-pages check is asked for.
+
+**C4. The night camera was lowered and the car blocked the road (c7d6545, 625c575).**
+- *What:* the owner, 30 Nov 2026: "In the level, under the stars, the road ahead is not visible, the car is blocking the view. It was good before."
+- *Why:* to fill a third of the frame with sky as the night references do, c7d6545 lowered the chase camera to 1.5 m at night (`LookPreset.ChaseHeight`).
+- *Fix:* the camera is back at its own 1.9 m and the override is gone. The sky turns instead (`LookPreset.SkyTurn`), so the Milky Way rises ahead.
+- *Rule:* rule 4. A look fix never moves the play camera; move the sky or the world instead.
+
+**C5. The camera kept a pose from before (d566781, fc0d533).**
+- *What:* page 8 came out as a flat orange frame when it followed page 5's siege shot in the same run. The frozen end-of-page panel jumped between two camera poses (the car at 0.22 and 0.45 across).
+- *Why:* one chase camera serves every drive, and a shot still running when a page ended was never cleared, so the next page's camera sat at that spot, under the new land. The freeze didn't own its frame, so the camera and the car kept being moved.
+- *Fix:* `Snap()` cuts to the chase view with nothing left over (shot, look-back, shake, zoom kick); `PanelFreeze.Hold` puts the camera and the car back every frame.
+- *Rule:* anything that lives across drives is reset when a drive starts; a frozen frame holds its own camera.
+
+**C6. Authored shots that hid the road or the car (6fa5e46, 8c27bce, d69d869, 95681e4; fae210c).**
+- *What:* page 8's Choice shot, 0.6 m up beside the front wheel, filled half the frame with the car's flank; page 8's panel had a saguaro 5 m from the lens as a dark wall, and was frame 8 mirrored; page 2's crane lost the car in the verge grass; page 7's garage stop swung the camera up to the sky and left it there; the pier's end, 16 m off the road, filled page 9's frame.
+- *Why:* shots were placed by numbers without the corn, grass or models they would stand among. A forced stop is never left on the throttle, which is what brings the camera back down.
+- *Fix:* the Choice shot 1.3 m up behind the rear wheel; page 8's camera north of the road; the crane starting past the corn; no sky swing at a forced stop (`Overlook.Sky` false); the pier's end 110 to 150 m off. (Lowering page 2's panel camera to 1.5 m, as one check suggested, would have hidden the diner behind the corn: it went up to 2.6 m instead.)
+- *Rule:* rule 4. See every shot in Unity among the page's real scenery; a page's end test asserts nothing stands between the camera and the car.
+- *Covers:* the shots named on pages 2, 7, 8 and 9. No commit records a check of the other pages' shots.
+
+**C7. Corn and grass filled the screen (91dfff9, b43ed4c, a9d98cd).**
+- *What:* driven off the road into the corn or the tall verge grass, the screen was all leaves and the car was hidden (the owner's iPhone clips, 30 Nov 2026).
+- *Why:* the chase camera stood among the leaf cards. The first fix only cleared leaves within 2.5 m of the camera; the cards 3 to 5 m out, between the camera and the car, still filled it. The next left a straight vertical cut through the grass beside the car.
+- *Fix:* `ComicFoliage` dissolves leaves near the camera and along the line from the camera to the car (`ChaseCamera` shares the car's place), with a ragged edge. The leaves round the car itself, flattened stalks and shadows stay.
+- *Rule:* rule 4. Clear the line from the camera to the car, not just the camera's own spot.
+
+## D. Driving
+
+**D1. Controls a thumb couldn't work (c61f586, 69b845a).**
+- *What:* BOOST never fired on a phone. A held steering button swung the car round at about 240 degrees a second at 100 km/h.
+- *Why:* boost needed the throttle too, and one right thumb can't hold GAS and BOOST at once. A held button asked for full lock.
+- *Fix:* boost brings its own full throttle. A held button asks for a comfortable turn (18 m/s² sideways, at least 0.5 rad/s), building up from 35% so a tap is a nudge.
+- *Rule:* try every control as one thumb on a phone would press it.
+
+**D2. A stopped car held on the brake drove off backwards (9ff20b5, 1be7798).**
+- *What:* the look capture's parked car backed away at 12 m/s, and a car "held" at a fuel stop crept away backwards.
+- *Why:* the brake pedal reverses a stopped car.
+- *Fix:* every stop, and the capture, holds the car on the handbrake.
+- *Rule:* to keep a car still, use the handbrake, never the brake.
+
+**D3. The drift cue missed curves, and the S-bend drift ran off the road (fdc5e18, 0a15ea2).**
+- *What:* the owner's recordings of 10 Dec 2026 ("Whenever there is a curve assist the drift. The drifts at multi-continuous curves is not rightly done."): gentle curves had no cue and were run off the road flat out; on page 2's opening S-bend the car slid off on the second curve; drifts on page 5 spun the car off. Headless, the car left the road in 3 of page 2's first 4 curves and in 6 places on page 5.
+- *Why:*
+  - the cue used the camera's bend finder (`RoadBends.Find`), but only for bends tighter than 75 m that turn 25 degrees or more (the camera's own shots take bends tighter than 180 m), so gentle curves weren't cued;
+  - each curve of an S-bend was cued on its own: the second came while the first was still held, and went uncued;
+  - a tap that answered the cue also fired a tail-whip beside a rider, and the whip turned the nose away for as long as DRIFT was down.
+- *Fix:* `DriftCue` finds every curve under 400 m wide that turns the road 12 degrees or more (12 on page 2 and 9 on page 5, up from 6 and 5). Curves less than 50 m apart are one run with one cue, and one tap holds the drift to the run's end. While it holds, the assist eases the pedals to the speed a slide can carry: 0.5 times the drift grip times the radius (`DriftCue.DriftSpeed`; at 0.6 the 70 m curves reached the shoulder). The tap that answers a cue isn't a whip, and a whip turns the nose only for its 0.4 s (`LevelSim.WhipSide`). The handling numbers are untouched.
+- *Rule:* a cue or assist is tested on every curve of every page it runs on. `EveryCurveOfASideOnPageIsCuedAndDriftedRoundOnTheRoad` covers every curve of pages 2 and 5: the widest is 4.8 m from the line, with the road's edge at 6.8 m.
+- *Covers:* the side-on pages 2 and 5; the chase pages and the Panel Runs have no cue by design. Seen in Unity on 0a15ea2: page 2's S-bend was held as one drift from 126 to 224 m, at most 5.1 m from the line, and page 5's first bend at most 2.5 m. Every car on both pages: D4.
+
+**D4. Held drifts that never let go: a slow car finished nowhere (6a9288d).**
+- *What:* the owner, 12 Dec 2026: "fix all the cars and all the levels." The drift cue had been tested with the car each page gives. Run headless with all 11 player cars on both side-on pages, the Wanderer failed page 2, and the Bulwark and Wanderer were still driving page 5 after 600 s. The Stratos, rammed in page 5's last bend, turned on the spot at a crawl.
+- *Why:* once a cue was answered, the assist held the handbrake to the run's end whatever the speed. A heavy car, or one knocked down to a crawl, slid in circles instead of driving out.
+- *Fix:* `DriftCue.Step` lets go of a held drift when the car is slower than both the cue's own lowest speed (14 m/s) and half the speed the slide is aiming for, unless the player has just tapped. All 11 cars now finish both pages; on page 2 every curve stays on the road (widest 5.4 m, the Bulwark, with the edge at 6.8 m). On page 5 the Kite still reaches 8.5 m when a gang bike pushes it, and the Stratos 7.5 m in the crash itself before it comes back to 2.6 m.
+- *Rule:* rule 2. A driving aid is tested with every car, not only the page's own: `EveryCarFinishesASideOnPageWithTheDriftCue` runs all of `VehicleCatalog.PlayerVehicles` through pages 2 and 5, and fails on the old cue.
+- *Covers:* every player car on pages 2 and 5, headless. Not run in Unity.
+
+## E. Levels, roads and world
+
+**E1. The land stood in walls beside the hilly roads (a49443f, 42c59b9, bc43cf2, 0cf9392).**
+- *What:* Level 8's hillsides showed as flat slabs with seams, then as ochre walls up to 83 degrees between a switchback's legs. A river's fixed-width bank stood at 1.5 m a metre; page 3's bridge abutment at 0.95.
+- *Why:* the land's base height joined in straight lines across its 64 m grid, and past the shoulder it took the nearest stretch of road's height, so it stepped wherever the nearer stretch changed.
+- *Fix:* a smooth curve through the grid; the roads' height from a grid worked out at load (`RoadIndex.BlendY`, blending every main-road sample within 130 m); river banks as wide as the drop needs; abutments at least 40 m long and four times the drop. The steepest land off the road went from 1.2 to 8.0 m a metre down to under 0.5.
+- *Rule:* every level runs `TheLandNeverStandsInWalls`; a new road, river or bridge is added to it.
+
+**E2. Ground over the road, and gaps of sky under the land (715ebd2, dd4634b, fae210c, a4ae6dc).**
+- *What:* on Level 8, land showed across the road, and a sheet of land floated over a band of night sky. Slivers of bare ground showed where page 2's S-bend round the pumps fanned the rows, and a hairline on page 7's tight corners.
+- *Why:* the fine strip of ground beside the road reached 84 m out, past a tight bend's centre and over the road; where it stopped for another stretch, it stopped up to 20 m short; strips met edge to edge with no overlap.
+- *Fix:* each row of the strip stops where another stretch of road is nearer, at the meeting point found by halving; strips overlap 3 m and tuck 0.25 m under the shoulder. Tests find no strip on the tarmac (39 triangles on Level 8 before) and no bare ground (3,648 points before).
+- *Rule:* where two pieces of ground meet, overlap them, and test for both gaps and overlaps on every level.
+
+**E3. Rules that assumed a straight road (a49443f, 0f0c2fe).**
+- *What:* when the roads were relaid with hairpins, Level 3's switchback into Springfield was paved as town ground; four wrecks landed in one tight bend and the robot driver wedged there; scenery stood across a bend's inside; the check for verges and corn across a bend made Level 8's planting ten times slower.
+- *Why:* rules written for straight roads placed things by the nearest stretch of road or by distance along it, and on a hairpin those aren't the same place.
+- *Fix:* a town's ground belongs only to its own stretch of road; no wrecks in bends under 100 m radius; scenery past a bend's centre is taken up; the across-the-bend search looks only 40 m round each spot; road pieces also stream in by distance from the camera.
+- *Rule:* when the road's shape changes, check every rule that places things by the road.
+
+**E4. Pages built on the wrong land (6fa5e46, d3effe1, d13bbb7, d69d869).**
+- *What:* the owner's recording of page 8, 1 Dec 2026: "the look doesn't match with the look art references". Arizona was planted as Oklahoma, with hay bales and farmhouses. Page 9's Los Angeles freeways were lined with corn walls, 172 hay bales and 2,650 cottonwoods, its towns were built in adobe, its sea was an olive mudflat (a river 6 km wide), and red desert cliffs stood across the Pacific.
+- *Why:* only two land styles existed, so each new page fell back to one; the roadside farms ignored a page's farm chance of 0 (and one slipped through when its random number was exactly 0); the adobe town style wasn't kept to page 7; the sea was drawn as a river.
+- *Fix:* a third land style, Desert (`Landscape.Open`); no farms where a page has none; `TownZone.Adobe` is page 7's alone; `RiverDef.Sea`; page 9's horizon is coastal hills and mountains.
+- *Rule:* each page sets its land, towns, water and horizon on purpose; a chance of 0 must mean never.
+- *Covers:* pages 7 and 8 are on Desert; page 9 is on desert without saguaros "until there is a coastal style", which doesn't exist yet.
+
+**E5. Haze that buried each page (6fa5e46, 1be3032, fc0d533).**
+- *What:* from the owner's recordings of 1 Dec 2026: a milky white haze from 200 m washed out page 8's cliffs; a brown haze from 80 m buried page 1's city; page 2's corn and far trees came out pale where frame 2 has them dark and crisp; page 4's haze ended the world at 260 m and a green grade turned the grass green. Page 5's last light was a magenta wash.
+- *Why:* the haze started close (60 to 200 m) and ended short (1.5 km, or 260 m in the storm), and the grades were tinted.
+- *Fix:* a thinner, farther haze per look: pages 1 and 2 from 250 m to 6 km, page 4 slate to 1.6 km with a neutral grade, page 7's dawn 150 m to 5 km, page 8 a thin blue from 500 m to 9 km; page 5's haze blue-grey and its grade neutral.
+- *Rule:* rule 6. Set each look's haze against its frame of the colour script.
+- *Covers:* pages 1, 2, 4, 5, 7 and 8. The commits don't record a check of the haze on pages 3, 6 and 9.
+
+**E6. Farms placed at random, far from the road (f377a4c).**
+- *What:* the owner, 29 Nov 2026: "The buildings are also positioned at very long distances randomly. Even the farm houses are just placed randomly." Level 3's own farms stood inside their cornfields, the barn 20 m behind the house with no yard.
+- *Why:* farms stood only on the survey grid's section roads, a mile apart, and Route 66 crosses that grid on the slant, so from the highway they were far off at odd angles.
+- *Fix:* one farm layout, as real ones are (`Core/Farmstead.cs`); farms along the highway too, every 750 to 1,300 m in the corn belt; corn, grass and trees kept off lawns, drives and yards (`Landscape.Cleared`).
+- *Rule:* lay scenery out as the real thing is laid out, and look at it from the road.
+
+**E7. Horizons that read as cardboard, spikes, or the wrong place (6467ed3, b5c7a15, fc0d533, 1be3032, d69d869, d13bbb7).**
+- *What:* Oklahoma's buttes read as cardboard; far "towers" came out as sloped green humps; page 1's Chicago skyline drew as rock walls, small and hazed, then as spikes; page 6's frame had no mesas; page 8's cliffs stood as a low flat band (8% of the panel against the frame's 25%); page 7's Sandias were a twentieth of the panel; red cliffs stood across page 9's sea.
+- *Why:* the horizon rings were flat one-colour cut-outs; the city used the mesas' kind; the horizon was sampled every half degree, so a 0.9-degree tower was one or two samples wide.
+- *Fix:* rings lit as the land they stand for (`ComicHorizon`); real models for far landmarks; a city kind with its own ring; sampling every eighth of a degree; mesas, ranges and cliffs 250 to 320 m high set per page (`LandDef.MesasFrom`, `RangeFrom`); the sea's arc sinks the hills to the water.
+- *Rule:* rule 6. Measure the horizon's share of the panel against the frame.
+- *Covers:* page 1 (the skyline, a stand-in until Chicago has a model), page 6 (mesas), page 7 (Sandias), page 8 (cliffs) and page 9 (coast).
+
+**E8. Crushed corn read as a bare clearing (986b8ad, ebb873d, a9d98cd, 4bd3d55).**
+- *What:* the owner, 30 Nov 2026: "Upon driving into corn field or grass, they should get crushed and stamped down." Seen from above, the crushed lane read as a clearing with litter, three checks running.
+- *Why:* the cards dropped to a seventh of their height and were pushed over by only half of it; the camera's sightline clearing (C7) also took the flattened stalks; and each plant's cards all fell one way, so a corn row's long cards slid along their own face and lay edge-on, a thin strip from any angle.
+- *Fix:* cards drop to a fifth and fall their own length, each across its face so it lies face up; flattened plants are left out of the sightline clearing.
+- *Rule:* check a fix from the angle the player sees it, and work out which way each card ends up facing.
+
+**E9. Page 8 failed a slow run, against the approved script (b25258e, cd61508).**
+- *What:* b25258e built a "too late" fail on page 8: 20 s behind the watch and back to the checkpoint, with a test for it.
+- *Why:* the approved script says the opposite: "a slow run never fails on time. The game clock is the story's, not a countdown the player can lose to."
+- *Fix:* the watch never fails a run; far behind, June says they're losing it (`Page8ASlowRunIsBehindTheWatchButNeverFails`).
+- *Rule:* read the page's script in [NINE_LEVELS.md](NINE_LEVELS.md) again before adding a fail state.
+
+**E10. Pages that didn't match their frame or couldn't finish (fae210c, 8c27bce, d13bbb7, 1be7798).**
+- *What:* page 2's diner stood 270 m past its own pumps; its river, 22 m out and 2.5 m down, was never seen from the road; its DINER sign was blank; the dead were too thin to read as a crowd; its sky was cream against the frame's pale blue. A Syndicate raider ran the car into an adobe house on page 7, so the page never finished, and stood beside the car in page 9's freeze. Page 7's dawn sun stood clear of the Sandias. Every page's time-and-place caption (`LevelDef.IntroCaption`) was set but never drawn.
+- *Why:* the pages were laid out by numbers and tests before anyone saw them; the Panel Run let the gangs carry on; the kit's tiled paint swatches can't carry words.
+- *Fix:* the page starts in the diner's lot; the river 4 m under the hairpin and 16 m out; lettering on models (`ModelLibrary.Letter`); the crowd bunched at the back door; a cooler sky; gangs brake and drop away in the Panel Run, as the boss does; the sun 3 degrees up behind the Sandias; the caption drawn.
+- *Rule:* rule 6. Every page's Panel Run ends clean: nothing chasing, nothing in front.
+- *Covers:* Unity checks are recorded for pages 1, 2, 5, 6, 7, 8 and 9. Page 3 is in none, and page 4 only in the owner's recording. Left for a later check (fc0d533): page 6's headlights reading dark at the freeze, the Milky Way's angle and contrast, and page 1's bridge height in the panel.
+
+## F. Characters and the dead
+
+**F1. Cal, June and the rider came into Unity as rigid statues (69b845a, dd4634b; a78c6c5).**
+- *What:* legs stuck out under the car. They were Cal's: the seated pose moved bones nothing followed, and the feet were 0.62 m under the car's floor. Before that, June's head went through the roof in the back seat (a78c6c5), and the shins hung straight down out of the car (69b845a).
+- *Why:* every character model was imported with no rig type, so Unity made them rigid meshes standing in their A-pose. A see-through Blender render (69b845a) had put the feet above the floor, which only proved the pose in Blender.
+- *Fix:* every character imports with a legacy rig, as the zombies do; the import rules' version was raised so Unity imports them again.
+- *Rule:* rule 1. A pose is checked in Unity, from the chase camera, not only in Blender.
+- *Covers:* Cal, June and the gang rider. The re-import was untested when it was committed.
+
+**F2. The infected reacted wrongly when hit (485d8c0).**
+- *What:* the owner's screen recording, 29 Nov 2026: "the zombie reactions are not good ... Sometimes these are getting stuck". Thrown bodies flew up standing and walking, and hung in front of the bonnet for a second; riders stood upright on the bonnet and never let go; the slow walk stood still for 3.3 s of every loop while the body slid along; the dead vanished.
+- *Why:* Meshy's thrown clip walks backwards for 0.65 s before the blow; bodies were thrown straight ahead, faster than the car; the walk's still part was baked in.
+- *Fix:* the bake starts the thrown clip at the blow and keeps only the walk's stepping; bodies go up and off the side they were hit on, at near the car's pace; riders lie along the bonnet or boot at heights from each car's "deck" profile and lose their grip after 5 to 8 s; the dead sink into the road.
+- *Rule:* watch every bought clip whole before using it, and trim it to what the game needs.
+
+**F3. The dead didn't attack the car, and made no sound (316b75c).**
+- *What:* the owner, 29 Nov 2026, from a phone recording: "The zombies are not attacking the car. They are just moving silently." The car sat at 0 km/h in Springfield while the dead walked past its bumper.
+- *Why:* only brutes had an attack; the rest did an invisible trickle of damage on touch. Whether a body was thrown was judged by its own speed, so a sprinting runner threw itself off a parked car. No zombie had a sound.
+- *Fix:* any of the dead reaching a car under 4 m/s beat on it (`UpdateAttacking`, shared with the brute); a ram is judged by the car's speed; new synthesised groans, snarls and a fist on a panel; 14 voices at once, up from 10.
+- *Rule:* every enemy shows what it does, and is heard doing it.
+
+**F4. The crowd couldn't reach a stopped car, and hitting it cost no speed (ca46afe, 9ff20b5).**
+- *What:* the owner, 30 Nov 2026: "The zombies are not attacking the car sometimes. Also the attacks are not realistic. Also the car impact with number of zombies should affect the car speed accordingly." Of twelve from one side, five stood about for good; the ones at the car played a scream; at 180 km/h the car came out of a crowd faster. Then, in Unity: the swing looked like hands up, the second rank swung at the air, riders' arms stuck up off the glass, the fuel attendant's hose stretched across the frame, and bodies flew 6 to 10 m up.
+- *Why:* they all walked at the car's middle, and the first few held the rest off; the scream was the only attack clip; the speed lost to a hit was capped and halved.
+- *Fix:* places round a slow car, a body's width apart, with a second rank a body back reaching over; blows timed to the swing (`Zombie.AttackPhase`, `PuppetPose.Pound`), hands on the car for half of it; each body takes its share of the car's momentum; elbows that bend; a held item's arm kept low (`"holds"` in the manifest); bodies thrown 1 to 2 m up.
+- *Rule:* test a crowd against the car in the sim, then look at it in Unity; a scream isn't an attack.
+
+**F5. Bike riders' hands hung down at the tank (2349695, 3ba5e2f).**
+- *What:* the owner, 3 Dec 2026: "the raiders' hands are hanging down instead of putting their hands on the bike handles". Then, in Unity, the elbows stuck out at shoulder height.
+- *Why:* the bike had no points for the hands or feet; the riding pose turned the left limbs the wrong way, so the hands met at the tank and the feet inside the engine; the seat point sat 18 cm back on the pillion's rise.
+- *Fix:* the bike exports `Attach.Grip.L/R` and `Attach.Peg.L/R` (required by `verify_exports`); `CharacterPuppet.OnBike` bends each arm and leg to its point, elbows down first; the seat point is in the seat's low pocket.
+- *Rule:* every vehicle a character rides carries the points its hands and feet go to.
+- *Covers:* the Rust Saints' chopper, which also stands in for the Dust Kings' bikes. Any new bike model needs its own grip and peg points.
+
+## G. Rendering, look and phone performance
+
+**G1. The comic print vanished on phones and inked the distance black (9197ccc, c61f586, 487d017).**
+- *What:* the halftone dots, ink lines and grain vanished on a 460 ppi phone; the distance was a black band; the road and fields toward the horizon read as one inked edge.
+- *Why:* the print was sized in pixels; ink lines began thinning only around 490 m and the haze only at 120 m; the edge test read ground seen at a low angle as an edge; the fade read the far plane from a value that `Graphics.Blit` resets, so it never faded.
+- *Fix:* sizes grow with the screen's DPI; ink fades out by 140 m and haze starts at 60 m; the edge test uses a measure that is zero on any flat surface; `ComicPostFX` passes the camera's far plane in.
+- *Rule:* size every screen effect for the phone's pixels, and hand a full-screen pass the camera's values yourself.
+
+**G2. The comic print was fitted by a score and the owner had it turned off (0870ea3, 1b8bafb, bc02333).**
+- *What:* the owner, 29 Nov 2026, after playing it on the phone: "The game has become even worse and [un]viewable. Revert back the comic filter first and let's work on it again." The print covered every pixel in coloured dot noise, cast the frame red-orange and framed it in a paper border.
+- *Why:* the print was fitted to the comic look reference by a score in the cloud preview (14.8, against a floor of 8.7), and went to the owner without being seen at the phone's resolution.
+- *Fix:* `ComicPostFX.Comic` defaults to 0: the game shows the clean film. The print's code stays, for working the comic look out again; the film grain is down to 0.3.
+- *Rule:* rule 1. A good score isn't a good picture: a look change goes to the owner only after it has been seen in Unity at the phone's resolution.
+
+**G3. The iPhone drew at the Low tier (80c104b, 298b44e).**
+- *What:* the owner, 29 Nov 2026, from iPhone screenshots: "The grass, soil, and buildings are not good. Their textures are very bad." There were no shadows, the ground was one flat colour, and there was no corn or verge grass. After the first fix the build stamp read "Low 100% 60 fps" from the first second.
+- *Why:* the frame pacer dropped the tier first whenever frames ran over about 18 ms for 4 s, so at the iPhone 17 Pro Max's full resolution it fell from High to Low in seconds. Then a tier saved by an older build held LOW, and auto-detect used the core count and shader level, which read differently on Metal and Vulkan. Low also set the ground's detail to 0, which saved nothing: the shader worked it out either way.
+- *Fix:* the pacer gives up resolution (85%, then 72%) and frame rate (60 to 30) before the tier; old saves reset to AUTO once; AUTO picks by memory alone (High from about 6 GB); the settings say what AUTO chose; the stamp shows the tier, scale and fps; the ground's detail is on at every tier.
+- *Rule:* the phone keeps its look: cost comes out of pixels and frames first. Show the tier on screen so a screenshot tells you.
+
+**G4. Grass, corn and cedars never drew on the phone (1f6d224).**
+- *What:* the verge grass, the corn walls and the cedars were missing on the phone; in the editor they all drew.
+- *Why (likely, not confirmed on a phone):* a build keeps a shader's instanced versions only for a material saved with instancing on. `ComicFoliage` was only ever made while the game ran, so the build had none; the editor strips nothing.
+- *Fix:* `Resources/Materials/ComicFoliage.mat` with instancing on, its shader tied by a fixed id.
+- *Rule:* every shader drawn instanced has a saved material with instancing on, in git. What draws in the editor can still be stripped from a build.
+
+**G5. Smoke and fire drew as dots and hard squares (0f301ec, 91dfff9, eef3d45, be32212).**
+- *What:* once the car was badly damaged the whole screen filled with dots; the war rig's blast was a cloud of orange dots and stepped bars; debris flew into the camera; the tow rig's smoke and fire stayed hard squares, shaded like a sunlit surface.
+- *Why:* the effect material drew smoke's soft edge as a halftone, and the hurt vignette was a halftone reaching nearly to the middle of the wide phone frame; nothing kept particles off the camera; and repainting a wreck (`ModelLibrary.Paint`, `ComicMaterials.Apply`) gave every renderer under it the car-body material, its smoke and fire included (A7).
+- *Fix:* soft smoke and flame textures made in code; particles fade near the camera and are capped in size on screen; a smooth, lens-like hurt vignette; `ComicMaterials.Apply` paints model meshes only.
+- *Rule:* a call that paints "everything under this object" names the kinds of renderer it means.
+
+**G6. Sky through every opening once the ink outline went off (1ec31d5).**
+- *What:* from low behind the Kestrel's front wheel, sky showed through the top of the wheel well.
+- *Why:* with the ink outline off, every model fell back to a simpler version of `ComicToon` that doesn't draw a model's inside. The ink outline had been drawing the inside dark all along, which hid every opening into a Meshy shell.
+- *Fix:* the outline's pass now draws the inside in near-black, fogged (`ComicMaterials.InsideFaces`).
+- *Rule:* rule 7. Before turning a feature off, find out what else it was doing.
+- *Covers:* on at Medium and High; off at Low for the frame time, so the Low tier draws no insides.
+
+**G7. White edges and white bands on plants (541cbaf, 7af3d27).**
+- *What:* the far verges stood up as a white band, and leaf, blade and plant edges came out white.
+- *Why:* the plant pictures were divided by their see-through amount (alpha) twice; Blender's colour already had it taken out.
+- *Fix:* every plant picture keeps Blender's colour as it is; all grown models were rebuilt.
+- *Rule:* know how each picture stores its see-through edges, and divide by alpha once at most.
+
+**G8. Patterns that showed their grid or seam (4220018, 6467ed3, 80c104b, 5ad4cd6, c7d6545, 98360c9).**
+- *What:* clouds stood up from the horizon as pale streaks; the rocks' baked maps showed black slivers along their seams; the road's stones and the shoulder's gravel were 6 cm squares about 35 px across on the phone; the Milky Way had a straight-edged wedge at one end, then streaks, then a plaid; a tar repair was a hard-edged dark rectangle.
+- *Why:* the cloud layer's projection stretched and clamped near the horizon; the bakes' margins were short; one random value per square cell; noise laid on an angle that jumps from 180 to -180 degrees; one flat tone with a knife-sharp edge.
+- *Fix:* round stones from a jittered grid, smoothed and fading out under two pixels (`OLD_Stones`); 3D noise on the view direction for the Milky Way (`OLD_SkyNoise3`); bakes filled past their margins; repairs that darken the road and keep its grain.
+- *Rule:* check every made-up pattern at the phone's resolution, close up and at the horizon.
+
+**G9. Trees, bushes and corn popped between versions (0a517b7, 0fe9133).**
+- *What:* the owner, 30 Nov 2026: "the assets are glitching and re-rendering... Have smooth rendering... I meant the trees, bushes etc".
+- *Why:* every plant swapped between its near and far versions outright at fixed distances, and whole 384 m cells appeared at once at their reach; the level's own plants swapped the same way.
+- *Fix:* across a band of distances both versions draw and the leaves dissolve one into the other; each plant fades in over the last fifth of its reach; the level's plants are drawn with the scenery. In the checker's drive, frames with a visible change went from 239 of 540 to 39; the band then narrowed from 30% to 20%.
+- *Rule:* nothing appears or swaps in a single frame where the player can see it.
+
+**G10. Still frames drew the land bare (8c27bce).**
+- *What:* the end-of-page panel, the pause menu, a failed run and the salvage check showed the land with no corn, grass or trees, in the game itself and not only in the capture.
+- *Why:* the scenery is queued afresh every frame, and those paused screens didn't queue it.
+- *Fix:* a paused `DriveSession.Update` holds the scenery (`WorldView.Hold`).
+- *Rule:* check every paused and frozen screen, not only driving.
+
+**G11. The grader's dust never showed, then walled off the road (ddb2436, 56c7e64, a0a24b1, de2cb98).**
+- *What:* the grader's blade dust and ripper spoil never showed; then the dust was a faint mid-brown wisp, darker than the sunlit road; then the spoil stood as a 2 m wall behind the claws, over the road the player follows.
+- *Why:* an effect starts empty, and an empty one has no size to be seen by, so Unity paused it before its first puff. The dust came off the blade's end, inside the rammed car, and was dropped on the road while the grader drove on at 18 m/s.
+- *Fix:* vehicle effects always run; one dust system along the whole blade, moving with the grader; paler, fuller dust; the spoil a quarter lighter.
+- *Rule:* rule 4. See an effect in Unity beside what it comes off; it never stands over the road the player needs.
+- *Covers:* the always-run setting is in `VehicleView`'s effects (exhaust, smoke, fire, weak-point fire, grader dust). Effects made in `EntityViews`, `StormView` and `DriveSession` still let Unity pause them.
+
+**G12. Values left over from an earlier look (98360c9, d69d869).**
+- *What:* a saturated blue strip along the night horizon; a moon hanging over page 7's dawn panel.
+- *Why:* the night's far hills were still the indigo of the violet night the look test had taken out; the blend between two looks (`Palette.Lerp`) kept the night's moon and print table to the end of the shift.
+- *Fix:* the far hills near black and a little cool; what can't blend switches halfway.
+- *Rule:* when a look changes, search for every value that belonged to the old one.
+
+## H. Audio
+
+**H1. Engines that didn't sound like their cars (a17d322).**
+- *What:* the owner, 3 Dec 2026: "make sure each car engine and vroom sound are 100% match in real time relevant cars". The little Kite was louder than the Stallion; pops on a lift ran all the way down a coast; the sound was hard-clipped at the top; every car started with one canned sound.
+- *Why:* each car's loudness was set by its raw level, not by how loud it sounds to the ear, and the start was a single canned one-shot.
+- *Fix:* each of 17 cars has its real engine, gearbox and firing order (`EngineModel`, `EngineSynth`), loudness set as heard (A-weighted), pops in a short burst after a lift, a soft limiter, and its own starter. `EngineTests` drive every car in the real physics.
+- *Rule:* set loudness as the ear hears it, and listen in Unity before calling a sound done: these engines haven't been heard in Unity yet.
+
+## I. UI and input
+
+**I1. Input that Unity 6.3 broke, and menu presses that leaked (54c8eeb, f492793, 409d67f).**
+- *What:* the old input calls threw errors; Unity's Build button asked to save an Untitled scene; the menu buttons took no input; a tap anywhere picked the highlighted title item; a handbrake press could skip a cutscene panel or pick "back on the road"; Escape could pause and unpause at once; Continue showed before any save.
+- *Why:* Unity 6.3 switches to the new Input System, and the game's IMGUI buttons get no input events in that mode; the build's scene list was empty; a tap counted as Enter; menu presses lasted more than a frame and survived screen changes.
+- *Fix:* every device read goes through `RawInput`; the editor setup uses the Input System alone and puts `Boot.unity` first in the build list; buttons take this frame's click or tap (`ComicGui.Hit`); menu presses last one frame and clear on every screen change.
+- *Rule:* one input source for everything, read once a frame; a press is used by one screen only.
+
+**I2. The HUD drawn in the wrong place on phones (a78c6c5, 9197ccc).**
+- *What:* the dash's seven-segment digits came apart on phones, their upright strokes hundreds of pixels off; HUD elements overlapped and sat under the Dynamic Island.
+- *Why:* `GUIUtility.RotateAroundPivot` takes its pivot in unscaled screen pixels, so under the HUD's scaling every rotated line drifted; the elements had no zones of their own.
+- *Fix:* `ComicGui.Rotate` turns inside the scaling; every element has its own zone inside `Screen.safeArea`.
+- *Rule:* check the HUD at the phone's size and shape, not only on a monitor.
+
+**I3. PHOTO never took a photo (2f29a84, b0e46fc; fdc5e18).**
+- *What:* in the owner's Level 8 playtest, 0 of 5 photos, though June asked. After the first fix, tapping PHOTO with a landmark in view still took none.
+- *Why:* a landmark counted as in view from 170 m, under four seconds at 160 km/h, and the prompt was a small caption with PHOTO dim. Then, found by injecting touches in the checker's Unity player: a tap whose press and release land in the same input update is already up when it is read, so it never counted. GAS and the arrows are held, so they always worked.
+- *Fix:* landmarks in view from 260 m; PHOTO blinks while one is; the prompts name the button as it is labelled. `RawInput.Touch` counts a touch that went down this frame even if it has lifted; DRIFT presses are kept until the sim reads them, so a tap between two sim steps counts.
+- *Rule:* test every tapped button with a press and release inside one frame, not only held ones.
+
+## J. Reference images and prompts
+
+**J1. Look images went wrong where the prompts left gaps (9daccc4).**
+- *What:* June rode on the bonnet; the heroes sat backwards in the car; the night was bright; the Kite wore a real make's badge; the war rig grew a second crane boom; Cal drifted toward a real actor's face.
+- *Why:* the prompts didn't say where the camera stood, who sat where facing which way, or how dark the light was.
+- *Fix:* each look prompt spells out the shot (camera place, height, lens), the seating, the light with a real exposure, and hard rules: no badges, no doubled parts, original faces, June ten and looking it. Each card has a one-line fix for each failure.
+- *Rule:* say everything the picture must show; an image tool fills every gap with its own guess.
+
+**J2. Images refused (0433847, 8b58fcc).**
+- *What:* the Springfield look image was blocked for violence. Image tools also refuse infected children.
+- *Why:* the prompt had the car shoving the infected aside.
+- *Fix:* the action images are near misses with clear ground between, and the tone is described instead of listing gore. The young infected runner is a woman of about 19; all the infected are adults.
+- *Rule:* describe the tone, never the gore; the infected are adults.
+
+**J3. Cal's car changed from image to image (d11e2ca, 04387c8, 4505d30, 082e69e, 6f2c2f0, d8d9ec6).**
+- *What:* the window grilles were cut away round the heroes' faces; once made solid, the glass behind them went missing; one diesel can or two, a cage on each lamp or one over the grille; the roof load along the roof in the side views and across it from front and back.
+- *Why:* each prompt described the car in its own words, and image tools draw whatever a prompt names, even when it says the thing isn't there.
+- *Fix:* `tools/prompts/stallion.py` holds the car part by part, with counts and places, and every prompt shares it; each window in three layers (grille, glass, people); a bare roof, described without naming what's stowed; the four-view sheet is the master reference.
+- *Rule:* one parts list for each hero object, shared by every prompt; describe the four views as one object turned round.
+
+**J4. Stiff, flat hands in the A-pose (74a681e, dc61979, cf85a61).**
+- *What:* the characters' front views came out with stiff, flat, outstretched hands.
+- *Why:* the pose asked for hands "open and flat, the fingers straight". The fix reached the view prompts first, then June's Meshy prompt, then the rest, where the wording broke across a line.
+- *Fix:* a relaxed A-pose in every prompt: arms about 40 degrees out, elbows slightly bent, palms in, fingers gently curled.
+- *Rule:* when a prompt's wording changes, search every prompt for it, allowing for line breaks.
+
+**J5. A word in the prompt shaped the model (387cbc2, 7b70f42, f679e8d).**
+- *What:* vehicles came out as chunky vinyl toys; boulders came out low-poly; the semi's side view showed two cabs; figures showed through the glass.
+- *Why:* the prompts asked for toy-like shapes and "faceted" boulders, and didn't ask for one whole vehicle in each quarter with nobody inside.
+- *Fix:* realistic, film-quality models with true proportions; weathered sandstone; one vehicle per quarter; nobody aboard.
+- *Rule:* read every word of a prompt as an instruction the tool will follow.
+
+**J6. Images as they came in (180453b, 2a388b9, 44773d4; f679e8d, 1c466e6).**
+- *What:* the image tool painted the magenta background's pink into the grass seed heads; two characters' left views faced right; the barks didn't quite tile. The prompt-sheet generator stopped on models that have no sheet (the town and farm models, then `grass_tuft`).
+- *Fix:* cut-outs take each pixel's colour from the solid plant round it and turn pinks back to straw; the left views flipped; the bark edges blended on the trunks; the generator lists models with no sheet and how they are made.
+- *Rule:* check every delivered image against its prompt before using it; a generator lists what it can't handle instead of stopping.
+
+## Standing preferences of the owner
+
+Never re-propose what is rejected here.
+- **Realistic and cinematic, with a comic tone** (29 Nov 2026: "Each and every tree, plant, grass, mountains, rocks, diners, farm, lighting everything should be cinematic and realistic."; "I need a 100% match with art look references"). Use the owner's models and photos (29 Nov: "I have provided you model right? make use of them for great texture.").
+- **No sketch markings** (2 Dec): no ink lines, outlines, hatching, dots or speed lines in the picture. The comic print stays off until it is worked out again (29 Nov: "Revert back the comic filter first and let's work on it again"). No pencil construction lines on the end-of-page panel (3 Dec).
+- **Landscape only**, even with the phone's portrait lock on (29 Nov).
+- **Nine pages in a 48-hour trip** (30 Nov), approved with its four decisions: "I'm good with all the four decisions. But get the best." Frames the trip can't reach in their painted light are repainted (1 Dec: frames 2, 6, 7 and 8). The game clock is the story's: a slow run never fails on time.
+- **Roads for drifting, and some pages side-on** (30 Nov: "The roads should be great for drifting. Also make some levels 2.5D with same controls but without steering."), with the drift assisted on every curve (10 Dec: "Whenever there is a curve assist the drift.").
+- **The dead attack the car, are heard, and cost it speed by how many are hit** (29 and 30 Nov). **Corn and grass are crushed** by the car (30 Nov).
+- **Every car sounds like its real engine** (3 Dec).
+- **Fix every car, not one** (2 Dec: "Not just for this car, analyze each and every car and fix them."; 12 Dec: "fix all the cars and all the levels").
+- **Motion is smooth and realistic** (11 Dec: "When the car is in motion, it is juggling to left and right. Even when the car is jumping from the up hill. It should be smooth and realistic."): nothing on screen steps or shakes with the frame rate (C3, C8).
+- **Placeholders for missing models** (30 Nov: "use placeholders for whatever we require from the new models"). The owner will supply the Bulwark M7 and Hoshi Kite models (3 Dec).
+- **Work on `art`** (30 Nov: "Make sure we have all changes worked in any other branches, in this art branch. And work actively in art branch."), with the Unity session checking the work. The look test is a utility to run on a schedule and by hand (29 Nov).
+
+## How to add an entry
+
+Add an entry to the right section in the same commit as the fix: `**X9. Short title (commit).**`, then *What:* (what went wrong, as seen), *Why:* (the cause), *Fix:* (what changed, naming the files or types) and *Rule:* (what to do from now on). If the fix reached only some cars, characters or pages, end with *Covers:*, naming what it reached and what it didn't. If the fix is partial, or hasn't been seen in Unity, say what is still to do.
