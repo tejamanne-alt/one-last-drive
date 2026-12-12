@@ -156,6 +156,14 @@ namespace OneLastDrive.Game
                     session.Sim.Pickups.Add(new Pickup { Id = 9901, Kind = PickupKind.Scrap, Position = At(0f, 12f), Amount = 10f });
                     Debug.Log("[GearDiag] slick, caltrops and scrap placed ahead of the car");
                 }
+                if (Arg("-allCars") != null)   // DIAG: every vehicle's lamps and wheels in the air
+                {
+                    for (int f = 0; f < Mathf.RoundToInt(settle * 30f); f++) { session.Update(1f / 30f, false); yield return null; }
+                    yield return AllCars(session, cam.Cam, outDir, w, h);
+                    session.Dispose();
+                    yield return null;
+                    continue;
+                }
                 if (Arg("-shakeCapture") != null)   // DIAG: phone-like uneven frames, the car's screen x, the camera's advance and roll
                 {
                     for (int f = 0; f < Mathf.RoundToInt(settle * 30f); f++) { session.Update(Time.captureDeltaTime, false); yield return null; }
@@ -811,11 +819,13 @@ namespace OneLastDrive.Game
                 if (cueReal >= 0f) cueReal += raw;
                 if (!c.Active && !tap) cueReal = -1f;
                 var b = session.Sim.Player;
-                float x = cam.WorldToViewportPoint(session.PlayerView.transform.position).x;
+                var vpc = cam.WorldToViewportPoint(session.PlayerView.transform.position);
+                float x = vpc.x; float yv = vpc.y; float dyv = yv - _shakePrevY; _shakePrevY = yv;
+                ShakeMovers(session, cam, name, f, dt);
                 Vector3 cp = ct.position;
                 float adv = new Vector2(cp.x - prevCam.x, cp.z - prevCam.z).magnitude;
                 float roll = Mathf.DeltaAngle(0f, ct.eulerAngles.z);
-                Debug.Log($"[ShakeDiag] {name} f={f} raw={raw * 1000f:F2} dt={dt * 1000f:F2} ts={Time.timeScale:F2} s={b.Loc.MainS:F2} kmh={b.ForwardSpeed * 3.6f:F1} speed={b.Speed:F3} grounded={b.Grounded} cue={c.Active} holding={c.Holding} tap={tap} x={x:F5} dx={x - prevX:F5} camAdv={adv:F4} roll={roll:F3}");
+                Debug.Log($"[ShakeDiag] {name} f={f} raw={raw * 1000f:F2} dt={dt * 1000f:F2} ts={Time.timeScale:F2} s={b.Loc.MainS:F2} kmh={b.ForwardSpeed * 3.6f:F1} speed={b.Speed:F3} grounded={b.Grounded} cue={c.Active} holding={c.Holding} tap={tap} x={x:F5} dx={x - prevX:F5} y={yv:F5} dy={dyv:F5} camAdv={adv:F4} roll={roll:F3}");
                 prevX = x; prevCam = cp;
                 if (renders < maxRenders && Time.timeScale < 0.99f)
                 {
@@ -827,6 +837,135 @@ namespace OneLastDrive.Game
                 if (b.Loc.MainS > stopS) break;
             }
             Time.captureDeltaTime = saved;
+        }
+
+        private static float _shakePrevY;
+        private static readonly Dictionary<int, Vector3> _zDrawnWas = new Dictionary<int, Vector3>();
+        private static Vector3[] _funnelDrawnWas;
+        private static float[] _lampYawWas;
+
+        /// <summary>DIAG: the dead in view (drawn advance against sim speed), page 7's lit searchlights' yaw rate, page 4's funnels' speed.</summary>
+        private static void ShakeMovers(DriveSession session, Camera cam, string name, int f, float dt)
+        {
+            if (dt <= 0f) return;
+            var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var ents = session.DiagEntities;
+            var views = (Dictionary<int, CharacterPuppet>)typeof(EntityViews).GetField("_zombies", bf).GetValue(ents);
+            var sb = new StringBuilder();
+            int n = 0;
+            var seen = new HashSet<int>();
+            foreach (var z in session.Sim.Zombies.All)
+            {
+                if (!views.TryGetValue(z.Id, out var pup) || pup == null) continue;
+                seen.Add(z.Id);
+                Vector3 drawn = pup.transform.position;
+                bool had = _zDrawnWas.TryGetValue(z.Id, out var was);
+                _zDrawnWas[z.Id] = drawn;
+                var vp = cam.WorldToViewportPoint(drawn);
+                if (vp.z <= 0f || vp.x < 0f || vp.x > 1f || vp.y < 0f || vp.y > 1f) continue;
+                bool flung = z.State == ZombieState.Flung;
+                float simSpeed = flung ? z.FlingVelocity.Length() : z.Velocity.Length();
+                if (simSpeed < 2f || z.State == ZombieState.Latched) continue;
+                if (!had) { sb.Append($" z{z.Id}:first"); continue; }
+                float ratio = (drawn - was).magnitude / (simSpeed * dt);
+                sb.Append($" z{z.Id}:{ratio:F3}:{z.State}:{simSpeed:F1}");
+                n++;
+            }
+            var gone = new List<int>(); foreach (var k in _zDrawnWas.Keys) if (!seen.Contains(k)) gone.Add(k); foreach (var k in gone) _zDrawnWas.Remove(k);
+            if (sb.Length > 0) Debug.Log($"[MoverDiag] {name} f={f} ts={Time.timeScale:F2} dead n={n}{sb}");
+            var hunt = typeof(DriveSession).GetField("_hunt", bf)?.GetValue(session);
+            if (hunt != null)
+            {
+                var lamps = (Transform[])hunt.GetType().GetField("_lamps", bf).GetValue(hunt);
+                var lights = (Light[])hunt.GetType().GetField("_lights", bf).GetValue(hunt);
+                if (_lampYawWas == null || _lampYawWas.Length != lamps.Length) _lampYawWas = new float[lamps.Length];
+                var lb = new StringBuilder();
+                for (int i = 0; i < lamps.Length; i++)
+                {
+                    if (lamps[i] == null) continue;
+                    float yaw = lamps[i].eulerAngles.y;
+                    float rate = Mathf.DeltaAngle(_lampYawWas[i], yaw) / dt;
+                    _lampYawWas[i] = yaw;
+                    bool lit = lights != null && i < lights.Length && lights[i] != null && lights[i].enabled && lights[i].gameObject.activeInHierarchy;
+                    if (lit) lb.Append($" L{i}:{rate:F2}");
+                }
+                if (lb.Length > 0) Debug.Log($"[HuntDiag] {name} f={f} dt={dt * 1000f:F2}{lb}");
+            }
+            var storm = typeof(DriveSession).GetField("_storm", bf)?.GetValue(session);
+            if (storm != null)
+            {
+                var fun = (GameObject[])storm.GetType().GetField("_funnels", bf).GetValue(storm);
+                if (_funnelDrawnWas == null || _funnelDrawnWas.Length != fun.Length) _funnelDrawnWas = new Vector3[fun.Length];
+                var fb = new StringBuilder();
+                for (int i = 0; i < fun.Length; i++)
+                {
+                    if (fun[i] == null || !fun[i].activeInHierarchy) continue;
+                    var pos = fun[i].transform.position;
+                    float sp = new Vector2(pos.x - _funnelDrawnWas[i].x, pos.z - _funnelDrawnWas[i].z).magnitude / dt;
+                    _funnelDrawnWas[i] = pos;
+                    fb.Append($" F{i}:{sp:F2}");
+                }
+                if (fb.Length > 0) Debug.Log($"[StormDiag] {name} f={f} dt={dt * 1000f:F2}{fb}");
+            }
+        }
+
+        /// <summary>
+        /// DIAG (-allCars): every vehicle in VehicleCatalog as the player's car, parked on this page: the lamps from the
+        /// front quarter and behind, then the view posed in the air (rising, falling) against on the ground, each wheel in
+        /// the Body shell's frame, and a side-on frame nose down.
+        /// </summary>
+        private IEnumerator AllCars(DriveSession session, Camera cam, string outDir, int w, int h)
+        {
+            var byId = (Dictionary<string, VehicleSpec>)typeof(VehicleCatalog).GetField("_byId", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null);
+            var ids = new List<string>(byId.Keys);
+            string only = Arg("-allCarsOnly");
+            Debug.Log($"[AllCars] {ids.Count} vehicles: {string.Join(",", ids)}");
+            var wf = typeof(VehicleView).GetField("_wheels", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            foreach (var id in ids)
+            {
+                if (only != null && !only.Contains(id)) continue;
+                try { session.Sim.SwapCar(id); } catch (Exception e) { Debug.LogError($"[AllCars] {id}: swap failed: {e.Message}"); continue; }
+                session.Parked = true;
+                var pb = session.Sim.Player; pb.Velocity = System.Numerics.Vector2.Zero; pb.YawRate = 0f;
+                for (int k = 0; k < 20; k++) { session.Update(1f / 30f, false); yield return null; }
+                var spec = session.Sim.Player.Spec;
+                var v = session.PlayerView;
+                var root = v.transform;
+                float dist = spec.Length * 0.9f + 2.5f, hgt = Mathf.Max(1.1f, spec.Height * 0.75f);
+                foreach (var (tag, ang) in new[] { ("front", 150f), ("rear", 0f) })
+                {
+                    var back = Quaternion.Euler(0f, root.eulerAngles.y + ang, 0f) * Vector3.back;
+                    cam.transform.position = root.position + back * dist + Vector3.up * hgt;
+                    cam.transform.LookAt(root.position + Vector3.up * spec.Height * 0.45f);
+                    File.WriteAllBytes(Path.Combine(outDir, $"{id}_lamps_{tag}.png"), Render(cam, w, h));
+                }
+                // The pose test: no more session updates; PoseRaw alone, as EntityViews/DriveSession call it.
+                var body = new VehicleBody(spec) { Position = pb.Position, Yaw = pb.Yaw };
+                Vector3 pos = Conv.V(pb.Position); float yawDeg = pb.Yaw * Mathf.Rad2Deg;
+                var wheels = (List<Transform>)wf.GetValue(v);
+                Vector3[] Measure() { var r = new Vector3[wheels.Count]; for (int i = 0; i < wheels.Count; i++) r[i] = v.Body.InverseTransformPoint(wheels[i].position); return r; }
+                Vector3[] Pose(bool grounded, float vy) { body.Grounded = grounded; body.VerticalVelocity = vy; for (int k = 0; k < 45; k++) v.PoseRaw(pos, yawDeg, body, 1f / 30f, 0f); return Measure(); }
+                var ground = Pose(true, 0f);
+                var up = Pose(false, 8f);
+                float rootUp = Mathf.DeltaAngle(0f, root.eulerAngles.x);
+                var down = Pose(false, -8f);
+                float rootDown = Mathf.DeltaAngle(0f, root.eulerAngles.x);
+                float maxShift = 0f; var sbw = new StringBuilder();
+                for (int i = 0; i < wheels.Count; i++)
+                {
+                    float d1 = (up[i] - ground[i]).magnitude, d2 = (down[i] - ground[i]).magnitude;
+                    maxShift = Mathf.Max(maxShift, Mathf.Max(d1, d2));
+                    sbw.Append($" {wheels[i].name}:{Mathf.Max(d1, d2):F3}");
+                }
+                bool wheelsUnderBody = wheels.Count > 0 && wheels[0].IsChildOf(v.Body);
+                Debug.Log($"[AllCars] {id} class={spec.Class} wheels={wheels.Count} underBody={wheelsUnderBody} rootPitch up={rootUp:F1} down={rootDown:F1} maxWheelShift={maxShift:F3}{sbw}");
+                // Side-on, nose down (still posed falling).
+                cam.transform.position = root.position + root.right * (spec.Length * 1.1f + 2f) + Vector3.up * (spec.Height * 0.5f);
+                cam.transform.LookAt(root.position + Vector3.up * spec.Height * 0.4f);
+                File.WriteAllBytes(Path.Combine(outDir, $"{id}_air_side.png"), Render(cam, w, h));
+                Pose(true, 0f);
+                yield return null;
+            }
         }
     }
 }
