@@ -404,6 +404,7 @@ namespace OneLastDrive.Game
                 long drawn = SceneryView.DiagDrawnRead();
                 float sNow = session.Sim.Player.Loc.MainS;
                 bool want = everyM <= 0f && allFrom.Count < 2;
+                if (FloatArg("-driveEveryF", 0f) > 0f) want = f % (int)FloatArg("-driveEveryF", 30f) == 0;
                 if (everyM > 0f && Mathf.Floor(sNow / everyM) != Mathf.Floor(prevS / everyM)) want = true;
                 if (allFrom.Count >= 2 && sNow >= allFrom[0] && sNow <= allFrom[1]) want = true;
                 foreach (float hv in hudAt)
@@ -1018,7 +1019,7 @@ namespace OneLastDrive.Game
                         bool on = vp.z > 0f && vp.x >= 0f && vp.x <= 1f && vp.y >= 0f && vp.y <= 1f;
                         string ph = _shotIn >= 0 ? $"in{_shotIn}" : $"after{_shotAfter}";
                         Debug.Log($"[ShotTrack] {_shotKey} {ph} f={f} s={b.Loc.MainS:F1} x={vp.x:F4} y={vp.y:F4} dy={vp.y - _shotPrevY:F4} dx={vp.x - _shotPrevX:F4} onScreen={on} z={vp.z:F1}");
-                        if ((_shotIn >= 0 && _shotIn < 3) || (_shotAfter >= 0 && _shotAfter < 3)) File.WriteAllBytes(Path.Combine(outDir, $"{name}_{_shotKey}_{ph}.png"), Render(cam, w, h));
+                        if ((_shotIn >= 0 && _shotIn < 3) || (_shotAfter >= 0 && _shotAfter < 8)) File.WriteAllBytes(Path.Combine(outDir, $"{name}_{_shotKey}_{ph}.png"), Render(cam, w, h));
                         if (_shotIn >= 0) _shotIn++; else _shotAfter++;
                     }
                     { var v2 = cam.WorldToViewportPoint(session.PlayerView.transform.position + Vector3.up * 0.6f); _shotPrevX = v2.x; _shotPrevY = v2.y; }
@@ -1048,6 +1049,14 @@ namespace OneLastDrive.Game
                             Debug.Log($"[FxDiag] {name} t={Time.time:F1} s={b.Loc.MainS:F0} tornado{sb}");
                         }
                     }
+                    if (Arg("-stageBlast") != null && (f == 60 || f == 240))
+                    {
+                        var t = session.PlayerView.transform;
+                        _blastAt = f == 60 ? t.position + t.forward * 12f + Vector3.up : t.position - t.forward * 60f + Vector3.up;
+                        session.DiagEntities.Explode(_blastAt, 2.4f);
+                        blastFrames = 0; blastSaved = f != 60;
+                        Debug.Log($"[FxDiag] {name} staged blast at f={f} {(f == 60 ? "12 m ahead" : "60 m behind")} pos={_blastAt}");
+                    }
                     int fire = 0, debris = 0;
                     foreach (var ps in UnityEngine.Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None))
                     {
@@ -1057,7 +1066,8 @@ namespace OneLastDrive.Game
                     if (blastFrames < 0 && (fire > 0 || debris > 0)) blastFrames = 0;
                     if (blastFrames >= 0 && blastFrames < 45)
                     {
-                        Debug.Log($"[FxDiag] {name} blast+{blastFrames} s={b.Loc.MainS:F0} fireball={fire} debris={debris}");
+                        var bv = cam.WorldToViewportPoint(_blastAt);
+                        Debug.Log($"[FxDiag] {name} blast+{blastFrames} s={b.Loc.MainS:F0} fireball={fire} debris={debris} blastInView={bv.z > 0 && bv.x > 0 && bv.x < 1 && bv.y > 0 && bv.y < 1}");
                         if (!blastSaved && blastFrames == 6) { File.WriteAllBytes(Path.Combine(outDir, $"{name}_blast.png"), Render(cam, w, h)); blastSaved = true; }
                         blastFrames++;
                     }
@@ -1066,6 +1076,7 @@ namespace OneLastDrive.Game
             }
         }
 
+        private static Vector3 _blastAt;
         private static int _shotIn = -1, _shotAfter = -1; private static string _shotKey = ""; private static float _shotPrevX, _shotPrevY;
 
         private static Color32[] Pixels(RenderTexture rt)
