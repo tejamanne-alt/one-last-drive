@@ -274,7 +274,7 @@ public class PlaythroughTests
     public void EveryShotSeesTheCar(int n)
     {
         // Every authored shot on the page, driven by the robot, step by step, as DriveSession poses it (Core's
-        // ShotCamera): the car is inside a 16:9 frame clear of its edges by the car's reach, and the line from the
+        // ShotCamera): the car is all inside a 16:9 frame, clear of its edges, and the line from the
         // camera to it clears the land and the props on it. Other cars may cross it for a moment, not for long. The
         // Unity check of every shot (12 Dec 2026) found the car off the frame on pages 1 and 2, behind the toll's buses
         // on page 3, under a rise on page 6 and behind the convoy on page 9 (the owner, 12 Dec 2026: "fix all the cars
@@ -321,12 +321,13 @@ public class PlaythroughTests
             var up = System.Numerics.Vector3.Cross(fwd, right);
             var c = target - eye;
             float z = System.Numerics.Vector3.Dot(c, fwd), dist = c.Length();
-            float margin = MathX.Atan2(2.6f, dist) * MathX.Rad2Deg + 1f;
+            // Inside the frame with the car's reach (2.6 m from its middle) clear of the outer twentieth of it.
+            float reach = MathX.Atan2(2.6f, dist) * MathX.Rad2Deg;
             float halfV = fov * 0.5f, halfH = (float)Math.Atan(Math.Tan(halfV * MathX.Deg2Rad) * 16.0 / 9.0) * MathX.Rad2Deg;
             float ax = MathX.Atan2(System.Numerics.Vector3.Dot(c, right), z) * MathX.Rad2Deg;
             float ay = MathX.Atan2(System.Numerics.Vector3.Dot(c, up), z) * MathX.Rad2Deg;
             frames++;
-            if (z <= 0f || MathX.Abs(ax) > MathX.Max(0f, halfH - margin) || MathX.Abs(ay) > MathX.Max(0f, halfV - margin))
+            if (z <= 0f || MathX.Abs(ax) + reach > 0.95f * halfH || MathX.Abs(ay) + reach > 0.95f * halfV)
             {
                 if (outside++ == 0) first += $"; first outside at {k:0.00}: {ax:0.0}, {ay:0.0} degrees off the middle, {dist:0} m off, lens {fov:0.0}";
             }

@@ -246,12 +246,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
   - A blend between two framings framed the car at each end, not in the middle.
 - *Fix:* `Core/ShotCamera.cs` poses every shot; `DriveSession` draws it and the test checks the same maths.
   - The crane tilts down with the car held 10 degrees under the middle of the frame. The low side stands 6.5 m back.
-  - A long lens stands on the road ahead. A long lens or trackside camera rises until it sees the car over the land and props from anywhere across the road, out to the verges, that the car will drive in the shot at its speed (`ShotCamera.Spot`). Props are met exactly, and posts under a metre across are let be. It zooms so it shows at most 22 m at the car.
-  - `ChaseCamera.KeepInFrame` turns the view to keep the car in the frame through any blend (not the overlook's look at the stars).
+  - A long lens stands on the road ahead. A long lens or trackside camera rises until it sees the car over the land and props from anywhere across the road, out to the verges, that the car will drive in the shot at its speed (`ShotCamera.Spot`). Props are met exactly, and posts under a metre across are let be. It closes in on a far car to show at most `ShotDef.Frame` at it, 10 m by default.
+  - An eased shot blends by where the car sits in each view (`ChaseCamera.Aim`, `Look`), not by the point each looks at.
   - Page 9's trackside camera moved to the inside of the last bend, 12 m up.
   - `PlaythroughTests.EveryShotSeesTheCar` drives every page with the robot and checks every frame of every shot: the car inside a 16:9 frame and clear of its edges, not behind the land or a prop, and behind other cars for no more than a tenth of the shot. While the fix was being written it caught both cranes, page 6's lens letting the car come too close to hold it, and page 3's lens planning for one lane while the robot went round the barricade on the verge.
-- *Rule:* rule 4. Test a shot against the page's real props, land and traffic at the speed it will be driven, and check a blend in its middle, not only at its ends.
-- *Covers:* all 14 authored shots on the 8 pages that have them. The test checks the car's middle and props as boxes: leaf crowns and a building's overhangs are not in it. Page 3's lens now stands about 15 m up to see over the buses. Not yet run in Unity: the checker's re-run of every shot is asked for.
+- *Then (the Unity re-run on c8abe76, 12 Dec 2026):* every shot kept the car in frame and in sight, but two things were left.
+  - The first fix held the car in the frame by force, turning the view when the car neared an edge, with a margin of the car's reach. Halfway from page 2's side-on camera to the crane, the camera came close and that margin closed the frame to nothing, so the car was yanked to the middle and back: a bounce of a tenth of the screen over 6 frames. The blend by where the car sits replaced it.
+  - A 22 m frame at the car still showed it at 0.3 to 1% of the frame on pages 3, 6, 8 and 9. `ShotDef.Frame` is now 10 m by default.
+- *Rule:* rule 4. Test a shot against the page's real props, land and traffic at the speed it will be driven, and check a blend in its middle, not only at its ends. Blend two views by where the subject sits in each, never by their look points, and never clamp a view to its subject with a margin that can close.
+- *Covers:* all 14 authored shots on the 8 pages that have them. The test checks the car's middle and props as boxes: leaf crowns and a building's overhangs are not in it. Page 3's lens now stands about 15 m up to see over the buses. Seen in Unity on c8abe76: all 14 in frame and in sight. The blend by the car's place and the 10 m frame are not yet run in Unity; the overlook's look at the stars has not been seen since either change.
 
 ## D. Driving
 

@@ -138,7 +138,7 @@ namespace OneLastDrive.Core.Levels
             // On the inside of the last bend, up over the raider riding beside the car: the car drifting by in front, the
             // Prelate rolling beyond it. (From the outside, 7 m up, the Prelate rolled between the camera and the car and
             // hid it: Unity check of 12 Dec 2026.)
-            def.Shots.Add(new ShotDef { MainS = DriftS - 30f, Kind = ShotKind.Trackside, Seconds = 5f, AtS = DriftS + 30f, AtD = -24f, Height = 12f, Fov = 55f });
+            def.Shots.Add(new ShotDef { MainS = DriftS - 30f, Kind = ShotKind.Trackside, Seconds = 5f, AtS = DriftS + 30f, AtD = -24f, Height = 12f, Fov = 55f, Frame = 14f });
             k.Checkpoint(1780, "The river");
             k.Checkpoint(3000, "Santa Monica");
             k.Prompt(DriftS - 140f, "The last bend. {HANDBRAKE} and hold it.", 4f);

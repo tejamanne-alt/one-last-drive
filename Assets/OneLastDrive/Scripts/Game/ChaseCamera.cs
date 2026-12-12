@@ -47,7 +47,7 @@ namespace OneLastDrive.Game
         private float _size = -1f, _chaseFov = -1f;
         private float _y, _yVel;
         private float _shake, _fovKick;
-        private bool _hasShot, _shotCut, _shotKeepsCar;
+        private bool _hasShot, _shotCut;
         private Vector3 _shotPos, _shotLook;
         private float _shotFov;
         private float _shotBlend;
@@ -108,15 +108,13 @@ namespace OneLastDrive.Game
         /// following the car from behind or above (drone, crane, low side, the overlook) eases in and out; one that
         /// <paramref name="cut"/>s (look-back, long lens, trackside: ShotCamera.Cuts) cuts in and out. Eased, those flew the
         /// camera through the car or swept the car across the screen (Unity check of 12 Dec 2026; the owner, 11 Dec 2026:
-        /// "It should be smooth and realistic"). The car is kept in the frame (KeepInFrame) unless the shot turns away from it
-        /// on purpose (<paramref name="keepCar"/> false: the overlook's look up at the stars).
+        /// "It should be smooth and realistic").
         /// </summary>
-        public void SetShot(Vector3 position, Vector3 lookAt, float fov, bool cut = false, bool keepCar = true)
+        public void SetShot(Vector3 position, Vector3 lookAt, float fov, bool cut = false)
         {
             if (!_hasShot && cut) _shotBlend = 1f;
             _hasShot = true;
             _shotCut = cut;
-            _shotKeepsCar = keepCar;
             _shotPos = position;
             _shotLook = lookAt;
             _shotFov = fov;
@@ -190,12 +188,18 @@ namespace OneLastDrive.Game
             if (_hasShot) _shotBlend = Mathf.MoveTowards(_shotBlend, 1f, dt * 1.2f);
             else _shotBlend = Mathf.MoveTowards(_shotBlend, 0f, dt * 2f);
             float k = Mathf.SmoothStep(0f, 1f, _shotBlend);
-            if (k > 0f)
+            if (k >= 1f) { pos = _shotPos; look = _shotLook; fov = _shotFov; }
+            else if (k > 0f)
             {
+                // Blended by where the car sits in each view, not by the point each looks at. Halfway from page 2's
+                // side-on camera to its crane, the two look points blended swung the view off the car, and holding the
+                // car in by force bounced it a tenth of the screen (Unity checks of 12 Dec 2026). Each end frames the car,
+                // so every frame between does, and the car slides from its place in one view to its place in the other.
+                Vector3 car = Target.position + Vector3.up * 0.7f;
+                Vector2 aim = Vector2.Lerp(Aim(pos, look, car), Aim(_shotPos, _shotLook, car), k);
                 pos = Vector3.Lerp(pos, _shotPos, k);
-                look = Vector3.Lerp(look, _shotLook, k);
+                look = Look(pos, car, aim);
                 fov = Mathf.Lerp(fov, _shotFov, k);
-                if (_shotKeepsCar) look = KeepInFrame(pos, look, fov);
             }
 
             Vector3 shake = Vector3.zero;
@@ -212,27 +216,24 @@ namespace OneLastDrive.Game
             ShareFocus(true);
         }
 
-        /// <summary>
-        /// While a shot is in, turns the view just enough to keep the car inside the frame, clear of its edges by the car's
-        /// own reach. Easing from the side-on camera to page 2's crane in the hairpin, the car left the screen for ten
-        /// frames halfway (Unity check of 12 Dec 2026): each end of a blend framed it, the middle did not.
-        /// </summary>
-        private Vector3 KeepInFrame(Vector3 pos, Vector3 look, float vfov)
+        /// <summary>Which way a view at <paramref name="eye"/> looking at <paramref name="look"/> points, in degrees across
+        /// and up from <paramref name="car"/>.</summary>
+        private static Vector2 Aim(Vector3 eye, Vector3 look, Vector3 car)
         {
-            Vector3 toCar = Target.position + Vector3.up * 0.7f - pos;
-            float dist = toCar.magnitude;
-            if (dist < 1f || (look - pos).sqrMagnitude < 0.01f) return look;
-            var rot = Quaternion.LookRotation(look - pos, Vector3.up);
-            Vector3 c = Quaternion.Inverse(rot) * toCar;
-            if (c.z < 0.1f) return pos + toCar;   // behind the camera: face it
-            float margin = Mathf.Atan2(2.6f, dist) * Mathf.Rad2Deg + 1f;
-            float halfV = Mathf.Max(0f, vfov * 0.5f - margin);
-            float halfH = Mathf.Max(0f, Mathf.Atan(Mathf.Tan(vfov * 0.5f * Mathf.Deg2Rad) * Cam.aspect) * Mathf.Rad2Deg - margin);
-            float ax = Mathf.Atan2(c.x, c.z) * Mathf.Rad2Deg, ay = Mathf.Atan2(c.y, c.z) * Mathf.Rad2Deg;
-            float ex = ax - Mathf.Clamp(ax, -halfH, halfH), ey = ay - Mathf.Clamp(ay, -halfV, halfV);
-            if (ex == 0f && ey == 0f) return look;
-            return pos + rot * Quaternion.Euler(-ey, ex, 0f) * Vector3.forward * (look - pos).magnitude;
+            Vector3 a = look - eye, c = car - eye;
+            return new Vector2(Mathf.DeltaAngle(Yaw(c), Yaw(a)), Pitch(a) - Pitch(c));
         }
+
+        /// <summary>A point to look at from <paramref name="eye"/> that points <paramref name="aim"/> degrees off the car.</summary>
+        private static Vector3 Look(Vector3 eye, Vector3 car, Vector2 aim)
+        {
+            Vector3 c = car - eye;
+            var turn = Quaternion.Euler(-Mathf.Clamp(Pitch(c) + aim.y, -89f, 89f), Yaw(c) + aim.x, 0f);
+            return eye + turn * Vector3.forward * Mathf.Max(1f, c.magnitude);
+        }
+
+        private static float Yaw(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+        private static float Pitch(Vector3 v) => Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
 
         private static readonly int ViewFocusId = Shader.PropertyToID("_OLD_ViewFocus");
 

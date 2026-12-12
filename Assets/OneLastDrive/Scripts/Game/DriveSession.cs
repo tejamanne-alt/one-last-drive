@@ -272,7 +272,7 @@ namespace OneLastDrive.Game
                         {
                             var t = PlayerView.transform;
                             Vector3 eye = t.position - t.forward * 4.5f + t.right * 1.2f + Vector3.up * 2.4f;
-                            _cam.SetShot(eye, eye + _sky.ConstellationDirection(name) * 60f, 64f, keepCar: false);
+                            _cam.SetShot(eye, eye + _sky.ConstellationDirection(name) * 60f, 64f);
                         }
                     }
                     else if (act == "look_up") _sky.StarsBoost = 1.5f;
@@ -284,7 +284,7 @@ namespace OneLastDrive.Game
             if (want && !_overlookShot)
             {
                 var t = PlayerView.transform;
-                _cam.SetShot(t.position - t.forward * 4.5f + t.right * 1.2f + Vector3.up * 2.4f, t.position + t.forward * 20f + Vector3.up * 26f, 62f, keepCar: false);
+                _cam.SetShot(t.position - t.forward * 4.5f + t.right * 1.2f + Vector3.up * 2.4f, t.position + t.forward * 20f + Vector3.up * 26f, 62f);
             }
             else if (!want && _overlookShot)
             {
