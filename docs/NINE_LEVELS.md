@@ -501,7 +501,8 @@ panel freeze. Three new pieces, used on every page:
    composition (the car's place on the screen, the horizon height, the field of view) is authored per page, and built
    on SideRig's alongside shot.
 2. **Shot triggers.** An authored camera held for 2 to 4 s at a marked metre (crane, drone, look-back, long lens),
-   easing back to the chase while the player keeps driving.
+   while the player keeps driving. A shot behind or above the car eases in and back to the chase; one whose camera
+   stands ahead of the car (look-back, long lens, trackside) cuts in and out, so the camera never flies through the car.
 3. **June's frame.** From page 7 on: pencil lines over the frame edges in cinematic shots, and a seat-height camera
    from the passenger side.
 
