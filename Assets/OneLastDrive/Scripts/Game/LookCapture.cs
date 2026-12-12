@@ -807,6 +807,7 @@ namespace OneLastDrive.Game
             float cueReal = -1f; bool tapped = false; int tapHold = 0;
             var drive = new PlayerCommands { Choice = -1, Drive = new DriveInput { Throttle = FloatArg("-diagThrottle", 1f) } };
             session.DiagSetAttract(false); session.DiagCmd = drive;
+            int evFrame = 0; LevelSim.DiagOnEmit = e => Debug.Log($"[EventDiag] {name} f={evFrame} type={e.Type} text={e.Text} value={e.Value:F2}");
             var ct = cam.transform;
             Vector3 prevCam = ct.position;
             float prevX = cam.WorldToViewportPoint(session.PlayerView.transform.position).x;
@@ -823,6 +824,7 @@ namespace OneLastDrive.Game
                 if (tap) { tapped = true; tapHold = 4; }
                 if (tapHold > 0) { tap = true; tapHold--; }
                 var cmd = drive; cmd.Drift = tap; session.DiagCmd = cmd;
+                evFrame = f;
                 session.Update(dt, false);
                 if (cueReal >= 0f) cueReal += raw;
                 if (!c.Active && !tap) cueReal = -1f;
@@ -845,6 +847,7 @@ namespace OneLastDrive.Game
                 if (b.Loc.MainS > stopS) break;
             }
             Time.captureDeltaTime = saved;
+            LevelSim.DiagOnEmit = null;
         }
 
         private static float _shakePrevY;

@@ -438,7 +438,8 @@ namespace OneLastDrive.Core
 
         // ------------------------------------------------------------------ helpers used by systems
 
-        public void Emit(SimEvent e) { Events.Add(e); }
+        public void Emit(SimEvent e) { Events.Add(e); DiagOnEmit?.Invoke(e); }
+        public static System.Action<SimEvent> DiagOnEmit;   // DIAG (diag-grass-capture only): a capture logs every event
 
         public void AddRush(float x)
         {
