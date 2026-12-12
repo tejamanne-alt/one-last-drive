@@ -108,17 +108,22 @@ namespace OneLastDrive.Game
         /// following the car from behind or above (drone, crane, low side, the overlook) eases in and out; one that
         /// <paramref name="cut"/>s (look-back, long lens, trackside: ShotCamera.Cuts) cuts in and out. Eased, those flew the
         /// camera through the car or swept the car across the screen (Unity check of 12 Dec 2026; the owner, 11 Dec 2026:
-        /// "It should be smooth and realistic").
+        /// "It should be smooth and realistic"). An eased shot is kept relative to the car, so as it eases out it goes on
+        /// moving with the car: left where it was last set, the car drove away from it at full speed in the first frame
+        /// of the ease (Unity check of 12 Dec 2026, page 1's crane).
         /// </summary>
         public void SetShot(Vector3 position, Vector3 lookAt, float fov, bool cut = false)
         {
             if (!_hasShot && cut) _shotBlend = 1f;
             _hasShot = true;
             _shotCut = cut;
-            _shotPos = position;
-            _shotLook = lookAt;
+            var back = Quaternion.Inverse(CarYaw());
+            _shotPos = cut ? position : back * (position - Target.position);
+            _shotLook = cut ? lookAt : back * (lookAt - Target.position);
             _shotFov = fov;
         }
+
+        private Quaternion CarYaw() => Quaternion.Euler(0f, Target.eulerAngles.y, 0f);
 
         public void ClearShot()
         {
@@ -185,10 +190,13 @@ namespace OneLastDrive.Game
                 roll *= 1f - panelW;
             }
 
-            if (_hasShot) _shotBlend = Mathf.MoveTowards(_shotBlend, 1f, dt * 1.2f);
-            else _shotBlend = Mathf.MoveTowards(_shotBlend, 0f, dt * 2f);
+            // In and out over the same 0.8 s: out at twice the speed, the overlook dropped from the stars in 0.45 s
+            // (Unity check of 12 Dec 2026).
+            _shotBlend = Mathf.MoveTowards(_shotBlend, _hasShot ? 1f : 0f, dt * 1.2f);
             float k = Mathf.SmoothStep(0f, 1f, _shotBlend);
-            if (k >= 1f) { pos = _shotPos; look = _shotLook; fov = _shotFov; }
+            Vector3 shotPos = _shotCut ? _shotPos : Target.position + CarYaw() * _shotPos;
+            Vector3 shotLook = _shotCut ? _shotLook : Target.position + CarYaw() * _shotLook;
+            if (k >= 1f) { pos = shotPos; look = shotLook; fov = _shotFov; }
             else if (k > 0f)
             {
                 // Blended by where the car sits in each view, not by the point each looks at. Halfway from page 2's
@@ -196,8 +204,8 @@ namespace OneLastDrive.Game
                 // car in by force bounced it a tenth of the screen (Unity checks of 12 Dec 2026). Each end frames the car,
                 // so every frame between does, and the car slides from its place in one view to its place in the other.
                 Vector3 car = Target.position + Vector3.up * 0.7f;
-                Vector2 aim = Vector2.Lerp(Aim(pos, look, car), Aim(_shotPos, _shotLook, car), k);
-                pos = Vector3.Lerp(pos, _shotPos, k);
+                Vector2 aim = Vector2.Lerp(Aim(pos, look, car), Aim(shotPos, shotLook, car), k);
+                pos = Vector3.Lerp(pos, shotPos, k);
                 look = Look(pos, car, aim);
                 fov = Mathf.Lerp(fov, _shotFov, k);
             }
