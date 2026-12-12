@@ -33,8 +33,8 @@ while the player keeps driving. There are no shots during the Panel Run.
 - `Core/ShotCamera.cs` says where each camera stands and looks; `DriveSession.UpdateShot` draws it.
 - A shot that follows from behind or above (drone, crane, low side) eases in and back to the page's own camera. One
   ahead of the car or at a fixed spot (look-back, long lens, trackside) cuts in and out: eased, it flew through the car.
-- While a shot holds, `ChaseCamera.KeepInFrame` turns the view if it must to keep the car in the frame, through a blend
-  too. The overlook's look up at the stars is the one shot let off.
+- An eased shot blends by where the car sits in each view, not by the point each looks at, so the car slides from its
+  place in one view to its place in the other and never leaves the frame on the way (`ChaseCamera.Aim`, `Look`).
 - `PlaythroughTests.EveryShotSeesTheCar` drives every page with the robot and checks every frame of every shot: the car
   inside a 16:9 frame and clear of its edges, not behind the land or a prop, and behind other cars for no more than a
   tenth of the shot.
@@ -51,7 +51,9 @@ while the player keeps driving. There are no shots during the Panel Run.
 A long lens or a trackside camera is placed as its shot starts (`ShotCamera.Spot`). It rises until it sees the car over
 the land and the props on it from anywhere across the road, out to the verges, that the car will drive in the shot at
 its speed. Props are met exactly, and a post or sign under a metre across is let be. It closes in on a far car, showing
-at most 22 m of height at it (`ShotCamera.FrameAtCar`).
+at most `ShotDef.Frame` of height at it: 10 m by default, the car about a fifth of the frame's height. Page 2's river
+shot and page 5's forecourt show 22 m, to keep the scene round the car; page 9's last bend shows 14 m, to keep the
+Prelate rolling beyond the car.
 
 ## Fuel stops
 

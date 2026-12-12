@@ -138,8 +138,9 @@ namespace OneLastDrive.Core.Levels
             def.Donut = new DonutDef { S = StationS, D = -9f, Radius = 8f, FillPerSecond = 0.1f, Reach = 24f };
             k.Wave(StationS - 40f, false, 45f, GangRole.Bike, GangRole.Bike, GangRole.Bike, GangRole.Bike).Announce = "They're waiting for us at the pumps!";
             k.Horde(ZombieType.Shambler, StationS + 12f, -14f, 6, 5f, false);
-            // A camera over the forecourt for the circling: fixed, high, the station behind the car.
-            def.Shots.Add(new ShotDef { MainS = StationS - 30f, Kind = ShotKind.Trackside, Seconds = 9f, AtS = StationS, AtD = 8f, Height = 20f, Fov = 55f });
+            // A camera over the forecourt for the circling: fixed, high, the station behind the car (22 m at the car keeps
+            // the forecourt in, as the Unity check of 12 Dec 2026 saw it).
+            def.Shots.Add(new ShotDef { MainS = StationS - 30f, Kind = ShotKind.Trackside, Seconds = 9f, AtS = StationS, AtD = 8f, Height = 20f, Fov = 55f, Frame = 22f });
             k.Checkpoint(StationS - 100f, "The station");
 
             // ---------------- the grader (3800 - 4600), round the hairpin and back

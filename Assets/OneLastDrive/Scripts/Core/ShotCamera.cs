@@ -12,9 +12,6 @@ namespace OneLastDrive.Core
     /// </summary>
     public static class ShotCamera
     {
-        /// <summary>The most a fixed camera's lens shows at the car, metres tall: it zooms in on a far car. Page 8's and
-        /// page 9's trackside cameras showed the car a few pixels tall at 50 and 55 degrees (Unity check, 12 Dec 2026).</summary>
-        public const float FrameAtCar = 22f;
         private const float Clear = 0.4f;   // the line from a fixed camera to the car clears the land and props by this
         /// <summary>The line to the car is checked from this far off it: a wall the car's nose is up against hides it from
         /// any camera beyond (page 3's toll, the last frames before the car breaks through).</summary>
@@ -164,11 +161,11 @@ namespace OneLastDrive.Core
                     // 12 Dec 2026. The barrier on the right leaves no room to pull out sideways.)
                     eye = car + r * 4.2f + up * 1.3f - f * 6.5f; look = car + f * 10f + up * 0.9f; fov = 64f;
                     return;
-                default:   // a fixed camera, turning to follow the car and zooming in on it when it is far
+                default:   // a fixed camera, turning to follow the car and closing in on it while it is far (ShotDef.Frame)
                     eye = spot; look = car + up * 0.8f;
                     float widest = sh.Kind == ShotKind.LongLens ? 12f : sh.Fov;
                     float dist = Vector3.Distance(eye, look);
-                    fov = MathX.Clamp(2f * (float)Math.Atan(0.5f * FrameAtCar / MathX.Max(1f, dist)) * MathX.Rad2Deg, 4f, widest);
+                    fov = MathX.Clamp(2f * (float)Math.Atan(0.5f * sh.Frame / MathX.Max(1f, dist)) * MathX.Rad2Deg, 2f, widest);
                     return;
             }
         }

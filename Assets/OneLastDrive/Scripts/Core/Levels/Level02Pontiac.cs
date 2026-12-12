@@ -155,7 +155,8 @@ namespace OneLastDrive.Core.Levels
             def.Shots.Add(new ShotDef { MainS = 1992f, Kind = ShotKind.Crane, Seconds = 3.5f });
             // Closer, higher and tighter, looking down past the car to the water (it read as a road beside a river from
             // 14 m off and 4 m up behind the verge grass, Unity check of 30 Nov 2026; 11 m keeps the water beyond the car).
-            def.Shots.Add(new ShotDef { MainS = 2272f, Kind = ShotKind.Trackside, Seconds = 5f, AtS = 2318f, AtD = -11f, Height = 6f, Fov = 35f });
+            // 22 m at the car as it drives away keeps the water in (Unity check of 12 Dec 2026).
+            def.Shots.Add(new ShotDef { MainS = 2272f, Kind = ShotKind.Trackside, Seconds = 5f, AtS = 2318f, AtD = -11f, Height = 6f, Fov = 35f, Frame = 22f });
 
             // ---------------- back west, into frame 2 (2360 - 4348)
             k.Trees(2400, 2900, -14f, -45f, 12);

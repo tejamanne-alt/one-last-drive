@@ -127,6 +127,10 @@ namespace OneLastDrive.Core
         // A trackside camera's spot: main-road metres, metres off the road's middle (right positive), height above the
         // road, and its lens (vertical degrees).
         public float AtS, AtD, Height = 3f, Fov = 50f;
+        // A long lens or trackside camera closes in on a far car to show at most this much height at it, metres: 10 holds
+        // the car a fifth of the frame's height. At 22 m the long lenses and pages 8's and 9's trackside cameras showed it
+        // at 0.3 to 1% of the frame (Unity check of 12 Dec 2026). A scene shot shows more.
+        public float Frame = 10f;
     }
 
     /// <summary>
