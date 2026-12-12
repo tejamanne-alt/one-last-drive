@@ -164,6 +164,14 @@ namespace OneLastDrive.Game
                     yield return null;
                     continue;
                 }
+                if (Arg("-shotsCapture") != null || Arg("-fxLog") != null)   // DIAG: authored shots' frames and occlusion; effects' state
+                {
+                    for (int f = 0; f < Mathf.RoundToInt(settle * 30f); f++) { session.Update(1f / 30f, false); yield return null; }
+                    yield return ShotsAndFx(session, cam.Cam, outDir, name, w, h, (int)FloatArg("-shotFrames", 1500f));
+                    session.Dispose();
+                    yield return null;
+                    continue;
+                }
                 if (Arg("-shakeCapture") != null)   // DIAG: phone-like uneven frames, the car's screen x, the camera's advance and roll
                 {
                     for (int f = 0; f < Mathf.RoundToInt(settle * 30f); f++) { session.Update(Time.captureDeltaTime, false); yield return null; }
@@ -966,6 +974,121 @@ namespace OneLastDrive.Game
                 Pose(true, 0f);
                 yield return null;
             }
+        }
+
+        /// <summary>
+        /// DIAG: the bot drives. -shotsCapture: at 15/50/85% of each authored shot, the frame, a car-only mask and the car
+        /// in magenta in the full scene (hidden share = 1 - magenta/mask), the car's box and the road 25 m ahead.
+        /// -fxLog: each kind of ParticleSystem's cullingMode once, the tornado dust's count each second, and the fireball and
+        /// debris counts after the first blast (one frame saved).
+        /// </summary>
+        private IEnumerator ShotsAndFx(DriveSession session, Camera cam, string outDir, string name, int w, int h, int frames)
+        {
+            var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var shotF = typeof(DriveSession).GetField("_shot", bf); var fromF = typeof(DriveSession).GetField("_shotFrom", bf);
+            bool shots = Arg("-shotsCapture") != null, fx = Arg("-fxLog") != null;
+            var taken = new HashSet<string>(); var kinds = new HashSet<string>();
+            int blastFrames = -1; bool blastSaved = false; float nextSec = 0f;
+            for (int f = 0; f < frames; f++)
+            {
+                session.Update(1f / 30f, false);
+                yield return null;
+                var b = session.Sim.Player;
+                if (shots)
+                {
+                    var sh = (ShotDef)shotF.GetValue(session);
+                    if (sh != null)
+                    {
+                        float k = (Time.time - (float)fromF.GetValue(session)) / Mathf.Max(0.5f, sh.Seconds);
+                        foreach (float tgt in new[] { 0.15f, 0.5f, 0.85f })
+                        {
+                            string key = $"{sh.Kind}_{Mathf.RoundToInt(sh.MainS)}_{Mathf.RoundToInt(tgt * 100)}";
+                            if (k >= tgt && !taken.Contains(key)) { taken.Add(key); ShotMeasure(session, cam, w, h, Path.Combine(outDir, $"{name}_{key}.png"), key, k); }
+                        }
+                    }
+                    if (taken.Count > 0 && sh == null && FloatArg("-shotStopAfter", 0f) > 0f && taken.Count >= 3) break;
+                }
+                if (fx)
+                {
+                    if (f % 30 == 0)
+                        foreach (var ps in UnityEngine.Object.FindObjectsByType<ParticleSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                            if (kinds.Add(ps.name)) Debug.Log($"[FxDiag] {name} kind={ps.name} cull={ps.main.cullingMode} parent={(ps.transform.parent == null ? "-" : ps.transform.parent.name)} s={b.Loc.MainS:F0}");
+                    if (Time.time >= nextSec)
+                    {
+                        nextSec = Time.time + 1f;
+                        var storm = typeof(DriveSession).GetField("_storm", bf)?.GetValue(session);
+                        if (storm != null)
+                        {
+                            var fun = (GameObject[])storm.GetType().GetField("_funnels", bf).GetValue(storm);
+                            var sb = new StringBuilder();
+                            for (int i = 0; i < fun.Length; i++)
+                            {
+                                if (fun[i] == null) continue;
+                                int n = 0; foreach (var ps in fun[i].GetComponentsInChildren<ParticleSystem>(true)) n += ps.particleCount;
+                                var vp = cam.WorldToViewportPoint(fun[i].transform.position);
+                                bool inView = vp.z > 0 && vp.x > 0 && vp.x < 1 && vp.y > 0 && vp.y < 1;
+                                sb.Append($" F{i}: active={fun[i].activeInHierarchy} particles={n} inView={inView}");
+                            }
+                            Debug.Log($"[FxDiag] {name} t={Time.time:F1} s={b.Loc.MainS:F0} tornado{sb}");
+                        }
+                    }
+                    int fire = 0, debris = 0;
+                    foreach (var ps in UnityEngine.Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None))
+                    {
+                        if (ps.name.StartsWith("Fireball")) fire += ps.particleCount;
+                        if (ps.name.StartsWith("Debris")) debris += ps.particleCount;
+                    }
+                    if (blastFrames < 0 && (fire > 0 || debris > 0)) blastFrames = 0;
+                    if (blastFrames >= 0 && blastFrames < 45)
+                    {
+                        Debug.Log($"[FxDiag] {name} blast+{blastFrames} s={b.Loc.MainS:F0} fireball={fire} debris={debris}");
+                        if (!blastSaved && blastFrames == 6) { File.WriteAllBytes(Path.Combine(outDir, $"{name}_blast.png"), Render(cam, w, h)); blastSaved = true; }
+                        blastFrames++;
+                    }
+                }
+                if (b.Loc.MainS > FloatArg("-driveStopS", 1e9f)) break;
+            }
+        }
+
+        private static Color32[] Pixels(RenderTexture rt)
+        {
+            var active = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); tex.Apply();
+            RenderTexture.active = active;
+            var px = tex.GetPixels32(); Destroy(tex); return px;
+        }
+
+        private static void ShotMeasure(DriveSession session, Camera cam, int w, int h, string file, string key, float k)
+        {
+            File.WriteAllBytes(file, Render(cam, w, h));
+            var rends = session.PlayerView.GetComponentsInChildren<Renderer>();
+            var mats = new Material[rends.Length][]; var layers = new int[rends.Length];
+            var sh = Shader.Find("Sprites/Default");
+            var white = new Material(sh) { color = Color.white }; var mag = new Material(sh) { color = Color.magenta };
+            var go = new GameObject("DiagMaskCam"); var mc = go.AddComponent<Camera>(); mc.CopyFrom(cam); mc.aspect = w / (float)h; mc.allowMSAA = false;
+            var rt = RenderTexture.GetTemporary(w, h, 24); mc.targetTexture = rt;
+            void Paint(Material m, int layer) { for (int i = 0; i < rends.Length; i++) { var a = new Material[rends[i].sharedMaterials.Length]; for (int j = 0; j < a.Length; j++) a[j] = m; rends[i].sharedMaterials = a; rends[i].gameObject.layer = layer; } }
+            for (int i = 0; i < rends.Length; i++) { mats[i] = rends[i].sharedMaterials; layers[i] = rends[i].gameObject.layer; }
+            Paint(white, 31); mc.cullingMask = 1 << 31; mc.clearFlags = CameraClearFlags.SolidColor; mc.backgroundColor = Color.black; mc.Render();
+            var A = Pixels(rt);
+            Paint(mag, 31); mc.cullingMask = cam.cullingMask | (1 << 31); mc.clearFlags = cam.clearFlags; mc.backgroundColor = cam.backgroundColor; mc.Render();
+            var B = Pixels(rt);
+            for (int i = 0; i < rends.Length; i++) { rends[i].sharedMaterials = mats[i]; rends[i].gameObject.layer = layers[i]; }
+            RenderTexture.ReleaseTemporary(rt); Destroy(go); Destroy(white); Destroy(mag);
+            int all = 0, vis = 0, x0 = w, y0 = h, x1 = -1, y1 = -1;
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
+            {
+                var a = A[y * w + x]; if (a.r < 128) continue;
+                all++; int yy = h - 1 - y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy;
+                var c = B[y * w + x]; if (c.r > 200 && c.g < 90 && c.b > 200) vis++;
+            }
+            var bdy = session.Sim.Player;
+            var ahead = Conv.V(session.Def.Track.Main.WorldAt(bdy.Loc.MainS + 25f, 0f, 0f));
+            var va = cam.WorldToViewportPoint(ahead);
+            bool roadAhead = va.z > 0f && va.x >= 0f && va.x <= 1f && va.y >= 0f && va.y <= 1f;
+            float hidden = all > 0 ? 1f - vis / (float)all : 1f;
+            Debug.Log($"[ShotDiag] {key} k={k:F2} s={bdy.Loc.MainS:F1} carPx={all} box=({x0},{y0})-({x1},{y1}) boxShare={(all > 0 ? (x1 - x0 + 1) * (y1 - y0 + 1) / (float)(w * h) : 0f):F3} hidden={hidden:F3} roadAhead={roadAhead} roadAheadPx=({va.x * w:F0},{(1f - va.y) * h:F0}) file={Path.GetFileName(file)}");
         }
     }
 }
