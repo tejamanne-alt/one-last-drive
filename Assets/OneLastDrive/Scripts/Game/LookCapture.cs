@@ -197,6 +197,10 @@ namespace OneLastDrive.Game
                     yield return null;
                     continue;
                 }
+                if (Arg("-diagAdobe") != null)   // DIAG: where the level's adobe stands (model, s, d)
+                    foreach (var pp in session.Def.Props)
+                        if (pp.Model != null && pp.Model.StartsWith("adobe_") && pp.Path == 0)
+                            Debug.Log($"[AdobeDiag] {pp.Model} s {pp.S:0.0} d {pp.D:0.0} yaw {pp.YawDeg:0}");
                 if (crowd > 0 || riders) Stage(session, crowd, riders);
                 for (int n = 0; n < burst; n++)
                 {
@@ -331,6 +335,16 @@ namespace OneLastDrive.Game
             Debug.Log($"[LookCapture] {name}: the panel's screens at {w}x{h} (batch mode {Application.isBatchMode})");
             ComicGui.Canvas = new Vector2(w, h);
             _freeze = new PanelFreeze(session, post);
+            {   // DIAG: the panel at the instant it freezes, before the shutter flash and the pencil grey come in
+                session.Update(0f, true);
+                _freeze.Hold();
+                float fl = post != null ? post.Flash : 0f, de = post != null ? post.Desaturate : 0f;
+                if (post != null) { post.Flash = 0f; post.Desaturate = 0f; }
+                string fs = Path.Combine(outDir, $"{name}_panelstart.png");
+                File.WriteAllBytes(fs, Render(cam, w, h));
+                if (post != null) { post.Flash = fl; post.Desaturate = de; }
+                Debug.Log($"[LookCapture] {name}_panelstart (flash 0, desaturate 0; the freeze set flash {fl:0.00}, desaturate {de:0.00}): {fs}");
+            }
             float[] at = { 0.2f, 1.0f, 2.0f, 3.4f };
             float now = 0f;
             for (int i = 0; i < at.Length; i++)
