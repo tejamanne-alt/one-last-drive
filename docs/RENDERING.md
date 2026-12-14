@@ -71,10 +71,15 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    after the land and the cars (`SkyRig.SkyQueue`, with the horizon's hills pinned to the far plane), so the
    cloud work is only paid for where the sky shows (14 Dec 2026). Over a burning city (`LookPreset.Smoke`, page 1),
    columns of smoke rise from behind the skyline (`OLD_SkySmoke`; see WORLD.md, "A burning city"). At night, as L7: a
-   clear, dark navy sky, a Milky Way with a bright clumped core and a dark lane of dust down it, a dense star field,
-   and a moon that lights only the sky right round it. The Milky Way is grey-white with a warm heart, clumped along
-   its length, and turned (`LookPreset.SkyTurn`) to rise across the view ahead of the car as it does in L7 and L2,
-   not behind it; the stars and constellations turn with it (`NightSky`, shared with the preview).
+   clear, dark navy sky, a Milky Way, a dense star field, and a moon that lights only the sky right round it. The
+   Milky Way (14 Dec 2026, after the Unity tour showed it as a few soft blobs) is a river of star clouds, grainy
+   down to a fraction of a degree, its edges wandering. Thin threads of dust cross it in patches, and the Great Rift
+   runs dark and ragged just off its middle. It swells and warms toward the galaxy's core in Sagittarius
+   (`NightSky.MilkyCore`, 17 degrees from Scorpius along the band). It is grey-white, warm at the core, and turned
+   (`LookPreset.SkyTurn`) to rise across the view ahead of the car as it does in L7 and L2, not behind it; the stars
+   and constellations turn with it (`NightSky`, shared with the preview). All of it is 3D noise on the view
+   direction (`OLD_SkyFbm3`, each octave turned so no two line up), and it is only worked out within 18 degrees of
+   the band.
 5. **The palette** (`Palette.cs`) was measured off the references: Illinois' golden afternoon from L1, L2 and L10
    (sky #BBB6C1 to #FCC39E, warm brown shade, peach haze; the fill warmed so the road's shade is brown as L1's,
    not purple); the Oklahoma night from L7 and L2 (a dark navy sky over a dark warm-grey land, a faint grey-blue moon

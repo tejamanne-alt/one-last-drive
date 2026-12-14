@@ -23,6 +23,7 @@ Shader "OneLastDrive/ComicSky"
         _Stars ("Stars visibility", Float) = 0
         _StarsBoost ("Stars boost", Float) = 0
         _MilkyNormal ("Milky Way plane normal", Vector) = (0,0,1,0)
+        _MilkyCore ("Milky Way core direction", Vector) = (0,0,1,0)
         _LineColor ("Constellation line", Color) = (0.95,0.96,1,1)
         _Fade ("Fade", Float) = 1
         _Draw ("Draw-on progress", Float) = 1

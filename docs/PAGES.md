@@ -356,6 +356,13 @@ tests, not played). The chase camera; the Stallion.
   - Not built yet: the radio's beat for the rhythm drifts.
 - **Frame 5's two mesas** stand on the horizon where the panel's camera looks (`LandDef.MesasFrom` 100 to
   `MesasTo` 170 degrees). The first Unity check found the horizon a flat ridge there.
+- **The caprock, 14 Dec 2026** (the owner: "Analyze each and every level"): the high plain ends at an escarpment
+  facing west-south-west (`LandDef.ScarpFrom` 3,479 to `ScarpTo` 4,149 m, `ScarpFacing` 250 degrees; WORLD.md,
+  "Escarpment"), and the run ends on the plain 43 m below it. The Unity tour found the panel looking at a dark red
+  bank: away from the road the land had risen back to the high plain's height. Now the panel looks over the dark
+  plain to the mesas, with the Milky Way rising from the right (RENDERING.md, the night sky).
+- **Still open:** the Unity tour measured the night land at L* 25 to 32, where the night look was tuned to 15 or 16
+  on 30 Nov 2026. The cloud preview can't show it (it lights the night land a third as bright as the game).
 - **The overlook** (stop there to start it): Cal teaches June to change gear in the empty car park. Then he sleeps
   an hour, the first time since Pontiac, and June keeps watch under the whole sky, the dead moving far off on the plain
   below. The overlook's camera drifts up to the sky while they talk.

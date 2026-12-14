@@ -94,6 +94,15 @@ On tight bends:
     country, so nothing is planted on them, and `TheLandNeverStandsInWalls` covers the land within 100 m of the road,
     short of them. The Unity check of 1 Dec 2026 found open, flat desert at 2,500 m: "nothing closes in". Until 14 Dec
     2026 the walls rose as one smooth bank with noise in their height, and read as rounded orange humps.
+  - **Escarpment** (`LandDef.ScarpFrom`, `ScarpTo`, `ScarpFacing`; page 6's caprock, 14 Dec 2026). The high plain
+    ends at a line midway between the main road's rim and foot, facing `ScarpFacing`, and the land falls from the
+    road's height at the rim to its height at the foot (`Landscape.Scarp`): a level rim, a sheer band of cap rock a
+    quarter of the height, steep red slopes ribbed with gullies, a narrow bench, lower slopes and a long foot easing
+    into the plain. The line wanders in headlands and bays by up to 175 m. Its face is rough country. The buttes
+    stand only on the low plain. Near the road the land follows the road as everywhere else: the land's height grid
+    (`Lie`) keeps how open each point is, and only there does the escarpment's own height replace the grid's rounded
+    copy of it. Until then the land far from page 6's road rose to the road's mean height, 32 m, and the panel looked
+    at a dark red bank where frame 5 has the plain and its mesas.
   - **Rock paint** (`OLD_PaintRock` in `ComicGroundPaint.cginc`, every butte, mesa and canyon wall): the cliffs are
     buff sandstone in beds 2 to 8 m thick, cream and rust by turns, cut by vertical joints, with desert varnish
     hanging in dark streaks from the beds' tops. The talus under them is darker and redder, rilled straight down.

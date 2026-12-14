@@ -678,6 +678,7 @@ def main():
     setu(sky, "_MoonMode", 1.0 if moon else 0.0)
     setu(sky, "_Stars", float(lk["stars"]))
     setu(sky, "_MilkyNormal", tuple(lk.get("milkyNormal", [0.42, 0.5, 0.76])) + (0.0,))     # the game's, NightSky.MilkyNormal
+    setu(sky, "_MilkyCore", tuple(lk.get("milkyCore", [0.0, 0.3, -0.95])) + (0.0,))         # NightSky.MilkyCore
     setu(sky, "_Clouds", tuple(lk.get("clouds", [0.0, 0.5, 0.3, 3.0])))
     smoke = tuple(lk.get("smoke", [0.0, 0.0, 0.0, 0.0]))
     setu(sky, "_OLD_Smoke", smoke)

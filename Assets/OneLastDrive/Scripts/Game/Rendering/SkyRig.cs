@@ -120,6 +120,8 @@ namespace OneLastDrive.Game.Rendering
             foreach (var c in _constellations.Values) if (c.Renderer != null) c.Renderer.transform.localRotation = _turn;
             Vector3 mn = NightSky.MilkyNormal(p);
             _domeMat.SetVector("_MilkyNormal", new Vector4(mn.x, mn.y, mn.z, 0f));
+            Vector3 mc = NightSky.MilkyCore(p);
+            _domeMat.SetVector("_MilkyCore", new Vector4(mc.x, mc.y, mc.z, 0f));
             _domeMat.SetVector("_Clouds", p.Clouds);
             Shader.SetGlobalVector("_OLD_Smoke", p.Smoke);   // the sky's columns and the horizon's fires (ComicHorizon)
             _starMat.SetFloat(StarsId, _stars);

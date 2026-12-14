@@ -542,6 +542,20 @@ namespace OneLastDrive.Game
             return Turn(p.SkyTurn, new Vector3(n.x / len, n.y / len, n.z / len));
         }
 
+        /// <summary>
+        /// The galaxy's core, in Sagittarius: on the band 17 degrees from Scorpius toward Cygnus, as the real centre lies
+        /// from Antares, turned as the look turns the sky. The Milky Way swells and warms toward it (ComicSkyPaint).
+        /// </summary>
+        public static Vector3 MilkyCore(LookPreset p)
+        {
+            Vector3 a = Scorpius, b = Cygnus;
+            float dot = a.x * b.x + a.y * b.y + a.z * b.z;
+            var t = new Vector3(b.x - a.x * dot, b.y - a.y * dot, b.z - a.z * dot);           // along the band from a
+            float len = System.MathF.Sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
+            float ang = 17f * (System.MathF.PI / 180f), c = System.MathF.Cos(ang), s = System.MathF.Sin(ang) / len;
+            return Turn(p.SkyTurn, new Vector3(a.x * c + t.x * s, a.y * c + t.y * s, a.z * c + t.z * s));
+        }
+
         /// <summary>v turned by Euler angles (degrees) as Unity's Quaternion.Euler turns it: about z, then x, then y.</summary>
         public static Vector3 Turn(Vector3 euler, Vector3 v)
         {
