@@ -555,6 +555,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* a highlight is a picture of the light: a light hidden in cloud makes broad highlights. Anything that falls past the lens fades out before it gets close enough to fill the frame.
 - *Covers:* every shiny surface on pages 3 and 4; the rain on both. Seen in the preview (the glints are gone). The rain is not drawn in the preview. Not yet seen in Unity.
 
+**G22. The preview drew the bridges from behind (14 Dec 2026).**
+- *What:* in Unity's tour the Chain of Rocks truss on page 3 was near black (L* 1.4); the preview drew it mid grey (L* 31) and so gave no warning. Everything else in the same frame matched within a few L*.
+- *Why:* the bridges are two-sided quads in Core's winding, which is Unity's. The preview's GL front face is set for the baked models, which are wound the other way, so it culled the face toward the camera and drew its back twin, whose normal faces away: no sun, the wrong side's fill, and the full rim light. Mirroring z for GL doesn't change a triangle's turn on screen, so the setting that suits one source is wrong for the other. Unity was right: steel of sRGB 0.25 is near black under the rain's fill light.
+- *Fix:* the preview turns each bridge triangle before drawing (`render_look.py`), and the steel is repainted to frame 3's blue-grey, sRGB (0.6, 0.63, 0.66) (`BridgeFrame.Steel`).
+- *Rule:* when the preview and Unity disagree on one kind of mesh only, suspect how that mesh reaches the preview (its winding, normals or material) before the light. Check a two-sided mesh in the preview from the side that should be lit.
+- *Covers:* page 3's truss and rails; page 1's Skyway parapets, which the preview had drawn from behind as well. Seen in the preview (truss L* 3 before the repaint, matching Unity; then mid grey). Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**
