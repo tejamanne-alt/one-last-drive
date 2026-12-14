@@ -155,19 +155,22 @@ namespace OneLastDrive.Core
 
         public static LevelDef Build(int number)
         {
+            LevelDef def;
             switch (number)
             {
-                case 1: return Level01Skyway.Build();
-                case 2: return Level02Pontiac.Build();
-                case 3: return Level03ChainOfRocks.Build();
-                case 6: return Level06Caprock.Build();
-                case 4: return Level04Storm.Build();
-                case 5: return Level05Shamrock.Build();
-                case 7: return Level07OldTown.Build();
-                case 8: return Level08BlackCanyon.Build();
-                case 9: return Level09SantaMonica.Build();
+                case 1: def = Level01Skyway.Build(); break;
+                case 2: def = Level02Pontiac.Build(); break;
+                case 3: def = Level03ChainOfRocks.Build(); break;
+                case 6: def = Level06Caprock.Build(); break;
+                case 4: def = Level04Storm.Build(); break;
+                case 5: def = Level05Shamrock.Build(); break;
+                case 7: def = Level07OldTown.Build(); break;
+                case 8: def = Level08BlackCanyon.Build(); break;
+                case 9: def = Level09SantaMonica.Build(); break;
                 default: return null;
             }
+            def.ClearPanelView();
+            return def;
         }
 
         public static string Name(int number)

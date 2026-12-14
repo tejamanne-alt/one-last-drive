@@ -90,10 +90,15 @@ namespace OneLastDrive.Core.Levels
             };
             // Stucco under red tile, palms in the yards (TownZone.Coastal; 14 Dec 2026, for the Midwest's brick and clapboard).
             def.Land.Towns.Add(new TownZone { Name = "Los Angeles", S0 = 700f, S1 = 3500f, Depth = 160f, Coastal = true });
-            def.Land.Towns.Add(new TownZone { Name = "Santa Monica", S0 = 3620f, S1 = ShoreS - 120f, Depth = 140f, Downtown = true, Coastal = true });
-            // The Pacific: everything past the shore, straight across the road's last heading.
+            // (Ending at the bluff's edge, where the beach begins: until 14 Dec 2026 its last houses stood out over it.)
+            def.Land.Towns.Add(new TownZone { Name = "Santa Monica", S0 = 3620f, S1 = PierS - 20f, Depth = 140f, Downtown = true, Coastal = true });
+            // The Pacific: everything past the shore, straight across the road's last heading, and Santa Monica's beach
+            // along it, from the foot of the bluff to the water (RiverDef.ShoreRise). The bluff's top is where the pier
+            // leaves it, so the pier crosses its face as an abutment would (with the beach's back at the pier's start, the
+            // land fell 12 m in a step where the road left the ground for the deck: 14 Dec 2026).
             var shore = main.Sample(ShoreS);
-            var sea = new RiverDef { Width = 6000f, Level = 0f, Depth = 10f, Banks = 24f, Sea = true };
+            float bluff = (main.Sample(PierS).Position.Y - RiverDef.BeachRise) / RiverDef.BluffSlope;
+            var sea = new RiverDef { Width = 6000f, Level = 0f, Depth = 10f, Banks = ShoreS - PierS - bluff, Sea = true };
             var mid = new Vector2(shore.Position.X, shore.Position.Z) + shore.Tangent * 3000f;
             for (float t = -7000f; t <= 7000f; t += 100f) sea.Points.Add(mid + shore.Right * t);
             def.Land.Rivers.Add(sea);
@@ -147,13 +152,35 @@ namespace OneLastDrive.Core.Levels
             // ---------------- the boulevard (3600 - 4400): quiet, the sea at the end of it
             // Street lights and palms by turns, a palm every 32 m each side: the tall, slender fan palms of the city's
             // boulevards, in three heights (Game/Palm.cs; the owner's Meshy palm of 2 Dec 2026 drew as broken shards).
-            for (float s = 3640f; s < HandOffS + 200f; s += 32f)
+            for (float s = 3640f; s + 16f < PierS; s += 32f)     // to the bluff's edge (past it they stood on the beach)
             {
                 k.Prop("street_light", s, main.HalfWidth + main.Shoulder + 1.5f, 0f, false);
                 k.Prop("street_light", s + 16f, -(main.HalfWidth + main.Shoulder + 1.5f), 180f, false);
                 k.Prop(SceneryPlan.PalmKind(Noise.Value2D(s * 0.31f, 1f, 9) * 0.5f + 0.5f), s + 16f, main.HalfWidth + main.Shoulder + 2.5f, s * 7f, false);
                 k.Prop(SceneryPlan.PalmKind(Noise.Value2D(s * 0.31f, 2f, 9) * 0.5f + 0.5f), s, -(main.HalfWidth + main.Shoulder + 2.5f), s * 11f, false);
             }
+            // Palisades Park: a row of tall fan palms along the bluff's top either side of the pier, the city's skyline
+            // from the beach and the pier (the bluff stood bare behind the sand: review of 14 Dec 2026). Each stands 5 m
+            // back from the edge, found on the land itself, since the edge wanders (RiverDef.BluffWander). Out to 1.4 km,
+            // further apart the further off (the side view's long lens sees the bluff 600 m and more along the shore).
+            var land = new Landscape(def);
+            for (float d = 40f; d < 1400f; d += 15f + d * 0.02f)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float dd = side * (d + 5f * Noise.Value2D(d * 0.13f, side, 21)), s = PierS - 80f;
+                    for (; s < PierS + 20f; s += 2f)
+                    {
+                        var here = main.WorldAt(s, dd);
+                        var on = main.WorldAt(s + 4f, dd);
+                        if (land.Height(on.X, on.Z) < land.Height(here.X, here.Z) - 1.6f) break;   // over 0.4 m a metre: the edge
+                    }
+                    float pick = Noise.Value2D(d * 0.21f, side * 3f, 22) * 0.5f + 0.5f;
+                    k.Prop(pick < 0.2f ? "palm_fan" : "palm_fan_tall", s - 5f, dd, d * 13f + side * 40f, false, 0.9f + 0.25f * pick);
+                }
+            // Lifeguard towers on the sand, facing the sea, 55 to 75 m up from the water and a couple of hundred metres
+            // apart: the beach read as a flat sheet from the pier with nothing on it to give its size (14 Dec 2026).
+            foreach (float d in new[] { -660f, -430f, -230f, 42f, 250f, 480f })
+                k.Prop("lifeguard_tower", ShoreS - 55f - 20f * (Noise.Value2D(d * 0.07f, 3f, 23) * 0.5f + 0.5f), d, 8f * Noise.Value2D(d, 4f, 23), false);
             k.Checkpoint(3700, "The boulevard");
 
             // ---------------- hand-off (4400 - End): the ramp down, the pier over the water, the Ferris wheel

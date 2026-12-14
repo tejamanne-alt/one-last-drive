@@ -272,6 +272,8 @@ static class LandPreview
         sb.Append("\"verge\":").Append(C(colors.Verge)).Append(",\"vergeMottle\":").Append(F(colors.VergeMottle)).Append(',');
         sb.Append("\"gravel\":").Append(C(colors.Gravel)).Append(",\"gravelHalf\":").Append(F(Landscape.FarmRoadHalf)).Append(',');
         sb.Append("\"margin\":").Append(C(colors.Margin)).Append(",\"lawn\":").Append(C(colors.Lawn)).Append(",\"lot\":").Append(C(colors.Lot)).Append(",\"wild\":").Append(C(colors.Wild)).Append(',');
+        var sea = land.Def.Rivers.Find(r => r.Sea);     // the beach's sand and the sea's level, as LandPainter.Bind
+        sb.Append("\"sand\":").Append(C(colors.Sand)).Append(",\"seaLevel\":").Append(F(sea != null ? sea.Level : -1e4f)).Append(',');
         sb.Append("\"night\":").Append(def.Time == TimeOfDay.Night ? "true" : "false").Append(',');
         sb.Append("\"wet\":").Append(def.Wet ? "true" : "false").Append(',');
         sb.Append("\"open\":").Append(F(land.OpenKind)).Append(',');

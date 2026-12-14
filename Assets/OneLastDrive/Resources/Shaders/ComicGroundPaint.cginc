@@ -17,6 +17,7 @@
 //   _OLD_LandLawn     rgb a farmyard's or a house's lawn
 //   _OLD_LandLot      rgb town ground: lots, yards, cinders
 //   _OLD_LandWild     rgb rough country: scrub and rock (the buttes)
+//   _OLD_LandSand     rgb a sea's beach, dry; w the sea's level (-10000: no sea)
 //   _OLD_LandDetail   x rows, furrows and the close detail on (1 on every tier), y field edge ink, z rock strata,
 //                     w open land (Landscape.Open: no fields or farm roads; scrub dotted over the ground): 1 the
 //                       desert's bare ground, 2 the coast's dry grass (Landscape.OpenKind)
@@ -36,6 +37,7 @@ float4 _OLD_LandMargin;
 float4 _OLD_LandLawn;
 float4 _OLD_LandLot;
 float4 _OLD_LandWild;
+float4 _OLD_LandSand;
 float4 _OLD_LandDetail;
 float4 _OLD_CropLayer[8];
 float4 _OLD_LandLayers;
@@ -189,6 +191,25 @@ float3 OLD_PaintRock(float3 wp, float2 g, float3 N, float mot, float foot, float
     float3 slope = ground * float3(0.97, 0.84, 0.82) * (1.0 + 0.45 * face.z) * (1.0 + 0.18 * bed * _OLD_LandDetail.z);
 
     return lerp(lerp(ground, slope, talus), rock, cliff);
+}
+
+// The sea's beach (RiverDef.ShoreRise: 3 m over the water at its back, BeachRise; page 9's Santa Monica, where grass and
+// cottonwoods ran to the water's edge until 14 Dec 2026): pale dry sand, mottled, wind-rippled close by; a line of dry
+// weed and shells at the high-water mark; darker, smooth wet sand where the swash runs up, out wet for the caller to
+// make a mirror of (the swash's film of water holds the sky: the wet band read as flat mauve paint from the pier, 14 Dec
+// 2026). h: metres over the water.
+float3 OLD_PaintSand(float2 g, float h, float mot, float near, inout float2 hg, out float wet)
+{
+    float3 dry = _OLD_LandSand.rgb * (0.93 + 0.14 * mot) * (0.96 + 0.08 * OLD_ValueNoise(g / 1.3));
+    float ph = (g.y + 1.6 * OLD_ValueNoise(g / 7.0)) / 0.5 * 6.2831853;     // ripples half a metre apart, wavering
+    dry *= 1.0 + 0.06 * sin(ph) * near;
+    float2 rip = float2(0.0, 0.1 * cos(ph) * near);
+    wet = 1.0 - smoothstep(0.3, 0.75, h + 0.15 * OLD_ValueNoise(g / 9.0));
+    float wrack = 1.0 - smoothstep(0.0, 0.1, abs(h - 0.95 - 0.2 * OLD_ValueNoise(g / 15.0)));
+    // (In clumps a few metres long, soft-edged: 0.8 m blobs read as a line of handwriting from above, 14 Dec 2026.)
+    dry *= 1.0 - 0.22 * wrack * smoothstep(0.3, 0.7, OLD_ValueNoise(g / 2.5)) * (0.7 + 0.3 * OLD_ValueNoise(g / 0.7));
+    hg = lerp(rip, hg * 0.2, wet);
+    return lerp(dry, _OLD_LandSand.rgb * float3(0.52, 0.5, 0.48), wet);
 }
 
 // The ground's colour at a world position, and its normal bent by the ground's small relief (furrows and ridges,
@@ -380,6 +401,15 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink, ou
     {
         col = lerp(col, OLD_PaintRock(wp, g, N, mot, foot, fwRock), wildAmt);
     }
+    // The sea's beach, its rough ground under the sand up to its back (OLD_PaintSand).
+    float sandH = wp.y - _OLD_LandSand.w;
+    float sand = saturate(mask.w) * (1.0 - smoothstep(2.4, 3.3, sandH)), sandWet = 0.0;
+    if (sand > 0.001)
+    {
+        float2 hgS = hg;
+        col = lerp(col, OLD_PaintSand(g, sandH, mot, near, hgS, sandWet), sand);
+        hg = lerp(hg, hgS, sand);
+    }
     ink *= 1.0 - wildAmt;
     water *= (1.0 - wildAmt) * (1.0 - open) * (1.0 - saturate(mask.x + mask.y + mask.z));
 
@@ -413,6 +443,8 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink, ou
     water *= saturate(_OLD_Wet.x);
     col *= 1.0 - 0.55 * water;
     hg *= 1.0 - water;
+    // The beach's wet sand mirrors the sky too (already dark and smooth: OLD_PaintSand).
+    water = max(water, sand * sandWet * 0.85);
 
     // The relief's slope, from the survey grid's axes back to the world's, bends the normal.
     float2 hw = float2(hg.x * c + hg.y * s, -hg.x * s + hg.y * c);

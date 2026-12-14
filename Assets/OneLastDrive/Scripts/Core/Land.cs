@@ -108,7 +108,7 @@ namespace OneLastDrive.Core
         public float Width = 24f;     // the water, bank to bank, metres
         public float Level;           // the water's surface, metres
         public float Depth = 2.5f;    // the bed's deepest, below the surface
-        public float Banks = 12f;     // rough ground beside the water each side, where nothing is planted
+        public float Banks = 12f;     // rough ground beside the water each side, where nothing is planted; the sea's beach
         public bool Sea;              // open sea (page 9's Pacific): blue, its waves the same every way, not a river's run
         /// <summary>Wooded bluffs along one bank (page 3's Missouri shore: frame 3's wooded hills over the river), metres high; 0 none.</summary>
         public float Bluffs;
@@ -116,6 +116,29 @@ namespace OneLastDrive.Core
         public int BluffSide = 1;
         /// <summary>How steeply the banks fall to the water, metres a metre: they reach as far out as the land's height needs.</summary>
         public const float BankSlope = 0.45f;
+        /// <summary>How high the back of the sea's beach stands over the water, metres (ComicGroundPaint.cginc's sand: keep in step).</summary>
+        public const float BeachRise = 3f;
+        /// <summary>
+        /// How steeply the bluff behind the sea's beach rises, metres a metre, and how far its foot wanders in and out
+        /// (ShoreRise): Santa Monica's palisades are a steep, rilled face, bayed and spurred, not a river's even bank
+        /// (page 9's bluff stood as a smooth, straight 0.45 ramp: review of 14 Dec 2026). 0.7, under the 0.8 that stands in
+        /// walls near a road (CoreTests.TheLandNeverStandsInWalls), steep enough for the ground's rilled talus paint.
+        /// </summary>
+        public const float BluffSlope = 0.7f, BluffWander = 12f;
+
+        /// <summary>
+        /// How high the land is cut to <paramref name="x"/> metres past the water's edge, over the edge: a river's banks
+        /// rise at BankSlope; the sea's beach (Banks wide) rises 1 in 13 from the water and flattens to BeachRise at its
+        /// back, then its bluff rises at BluffSlope from a foot <paramref name="wander"/> metres further out (-1 to 1 of
+        /// BluffWander). (Page 9's golden grass and cottonwoods ran down to the Pacific's edge, where Santa Monica has a
+        /// beach 180 m wide: review of 14 Dec 2026.)
+        /// </summary>
+        public float ShoreRise(float x, float wander = 0f) => Sea
+            ? BeachRise * (1f - MathX.Exp(-x / 40f)) + BluffSlope * MathX.Max(0f, x - Banks - wander * BluffWander)
+            : BankSlope * x;
+
+        /// <summary>How far past the water's edge the land may be cut where it stands <paramref name="h"/> metres over the edge.</summary>
+        public float ShoreReach(float h) => Sea ? Banks + BluffWander + MathX.Max(0f, h - BeachRise) / BluffSlope : MathX.Max(0f, h) / BankSlope;
         public float Half => Width * 0.5f;
         /// <summary>How far past the water the bluffs reach before they have fallen back to the land (Bluff).</summary>
         public const float BluffReach = 1400f;
@@ -549,12 +572,16 @@ namespace OneLastDrive.Core
             {
                 float d = r.Distance(x, z);
                 float edge = r.Level - 0.3f;
-                if (d > r.Half + MathX.Max(0f, h - edge) / RiverDef.BankSlope + 2f) continue;
+                if (d > r.Half + r.ShoreReach(h - edge) + 2f) continue;
                 float u = d / MathX.Max(0.1f, r.Half);
-                // The bed under the water; the banks up from just under its edge at a steady slope, as far out as the
+                // The bed under the water; the banks up from just under its edge (RiverDef.ShoreRise), as far out as the
                 // land's height needs (a bank of fixed width stood in walls where the land is 8 m over the water), meeting
                 // the land in a soft crest.
-                float cut = d <= r.Half ? r.Level - r.Depth * (1f - u * u) - 0.3f : SoftMin(h, edge + RiverDef.BankSlope * (d - r.Half), 1.5f);
+                // The sea's bluff in bays and spurs some 150 m apart, smaller gullies between (RiverDef.BluffSlope); straight
+                // where a road meets it, so the bluff's top stays where the level put it (page 9's pier leaves from it).
+                float wander = r.Sea ? (ValueNoise(x / 160f, z / 160f) * 1.3f + ValueNoise(x / 55f + 9.1f, z / 55f) * 0.7f - 1f)
+                                       * MathX.SmoothStep(40f, 100f, n.Found ? n.Dist : 1e4f) : 0f;
+                float cut = d <= r.Half ? r.Level - r.Depth * (1f - u * u) - 0.3f : SoftMin(h, edge + r.ShoreRise(d - r.Half, wander), 1.5f);
                 if (n.Found && !OnBridge(n)) cut = MathX.Max(cut, n.Y - 0.05f - 0.5f * MathX.Max(0f, n.Dist - n.Half - n.Shoulder - 1f));
                 h = MathX.Min(h, cut);
             }
@@ -745,7 +772,9 @@ namespace OneLastDrive.Core
             float wet = 0f;   // a river's banks and bed: rough ground, nothing planted in it
             foreach (var r in Def.Rivers)
             {
-                wet = MathX.Max(wet, 1f - MathX.SmoothStep(r.Half + r.Banks * 0.6f, r.Half + r.Banks + 8f, r.Distance(x, z)));
+                // (The sea's beach to its back, and its bluff behind fading to the land over 45 m: a smooth grass bank
+                // there read as a dam's.)
+                wet = MathX.Max(wet, 1f - MathX.SmoothStep(r.Half + r.Banks * (r.Sea ? 1f : 0.6f), r.Half + r.Banks + (r.Sea ? 45f : 8f), r.Distance(x, z)));
                 if (r.Bluffs > 0f) { r.Bluff(x, z, out float woods); wet = MathX.Max(wet, woods); }   // the bluffs' woods
             }
             wet = MathX.Max(wet, MathX.SmoothStep(0f, 0.06f, Canyon(x, z)));   // the canyon's talus and walls: red rock
@@ -826,6 +855,13 @@ namespace OneLastDrive.Core
         }
 
         /// <summary>True in a river's water, or within <paramref name="margin"/> metres of its edge.</summary>
+        /// <summary>On the sea's beach or in the sea (RiverDef.Sea): sand, where nothing stands.</summary>
+        public bool OnBeach(float x, float z)
+        {
+            foreach (var r in Def.Rivers) if (r.Sea && r.Distance(x, z) < r.Half + r.Banks + 8f) return true;
+            return false;
+        }
+
         public bool InWater(float x, float z, float margin = 0f)
         {
             foreach (var r in Def.Rivers) if (r.Distance(x, z) < r.Half + margin) return true;
