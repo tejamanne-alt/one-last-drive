@@ -149,11 +149,27 @@ On tight bends:
 - **A city's skyline** on the horizon (`LandDef.SkylineFrom`, `SkylineTo`): tower silhouettes across a range of
   bearings, in the middle layer of the horizon, so the city stands at that bearing wherever the car is (page 1's
   Chicago, until it has a model).
-- **The city is painted as a city** (kind 3 in `ComicHorizonPaint.cginc`): its towers stand on their own ring 2.4 km
-  out, with little haze. They have flat facades facing you, dark against the sky, with scattered lit windows. The
-  Unity check of 30 Nov 2026 found them drawn as rock walls (kind 2), small and washed out. The horizon is sampled
-  every eighth of a degree (`HorizonPlan.Segments`, 2,880): at half a degree each 0.9-degree tower was one or two
-  samples and drew as a spike (the owner's recording of 1 Dec 2026).
+- **The city is painted as a city** (kind 3 in `ComicHorizonPaint.cginc`), in two depths: a denser block of lower
+  towers 3 km out, paler in the haze, and downtown 2.4 km out in front (`HorizonPlan.Towers`). Each building stands in
+  its own slot (1.2 degrees downtown, 0.8 behind; `Layer.Cell`). Most step back as they rise, once or twice, some
+  carry a lantern on top and a quarter a mast, and a few downtown reach 400 m among many lower ones. The shader tells
+  the buildings apart by their slot: each is glass or stone, lighter or darker, and most are seen corner-on, one face
+  lit by the low sun and one in shade. A few rooms are lit, dim amber, two floors at a time, with a darker band of
+  plant floors every 40 to 70 m. City rings are drawn square, each sample's height held to the next (`Horizon.Ring`);
+  joined sample to sample, the setbacks sloped and the towers drew as rounded bullets. The horizon is sampled every
+  eighth of a degree (`HorizonPlan.Segments`, 2,880). History: drawn as rock walls until 30 Nov 2026, as spikes at
+  half-degree samples until 1 Dec, and as one row of flat grey blocks until 14 Dec (the Unity tour).
+- **Steel mills** on the horizon (`LandDef.MillsFrom`, `MillsTo`; `HorizonPlan.Mills`): long low halls in blocks,
+  blast furnaces over them and stacks 55 to 95 m up, one sample wide. Page 1's Calumet mills stand at 246° to 281°,
+  their stacks against the setting sun.
+- **A burning city** (`LookPreset.Smoke`: two bearings, how many columns, how dark): columns of smoke rise in the sky
+  from behind the skyline, bending downwind and billowing out as they rise, their feet lit orange
+  (`OLD_SkySmoke` in `ComicSkyPaint.cginc`). Fires glow along the city's foot in patches (`ComicHorizonPaint.cginc`).
+  Page 1 has five columns over 250° to 318°.
+- **Mountains** (a range, kind 0 above 60 m): spurs run down from the crest, each lit on the sun's side and shaded on
+  the other, with ravines between; they drew as flat grey cut-outs at page 7's dawn in the Unity tour of 14 Dec 2026.
+  **Mesa strata** are beds of uneven thickness and contrast that pinch out along the wall; a single sine of 5.7 m
+  drew even stripes like scanlines across pages 7's and 8's far mesas.
 - **Tiles.** A quadtree of square tiles round the camera, 64 m (4 m cells) near it and coarser out to 2.6 km, with
   skirts; a hole along the highway where the strip beside the road is drawn finely instead (WorldView). The hole
   stops at the road's two ends (`LandTiles.PastEnds`), where the strip stops too. Until 14 Dec 2026 it went on round

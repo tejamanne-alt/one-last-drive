@@ -239,14 +239,15 @@ static class LandPreview
           .Append(",\"paper\":").Append(C(look.Paper)).Append(",\"grade\":").Append(C(look.GradeTint)).Append(",\"saturation\":").Append(F(look.GradeSaturation))
           .Append(",\"neon\":").Append(F(look.NeonBoost.maxColorComponent)).Append(",\"stars\":").Append(F(look.Stars)).Append(",\"moon\":").Append(look.Moon ? "true" : "false")
           .Append(",\"exposure\":").Append(F(look.Exposure)).Append(",\"contrast\":").Append(F(look.Contrast))
-          .Append(",\"clouds\":[").Append(F(look.Clouds.x)).Append(',').Append(F(look.Clouds.y)).Append(',').Append(F(look.Clouds.z)).Append(',').Append(F(look.Clouds.w)).Append("]},");
+          .Append(",\"clouds\":[").Append(F(look.Clouds.x)).Append(',').Append(F(look.Clouds.y)).Append(',').Append(F(look.Clouds.z)).Append(',').Append(F(look.Clouds.w)).Append(']')
+          .Append(",\"smoke\":[").Append(F(look.Smoke.x)).Append(',').Append(F(look.Smoke.y)).Append(',').Append(F(look.Smoke.z)).Append(',').Append(F(look.Smoke.w)).Append("]},");
         sb.Append("\"horizon\":[");
         var layers = HorizonPlan.For(land.Def);
         for (int i = 0; i < layers.Length; i++)
         {
             var L = layers[i];
             if (i > 0) sb.Append(',');
-            sb.Append("{\"dist\":").Append(F(L.Dist)).Append(",\"kind\":").Append(L.Kind).Append(",\"haze\":").Append(F(L.Haze)).Append(",\"color\":").Append(C(colors.Silhouettes[Math.Min(L.Shade, colors.Silhouettes.Length - 1)])).Append(",\"h\":[");
+            sb.Append("{\"dist\":").Append(F(L.Dist)).Append(",\"kind\":").Append(L.Kind).Append(",\"haze\":").Append(F(L.Haze)).Append(",\"cell\":").Append(F(L.Cell)).Append(",\"color\":").Append(C(colors.Silhouettes[Math.Min(L.Shade, colors.Silhouettes.Length - 1)])).Append(",\"h\":[");
             for (int j = 0; j < L.Height.Length; j++) { if (j > 0) sb.Append(','); sb.Append(F(L.Height[j])); }
             sb.Append("]}");
         }

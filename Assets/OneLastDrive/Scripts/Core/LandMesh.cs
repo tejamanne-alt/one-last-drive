@@ -311,6 +311,7 @@ namespace OneLastDrive.Core
             public float Haze;      // how far into the haze its colour goes, 0..1
             public int Shade;       // which of the style's silhouette colours, 0 near .. 2 far
             public int Kind;        // how ComicHorizon lights it: 0 swells, 1 a tree line, 2 buttes and mesas, 3 a city
+            public float Cell;      // a city's slot, degrees: ComicHorizon tells one building from the next by it
             public float[] Height;  // metres, at Segments + 1 azimuths round the circle
         }
 
@@ -342,15 +343,21 @@ namespace OneLastDrive.Core
             int seed = def.Seed * 31 + 7;
             if (def.SkylineTo > def.SkylineFrom)
             {
-                float a0 = def.SkylineFrom * MathX.Deg2Rad, a1 = def.SkylineTo * MathX.Deg2Rad;
-                return new[]
+                float a0 = def.SkylineFrom * MathX.Deg2Rad, a1 = def.SkylineTo * MathX.Deg2Rad, pad = 4f * MathX.Deg2Rad;
+                var city = new List<Layer>
                 {
                     Make(5200f, 0.76f, 2, 1, az => 3f + 4f * Wave(az, seed + 3, 18f)),
-                    // The city: nearer and clearer than the hills, its towers painted as a city (kind 3), not rock.
                     Make(3200f, 0.6f, 2, 0, az => 5f + 6f * Wave(az, seed + 2, 14f)),
-                    Make(2400f, 0.32f, 0, 3, az => Towers(az, a0, a1, seed + 5)),
+                    // The city in two depths, painted as a city (kind 3), not rock: a denser block of lower towers
+                    // behind, paler in the haze, and downtown in front (one row of towers alike had read as grey
+                    // cut-outs in the Unity tour of 14 Dec 2026).
+                    Cells(Make(3000f, 0.5f, 1, 3, az => Towers(az, a0 - pad, a1 + pad, seed + 9, 0.8f, 0.6f)), 0.8f),
+                    Cells(Make(2400f, 0.32f, 0, 3, az => Towers(az, a0, a1, seed + 5, 1.2f, 1f)), 1.2f),
                     Make(2000f, 0.42f, 0, 1, az => TreeLine(az, seed + 1)),
                 };
+                if (def.MillsTo > def.MillsFrom)
+                    city.Insert(4, Cells(Make(2200f, 0.3f, 0, 3, az => Mills(az, def.MillsFrom * MathX.Deg2Rad, def.MillsTo * MathX.Deg2Rad, seed + 11)), 1.1f));
+                return city.ToArray();
             }
             if (def.Style == LandStyle.Desert && def.SeaTo > def.SeaFrom)
             {
@@ -426,6 +433,8 @@ namespace OneLastDrive.Core
             return new Layer { Dist = dist, Haze = haze, Shade = shade, Kind = kind, Height = hs };
         }
 
+        private static Layer Cells(Layer l, float deg) { l.Cell = deg; return l; }
+
         /// <summary>Smooth noise round the circle (periodic, 0..1): about <paramref name="lobes"/> swells to the turn.</summary>
         private static float Wave(float az, int seed, float lobes)
         {
@@ -436,18 +445,58 @@ namespace OneLastDrive.Core
         }
 
         /// <summary>
-        /// A city's towers between bearings a0 and a1 (radians): flat-topped blocks of 30 to 90 m, taller toward the
-        /// middle of the range where downtown is, a few of them reaching 300 m.
+        /// A city's towers between bearings a0 and a1 (radians), one to a slot of <paramref name="cellDeg"/> with a street
+        /// either side: blocks of 30 to 90 m, and toward the middle of the range, where downtown is, taller ones, a few to 400 m, most
+        /// stepping back as they rise (tiers at 62% and 82% of their height, each narrower), some with a lantern on top
+        /// and a quarter with a mast. (A flat-topped block per slot, all one width, read as grey cut-outs in the Unity
+        /// tour of 14 Dec 2026, where frame 1 has a tall, detailed skyline.)
         /// </summary>
-        private static float Towers(float az, float a0, float a1, int seed)
+        private static float Towers(float az, float a0, float a1, int seed, float cellDeg, float scale)
+        {
+            if (az < a0 || az > a1) return 0f;
+            float u = az / (cellDeg * MathX.Deg2Rad);
+            int slot = (int)System.Math.Floor(u);
+            // Downtown's swell taken at the tower's middle, so its roof is level (taken pixel by pixel, the roofs sloped).
+            float t = ((slot + 0.5f) * cellDeg * MathX.Deg2Rad - a0) / (a1 - a0);
+            float core = MathX.SmoothStep(0f, 0.35f, t) * MathX.SmoothStep(1f, 0.6f, t);
+            float h = Landscape.Hash12(slot * 1.7f, seed * 0.37f);
+            if (h < 0.18f) return 0f;   // a gap between towers
+            float x = MathX.Abs(u - slot - 0.5f) * 2f;                                       // 0 mid-tower, 1 the slot's edge
+            float w = 0.92f - 0.2f * Landscape.Hash12(slot * 2.3f, seed * 0.53f);           // the tower's width in the slot
+            if (x > w) return 0f;
+            float tall = Landscape.Hash12(slot * 3.1f, seed * 0.11f + 5f);
+            float H = scale * (30f + 60f * h + core * (50f + 270f * tall * tall * tall));   // a few supertalls among many
+            if (H < 110f) return H;
+            // Two setbacks, one or none, each tier a good part of the width (five tiers to a tower, a sample or two each,
+            // drew as staircase pyramids in the preview of 14 Dec 2026); on top a lantern, a mast or nothing.
+            float r = Landscape.Hash12(slot * 4.7f, seed * 0.29f), tiers = Landscape.Hash12(slot * 6.1f, seed * 0.67f);
+            if (tiers > 0.35f && x > w * 0.66f) return H * 0.62f;
+            if (tiers > 0.7f && x > w * 0.4f) return H * 0.82f;
+            float sample = Segments / 360f * cellDeg;                                          // samples to a slot
+            if (r < 0.3f && x < w * 0.22f) return H * 1.06f;                                   // a lantern
+            return r > 0.75f && x < 1f / sample ? H * 1.22f : H;                               // a mast, one sample wide
+        }
+
+        /// <summary>
+        /// The steel mills by the lake south of the city (page 1's Calumet, frame 1's smoke): long low halls in blocks,
+        /// blast furnaces standing over them, and stacks, one sample wide, 55 to 95 m up (LandDef.MillsFrom).
+        /// </summary>
+        private static float Mills(float az, float a0, float a1, int seed)
         {
             if (az < a0 || az > a1) return 0f;
             float t = (az - a0) / (a1 - a0);
-            float core = MathX.SmoothStep(0f, 0.35f, t) * MathX.SmoothStep(1f, 0.6f, t);
-            int slot = (int)System.Math.Floor(az / (0.9f * MathX.Deg2Rad));
-            float h = Landscape.Hash12(slot * 1.7f, seed * 0.37f);
-            if (h < 0.18f) return 0f;   // a gap between towers
-            return 30f + 60f * h + core * (120f + 200f * Landscape.Hash12(slot * 3.1f, seed * 0.11f + 5f));
+            float ends = MathX.SmoothStep(0f, 0.08f, t) * MathX.SmoothStep(1f, 0.92f, t);
+            float u = az / (1.1f * MathX.Deg2Rad);
+            int slot = (int)System.Math.Floor(u);
+            float f = u - slot, sample = Segments / 360f * 1.1f;
+            float hall = Wave(az, seed, 90f) > 0.42f ? 14f + 10f * Landscape.Hash12(slot * 1.3f, seed * 0.7f) : 4f;
+            float r = Landscape.Hash12(slot * 5.1f, seed * 0.23f);
+            float h = hall;
+            if (r < 0.25f && MathX.Abs(f - 0.5f) < 1.2f / sample) h = 48f;                      // a blast furnace
+            for (int k = 0; k < 2; k++)
+                if (Landscape.Hash12(slot * 7.3f + k, seed * 0.41f) < 0.45f && MathX.Abs(f - 0.3f - 0.4f * k) < 0.5f / sample)
+                    h = 55f + 40f * Landscape.Hash12(slot * 9.7f + k, seed * 0.17f);            // a stack
+            return h * ends;
         }
 
         /// <summary>

@@ -174,11 +174,12 @@ float3 OLD_PaintRock(float3 wp, float2 g, float3 N, float mot, float foot, float
     float3 fz = OLD_RockFace(wp.z + 311.0, bedY, max(fw.z, 1e-3));
     float3 face = lerp(fx, fz, wz);
 
-    // Cliff: buff sandstone over the red (paler and less orange than the slope), its beds cream and rust by turns,
-    // then the joints and the varnish.
+    // Cliff: buff sandstone over the red (a little paler and less orange than the slope), its beds cream and rust by
+    // turns, then the joints and the varnish. (At 1.5 times the ground and a beds' swing of 0.45, the walls drew pale
+    // cream in the Unity tour of 14 Dec 2026, where frame 8's cliffs are warm orange-red.)
     float lum = dot(base, float3(0.3, 0.59, 0.11));
-    float3 rock = lerp(base, lum * float3(1.2, 1.0, 0.8), 0.35) * 1.5;
-    rock *= 1.0 + 0.45 * bed * _OLD_LandDetail.z;
+    float3 rock = lerp(base, lum * float3(1.2, 1.0, 0.8), 0.2) * 1.12;
+    rock *= 1.0 + 0.3 * bed * _OLD_LandDetail.z;
     rock = lerp(rock, rock * float3(1.06, 1.08, 1.14), saturate(bed * 3.0) * _OLD_LandDetail.z);
     rock *= 1.0 - 0.38 * face.y;
     rock = lerp(rock, base * float3(0.42, 0.36, 0.36), face.x * 0.75);

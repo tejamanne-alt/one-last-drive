@@ -19,6 +19,9 @@ float4 _MilkyNormal;
 // heaps, 2 a low rain deck, 3 a storm's roof, 4 high wisps of cirrus), y how much of the sky they cover, z how dark
 // their undersides are, w the layer's height in km.
 float4 _Clouds;
+// A burning city's smoke (Palette's LookPreset.Smoke): x, y the bearings its columns rise between (degrees from north
+// toward east, as LandDef's skyline), z how many, w how dark.
+float4 _OLD_Smoke;
 
 float OLD_SkyHash(float3 p)
 {
@@ -145,6 +148,37 @@ float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
     return lerp(col, cloud, a);
 }
 
+// Frame 1's burning city: columns of smoke rising from behind the skyline, leaning with the wind, billowing out as
+// they rise; their feet lit orange by the fires, their edge toward the sun lit by it. Sizes in degrees of the view.
+float3 OLD_SkySmoke(float3 d, float3 col, float3 sd, float time)
+{
+    float az = degrees(atan2(d.x, d.z));
+    float e = degrees(asin(saturate(d.y)));
+    float sunAz = degrees(atan2(sd.x, sd.z));
+    float3 smoke = lerp(col, float3(0.14, 0.11, 0.11), _OLD_Smoke.w);
+    for (int i = 0; i < 6; i++)
+    {
+        if (i >= (int)_OLD_Smoke.z) break;
+        float c = lerp(_OLD_Smoke.x, _OLD_Smoke.y, (i + 0.2 + 0.6 * OLD_SkyHash(float3(i, 3.1, 7.7))) / _OLD_Smoke.z);
+        float top = 8.0 + 8.0 * OLD_SkyHash(float3(i, 1.7, 2.3));
+        float rise = saturate(e / top);
+        float da = az - (c + e * 0.15 + e * e * 0.03);      // round the column's axis, bending downwind
+        da -= 360.0 * round(da / 360.0);
+        float width = 1.0 + e * 0.16 + rise * rise * 2.2;
+        float billow = OLD_SkyNoise(float2(az * 0.6 + i * 17.0, e * 0.6 - time * 0.15)) * 0.6
+                     + OLD_SkyNoise(float2(az * 1.5 + i * 5.0, e * 1.5 - time * 0.3)) * 0.4;
+        float x = da / width + (billow - 0.5) * 0.8;
+        float body = (1.0 - smoothstep(0.35, 1.0, abs(x))) * (1.0 - smoothstep(0.6, 1.0, rise)) * (0.65 + 0.35 * billow);
+        float sun = sunAz - c;
+        sun -= 360.0 * round(sun / 360.0);
+        float3 lit = smoke * (0.75 + 0.5 * billow)
+                   + _DiscColor.rgb * saturate(x * sign(sun)) * 0.18 * billow
+                   + float3(1.0, 0.42, 0.12) * exp(-e / 1.5) * 0.6;
+        col = lerp(col, lit, body * 0.95);
+    }
+    return col;
+}
+
 float3 OLD_SkyDome(float3 d, float time)
 {
     float y = d.y;
@@ -170,6 +204,7 @@ float3 OLD_SkyDome(float3 d, float time)
 
     // The page's own clouds (OLD_SkyClouds).
     if (y > 0.0) col = OLD_SkyClouds(d, col, sd, sunSide, time);
+    if (_OLD_Smoke.z > 0.5 && y > -0.01 && y < 0.45) col = OLD_SkySmoke(d, col, sd, time);
 
     // The Milky Way, as L7 has it: a bright, clumped river of light with a dark lane of dust down it, warm white at
     // its heart and cool grey-white at its edges, in a faint glow either side; the sky away from it stays dark navy (a

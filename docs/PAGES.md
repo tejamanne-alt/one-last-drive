@@ -133,8 +133,12 @@ level select, the save file and the trophy case"). It's built into `GameFlow.Dra
   smoky orange low in the west, the sun 4 degrees up, a warm brown haze for the skyline to stand in.
 - **The look, 1 Dec 2026** (the owner's recording beside frame 1): the haze is a lilac grey from 250 m to 6 km, not
   a brown from 80 m that buried the city, and the sky lighter, as frame 1's. The skyline's towers draw as towers, not
-  spikes (see WORLD.md, "A city's skyline"). Still to come: the Calumet's mills and smokestacks, and Chicago's own
-  brick bungalows and two-flats, where the South Side streets have small-town frame houses now.
+  spikes (see WORLD.md, "A city's skyline").
+- **The city burning, 14 Dec 2026** (the owner: "an artful escape"): downtown stepped and varied, with masts and lit
+  rooms, a lower block behind it, the Calumet's mills and stacks against the sun at 246° to 281°, five columns of
+  smoke bending north on the wind, and fires glowing along the city's foot (WORLD.md, "Steel mills", "A burning
+  city"). Still to come: Chicago's own brick bungalows and two-flats, where the South Side streets have small-town
+  frame houses now.
 - **The toll plaza's booths** are the owner's `toll_booth` (2 Dec 2026): two on their islands, the outer lanes closed by jersey barriers.
 - **Test:** `PlaythroughTests.Page1TheLongWayOutIsCompletable`: about 2.5 minutes. The robot weaves the whole jam
   almost unmarked. Drifting, it spends 11 s sideways.

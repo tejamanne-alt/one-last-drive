@@ -5,12 +5,12 @@
 // horizon's layers were flat cut-outs of one colour each, and Oklahoma's buttes read as cardboard. Each ring is still a
 // silhouette at its true distance (its profile's height by azimuth, HorizonPlan), but now lit as the land it stands
 // for, from the profile's height and slope at each point and the sun's direction:
-//   - a city's towers (kind 3; page 1's Chicago): flat facades facing the eye, dark against the sky, scattered lit
-//     windows, the sides turned to the sun a shade lighter (they drew as rock walls until 30 Nov 2026);
+//   - a city (kind 3; page 1's Chicago and its mills): each building its own make, glass or stone, seen corner-on with
+//     one face to the sun and one in shade, lit rooms, plant floors; fires along its foot when it burns;
 //   - buttes and mesas (kind 2): a pale talus apron at the foot, cliff walls banded with strata and cut by gullies,
 //     a dark caprock at the top; flanks lit or shaded by which way they face the sun, a bright rim when it's behind;
 //   - tree lines (kind 1): lumpy crowns, lit on top and dark at their feet, gaps between them;
-//   - swells (kind 0): gentle slopes lit by the sun, with patchy fields;
+//   - swells (kind 0): gentle slopes lit by the sun, with patchy fields; a range's mountains cut into lit spurs;
 // then all of it fades into the haze by its layer's distance, the low ground more. At night the sun's strength (w)
 // falls toward 0 and each ring goes back to its plain silhouette colour.
 
@@ -19,6 +19,8 @@
 
 float4 _OLD_SunTowardC;     // xyz toward the sun (or moon), w how strongly it lights the far land (0..1)
 float4 _OLD_SunColC;        // its colour (linear, about 1 at its brightest channel)
+float4 _OLD_Smoke;          // a burning city's smoke (Palette's LookPreset.Smoke): bearings from, to (degrees), columns, darkness
+float _HorizonCell;         // a city's slot, degrees (HorizonPlan.Layer.Cell): which building a pixel is on
 
 float OLD_HHash(float2 p)
 {
@@ -72,12 +74,25 @@ float3 OLD_HorizonColor(float3 base, float3 haze, float hazeAmt, float az01, flo
 
     if (kind > 2.5)
     {
-        // A city's towers: flat facades facing the eye; a tower's edge, where the profile steps, turned to the side.
-        n = normalize(-dir + along * clamp(-slope * 3.0, -1.2, 1.2));
-        float2 cell = float2(floor(s * 0.25), floor(h * 0.3));
-        float window = step(0.5, frac(s * 0.25)) * step(0.45, frac(h * 0.3)) * step(0.78, OLD_HNoise(cell))
-                     * min(OLD_HKeep(4.0, fs), OLD_HKeep(3.3, fh));
-        albedo = base * 0.6 + float3(1.0, 0.8, 0.5) * window * 0.3 * (1.0 - rimEdge);
+        // A city: each building in its own slot round the ring (HorizonPlan's Towers and Mills), its own make, glass
+        // or stone, lighter or darker. Most are seen corner-on, two faces, one turned to each side, so the low sun
+        // lights one and leaves the other in shade; a third stand square to the eye. Rooms lit here and there in pairs
+        // of floors, a darker band of plant floors every 40 to 70 m, glass mirroring the haze. (One flat facade colour
+        // for the whole city read as grey cut-outs in the Unity tour of 14 Dec 2026, against frame 1's detailed skyline.)
+        float cu = az01 * 360.0 / max(_HorizonCell, 0.01);
+        float id = floor(cu), fx = frac(cu);
+        float tone = OLD_HHash(float2(id, 7.3)), glass = step(0.55, OLD_HHash(float2(id, 2.9)));
+        float side = (fx < 0.3 + 0.4 * OLD_HHash(float2(id, 5.1)) ? -0.8 : 0.8) * step(0.33, OLD_HHash(float2(id, 8.7)));
+        n = normalize(-dir + along * (side + clamp(-slope * 3.0, -1.2, 1.2)));
+        float keep = min(OLD_HKeep(6.0, fs), OLD_HKeep(7.6, fh));
+        float lights = step(0.93, OLD_HHash(float2(floor(s / 6.0), floor(h / 7.6)) + id * 13.0))
+                     * step(0.3, frac(s / 6.0)) * step(0.35, frac(h / 7.6)) * keep;
+        float bandP = 40.0 + 30.0 * OLD_HHash(float2(id, 1.9));
+        float band = step(0.93, frac(h / bandP + tone)) * OLD_HKeep(bandP * 0.07, fh);
+        float3 face = lerp(base * (0.42 + 0.3 * tone), haze * 0.6 + base * 0.2, glass * 0.3);
+        // (The rooms dim and amber, few: at 1 in 5 and near white they speckled the towers with dots, which the owner
+        // has ruled out.)
+        albedo = face * (1.0 - 0.35 * band) * (1.0 + float3(0.5, 0.22, 0.0) * lights * (1.0 - rimEdge));
     }
     else if (kind > 1.5)
     {
@@ -90,8 +105,12 @@ float3 OLD_HorizonColor(float3 base, float3 haze, float hazeAmt, float az01, flo
         float3 nTalus = normalize(-dir * 0.55 + up * 0.8 + along * (-slope * 0.5));
         n = normalize(lerp(nTalus, nWall, wall));
         // The wall's strata, its gullies' shade, the caprock's dark band; the talus paler, dusted.
-        float bands = 0.86 + 0.14 * OLD_HKeep(5.7, fh) * sin(h * 1.1 + OLD_HFbm(float2(s * 0.003, 3.1), fs * 0.003) * 6.0)
-                    + 0.06 * OLD_HKeep(1.1, fh) * (OLD_HNoise(float2(s * 0.01, h * 0.9)) - 0.5);
+        // Beds of uneven thickness, some bold and some faint, warped and pinching out along the wall. (A sine of one
+        // period, 5.7 m, drew even stripes like a screen's scanlines across page 7's and 8's far mesas; preview,
+        // 14 Dec 2026.)
+        float hb = h / 11.0 + OLD_HFbm(float2(s * 0.003, 3.1), fs * 0.003) * 3.0;
+        float bands = 0.88 + 0.26 * OLD_HKeep(11.0, fh) * (OLD_HNoise(float2(hb, 7.0)) - 0.5)
+                    + 0.12 * OLD_HKeep(3.7, fh) * (OLD_HNoise(float2(hb * 3.0, s * 0.004)) - 0.5);
         float gullyShade = 1.0 - 0.4 * smoothstep(0.52, 0.72, gully);
         float cap = smoothstep(0.86, 0.93, u) * cliff;
         float3 wallCol = albedo * bands * gullyShade * lerp(1.0, 0.72, cap);
@@ -107,9 +126,13 @@ float3 OLD_HorizonColor(float3 base, float3 haze, float hazeAmt, float az01, flo
     }
     else
     {
-        // Swells: gentle slopes, fields and pasture in patches.
-        n = normalize(-dir * 0.5 + up * 0.85 + along * (-slope * 0.6));
-        albedo *= 0.92 + 0.16 * OLD_HFbm(float2(s * 0.008, u * 3.0), fs * 0.008);
+        // Swells: gentle slopes, fields and pasture in patches. A range's mountains (its crest far above the swells):
+        // spurs running down from the crest, each lit on the sun's side and shaded on the other, ravines between, as
+        // frame 7's Sandias stand at dawn (they drew as flat grey cut-outs in the Unity tour of 14 Dec 2026).
+        float mtn = smoothstep(60.0, 220.0, top);
+        float spur = OLD_HFbm(float2(s * 0.006 + h * 0.002, h * 0.0016), max(fs * 0.006, fh * 0.002));
+        n = normalize(-dir * 0.5 + up * lerp(0.85, 0.4, mtn) + along * (-slope * 0.6 + (spur - 0.5) * 3.2 * mtn));
+        albedo *= (0.92 + 0.16 * OLD_HFbm(float2(s * 0.008, u * 3.0), fs * 0.008)) * (1.0 - 0.25 * mtn * smoothstep(0.55, 0.75, spur));
     }
 
     // The light: around the silhouette's own colour (its average), the lit side brighter and warmer, the shade
@@ -121,6 +144,14 @@ float3 OLD_HorizonColor(float3 base, float3 haze, float hazeAmt, float az01, flo
     float3 col = albedo * lerp(float3(1.0, 1.0, 1.0), lightK, _OLD_SunTowardC.w);
     float behind = pow(saturate(dot(dir, L) * 1.2), 3.0);
     col += base * warm * rimEdge * behind * 0.6 * _OLD_SunTowardC.w;
+    // A burning city (LookPreset.Smoke over its bearings): fires glowing along its foot, in patches.
+    if (kind > 2.5 && _OLD_Smoke.z > 0.5)
+    {
+        float azd = az01 * 360.0;
+        float inside = smoothstep(_OLD_Smoke.x - 4.0, _OLD_Smoke.x, azd) * smoothstep(_OLD_Smoke.y + 4.0, _OLD_Smoke.y, azd);
+        float fire = smoothstep(0.5, 0.8, OLD_HNoise(float2(s * 0.012, 2.0))) * exp(-abs(h) / 40.0);
+        col += float3(1.0, 0.42, 0.12) * fire * inside * 0.8;
+    }
     // Aerial perspective: the ring's distance, and a little more down low where the air is thickest.
     float hz = saturate(hazeAmt + (1.0 - hazeAmt) * 0.12 * (1.0 - u));
     return lerp(col, haze, hz);

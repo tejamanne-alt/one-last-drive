@@ -290,7 +290,7 @@ namespace OneLastDrive.Game
                 go.transform.SetParent(_go.transform, false);
                 go.AddComponent<MeshFilter>().sharedMesh = Ring(L, target);
                 var mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = ComicMaterials.HorizonLayer(li, L.Kind, L.Haze, L.Dist);
+                mr.sharedMaterial = ComicMaterials.HorizonLayer(li, L.Kind, L.Haze, L.Dist, L.Cell);
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
                 mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
@@ -309,27 +309,32 @@ namespace OneLastDrive.Game
             int seg = HorizonPlan.Segments;
             float k = Radius / L.Dist;
             float step = Mathf.PI * 2f / seg * L.Dist;      // metres along the ring at its true distance, per segment
-            var v = new List<Vector3>(seg * 2 + 2);
-            var cols = new List<Color>(seg * 2 + 2);
-            var uv0 = new List<Vector2>(seg * 2 + 2);
-            var uv1 = new List<Vector2>(seg * 2 + 2);
-            var t = new List<int>(seg * 6);
-            for (int i = 0; i <= seg; i++)
+            var v = new List<Vector3>(seg * 4 + 2);
+            var colors = new List<Color>(seg * 4 + 2);
+            var uv0 = new List<Vector2>(seg * 4 + 2);
+            var uv1 = new List<Vector2>(seg * 4 + 2);
+            var t = new List<int>(seg * 12);
+            // A city's buildings stand square: each sample's height held to the next, so the profile steps there.
+            // (Joined sample to sample, every setback sloped and the towers drew as rounded bullets; preview, 14 Dec 2026.)
+            bool square = L.Kind == 3;
+            int cols = square ? seg * 2 : seg + 1;
+            for (int c2 = 0; c2 < cols; c2++)
             {
+                int i = square ? (c2 + 1) / 2 : c2;
                 float az = i / (float)seg * Mathf.PI * 2f;
                 var dir = new Vector3(Mathf.Sin(az), 0f, Mathf.Cos(az));
-                float top = L.Height[i];
-                float slope = (L.Height[Mathf.Min(seg, i + 1)] - L.Height[Mathf.Max(0, i - 1)]) / (step * ((i > 0 && i < seg) ? 2f : 1f));
+                float top = square ? L.Height[c2 / 2] : L.Height[i];
+                float slope = square ? 0f : (L.Height[Mathf.Min(seg, i + 1)] - L.Height[Mathf.Max(0, i - 1)]) / (step * ((i > 0 && i < seg) ? 2f : 1f));
                 v.Add(dir * Radius + Vector3.up * (top * k));
                 v.Add(dir * Radius + Vector3.down * (60f * k));
-                cols.Add(c);
-                cols.Add(c);
+                colors.Add(c);
+                colors.Add(c);
                 uv0.Add(new Vector2(i / (float)seg, top));
                 uv0.Add(new Vector2(i / (float)seg, -60f));
                 uv1.Add(new Vector2(top, slope));
                 uv1.Add(new Vector2(top, slope));
             }
-            for (int i = 0; i < seg; i++)
+            for (int i = 0; i < cols - 1; i++)
             {
                 int a = i * 2, b = a + 1, cc = a + 2, d = a + 3;
                 t.Add(a); t.Add(cc); t.Add(b);
@@ -337,7 +342,7 @@ namespace OneLastDrive.Game
             }
             var m = new Mesh { name = "OLD_Horizon" };
             m.SetVertices(v);
-            m.SetColors(cols);
+            m.SetColors(colors);
             m.SetUVs(0, uv0);
             m.SetUVs(1, uv1);
             m.SetTriangles(t, 0);

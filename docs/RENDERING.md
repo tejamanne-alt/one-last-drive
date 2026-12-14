@@ -69,7 +69,8 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    smearing into streaks; its finest noise fades out where a pixel is too big to hold it; a heap's sunward side
    is lit by the sun and its belly by the sky; the rain and storm decks are lit by the sky alone. The sky is drawn
    after the land and the cars (`SkyRig.SkyQueue`, with the horizon's hills pinned to the far plane), so the
-   cloud work is only paid for where the sky shows (14 Dec 2026). At night, as L7: a
+   cloud work is only paid for where the sky shows (14 Dec 2026). Over a burning city (`LookPreset.Smoke`, page 1),
+   columns of smoke rise from behind the skyline (`OLD_SkySmoke`; see WORLD.md, "A burning city"). At night, as L7: a
    clear, dark navy sky, a Milky Way with a bright clumped core and a dark lane of dust down it, a dense star field,
    and a moon that lights only the sky right round it. The Milky Way is grey-white with a warm heart, clumped along
    its length, and turned (`LookPreset.SkyTurn`) to rise across the view ahead of the car as it does in L7 and L2,

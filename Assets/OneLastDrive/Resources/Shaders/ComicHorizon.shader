@@ -11,6 +11,7 @@ Shader "OneLastDrive/ComicHorizon"
         _HorizonKind ("Kind (0 swells, 1 tree line, 2 buttes)", Float) = 0
         _HorizonHaze ("Haze (0..1)", Float) = 0.5
         _HorizonDist ("True distance (m)", Float) = 3000
+        _HorizonCell ("A city's slot (degrees)", Float) = 1
     }
 
     SubShader

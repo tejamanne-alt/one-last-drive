@@ -31,6 +31,7 @@ namespace OneLastDrive.Game
         public float Contrast;           // the film's contrast, times ComicPostFX.Contrast (0 or 1: as it is)
         public string PrintLut;          // the print's colour table, Resources/Looks/print_<name>: "day" (L1 to L11), "night" (L7)
         public Vector4 Clouds;           // the sky's clouds (ComicSkyPaint.cginc, OLD_SkyClouds): kind, cover, darkness, height km (Deck)
+        public Vector4 Smoke;            // a burning city's smoke (OLD_SkySmoke) and fires (ComicHorizon): bearings from, to, columns, darkness
     }
 
     /// <summary>The colours of a level's land (ComicGround's globals, and the vertex colours its fallback shows).</summary>
@@ -223,6 +224,9 @@ namespace OneLastDrive.Game
                     p.FogStart = 250f; p.FogEnd = 6000f; p.Stars = 0f; p.Headlights = false;
                     // Frame 1's broken layer of stratocumulus, lit orange from under on the sun's side, lilac away from it.
                     p.Clouds = Deck(CloudKind.Layered, 0.58f, 0.35f, 2.5f);
+                    // Frame 1's city burning: five columns of smoke over the towers and the mills (Level01Skyway's
+                    // skyline, 285 to 325 degrees, and mills, 246 to 281), leaning north on the wind.
+                    p.Smoke = new Vector4(250f, 318f, 5f, 0.8f);
                     break;
                 case "oklahoma":
                 case "oklahoma_night":

@@ -668,6 +668,8 @@ def main():
     setu(sky, "_Stars", float(lk["stars"]))
     setu(sky, "_MilkyNormal", tuple(lk.get("milkyNormal", [0.42, 0.5, 0.76])) + (0.0,))     # the game's, NightSky.MilkyNormal
     setu(sky, "_Clouds", tuple(lk.get("clouds", [0.0, 0.5, 0.3, 3.0])))
+    smoke = tuple(lk.get("smoke", [0.0, 0.0, 0.0, 0.0]))
+    setu(sky, "_OLD_Smoke", smoke)
     ctx.vertex_array(sky, [(quad, "2f", "in_xy")]).render()
     if lk["stars"] > 0.01:
         rng = np.random.default_rng(66)
@@ -719,8 +721,8 @@ def main():
         for i in range(n):
             for j in (i, i + 1):
                 a0 = j / n * 2 * math.pi
-                top = hs[j]
-                slope = (hs[min(n, j + 1)] - hs[max(0, j - 1)]) / (step * (2 if 0 < j < n else 1))
+                top = hs[i] if layer.get("kind") == 3 else hs[j]   # a city's buildings stand square (Horizon.Ring)
+                slope = 0.0 if layer.get("kind") == 3 else (hs[min(n, j + 1)] - hs[max(0, j - 1)]) / (step * (2 if 0 < j < n else 1))
                 px, pz = eye[0] + math.sin(a0) * 50, eye[2] + math.cos(a0) * 50
                 ring.append(((px, cy + top * k, pz), (j / n, top, top, slope)))
                 ring.append(((px, cy - 60 * k, pz), (j / n, -60.0, top, slope)))
@@ -732,6 +734,8 @@ def main():
         setu(hprog_h, "_HorizonKind", float(layer.get("kind", 0)))
         setu(hprog_h, "_HorizonHaze", float(layer["haze"]))
         setu(hprog_h, "_HorizonDist", float(layer["dist"]))
+        setu(hprog_h, "_HorizonCell", float(layer.get("cell", 1.0)))
+        setu(hprog_h, "_OLD_Smoke", smoke)
         ctx.vertex_array(hprog_h, [(ctx.buffer(arr.tobytes()), "3f 3f 4f", "in_pos", "in_col", "in_hz")]).render()
 
     ctx.enable(moderngl.DEPTH_TEST)

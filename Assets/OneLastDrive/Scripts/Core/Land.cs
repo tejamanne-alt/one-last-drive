@@ -65,6 +65,8 @@ namespace OneLastDrive.Core
         /// horizon's own distance, so it stands at that bearing wherever the car is. Both 0: none.
         /// </summary>
         public float SkylineFrom, SkylineTo;
+        // Steel mills on the horizon between these bearings, degrees: halls, furnaces and stacks (page 1's Calumet).
+        public float MillsFrom, MillsTo;
         // The sea (page 9's Pacific): between these bearings, degrees, the horizon is the water's flat line, no hills.
         public float SeaFrom, SeaTo;
         // Two great mesas on the horizon between these bearings, degrees, one near each end (page 6's frame 5: the

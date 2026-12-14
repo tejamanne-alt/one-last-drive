@@ -121,6 +121,7 @@ namespace OneLastDrive.Game.Rendering
             Vector3 mn = NightSky.MilkyNormal(p);
             _domeMat.SetVector("_MilkyNormal", new Vector4(mn.x, mn.y, mn.z, 0f));
             _domeMat.SetVector("_Clouds", p.Clouds);
+            Shader.SetGlobalVector("_OLD_Smoke", p.Smoke);   // the sky's columns and the horizon's fires (ComicHorizon)
             _starMat.SetFloat(StarsId, _stars);
             _highlightMat.SetFloat(StarsId, Mathf.Max(_stars, 0.6f));
             _starRenderer.enabled = _stars > 0.01f;

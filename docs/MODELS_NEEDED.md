@@ -66,7 +66,7 @@ restyles them: when the owner's Meshy models come, `tools/blender/meshy_import.p
 | 5, Tail-whip | The Dust Kings' buggy: a sand-rail dune buggy, roll cage, big rear tyres | The Rust Saints' raider | `Vehicles.cs`: `KingsBuggy`, `Model = SaintsRaider` |
 | 5, Tail-whip | A canopy light for the station's "last bulb", flickering on | None yet: the station has no light | `Level05Shamrock.cs`, the station |
 | 1, The long way out | Chicago's skyline: the Loop's towers, seen 2 to 3 km off at sunset | Tower silhouettes on the horizon at the city's bearing (`LandDef.SkylineFrom`/`SkylineTo`, `HorizonPlan.Towers`) | `Level01Skyway.cs`: `SkylineFrom = 285f` |
-| 1, The long way out | Smoke rising from the city's stacks, and fires burning behind on the South Side | None yet | `Level01Skyway.cs` |
+| 1, The long way out | Smoke rising from the city's stacks, and fires burning behind on the South Side | Smoke columns in the sky and fires along the skyline's foot (`LookPreset.Smoke`, `OLD_SkySmoke`); the mills on the horizon (`LandDef.MillsFrom`) | `Palette.cs` (`chicago`), `Level01Skyway.cs` |
 | 1, The long way out | A city bus with words spray-painted on its roof | The words are painted on the road (`LevelKit.Words`) | `Level01Skyway.cs`: `k.Words(...)` |
 | 1, The long way out | A jackknifed truck across the ramp | The Halvorsen semi and its trailer | `Level01Skyway.cs`: `halvorsen_titan18` |
 | 6, Lights off | Nothing new: the barn, the overlook sign and the land's own caprock do it | (none) | |
