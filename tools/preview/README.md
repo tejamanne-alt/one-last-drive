@@ -14,7 +14,9 @@ shader code, compiled HLSL to SPIR-V with glslang and to GLSL with SPIRV-Cross, 
   the frame has it, at the frame's lens (render at the page's end to compare with its colour-script frame); and
   `side`: a side-on page's camera as `SideRig.Rail` places it while driving (21 m out, its standing lens), for the
   background behind the car; and `bend`: a side-on page's trackside camera through the bend round that spot, as
-  SideRig stands it, looking down on the car and the road (how page 5's land over its road was found).
+  SideRig stands it, looking down on the car and the road (how page 5's land over its road was found); and `drone`
+  and `crane`: those shots' cameras as `ShotCamera.Pose` places them (the crane half way up), to judge the land and
+  the road from above.
   `PREVIEW_TIME=Dawn` draws it at another hour (a page that shifts its look, as page 7 to dawn).
 - `render_look.py` draws the view as the game does, at the phone's resolution (2868 x 1320): the sky
   (`ComicSkyPaint.cginc`), the land (`ComicGroundPaint.cginc`), the road (`ComicRoadPaint.cginc`) and the models (as

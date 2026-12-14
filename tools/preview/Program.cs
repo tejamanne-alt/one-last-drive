@@ -1,7 +1,7 @@
 // Exports a view of a level for render_look.py: the land's tiles and the strip beside the road (Core's LandTiles and
 // RoadStrip), the road (Core's RoadSurface), the towns' streets, the scenery and props, Cal's car in its lane, the
 // horizon's layers and the look (Game/Palette.cs), all as the game builds them.
-//   dotnet run --project tools/preview -- <page 1-9, or 0 for the old Springfield> <main-road metres> <out dir> [chase|high|farm|tree|panel|side|bend]
+//   dotnet run --project tools/preview -- <page 1-9, or 0 for the old Springfield> <main-road metres> <out dir> [chase|high|drone|crane|farm|tree|panel|side|bend]
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -164,6 +164,13 @@ static class LandPreview
             var side = new Vector3(f.Right.X, 0f, f.Right.Y);
             eye = car - fwd * 160f + side * 60f + new Vector3(0f, 95f, 0f);
             at = car + fwd * 420f;
+        }
+        if (a.Length > 3 && (a[3] == "drone" || a[3] == "crane"))
+        {
+            // A shot's camera as ShotCamera poses it (the crane half way up), at its lens: to judge the land from above.
+            ShotCamera.Pose(new ShotDef { Kind = a[3] == "drone" ? ShotKind.Drone : ShotKind.Crane }, default, 0.5f, car, f.Yaw,
+                out eye, out at, out float vfov);
+            hfov = 2f * MathF.Atan(MathF.Tan(vfov * 0.5f * MathF.PI / 180f) * 2868f / 1320f) * 180f / MathF.PI;
         }
 
         // Ground: the land's tiles round the camera and the strip beside the road, as WorldView streams them.
