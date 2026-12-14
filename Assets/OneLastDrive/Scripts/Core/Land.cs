@@ -71,6 +71,13 @@ namespace OneLastDrive.Core
         /// horizon's own distance, so it stands at that bearing wherever the car is. Both 0: none.
         /// </summary>
         public float SkylineFrom, SkylineTo;
+        /// <summary>
+        /// A city's streets (page 1's Chicago) from CityFrom to CityTo metres off the road: its grid of blocks laid with
+        /// whole block sides of flats and bungalows, works and tanks by the rivers (TownPlan.LayCity), its ground town
+        /// ground (TownAt), and on the horizon low roofs, not trees. Both 0: none. (Frame 1 has streets of brick from
+        /// the Skyway to the towers, where the panel showed green fields: review of 14 Dec 2026.)
+        /// </summary>
+        public float CityFrom, CityTo;
         // Steel mills on the horizon between these bearings, degrees: halls, furnaces and stacks (page 1's Calumet).
         public float MillsFrom, MillsTo;
         // The sea (page 9's Pacific): between these bearings, degrees, the horizon is the water's flat line, no hills.
@@ -892,11 +899,28 @@ namespace OneLastDrive.Core
             return null;
         }
 
+        /// <summary>How much a point is town ground, 0..1: a town's (StripAt) or the city's (CityAt).</summary>
+        public float TownAt(float x, float z) => MathX.Max(StripAt(x, z), CityAt(x, z));
+
         /// <summary>
-        /// How much a point is town ground, 0..1: within a town's depth of the road along its stretch. Past the ends the
-        /// distance runs from the end points, so a town's ground rounds off there.
+        /// How much a point is the city's ground (LandDef.CityFrom), 0..1: from 15 m off the road, so no field or verge
+        /// grass lies between the highway and its streets, out past the last blocks.
         /// </summary>
-        public float TownAt(float x, float z)
+        public float CityAt(float x, float z)
+        {
+            if (Def.CityTo <= Def.CityFrom) return 0f;
+            // (Far off, the road's 100 m points are near enough, and a fine search out to 300 m for every vertex of the
+            // land isn't needed.)
+            float off = _roads.CoarseDistance(x, z);
+            if (off < 400f) off = OffRoad(x, z);
+            return MathX.SmoothStep(15f, 45f, off) * (1f - MathX.SmoothStep(Def.CityTo + 150f, Def.CityTo + 350f, off));
+        }
+
+        /// <summary>
+        /// How much a point is a town's ground, 0..1: within a town's depth of the road along its stretch. Past the ends
+        /// the distance runs from the end points, so a town's ground rounds off there.
+        /// </summary>
+        public float StripAt(float x, float z)
         {
             float best = 0f;
             var p = new Vector2(x, z);

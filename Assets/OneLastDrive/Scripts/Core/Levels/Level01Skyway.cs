@@ -76,6 +76,9 @@ namespace OneLastDrive.Core.Levels
                 FarmChance = 0f,
                 TreeLines = 0.15f,
                 SkylineFrom = 285f, SkylineTo = 325f,   // the Loop's towers, west-north-west of the bridge's top
+                // The South Side and the East Side on Chicago's grid from the highway out to 1.5 km, the works and tank
+                // farms along the Calumet, as frame 1 has the city under the towers (it was farmland until 14 Dec 2026).
+                CityFrom = 30f, CityTo = 1500f,         // the first rows 50 m out, behind the verge's weeds
                 MillsFrom = 246f, MillsTo = 281f,       // the mills by the lake, their stacks against the sun
             };
             def.Land.Towns.Add(new TownZone { Name = "South Side", S0 = 0f, S1 = 800f, Depth = 160f });

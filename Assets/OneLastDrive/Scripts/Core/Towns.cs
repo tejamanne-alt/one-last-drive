@@ -87,6 +87,129 @@ namespace OneLastDrive.Core
             }
             if (def.Land == null) return;
             foreach (var t in def.Land.Towns) Lay(t);
+            LayCity();
+        }
+
+        // ------------------------------------------------------------------ the city (LandDef.CityFrom)
+
+        // Chicago's grid: blocks a sixteenth of a mile east to west and an eighth north to south between the streets'
+        // centre lines, so the land's section roads, on the mile lines, run down its streets; each block's lots back to
+        // back across an alley down its middle, LotDepth deep from the street, a row model (r66: city_*, 44 m) to each
+        // RowStep of a block side.
+        private const float BlockU = Landscape.Section / 4f, BlockV = Landscape.Section / 2f;
+        private const float StreetHalf = 10f, LotDepth = 37f, RowStep = (BlockV - 2f * StreetHalf) / 4f;
+
+        /// <summary>
+        /// A city (LandDef.CityFrom: page 1's Chicago) from the towns' backs and the highway's edge out to CityTo: each side
+        /// of each block a row of two- and three-flats or of bungalows by its neighbourhood, a six-storey block on the
+        /// corners of the half-mile streets, and within 450 m of a river the works instead, steel sheds and tank farms;
+        /// now and then a block left a park. A tree in front of most rows within 900 m of the road, where they tell. Each
+        /// model is a whole block side or a works, so a city 3 km across is a few thousand pieces. (Frame 1 has streets
+        /// of brick from the Skyway to the towers, where page 1's panel showed green fields: review of 14 Dec 2026.)
+        /// </summary>
+        private void LayCity()
+        {
+            var def = _def.Land;
+            if (def.CityTo <= def.CityFrom) return;
+            float u0 = float.MaxValue, u1 = float.MinValue, v0 = float.MaxValue, v1 = float.MinValue;
+            foreach (var c in new[] { new Vector2(_land.Min.X, _land.Min.Y), new Vector2(_land.Max.X, _land.Min.Y),
+                                      new Vector2(_land.Min.X, _land.Max.Y), new Vector2(_land.Max.X, _land.Max.Y) })
+            {
+                var g = _land.ToGrid(c.X, c.Y);
+                u0 = MathX.Min(u0, g.X - def.CityTo); u1 = MathX.Max(u1, g.X + def.CityTo);
+                v0 = MathX.Min(v0, g.Y - def.CityTo); v1 = MathX.Max(v1, g.Y + def.CityTo);
+            }
+            Vector2 east = _land.FromGrid(1f, 0f), north = _land.FromGrid(0f, 1f);
+            int seed = def.Seed * 59 + 5;
+            for (int cu = (int)Math.Floor(u0 / BlockU); cu <= (int)Math.Ceiling(u1 / BlockU); cu++)
+                for (int cv = (int)Math.Floor(v0 / BlockV); cv <= (int)Math.Ceiling(v1 / BlockV); cv++)
+                {
+                    float bu = cu * BlockU, bv = cv * BlockV;
+                    var mid = _land.FromGrid(bu + BlockU * 0.5f, bv + BlockV * 0.5f);
+                    if (_land.OffRoad(mid.X, mid.Y) > def.CityTo + 120f) continue;
+                    float h = Landscape.Hash12(cu * 1.37f + seed, cv * 2.11f - seed);
+                    bool works = RiverEdge(mid) < 450f;
+                    if (!works && h < 0.04f)
+                    {
+                        for (int k = 0; k < 8; k++)                                       // a park: trees on its lawn
+                        {
+                            var p = mid + east * (Landscape.Hash12(cu + k * 3.1f + seed, cv * 1.3f) - 0.5f) * 70f
+                                        + north * (Landscape.Hash12(cu * 1.7f - seed, cv + k * 2.7f) - 0.5f) * 170f;
+                            if (CityLot(p, east, 2f, 2f, def)) Pieces.Add(new ScenePiece("tree_cottonwood", p.X, p.Y, k * 47f, 0.9f + 0.05f * k));
+                        }
+                        continue;
+                    }
+                    // The neighbourhood: bungalows in some, flats in most, changing over half a mile or so.
+                    float hood = Noise.Value2D(cu * BlockU / 800f, cv * BlockV / 800f, seed);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        var face = east * side;
+                        float street = side < 0 ? bu + StreetHalf : bu + BlockU - StreetHalf;   // the lot line on its street
+                        for (int k = 0; k < 4; k++)
+                        {
+                            float r = Landscape.Hash12(cu * 3.3f + side + k * 0.61f + seed, cv * 1.9f + k);
+                            float along = bv + StreetHalf + RowStep * (k + 0.5f);
+                            string model;
+                            float depth = LotDepth * 0.5f, frontage = 22f;
+                            if (works)
+                            {
+                                if (k % 2 == 1) continue;                                // two works to a block side
+                                if (r < 0.15f) continue;                                 // a yard of scrap and cinders
+                                model = r < 0.7f ? "city_hall" : "city_tanks";
+                                depth = 19f;
+                                frontage = 32f;
+                                along += RowStep * 0.5f;
+                            }
+                            else if ((((cv & 3) == 0 && k == 0) || ((cv & 3) == 3 && k == 3))
+                                     && (((cu & 7) == 0 && side < 0) || ((cu & 7) == 7 && side > 0) || r < 0.12f))
+                            {
+                                // On the corners where the half-mile streets cross, and now and then along them. (On
+                                // every corner of the east-west ones they stood as a wall across page 1's panel.)
+                                model = "city_block_tall";
+                                depth = 12.5f;
+                                frontage = 15f;
+                                along += k == 0 ? -(RowStep * 0.5f - 15f) : RowStep * 0.5f - 15f;
+                            }
+                            else
+                                model = hood + (r - 0.5f) * 0.6f < -0.15f ? "city_bungalows" : r < 0.5f ? "city_flats" : "city_flats_buff";
+                            var g = new Vector2(street - side * depth, along + (r - 0.5f) * 2f);
+                            var p = _land.FromGrid(g.X, g.Y);
+                            if (!CityLot(p, face, frontage, depth, def)) continue;
+                            Pieces.Add(new ScenePiece(model, p.X, p.Y, Yaw(face)));
+                            // its street tree, in the parkway between the walk and the curb
+                            if (works || r > 0.6f || _land.OffRoad(p.X, p.Y) > 900f) continue;
+                            var t = _land.FromGrid(street - side * -3f, along + (r - 0.3f) * 40f);
+                            Pieces.Add(new ScenePiece("tree_cottonwood", t.X, t.Y, r * 360f, 0.8f + 0.4f * r));
+                        }
+                    }
+                }
+        }
+
+        /// <summary>Whether a city lot is clear: off the road by CityFrom, within CityTo, out of the towns, the rivers and
+        /// their banks, and clear of the towns' own buildings and the level's props.</summary>
+        private bool CityLot(Vector2 p, Vector2 face, float halfW, float halfD, LandDef def)
+        {
+            float reach = MathX.Max(halfW, halfD);
+            float off = _land.OffRoad(p.X, p.Y);
+            if (off < def.CityFrom + reach || off > def.CityTo) return false;
+            if (_land.StripAt(p.X, p.Y) > 0.05f || _land.InWater(p.X, p.Y, 30f + reach) || _land.Wild(p.X, p.Y) > 0.3f) return false;
+            var lot = new Lot(p, Vector2.Normalize(face), halfW, halfD);
+            foreach (var t in _taken) if (t.Overlaps(lot)) return false;
+            return true;
+        }
+
+        /// <summary>Metres from a point to the nearest river's water (the rivers' own Distance gives up outside their box).</summary>
+        private float RiverEdge(Vector2 p)
+        {
+            float best = float.MaxValue;
+            foreach (var r in _def.Land.Rivers)
+                for (int i = 0; i + 1 < r.Points.Count; i++)
+                {
+                    Vector2 a = r.Points[i], d = r.Points[i + 1] - a, q = p - a;
+                    float t = MathX.Clamp01(Vector2.Dot(q, d) / MathX.Max(1e-4f, d.LengthSquared()));
+                    best = MathX.Min(best, (q - d * t).Length() - r.Half);
+                }
+            return best;
         }
 
         /// <summary>Whether a lot is free: off everything taken, and <paramref name="r"/> off every detour's corridor

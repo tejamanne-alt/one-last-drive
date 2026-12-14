@@ -1,0 +1,15 @@
+{
+  "name": "city_tanks",
+  "kit": "route66",
+  "display_name": "Calumet Tank Farm",
+  "size": [45.4, 14.26, 37.4],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Body.LOD2": [0.0, 0.0, 0.0]
+  },
+  "triangles": 768,
+  "footprint": [46.0, 38.0],
+  "category": "landmark",
+  "solid": true,
+  "city": true
+}
