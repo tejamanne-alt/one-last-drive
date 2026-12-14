@@ -90,6 +90,14 @@ out vec4 i_mask; out vec3 i_wn; out vec3 i_wp;
 void main() { i_mask = in_mask; i_wn = in_nrm; i_wp = in_pos; gl_Position = mvp * vec4(in_pos.xy, -in_pos.z, 1.0); }
 """
 
+VS_WATER = """
+#version 330
+uniform mat4 mvp;
+in vec3 in_pos; in vec3 in_uv;
+out vec3 i_uv; out vec3 i_wp;
+void main() { i_uv = in_uv; i_wp = in_pos; gl_Position = mvp * vec4(in_pos.xy, -in_pos.z, 1.0); }
+"""
+
 VS_ROAD = """
 #version 330
 uniform mat4 mvp;
@@ -778,6 +786,25 @@ def main():
     gvao = ctx.vertex_array(gprog, [(gbuf, "3f 3f 4f", "in_pos", "in_nrm", "in_mask")], gib)
     gvao.render()
 
+    # The rivers' water over the land carved for them, as WaterView lays it: ComicWater's colours (Properties'
+    # defaults, or ComicMaterials.Sea's), linear as Unity hands a material's colours to its shader.
+    wpath = os.path.join(a.src, "water.bin")
+    water = read_bin(wpath, 7) if os.path.exists(wpath) else np.zeros((0, 7), "f4")
+    if len(water):
+        wprog_w = ctx.program(vertex_shader=VS_WATER, fragment_shader=frag("water"))
+        bind(wprog_w)
+        setu(wprog_w, "_OLD_SunTowardC", tuple(list(toward) + [min(1.0, lk["sunIntensity"] / 1.2)]))
+        setu(wprog_w, "_OLD_SunColC", tuple(sun_col + [1.0]))
+        for sea, deep, shallow in ((0.0, (0.12, 0.17, 0.13), (0.36, 0.35, 0.26)), (1.0, (0.05, 0.15, 0.2), (0.14, 0.28, 0.3))):
+            part = water[water[:, 6] == sea]
+            if not len(part):
+                continue
+            setu(wprog_w, "_Deep", tuple(lin(deep) + [1.0]))
+            setu(wprog_w, "_Shallow", tuple(lin(shallow) + [1.0]))
+            setu(wprog_w, "_Flow", 0.6)
+            setu(wprog_w, "_Sea", sea)
+            ctx.vertex_array(wprog_w, [(ctx.buffer(part.tobytes()), "3f 3f 4x", "in_pos", "in_uv")]).render()
+
     # The road, pulled in front of the land as the game's offset does.
     rprog = ctx.program(vertex_shader=VS_ROAD, fragment_shader=frag("road"))
     bind(rprog, shadow_globals + photo_globals)
@@ -906,6 +933,16 @@ def main():
         p["viewRot"].write(view_rot)
         p["cam"].value, p["camFwd"].value, p["far"].value = tuple(eye), tuple(cam_fwd), far
         ctx.vertex_array(p, [(buf, layout, *names)], ib).render()
+    if len(water):
+        # (The water as ComicWater's RenderType puts it in Unity's depth-normals: flat, facing up.)
+        p = ctx.program(vertex_shader=VS_GROUND, fragment_shader=FS_DN)
+        p["mvp"].write(mvp)
+        p["viewRot"].write(view_rot)
+        p["cam"].value, p["camFwd"].value, p["far"].value = tuple(eye), tuple(cam_fwd), far
+        wn = np.zeros((len(water), 10), "f4")
+        wn[:, :3] = water[:, :3]
+        wn[:, 4] = 1.0
+        ctx.vertex_array(p, [(ctx.buffer(wn.tobytes()), "3f 3f 4f", "in_pos", "in_nrm", "in_mask")]).render()
     p = ctx.program(vertex_shader=VS_MODEL, fragment_shader=FS_DN)
     p["mvp"].write(mvp)
     p["viewRot"].write(view_rot)

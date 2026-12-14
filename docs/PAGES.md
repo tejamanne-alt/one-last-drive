@@ -206,6 +206,11 @@ tests, not played). The chase camera; the Stallion.
 - **The road** is 4,500 m. The floodplain (0 to 1,600 m) has three wet corners to drift. The toll is at 2,000 m,
   with an approach climbing 8 m. Then the Chain of Rocks Bridge (`LevelKit.Bridge`, a truss) runs from 2,400 m to the
   end, with its 22-degree bend over the Mississippi at 3,236 m.
+- **The Mississippi, 14 Dec 2026:** 1.4 km wide, from 3,120 m to the far bank at 4,530 m, where the bridge lands. The
+  approach crosses the floodplain's fields to it. Along the far (Missouri) bank stand wooded bluffs 70 m high
+  (`RiverDef.Bluffs`), so the Panel Run looks down the river with the bluffs running off into the rain on its right, as
+  frame 3 has it. Before, the river was 620 m wide round 3,300 m, and the panel looked across fields.
+  ![Page 3's panel in the cloud preview, down the river past the bluffs](previews/page3_river.jpg)
 - **Rain** (`LevelDef.Wet`): the road's grip is down a sixth, so drifts start earlier. The view rains: thin grey
   streaks round the camera (`DriveSession.Rain`). The "rain" light is a low grey sky with no sun to speak of, the far
   bank lost in the rain's haze and the colour drained. The road is wet (14 Dec 2026): dark glossy blacktop shining

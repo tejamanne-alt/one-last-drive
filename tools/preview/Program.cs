@@ -193,6 +193,8 @@ static class LandPreview
         WriteStreets(Path.Combine(outDir, "streets.bin"), look, towns, land);
         // The bridges over the same stretch, as WorldView builds them chunk by chunk (Core's BridgeFrame).
         WriteBridges(Path.Combine(outDir, "bridges.bin"), def, land, chunks);
+        // The rivers' water, as WaterView lays it (RiverDef.Surface).
+        WriteWater(Path.Combine(outDir, "water.bin"), def.Land);
 
         // The scenery round the camera: model, position on the land, turn, size, the moving part's phase.
         var models = new List<string>();
@@ -366,6 +368,31 @@ static class LandPreview
             }
         using var w = new BinaryWriter(File.Create(file));
         w.Write(v.Count / 6);
+        foreach (float x in v) w.Write(x);
+    }
+
+    static void WriteWater(string file, LandDef land)
+    {
+        // Triangles as WaterView winds them, each corner (position, across 0..1, along in metres, half the surface's
+        // width, sea 0 or 1).
+        var v = new List<float>();
+        foreach (var r in land?.Rivers ?? new List<RiverDef>())
+        {
+            if (r.Points.Count < 2) continue;
+            var sf = r.Surface();
+            void Put(int i, int side)
+            {
+                var q = side == 0 ? sf[i].Left : sf[i].Right;
+                v.Add(q.X); v.Add(r.Level); v.Add(q.Y); v.Add(side); v.Add(sf[i].Along); v.Add(r.Half + 1.5f); v.Add(r.Sea ? 1f : 0f);
+            }
+            for (int i = 1; i < sf.Count; i++)
+            {
+                Put(i - 1, 0); Put(i, 0); Put(i - 1, 1);
+                Put(i - 1, 1); Put(i, 0); Put(i, 1);
+            }
+        }
+        using var w = new BinaryWriter(File.Create(file));
+        w.Write(v.Count / 7);
         foreach (float x in v) w.Write(x);
     }
 

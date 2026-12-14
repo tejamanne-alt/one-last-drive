@@ -1005,6 +1005,28 @@ public class CoreTests
         var land = new Landscape(def);
         var end = main.Sample(def.EndMainS).Position;
         Assert.True(land.Height(end.X, end.Z) < end.Y - 6f, "the bridge high over the ground");
+        // Behind the car, down the river: water from the far truss out into the rain's haze all through the Panel Run,
+        // and past the end the far bank's wooded bluffs rising 40 m and more over the water (frame 3: the river between
+        // wooded hills). Until 14 Dec 2026 the river crossed 700 m before the panel, which looked across fields.
+        var river = def.Land.Rivers[0];
+        for (float s = panel.StartS; s <= def.EndMainS; s += 50f)
+        {
+            var c = main.Sample(s);
+            for (float d = 30f; d <= 400f; d += 30f)
+            {
+                var q = c.Position - new Vector3(c.Right.X, 0f, c.Right.Y) * (d * panel.Side);
+                Assert.True(land.InWater(q.X, q.Z), $"water behind the car at {s:0} m, {d:0} m off");
+            }
+        }
+        var e = main.Sample(def.EndMainS);
+        float crest = 0f;
+        for (float k = 100f; k <= 600f; k += 25f)
+        {
+            var q = e.Position + new Vector3(e.Tangent.X, 0f, e.Tangent.Y) * k;
+            crest = MathF.Max(crest, land.Height(q.X, q.Z) - river.Level);
+        }
+        _out.WriteLine($"the far bank's bluffs {crest:0} m over the water");
+        Assert.True(crest > 40f, "wooded bluffs over the far bank");
     }
 
     [Fact]

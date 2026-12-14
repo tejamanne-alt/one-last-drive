@@ -611,6 +611,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* a cloud layer seen near the horizon needs depth, not only a pattern on a plane: look at a sky from the camera the player has, not from above.
 - *Covers:* page 4 (the chase camera and its panel, where the roof now sweeps across the sky in banded shelves, the "mothership" shape real supercells have). Seen in the preview (page 4 at 1,200 and 2,500 m chase, 3,600 m panel). Not yet seen in Unity.
 
+**G30. Page 3's panel looked across fields, not down the Mississippi (14 Dec 2026).**
+- *What:* frame 3 looks through the truss at the car with the river behind it, running away between wooded hills. Page 3's panel looked across flat fields and a few trees, and from the deck the river was a band of streaks like ploughed ground.
+- *Why:* the river crossed the road 700 m before the panel, so the panel's camera, looking sideways off the bridge, looked over land. The far bank had nothing on it but the floodplain's fields. The look preview drew no water at all, so neither showed until the Unity tour. The water's ripples were laid by the river's width, 7 across any river, so a 620 m river had ripples 90 m across.
+- *Fix:* the river is now 1.4 km wide and runs from 3,120 m to the bridge's far end, its bends swinging away from the camera's side. Rivers can have wooded bluffs along one bank (`RiverDef.Bluffs`, `SceneryPlan.BluffWoods`), and page 3's far bank has them. The water's paint is shared (`ComicWaterPaint.cginc`), and the preview draws the same surface (`RiverDef.Surface`) with it. The ripples are in metres, the same size on every river, and fade below a pixel.
+- *Rule:* check a panel against its frame for what stands behind the car, not only how the car is framed; and give the preview everything the game draws before judging a view in it.
+- *Covers:* pages 1, 2, 3 and 9 (every river and the sea: the ripples, now the Vermilion's size everywhere; page 2's are unchanged in size). Seen in the preview (page 3 at 3,600, 3,900 and 4,100 m chase and high, 4,500 m panel; page 9's panel). Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**
