@@ -70,7 +70,7 @@ restyles them: when the owner's Meshy models come, `tools/blender/meshy_import.p
 | 1, The long way out | A city bus with words spray-painted on its roof | The words are painted on the road (`LevelKit.Words`) | `Level01Skyway.cs`: `k.Words(...)` |
 | 1, The long way out | A jackknifed truck across the ramp | The Halvorsen semi and its trailer | `Level01Skyway.cs`: `halvorsen_titan18` |
 | 6, Lights off | Nothing new: the barn, the overlook sign and the land's own caprock do it | (none) | |
-| 3, The road eats itself | The Chain of Rocks Bridge's steel truss, with its famous bend | Drawn by the game: a Warren truss of steel girders over the deck (`WorldView.BuildBridge`), spans falling (`BuildSpans`) | `Level03ChainOfRocks.cs`: `k.Bridge(..., true, ...)` |
+| 3, The road eats itself | The Chain of Rocks Bridge's steel truss, with its famous bend | Drawn by the game: a laced Warren truss with gussets, bracing and railings over the deck (`Core/BridgeFrame.cs`), spans falling (`BuildSpans`) | `Level03ChainOfRocks.cs`: `k.Bridge(..., true, ...)` |
 | 3, The road eats itself | The Rust Saints' toll barricade of old school buses | Rusted vans across the road, a junk roadblock as the weak one | `Level03ChainOfRocks.cs`, the toll |
 | 3, The road eats itself | Rain on the windshield and the river; a wet road shine | Rain streaks round the camera (`DriveSession.Rain`); no wet shine yet | `DriveSession.cs` |
 | 4, Lightning sight | A tornado: the funnel, its debris cloud, and wrecks rolling across the road | A dark, turning, tapering column with dust round its foot (`StormView.Funnel`) | `StormView.cs` |

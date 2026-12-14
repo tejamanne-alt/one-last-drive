@@ -601,6 +601,17 @@ def main():
             sub = placed[pick == k]
             if len(sub):
                 models.append(dict(m["lods"][k], normal=m["normal"], surface=m["surface"], inst=ctx.buffer(sub.tobytes()), n=len(sub), spin=spin))
+    # The bridges (Core's BridgeFrame, as WorldView meshes it): flat faces in their vertex colours, casting shadows.
+    bpath = os.path.join(a.src, "bridges.bin")
+    bridges = read_bin(bpath, 6) if os.path.exists(bpath) else np.zeros((0, 6), "f4")
+    if len(bridges):
+        bv = np.zeros((len(bridges), 16), "f4")
+        bv[:, :3] = bridges[:, :3]
+        bv[:, 3:6] = normals(bridges[:, :3].astype("f8"), np.arange(len(bridges)))
+        bv[:, 6:9] = bridges[:, 3:6]
+        bv[:, 9:11] = (0.0625, 0.9375)      # the atlas's plain cell (WorldView's CellFlat)
+        models.append(dict(buf=ctx.buffer(bv.tobytes()), tex=None, inst=ctx.buffer(np.array([[0, 0, 0, 0, 1, 0]], "f4").tobytes()),
+                           n=1, spin=1.0))
     if carm is not None:
         carm["inst"] = ctx.buffer(np.array([[*car["pos"], car["yaw"], 1.0, 0.0]], "f4").tobytes())
         carm["n"] = 1

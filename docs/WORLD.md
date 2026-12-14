@@ -124,15 +124,23 @@ On tight bends:
     water by the banks.
   - Tested by `CoreTests.Page2sRiverRunsUnderTheThirdHairpinAndNothingStandsInIt` and the land-slope test.
 - **Bridges** (`LevelDef.Bridges`, `BridgeDef`, `LevelKit.Bridge`; since 30 Nov 2026, page 1's Skyway over the
-  Calumet, and page 3's Chain of Rocks to come).
+  Calumet and page 3's Chain of Rocks over the Mississippi).
   - The road's own profile is the deck, and the car is held to it: the drivable width narrows to the road and shoulder
     (`RoadPath.Narrows`, `BoundsAt`).
   - The land under a bridge lies at its ends' height, or the bridge's own `Ground` for one that climbs high over flats.
     It falls to that from each end at an abutment's slope, carved to any river below, and nothing is held up to the
     deck. The ground strip beside the road meets the land there, not the deck's edge. The land's lie takes the ground
     under a bridge, not its deck.
-  - The view draws the deck's sides and underside, piers every 36 m down to the ground or the bed, and concrete
-    parapets, or a truss bridge's steel girders (`WorldView.BuildBridge`).
+  - `Core/BridgeFrame.cs` builds the steel and concrete as quads, so the game (`WorldView.BuildBridge`) and the look
+    preview draw the same bridge. The owner, 14 Dec 2026: "Don't miss the details of each asset."
+    - Every bridge: the deck's sides and underside on two girders, and piers every 36 m with a cap beam, down to the
+      ground or the bed.
+    - A road bridge (the Skyway): safety-shape concrete barriers poured in 6 m lengths with dark joints, a
+      galvanised rail on posts every 3 m, and lamp standards every 48 m on alternate sides.
+    - A truss (the Chain of Rocks, colour-script frame 3): an 8 m Warren truss 6.5 m high. Its verticals and diagonals
+      are two flats with zigzag lacing between, as riveted bridges of 1929 were built, with gusset plates at every
+      joint, a boxed top chord, an I-beam bottom chord gone to rust, overhead struts with knee braces and cross
+      bracing, and a pipe railing along each side.
   - Tested by `CoreTests.ABridgeStandsOverTheRiverAndHoldsTheCarToItsDeck`.
 - **The sea** (page 9's Pacific): a river 6 km wide past the shore (`LandDef.Rivers`), marked `RiverDef.Sea`, so the
   water shader draws it deep blue-green with waves the same size every way, in metres across the world, and no banks

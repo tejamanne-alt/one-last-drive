@@ -154,6 +154,8 @@ static class LandPreview
         // The road, as WorldView lays it (RoadSurface), and the towns' streets as WorldView.BuildStreets lays them.
         WriteRoad(Path.Combine(outDir, "road.bin"), def, look, Math.Max(0f, mainS - 220f), Math.Min(main.Length, mainS + 900f));
         WriteStreets(Path.Combine(outDir, "streets.bin"), look, towns, land);
+        // The bridges over the same stretch, as WorldView builds them chunk by chunk (Core's BridgeFrame).
+        WriteBridges(Path.Combine(outDir, "bridges.bin"), def, land, c0 * 100f, Math.Min(main.Length, (c1 + 1) * 100f));
 
         // The scenery round the camera: model, position on the land, turn, size, the moving part's phase.
         var models = new List<string>();
@@ -301,6 +303,25 @@ static class LandPreview
             w.Write(road.UV0[i].X); w.Write(road.UV0[i].Y); w.Write(road.UV1[i].X); w.Write(road.UV1[i].Y);
         }
         foreach (int t in road.T) w.Write(t);
+    }
+
+    static void WriteBridges(string file, LevelDef def, Landscape land, float s0, float s1)
+    {
+        // Each quad both ways, in the order WorldView's MeshBuilder.Both winds them, as (position, colour) per corner.
+        var v = new List<float>();
+        void Put(Vector3 p, Vector3 c) { v.Add(p.X); v.Add(p.Y); v.Add(p.Z); v.Add(c.X); v.Add(c.Y); v.Add(c.Z); }
+        foreach (var br in def.Bridges)
+            for (float c = MathF.Floor(s0 / 100f) * 100f; c < s1; c += 100f)
+            {
+                float a = MathF.Max(br.S0, c), e = MathF.Min(br.S1, c + 100f);
+                if (e <= a) continue;
+                foreach (var q in BridgeFrame.Build(def.Track, br, a, e, land.Height).Quads)
+                    foreach (var p in new[] { q.A, q.C, q.B, q.A, q.D, q.C, q.D, q.B, q.C, q.D, q.A, q.B })
+                        Put(p, q.Colour);
+            }
+        using var w = new BinaryWriter(File.Create(file));
+        w.Write(v.Count / 6);
+        foreach (float x in v) w.Write(x);
     }
 
     static void WriteStreets(string file, LookPreset look, TownPlan towns, Landscape land)

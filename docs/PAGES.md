@@ -139,6 +139,8 @@ level select, the save file and the trophy case"). It's built into `GameFlow.Dra
   smoke bending north on the wind, and fires glowing along the city's foot (WORLD.md, "Steel mills", "A burning
   city"). Still to come: Chicago's own brick bungalows and two-flats, where the South Side streets have small-town
   frame houses now.
+- **The Skyway, 14 Dec 2026:** concrete safety barriers poured in 6 m lengths with dark joints, a galvanised rail on
+  top, and lamp standards on alternate sides, where it had a flat salmon slab (WORLD.md, "Bridges").
 - **The toll plaza's booths** are the owner's `toll_booth` (2 Dec 2026): two on their islands, the outer lanes closed by jersey barriers.
 - **Test:** `PlaythroughTests.Page1TheLongWayOutIsCompletable`: about 2.5 minutes. The robot weaves the whole jam
   almost unmarked. Drifting, it spends 11 s sideways.
@@ -225,6 +227,8 @@ tests, not played). The chase camera; the Stallion.
   - The camera stands just outside the near truss, 8 m from the road's middle and 1.6 m up, looking through its
     girders at the car (`CoreTests.Page3EndsLookingThroughTheTrussOverTheRiver`). The lens is 70 degrees.
   - The car is at 0.45 across, its wheels 0.22 up.
+- **The truss, 14 Dec 2026** (frame 3's riveted steel): laced verticals and diagonals, gusset plates at every
+  joint, overhead struts and bracing, a rusted bottom chord and a pipe railing (WORLD.md, "Bridges").
 - **Test:** `PlaythroughTests.Page3TheRoadEatsItselfIsCompletable`: about 2.3 minutes. 52 spans go down, the last
   right behind the car.
 
