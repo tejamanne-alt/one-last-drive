@@ -95,8 +95,9 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
 5. **The palette** (`Palette.cs`) was measured off the references: Illinois' golden afternoon from L1, L2 and L10
    (sky #BBB6C1 to #FCC39E, warm brown shade, peach haze; the fill warmed so the road's shade is brown as L1's,
    not purple); the Oklahoma night from L7 and L2 (a dark navy sky over a dark warm-grey land, a faint grey-blue moon
-   at 0.24 and the film at 1.0; the land keeps its own colours and the moon lights it, as it lights the grass and the
-   cars). The night's light and grade were violet until the look test (below) found them too blue and too magenta.
+   at 0.24 and the film at 1.0; the land keeps its own lightness and the moon lights it, as it lights the grass and the
+   cars, but has half its colour, as the eye sees little colour by moonlight: page 6's pasture and yards stood a lit
+   green under the stars until 14 Dec 2026, where frame 5's land is all but colourless). The night's light and grade were violet until the look test (below) found them too blue and too magenta.
 6. **The camera** is a longer lens from lower down (64 degrees across, 1.9 m up), as a film's car shots are framed.
    (Lowered to 1.5 m at night for more sky, 29 Nov 2026, the car hid the road ahead; it was put back the next day.)
 

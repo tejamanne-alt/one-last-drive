@@ -52,7 +52,7 @@ namespace OneLastDrive.Game
         /// The land's colours for a page's style and light: each crop's ground and rows (late-summer Illinois; Oklahoma's
         /// red soil, wheat and pasture), the verges, gravel roads, lawns, town ground, rough country and the horizon's
         /// silhouettes. At night and under page 4's storm the silhouettes are unlit and dark; the land itself keeps its
-        /// colours, as the light falls on it.
+        /// lightness, as the light falls on it, and at night half its colour.
         /// </summary>
         public static LandColors Land(LevelDef def)
         {
@@ -122,12 +122,19 @@ namespace OneLastDrive.Game
             }
             if (time == TimeOfDay.Night)
             {
-                // The land keeps its own colours at night: the moon lights it as it lights the grass, trees and cars
+                // The land keeps its own lightness at night: the moon lights it as it lights the grass, trees and cars
                 // (darkening the colours themselves left the ground three times darker than the grass on it, which
                 // glowed white beside it). Only the far silhouettes, unlit, take the night's colours: near black, a
                 // little cool, as L7's far land is (they were indigo, from the violet night the look test took out, and
                 // stood along the horizon as a saturated blue strip in the game's frame; 30 Nov 2026).
                 c.Silhouettes = new[] { Hex("#111216"), Hex("#16181D"), Hex("#1C1F25") };
+                // Under the moon the eye sees little colour (L7: grey-green plains, brown-grey dirt): the land at half its
+                // colour, its lightness kept, so the ground stays as bright as the grass on it. (Page 6's pasture and
+                // yards stood a lit green under the stars, where frame 5's land has next to no colour; owner, 14 Dec
+                // 2026: "Game should be an artful escape.")
+                for (int i = 0; i < c.CropBase.Length; i++) { c.CropBase[i] = Moonlit(c.CropBase[i]); c.CropRow[i] = Moonlit(c.CropRow[i]); }
+                c.Verge = Moonlit(c.Verge); c.Gravel = Moonlit(c.Gravel); c.Margin = Moonlit(c.Margin);
+                c.Lawn = Moonlit(c.Lawn); c.Lot = Moonlit(c.Lot); c.Wild = Moonlit(c.Wild); c.Sand = Moonlit(c.Sand);
             }
             else if (def.PaletteKey == "storm")
             {
@@ -145,6 +152,13 @@ namespace OneLastDrive.Game
         {
             Hex("#9A8C7A"), Hex("#6F7F8E"), Hex("#8E6F6A"), Hex("#7A866A"), Hex("#B0A48A"), Hex("#5E5A66"),
         };
+
+        /// <summary>A colour as moonlight shows it: half its colour, the lightness the ground shader weighs it by kept.</summary>
+        private static Color Moonlit(Color x)
+        {
+            float l = x.r * 0.3f + x.g * 0.55f + x.b * 0.15f;
+            return new Color(Mathf.Lerp(l, x.r, 0.5f), Mathf.Lerp(l, x.g, 0.5f), Mathf.Lerp(l, x.b, 0.5f), x.a);
+        }
 
         public static Color Hex(string hex)
         {
