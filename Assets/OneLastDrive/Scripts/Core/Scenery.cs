@@ -434,6 +434,13 @@ namespace OneLastDrive.Core
         }
 
         /// <summary>
+        /// Which of the five saguaros (Game/Saguaro.cs) stands somewhere, by a pick 0..1: a young one with no arms, one
+        /// arm, two, an old one with four, or one with a drooping arm, in about the shares a stand of them has.
+        /// </summary>
+        public static string SaguaroKind(float pick) =>
+            pick < 0.2f ? "saguaro_young" : pick < 0.4f ? "saguaro_one" : pick < 0.72f ? "saguaro" : pick < 0.9f ? "saguaro_old" : "saguaro_droop";
+
+        /// <summary>
         /// The desert's plants (owner, 1 Dec 2026: the new pages should match the look art; frame 8 is a saguaro over dense
         /// dark scrub under red cliffs): creosote bushes thick near the road and thinning out, and in the Sonoran
         /// desert (LandDef.Saguaros, page 8) saguaros standing through them, or else New Mexico's junipers (page 7).
@@ -444,14 +451,16 @@ namespace OneLastDrive.Core
             float sec = Landscape.Section;
             foreach (var (cu, cv) in cells)
             {
-                for (int k = 0; k < 160; k++)
+                // 260 tries a cell, a bush every 25 m or so by the road (160 left it every 32 m, sparse beside frame 8's
+                // thick scrub; 14 Dec 2026), on hash salts of their own (the saguaros' are 420 to 533).
+                for (int k = 0; k < 260; k++)
                 {
-                    var p = _land.FromGrid((cu + H(cu, cv, 300 + k)) * sec, (cv + H(cu, cv, 1340 + k)) * sec);
+                    var p = _land.FromGrid((cu + H(cu, cv, 3000 + k)) * sec, (cv + H(cu, cv, 4000 + k)) * sec);
                     float off = _land.OffRoad(p.X, p.Y);
-                    if (off > 380f || H(cu, cv, 2380 + k) > 1f - MathX.SmoothStep(40f, 380f, off)) continue;   // thick near, thin out
+                    if (off > 380f || H(cu, cv, 5000 + k) > 1f - MathX.SmoothStep(40f, 380f, off)) continue;   // thick near, thin out
                     if (!Free(p.X, p.Y, 18f) || _land.Cleared(p.X, p.Y) || _land.FieldAt(p.X, p.Y).Crop == Crop.RedDirt) continue;
                     // Creosote 1 to 2.5 m tall (the bush model is 1.5 m), and now and then a small juniper.
-                    bool tree = H(cu, cv, 2700 + k) < 0.06f;
+                    bool tree = H(cu, cv, 6000 + k) < 0.06f;
                     Pieces.Add(tree ? new ScenePiece("tree_cedar", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.32f, 0.5f))
                                     : new ScenePiece("bush", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.75f, 1.5f)));
                 }
@@ -463,7 +472,7 @@ namespace OneLastDrive.Core
                     if (H(cu, cv, 480 + k) > keep || off > 1400f) continue;
                     if (!Free(p.X, p.Y, 16f) || _land.Cleared(p.X, p.Y)) continue;
                     Pieces.Add(_def.Saguaros
-                        ? new ScenePiece("saguaro", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.7f, 1.3f))
+                        ? new ScenePiece(SaguaroKind(H(cu, cv, 510 + k)), p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.8f, 1.2f))
                         : new ScenePiece("tree_cedar", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.45f, 0.9f)));
                 }
             }

@@ -97,7 +97,7 @@ namespace OneLastDrive.Core
                 if (!corn)
                 {
                     bool saguaro = desert && def.Land.Saguaros;
-                    pieces.Add(new ScenePiece(saguaro ? "saguaro" : "tree_cedar", w.X, w.Z, rf.Range(0f, 360f), saguaro ? rf.Range(0.8f, 1.2f) : rf.Range(0.6f, 1.15f)));
+                    pieces.Add(new ScenePiece(saguaro ? SceneryPlan.SaguaroKind(Noise.Value2D(w.X * 0.37f, w.Z * 0.37f, 77) * 0.5f + 0.5f) : "tree_cedar", w.X, w.Z, rf.Range(0f, 360f), saguaro ? rf.Range(0.85f, 1.15f) : rf.Range(0.6f, 1.15f)));
                     continue;
                 }
                 int n = rf.Range(1, 4);

@@ -467,14 +467,16 @@ tests, not played). The chase camera; the Stallion.
   prairie grass and farmhouses. Then the owner's recording showed it under a milky white haze: "the look doesn't
   match with the look art references". The arizona palette's haze is now a thin blue from 500 m to 9 km, not white
   from 200 m. The shade is deeper (ambient #7E8494, not #A9A6A2) and the contrast 1.22.
-- **The canyon** (2,050 to 3,450 m): red rock walls 70 m high either side, from 140 m off the road
-  (`LandDef.CanyonFrom`).
+- **The canyon** (2,050 to 3,450 m): red mesas 70 m high either side, as frame 8's: a talus slope from 100 m off the
+  road, a ledge, then the sheer cap rock and a level rim (`LandDef.CanyonFrom`, `Landscape.Canyon`; WORLD.md,
+  "Canyon"). Until 14 Dec 2026 they were smooth orange humps.
 - **The Choice's low side shot** is 1.3 m up, behind the rear wheel, looking up the road past both cars. At 0.6 m,
   level with the front wheel, the flank filled half the frame (Unity check, 1 Dec 2026).
 - **Bishop's boss bar** says "TOO HEAVY TO RAM: STAY AHEAD OF HIM" (`BossDef.Heavy`). The recording showed the tow
   rig's tank and winch bars under his name.
-- **Saguaros** are drawn by the game (`Game/Saguaro.cs`) until there's a model: a ribbed olive column 7 m tall with two
-  arms bent up, instanced with the scenery, with a plain far version.
+- **Saguaros** are drawn by the game (`Game/Saguaro.cs`) until there's a model: ribbed olive columns in five kinds,
+  from a young armless spear to an old one with four arms (frame 8's has two), instanced with the scenery, with a
+  plain far version.
 - **Tests:**
   - `PlaythroughTests.Page8TheWatchIsReadAtEveryCheckpointAndTheChoiceIsThePedal`: the robot keeps the throttle
     floored, so it has already answered. June reads the watch four times, ahead of it. Then the ram, and Bishop is

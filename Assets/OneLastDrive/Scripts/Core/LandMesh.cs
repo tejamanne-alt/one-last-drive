@@ -100,7 +100,10 @@ namespace OneLastDrive.Core
             float dz = MathX.Max(0f, MathX.Max(z0 - c.Y, c.Y - (z0 + size)));
             float dist = MathX.Sqrt(dx * dx + dz * dz);
             if (dist > reach) return;
-            if (level < MaxLevel && dist < size * SplitK)
+            // A canyon's walls are cut finer than their distance asks (Landscape.NearCanyon): 4 m cells out to 320 m, 8 m
+            // out to 800 m, so the cap rock stands sheer; at 16 m cells its cliffs melted into humps (14 Dec 2026).
+            bool canyon = size > MinLeaf && dist < (size > MinLeaf * 2f ? 800f : 320f) && _land.NearCanyon(x0, z0, size);
+            if (level < MaxLevel && (dist < size * SplitK || canyon))
             {
                 for (int b = 0; b < 2; b++)
                     for (int a = 0; a < 2; a++)

@@ -86,10 +86,20 @@ On tight bends:
   - **Rock.** The red buttes' sides are cliffs, three times as steep as the plains'. `LandDef.ButteFrom` brings them
     nearer than the plains' 700 m (page 8's are 400 m off).
   - **Canyon** (`LandDef.CanyonFrom`, `CanyonTo`, `CanyonHeight`; page 8's Black Canyon). Along a stretch of the main
-    road, red rock walls rise either side from 140 m off the road, broken into buttresses and gullies, and fall back to
-    the desert behind them by 300 m. They count as rough country, so nothing is planted on them. They stand clear of
-    everything `TheLandNeverStandsInWalls` covers. The Unity check of 1 Dec 2026 found open, flat desert at 2,500 m:
-    "nothing closes in".
+    road, red mesas stand either side as frame 8's do (`Landscape.Canyon`): a talus slope from 100 m off the road,
+    ribbed with gullies about 30 m apart, a ledge part way up, then the cap rock, a sheer band a third of the height,
+    and a level rim. The foot wanders in and out by up to 27 m, buttresses standing forward and bays cut back. They
+    fall back to the desert behind them by 310 m. The land's tiles over them are cut finer than their distance asks
+    (`Landscape.NearCanyon`: 4 m cells to 320 m, 8 m to 800 m), so the cap rock stays sheer. They count as rough
+    country, so nothing is planted on them, and `TheLandNeverStandsInWalls` covers the land within 100 m of the road,
+    short of them. The Unity check of 1 Dec 2026 found open, flat desert at 2,500 m: "nothing closes in". Until 14 Dec
+    2026 the walls rose as one smooth bank with noise in their height, and read as rounded orange humps.
+  - **Rock paint** (`OLD_PaintRock` in `ComicGroundPaint.cginc`, every butte, mesa and canyon wall): the cliffs are
+    buff sandstone in beds 2 to 8 m thick, cream and rust by turns, cut by vertical joints, with desert varnish
+    hanging in dark streaks from the beds' tops. The talus under them is darker and redder, rilled straight down.
+    Talus, ledges and the ground at a wall's foot carry scrub in loose clusters, each bush half a metre across. A
+    streak runs straight down whichever way a wall faces: the detail is worked out along x and along z and blended
+    by the face's turn. Every detail fades to its average where it would be under a couple of pixels.
   - **No camouflage.** The land's large mottle patches are off in open desert; they drew as camouflage there. The scrub
     is a metre across, not two, so it averages into a dark carpet with distance and doesn't run into blotches.
   - **Horizon.** Red cliffs in three rings, hazed blue far off, 250 to 320 m high with broken, craggy rims. At 120 to
@@ -199,12 +209,14 @@ a fieldstone pile every few hundred metres in Illinois and a lone cedar in Oklah
 roadside. Where a level has no farms (`FarmChance` 0: Chicago, Albuquerque, Arizona, Los Angeles) none are laid along
 the highway either. Until 1 Dec 2026 the highway's farms ignored it.
 
-In the desert (`SceneryPlan.DesertPlants`) creosote (`bush`, 1 to 2.5 m tall) grows thick near the road and thins out
-by 380 m, with now and then a small juniper. Through it stand saguaros (`LandDef.Saguaros`, page 8), thick near the road
-and thinning to 1.4 km, or New Mexico's junipers (page 7). There are no hedgerows, pole lines or bales. The roadside is
+In the desert (`SceneryPlan.DesertPlants`) creosote (`bush`, 1 to 2.5 m tall) grows thick near the road, a bush every
+25 m or so, and thins out by 380 m, with now and then a small juniper. Through it stand saguaros (`LandDef.Saguaros`,
+page 8), thick near the road and thinning to 1.4 km, or New Mexico's junipers (page 7). The saguaros come in five
+kinds (`SceneryPlan.SaguaroKind`): young ones with no arms, one arm, two, old ones with four, and some with an arm
+drooping before it turns up, each arm leaving the trunk at its own height and its own way. There are no hedgerows, pole lines or bales. The roadside is
 bare red dirt with a creosote bush every 7 m or so, dry tufts, and at the fence line a saguaro or a juniper. Nothing
-tall grows on the panel camera's side of the road during the Panel Run. The saguaro is drawn by the game until there is
-a model (`Game/Saguaro.cs`). `SceneryView` draws it instanced like the rest: whole near, and from 92 m a plain
+tall grows on the panel camera's side of the road during the Panel Run. The saguaros are drawn by the game until there is
+a model (`Game/Saguaro.cs`), 4.6 to 8.4 m tall, the ribs' crests paler where the spines catch the light. `SceneryView` draws it instanced like the rest: whole near, and from 92 m a plain
 eight-sided version whose ribs would be under a pixel.
 `SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier, each plant fading in and out and
 handing over between its versions smoothly (with the level's own trees, bushes and corn); rotors turn, pumpjacks nod and

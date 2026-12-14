@@ -535,8 +535,8 @@ namespace OneLastDrive.Core
         {
             int seed = Def.Seed * 13 + 5;
             float r = Def.Relief * (0.62f * Noise.Value2D(x / 610f, z / 610f, seed) + 0.38f * Noise.Value2D(x / 230f, z / 230f, seed + 1));
-            // Broken rock, not a smooth bank: buttresses and gullies down the walls, every 20 m or so.
-            r += Canyon(x, z) * Def.CanyonHeight * (0.75f + 0.35f * Noise.Value2D(x / 90f, z / 90f, seed + 9) + 0.25f * Noise.Value2D(x / 21f, z / 21f, seed + 10));
+            // The canyon's walls (Canyon): a level rim, rising and falling a few metres over half a kilometre.
+            r += Canyon(x, z) * Def.CanyonHeight * (0.94f + 0.06f * Noise.Value2D(x / 420f, z / 420f, seed + 9));
             if (RedRock)
             {
                 // Long low swells, and far out the red buttes: flat tops on stepped sides, where the noise runs high.
@@ -565,7 +565,7 @@ namespace OneLastDrive.Core
         {
             float wet = 0f;   // a river's banks and bed: rough ground, nothing planted in it
             foreach (var r in Def.Rivers) wet = MathX.Max(wet, 1f - MathX.SmoothStep(r.Half + r.Banks * 0.6f, r.Half + r.Banks + 8f, r.Distance(x, z)));
-            wet = MathX.Max(wet, MathX.SmoothStep(0f, 0.25f, Canyon(x, z)));   // the canyon's walls: red rock
+            wet = MathX.Max(wet, MathX.SmoothStep(0f, 0.06f, Canyon(x, z)));   // the canyon's talus and walls: red rock
             if (!RedRock || Def.ButteHeight <= 0f) return wet;
             float far = MathX.SmoothStep(Def.ButteFrom - 50f, Def.ButteFrom + 250f, OffRoad(x, z));
             if (far <= 0f) return wet;
@@ -573,15 +573,72 @@ namespace OneLastDrive.Core
             return MathX.Max(wet, far * MathX.SmoothStep(0.5f, 0.57f, m));
         }
 
-        /// <summary>How much a point is in a canyon's wall (LandDef.CanyonFrom), 0..1: up from 140 m off the road over 35 m,
-        /// back down from 240 m to 300 m, easing in and out over 150 m of road at its ends.</summary>
+        /// <summary>
+        /// How high a canyon's wall (LandDef.CanyonFrom) stands at a point, 0..1 of its height, as frame 8's mesas
+        /// stand: a talus slope from 100 m off the road, ribbed with gullies, a ledge part way up, then the cap rock,
+        /// a sheer band a third of the height, and a level rim; the foot wanders in and out by up to 27 m, buttresses
+        /// standing forward and bays cut back. It eases in and out over 150 m of road at its ends, and falls away
+        /// again from 250 m off. Until 14 Dec 2026 the wall rose as one smooth bank with its height in noise, and the
+        /// walls read as rounded orange humps (owner: "Improve the landscape art for all the levels ... Don't miss the
+        /// details of each asset").
+        /// </summary>
         public float Canyon(float x, float z)
         {
             if (Def.CanyonTo <= Def.CanyonFrom) return 0f;
             var n = _roads.Nearest(x, z, 300f);
             if (!n.Found || n.Path != 0) return 0f;
             float along = MathX.SmoothStep(Def.CanyonFrom - 150f, Def.CanyonFrom, n.MainS) * (1f - MathX.SmoothStep(Def.CanyonTo, Def.CanyonTo + 150f, n.MainS));
-            return along * MathX.SmoothStep(140f, 175f, n.Dist) * (1f - MathX.SmoothStep(240f, 300f, n.Dist));
+            if (along <= 0f) return 0f;
+            int seed = Def.Seed * 13 + 11;
+            float p = n.Dist - 20f * Noise.Value2D(x / 170f, z / 170f, seed) - 7f * Noise.Value2D(x / 52f, z / 52f, seed + 1);
+            // Gullies straight down the talus, 30 m or so apart along the wall (the far side's differ by the offset).
+            float s = n.MainS + 60f * Noise.Value2D(x / 700f, z / 700f, seed + 2);
+            float rib = Noise.Value2D(s / 26f, p / 90f, seed + 3);
+            float talus = MathX.Clamp01((p - 100f) / 62f);
+            float h = 0.42f * (float)Math.Pow(talus, 1.6) * (1f + 0.14f * rib)
+                    + 0.12f * MathX.SmoothStep(144f, 150f, p)
+                    + 0.13f * MathX.Clamp01((p - 156f) / 16f)
+                    + 0.33f * MathX.SmoothStep(171f, 177f, p);
+            return along * h * (1f - MathX.SmoothStep(250f, 310f, n.Dist));
+        }
+
+        /// <summary>
+        /// Whether a square of ground may hold a canyon's wall, so the land's tiles there are cut fine enough to keep
+        /// its cliffs sheer (LandTiles): from 90 to 210 m off the main road, along the canyon and 150 m past its ends,
+        /// in 32 m cells.
+        /// </summary>
+        public bool NearCanyon(float x0, float z0, float size)
+        {
+            if (Def.CanyonTo <= Def.CanyonFrom) return false;
+            var cells = _canyonCells ?? (_canyonCells = CanyonCells());
+            const float c = 32f;
+            int i0 = (int)Math.Floor(x0 / c), i1 = (int)Math.Floor((x0 + size) / c);
+            int j0 = (int)Math.Floor(z0 / c), j1 = (int)Math.Floor((z0 + size) / c);
+            for (int j = j0; j <= j1; j++)
+                for (int i = i0; i <= i1; i++)
+                    if (cells.Contains(CellKey(i, j))) return true;
+            return false;
+        }
+
+        private HashSet<long> _canyonCells;
+
+        private static long CellKey(int i, int j) => ((long)i << 32) ^ (uint)j;
+
+        private HashSet<long> CanyonCells()
+        {
+            var cells = new HashSet<long>();
+            var main = Track.Main;
+            for (float s = MathX.Max(0f, Def.CanyonFrom - 150f); s <= MathX.Min(main.Length, Def.CanyonTo + 150f); s += 8f)
+            {
+                RoadFrame f = main.Sample(s);
+                for (int side = -1; side <= 1; side += 2)
+                    for (float d = 90f; d <= 210f; d += 8f)
+                    {
+                        float x = f.Position.X + f.Right.X * side * d, z = f.Position.Z + f.Right.Y * side * d;
+                        cells.Add(CellKey((int)Math.Floor(x / 32f), (int)Math.Floor(z / 32f)));
+                    }
+            }
+            return cells;
         }
 
         /// <summary>True in a river's water, or within <paramref name="margin"/> metres of its edge.</summary>
