@@ -15,7 +15,7 @@
 //   _OLD_LandGravel   rgb a gravel farm road, w its half width
 //   _OLD_LandMargin   rgb the grass strip round a field
 //   _OLD_LandLawn     rgb a farmyard's or a house's lawn
-//   _OLD_LandLot      rgb town ground: lots, yards, cinders
+//   _OLD_LandLot      rgb town ground: lots, yards, cinders; w 1 on a page with a city (its streets: OLD_PaintCity)
 //   _OLD_LandWild     rgb rough country: scrub and rock (the buttes)
 //   _OLD_LandSand     rgb a sea's beach, dry; w the sea's level (-10000: no sea)
 //   _OLD_LandDetail   x rows, furrows and the close detail on (1 on every tier), y field edge ink, z rock strata,
@@ -210,6 +210,61 @@ float3 OLD_PaintSand(float2 g, float h, float mot, float near, inout float2 hg, 
     dry *= 1.0 - 0.22 * wrack * smoothstep(0.3, 0.7, OLD_ValueNoise(g / 2.5)) * (0.7 + 0.3 * OLD_ValueNoise(g / 0.7));
     hg = lerp(rip, hg * 0.2, wet);
     return lerp(dry, _OLD_LandSand.rgb * float3(0.52, 0.5, 0.48), wet);
+}
+
+// A city's ground (Landscape.CityAt on a page with LandDef.CityFrom: page 1's South Side), on TownPlan.LayCity's grid:
+// streets on the block lines a sixteenth of a mile apart east to west (g.x) and an eighth north to south (g.y), 20 m
+// from lot line to lot line: asphalt 9.6 m across between the curbs, a grass parkway (the street trees stand in it),
+// the walk; on the half-mile streets (Towns: the corner blocks) asphalt out to the walk. Down each block's middle, north
+// to south, its alley; between, the yards, worn grass round the houses. Where the walks and parkways are under a pixel
+// or two they give way to their mix, and far off the whole to its average, so no ruled hairlines run across the city.
+// (Owner, 14 Dec 2026: "Don't miss the details of each asset". Between the rows the ground was one bare grey plain.)
+// foot: a pixel's footprint on the ground in metres; lot: the town ground's own colour; hg: its relief, flat on paving.
+float3 OLD_PaintCity(float2 g, float sec, float foot, float mot, float near, float3 lot, inout float2 hg)
+{
+    float2 block = float2(sec * 0.25, sec * 0.5);
+    float2 q = g / block;
+    float2 idx = round(q);
+    float2 d = abs(q - idx) * block;                                   // metres to the nearest street's centre line
+    float2 wide = step(frac(idx / float2(8.0, 4.0) + 0.01), 0.02);     // the half-mile streets
+    float2 curb = lerp(4.8, 7.6, wide);
+    float px = max(foot, 0.02);
+    float2 street2 = 1.0 - smoothstep(curb - px, curb + px, d);
+    float2 zone2 = 1.0 - smoothstep(9.4 - px, 9.4 + px, d);            // curb to lot line: parkway and walk
+    float2 walk2 = zone2 * smoothstep(7.8 - px, 7.8 + px, d + wide * 1.0);
+    float street = max(street2.x, street2.y);
+    float zone = max(zone2.x, zone2.y);
+    float alley = 1.0 - smoothstep(3.3 - px, 3.3 + px, abs(frac(q.x) - 0.5) * block.x);
+    float fine = smoothstep(0.6, 1.6, px);                             // walks and parkways under a pixel or two
+    float walk = max(walk2.x, walk2.y) * (1.0 - fine);
+
+    float lum = dot(lot, float3(0.3, 0.55, 0.15));
+    // Asphalt, patched where it was dug up; concrete walks in their slabs; the alley's concrete, darker down its middle.
+    float patchA = smoothstep(0.6, 0.64, OLD_ValueNoise(g / float2(9.0, 4.0) + 17.0));
+    float3 asphalt = lum * float3(0.5, 0.49, 0.5) * (0.92 + 0.16 * mot) * (1.0 - 0.14 * patchA);
+    float2 slab = abs(frac(g / 1.5) - 0.5) * 1.5;
+    float joint = (1.0 - smoothstep(0.0, px + 0.03, min(slab.x, slab.y))) * saturate(1.5 - px * 3.0);
+    float3 concrete = min(lot * 1.28, 1.0) * (0.95 + 0.08 * mot) * (1.0 - 0.16 * joint);
+    float drain = (1.0 - smoothstep(0.0, 0.6 + px, abs(frac(q.x) - 0.5) * block.x)) * saturate(1.5 - px);
+    float3 alleyC = lum * float3(0.74, 0.74, 0.76) * (0.94 + 0.12 * mot) * (1.0 - 0.15 * drain);
+    // Grass, gone thin and brown in patches where it's walked and parked on; the yards' bare ground the lot's own.
+    float2 hgG = hg;
+    float3 grass = OLD_GrassDetail(lerp(_OLD_LandLawn.rgb, lot, 0.5) * (0.9 + 0.2 * mot), g, near, hgG);
+    float worn = smoothstep(0.35, 0.65, OLD_ValueNoise(g / 6.0 + 13.0) * 0.7 + OLD_ValueNoise(g / 1.7 + 5.0) * 0.3);
+    float3 yard = lerp(grass, lot, worn * 0.75);
+    float3 parkway = lerp(grass, concrete, 0.35 * fine);              // (the walk in it, under a pixel)
+
+    float3 col = lerp(yard, parkway, zone);
+    col = lerp(col, alleyC, alley);
+    col = lerp(col, concrete, walk);
+    float gutter = (1.0 - smoothstep(0.0, 0.25 + px, min(abs(d.x - curb.x), abs(d.y - curb.y)))) * saturate(1.5 - px * 3.0);
+    col = lerp(col, asphalt * (1.0 - 0.3 * gutter), street);
+    // Far off, the average of it all by the ground each takes.
+    float3 avg = asphalt * 0.15 + concrete * 0.07 + grass * 0.05 + alleyC * 0.06 + yard * 0.67;
+    col = lerp(col, avg, smoothstep(3.0, 9.0, px));
+    float paved = max(max(street, walk), alley * (1.0 - zone));
+    hg = lerp(lerp(hg, hgG, 1.0 - worn * 0.75), float2(0.0, 0.0), paved);
+    return col;
 }
 
 // The ground's colour at a world position, and its normal bent by the ground's small relief (furrows and ridges,
@@ -419,6 +474,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink, ou
     float3 lot = _OLD_LandLot.rgb * (0.85 + 0.3 * mot);
     float2 hgT = float2(0.0, 0.0);
     if (town > 0.01) lot = OLD_GroundPhoto(lot, _OLD_LandLayers.z, g, gdx, gdy, pnear, seed, hgT);
+    if (town > 0.01 && _OLD_LandLot.w > 0.5) lot = OLD_PaintCity(g, sec, foot, mot, near, lot, hgT);
     col = lerp(col, lot, town);
     float2 hgL = float2(0.0, 0.0);
     float3 lawn = OLD_GrassDetail(_OLD_LandLawn.rgb * (0.9 + 0.2 * mot), g, near * 0.6, hgL);

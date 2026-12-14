@@ -29,7 +29,7 @@ namespace OneLastDrive.Core.Levels
     {
         public const float StationS = 3300f;     // on the way out: the station's middle
         public const float Leg = 871f;           // from the station to the hairpin
-        public const float End = StationS + 2f * Leg + 157.7f;   // the return leg 32 m past the station (frame 6)
+        public const float End = StationS + 2f * Leg + 143.7f;   // the return leg 18 m past the station (frame 6)
         public const float PanelStart = End - 600f;
 
         public static LevelDef Build()
@@ -67,7 +67,7 @@ namespace OneLastDrive.Core.Levels
              .Straight(380).Bend(30f, 150f).Straight(160).Bend(-30f, 150f)
              .Straight(StationS - 2896f + Leg)                         // past the station to the hairpin
              .Bend(-180f, 40f)                                        // the hairpin, round to the south
-             .Straight(Leg + 32f + 40f);                               // back east past the station, into frame 6
+             .Straight(Leg + 18f + 40f);                               // back east past the station, into frame 6
             b.ElevationAt(0, 0f).ElevationAt(280, 1f).ElevationAt(700, 2f).ElevationAt(900, -2f).ElevationAt(1000, 0f)
              .ElevationAt(1120, 6f).ElevationAt(1170, -1f).ElevationAt(1300, 0f).ElevationAt(1700, 3f).ElevationAt(1950, -1f)
              .ElevationAt(2200, 2f).ElevationAt(2400, 5f).ElevationAt(2445, -1f).ElevationAt(2600, 0f).ElevationAt(2950, 0f)
@@ -146,7 +146,7 @@ namespace OneLastDrive.Core.Levels
             // stands out front, and the car circles it. Its windmill out back, between the two roads.
             k.Building("gas_station", StationS, -24f);
             foreach (float a in new[] { -4f, 0f, 4f }) k.Prop("gas_pump", StationS + a, -9f, 90f, false);
-            k.Prop("windmill", StationS - 55f, -40f, 20f);
+            k.Prop("windmill", StationS - 38f, -40f, 20f);
             k.Prop("wreck_vintage", StationS + 22f, -20f, -70f);
             k.Prop("tire_pile", StationS - 20f, -22f, 0f);
             def.Farmyards.Add(new FarmyardDef { Path = 0, S = StationS, D = -16f, Radius = 26f, Lawn = false });   // the forecourt
@@ -200,11 +200,14 @@ namespace OneLastDrive.Core.Levels
                 Frame = "frame6",
                 Caption = "Shamrock, Texas. Saturday, 19:20",
                 Side = 1,
-                // Frame 6's camera: low (its horizon below the car's roof), 14 m off, its height of view (36 degrees) on
-                // the phone's wider screen; the car right of the middle, the station behind it and the windmill ahead.
-                Distance = 14f,
+                // Frame 6's camera: low (its horizon below the car's roof), the car right of the middle, the station
+                // behind it and the windmill ahead. 24 m off with a 44-degree lens, so the station 56 m back of the road
+                // stands 1.2 times the car's height, as frame 6's does, and the breaks on the horizon rise with it; 14 m
+                // off with a 70-degree lens, the car the same size, they were two thirds as big (review of 14 Dec 2026:
+                // "the station is small and the horizon flat").
+                Distance = 24f,
                 Height = 1.4f,
-                HFov = 70f,
+                HFov = 44f,
                 CarX = 0.6f,
                 CarLow = 0.2f,
                 StartX = 0.4f,

@@ -557,7 +557,7 @@ def main():
         "_OLD_LandGrid": tuple(view["grid"][:3] + [float(view["grid"][3])]),
         "_OLD_LandVerge": tuple(lin(view["verge"]) + [view["vergeMottle"]]), "_OLD_LandGravel": tuple(lin(view["gravel"]) + [view["gravelHalf"]]),
         "_OLD_LandMargin": tuple(lin(view["margin"]) + [1.0]), "_OLD_LandLawn": tuple(lin(view["lawn"]) + [1.0]),
-        "_OLD_LandLot": tuple(lin(view["lot"]) + [1.0]), "_OLD_LandWild": tuple(lin(view["wild"]) + [1.0]),
+        "_OLD_LandLot": tuple(lin(view["lot"]) + [float(view.get("city", 0))]), "_OLD_LandWild": tuple(lin(view["wild"]) + [1.0]),
         "_OLD_LandSand": tuple(lin(view["sand"]) + [view["seaLevel"]]),
         "_OLD_LandDetail": (1.0, 0.45 if night else 1.0, 1.0, float(view.get("open", 0))),
     }

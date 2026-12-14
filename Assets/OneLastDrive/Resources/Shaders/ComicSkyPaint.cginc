@@ -214,6 +214,22 @@ float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
 
     // Behind a storm, where it thins and low under it, the light comes through teal-grey (frame 4).
     if (storm) col = lerp(col, _SkyHorizon.rgb * 1.3, 0.75 * (1.0 - smoothstep(0.0, 0.5, e)));
+    // Rain falls from it to the plain in shafts (frame 4): broad dark curtains hanging from the base, in front of its
+    // far lobes, the light from beyond showing between them, each streaked faintly as it falls and leaning with the
+    // wind. (Without them the band under the base was one pale even glow; review of 14 Dec 2026.) Streaks about 0.2
+    // degrees apart, some 8 pixels on a phone.
+    float rain = 0.0;
+    float3 rainCol = 0.0;
+    if (storm)
+    {
+        float2 ring = d.xz / max(length(d.xz), 1e-4);
+        float ed = degrees(asin(e));
+        float shafts = smoothstep(0.32, 0.62, OLD_SkyNoise(ring * 6.0 + ed * 0.03 + 11.0) * 0.8 + OLD_SkyNoise(ring * 19.0 + 4.0) * 0.2);
+        float top = 6.0 + 5.0 * OLD_SkyNoise(ring * 3.0 + 2.0);     // (to 17 degrees, the chase camera saw the whole
+        rain = shafts * (1.0 - smoothstep(top * 0.4, top, ed)) * smoothstep(0.0, 0.8, ed) * 0.8;   // sky scratched)
+        float streak = OLD_SkyNoise(ring * 300.0 + float2(ed * 0.35, ed * 0.05)) * 0.6 + OLD_SkyNoise(ring * 90.0 + ed * 0.1) * 0.4;
+        rainCol = _SkyHorizon.rgb * lerp(0.59, lerp(0.52, 0.66, streak), 1.0 - smoothstep(0.0, top, ed) * 0.7);
+    }
     float4 front = OLD_CloudLayer(q, px, n, thresh, hitZ, stretch, d, sd, sunSide, col);
     if (storm && hitZ > 0.0)
     {
@@ -226,7 +242,7 @@ float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
             col = lerp(col, back.rgb, back.a);
         }
     }
-    return lerp(col, front.rgb, front.a);
+    return lerp(lerp(col, front.rgb, front.a), rainCol, rain);
 }
 
 // Frame 1's burning city: columns of smoke rising from behind the skyline, leaning with the wind, billowing out as
@@ -307,7 +323,11 @@ float3 OLD_SkyDome(float3 d, float time)
             float halo = exp(-pow(across / (width * 2.8), 2.0));
             // Star clouds: cells from 6 degrees down to under half a degree, the fine ones weighed nearly as much as the
             // coarse, so the band is grainy as a long exposure's is, not smooth as smoke.
-            float stars = smoothstep(0.34, 0.72, OLD_SkyFbm3(d * 9.0, pxd * 9.0, 5, 0.0, 0.78));
+            // (Cut at 0.34 they left holes where the band fell to a fifth: the review of 14 Dec 2026 saw grey smoke full
+            // of round dark puffs.) Under them, the grain of the stars too faint to see one by one, cells of 0.1 degree
+            // (4 pixels on a phone), faded out where they'd be under two pixels.
+            float stars = smoothstep(0.3, 0.74, OLD_SkyFbm3(d * 9.0, pxd * 9.0, 5, 0.0, 0.78));
+            float grain = OLD_SkyFbm3(d * 520.0 + 7.7, pxd * 520.0, 2, 0.0, 0.6);
             // Dust: patches of thin threads, and the Great Rift, a ragged dark lane wandering just off the band's middle
             // from Cygnus to the core, broken in places.
             float patches = smoothstep(0.45, 0.75, OLD_SkyNoise3(d * 6.0 + 4.7));
@@ -319,8 +339,9 @@ float3 OLD_SkyDome(float3 d, float time)
             // (As bright as L7's and L2's long exposures: the night's film is down to 1.0 in the game, 30 Nov 2026.
             // Grey-white, warming to the core: a violet band made the night frames magenta, a* 5 against the
             // references' 2. The dust is brown where it dims the light.)
-            float lit = band * (0.2 + 1.0 * stars) * (1.0 + 0.9 * bulge) * (1.0 - dust);
-            float3 tone = lerp(float3(0.72, 0.74, 0.8), float3(1.0, 0.84, 0.64), saturate(bulge * 1.4 + stars * band * 0.35));
+            float lit = band * (0.3 + 1.0 * stars) * (0.6 + 0.8 * grain) * (1.0 + 0.9 * bulge) * (1.0 - dust);
+            // Blue-white along the arms, gold in the core's star clouds.
+            float3 tone = lerp(float3(0.7, 0.76, 0.9), float3(1.0, 0.82, 0.58), saturate(bulge * 1.4 + stars * band * 0.3));
             float3 milky = halo * 0.016 * float3(0.6, 0.64, 0.75) * (1.0 - dust * 0.6)
                          + lit * 0.2 * lerp(float3(0.62, 0.5, 0.42), tone, 1.0 - dust);
             // Down to the horizon, as the references' long exposures show it: the chase camera sees only the lowest 12
