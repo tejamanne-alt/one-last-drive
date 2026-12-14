@@ -36,9 +36,21 @@ float OLD_HNoise(float2 p)
                 lerp(OLD_HHash(i + float2(0.0, 1.0)), OLD_HHash(i + float2(1.0, 1.0)), u.x), u.y);
 }
 
-float OLD_HFbm(float2 p)
+// How much of a detail repeating every `period` (in some unit) to keep where a pixel spans `fw` of the same unit: all of
+// it from 5 pixels a repeat, none under 2. A ring 7 km off spans 1.5 to 3 m a pixel; drawn finer than that, the cliffs'
+// strata and gullies broke into regular stripes across the mesas (the owner's screenshot of page 5, 14 Dec 2026: "the
+// starting point background isn't realistic").
+float OLD_HKeep(float period, float fw)
 {
-    return OLD_HNoise(p) * 0.5 + OLD_HNoise(p * 2.03 + 7.1) * 0.3 + OLD_HNoise(p * 4.11 + 3.7) * 0.2;
+    return saturate((period / max(fw, 1e-4) - 2.0) / 3.0);
+}
+
+// Three octaves of noise, each faded to its middle where it's finer than the pixel (fw: a pixel's span in p's units).
+float OLD_HFbm(float2 p, float fw)
+{
+    return 0.5 + (OLD_HNoise(p) - 0.5) * 0.5 * OLD_HKeep(1.0, fw)
+               + (OLD_HNoise(p * 2.03 + 7.1) - 0.5) * 0.3 * OLD_HKeep(1.0 / 2.03, fw)
+               + (OLD_HNoise(p * 4.11 + 3.7) - 0.5) * 0.2 * OLD_HKeep(1.0 / 4.11, fw);
 }
 
 // base: the ring's silhouette colour (linear, before haze); haze, hazeAmt: the haze's colour and how far into it this
@@ -52,6 +64,8 @@ float3 OLD_HorizonColor(float3 base, float3 haze, float hazeAmt, float az01, flo
     float3 along = float3(dir.z, 0.0, -dir.x);           // the way the azimuth grows
     float s = az01 * dist * 6.2831853;                    // metres along the ring at its true distance
     float u = saturate(h / max(top, 0.5));                // 0 at its foot, 1 at its top edge
+    // A pixel's span along the ring and up it, in metres (outside the branches below, as derivatives must be).
+    float fs = fwidth(s), fh = fwidth(h);
     float3 albedo = base;
     float3 n;
     float rimEdge = smoothstep(0.9, 1.0, u);
@@ -61,31 +75,33 @@ float3 OLD_HorizonColor(float3 base, float3 haze, float hazeAmt, float az01, flo
         // A city's towers: flat facades facing the eye; a tower's edge, where the profile steps, turned to the side.
         n = normalize(-dir + along * clamp(-slope * 3.0, -1.2, 1.2));
         float2 cell = float2(floor(s * 0.25), floor(h * 0.3));
-        float window = step(0.5, frac(s * 0.25)) * step(0.45, frac(h * 0.3)) * step(0.78, OLD_HNoise(cell));
+        float window = step(0.5, frac(s * 0.25)) * step(0.45, frac(h * 0.3)) * step(0.78, OLD_HNoise(cell))
+                     * min(OLD_HKeep(4.0, fs), OLD_HKeep(3.3, fh));
         albedo = base * 0.6 + float3(1.0, 0.8, 0.5) * window * 0.3 * (1.0 - rimEdge);
     }
     else if (kind > 1.5)
     {
         // Buttes and mesas. Only the high ground has walls: the low swells between them are all talus and grass.
         float cliff = smoothstep(14.0, 34.0, top);
-        float talusTop = 0.42 + 0.16 * (OLD_HFbm(float2(s * 0.004, 1.7)) - 0.5);
+        float talusTop = 0.42 + 0.16 * (OLD_HFbm(float2(s * 0.004, 1.7), fs * 0.004) - 0.5);
         float wall = smoothstep(talusTop - 0.05, talusTop + 0.05, u) * cliff;
-        float gully = OLD_HFbm(float2(s * 0.05, h * 0.012));
+        float gully = OLD_HFbm(float2(s * 0.05, h * 0.012), max(fs * 0.05, fh * 0.012));
         float3 nWall = normalize(-dir + along * (-slope * 0.9 + (gully - 0.5) * 1.4));
         float3 nTalus = normalize(-dir * 0.55 + up * 0.8 + along * (-slope * 0.5));
         n = normalize(lerp(nTalus, nWall, wall));
         // The wall's strata, its gullies' shade, the caprock's dark band; the talus paler, dusted.
-        float bands = 0.86 + 0.14 * sin(h * 1.1 + OLD_HFbm(float2(s * 0.003, 3.1)) * 6.0) + 0.06 * (OLD_HNoise(float2(s * 0.01, h * 0.9)) - 0.5);
+        float bands = 0.86 + 0.14 * OLD_HKeep(5.7, fh) * sin(h * 1.1 + OLD_HFbm(float2(s * 0.003, 3.1), fs * 0.003) * 6.0)
+                    + 0.06 * OLD_HKeep(1.1, fh) * (OLD_HNoise(float2(s * 0.01, h * 0.9)) - 0.5);
         float gullyShade = 1.0 - 0.4 * smoothstep(0.52, 0.72, gully);
         float cap = smoothstep(0.86, 0.93, u) * cliff;
         float3 wallCol = albedo * bands * gullyShade * lerp(1.0, 0.72, cap);
-        float3 talusCol = albedo * (1.08 + 0.12 * (OLD_HFbm(float2(s * 0.02, h * 0.05)) - 0.5));
+        float3 talusCol = albedo * (1.08 + 0.12 * (OLD_HFbm(float2(s * 0.02, h * 0.05), max(fs * 0.02, fh * 0.05)) - 0.5));
         albedo = lerp(talusCol, wallCol, wall);
     }
     else if (kind > 0.5)
     {
         // Tree lines: crowns in lumps along the line, lit from above, dark where they meet the ground.
-        float clump = OLD_HFbm(float2(s * 0.09, h * 0.14));
+        float clump = OLD_HFbm(float2(s * 0.09, h * 0.14), max(fs * 0.09, fh * 0.14));
         n = normalize(-dir * 0.6 + up * (0.25 + 0.9 * u) + along * (clump - 0.5) * 1.6);
         albedo *= lerp(0.55, 1.12, pow(u, 0.7)) * (0.85 + 0.3 * clump);
     }
@@ -93,7 +109,7 @@ float3 OLD_HorizonColor(float3 base, float3 haze, float hazeAmt, float az01, flo
     {
         // Swells: gentle slopes, fields and pasture in patches.
         n = normalize(-dir * 0.5 + up * 0.85 + along * (-slope * 0.6));
-        albedo *= 0.92 + 0.16 * OLD_HFbm(float2(s * 0.008, u * 3.0));
+        albedo *= 0.92 + 0.16 * OLD_HFbm(float2(s * 0.008, u * 3.0), fs * 0.008);
     }
 
     // The light: around the silhouette's own colour (its average), the lit side brighter and warmer, the shade

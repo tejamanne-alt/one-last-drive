@@ -7,7 +7,7 @@ Read this before changing anything. Each entry is something that went wrong, or 
 - **The rule** to follow from now on;
 - **Covers**, when the fix reached only some cars, characters or pages: what it reached and what it didn't, so it can be carried to the rest.
 
-Add a new entry whenever something has to be fixed, reverted or redone, in the same commit as the fix. The rules at the top are the ones broken most often or at the highest cost. The sources are the commits of 27 Nov to 12 Dec 2026 and the Unity checks written up in the docs.
+Add a new entry whenever something has to be fixed, reverted or redone, in the same commit as the fix. The rules at the top are the ones broken most often or at the highest cost. The sources are the commits of 27 Nov to 14 Dec 2026 and the Unity checks written up in the docs.
 
 How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](SIDE_ON.md), [PAGES.md](PAGES.md).
 
@@ -169,6 +169,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Fix:* it judges by the manifest's size (`ModelLibrary.SizeOf`), which also gives those models their shadows.
 - *Rule:* a safety check judges by the model's real size; give every model one in its manifest.
 
+**B15. Tyres Meshy made badly, after every fix to them (14 Dec 2026).**
+- *What:* the owner, 14 Dec 2026: "Still the back tyres of Buick are car are bad. Also the enemy cars tyres are also too bad. Fix them for all the vehicles." The Coronet's rear wheels were a wedge behind the fender skirts, with a thin dark arc turning under each tyre. The raider's, chopper's, RV's and trailer's tyres were 11 to 37-sided, lumpy and open over the top, with flaps of the arch's liner standing off them; the chopper's was a slice down the middle.
+- *Why:* B5 and B6 cut, trued and patched Meshy's own tyres. That works on a tyre that is nearly whole, not on a low-poly one or on a wheel Meshy hardly made. The wheel cut also reached past the tyre for a hubcap and took the fender's lower lip with it.
+- *Fix:* in `tools/blender/meshy_import.py`, `give_back` returns what the cut took past the tyre's width; `wheel_from` makes the Coronet's rears from its fronts; `build_tyre` keeps Meshy's rim and builds the tyre round it (duals when wider than 36 cm), for any car marked `"tyres": "built"`.
+- *Rule:* rule 2. Look at every wheel of every vehicle turning, in a Blender render from the side and from behind, before calling a wheel fix done; when the source is too poor to repair, build the part.
+- *Covers:* rebuilt: the Coronet, Stallion, Thoroughbred, Ridgeback, Wanderer, raider, chopper and trailer. The others' geometry came out the same and was left as it was. Not run in Unity.
+
 ## C. Car motion and cameras
 
 **C1. The chase camera shrank the car with speed (69b845a, 084f892).**
@@ -255,7 +262,7 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
   - A 22 m frame at the car still showed it at 0.3 to 1% of the frame on pages 3, 6, 8 and 9. `ShotDef.Frame` is now 10 m by default.
 - *And then (on 3be1b29):* an eased shot's last spot was left where it was set while the car drove on, so the first frame of the ease out moved the car at full speed (page 1's crane, 0.046 of the screen). `ChaseCamera.SetShot` keeps an eased shot relative to the car, and the ease out takes the same 0.8 s as the ease in (the overlook had dropped from the stars in 0.45 s).
 - *Rule:* rule 4. Test a shot against the page's real props, land and traffic at the speed it will be driven, and check a blend in its middle, not only at its ends. Blend two views by where the subject sits in each, never by their look points, and never clamp a view to its subject with a margin that can close. A view eased out of moves with what it followed.
-- *Covers:* all 14 authored shots on the 8 pages that have them. The test checks the car's middle and props as boxes: leaf crowns and a building's overhangs are not in it. Page 3's lens now stands about 15 m up to see over the buses. Seen in Unity on c8abe76: all 14 in frame and in sight. Seen on 3be1b29: page 2's crane blend one smooth slide; the fixed cameras holding the car at 13 to 17% of the frame's height (2.5 to 5 times the share); page 6's overlook rising to the stars and back with no snap (page 6 has no constellation swing to see: June names them on the plain, not at the overlook). The ease out moving with the car is not yet run in Unity.
+- *Covers:* all 14 authored shots on the 8 pages that have them. The test checks the car's middle and props as boxes: leaf crowns and a building's overhangs are not in it. Page 3's lens now stands about 15 m up to see over the buses. Seen in Unity on c8abe76: all 14 in frame and in sight. Seen on 3be1b29: page 2's crane blend one smooth slide; the fixed cameras holding the car at 13 to 17% of the frame's height (2.5 to 5 times the share); page 6's overlook rising to the stars and back with no snap (page 6 has no constellation swing to see: June names them on the plain, not at the overlook). Seen on 16f9362: the ease-out kick gone on every eased shot (the first step 0.001 of the screen or less), pages 2's crane and 8's low side easing out in one slide, pages 1's crane and 4's drone in a slow arc as the chase camera follows the car (no step over 0.023, no jolt), and the overlook's return mirroring its rise (21 frames each way).
 
 ## D. Driving
 
@@ -287,6 +294,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Fix:* `DriftCue.Step` lets go of a held drift when the car is slower than both the cue's own lowest speed (14 m/s) and half the speed the slide is aiming for, unless the player has just tapped. All 11 cars now finish both pages; on page 2 every curve stays on the road (widest 5.4 m, the Bulwark, with the edge at 6.8 m). On page 5 the Kite still reaches 8.5 m when a gang bike pushes it, and the Stratos 7.5 m in the crash itself before it comes back to 2.6 m.
 - *Rule:* rule 2. A driving aid is tested with every car, not only the page's own: `EveryCarFinishesASideOnPageWithTheDriftCue` runs all of `VehicleCatalog.PlayerVehicles` through pages 2 and 5, and fails on the old cue.
 - *Covers:* every player car on pages 2 and 5, headless. Not run in Unity.
+
+**D5. The grader threw a drifting car off the road (14 Dec 2026).**
+- *What:* after page 5's barricade went in, `EveryCurveOfASideOnPageIsCuedAndDriftedRoundOnTheRoad` failed: in the hairpin the car slid 9.1 m out, with the road's edge at 7 m.
+- *Why:* the grader's side ram and blade strike could come while the assist held the drift. Side-on there's no steering, so neither could be dodged. The test had passed only because the grader happened to be elsewhere: the barricade cost the car 0.2 s, and the grader caught it in the bend.
+- *Fix:* `BossSystem.Undodgeable`: while the drift is held round a bend, a boss doesn't start a ram, one already ramming breaks off, and the blade doesn't strike. It rides beside the tail, where the whips land. The car now stays within 5.7 m.
+- *Rule:* on a side-on page, no attack may come at a moment the player can't answer. When a passing test fails after an unrelated change, trace both runs side by side before blaming the change.
+- *Covers:* every boss on a side-on page (only page 5's grader today). Not run in Unity.
 
 ## E. Levels, roads and world
 
@@ -353,6 +367,20 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Fix:* the page starts in the diner's lot; the river 4 m under the hairpin and 16 m out; lettering on models (`ModelLibrary.Letter`); the crowd bunched at the back door; a cooler sky; gangs brake and drop away in the Panel Run, as the boss does; the sun 3 degrees up behind the Sandias; the caption drawn.
 - *Rule:* rule 6. Every page's Panel Run ends clean: nothing chasing, nothing in front.
 - *Covers:* Unity checks are recorded for pages 1, 2, 5, 6, 7, 8 and 9. Page 3 is in none, and page 4 only in the owner's recording. Left for a later check (fc0d533): page 6's headlights reading dark at the freeze, the Milky Way's angle and contrast, and page 1's bridge height in the panel.
+
+**E11. A barn in the road (14 Dec 2026).**
+- *What:* the owner, 14 Dec 2026: "there is house in the middle of the road. Replace it more realistic items to smash through." On page 5 a farm's barn stood across the way out to the grader.
+- *Why:* `Scenery.HighwayFarms` checked a farm only against the road it faced. Page 5's road comes back past itself 80 m away, and the farm laid along the return leg was 112 m deep, so its barn stood on the outbound leg.
+- *Fix:* `Scenery.Lay` lays a farm only if none of its buildings is within 25 m of any road and none of its yard lights, tanks or trees within 14 m. In the barn's place stands the Dust Kings' barricade: oil drums, a broken fence and their junk roadblock, all smashed through, with tyre piles at the sides.
+- *Rule:* check anything placed against every road, not the one it was placed by. `CoreTests.NoSceneryStandsOnOrBesideARoad` checks all nine pages.
+- *Covers:* all nine pages, headless. Only page 5 had a building in the road. Not run in Unity.
+
+**E12. A hole in the ground at the road's ends, behind a bare start (14 Dec 2026).**
+- *What:* the owner, 14 Dec 2026, with a picture of page 5's start: "the starting point background isn't realistic". Behind the car were sky showing through the land, a dark striped wall, flat striped mesas and open fields.
+- *Why:* the land's tiles leave a hole along the road for the fine strip beside it, and the hole went on round each end of the road in a half-disc 63 m across, while the strip stops at the end. The side camera at the start looked straight into it, at the sky and the cut tiles' skirts. Behind that were the caprock's mesas, which are page 6's, not frame 6's low hills.
+- *Fix:* `LandTiles.PastEnds` stops the hole at the road's ends. Page 5 has frame 6's eroded breaks on its horizon (`LandDef.Breaks`), and Shamrock's west end behind the start: a garage, storefronts and a motel set back behind their lots, with the water tower.
+- *Rule:* rule 6. Look at every page's first frame from its own camera; the preview's `side` view shows what a side-on page's camera sees.
+- *Covers:* the hole fix reaches every page (pages 2 and 5 start side-on). The town and the breaks are page 5's. Not run in Unity.
 
 ## F. Characters and the dead
 
@@ -463,6 +491,20 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Why:* the night's far hills were still the indigo of the violet night the look test had taken out; the blend between two looks (`Palette.Lerp`) kept the night's moon and print table to the end of the shift.
 - *Fix:* the far hills near black and a little cool; what can't blend switches halfway.
 - *Rule:* when a look changes, search for every value that belonged to the old one.
+
+**G13. Stripes on the far mesas through the long lens (14 Dec 2026).**
+- *What:* in the owner's picture of page 5's start, the mesas on the horizon were striped in hard bands.
+- *Why:* the horizon's strata, gullies and talus were painted with noise whose finest layers were smaller than a pixel through the side camera's 34-degree lens, and drew as aliased stripes.
+- *Fix:* `ComicHorizonPaint.cginc` fades each layer of detail out as it gets finer than about three pixels (`OLD_HKeep`, from `fwidth`), keeping its average.
+- *Rule:* any detail painted in a shader fades by its size on screen. Check it through the narrowest lens that sees it.
+- *Covers:* every page's horizon. Not run in Unity: `fwidth` there is not yet checked in Unity's shader compile.
+
+**G14. Headlights washed nearby cars white (14 Dec 2026).**
+- *What:* in the owner's night video (page 7), raiders ahead were lit cream, and a gang car's lamps behind lit the player's blue Coronet white up to its seats.
+- *Why:* each headlight was a round spot that lit everything in its cone alike, and its falloff gave a car 5 m ahead five times the light of the road 20 m on.
+- *Fix:* `VehicleView.LowBeam`: a dipped beam as the spot's cookie, cut off just above level, strongest just under the cut-off toward the road far ahead.
+- *Rule:* a lamp is shaped like the real one before it is made brighter or dimmer.
+- *Covers:* every vehicle's headlights. Not run in Unity: which way up Unity reads the cookie is unchecked.
 
 ## H. Audio
 

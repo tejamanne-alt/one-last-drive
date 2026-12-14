@@ -90,6 +90,7 @@ namespace OneLastDrive.Core.Levels
                 TreeLines = 0.06f,
                 WindFarm = false,
                 ButteHeight = 34f,
+                Breaks = true,     // frame 6's low eroded hills on the horizon, not the caprock's mesas (page 6)
                 OpenSide = 1,      // the camera's side: the right
             };
 
@@ -97,11 +98,25 @@ namespace OneLastDrive.Core.Levels
             // Everything to look at stands left of the road (d below 0), across it from the camera.
 
             // ---------------- the flat (0 - 1510)
+            // Shamrock's west end, behind the car as the page opens: a garage, a row of brick and buff storefronts and a
+            // motel set back behind their paved lots, the water tower over them, not open fields (owner, 14 Dec 2026: "the
+            // starting point background isn't realistic"). The side camera's long lens at the start sees about 25 m of
+            // the far side, so they stand 20 to 35 m back, low enough to leave the sky over them; the pasture fence starts
+            // past town.
             k.Poles(20, 3100, 52f, -12f);
-            k.Fences(60, 3100, -13.5f, 0.45f);
-            k.Prop("store_low", 60, -18f, 90f, false);
-            k.Prop("store_buff", 110, -18f, 90f, false);
+            k.Fences(175, 3100, -13.5f, 0.45f);
+            k.Prop("garage", 2, -24f, 90f, false);
+            k.Prop("store_low", 20, -32f, 90f, false);
+            k.Prop("store_brick", 36, -34f, 90f, false);
+            k.Prop("store_buff", 46, -34f, 90f, false);
+            k.Prop("store_corner", 62, -36f, 90f, false);
+            k.Prop("store_low", 82, -30f, 90f, false);
+            k.Prop("store_buff", 110, -32f, 90f, false);
+            k.Prop("motel_sign", 122, -12f, 90f, false);
+            k.Prop("motel_block", 142, -28f, 90f, false);
             k.Prop("water_tower", 160, -62f, 0f);
+            def.Farmyards.Add(new FarmyardDef { Path = 0, S = 30f, D = -24f, Radius = 44f, Lawn = false });
+            def.Farmyards.Add(new FarmyardDef { Path = 0, S = 120f, D = -22f, Radius = 40f, Lawn = false });
             k.Prop("route66_shield", 240, -6.8f);
             for (int i = 0; i < 5; i++) k.Prop("pumpjack", 620 + i * 160f, -34f - (i % 2) * 24f, 90f, false);
             k.Trees(850, 1050, -16f, -40f, 5, true);
@@ -142,6 +157,26 @@ namespace OneLastDrive.Core.Levels
             // the forecourt in, as the Unity check of 12 Dec 2026 saw it).
             def.Shots.Add(new ShotDef { MainS = StationS - 30f, Kind = ShotKind.Trackside, Seconds = 9f, AtS = StationS, AtD = 8f, Height = 20f, Fov = 55f, Frame = 22f });
             k.Checkpoint(StationS - 100f, "The station");
+
+            // ---------------- the Dust Kings' barricade (3690 - 3750), on the way out to the grader
+            // Where a farm's barn stood in the road until 14 Dec 2026 (owner: "there is house in the middle of the road.
+            // Replace it more realistic items to smash through"): what an oil-field gang drags across a highway. Drums off
+            // the pumpjacks, a length of pasture fence, a junk barricade, tyres heaped on the shoulders. Each goes at a
+            // car's speed, under LevelSim's 10,000 kg m/s, so the side-on wheel drives into them, not round them.
+            PropPlacement Smash(string model, float s, float d, float yaw, ObstacleKind kind, float momentum)
+            {
+                var p = k.Prop(model, s, d, yaw);
+                p.Kind = kind;
+                p.Breakable = true;
+                p.BreakMomentum = momentum;
+                return p;
+            }
+            float[] drumD = { -3.7f, -2.5f, -1.2f, 0.3f, 1.6f, 2.9f, 3.9f };
+            for (int i = 0; i < drumD.Length; i++)
+                Smash("oil_drum", 3696f + (i % 3) * 4.5f, drumD[i], i * 47f, ObstacleKind.Barrel, 1200f);
+            foreach (float d in new[] { -2.1f, 2.1f }) Smash("fence_segment", 3722f, d, 0f, ObstacleKind.Barrier, 2500f);
+            Smash("roadblock_junk", 3745f, 0f, 0f, ObstacleKind.Roadblock, 8000f);
+            foreach (float d in new[] { -5.8f, 5.8f }) k.Prop("tire_pile", 3745f, d, 0f).Pushable = true;
 
             // ---------------- the grader (3800 - 4600), round the hairpin and back
             def.Boss = new BossDef

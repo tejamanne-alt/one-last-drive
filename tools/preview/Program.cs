@@ -115,6 +115,24 @@ static class LandPreview
             at = eye - right * pr.Distance + Vector3.UnitY * (-MathF.Tan(down - aim) * pr.Distance);
             hfov = pr.HFov;
         }
+        if (a.Length > 3 && a[3] == "side")
+        {
+            // A side-on page's own camera, standing (SideRig.Rail with SideRig's defaults: 21 m off, 1.4 m up, 34 degrees
+            // across, the car a tenth of the half-width behind the middle, its wheels a third up).
+            float aspect = 2868f / 1320f, dist = 21f, fovS = 34f;
+            int sideOn = def.Land != null && def.Land.OpenSide != 0 ? def.Land.OpenSide : 1;
+            float sa = Math.Clamp(mainS + 0.1f * dist * MathF.Tan(fovS * 0.5f * MathF.PI / 180f), 0f, main.Length);
+            var fr = main.Sample(sa);
+            var right = new Vector3(fr.Right.X, 0f, fr.Right.Y) * sideOn;
+            var mid = main.WorldAt(sa, main.HalfWidth * 0.5f);
+            eye = mid + right * dist;
+            eye.Y = MathF.Max(mid.Y + 1.4f, land.Height(eye.X, eye.Z) + 1.2f);
+            float vfov = 2f * MathF.Atan(MathF.Tan(fovS * 0.5f * MathF.PI / 180f) / aspect);
+            float down = MathF.Atan2(eye.Y - car.Y, dist);
+            float aim = MathF.Atan((1f - 2f * 0.33f) * MathF.Tan(vfov * 0.5f));
+            at = eye - right * dist + Vector3.UnitY * (-MathF.Tan(down - aim) * dist);
+            hfov = fovS;
+        }
         if (a.Length > 3 && a[3] == "high")
         {
             // A look over the land from above and behind, to judge how it's laid out.

@@ -14,6 +14,8 @@ namespace OneLastDrive.Game
     {
         // Headlight strength, linear (SkyRig sets lights linear): 2.4 in the old gamma mode, the same light.
         private const float Headlight = 6.9f;
+        private const float BeamAngle = 62f;     // the spot's cone, degrees across
+        private const float BeamPitch = 6f;      // aimed this far down, degrees
 
         public VehicleSpec Spec { get; private set; }
         public Transform Body { get; private set; }       // the model, pitched and rolled
@@ -359,16 +361,50 @@ namespace OneLastDrive.Game
             var at = Node(node) ?? Body;
             var go = new GameObject("Headlight");
             go.transform.SetParent(at, false);
-            go.transform.localRotation = Quaternion.Euler(6f, 0f, 0f);
+            go.transform.localRotation = Quaternion.Euler(BeamPitch, 0f, 0f);
             var l = go.AddComponent<Light>();
             l.type = LightType.Spot;
-            l.spotAngle = 62f;
+            l.spotAngle = BeamAngle;
             l.range = 40f;
             l.intensity = Headlight;
+            l.cookie = LowBeam();
             l.color = new Color(1f, 0.93f, 0.78f);
             l.shadows = LightShadows.None;
             l.renderMode = LightRenderMode.ForcePixel;
             return l;
+        }
+
+        // A dipped headlight's beam, as the spot's cookie (its alpha), shared by every headlight. A round spot lit all
+        // it met alike, and Unity's falloff gives a car 5 m ahead five times the light of the road 20 m on: at night the
+        // raiders ahead were lit cream, and a gang car's lamps behind washed the player's blue Coronet white up to its
+        // seats (the owner, 14 Dec 2026: "the enemy cars tyres are also too bad"; their video at night, page 7). A real
+        // low beam is cut off level with the lamp, a few percent of it above, so a car just ahead is lit below its
+        // bumper line; and it is strongest just under the cut-off, toward the road far ahead, less down at the road
+        // close in. Measured in degrees above level, the lamp aimed BeamPitch down.
+        private static Texture2D _lowBeam;
+        private static Texture2D LowBeam()
+        {
+            if (_lowBeam != null) return _lowBeam;
+            const int n = 128;
+            var t = new Texture2D(n, n, TextureFormat.Alpha8, false) { wrapMode = TextureWrapMode.Clamp, name = "LowBeam" };
+            float tanHalf = Mathf.Tan(BeamAngle * 0.5f * Mathf.Deg2Rad);
+            var px = new Color[n * n];
+            for (int j = 0; j < n; j++)
+            {
+                float v = (j + 0.5f) / n * 2f - 1f;                                   // -1 to 1 up the cone (row 0 its foot)
+                float up = Mathf.Atan(v * tanHalf) * Mathf.Rad2Deg - BeamPitch;
+                float beam = Mathf.Lerp(1f, 0.3f, Mathf.InverseLerp(-1.5f, -12f, up));
+                beam = Mathf.Lerp(beam, 0.04f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.5f, -0.3f, up)));
+                for (int i = 0; i < n; i++)
+                {
+                    float u = (i + 0.5f) / n * 2f - 1f;
+                    float rim = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.75f, 1f, Mathf.Sqrt(u * u + v * v)));
+                    px[j * n + i] = new Color(1f, 1f, 1f, beam * rim);
+                }
+            }
+            t.SetPixels(px);
+            t.Apply(false, true);
+            return _lowBeam = t;
         }
 
         public void EnableBoostFlame()

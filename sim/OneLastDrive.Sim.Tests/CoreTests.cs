@@ -619,6 +619,26 @@ public class CoreTests
         Assert.Empty(wet);
     }
 
+    [Theory]
+    [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)] [InlineData(6)] [InlineData(7)] [InlineData(8)] [InlineData(9)]
+    public void NoSceneryStandsOnOrBesideARoad(int page)
+    {
+        // Owner, 14 Dec 2026: "there is house in the middle of the road". On page 5, where the highway doubles back 80 m
+        // away, a farm facing the return leg put its barn on the outbound leg. What the scenery lays keeps clear of every
+        // road's centre line, whichever road it was laid for: buildings, bins, mills, poles and rocks 25 m, plants 14 m.
+        var land = new Landscape(LevelRegistry.Build(page));
+        int near = 0;
+        foreach (var p in new SceneryPlan(land).Pieces)
+        {
+            bool plant = p.Model.StartsWith("tree") || p.Model == "bush" || p.Model == "saguaro";
+            var road = land.NearestRoad(p.X, p.Z, 30f);
+            if (!road.Found || road.Dist >= (plant ? 14f : 25f)) continue;
+            _out.WriteLine($"page {page}: {p.Model} {road.Dist:0.0} m from path {road.Path} at main S {road.MainS:0}");
+            near++;
+        }
+        Assert.Equal(0, near);
+    }
+
     [Fact]
     public void Page2EndsInFrame2WithTheDinerAndItsTowerBehindTheCar()
     {

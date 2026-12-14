@@ -277,6 +277,12 @@ tests, not played). The chase camera; the Stallion.
   - It takes 0.9 s to whip again. BOOST still rams whatever is ahead.
   - Left to the car's own slide, the tail never swept across a lane in the half second the handbrake is held
     (`CoreTests.TheTailWhipTakesDownABikeAlongside`, both sides).
+- **The start** (0 to 160 m): Shamrock's west end behind the car, as the side camera sees it: a garage, a row of brick
+  and buff storefronts and a motel, set 20 to 35 m back behind their paved lots, with the water tower over them and
+  sky above their roofs. Open fields stood there until 14 Dec 2026 (owner: "the starting point background isn't
+  realistic"); the pasture fence now starts past town.
+- **The horizon** is frame 6's low eroded hills (`LandDef.Breaks`): ridges of 35 to 155 m at 7 km, lower ones in
+  front, not the caprock's flat mesas, which are page 6's.
 - **The flat** (0 to 1,510 m): dusk on the plain, the oil field's pumpjacks nodding, the dead in crowds.
 - **The convoy** (1,510 to 3,000 m): the Dust Kings ride out of the dusk on bikes and buggies, four waves, one
   of them a buggy waiting ahead. Their own models aren't made yet ([MODELS_NEEDED.md](MODELS_NEEDED.md)).
@@ -288,6 +294,11 @@ tests, not played). The chase camera; the Stallion.
   - Release DRIFT to break out. Facing the wrong way, the wheel goes to full lock to turn back onto the road.
   - The circling is held on its circle (`LevelSim.Orbit`), as the drift assist holds a slide. A raw handbrake slide
     at that radius spun out or ran off the forecourt.
+- **The barricade** (3,690 to 3,750 m), on the way out to the grader: the Dust Kings' oil drums across the road,
+  a broken fence, and their junk roadblock, with tyre piles at each side. The car goes straight through (KRAK) and
+  loses 3% of its speed for each thing it hits. A farm's barn stood in the road there until 14 Dec 2026 (owner:
+  "there is house in the middle of the road. Replace it more realistic items to smash through"). No farm now stands
+  within 25 m of any road, on any page (`CoreTests.NoSceneryStandsOnOrBesideARoad`).
 - **The grader** (3,800 m on, round the hairpin; `BossDef.Whips`):
   - The Dust Kings' road grader takes nothing from a ram. It's brought down by three tail-whips into its back wheels,
     and falls with a KRANG.
@@ -295,6 +306,8 @@ tests, not played). The chase camera; the Stallion.
     (`BossSystem.GraderTools`). The horn sounds and the blade slides out 1 m to the car's side and turns. It strikes
     once (SKRANNG!) if the car is level with the grader's front half. Drop back beside its back wheels, where the
     whips land, and it misses.
+  - It never rams while the drift is held round a bend: with no steering, that couldn't be dodged, and it threw the
+    car 9 m off the road in the hairpin (14 Dec 2026). It rides beside the tail there instead, where the whips land.
   - Sit behind it and its ripper swings down on its hinge into the road and throws the tarmac back at the car (TOK).
   - Its bar shows a mark for each whip it has to take.
   - If it's still up when the Panel Run starts, it drops back and is left behind: a page always ends in its panel.
