@@ -79,6 +79,7 @@ namespace OneLastDrive.Game
             _root = new GameObject("Level " + def.Number + " " + def.Title);
             Look = Palette.For(def);
             ComicMaterials.SetGlobalLook(Look);
+            ComicMaterials.SetWet(def.Wet);
             if (_sky != null) _sky.Configure(Look);
             if (_post != null) _post.ApplyLook(Look);
 

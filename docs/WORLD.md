@@ -242,7 +242,8 @@ drives or yards (`Landscape.Cleared`). A farm is laid only if none of its buildi
 and none of its yard lights, tanks or trees within 14 m (`Scenery.Lay`). It used to be checked only against the road
 it faces, and on page 5, where the road comes back past itself, a barn stood in the other leg (owner, 14 Dec 2026:
 "there is house in the middle of the road"; `CoreTests.NoSceneryStandsOnOrBesideARoad`, all nine pages). The scenery
-also has hedgerows, woodlots, pole lines, round bales; in Illinois
+also has hedgerows, woodlots, pole lines, round bales (a few loose rows where the baler dropped them, 30 to 50 m
+apart, or a line of them hauled end to end to a field's edge); in Illinois
 piles of granite fieldstones at a third of the fields' corners (`rock_granite`); and in Oklahoma a wind farm, pumpjacks,
 red sandstone outcrops (a boulder or two with smaller rocks round them, most on the rough ground), and eastern red
 cedars (`tree_cedar`), half of every hedgerow's trees and a few standing alone in each pasture. Nothing stands in the
@@ -290,6 +291,10 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
   fields are painted on the ground, so along both sides of the main road the first cornfield out (to 600 m) is
   planted with `corn_patch` two deep, turned to the field's rows (nothing beyond a field's first rows shows over
   2.7 m corn from a car). None in towns, on rough ground or section roads, or where the level planted its own corn.
+  Far off, a patch and a run of grass are three crossed cards with a picture of the whole; their normals point up, as
+  their near versions' do. Until 14 Dec 2026 they bent out from each patch's middle, as a tree's crown does, so every
+  patch was lit on one side and dark on the other, and a field's edge stood on the horizon as a row of light and dark
+  blocks, read in the Unity tour as a wall of hay bales (`tools/blender/r66_trees.py`, `impostor(canopy=True)`).
   ![The corn, the trees and the plowed soil, before and now](previews/vegetation_soil.jpg)
 - **The far towns' landmarks** (Illinois): a grain elevator, often with a water tower beside it, a kilometre or more
   off the road, standing in the haze as L1 and L10 have them (the Meshy models). They were cut into the horizon's

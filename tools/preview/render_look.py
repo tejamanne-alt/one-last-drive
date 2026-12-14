@@ -521,6 +521,7 @@ def main():
         "_OLD_SkyTopC": tuple(lin(lk["skyTop"]) + [1.0]), "_OLD_SkyHorizonC": tuple(lin(lerp(lk["skyHorizon"], lk["fog"], 0.5)) + [1.0]),
         "_OLD_SkyBelowC": tuple([x * min(1.0, lk["sunIntensity"]) for x in lin(lerp(lk["asphalt"], lk["skyGround"], 0.5))] + [1.0]), "_OLD_LaneLineC": tuple(lin(lk["laneLine"]) + [1.0]),
         "_OLD_RimStrength": 0.45 if lk["stars"] > 0.5 else 0.18, "_OLD_NeonBoost": max(1.0, lk["neon"]),
+        "_OLD_Wet": (1.0 if view.get("wet") else 0.0, 0.0, 0.0, 0.0),
         "_CamPos": tuple(list(eye) + [0.0]), "_LightDir": tuple(list(toward) + [0.0]), "_LightCol": tuple(light_col + [1.0]),
         "_Screen": (float(W), float(H), 0.0, 0.0),
     }

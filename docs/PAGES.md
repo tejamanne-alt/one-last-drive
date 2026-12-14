@@ -208,7 +208,9 @@ tests, not played). The chase camera; the Stallion.
   end, with its 22-degree bend over the Mississippi at 3,236 m.
 - **Rain** (`LevelDef.Wet`): the road's grip is down a sixth, so drifts start earlier. The view rains: thin grey
   streaks round the camera (`DriveSession.Rain`). The "rain" light is a low grey sky with no sun to speak of, the far
-  bank lost in the rain's haze and the colour drained.
+  bank lost in the rain's haze and the colour drained. The road is wet (14 Dec 2026): dark glossy blacktop shining
+  with the grey sky ahead, water standing in the tyre tracks and along the edges, the gravel and land darkened, and
+  pools in the floodplain's furrows and hollows (RENDERING.md, "The land and the road").
 - **The toll:** the Rust Saints' barricade, four rusted vans across the road for the buses
   ([MODELS_NEEDED.md](MODELS_NEEDED.md)). The weak one in the middle is a junk roadblock: BOOST through it. Their bikes
   chase onto the bridge. A long lens holds on the barricade as you come.
@@ -241,7 +243,7 @@ tests, not played). The chase camera; the Stallion.
   the funnel's straight (3,000 to 4,200 m), and the run into frame 4.
 - **Lightning sight** (`LevelDef.LightningEvery`, `LevelSim.Storm`):
   - The "storm" look turns the afternoon to night: a dark green-black sky, the plain dim and close, the haze 260 m
-    off, the headlights on, the road wet.
+    off, the headlights on, the road wet: dark and glossy, pools in the tyre tracks (the same wet road as page 3's).
   - Every seven seconds or so, a little more or less, lightning lights the plain for a moment (`StormView`, the look
     eased toward `Palette.StormFlash`). The frame stutters like a flash photograph, and a fork is drawn in the sky.
   - The thunder comes one to four seconds after, and June counts it out loud: "One... two... three." That's the

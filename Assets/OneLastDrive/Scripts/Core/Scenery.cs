@@ -321,29 +321,51 @@ namespace OneLastDrive.Core
             }
         }
 
-        /// <summary>Round bales left lying in rows in some pasture, stubble and wheat fields near the road.</summary>
+        /// <summary>
+        /// Round bales left where the baler dropped them in some pasture, stubble and wheat fields near the road: a few
+        /// loose rows down the windrows, 30 to 50 m apart along them, each bale wandering off its line, some fields' bales
+        /// already hauled to a short stack at the field's corner. (Two to four rows of four to nine bales 22 m apart, as
+        /// they lay until 14 Dec 2026, stood on the horizon in Unity as an unbroken wall of bales: a row running away
+        /// from the camera stacks its bales one behind another. Owner, 14 Dec 2026: "Don't miss the details of each
+        /// asset. It should look amazing.")
+        /// </summary>
         private void Bales(int cu, int cv)
         {
             float sec = Landscape.Section;
             for (int k = 0; k < 2; k++)
             {
-                if (H(cu, cv, 100 + k) > 0.35f) continue;
+                if (H(cu, cv, 100 + k) > 0.3f) continue;
                 var cG = new Vector2((cu + 0.2f + 0.6f * H(cu, cv, 110 + k)) * sec, (cv + 0.2f + 0.6f * H(cu, cv, 120 + k)) * sec);
                 var c = _land.FromGrid(cG.X, cG.Y);
                 var f = _land.FieldAt(c.X, c.Y);
                 if (f.Crop != Crop.Pasture && f.Crop != Crop.Stubble && f.Crop != Crop.Wheat) continue;
                 if (!Free(c.X, c.Y, 60f) || _land.OffRoad(c.X, c.Y) > 900f) continue;
-                int rows = 2 + (int)(3 * H(cu, cv, 130 + k)), per = 4 + (int)(6 * H(cu, cv, 140 + k));
                 var rowDir = _land.FromGrid(f.RowsAlongU ? 1f : 0f, f.RowsAlongU ? 0f : 1f);
                 var across = new Vector2(-rowDir.Y, rowDir.X);
+                if (H(cu, cv, 150 + k) < 0.3f)
+                {
+                    // Hauled: a line of five to ten at the field's edge, end to end, face to face.
+                    int n = 5 + (int)(6 * H(cu, cv, 160 + k));
+                    for (int i = 0; i < n; i++)
+                    {
+                        var p = c + rowDir * (i * 1.58f) + across * _rng.Range(-0.12f, 0.12f);
+                        if (Free(p.X, p.Y, 60f))
+                            Pieces.Add(new ScenePiece("hay_bale", p.X, p.Y, Yaw(rowDir) + 90f + _rng.Range(-3f, 3f), _rng.Range(0.97f, 1.02f)));
+                    }
+                    continue;
+                }
+                int rows = 1 + (int)(2.5f * H(cu, cv, 130 + k)), per = 3 + (int)(4 * H(cu, cv, 140 + k));
                 for (int r = 0; r < rows; r++)
+                {
+                    float start = _rng.Range(0f, 30f), gap = _rng.Range(30f, 50f);
                     for (int i = 0; i < per; i++)
                     {
-                        if (_rng.Chance(0.2f)) continue;
-                        var p = c + rowDir * (i * 22f + _rng.Range(-4f, 4f)) + across * (r * 30f + _rng.Range(-3f, 3f));
+                        if (_rng.Chance(0.3f)) continue;
+                        var p = c + rowDir * (start + i * gap + _rng.Range(-9f, 9f)) + across * (r * 45f + _rng.Range(-6f, 6f));
                         if (!Free(p.X, p.Y, 60f)) continue;
-                        Pieces.Add(new ScenePiece("hay_bale", p.X, p.Y, Yaw(rowDir) + 90f + _rng.Range(-25f, 25f), _rng.Range(0.95f, 1.05f)));
+                        Pieces.Add(new ScenePiece("hay_bale", p.X, p.Y, Yaw(rowDir) + 90f + _rng.Range(-40f, 40f), _rng.Range(0.95f, 1.05f)));
                     }
+                }
             }
         }
 

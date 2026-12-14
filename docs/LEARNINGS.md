@@ -506,6 +506,20 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* a lamp is shaped like the real one before it is made brighter or dimmer. Settle which way up Unity projects a texture with a test pattern before turning it over, not by reasoning about its matrices.
 - *Covers:* every vehicle's headlights. Seen in Unity on 13ad125: on the wall above the cut-off a third of what 1.5% gave; a gang car behind adds +4 to the Coronet's boot and lights its bumper and lower wings; a raider 8 m or 20 m ahead is not washed cream. Its lower body was hidden by the Coronet from the chase camera, so that part is unseen.
 
+**G15. A wall of blocks along page 2's corn (d8d6957).**
+- *What:* side-on on page 2, the far cornfields and weed runs stood as a row of light and dark blocks, read at first as hay bales in a wall.
+- *Why:* their far cards' normals were bent out from each clump's crown, as a tree's are, so each card was lit as a ball: one half to the sun, the other in shade, a stripe per clump.
+- *Fix:* `impostor(..., canopy=True)` in `tools/blender/r66_trees.py`: a field's or a run's cards point their normals straight up, so a field is lit as one surface. Rebuilt corn_patch, verge_grass, grass_tuft, prairie_grass and grass_tuft_prairie.
+- *Rule:* a model that stands in for a mass (a field, a hedge, a run of grass) is lit as that mass, not as its parts. When something reads wrong, find which model it is before fixing what it looks like.
+- *Covers:* every page's far corn and grass. Seen in the preview for page 2. Not yet seen in Unity.
+
+**G16. White lines ruled across the wet fields (1015507).**
+- *What:* the first water in page 3's furrows drew as white hairlines across the far fields, and near by as a zebra crossing.
+- *Why:* each furrow's water was a line a third of a furrow wide, kept sharp until a furrow was one pixel apart, and the grey sky in it at a grazing angle is nearly white; unbroken down the furrow, it was ruled.
+- *Fix:* `OLD_PaintGround`: the lines give way to their average while the furrows are still a few pixels apart, each line is broken into pools a few metres long, and the pools are muddy and rippled (`OLD_GroundWater`: three-quarters of a mirror, a little rough).
+- *Rule:* any repeated thin bright feature fades to its average before it is a pixel or two wide, and nothing natural runs unbroken down a field.
+- *Covers:* pages 3 and 4 (the wet pages). Seen in the preview. Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

@@ -123,6 +123,57 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth, inout 
     return col;
 }
 
+// The road after rain (_OLD_Wet.x; pages 3 and 4): the blacktop darker and glossy, mirroring the sky more the
+// lower the eye looks along it, drying unevenly; water standing in the tyre tracks, along the crowned road's edges
+// and in its low spots, flat and black, a mirror; the shoulder's gravel dark, with puddles in its ruts. Darkens the
+// paint, flattens the relief under water, and turns mat, the dry road's material for OLD_ShadeSurface (roughness,
+// F0, how much it mirrors the sky, metal), into the wet one.
+// (Owner, 14 Dec 2026: "Game should be an artful escape." The rain pages' road was drawn dry, dusty and matte.)
+float4 OLD_RoadWet(float2 uv, float kind, float halfWidth, float4 mat, inout float3 albedo, inout float2 slope)
+{
+    float wet = saturate(_OLD_Wet.x);
+    if (wet < 0.01)
+        return mat;
+    float across = uv.x, along = uv.y;
+    float hw = abs(halfWidth);
+    // Where water lies: long narrow pools in the tyre tracks and along the edges, seldom in the open lane (broad
+    // blotches across the lane read as camouflage, not rain).
+    float n = OLD_RoadNoise(float2(across / 1.1, along / 6.5)) * 0.7 + OLD_RoadNoise(uv / 0.8 + 17.0) * 0.3;
+    float low;
+    if (kind > 0.5)
+        low = 0.3 * (1.0 - smoothstep(0.15, 0.45, abs(abs(across) - (hw + 1.1))));      // the shoulder's rut
+    else
+    {
+        float lane = hw * 0.5;
+        float t = abs(across - (across >= 0.0 ? lane : -lane));
+        low = 0.26 * (1.0 - smoothstep(0.2, 0.45, abs(t - 0.85))) + 0.2 * smoothstep(hw - 0.9, hw - 0.3, abs(across));
+    }
+    float aa = fwidth(n) * 1.5 + 0.01;
+    float puddle = smoothstep(0.82 - aa, 0.82 + aa, n + low) * wet;
+    // Drying unevenly: some stretches glossier than others.
+    float dry = OLD_RoadNoise(float2(across / 3.0 + 40.0, along / 11.0));
+    float lum = dot(albedo, float3(0.3, 0.55, 0.15));
+    if (kind > 0.5)
+    {
+        albedo *= lerp(1.0, 0.68, wet);
+        mat.x = lerp(mat.x, 0.62, wet);
+        mat.z = lerp(mat.z, 0.3, wet);
+    }
+    else
+    {
+        // Wet blacktop darkens most; the painted lines, sealed, a little.
+        albedo *= lerp(1.0, lerp(0.58, 0.84, saturate(lum * 2.5)), wet);
+        mat.x = lerp(mat.x, 0.3 + 0.22 * dry, wet);
+        mat.z = lerp(mat.z, 0.8 - 0.25 * dry, wet);
+    }
+    mat.y = lerp(mat.y, 0.02, wet);                  // water's reflectance face on
+    albedo *= lerp(1.0, 0.42, puddle);
+    mat.x = lerp(mat.x, 0.04, puddle);
+    mat.z = lerp(mat.z, 1.0, puddle);
+    slope *= 1.0 - puddle;
+    return mat;
+}
+
 // The road's normal bent by its relief (slope: dh/duv, uv in metres). The road's mesh has no tangents, so the
 // directions of uv's x and y on the surface come from how wp and uv change across the pixel.
 float3 OLD_RoadBend(float3 N, float3 wp, float2 uv, float2 slope)
