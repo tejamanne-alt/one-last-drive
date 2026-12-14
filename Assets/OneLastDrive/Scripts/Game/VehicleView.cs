@@ -378,13 +378,15 @@ namespace OneLastDrive.Game
         // it met alike, and Unity's falloff gives a car 5 m ahead five times the light of the road 20 m on: at night the
         // raiders ahead were lit cream, and a gang car's lamps behind washed the player's blue Coronet white up to its
         // seats (the owner, 14 Dec 2026: "the enemy cars tyres are also too bad"; their video at night, page 7). A real
-        // low beam is cut off level with the lamp, about a hundredth of it above (the European rules allow 0.4 lux just
-        // over the cut-off against 12 or more at its brightest), so a car just ahead is lit below its bumper line; and it
-        // is strongest just under the cut-off, toward the road far ahead, less down at the road close in. Measured in
-        // degrees above level, the lamp aimed BeamPitch down. Row 0 is the foot of the cone and column 0 the car's left:
-        // a test cookie in Unity (14 Dec 2026) lit only the lower half of a wall when its rows 0-63 were on, and a notch
-        // in its columns 0-31 fell on the left. Drawn the other way up, the beam lit everything above the lamps and a
-        // gang car's lamps behind lit the player's boot and seats.
+        // low beam is cut off level with the lamp, with very little above it (the European rules allow 0.4 lux just
+        // over the cut-off, and a good lamp is 30 lux or more at its brightest), so a car just ahead is lit below its
+        // bumper line; and it is strongest just under the cut-off, toward the road far ahead, less down at the road close
+        // in. Measured in degrees above level, the lamp aimed BeamPitch down. Above the cut-off it is half a percent: the
+        // screen's gamma shows a little light as a lot, and at 1.5% the Unity check of 14 Dec 2026 saw a dome on a wall
+        // 5.6 m ahead at a quarter to a third of the beam's brightness. Row 0 is the foot of the cone and column 0 the
+        // car's left: a test cookie in Unity (14 Dec 2026) lit only the lower half of a wall when its rows 0-63 were on,
+        // and a notch in its columns 0-31 fell on the left. Drawn the other way up, the beam lit everything above the
+        // lamps and a gang car's lamps behind lit the player's boot and seats.
         private static Texture2D _lowBeam;
         private static Texture2D LowBeam()
         {
@@ -398,7 +400,7 @@ namespace OneLastDrive.Game
                 float v = (j + 0.5f) / n * 2f - 1f;                                   // -1 to 1 up the cone (row 0 its foot)
                 float up = Mathf.Atan(v * tanHalf) * Mathf.Rad2Deg - BeamPitch;
                 float beam = Mathf.Lerp(1f, 0.3f, Mathf.InverseLerp(-1.5f, -12f, up));
-                beam = Mathf.Lerp(beam, 0.015f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.5f, -0.3f, up)));
+                beam = Mathf.Lerp(beam, 0.005f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.5f, -0.3f, up)));
                 for (int i = 0; i < n; i++)
                 {
                     float u = (i + 0.5f) / n * 2f - 1f;
