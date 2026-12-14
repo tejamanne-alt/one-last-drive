@@ -71,7 +71,7 @@ namespace OneLastDrive.Game.Rendering
         /// <summary>The ComicToon LOD with the ink hull pass; below this (Low tier) the hull is skipped.</summary>
         public const int OutlineLod = 300;
 
-        private static Material _toon, _fx, _fxChip, _fxRain, _fxAdditive, _fxGlow, _fxAdditiveFlat, _shade;
+        private static Material _toon, _fx, _fxChip, _fxRain, _fxAdditive, _fxGlow, _fxShaft, _shade;
         private static Texture2D _smokeTex, _flameTex;
         private static readonly Dictionary<Color32, Material> _unlit = new Dictionary<Color32, Material>();
         private static MaterialPropertyBlock _mpb;
@@ -182,15 +182,23 @@ namespace OneLastDrive.Game.Rendering
             return t;
         }
 
-        /// <summary>Additive glow without radial falloff (alpha from vertex colour): headlight cones, light shafts.</summary>
-        public static Material FXAdditiveFlat
+        /// <summary>
+        /// A light's shaft in the air (page 7's searchlights): additive, as strong as the vertex alpha, and as strong as
+        /// the shaft's wall faces the eye, so its edges are soft and it is brightest through its middle; gone within 3 m
+        /// of the lens. Drawn flat, a shaft passing near the camera stood as a hard-edged red wedge across a third of the
+        /// screen (Unity tour4, page 7 at 700 m, 14 Dec 2026).
+        /// </summary>
+        public static Material FXShaft
         {
             get
             {
                 EnsureGlobals();
-                if (_fxAdditiveFlat == null)
-                    _fxAdditiveFlat = CreateUnlit("ComicFXAdditiveFlat", BlendMode.One, BlendMode.One, false, CullMode.Off, ColorWriteMask.All, false, 0f, true, true, 3001);
-                return _fxAdditiveFlat;
+                if (_fxShaft == null)
+                {
+                    _fxShaft = CreateUnlit("ComicFXShaft", BlendMode.One, BlendMode.One, false, CullMode.Off, ColorWriteMask.All, false, 3f, true, true, 3001);
+                    _fxShaft.SetFloat("_Soft", 1f);
+                }
+                return _fxShaft;
             }
         }
 

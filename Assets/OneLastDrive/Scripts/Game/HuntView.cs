@@ -56,7 +56,7 @@ namespace OneLastDrive.Game
                 _lights[i] = light;
                 beam.AddComponent<MeshFilter>().sharedMesh = Shaft(l.Range, l.Cone);
                 var r = beam.AddComponent<MeshRenderer>();
-                r.sharedMaterial = ComicMaterials.FXAdditiveFlat;
+                r.sharedMaterial = ComicMaterials.FXShaft;
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 _shafts[i] = r;
             }
@@ -148,13 +148,14 @@ namespace OneLastDrive.Game
 
         /// <summary>
         /// The beam's shaft: an open cone from the lamp along +Z, its radius at the end the beam's half-angle, brightest at
-        /// the lamp and gone by the end (vertex alpha; FXAdditiveFlat).
+        /// the lamp and gone by the end (vertex alpha), its normals out from its axis so FXShaft can soften its edges.
         /// </summary>
         private static Mesh Shaft(float range, float coneDeg)
         {
             const int sides = 16, rings = 6;
-            float end = range * Mathf.Tan(coneDeg * Mathf.Deg2Rad);
+            float end = range * Mathf.Tan(coneDeg * Mathf.Deg2Rad), slope = (end - 0.35f) / range;
             var v = new Vector3[(rings + 1) * (sides + 1)];
+            var n = new Vector3[v.Length];
             var col = new Color[v.Length];
             var tri = new int[rings * sides * 6];
             for (int r = 0, k = 0; r <= rings; r++)
@@ -164,6 +165,7 @@ namespace OneLastDrive.Game
                 {
                     float a = s / (float)sides * Mathf.PI * 2f;
                     v[k] = new Vector3(Mathf.Cos(a) * rad, Mathf.Sin(a) * rad, u * range);
+                    n[k] = new Vector3(Mathf.Cos(a), Mathf.Sin(a), -slope).normalized;
                     col[k] = new Color(1f, 1f, 1f, 0.45f * (1f - u) * (1f - u));
                 }
             }
@@ -174,7 +176,7 @@ namespace OneLastDrive.Game
                     tri[t++] = a; tri[t++] = b; tri[t++] = a + 1;
                     tri[t++] = a + 1; tri[t++] = b; tri[t++] = b + 1;
                 }
-            var mesh = new Mesh { name = "OLD_SearchlightShaft", vertices = v, colors = col, triangles = tri };
+            var mesh = new Mesh { name = "OLD_SearchlightShaft", vertices = v, normals = n, colors = col, triangles = tri };
             mesh.RecalculateBounds();
             return mesh;
         }

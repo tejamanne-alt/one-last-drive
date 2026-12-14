@@ -315,7 +315,8 @@ way. The build stamp in the corner shows what the device is drawing at, e.g. `Hi
 5. Models: `ComicMaterials.ApplyAll(modelRoot, paint, skin, cloth)` or `Apply(renderer, ...)`.
    Damage swaps, wheels and puppet parts keep the same material, so they still instance.
 6. Effects: particle renderers use `ComicMaterials.FX` (smoke, dust), `FXAdditive` (sparks, boost
-   flame) and meshes like headlight cones use `FXAdditiveFlat`. Ground decals use `Unlit(color)`.
+   flame). A light's shaft in the air (page 7's searchlights) uses `FXShaft`, soft at its edges and gone near the lens.
+   Ground decals use `Unlit(color)`.
 7. Camera: add `ComicPostFX`. It turns on HDR and requests depth-normals on Medium and High. The sky is pinned to the far plane, so it draws at any
    far clip distance; about 1,200 m suits the terrain and fog. Keep the near plane around 0.3 m.
 8. The overlook scene: `sky.StarsBoost = 1.5f`, aim the camera at `sky.ConstellationDirection(name)`,
