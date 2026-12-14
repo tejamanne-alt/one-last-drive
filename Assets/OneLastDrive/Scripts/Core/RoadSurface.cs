@@ -6,8 +6,9 @@ namespace OneLastDrive.Core
     /// <summary>
     /// The road's surface as ComicRoad paints it: asphalt and its two shoulders in 2 m steps, each corner carrying its
     /// place in the road's own metres (UV0: across from the centre line, along), what it is (UV1.x: 0 paved, 1 gravel
-    /// or a dirt road) and the asphalt's half width (UV1.y; negative where there's no centre line). The game
-    /// (WorldView) and the look preview (tools/preview) build the road from this, so they draw the same road.
+    /// or a dirt road, 2 plus its width a town's shoulder: asphalt to a concrete gutter at the curb) and the asphalt's
+    /// half width (UV1.y; negative where there's no centre line). The game (WorldView) and the look preview
+    /// (tools/preview) build the road from this, so they draw the same road.
     /// </summary>
     public sealed class RoadSurface
     {
@@ -27,8 +28,11 @@ namespace OneLastDrive.Core
             T.Add(i); T.Add(i + 3); T.Add(i + 2);
         }
 
-        /// <summary>Lays <paramref name="path"/> from s0 to s1. Detours sit a hand's breadth up, over the main road.</summary>
-        public void Add(RoadPath path, float s0, float s1, bool isMain)
+        /// <summary>Lays <paramref name="path"/> from s0 to s1. Detours sit a hand's breadth up, over the main road.
+        /// <paramref name="kerb"/>: whether the main road runs between curbs at s (Landscape.KerbAt), where its
+        /// shoulders run to a gutter, not gravel (page 9's were gravel strips between the lanes and the sidewalks,
+        /// Unity tour4, 14 Dec 2026).</summary>
+        public void Add(RoadPath path, float s0, float s1, bool isMain, System.Func<float, bool> kerb = null)
         {
             const float step = 2f;
             float hw = path.HalfWidth, sh = path.Shoulder;
@@ -43,8 +47,10 @@ namespace OneLastDrive.Core
                 Vector3 W(float ss, float d, float up = 0f) => path.WorldAt(ss, d, lift + up);
                 Vector2 U(float ss, float d) => new Vector2(d, ss);
                 Quad(W(s, -hw), W(s, hw), W(sb, hw), W(sb, -hw), U(s, -hw), U(s, hw), U(sb, hw), U(sb, -hw), gravelRoad, paved ? 0f : 1f, signedHalf);
-                Quad(W(s, -hw - sh, -0.04f), W(s, -hw), W(sb, -hw), W(sb, -hw - sh, -0.04f), U(s, -hw - sh), U(s, -hw), U(sb, -hw), U(sb, -hw - sh), true, 1f, signedHalf);
-                Quad(W(s, hw), W(s, hw + sh, -0.04f), W(sb, hw + sh, -0.04f), W(sb, hw), U(s, hw), U(s, hw + sh), U(sb, hw + sh), U(sb, hw), true, 1f, signedHalf);
+                bool town = isMain && kerb != null && kerb(0.5f * (s + sb));
+                float kind = town ? 2f + sh : 1f;
+                Quad(W(s, -hw - sh, -0.04f), W(s, -hw), W(sb, -hw), W(sb, -hw - sh, -0.04f), U(s, -hw - sh), U(s, -hw), U(sb, -hw), U(sb, -hw - sh), !town, kind, signedHalf);
+                Quad(W(s, hw), W(s, hw + sh, -0.04f), W(sb, hw + sh, -0.04f), W(sb, hw), U(s, hw), U(s, hw + sh), U(sb, hw + sh), U(sb, hw), !town, kind, signedHalf);
             }
         }
     }

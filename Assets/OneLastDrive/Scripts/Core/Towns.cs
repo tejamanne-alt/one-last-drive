@@ -28,6 +28,8 @@ namespace OneLastDrive.Core
     {
         public readonly List<ScenePiece> Pieces = new List<ScenePiece>();
         public readonly List<TownStreet> Streets = new List<TownStreet>();
+        /// <summary>How far past the drivable corridor the front row along the highway stands, metres.</summary>
+        public const float FrontSetback = 5f;
         private readonly LevelDef _def;
         private readonly Landscape _land;
         private readonly Rng _rng;
@@ -305,11 +307,13 @@ namespace OneLastDrive.Core
             var backs = new List<float>();
             for (float d = 96f; d < t.Depth - 30f; d += 92f) backs.Add(d);
 
+            // The cross streets run in to the highway's curb, across the walk (they stopped a corridor's width short,
+            // and the sidewalk ran on across their mouths; 14 Dec 2026).
             foreach (float c in cross)
                 for (int side = -1; side <= 1; side += 2)
                 {
                     float far = backs.Count > 0 ? backs[backs.Count - 1] + 30f : t.Depth;
-                    Streets.Add(new TownStreet(At(c, side * (bounds + 1f)), At(c, side * far), 4f));
+                    Streets.Add(new TownStreet(At(c, side * (main.HalfWidth + main.Shoulder)), At(c, side * far), 4f));
                 }
             foreach (float d in backs)
                 for (int side = -1; side <= 1; side += 2)
@@ -324,7 +328,7 @@ namespace OneLastDrive.Core
                     string m = t.Downtown || _rng.Chance(0.5f) ? Store(t.Downtown, t.Adobe, t.Coastal) : House(t.Adobe, t.Coastal);
                     var sz = Size[m];
                     if (NearCross(s, sz.X * 0.5f)) { s += 8f; continue; }
-                    float d = side * (bounds + 5f + sz.Y * 0.5f);
+                    float d = side * (bounds + FrontSetback + sz.Y * 0.5f);
                     bool ok = Build(m, At(s + sz.X * 0.5f, d), -side * RightAt(s), !IsShop(m), t.Coastal);
                     s += sz.X + (ok ? (t.Downtown ? _rng.Range(0.5f, 3f) : _rng.Range(4f, 14f)) : 6f);
                 }

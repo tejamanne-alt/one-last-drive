@@ -1,7 +1,8 @@
 // One Last Drive: the road (Built-in Render Pipeline, forward). Blacktop, shoulders and their lines painted per pixel
 // in the road's own metres (ComicRoadPaint.cginc), lit as everything else is (ComicLight.cginc), HDR.
 // Mesh: vertex colour the surface's base (sRGB); UV0 x metres across from the centre line, y metres along; UV1 x the
-// kind (0 asphalt, 1 shoulder), y the asphalt's half width (negative: no centre line).
+// kind (0 asphalt, 1 a gravel shoulder, 2 plus its width a town's shoulder), y the asphalt's half width (negative: no
+// centre line).
 
 Shader "OneLastDrive/ComicRoad"
 {

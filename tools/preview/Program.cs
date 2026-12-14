@@ -196,7 +196,7 @@ static class LandPreview
         WriteGround(Path.Combine(outDir, "ground.bin"), ground);
 
         // The road, as WorldView lays it (RoadSurface), and the towns' streets as WorldView.BuildStreets lays them.
-        WriteRoad(Path.Combine(outDir, "road.bin"), def, look, chunks);
+        WriteRoad(Path.Combine(outDir, "road.bin"), def, look, land, chunks);
         WriteStreets(Path.Combine(outDir, "streets.bin"), look, towns, land);
         // The bridges over the same stretch, as WorldView builds them chunk by chunk (Core's BridgeFrame).
         WriteBridges(Path.Combine(outDir, "bridges.bin"), def, land, chunks);
@@ -289,6 +289,8 @@ static class LandPreview
         sb.Append("\"wet\":").Append(def.Wet ? "true" : "false").Append(',');
         sb.Append("\"open\":").Append(F(land.OpenKind)).Append(',');
         sb.Append("\"city\":").Append(land.Def.CityTo > land.Def.CityFrom ? 1 : 0).Append(',');
+        var front = land.Frontage();   // a town's frontage, as LandPainter.Bind sets _OLD_Frontage
+        sb.Append("\"frontage\":[").Append(F(front.X)).Append(',').Append(F(front.Y)).Append(',').Append(F(front.Z)).Append(',').Append(F(front.W)).Append("],");
         var mn = NightSky.MilkyNormal(look);
         var mc = NightSky.MilkyCore(look);
         sb.Append("\"look\":{\"milkyNormal\":[").Append(F(mn.x)).Append(',').Append(F(mn.y)).Append(',').Append(F(mn.z))
@@ -331,19 +333,20 @@ static class LandPreview
                 w.Write(g.V[i].X); w.Write(g.V[i].Y); w.Write(g.V[i].Z);
                 w.Write(g.N[i].X); w.Write(g.N[i].Y); w.Write(g.N[i].Z);
                 w.Write(g.Mask[i].X); w.Write(g.Mask[i].Y); w.Write(g.Mask[i].Z); w.Write(g.Mask[i].W);
+                w.Write(g.Road[i].X); w.Write(g.Road[i].Y);
             }
         int b = 0;
         foreach (var g in parts) { foreach (int t in g.T) w.Write(t + b); b += g.V.Count; }
     }
 
-    static void WriteRoad(string file, LevelDef def, LookPreset look, List<int> chunks)
+    static void WriteRoad(string file, LevelDef def, LookPreset look, Landscape land, List<int> chunks)
     {
         // As WorldView.BuildChunk, chunk by chunk: the main road, and the detours whose stretch falls in it.
         var road = new RoadSurface();
         foreach (int c in chunks)
         {
             float s0 = c * 100f, s1 = MathF.Min(s0 + 100f, def.Track.Main.Length);
-            road.Add(def.Track.Main, s0, s1, true);
+            road.Add(def.Track.Main, s0, s1, true, land.KerbAt);
             for (int i = 1; i < def.Track.Paths.Count; i++)
             {
                 var det = def.Track.Paths[i];

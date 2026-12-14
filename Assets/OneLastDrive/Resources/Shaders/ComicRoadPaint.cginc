@@ -9,8 +9,10 @@
 //     camera (the owner's photographs of old chip-seal and shoulder gravel, ComicGroundPhoto.cginc; 29 Nov 2026: "use
 //     them effectively");
 //   - white edge lines and the yellow centre dashes (3.5 m on, 5.5 m off), worn where the tyres cross them;
-//   - shoulders of mottled gravel with their own wheel ruts.
-// uv: x metres across from the centre line (right +), y metres along. kind: 0 asphalt, 1 shoulder.
+//   - shoulders of mottled gravel with their own wheel ruts; in a town, the blacktop on out to a concrete gutter at
+//     the curb (the sidewalk beyond is the ground's: OLD_PaintFrontage).
+// uv: x metres across from the centre line (right +), y metres along. kind: 0 asphalt, 1 a gravel shoulder, 2 plus
+// its width a town's shoulder (RoadSurface).
 // halfWidth: the asphalt's half width, negative for a road with no centre line. slope: the surface's relief, dh/duv,
 // for OLD_RoadBend.
 
@@ -64,6 +66,25 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth, inout 
     float pnear = OLD_PhotoNear(px);
     float seed = OLD_RoadNoise(uv / 4.3);
 
+    if (kind > 1.5)
+    {
+        // A town's shoulder: the blacktop, patched as the lanes are, to a gutter pan of concrete 0.45 m wide at the
+        // curb in its 3 m sections, its joint with the asphalt sealed dark, grit and leaves along the curb where the
+        // water runs. (Page 9's were gravel strips between the lanes and the sidewalks; Unity tour4, 14 Dec 2026.)
+        float toCurb = abs(across) - hw - (kind - 2.0);               // metres past the curb (negative: on the road)
+        float3 col = base * (0.9 + 0.18 * smoothstep(0.42, 0.58, OLD_RoadNoise(float2(along / 47.0, across / 6.0 + 3.0))));
+        col = OLD_GroundPhoto(col, _OLD_RoadLayers.x, uv, dx, dy, pnear, seed, slope);
+        float aa = px * 0.75 + 0.005;
+        float pan = smoothstep(-0.45 - aa, -0.45 + aa, toCurb);
+        float fine = saturate(1.5 - px * 6.0);                        // lines under a pixel fade, not speckle
+        float seam = (1.0 - smoothstep(0.0, 0.03 + aa, abs(toCurb + 0.45))) * fine;
+        float cut = (1.0 - smoothstep(0.0, 0.015 + aa, abs(frac(along / 3.0) - 0.5) * 3.0)) * fine;
+        float flow = (1.0 - smoothstep(0.0, 0.16, -toCurb)) * (0.4 + 0.6 * OLD_RoadNoise(float2(along / 1.7, 9.0)));
+        float3 gutter = float3(0.36, 0.35, 0.33) * (0.9 + 0.12 * OLD_RoadNoise(uv * float2(3.0, 0.8)));
+        gutter *= (1.0 - 0.25 * cut) * (1.0 - 0.3 * flow);
+        slope *= 1.0 - pan;
+        return lerp(col, gutter, pan) * (1.0 - 0.35 * seam);
+    }
     if (kind > 0.5)
     {
         // The shoulder: gravel, mottled, with a wheel rut where cars have pulled over; its stones the photo's.
@@ -158,20 +179,22 @@ float4 OLD_RoadWet(float2 uv, float kind, float halfWidth, float4 mat, inout flo
     // blotches across the lane read as camouflage, not rain).
     float n = OLD_RoadNoise(float2(across / 1.1, along / 6.5)) * 0.7 + OLD_RoadNoise(uv / 0.8 + 17.0) * 0.3;
     float low;
-    if (kind > 0.5)
+    bool gravel = kind > 0.5 && kind < 1.5;
+    if (gravel)
         low = 0.3 * (1.0 - smoothstep(0.15, 0.45, abs(abs(across) - (hw + 1.1))));      // the shoulder's rut
     else
     {
         float lane = hw * 0.5;
         float t = abs(across - (across >= 0.0 ? lane : -lane));
         low = 0.26 * (1.0 - smoothstep(0.2, 0.45, abs(t - 0.85))) + 0.2 * smoothstep(hw - 0.9, hw - 0.3, abs(across));
+        if (kind > 1.5) low += 0.2 * smoothstep(-0.7, -0.2, abs(across) - hw - (kind - 2.0));   // the gutter, running
     }
     float aa = fwidth(n) * 1.5 + 0.01;
     float puddle = smoothstep(0.82 - aa, 0.82 + aa, n + low) * wet;
     // Drying unevenly: some stretches glossier than others.
     float dry = OLD_RoadNoise(float2(across / 3.0 + 40.0, along / 11.0));
     float lum = dot(albedo, float3(0.3, 0.55, 0.15));
-    if (kind > 0.5)
+    if (gravel)
     {
         albedo *= lerp(1.0, 0.68, wet);
         mat.x = lerp(mat.x, 0.62, wet);

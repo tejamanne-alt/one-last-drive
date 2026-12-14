@@ -8,13 +8,14 @@ struct PSIn
     float3 wp : TEXCOORD0;
     float4 mask : TEXCOORD1;
     float3 n : TEXCOORD2;
+    float2 road : TEXCOORD3;
 };
 
 float4 main(PSIn i) : SV_Target
 {
     float ink, water;
     float3 N = normalize(i.n);
-    float3 c = OLD_PaintGround(i.wp, i.mask, N, ink, water);
+    float3 c = OLD_PaintGround(i.wp, i.mask, i.road, N, ink, water);
     float4 mat = OLD_GroundWater(float3(0.9, 0.03, 0.04), water);
     return float4(c * (1.0 - ink) * N.y * mat.x, 1.0);
 }

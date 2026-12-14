@@ -59,7 +59,9 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    (`GraphicsSettings.lightsUseLinearIntensity`, set by SkyRig).
 3. **The land and the road** are painted per pixel: fields and their rows, verges of dry grass in tufts, the
    blacktop's patches, repairs, tyre tracks, worn lines and its cracks, sealed with tar: down the middle joint and
-   the edges in stretches, and across every 8 m or so. Close to the car, the owner's ground photographs
+   the edges in stretches, and across every 8 m or so. In a town the shoulders run to a concrete gutter, and past the
+   curb the ground lays out the frontage in the road's own metres: grass strip, walk, lawns and car parks
+   (`OLD_PaintFrontage`; [WORLD.md](WORLD.md#the-towns-coretownscs)). Close to the car, the owner's ground photographs
    lie over the paint at their real size (below). After rain (`LevelDef.Wet`, pages 3 and 4; the global `_OLD_Wet`,
    set by `ComicMaterials.SetWet` with each page) the blacktop is darker and glossy, drying unevenly, and mirrors the
    sky toward the horizon; long narrow pools stand in the tyre tracks and along the edges, flat mirrors; the

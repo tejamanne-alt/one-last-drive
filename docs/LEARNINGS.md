@@ -660,6 +660,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* draw a natural feature from how it forms. A crack follows the road's joints and its cold cracks run across it; a noise's contour line follows nothing. Look at the road from above as well as from the chase camera.
 - *Covers:* the main road on every page (not the city's streets, `OLD_PaintCity`). Seen in the preview: page 2's drone shot at 150 m and the chase at 1,500 m; from the chase camera the cracks are faint. Not yet seen in Unity.
 
+**G37. A town's frontage was a bare pale apron (14 Dec 2026).**
+- *What:* in the Unity tour, page 9's Los Angeles had gravel strips between the lanes and a sidewalk of pale slabs that ran from the shoulder to the buildings, 12 m of it; page 7's ran at an angle to the road on the bends. Nothing told a shop from a house.
+- *Why:* the town's ground beside the road was the verge's mask painted as concrete slabs on the land's own grid. The ground knew nothing of the road: not where its edge was, which way it ran, or where the front row stood. The shoulders were the country road's gravel in every town.
+- *Fix:* the strip beside the road now carries each point's place in the road's metres (`GroundData.Road`, UV3). `OLD_PaintFrontage` lays a curb, a planted strip, a walk scored across the road, and then a lawn where a house's yard is or a car park with its stall lines, in each town's style (WORLD.md, the towns). Where the edge is town ground (`Landscape.KerbAt`, the same test the shader makes) the shoulders are blacktop to a concrete gutter. Cross streets run in to the curb.
+- *Rule:* paint anything that lines a road in the road's own coordinates, not the world's. A town's edge is a sequence of real parts (curb, strip, walk, lot), each with its own width and material, and a lawn or a car park says what stands behind it.
+- *Covers:* every town on pages 1, 7 and 9 along the main road (not the back streets or the city's, `OLD_PaintCity`). A page's style comes from its first town, so Santa Monica takes Los Angeles's. Springfield's downtown walk is 16 m wide because its corridor is; it isn't played. Seen in the preview: page 9's chase and high views at 1,144 m, page 7 at 352 m, page 1 at 368 m. Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

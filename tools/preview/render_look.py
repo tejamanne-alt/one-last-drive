@@ -85,9 +85,9 @@ def setu(prog, name, value):
 VS_GROUND = """
 #version 330
 uniform mat4 mvp;
-in vec3 in_pos; in vec3 in_nrm; in vec4 in_mask;
-out vec4 i_mask; out vec3 i_wn; out vec3 i_wp;
-void main() { i_mask = in_mask; i_wn = in_nrm; i_wp = in_pos; gl_Position = mvp * vec4(in_pos.xy, -in_pos.z, 1.0); }
+in vec3 in_pos; in vec3 in_nrm; in vec4 in_mask; in vec2 in_road;
+out vec4 i_mask; out vec3 i_wn; out vec3 i_wp; out vec2 i_road;
+void main() { i_mask = in_mask; i_wn = in_nrm; i_wp = in_pos; i_road = in_road; gl_Position = mvp * vec4(in_pos.xy, -in_pos.z, 1.0); }
 """
 
 VS_WATER = """
@@ -562,6 +562,7 @@ def main():
         "_OLD_LandLot": tuple(lin(view["lot"]) + [float(view.get("city", 0))]), "_OLD_LandWild": tuple(lin(view["wild"]) + [1.0]),
         "_OLD_LandSand": tuple(lin(view["sand"]) + [view["seaLevel"]]),
         "_OLD_LandDetail": (1.0, 0.45 if night else 1.0, 1.0, float(view.get("open", 0))),
+        "_OLD_Frontage": tuple(float(x) for x in view.get("frontage", [0.0, 0.0, 0.0, 0.0])),
     }
     # The ground photos, as GroundPhotos.Bind sets them.
     plan = view.get("photos")
@@ -590,8 +591,8 @@ def main():
     # ---- geometry
     raw = open(os.path.join(a.src, "ground.bin"), "rb").read()
     nv, nt = np.frombuffer(raw[:8], "i4")
-    gverts = np.frombuffer(raw[8:8 + nv * 40], "f4")
-    gidx = np.frombuffer(raw[8 + nv * 40:8 + nv * 40 + nt * 4], "i4")
+    gverts = np.frombuffer(raw[8:8 + nv * 48], "f4")       # position, normal, mask, road (GroundData.Road)
+    gidx = np.frombuffer(raw[8 + nv * 48:8 + nv * 48 + nt * 4], "i4")
     raw = open(os.path.join(a.src, "road.bin"), "rb").read()
     nv, nt = np.frombuffer(raw[:8], "i4")
     rv = np.frombuffer(raw[8:8 + nv * 40], "f4").reshape(-1, 10)
@@ -794,7 +795,7 @@ def main():
     setu(gprog, "_ShadowMap", 1)
     bind_photos(gprog, photos)
     gbuf, gib = ctx.buffer(gverts.tobytes()), ctx.buffer(gidx.astype("i4").tobytes())
-    gvao = ctx.vertex_array(gprog, [(gbuf, "3f 3f 4f", "in_pos", "in_nrm", "in_mask")], gib)
+    gvao = ctx.vertex_array(gprog, [(gbuf, "3f 3f 4f 2f", "in_pos", "in_nrm", "in_mask", "in_road")], gib)
     gvao.render()
 
     # The rivers' water over the land carved for them, as WaterView lays it: ComicWater's colours (Properties'
@@ -938,7 +939,7 @@ def main():
     dnfbo.use()
     dnfbo.clear(0.0, 0.0, 1.0, 1.0, depth=1.0)
     view_rot = vmat[:3, :3].T.astype("f4").tobytes()
-    for vs, layout, buf, ib, names in ((VS_GROUND, "3f 3f 4f", gbuf, gib, ("in_pos", "in_nrm", "in_mask")),
+    for vs, layout, buf, ib, names in ((VS_GROUND, "3f 3f 4f 8x", gbuf, gib, ("in_pos", "in_nrm", "in_mask")),
                                        (VS_ROAD, "3f 3f 4f 3f", rbuf, rib, ("in_pos", "in_col", "in_road", "in_nrm"))):
         p = ctx.program(vertex_shader=vs, fragment_shader=FS_DN)
         p["mvp"].write(mvp)
