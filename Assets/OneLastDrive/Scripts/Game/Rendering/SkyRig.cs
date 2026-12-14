@@ -120,8 +120,7 @@ namespace OneLastDrive.Game.Rendering
             foreach (var c in _constellations.Values) if (c.Renderer != null) c.Renderer.transform.localRotation = _turn;
             Vector3 mn = NightSky.MilkyNormal(p);
             _domeMat.SetVector("_MilkyNormal", new Vector4(mn.x, mn.y, mn.z, 0f));
-            // A clear night, as L7 is: only a few thin streaks across the stars.
-            _domeMat.SetFloat("_CloudCover", p.Moon ? 0.76f : 0.5f);
+            _domeMat.SetVector("_Clouds", p.Clouds);
             _starMat.SetFloat(StarsId, _stars);
             _highlightMat.SetFloat(StarsId, Mathf.Max(_stars, 0.6f));
             _starRenderer.enabled = _stars > 0.01f;
@@ -207,14 +206,20 @@ namespace OneLastDrive.Game.Rendering
 
         // ------------------------------------------------------------------ building
 
+        /// <summary>The sky's draw queue: after the opaque and cut-out scenery, before anything transparent; the horizon's
+        /// rings come just after it (ComicMaterials.HorizonLayer).</summary>
+        public const int SkyQueue = 2501;
+
         private void Build()
         {
             Instance = this;
             var shader = ComicMaterials.LoadShader("ComicSky", "OneLastDrive/ComicSky");
-            _domeMat = MakeMat(shader, "Sky Dome", 0f, BlendMode.One, BlendMode.Zero, CullMode.Off, 1000);
-            _starMat = MakeMat(shader, "Sky Stars", 1f, BlendMode.One, BlendMode.One, CullMode.Off, 1001);
-            _lineMat = MakeMat(shader, "Sky Constellation Lines", 2f, BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, CullMode.Off, 1002);
-            _highlightMat = MakeMat(shader, "Sky Constellation Stars", 1f, BlendMode.One, BlendMode.One, CullMode.Off, 1003);
+            // Drawn after everything solid (SkyQueue), on the far plane, so the sky's clouds are worked out only where the
+            // sky shows, not under the land and the car as well.
+            _domeMat = MakeMat(shader, "Sky Dome", 0f, BlendMode.One, BlendMode.Zero, CullMode.Off, SkyQueue);
+            _starMat = MakeMat(shader, "Sky Stars", 1f, BlendMode.One, BlendMode.One, CullMode.Off, SkyQueue + 1);
+            _lineMat = MakeMat(shader, "Sky Constellation Lines", 2f, BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, CullMode.Off, SkyQueue + 2);
+            _highlightMat = MakeMat(shader, "Sky Constellation Stars", 1f, BlendMode.One, BlendMode.One, CullMode.Off, SkyQueue + 3);
 
             _domeRenderer = MakeRenderer("Dome", BuildDome(48, 24), _domeMat);
 

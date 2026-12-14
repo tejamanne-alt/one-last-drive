@@ -667,7 +667,7 @@ def main():
     setu(sky, "_MoonMode", 1.0 if moon else 0.0)
     setu(sky, "_Stars", float(lk["stars"]))
     setu(sky, "_MilkyNormal", tuple(lk.get("milkyNormal", [0.42, 0.5, 0.76])) + (0.0,))     # the game's, NightSky.MilkyNormal
-    setu(sky, "_CloudCover", 0.76 if moon else 0.5)
+    setu(sky, "_Clouds", tuple(lk.get("clouds", [0.0, 0.5, 0.3, 3.0])))
     ctx.vertex_array(sky, [(quad, "2f", "in_xy")]).render()
     if lk["stars"] > 0.01:
         rng = np.random.default_rng(66)

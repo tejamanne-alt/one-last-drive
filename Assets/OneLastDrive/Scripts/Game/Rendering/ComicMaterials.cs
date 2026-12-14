@@ -298,7 +298,7 @@ namespace OneLastDrive.Game.Rendering
         {
             EnsureGlobals();
             if (!_horizon.TryGetValue(layer, out var m) || m == null)
-                _horizon[layer] = m = new Material(LoadShader("ComicHorizon", "OneLastDrive/ComicHorizon")) { name = "ComicHorizon " + layer, renderQueue = 1005 + layer };
+                _horizon[layer] = m = new Material(LoadShader("ComicHorizon", "OneLastDrive/ComicHorizon")) { name = "ComicHorizon " + layer, renderQueue = SkyRig.SkyQueue + 5 + layer };
             m.SetFloat("_HorizonKind", kind);
             m.SetFloat("_HorizonHaze", haze);
             m.SetFloat("_HorizonDist", dist);

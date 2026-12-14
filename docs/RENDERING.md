@@ -61,7 +61,15 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    blacktop's patches, repairs, tyre tracks, cracks and worn lines. Close to the car, the owner's ground photographs
    lie over the paint at their real size (below).
 4. **The sky**: lilac-grey overhead, rose through the middle, peach at the horizon and orange toward a low sun,
-   streaks of altocumulus lit peach and pink, the land fading into a haze of the fog's colour. At night, as L7: a
+   the land fading into a haze of the fog's colour. Each page has its own clouds (`LookPreset.Clouds`, made with
+   `Palette.Deck(kind, cover, darkness, height)`, drawn by `OLD_SkyClouds`), after the colour script: a layer of
+   mackerel cloud over Chicago, fair-weather heaps over the corn at dawn and over the Arizona canyon, a low grey
+   deck in the rain, a dark lumpy storm roof that lifts to a pale band at the horizon, and high wisps over the
+   Texas dusk and the Pacific. The cloud layer lies over a round earth, so it thins into the distance instead of
+   smearing into streaks; its finest noise fades out where a pixel is too big to hold it; a heap's sunward side
+   is lit by the sun and its belly by the sky; the rain and storm decks are lit by the sky alone. The sky is drawn
+   after the land and the cars (`SkyRig.SkyQueue`, with the horizon's hills pinned to the far plane), so the
+   cloud work is only paid for where the sky shows (14 Dec 2026). At night, as L7: a
    clear, dark navy sky, a Milky Way with a bright clumped core and a dark lane of dust down it, a dense star field,
    and a moon that lights only the sky right round it. The Milky Way is grey-white with a warm heart, clumped along
    its length, and turned (`LookPreset.SkyTurn`) to rise across the view ahead of the car as it does in L7 and L2,

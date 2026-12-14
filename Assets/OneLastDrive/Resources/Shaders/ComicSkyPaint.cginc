@@ -15,7 +15,10 @@ float4 _SunDir, _DiscColor;
 float _DiscCos, _MoonMode;
 float _Stars;
 float4 _MilkyNormal;
-float _CloudCover;
+// The page's clouds (Palette's LookPreset.Clouds): x their kind (0 layered alto- and stratocumulus, 1 fair-weather
+// heaps, 2 a low rain deck, 3 a storm's roof, 4 high wisps of cirrus), y how much of the sky they cover, z how dark
+// their undersides are, w the layer's height in km.
+float4 _Clouds;
 
 float OLD_SkyHash(float3 p)
 {
@@ -50,6 +53,98 @@ float OLD_SkyNoise3(float3 p)
     return lerp(lerp(a, b, u.y), lerp(c, e, u.y), u.z);
 }
 
+// Fractal noise over the cloud layer, each finer octave faded out as its cells get under about two pixels (px: the
+// layer's cells a pixel), so the clouds crowding to the horizon go soft instead of glittering. Billowed (billow 1), each
+// octave folded into rounded lumps with creases between, as a storm's or a heap's surface is.
+float OLD_CloudFbm(float2 p, float px, int first, int octaves, float billow)
+{
+    float sum = 0.0, amp = 0.5, norm = 0.0, f = 1.0;
+    [unroll] for (int k = 0; k < 6; k++)
+    {
+        if (k >= first && k < octaves)
+        {
+            float keep = saturate(0.5 / (f * px) - 0.5);
+            float v = OLD_SkyNoise(p * f + float2(k * 17.3, k * 9.1));
+            v = lerp(v, 1.1 - abs(v * 2.0 - 1.0), billow);       // (billows re-centred on a half, as the plain noise is)
+            sum += amp * lerp(0.5, v, keep);
+            norm += amp;
+        }
+        amp *= 0.5;
+        f *= 2.03;
+    }
+    return sum / max(norm, 1e-3);
+}
+
+// The clouds over the sky's colour col, looking along d (d.y above 0), the sun (or moon) toward sd. Every page had the
+// same streaks of altocumulus, smeared by a flat projection into airbrush strokes; the colour script gives each its own
+// sky (owner, 14 Dec 2026: "Game should be an artful escape ... It should look amazing"): page 2's fair-weather heaps,
+// page 3's rain deck, page 4's storm roof, the sunsets' layers lit from below, wisps over the sea.
+float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
+{
+    float kind = _Clouds.x;
+    bool heaps = kind > 0.5 && kind < 1.5, deck = kind > 1.5 && kind < 3.5, wisps = kind > 3.5;
+    // The layer _Clouds.w km up over the round earth: straight up it is that far, at the horizon about 60 km, so near the
+    // horizon the clouds crowd into thin far bands as real ones do (a flat plane ran off to infinity there).
+    float h = _Clouds.w * 1000.0;
+    float e = max(d.y, 0.0);
+    float cell = kind < 0.5 ? 2600.0 : heaps ? 1900.0 : deck ? 1500.0 : 3200.0;
+    float2 wind = float2(0.8, 0.6), across = float2(-0.6, 0.8);
+    // Layers lie in long rolls across the wind, cirrus in longer fibres; heaps and decks every way alike.
+    float2 stretch = kind < 0.5 ? float2(0.45, 1.3) : wisps ? float2(0.3, 2.2) : float2(1.0, 1.0);
+    float2 drift = float2(time * 6.0, 0.0);
+    float thresh = lerp(0.64, 0.36, _Clouds.y);
+
+    // A heap is a mound on the layer: from below its flat base, and toward the horizon its sides and lit tops above it,
+    // found by stepping up through the layer (a mound's height is how far its noise stands over the threshold).
+    float rise = heaps ? 0.8 * h : 0.0;
+    float hitZ = 0.0, n = 0.0, px = 1.0;
+    float2 q = 0.0;
+    [unroll] for (int k = 0; k < 4; k++)
+    {
+        if (k == 0 || (heaps && hitZ < 0.5))
+        {
+            float z = rise * k / 4.0;
+            float t = (h + z) / (e + (h + z) / 60000.0);
+            float2 m = d.xz * t;
+            float2 qk = (float2(dot(m, wind), dot(m, across)) + drift) / cell * stretch;
+            float pxk = sqrt(length(ddx(qk)) * length(ddy(qk))) + 1e-5;
+            qk += (float2(OLD_SkyNoise(qk * 0.45 + 3.7), OLD_SkyNoise(qk * 0.45 + 8.1)) - 0.5) * 1.1
+                + (float2(OLD_SkyNoise(qk * 1.9 + 1.3), OLD_SkyNoise(qk * 1.9 + 5.9)) - 0.5) * 0.3;
+            float nk = OLD_CloudFbm(qk, pxk, 0, 3, 0.0);
+            float need = thresh + (1.0 - thresh) * 0.75 * k / 4.0;
+            if (k == 0 || nk > need) { q = qk; px = pxk; n = nk; hitZ = k == 0 ? 0.0 : k / 4.0 + 0.25; if (k > 0) thresh = need; }
+        }
+    }
+    // The detail: smaller lumps on the heaps' and storm's surfaces, fibres in the cirrus.
+    n += (OLD_CloudFbm(q, px, 3, 6, heaps || deck ? 0.8 : 0.0) - 0.5) * (heaps ? 0.3 : 0.24);
+    float t0 = h / (e + h / 60000.0);
+
+    float2 sq = float2(dot(sd.xz, wind), dot(sd.xz, across)) * stretch;
+    float n2 = OLD_CloudFbm(q + sq / max(length(sq), 1e-3) * 0.08, px, 0, 4, 0.0);
+    float body = smoothstep(thresh, thresh + (heaps ? 0.06 : wisps ? 0.18 : 0.1), n);
+    float thick = saturate((n - thresh) * 5.0);
+    // Lit where the cloud thins toward the sun, shaded where it thickens: the sunward side of each heap bright, the far
+    // side and the thick middle in shadow; a heap's sides brighter the higher up them.
+    float lit = saturate(0.5 + (n - n2) * 8.0);
+    if (heaps) lit = saturate(lerp(lit * 0.45, 0.35 + lit * 0.75, hitZ));
+    if (deck) lit = saturate(0.4 + (n - n2) * 4.0 - (n - 0.5) * 1.2);
+
+    // A storm's or a rain deck's underside lifts toward the horizon, where the light comes in under it (frames 3 and 4).
+    if (deck) body *= 1.0 - smoothstep(0.1, 0.0, e) * (kind > 2.5 ? 0.75 : 0.45);
+
+    float3 skyLight = lerp(_SkyHorizon.rgb, _SkyTop.rgb, 0.55);
+    float3 sunLight = _DiscColor.rgb * sunSide * (1.25 - _Stars);
+    float3 under = skyLight * (1.0 - _Clouds.z) * lerp(1.0, 0.7, thick);
+    // (A deck is lit by the sky's grey alone, its lumps only less dark: lit by the sun its thin spots went white.)
+    float3 cloud = lerp(under, deck ? skyLight * 1.1 : sunLight + skyLight * 0.25, lit);
+    // Their thin edges glow round the sun.
+    cloud += _DiscColor.rgb * pow(saturate(dot(d, sd)), 10.0) * (1.0 - thick) * 1.5 * sunSide;
+    // Far off they fade into the sky behind them.
+    cloud = lerp(cloud, col, (1.0 - exp(-t0 / 28000.0)) * 0.75);
+    float a = body * (wisps ? 0.65 : 0.97) * smoothstep(0.0, 0.03, e) * (1.0 - _Stars * 0.6);
+    return lerp(col, cloud, a);
+}
+
 float3 OLD_SkyDome(float3 d, float time)
 {
     float y = d.y;
@@ -73,25 +168,8 @@ float3 OLD_SkyDome(float3 d, float time)
     // Haze where the sky meets the land: the fog's colour, so the land fades into it.
     col = lerp(col, _HazeColor.rgb, exp(-abs(y) * 28.0) * 0.8);
 
-    // Altocumulus in long streaks on a plane overhead, drifting: peach and pink where the low sun lights their
-    // undersides, lilac where it doesn't, thinning toward the horizon.
-    if (y > 0.0)
-    {
-        // (Near the horizon a flat plane's projection, d.xz / y, stretches the noise into long radial smears, and a
-        // clamp on it leaves columns that hang on azimuth alone: either stood up from the land as pale vertical
-        // streaks. Dividing by y + 0.1 keeps the clouds changing with height all the way down, into the haze.)
-        float2 cp = d.xz / (y + 0.1) * 0.85;
-        cp = float2(cp.x * 0.8 + cp.y * 0.6, cp.y * 0.8 - cp.x * 0.6) * float2(0.32, 1.4) + float2(time * 0.004, time * 0.0015);
-        float n = OLD_SkyNoise(cp) * 0.5 + OLD_SkyNoise(cp * 2.1 + 7.1) * 0.3 + OLD_SkyNoise(cp * 4.9 + 3.3) * 0.2;
-        float cover = smoothstep(_CloudCover, _CloudCover + 0.16, n) * smoothstep(0.03, 0.15, y);
-        float body = saturate((n - _CloudCover) * 3.5);
-        float3 shade = lerp(_SkyTop.rgb, mid, 0.4) * 0.92;
-        float3 lit = lerp(_SkyHorizon.rgb, _DiscColor.rgb, 0.55) * (1.25 - _Stars * 1.0);
-        float glow = pow(toward, 2.0) * (1.0 - body * 0.5);
-        // Away from the sun their undersides still catch its colour, rose against the lilac (L1's clouds ahead).
-        float3 cloud = lerp(shade, lit, saturate(0.55 + glow * 0.6 - body * 0.25)) + _DiscColor.rgb * pow(saturate(c), 6.0) * 0.5 * sunSide;
-        col = lerp(col, cloud, cover * (0.9 - _Stars * 0.5));
-    }
+    // The page's own clouds (OLD_SkyClouds).
+    if (y > 0.0) col = OLD_SkyClouds(d, col, sd, sunSide, time);
 
     // The Milky Way, as L7 has it: a bright, clumped river of light with a dark lane of dust down it, warm white at
     // its heart and cool grey-white at its edges, in a faint glow either side; the sky away from it stays dark navy (a
