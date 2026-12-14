@@ -7,6 +7,7 @@
 // The particles fade out close to the camera (_NearFade): a car's smoke trailing back past the chase camera filled
 // the whole screen, and debris flying at it stood as quads as big as the screen (owner's playtest, 29 Nov 2026).
 //   FXAdditiveFlat additive glow without the radial falloff, alpha from vertex colour (headlight cones)
+//   Shade         alpha blend, black, alpha from vertex colour, polygon offset: shadows laid on the road
 // Fog uses the same _OLD_FogParams globals as ComicToon.
 
 Shader "OneLastDrive/ComicUnlit"

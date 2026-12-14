@@ -397,8 +397,9 @@ tests, not played). The chase camera; the Stallion.
 - **Hunted** (`LevelDef.Searchlights` and `Shadows`, `LevelSim.Searchlights`):
   - A Syndicate truck stands in a side street off the middle of each of the seven lanes. Its lamp sweeps across the
     lane and along it, 60 m out (`HuntView` draws the shafts and the pools of light; they go red as the alarm rises).
-  - A wall's shadow lies either side of each truck, inside the beam's reach. On the road they're pools of ink the
-    beams don't light.
+  - A wall's shadow lies either side of each truck, inside the beam's reach. On the road each is a soft shadow the
+    beams don't light: dark at the heart, fading at the edge, stretched away from its lamp and lying on the road's
+    rise and fall. (Drawn flat in unlit ink until 14 Dec 2026, they stood as black flaps beside the car in Unity.)
   - The alarm rises if the car moves in a beam (a third of a second) or stands in one in the open (two thirds). It also
     rises if the car shows its headlights anywhere in a lamp's reach (under two seconds).
   - Stopped in a shadow with the lights off, the car is never seen.

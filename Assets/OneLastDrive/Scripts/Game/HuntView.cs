@@ -9,7 +9,7 @@ namespace OneLastDrive.Game
     /// Syndicate's trucks (LevelDef.Searchlights) has a lamp on a mast throwing a pale shaft and a pool of light on
     /// the road, turned where the sim sweeps it (LevelSim.BeamYaw). As the alarm rises (LevelSim.Alarm), every beam
     /// goes red, so the player can see they've been caught before the trucks come. The walls' shadows to stop in
-    /// (LevelDef.Shadows) lie on the road as pools of ink the beams don't light. The lamp is a stand-in until the
+    /// (LevelDef.Shadows) lie on the road as soft shadows the beams don't light. The lamp is a stand-in until the
     /// searchlight truck has a model of its own (docs/MODELS_NEEDED.md).
     /// </summary>
     public sealed class HuntView
@@ -60,17 +60,22 @@ namespace OneLastDrive.Game
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 _shafts[i] = r;
             }
-            var ink = ComicMaterials.Unlit(new Color(0.035f, 0.04f, 0.07f));
             foreach (var sh in session.Def.Shadows)
             {
+                // Stretched away from the lamp it hides from (the nearest along the lane).
+                float ds = 1f, dd = 0f, best = float.MaxValue;
+                foreach (var l in lights)
+                    if (Mathf.Abs(l.S - sh.X) < best)
+                    {
+                        best = Mathf.Abs(l.S - sh.X);
+                        var dir = new Vector2(sh.X - l.S, sh.Y - l.D).normalized;
+                        ds = dir.x; dd = dir.y;
+                    }
                 var pool = new GameObject("Shadow");
                 pool.transform.SetParent(root, false);
-                var at = road.WorldAt(Mathf.Clamp(sh.X, 0f, road.Length), sh.Y);
-                pool.transform.position = new Vector3(at.X, at.Y + 0.03f, at.Z);
-                pool.transform.rotation = Conv.Yaw(road.Sample(Mathf.Clamp(sh.X, 0f, road.Length)).Yaw);
-                pool.AddComponent<MeshFilter>().sharedMesh = Pool(sh.Z);
+                pool.AddComponent<MeshFilter>().sharedMesh = Pool(road, sh.X, sh.Y, sh.Z, ds, dd);
                 var pr = pool.AddComponent<MeshRenderer>();
-                pr.sharedMaterial = ink;
+                pr.sharedMaterial = ComicMaterials.Shade;
                 pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
         }
@@ -104,23 +109,42 @@ namespace OneLastDrive.Game
             }
         }
 
-        /// <summary>A wall's shadow on the road: a ragged-edged pool, longer along the lane than across it.</summary>
-        private static Mesh Pool(float radius)
+        /// <summary>
+        /// A wall's shadow on the road at (s, d): a ragged-edged pool as long as the radius along (ds, dd), the way
+        /// from its lamp, and half that across, dark at the heart and gone at the edge, each point set on the road
+        /// where it lies. (Drawn flat in unlit ink, level only at its middle, the pools stood as black flaps either
+        /// side of the car in the Unity tour, 14 Dec 2026; owner, 14 Dec 2026: "Don't miss the details of each asset".)
+        /// </summary>
+        private static Mesh Pool(RoadPath road, float s, float d, float radius, float ds, float dd)
         {
-            const int n = 20;
-            var v = new Vector3[n + 1];
-            var tri = new int[n * 3];
+            const int n = 24;
+            const float Heart = 0.6f, Dark = 0.8f;   // the share of the radius at full dark, and how dark
+            var v = new Vector3[1 + 2 * n];
+            var col = new Color[v.Length];
+            var tri = new int[n * 9];
+            v[0] = Lie(road, s, d);
+            col[0] = new Color(0f, 0f, 0f, Dark);
             for (int i = 0; i < n; i++)
             {
                 float a = i / (float)n * Mathf.PI * 2f, wob = 1f + 0.08f * Mathf.Sin(a * 5f + 1.3f);
-                v[i + 1] = new Vector3(Mathf.Cos(a) * radius * 0.55f * wob, 0f, Mathf.Sin(a) * radius * wob);
-                tri[i * 3] = 0; tri[i * 3 + 1] = (i + 1) % n + 1; tri[i * 3 + 2] = i + 1;
+                float along = Mathf.Cos(a) * radius * wob, across = Mathf.Sin(a) * radius * 0.55f * wob;
+                for (int ring = 0; ring < 2; ring++)
+                {
+                    float k = ring == 0 ? Heart : 1f;
+                    v[1 + ring * n + i] = Lie(road, s + (along * ds - across * dd) * k, d + (along * dd + across * ds) * k);
+                    col[1 + ring * n + i] = new Color(0f, 0f, 0f, ring == 0 ? Dark : 0f);
+                }
+                int j = (i + 1) % n, t = i * 9;
+                tri[t] = 0; tri[t + 1] = 1 + j; tri[t + 2] = 1 + i;
+                tri[t + 3] = 1 + i; tri[t + 4] = 1 + j; tri[t + 5] = 1 + n + j;
+                tri[t + 6] = 1 + i; tri[t + 7] = 1 + n + j; tri[t + 8] = 1 + n + i;
             }
-            var mesh = new Mesh { name = "OLD_WallShadow", vertices = v, triangles = tri };
-            mesh.RecalculateNormals();
+            var mesh = new Mesh { name = "OLD_WallShadow", vertices = v, colors = col, triangles = tri };
             mesh.RecalculateBounds();
             return mesh;
         }
+
+        private static Vector3 Lie(RoadPath road, float s, float d) => Conv.V(road.WorldAt(Mathf.Clamp(s, 0f, road.Length), d, 0.03f));
 
         /// <summary>
         /// The beam's shaft: an open cone from the lamp along +Z, its radius at the end the beam's half-angle, brightest at

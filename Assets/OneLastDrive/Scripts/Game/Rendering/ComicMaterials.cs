@@ -70,7 +70,7 @@ namespace OneLastDrive.Game.Rendering
         /// <summary>The ComicToon LOD with the ink hull pass; below this (Low tier) the hull is skipped.</summary>
         public const int OutlineLod = 300;
 
-        private static Material _toon, _fx, _fxChip, _fxAdditive, _fxGlow, _fxAdditiveFlat;
+        private static Material _toon, _fx, _fxChip, _fxAdditive, _fxGlow, _fxAdditiveFlat, _shade;
         private static Texture2D _smokeTex, _flameTex;
         private static readonly Dictionary<Color32, Material> _unlit = new Dictionary<Color32, Material>();
         private static MaterialPropertyBlock _mpb;
@@ -184,6 +184,28 @@ namespace OneLastDrive.Game.Rendering
                 if (_fxAdditiveFlat == null)
                     _fxAdditiveFlat = CreateUnlit("ComicFXAdditiveFlat", BlendMode.One, BlendMode.One, false, CullMode.Off, ColorWriteMask.All, false, 0f, true, true, 3001);
                 return _fxAdditiveFlat;
+            }
+        }
+
+        /// <summary>
+        /// A shadow laid on the ground: black, as strong as the vertex alpha, over the road with a small polygon
+        /// offset, so the road shows through it darkened. Fogged as ComicUnlit fogs, which leaves the fog over it as it
+        /// was. Page 7's wall shadows (HuntView).
+        /// </summary>
+        public static Material Shade
+        {
+            get
+            {
+                EnsureGlobals();
+                if (_shade == null)
+                {
+                    _shade = CreateUnlit("ComicShade", BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, false, CullMode.Off,
+                        ColorWriteMask.Red | ColorWriteMask.Green | ColorWriteMask.Blue, false, 0f, false, false, 2460);
+                    _shade.SetColor(ColorId, Color.black);
+                    _shade.SetFloat("_OffsetFactor", -1f);
+                    _shade.SetFloat("_OffsetUnits", -1f);
+                }
+                return _shade;
             }
         }
 
