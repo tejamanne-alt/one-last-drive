@@ -502,9 +502,9 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 **G14. Headlights washed nearby cars white (14 Dec 2026).**
 - *What:* in the owner's night video (page 7), raiders ahead were lit cream, and a gang car's lamps behind lit the player's blue Coronet white up to its seats.
 - *Why:* each headlight was a round spot that lit everything in its cone alike, and its falloff gave a car 5 m ahead five times the light of the road 20 m on.
-- *Fix:* `VehicleView.LowBeam`: a dipped beam as the spot's cookie, cut off just above level, strongest just under the cut-off toward the road far ahead. Drawn first with row 0 at the cone's foot, it lit everything above level: the Unity check found a gang car's beam lighting the player's whole boot and seats. Unity projects a spot's cookie turned half round, so row 0 is now the top. Turned over, the light fell on the bumper and the road (Unity check of 2b8cf79), but the 4% left above the cut-off still paled the boot of a car 3 m ahead; it is 1.5% now, about what the European rules allow a real low beam.
-- *Rule:* a lamp is shaped like the real one before it is made brighter or dimmer. A texture Unity projects is checked in Unity the right way up before it is relied on.
-- *Covers:* every vehicle's headlights. The 1.5% spill is not yet seen in Unity.
+- *Fix:* `VehicleView.LowBeam`: a dipped beam as the spot's cookie, cut off just under the lamp's height, strongest just under the cut-off toward the road far ahead, and 1.5% above it (about what the European rules allow a real low beam: 0.4 lux over the cut-off against 12 or more at its brightest). When the Unity check of a963e65 still saw the boot lit, the cookie was turned over (2b8cf79) on a guess about Unity's light matrix, and that made it worse: the beam then lit everything above the lamps, a full round patch on a wall 5.6 m ahead with no cut at all. A test cookie settled it: with only its rows 0-63 on, it lit the lower half of the wall with a level top edge, and a notch in its columns 0-31 fell on the car's left. So row 0 is the foot of the beam and column 0 its left, as first drawn; the beam is back that way up.
+- *Rule:* a lamp is shaped like the real one before it is made brighter or dimmer. Settle which way up Unity projects a texture with a test pattern before turning it over, not by reasoning about its matrices.
+- *Covers:* every vehicle's headlights. The beam the right way up with 1.5% above the cut-off is not yet seen in Unity.
 
 ## H. Audio
 
