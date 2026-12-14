@@ -30,6 +30,7 @@ namespace OneLastDrive.Game.Rendering
         private static readonly int FogParamsId = Shader.PropertyToID("_OLD_FogParams");
         private static readonly int NeonId = Shader.PropertyToID("_OLD_NeonBoost");
         private static readonly int RimId = Shader.PropertyToID("_OLD_RimStrength");
+        private static readonly int SunSoftId = Shader.PropertyToID("_OLD_SunSoft");
         private static readonly int WetId = Shader.PropertyToID("_OLD_Wet");
         private static readonly int HalftoneDensityId = Shader.PropertyToID("_OLD_HalftoneDensity");
         private static readonly int PrintScaleId = Shader.PropertyToID("_OLD_PrintScale");
@@ -70,7 +71,7 @@ namespace OneLastDrive.Game.Rendering
         /// <summary>The ComicToon LOD with the ink hull pass; below this (Low tier) the hull is skipped.</summary>
         public const int OutlineLod = 300;
 
-        private static Material _toon, _fx, _fxChip, _fxAdditive, _fxGlow, _fxAdditiveFlat, _shade;
+        private static Material _toon, _fx, _fxChip, _fxRain, _fxAdditive, _fxGlow, _fxAdditiveFlat, _shade;
         private static Texture2D _smokeTex, _flameTex;
         private static readonly Dictionary<Color32, Material> _unlit = new Dictionary<Color32, Material>();
         private static MaterialPropertyBlock _mpb;
@@ -99,6 +100,12 @@ namespace OneLastDrive.Game.Rendering
 
         /// <summary>Alpha-blended debris chips: small soft dots, gone within 0.6 m of the camera.</summary>
         public static Material FXChip => _fxChip != null ? _fxChip : (_fxChip = Effect("ComicFXChip", false, null, true, 0.6f));
+
+        /// <summary>
+        /// Rain: FXChip's soft streaks, gone within 2 m of the camera and faint to 7 m. (With the chips' 0.6 m, drops
+        /// passing the lens stood as thick white bars half the screen tall on pages 3 and 4, Unity tour3, 14 Dec 2026.)
+        /// </summary>
+        public static Material FXRain => _fxRain != null ? _fxRain : (_fxRain = Effect("ComicFXRain", false, null, true, 2f));
 
         /// <summary>Additive fire (FlameTexture): the boost flame, a burning engine, fireballs. Feeds the post glow.</summary>
         public static Material FXAdditive => _fxAdditive != null ? _fxAdditive : (_fxAdditive = Effect("ComicFXAdditive", true, FlameTexture, false, 1.2f));
@@ -500,6 +507,7 @@ namespace OneLastDrive.Game.Rendering
             Shader.SetGlobalVector(FogParamsId, new Vector4(p.FogStart, p.FogEnd, fog ? 1f : 0f, 0f));
             Shader.SetGlobalFloat(NeonId, Mathf.Max(1f, p.NeonBoost.maxColorComponent));
             Shader.SetGlobalFloat(RimId, p.Stars > 0.5f ? 0.45f : 0.18f);
+            Shader.SetGlobalFloat(SunSoftId, p.SunSoft);
             Shader.SetGlobalFloat(HalftoneDensityId, HalftoneDensity);
             Shader.SetGlobalFloat(PrintScaleId, _printScale);
         }

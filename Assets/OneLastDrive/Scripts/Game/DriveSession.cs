@@ -528,8 +528,9 @@ namespace OneLastDrive.Game
         }
 
         /// <summary>
-        /// Rain (LevelDef.Wet; page 3): long thin streaks falling round the camera and moving with it, grey-white and
-        /// faint, slanting a little with the wind. Soft streaks, not dots (ComicMaterials.FXChip stretched).
+        /// Rain (LevelDef.Wet; pages 3 and 4): long thin streaks falling round the camera and moving with it, grey-white
+        /// and faint, slanting a little with the wind. Soft streaks, not dots (ComicMaterials.FXRain stretched), none
+        /// close enough to the lens to stand as a bar across the frame.
         /// </summary>
         private static GameObject Rain(Transform camera)
         {
@@ -554,7 +555,7 @@ namespace OneLastDrive.Game
             r.renderMode = ParticleSystemRenderMode.Stretch;
             r.velocityScale = 0.05f;
             r.lengthScale = 2f;
-            ComicMaterials.UseEffect(r, ComicMaterials.FXChip, 0.5f);
+            ComicMaterials.UseEffect(r, ComicMaterials.FXRain, 0.5f);
             return go;
         }
 

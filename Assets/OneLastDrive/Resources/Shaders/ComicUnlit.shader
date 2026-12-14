@@ -2,6 +2,7 @@
 // One shader, configured per material by ComicMaterials:
 //   Unlit(c)      opaque, polygon offset for ground decals (oil slicks, paint)
 //   FX            alpha blend, a soft smoke texture (smoke, dust); FXChip the same with a radial falloff (debris)
+//   FXRain        FXChip faded out nearer than 2 m (the rain's streaks)
 //   FXAdditive    additive, a soft flame texture (fire, the boost flame, fireballs); writes alpha so the post glow
 //                 picks it up; FXGlow the same with a radial falloff (pickup rings)
 // The particles fade out close to the camera (_NearFade): a car's smoke trailing back past the chase camera filled

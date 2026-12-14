@@ -18,6 +18,7 @@ namespace OneLastDrive.Game
         public float FogStart, FogEnd;
         public Vector3 SunDirection;     // direction the light travels
         public float SunIntensity;       // linear (SkyRig sets lights linear)
+        public float SunSoft;            // how far the sun is lost in cloud: 0 a clear sun's sharp highlights, 1 as broad as the sky's
         public float Stars;              // 0..1 visibility
         public bool Moon;
         public Vector3 SkyTurn;          // the night sky's stars, constellations and Milky Way turned (Euler degrees; NightSky)
@@ -209,19 +210,20 @@ namespace OneLastDrive.Game
                 case "storm":
                     // Page 4 under the supercell (docs/NINE_LEVELS.md, frame 4): the afternoon gone dark green-black, a
                     // little light left low at the horizon, the plain dim and close, the headlights doing what they can.
-                    // Lightning lights it all for a moment (StormFlash).
+                    // Lightning lights it all for a moment (StormFlash). The sun is behind the cloud: no sharp highlight
+                    // (it stood as a white blot in the Kestrel's rear window, Unity tour3, 14 Dec 2026).
+                    // (The fill #4A504E and sun 0.3 were set while the game sent the globals unconverted, three to seven
+                    // times too strong (LEARNINGS G17). Sent right, the land was L* 16 to 19 where frame 4's is 32, the wet
+                    // road near the car 3 where it is 26, the car 8 to 13 where it is 24, the sky 21 to 26 where it is 28
+                    // (Unity tour3). Fill #6E7472, sun 0.6 and film 1.25 give the preview land 31, road 19, car 23, sky 32.)
                     p.SkyTop = Hex("#232D2C"); p.SkyHorizon = Hex("#56645E"); p.SkyGround = Hex("#33352C");
-                    p.SunColor = Hex("#B4C2AE"); p.SunIntensity = 0.3f; p.AmbientColor = Hex("#46524C"); p.ShadowTint = Hex("#262E2C");
+                    p.SunColor = Hex("#B4C2AE"); p.SunIntensity = 0.6f; p.SunSoft = 0.6f; p.AmbientColor = Hex("#6E7472");
+                    p.ShadowTint = Hex("#262E2C");
                     p.SunDirection = new Vector3(0.3f, -0.8f, 0.5f); p.FogColor = Hex("#3A4042");
-                    p.GradeTint = Hex("#EEF0EC"); p.GradeSaturation = 0.75f; p.Exposure = 1f; p.Contrast = 1.1f;
+                    p.GradeTint = Hex("#EEF0EC"); p.GradeSaturation = 0.75f; p.Exposure = 1.25f; p.Contrast = 1.1f;
                     // (Frame 4 sees the plain to the horizon under the storm, its grass brown, #554543 far off: the haze
                     // ended the world at 260 m in the owner's recording of 1 Dec 2026, and the green grade and fill turned the
                     // grass green. A slate haze to 1.6 km, the grade and fill neutral.)
-                    // (The fill #4A504E was seen in the owner's recording while the game sent it unconverted, four times
-                    // as strong as it reads now (LEARNINGS G17); sent right, the wet road near the car was L* 4 to 6 where
-                    // frame 4's is 29, and the car's tail a black shape (Unity tour3, 14 Dec 2026). #6E7472 shows the
-                    // road's grey and the cars' shapes and keeps the storm dark.)
-                    p.AmbientColor = Hex("#6E7472");
                     p.FogStart = 60f; p.FogEnd = 1600f; p.Stars = 0f; p.Headlights = true;
                     // Frame 4's roof of the supercell, low, heavy and lumped, the light coming in under it at the horizon.
                     // (Its undersides half as bright as the light under it, as frame 4's darkest cloud: at 0.82 they were
@@ -237,6 +239,7 @@ namespace OneLastDrive.Game
                     p.SunDirection = new Vector3(0.2f, -0.9f, 0.4f); p.FogColor = Hex("#8E9496");
                     p.GradeTint = Hex("#F2F4F6"); p.GradeSaturation = 0.72f; p.Exposure = 1.05f; p.Contrast = 1.05f;
                     p.FogStart = 30f; p.FogEnd = 1100f; p.Stars = 0f; p.Headlights = true;
+                    p.SunSoft = 0.5f;   // the sun lost in the rain deck: broad highlights, no glints
                     // Frame 3's low rain deck, grey and ragged, lighter toward the horizon.
                     p.Clouds = Deck(CloudKind.RainDeck, 1f, 0.5f, 0.7f);
                     break;
@@ -379,7 +382,7 @@ namespace OneLastDrive.Game
             p.SkyTop = Color.Lerp(a.SkyTop, b.SkyTop, t); p.SkyHorizon = Color.Lerp(a.SkyHorizon, b.SkyHorizon, t);
             p.SkyGround = Color.Lerp(a.SkyGround, b.SkyGround, t); p.SunColor = Color.Lerp(a.SunColor, b.SunColor, t);
             p.AmbientColor = Color.Lerp(a.AmbientColor, b.AmbientColor, t); p.FogColor = Color.Lerp(a.FogColor, b.FogColor, t);
-            p.SunIntensity = Mathf.Lerp(a.SunIntensity, b.SunIntensity, t);
+            p.SunIntensity = Mathf.Lerp(a.SunIntensity, b.SunIntensity, t); p.SunSoft = Mathf.Lerp(a.SunSoft, b.SunSoft, t);
             p.SunDirection = Vector3.Slerp(a.SunDirection, b.SunDirection, t);
             p.FogStart = Mathf.Lerp(a.FogStart, b.FogStart, t); p.FogEnd = Mathf.Lerp(a.FogEnd, b.FogEnd, t);
             p.Exposure = Mathf.Lerp(a.Exposure, b.Exposure, t);
