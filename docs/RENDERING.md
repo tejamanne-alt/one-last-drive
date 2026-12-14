@@ -59,7 +59,11 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    (`GraphicsSettings.lightsUseLinearIntensity`, set by SkyRig).
 3. **The land and the road** are painted per pixel: fields and their rows, verges of dry grass in tufts, the
    blacktop's patches, repairs, tyre tracks, cracks and worn lines. Close to the car, the owner's ground photographs
-   lie over the paint at their real size (below).
+   lie over the paint at their real size (below). After rain (`LevelDef.Wet`, pages 3 and 4; the global `_OLD_Wet`,
+   set by `ComicMaterials.SetWet` with each page) the blacktop is darker and glossy, drying unevenly, and mirrors the
+   sky toward the horizon; long narrow pools stand in the tyre tracks and along the edges, flat mirrors; the
+   shoulder's gravel is dark with pools in its rut, and the land a fifth darker (`OLD_RoadWet`; 14 Dec 2026, the rain
+   pages' road had been drawn dry and matte).
 4. **The sky**: lilac-grey overhead, rose through the middle, peach at the horizon and orange toward a low sun,
    the land fading into a haze of the fog's colour. Each page has its own clouds (`LookPreset.Clouds`, made with
    `Palette.Deck(kind, cover, darkness, height)`, drawn by `OLD_SkyClouds`), after the colour script: a layer of

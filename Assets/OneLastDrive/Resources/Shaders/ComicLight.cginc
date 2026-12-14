@@ -147,10 +147,9 @@ float3 OLD_Shade(float3 albedo, float3 N, float3 V, float3 L, float3 lightCol, f
     return OLD_ShadeSurface(albedo, N, V, L, lightCol, atten, float4(OLD_Material(part), 0.0), part);
 }
 
-// Headlights and other point lights (the additive pass).
-float3 OLD_ShadeAdd(float3 albedo, float3 N, float3 V, float3 L, float3 lightCol, float atten, float part)
+// Headlights and other point lights (the additive pass), on a surface of a given material (as OLD_ShadeSurface's).
+float3 OLD_ShadeAddSurface(float3 albedo, float3 N, float3 V, float3 L, float3 lightCol, float atten, float4 mat)
 {
-    float3 mat = OLD_Material(part);
     float ndl = dot(N, L);
     float amt = saturate(ndl) * atten;
     float3 col = albedo * lightCol * amt;
@@ -161,6 +160,11 @@ float3 OLD_ShadeAdd(float3 albedo, float3 N, float3 V, float3 L, float3 lightCol
     float dd = ndh * ndh * (a2 - 1.0) + 1.0;
     col += lightCol * min(a2 / (3.14159265 * dd * dd) * mat.y * 0.25 * amt, 8.0);
     return col;
+}
+
+float3 OLD_ShadeAdd(float3 albedo, float3 N, float3 V, float3 L, float3 lightCol, float atten, float part)
+{
+    return OLD_ShadeAddSurface(albedo, N, V, L, lightCol, atten, float4(OLD_Material(part), 0.0));
 }
 
 #endif

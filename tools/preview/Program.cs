@@ -231,6 +231,7 @@ static class LandPreview
         sb.Append("\"gravel\":").Append(C(colors.Gravel)).Append(",\"gravelHalf\":").Append(F(Landscape.FarmRoadHalf)).Append(',');
         sb.Append("\"margin\":").Append(C(colors.Margin)).Append(",\"lawn\":").Append(C(colors.Lawn)).Append(",\"lot\":").Append(C(colors.Lot)).Append(",\"wild\":").Append(C(colors.Wild)).Append(',');
         sb.Append("\"night\":").Append(def.Time == TimeOfDay.Night ? "true" : "false").Append(',');
+        sb.Append("\"wet\":").Append(def.Wet ? "true" : "false").Append(',');
         sb.Append("\"open\":").Append(F(land.OpenKind)).Append(',');
         var mn = NightSky.MilkyNormal(look);
         var mc = NightSky.MilkyCore(look);

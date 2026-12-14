@@ -69,11 +69,12 @@ Shader "OneLastDrive/ComicRoad"
     {
         float2 slope = float2(0.0, 0.0);
         float3 albedo = OLD_PaintRoad(i.color, i.road.xy, i.road.z, i.road.w, slope);
+        float4 mat = OLD_RoadWet(i.road.xy, i.road.z, i.road.w, float4(OLD_Material(6.0), 0.0), albedo, slope);
         float3 N = OLD_RoadBend(normalize(i.worldNormal), i.worldPos, i.road.xy, slope);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
-        float3 col = OLD_Shade(albedo, N, V, L, _LightColor0.rgb, atten, 6.0);
+        float3 col = OLD_ShadeSurface(albedo, N, V, L, _LightColor0.rgb, atten, mat, 6.0);
         col = lerp(col, _OLD_FogColor.rgb, i.fog);
         return float4(col, 0.0);
     }
@@ -82,11 +83,12 @@ Shader "OneLastDrive/ComicRoad"
     {
         float2 slope = float2(0.0, 0.0);
         float3 albedo = OLD_PaintRoad(i.color, i.road.xy, i.road.z, i.road.w, slope);
+        float4 mat = OLD_RoadWet(i.road.xy, i.road.z, i.road.w, float4(OLD_Material(6.0), 0.0), albedo, slope);
         float3 N = OLD_RoadBend(normalize(i.worldNormal), i.worldPos, i.road.xy, slope);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
-        return float4(OLD_ShadeAdd(albedo, N, V, L, _LightColor0.rgb, atten, 6.0) * (1.0 - i.fog), 0.0);
+        return float4(OLD_ShadeAddSurface(albedo, N, V, L, _LightColor0.rgb, atten, mat) * (1.0 - i.fog), 0.0);
     }
 
     struct appdataShadow

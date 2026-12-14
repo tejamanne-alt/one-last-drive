@@ -4,6 +4,7 @@
 //   _OLD_GroundTex, _OLD_GroundNrm  the photo tiles and their relief, one array layer each (tools/textures/ground_tiles.py)
 //   _OLD_GroundTile[16]             per layer: x its size in metres, y how much of its own colour shows, z rows follow the field's
 //   _OLD_GroundOn                   x 1 when they're bound (else the ground stays painted)
+// and, by DriveSession, _OLD_Wet: x how wet the ground and road are after rain, 0 dry to 1 (LevelDef.Wet: pages 3 and 4).
 
 #ifndef OLD_GROUND_PHOTO_INCLUDED
 #define OLD_GROUND_PHOTO_INCLUDED
@@ -13,6 +14,7 @@ Texture2DArray _OLD_GroundNrm;
 SamplerState sampler_OLD_GroundTex;
 float4 _OLD_GroundTile[16];
 float4 _OLD_GroundOn;
+float4 _OLD_Wet;
 
 // How much of a photo's close-up shows at a pixel covering px metres: all of it under 3 cm, none past 9 cm. (Its texture
 // itself stays at every distance, its mipmaps averaging it away; its colour and relief fade with this.)

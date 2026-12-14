@@ -30,6 +30,7 @@ namespace OneLastDrive.Game.Rendering
         private static readonly int FogParamsId = Shader.PropertyToID("_OLD_FogParams");
         private static readonly int NeonId = Shader.PropertyToID("_OLD_NeonBoost");
         private static readonly int RimId = Shader.PropertyToID("_OLD_RimStrength");
+        private static readonly int WetId = Shader.PropertyToID("_OLD_Wet");
         private static readonly int HalftoneDensityId = Shader.PropertyToID("_OLD_HalftoneDensity");
         private static readonly int PaperId = Shader.PropertyToID("_OLD_PaperColor");
         private static readonly int PrintScaleId = Shader.PropertyToID("_OLD_PrintScale");
@@ -460,6 +461,11 @@ namespace OneLastDrive.Game.Rendering
             Shader.SetGlobalFloat(PrintScaleId, _printScale);
         }
 
+
+        /// <summary>The ground and road after rain (LevelDef.Wet: pages 3 and 4), set with each page so a dry page after
+        /// a wet one is dry again: the blacktop dark and glossy with water in its ruts, the land a fifth darker
+        /// (ComicRoadPaint.cginc's OLD_RoadWet; owner, 14 Dec 2026: "Game should be an artful escape.").</summary>
+        public static void SetWet(bool wet) => Shader.SetGlobalVector(WetId, new Vector4(wet ? 1f : 0f, 0f, 0f, 0f));
 
         private static void EnsureGlobals()
         {

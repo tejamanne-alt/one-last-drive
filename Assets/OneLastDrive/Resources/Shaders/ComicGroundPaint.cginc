@@ -385,7 +385,9 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     // The relief's slope, from the survey grid's axes back to the world's, bends the normal.
     float2 hw = float2(hg.x * c + hg.y * s, -hg.x * s + hg.y * c);
     N = normalize(N + float3(-hw.x, 0.0, -hw.y));
-    return col;
+    // After rain (_OLD_Wet.x, pages 3 and 4) soil, grass and paving are a fifth darker, as wet ground is; they had
+    // been drawn dry under the rain (owner, 14 Dec 2026: "Game should be an artful escape.").
+    return col * lerp(1.0, 0.8, saturate(_OLD_Wet.x));
 }
 
 #endif
