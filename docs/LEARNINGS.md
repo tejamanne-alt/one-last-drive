@@ -562,6 +562,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* when the preview and Unity disagree on one kind of mesh only, suspect how that mesh reaches the preview (its winding, normals or material) before the light. Check a two-sided mesh in the preview from the side that should be lit.
 - *Covers:* page 3's truss and rails; page 1's Skyway parapets, which the preview had drawn from behind as well. Seen in the preview (truss L* 3 before the repaint, matching Unity; then mid grey). Seen in Unity (truss check, 14 Dec 2026): the truss is L* 13 in the middle, from 0.6; page 1 is unchanged. The rails, then paler than the truss, now share its paint (not yet seen in Unity).
 
+**G23. Grass laid over page 5's road (14 Dec 2026).**
+- *What:* in Unity's tour, page 5's trackside camera at 1144 m looked down on a road crossed by big grass triangles with straight edges, one under the car, the centre line running under them.
+- *Why:* the land's tiles leave a hole along the road, where the strip beside it is drawn, except past the road's ends. Earlier the same day, to close the sky seen through the hole at page 5's start (a963e65), "past an end" became "beyond the end's plane". Page 5's road is a loop that comes back east beside its way out, so the plane of its end took in 62% of the road: there the tiles were drawn whole, and the land showed through the road wherever it rose above it.
+- *Fix:* a point is past an end only where that end is the road's nearest stretch and the point lies beyond it (`LandTiles.PastEnds`, from the nearest road sample's `MainS`). The preview gained a `bend` view, SideRig's trackside camera, which showed the fault and its fix.
+- *Rule:* a test of "before the start" or "past the end" must ask which stretch of road is nearest, never a plane or a distance alone: roads loop, double back and run beside themselves. Check a change to the land's hole from a camera that looks down on the road.
+- *Covers:* page 5 (62% of its road); page 2 had 4 points of 1,098 taken; the other pages none. Seen in the preview. Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

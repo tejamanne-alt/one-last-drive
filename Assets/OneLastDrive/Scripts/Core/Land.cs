@@ -819,7 +819,7 @@ namespace OneLastDrive.Core
     public sealed class RoadIndex
     {
         private const float Bucket = 32f;
-        private const float Step = 4f;
+        public const float Step = 4f;
         private readonly Dictionary<long, List<int>> _cells = new Dictionary<long, List<int>>();
         private readonly List<Vector3> _pts = new List<Vector3>();
         private readonly List<int> _path = new List<int>();

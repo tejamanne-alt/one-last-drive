@@ -1,7 +1,7 @@
 // Exports a view of a level for render_look.py: the land's tiles and the strip beside the road (Core's LandTiles and
 // RoadStrip), the road (Core's RoadSurface), the towns' streets, the scenery and props, Cal's car in its lane, the
 // horizon's layers and the look (Game/Palette.cs), all as the game builds them.
-//   dotnet run --project tools/preview -- <page 1-9, or 0 for the old Springfield> <main-road metres> <out dir> [chase|high|farm|tree|panel]
+//   dotnet run --project tools/preview -- <page 1-9, or 0 for the old Springfield> <main-road metres> <out dir> [chase|high|farm|tree|panel|side|bend]
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -132,6 +132,27 @@ static class LandPreview
             float aim = MathF.Atan((1f - 2f * 0.33f) * MathF.Tan(vfov * 0.5f));
             at = eye - right * dist + Vector3.UnitY * (-MathF.Tan(down - aim) * dist);
             hfov = fovS;
+        }
+        if (a.Length > 3 && a[3] == "bend")
+        {
+            // A side-on page's trackside camera through the bend round this spot, as SideRig stands it at full weight: on
+            // the camera's side of the apex, looking at the car, zoomed to hold its size. (Page 5's land over its road was
+            // seen only from here: Unity tour4, 14 Dec 2026.)
+            int sideOn = def.Land != null && def.Land.OpenSide != 0 ? def.Land.OpenSide : 1;
+            RoadBend best = default; float bd = float.MaxValue;
+            foreach (var b in RoadBends.Find(main))
+            {
+                float dd = mainS < b.S0 - 50f ? b.S0 - 50f - mainS : (mainS > b.S1 + 30f ? mainS - b.S1 - 30f : 0f);
+                if (dd < bd) { bd = dd; best = b; }
+            }
+            var af = main.Sample(best.Apex);
+            var aRight = new Vector3(af.Right.X, 0f, af.Right.Y) * sideOn;
+            float off = best.TurnDeg * sideOn > 0f ? Math.Clamp(best.Radius * 0.6f, 9f, 22f) : 16f + best.Radius * 0.1f;
+            eye = main.WorldAt(best.Apex, 0f) + aRight * off;
+            eye.Y = MathF.Max(eye.Y + 4.5f + best.Radius * 0.04f, land.Height(eye.X, eye.Z) + 2f);
+            at = car + new Vector3(0f, 0.7f, 0f);
+            hfov = Math.Clamp(2f * MathF.Atan(4.8f / (2f * 0.3f * MathF.Max(1f, Vector3.Distance(eye, car)))) * 180f / MathF.PI, 14f, 62f);
+            Console.WriteLine($"bend: apex {best.Apex:0} m ({best.S0:0} to {best.S1:0}), radius {best.Radius:0} m, turn {best.TurnDeg:0} deg");
         }
         if (a.Length > 3 && a[3] == "high")
         {
