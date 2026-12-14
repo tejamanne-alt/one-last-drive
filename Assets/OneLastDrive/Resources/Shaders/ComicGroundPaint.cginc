@@ -194,7 +194,8 @@ float3 OLD_PaintRock(float3 wp, float2 g, float3 N, float mot, float foot, float
 // clods, grass clumps) for the light to rake across: a flat colour under a low sun read as paint (29 Nov 2026).
 // mask: x the highway verge, y a lawn (farmyard), z town ground, w rough country. N: the surface's normal in, bent
 // out (its y also says how steep: steep ground shows rock). ink: how much field-edge ink to lay over it.
-float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
+// water: where water stands after rain (_OLD_Wet), 0..1, for the caller's material (OLD_GroundWater).
+float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink, out float water)
 {
     float up = N.y;
     float2 hg = float2(0.0, 0.0);           // the relief's slope along g (metres per metre)
@@ -268,6 +269,25 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     col = lerp(col, lerp(col, float3(lum, lum, lum), 0.5) * 1.18, crest * 0.28);
     hg += lerp(float2(ridge, 0.0), float2(0.0, ridge), stackV);
 
+    // After rain (_OLD_Wet.x, pages 3 and 4) water stands in the fields' low spots: along the furrows of a ploughed
+    // field, filling them deeper the lower the ground, in the lowest a sheet over the rows; on grass only in the
+    // lowest hollows. Far off, where the furrows are finer than a pixel, as their share of the ground.
+    // (Owner, 14 Dec 2026: "Game should be an artful escape." The floodplain had been drawn dry under the rain.)
+    float lowG = OLD_ValueNoise(g / 45.0 + 31.0) * 0.75 + OLD_ValueNoise(g / 12.0 + 3.0) * 0.25;
+    // (The lines of water give way to their average while a furrow is still a few pixels apart: finer, they drew as
+    // white hairlines ruled across the field.)
+    float fill = smoothstep(0.62, 0.8, lowG) * 0.5;
+    float sheet = smoothstep(0.84, 0.86 + fwidth(lowG), lowG);
+    float trough = 0.5 - 0.5 * cos(phase * 6.2831853);
+    float rowSharp = saturate(1.2 - fw * 2.5);
+    float edgeW = 0.08 + fw * 2.0;
+    // Pools a few metres long down each furrow, not unbroken lines (those read as a zebra crossing).
+    float alongRow = lerp(g.y, g.x, stackV);
+    float pool = smoothstep(0.35, 0.65, OLD_ValueNoise(float2(alongRow / 3.5, floor(phase) * 0.37)));
+    float fillHere = fill * pool;
+    float inFurrow = lerp(fill * 0.4, smoothstep(1.0 - fillHere - edgeW, 1.0 - fillHere + edgeW, trough) * step(0.01, fillHere), rowSharp);
+    water = max(rows * inFurrow, sheet * lerp(0.6, 1.0, rows));
+
     // Mottle: wet and dry patches, thin and thick growth, at several sizes, gentler than before (at 35% in two
     // sizes it read as camouflage).
     float mot = OLD_ValueNoise(g / 60.0) * 0.45 + OLD_ValueNoise(g / 17.0) * 0.35 + OLD_ValueNoise(g / 5.0) * 0.2;
@@ -324,6 +344,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     if (inMargin > 0.01) margin = OLD_GroundPhoto(margin, _OLD_LandLayers.x, g, gdx, gdy, pnear, seed, hgM);
     col = lerp(col, margin, inMargin);
     hg = lerp(hg, hgM, inMargin);
+    water *= 1.0 - inMargin;
     ink = (1.0 - smoothstep(0.0, ew * 1.5 + 0.04, edge)) * saturate(2.0 - ew * 0.6) * _OLD_LandDetail.y;
 
     // Gravel section roads on the mile lines, with their mown verges and two wheel tracks.
@@ -338,6 +359,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     if (vergeBand > 0.01) roadVerge = OLD_GroundPhoto(roadVerge, _OLD_LandLayers.x, g, gdx, gdy, pnear, seed, hgV);
     col = lerp(col, roadVerge, vergeBand);
     hg = lerp(hg, hgV, vergeBand);
+    water *= 1.0 - vergeBand;
     float gravel = 1.0 - smoothstep(gh - rw, gh + rw, roadDist);
     float tracks = (1.0 - smoothstep(0.25, 0.45, abs(roadDist - 1.0))) * saturate(1.5 - rw * 2.0);
     float3 grav = _OLD_LandGravel.rgb * (0.94 + 0.12 * mot) * (1.0 - 0.16 * tracks) * (1.0 + (grit - 0.5) * 0.3 * near);
@@ -345,6 +367,9 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     if (gravel > 0.01) grav = OLD_GroundPhoto(grav, _OLD_LandLayers.w, g, gdx, gdy, pnear, seed, hgG);
     col = lerp(col, grav, gravel);
     hg = lerp(hg, hg * 0.3 + hgG, gravel);
+    // Puddles strung along a farm road's wheel tracks.
+    float rut = smoothstep(0.6, 0.68, OLD_ValueNoise(g / 2.5 + 5.0) + tracks * 0.12);
+    water = lerp(water, rut, gravel);
     ink *= 1.0 - vergeBand;
 
     // Rough country: scrub and rock (OLD_PaintRock).
@@ -355,6 +380,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
         col = lerp(col, OLD_PaintRock(wp, g, N, mot, foot, fwRock), wildAmt);
     }
     ink *= 1.0 - wildAmt;
+    water *= (1.0 - wildAmt) * (1.0 - open) * (1.0 - saturate(mask.x + mask.y + mask.z));
 
     // What the view laid over the fields: town ground (lots and cinders), the lawns on it, and the highway's own
     // verge: mown grass gone to straw in patches out in the country, a concrete pavement in its slabs in a town.
@@ -382,12 +408,23 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     hg = lerp(hg, hgT, town * (1.0 - saturate(mask.y)) * (1.0 - saturate(mask.x)));     // the lot's own relief, not the pavement's
     ink *= 1.0 - saturate(mask.x + mask.y + mask.z);
 
+    // Standing water: dark over the soil, and flat; the caller makes it a mirror (OLD_GroundWater).
+    water *= saturate(_OLD_Wet.x);
+    col *= 1.0 - 0.55 * water;
+    hg *= 1.0 - water;
+
     // The relief's slope, from the survey grid's axes back to the world's, bends the normal.
     float2 hw = float2(hg.x * c + hg.y * s, -hg.x * s + hg.y * c);
     N = normalize(N + float3(-hw.x, 0.0, -hw.y));
-    // After rain (_OLD_Wet.x, pages 3 and 4) soil, grass and paving are a fifth darker, as wet ground is; they had
-    // been drawn dry under the rain (owner, 14 Dec 2026: "Game should be an artful escape.").
+    // After rain soil, grass and paving are a fifth darker, as wet ground is.
     return col * lerp(1.0, 0.8, saturate(_OLD_Wet.x));
+}
+
+// The ground's material for OLD_ShadeSurface (roughness, F0, how much it mirrors the sky, metal): the road's matte
+// one (part 6), and where water stands (OLD_PaintGround's water) a muddy pool, rippled by the rain, mirroring the sky.
+float4 OLD_GroundWater(float3 dry, float water)
+{
+    return lerp(float4(dry, 0.0), float4(0.1, 0.02, 0.7, 0.0), water);
 }
 
 #endif

@@ -63,7 +63,10 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    set by `ComicMaterials.SetWet` with each page) the blacktop is darker and glossy, drying unevenly, and mirrors the
    sky toward the horizon; long narrow pools stand in the tyre tracks and along the edges, flat mirrors; the
    shoulder's gravel is dark with pools in its rut, and the land a fifth darker (`OLD_RoadWet`; 14 Dec 2026, the rain
-   pages' road had been drawn dry and matte).
+   pages' road had been drawn dry and matte). Water stands in the fields' low spots too: pools a few metres long down
+   the furrows, a sheet in the lowest hollows, puddles along the farm roads' wheel tracks, each a muddy mirror of the
+   sky (`OLD_PaintGround`'s `water`, `OLD_GroundWater`). Far off, where the furrows are a few pixels apart, the pools
+   give way to their average: finer, they drew as white lines ruled across the field.
 4. **The sky**: lilac-grey overhead, rose through the middle, peach at the horizon and orange toward a low sun,
    the land fading into a haze of the fog's colour. Each page has its own clouds (`LookPreset.Clouds`, made with
    `Palette.Deck(kind, cover, darkness, height)`, drawn by `OLD_SkyClouds`), after the colour script: a layer of

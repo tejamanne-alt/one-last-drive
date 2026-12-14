@@ -12,8 +12,9 @@ struct PSIn
 
 float4 main(PSIn i) : SV_Target
 {
-    float ink;
+    float ink, water;
     float3 N = normalize(i.n);
-    float3 c = OLD_PaintGround(i.wp, i.mask, N, ink);
-    return float4(c * (1.0 - ink) * N.y, 1.0);
+    float3 c = OLD_PaintGround(i.wp, i.mask, N, ink, water);
+    float4 mat = OLD_GroundWater(float3(0.9, 0.03, 0.04), water);
+    return float4(c * (1.0 - ink) * N.y * mat.x, 1.0);
 }
