@@ -214,6 +214,22 @@ float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
 
     // Behind a storm, where it thins and low under it, the light comes through teal-grey (frame 4).
     if (storm) col = lerp(col, _SkyHorizon.rgb * 1.3, 0.75 * (1.0 - smoothstep(0.0, 0.5, e)));
+    // Rain falls from it to the plain in shafts (frame 4): broad dark curtains hanging from the base, in front of its
+    // far lobes, the light from beyond showing between them, each streaked faintly as it falls and leaning with the
+    // wind. (Without them the band under the base was one pale even glow; review of 14 Dec 2026.) Streaks about 0.2
+    // degrees apart, some 8 pixels on a phone.
+    float rain = 0.0;
+    float3 rainCol = 0.0;
+    if (storm)
+    {
+        float2 ring = d.xz / max(length(d.xz), 1e-4);
+        float ed = degrees(asin(e));
+        float shafts = smoothstep(0.32, 0.62, OLD_SkyNoise(ring * 6.0 + ed * 0.03 + 11.0) * 0.8 + OLD_SkyNoise(ring * 19.0 + 4.0) * 0.2);
+        float top = 6.0 + 5.0 * OLD_SkyNoise(ring * 3.0 + 2.0);     // (to 17 degrees, the chase camera saw the whole
+        rain = shafts * (1.0 - smoothstep(top * 0.4, top, ed)) * smoothstep(0.0, 0.8, ed) * 0.8;   // sky scratched)
+        float streak = OLD_SkyNoise(ring * 300.0 + float2(ed * 0.35, ed * 0.05)) * 0.6 + OLD_SkyNoise(ring * 90.0 + ed * 0.1) * 0.4;
+        rainCol = _SkyHorizon.rgb * lerp(0.59, lerp(0.52, 0.66, streak), 1.0 - smoothstep(0.0, top, ed) * 0.7);
+    }
     float4 front = OLD_CloudLayer(q, px, n, thresh, hitZ, stretch, d, sd, sunSide, col);
     if (storm && hitZ > 0.0)
     {
@@ -226,7 +242,7 @@ float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
             col = lerp(col, back.rgb, back.a);
         }
     }
-    return lerp(col, front.rgb, front.a);
+    return lerp(lerp(col, front.rgb, front.a), rainCol, rain);
 }
 
 // Frame 1's burning city: columns of smoke rising from behind the skyline, leaning with the wind, billowing out as

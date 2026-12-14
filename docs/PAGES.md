@@ -281,6 +281,10 @@ tests, not played). The chase camera; the Stallion.
   (`OLD_SkyClouds`). The lobes hang below the base with depth, so from the chase camera the roof is a few huge banded
   shelves, not streaks (LEARNINGS G29). The horizon is low rolling ridges in dark slate (`LandDef.Breaks`, and the storm's own
   silhouettes in `Palette.Land`). The plains' flat-topped mesas stood there before, lit as a dusty pink cliff.
+- **Rain shafts, 14 Dec 2026** (frame 4): dark curtains hang from the base to the plain, 6 to 11 degrees up, in front of
+  the base's far lobes, the light from beyond showing between them, faintly streaked and leaning with the wind. Before,
+  the whole band under the base was one pale even glow. In the panel the rain fills the left, and the gap on the right
+  is where the panel's lightning fork stands (`PanelFreeze`).
 - **The owner's models** (2 Dec 2026): the storm chasers' corrugated garage at Catoosa (`chaser_garage`), and five downed power poles (`power_pole_down`) fallen off the verge, their wires toward the shoulder, the lanes clear.
 - **Test:** `PlaythroughTests.Page4LightningSightIsCompletable`: about 2.6 minutes, 22 flashes, each with its thunder.
 
