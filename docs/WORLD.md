@@ -118,7 +118,7 @@ On tight bends:
   ![Pages 7 and 8 in the cloud preview beside frames 7 and 8](previews/desert_pages.jpg)
 - **Masks** over the fields: the highway's mown verge (a concrete pavement in a town), farmyard and house lawns, town
   ground and gravel pads, rough country on the buttes and along rivers' banks.
-- **Rivers** (`LandDef.Rivers`, `RiverDef`; since 30 Nov 2026, page 2's Vermilion, and page 3's Mississippi to come).
+- **Rivers** (`LandDef.Rivers`, `RiverDef`; since 30 Nov 2026, page 2's Vermilion and page 3's Mississippi).
   - The land is carved down to each river's line: a shallow bed under the water, and banks rising from just under the
     water's edge at 0.45 m a metre. They reach as far out as the land's height needs, meeting it in a soft crest.
   - It is only ever lowered. By a road it falls at most half a metre a metre from the road's edge, so a road above a
@@ -128,10 +128,20 @@ On tight bends:
   - Cottonwoods, a dead one now and then, and scrub line both banks, as Illinois rivers run through the fields in a
     ribbon of trees (`SceneryPlan.RiverTrees`). None stand within 40 m of a road, so the view of the water from the road
     stays open.
-  - `Game/WaterView.cs` draws the water: a ribbon along the line at the river's level, with `ComicWater.shader`. It
-    mirrors the sky toward the horizon over a brown-green body, with ripples running downstream, sun glints, and paler
-    water by the banks.
-  - Tested by `CoreTests.Page2sRiverRunsUnderTheThirdHairpinAndNothingStandsInIt` and the land-slope test.
+  - A river may have wooded bluffs along one bank (`RiverDef.Bluffs`, `BluffSide`, `RiverDef.Bluff`): past a low bench
+    by the water 40 to 120 m wide, a face cut by ravines and spurs rises over about 250 m to a rolling crest, and the
+    upland behind falls back to the land by 1.4 km out. The bench, face and crest are rough country, not fields, and
+    carry woods, a tree every 24 m or so (`SceneryPlan.BluffWoods`), within the trees' draw reach of the road (1,300 m).
+    Page 3's Missouri shore is the first: the river between wooded hills that frame 3 has.
+  - `Game/WaterView.cs` draws the water: the river's surface (`RiverDef.Surface`, smoothed along its line) at its
+    level, with `ComicWater.shader`. How it is painted is `ComicWaterPaint.cginc`'s, which the look preview draws too
+    (`tools/preview/look/water.hlsl`; before 14 Dec 2026 the preview drew no water at all). It mirrors the sky toward
+    the horizon over a brown-green body, with ripples running downstream, sun glints, and paler water by the banks. The
+    ripples are measured in metres, the same size on every river (the Vermilion's, about 1.9 m across and 1.7 m
+    along), and fade where one would be smaller than a pixel, leaving long soft swells. Laid by the river's width, page
+    3's Mississippi ran them 100 m across and streaked like a ploughed field. The water is fogged as the land is.
+  - Tested by `CoreTests.Page2sRiverRunsUnderTheThirdHairpinAndNothingStandsInIt`, the land-slope test and
+    `CoreTests.Page3EndsLookingThroughTheTrussOverTheRiver` (the water behind the panel's car, the bluffs past it).
 - **Bridges** (`LevelDef.Bridges`, `BridgeDef`, `LevelKit.Bridge`; since 30 Nov 2026, page 1's Skyway over the
   Calumet and page 3's Chain of Rocks over the Mississippi).
   - The road's own profile is the deck, and the car is held to it: the drivable width narrows to the road and shoulder

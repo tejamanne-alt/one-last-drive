@@ -83,6 +83,7 @@ namespace OneLastDrive.Core
             if (_def.Style == LandStyle.Cornbelt) Fieldstones(cells);
             if (_land.Open) DesertPlants(cells);
             RiverTrees();
+            BluffWoods();
             if (_def.OpenSide != 0) Pieces.RemoveAll(p => _land.OnOpenSide(p.X, p.Z, 60f));   // the side-on camera's side
         }
 
@@ -148,6 +149,41 @@ namespace OneLastDrive.Core
                             Pieces.Add(new ScenePiece(model, p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.85f, 1.35f)));
                         }
                 }
+        }
+
+        /// <summary>
+        /// Woods over a river's bluffs (RiverDef.Bluffs): cottonwoods, a dead one now and then and scrub, a tree every
+        /// 24 m or so, thinner on the bench by the water, thick on the face and the crest. Only within the trees' draw
+        /// reach of the road (1,300 m, SceneryView), as no other tree is ever seen, and none within 40 m of a road.
+        /// </summary>
+        private void BluffWoods()
+        {
+            const float cell = 24f, reach = 1300f;
+            foreach (var r in _def.Rivers)
+            {
+                if (r.Bluffs <= 0f) continue;
+                for (int i = 0; i + 1 < r.Points.Count; i++)
+                {
+                    Vector2 a = r.Points[i], along = r.Points[i + 1] - a;
+                    float len = along.Length();
+                    if (len < 1f) continue;
+                    along /= len;
+                    var out_ = new Vector2(-along.Y, along.X) * r.BluffSide;     // toward the bluffs' bank
+                    for (float t = 0f; t < len; t += cell)
+                        for (float d = r.Half + 4f; d < r.Half + 1000f; d += cell)
+                        {
+                            var p = a + along * (t + _rng.Range(-0.45f, 0.45f) * cell) + out_ * (d + _rng.Range(-0.45f, 0.45f) * cell);
+                            float rise = r.Bluff(p.X, p.Y, out float woods);
+                            if (!_rng.Chance(woods * (0.5f + 0.4f * MathX.SmoothStep(0.05f, 0.4f, rise)))) continue;
+                            if (_land.InWater(p.X, p.Y, 3f)) continue;
+                            float off = _land.OffRoad(p.X, p.Y);
+                            if (off < 40f || off > reach || _land.TownAt(p.X, p.Y) > 0.02f || _land.Cleared(p.X, p.Y)) continue;
+                            float u = _rng.Value();
+                            string model = u < 0.06f ? "tree_dead" : u < 0.2f ? "bush" : "tree_cottonwood";
+                            Pieces.Add(new ScenePiece(model, p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.95f, 1.5f)));
+                        }
+                }
+            }
         }
 
         // ------------------------------------------------------------------ farmsteads

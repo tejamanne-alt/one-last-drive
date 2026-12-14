@@ -70,11 +70,16 @@ namespace OneLastDrive.Core.Levels
                 FarmChance = 0.2f,
                 TreeLines = 0.6f,
             };
-            // The Mississippi, under the bridge's middle.
-            var river = new RiverDef { Width = 620f, Level = -3f, Depth = 5f, Banks = 30f };
-            var c = main.Sample(3300f);
+            // The Mississippi: the bridge runs out over the floodplain and crosses it from 3,100 m, the bend over the water,
+            // to land on the far bank at its end, so the Panel Run (4,000 to the end) looks down the river with the far
+            // bank's wooded bluffs along it (RiverDef.Bluffs), as frame 3 does. (Until 14 Dec 2026 it was 620 m wide round
+            // 3,300 m, and the panel looked across fields: "Analyze each and every level and improve the levels".)
+            var river = new RiverDef { Width = 1400f, Level = -3f, Depth = 5f, Banks = 30f, Bluffs = 70f, BluffSide = 1 };
+            // Its bends swing the far bank away from the bridge's end on the camera's side, so the panel looks down open
+            // water, the bank and its bluffs running off into the rain along its right.
+            var c = main.Sample(3820f);
             for (float t = -2600f; t <= 2600f; t += 60f)
-                river.Points.Add(new Vector2(c.Position.X, c.Position.Z) + c.Right * t + c.Tangent * (60f * MathX.Sin(t / 700f)));
+                river.Points.Add(new Vector2(c.Position.X, c.Position.Z) + c.Right * t - c.Tangent * (60f * MathX.Sin(t / 700f)));
             def.Land.Rivers.Add(river);
 
             var k = new LevelKit(def, 3303);
@@ -114,9 +119,6 @@ namespace OneLastDrive.Core.Levels
             k.Horde(ZombieType.Runner, 3000, 0f, 3, 4f);
             k.Horde(ZombieType.Shambler, 3600, 0f, 8, 4f);
             k.Checkpoint(2380, "The bridge");
-            // The far bank's trees, wooded hills beyond (frame 3).
-            k.Trees(3700, 4540, -30f, -90f, 14);
-            k.Trees(3700, 4540, 30f, 90f, 14);
 
             // ---------------- the end: frame 3
             def.Panel = new PanelRunDef

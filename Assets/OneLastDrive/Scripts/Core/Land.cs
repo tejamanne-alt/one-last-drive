@@ -110,9 +110,15 @@ namespace OneLastDrive.Core
         public float Depth = 2.5f;    // the bed's deepest, below the surface
         public float Banks = 12f;     // rough ground beside the water each side, where nothing is planted
         public bool Sea;              // open sea (page 9's Pacific): blue, its waves the same every way, not a river's run
+        /// <summary>Wooded bluffs along one bank (page 3's Missouri shore: frame 3's wooded hills over the river), metres high; 0 none.</summary>
+        public float Bluffs;
+        /// <summary>The bank the bluffs stand on: 1 the left of the line as it runs from its first point (x east, z north), -1 the right.</summary>
+        public int BluffSide = 1;
         /// <summary>How steeply the banks fall to the water, metres a metre: they reach as far out as the land's height needs.</summary>
         public const float BankSlope = 0.45f;
         public float Half => Width * 0.5f;
+        /// <summary>How far past the water the bluffs reach before they have fallen back to the land (Bluff).</summary>
+        public const float BluffReach = 1400f;
 
         private Vector2 _min, _max;
         private int _boxed = -1;
@@ -120,16 +126,7 @@ namespace OneLastDrive.Core
         /// <summary>Metres from a point to the river's line (a long way, cheaply, outside its box: the land asks for every vertex).</summary>
         public float Distance(float x, float z)
         {
-            if (_boxed != Points.Count)
-            {
-                _boxed = Points.Count;
-                _min = new Vector2(float.MaxValue);
-                _max = new Vector2(float.MinValue);
-                foreach (var q in Points) { _min = Vector2.Min(_min, q); _max = Vector2.Max(_max, q); }
-                float pad = Half + Banks + 45f;
-                _min -= new Vector2(pad);
-                _max += new Vector2(pad);
-            }
+            Box();
             if (x < _min.X || z < _min.Y || x > _max.X || z > _max.Y) return 1e6f;
             float best = float.MaxValue;
             for (int i = 0; i + 1 < Points.Count; i++)
@@ -139,6 +136,98 @@ namespace OneLastDrive.Core
                 best = MathX.Min(best, (p - d * t).LengthSquared());
             }
             return MathX.Sqrt(best);
+        }
+
+        /// <summary>
+        /// How high the bluffs (<see cref="Bluffs"/>) hold the land at a point, 0..1, as the Missouri shore stands over the
+        /// Mississippi above St. Louis: past a low bench by the water 40 to 120 m wide, a wooded face cut by ravines and
+        /// spurs every 150 m or so, rising over about 250 m to a rolling crest; the upland behind it falls back to the
+        /// land's own height by <see cref="BluffReach"/> metres past the water. Until 14 Dec 2026 page 3's far bank was
+        /// the floodplain's fields, flat to the horizon, where frame 3 has the river between wooded hills (owner: "Don't
+        /// miss the details of each asset").
+        /// </summary>
+        public float Bluff(float x, float z) => Bluff(x, z, out _);
+
+        /// <summary>As Bluff, and how wooded the ground is there, 0..1: the bench, the face and the crest, to 850 m past the water.</summary>
+        public float Bluff(float x, float z, out float woods)
+        {
+            woods = 0f;
+            if (Bluffs <= 0f || Points.Count < 2) return 0f;
+            float d = SignedDistance(x, z, out float along) * BluffSide - Half;
+            if (d <= 0f || d >= BluffReach) return 0f;
+            woods = 1f - MathX.SmoothStep(850f, 1000f, d);
+            float t = d - 40f - 40f * (1f + Noise.Value2D(along / 900f, 3.1f, 71))     // the bench widens and narrows
+                    + 60f * Noise.Value2D(along / 160f, d / 300f, 72);                  // the ravines, the spurs between
+            float rise = 0.55f * MathX.SmoothStep(0f, 90f, t) + 0.45f * MathX.SmoothStep(60f, 280f, t);
+            return rise * (0.78f + 0.22f * Noise.Value2D(along / 650f, d / 500f, 73)) * (1f - MathX.SmoothStep(650f, BluffReach - 50f, d));
+        }
+
+        /// <summary>
+        /// Metres from a point to the line, negative right of it as it runs (x east, z north), and how far along the line
+        /// its nearest point is. Far past the water (to <see cref="BluffReach"/>), unlike Distance's box.
+        /// </summary>
+        private float SignedDistance(float x, float z, out float along)
+        {
+            along = 0f;
+            Box();
+            float pad = BluffReach - Banks - 45f;
+            if (x < _min.X - pad || z < _min.Y - pad || x > _max.X + pad || z > _max.Y + pad) return 1e6f;
+            float best = float.MaxValue, side = 1f, run = 0f;
+            for (int i = 0; i + 1 < Points.Count; i++)
+            {
+                Vector2 a = Points[i], d = Points[i + 1] - a, p = new Vector2(x, z) - a;
+                float len = MathX.Max(1e-2f, d.Length());
+                float t = MathX.Clamp01(Vector2.Dot(p, d) / (len * len));
+                float q = (p - d * t).LengthSquared();
+                if (q < best) { best = q; side = d.X * p.Y - d.Y * p.X >= 0f ? 1f : -1f; along = run + t * len; }
+                run += len;
+            }
+            return MathX.Sqrt(best) * side;
+        }
+
+        /// <summary>The line's box, padded by the water and its banks (Distance's quick answer for points far off).</summary>
+        private void Box()
+        {
+            if (_boxed == Points.Count) return;
+            _boxed = Points.Count;
+            _min = new Vector2(float.MaxValue);
+            _max = new Vector2(float.MinValue);
+            foreach (var q in Points) { _min = Vector2.Min(_min, q); _max = Vector2.Max(_max, q); }
+            float pad = Half + Banks + 45f;
+            _min -= new Vector2(pad);
+            _max += new Vector2(pad);
+        }
+
+        /// <summary>
+        /// The water's surface (WaterView meshes it, the look preview draws it): pairs of corners across the line, smoothed
+        /// through its points (Catmull-Rom, a pair every <paramref name="step"/> metres), 1.5 m wider than the water each
+        /// side so it runs under the carved banks' edges, and how far along the line each pair is, metres.
+        /// </summary>
+        public List<(Vector2 Left, Vector2 Right, float Along)> Surface(float step = 6f)
+        {
+            var line = new List<Vector2>();
+            Vector2 P(int i) => Points[Math.Max(0, Math.Min(Points.Count - 1, i))];
+            for (int i = 0; i + 1 < Points.Count; i++)
+            {
+                Vector2 p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+                int n = Math.Max(1, (int)Math.Ceiling(Vector2.Distance(p1, p2) / step));
+                for (int k = 0; k < n; k++)
+                {
+                    float t = k / (float)n;
+                    line.Add(0.5f * (2f * p1 + (p2 - p0) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t * t + (3f * p1 - p0 - 3f * p2 + p3) * t * t * t));
+                }
+            }
+            if (Points.Count > 0) line.Add(P(Points.Count - 1));
+            var o = new List<(Vector2, Vector2, float)>(line.Count);
+            float along = 0f, half = Half + 1.5f;
+            for (int i = 0; i < line.Count; i++)
+            {
+                var d = (i + 1 < line.Count ? line[i + 1] : line[i]) - (i > 0 ? line[i - 1] : line[i]);
+                var side = Vector2.Normalize(new Vector2(d.Y, -d.X)) * half;
+                if (i > 0) along += Vector2.Distance(line[i - 1], line[i]);
+                o.Add((line[i] - side, line[i] + side, along));
+            }
+            return o;
         }
     }
 
@@ -623,6 +712,7 @@ namespace OneLastDrive.Core
         {
             int seed = Def.Seed * 13 + 5;
             float r = Def.Relief * (0.62f * Noise.Value2D(x / 610f, z / 610f, seed) + 0.38f * Noise.Value2D(x / 230f, z / 230f, seed + 1));
+            foreach (var river in Def.Rivers) if (river.Bluffs > 0f) r += river.Bluffs * river.Bluff(x, z);   // a river's wooded bluffs
             // The canyon's walls (Canyon): a level rim, rising and falling a few metres over half a kilometre.
             r += Canyon(x, z) * Def.CanyonHeight * (0.94f + 0.06f * Noise.Value2D(x / 420f, z / 420f, seed + 9));
             if (RedRock)
@@ -653,7 +743,11 @@ namespace OneLastDrive.Core
         public float Wild(float x, float z)
         {
             float wet = 0f;   // a river's banks and bed: rough ground, nothing planted in it
-            foreach (var r in Def.Rivers) wet = MathX.Max(wet, 1f - MathX.SmoothStep(r.Half + r.Banks * 0.6f, r.Half + r.Banks + 8f, r.Distance(x, z)));
+            foreach (var r in Def.Rivers)
+            {
+                wet = MathX.Max(wet, 1f - MathX.SmoothStep(r.Half + r.Banks * 0.6f, r.Half + r.Banks + 8f, r.Distance(x, z)));
+                if (r.Bluffs > 0f) { r.Bluff(x, z, out float woods); wet = MathX.Max(wet, woods); }   // the bluffs' woods
+            }
             wet = MathX.Max(wet, MathX.SmoothStep(0f, 0.06f, Canyon(x, z)));   // the canyon's talus and walls: red rock
             wet = MathX.Max(wet, ScarpFace(x, z));                                // an escarpment's face
             if (!RedRock || Def.ButteHeight <= 0f) return wet;
