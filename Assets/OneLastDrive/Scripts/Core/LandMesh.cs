@@ -406,8 +406,10 @@ namespace OneLastDrive.Core
                     ? new List<Layer>
                     {
                         // Frame 6's hills: ridges going blue in the haze, lit as slopes (kind 0), no strata or caprock.
-                        Make(7000f, 0.6f, 2, 0, az => Breaks(az, seed + 3, 35f, 120f, 7f)),
-                        Make(4600f, 0.45f, 1, 0, az => Breaks(az, seed + 2, 12f, 70f, 13f)),
+                        // Up to 2 degrees, as frame 6's: at 35 to 155 m, a degree at most, the panel's 44-degree lens saw
+                        // a flat band (review of 14 Dec 2026).
+                        Make(7000f, 0.6f, 2, 0, az => Breaks(az, seed + 3, 50f, 200f, 7f)),
+                        Make(4600f, 0.45f, 1, 0, az => Breaks(az, seed + 2, 15f, 110f, 13f)),
                         Make(3000f, 0.38f, 0, 0, az => 6f + 12f * Wave(az, seed + 1, 7f)),
                     }
                     : new List<Layer>

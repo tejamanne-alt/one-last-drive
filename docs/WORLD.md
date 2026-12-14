@@ -180,7 +180,7 @@ On tight bends:
 - **Two great mesas** (`LandDef.MesasFrom`, `MesasTo`): on a red-plains page, two flat-topped mesas 150 and 120 m up
   on a ring 2.6 km out, one a fifth of the way in from each end of the arc (page 6's frame 5).
 - **Eroded breaks** (`LandDef.Breaks`, page 5's frame 6): on a red-plains page, low rolling ridges in place of the
-  caprock's mesas, 35 to 155 m at 7 km and lower in front (`HorizonPlan.Breaks`). Most of their rise is in ridges a few
+  caprock's mesas, 50 to 250 m at 7 km and lower in front (`HorizonPlan.Breaks`). Most of their rise is in ridges a few
   degrees across, as the side camera's 34-degree lens sees them; broad swells alone read as one flat band.
 - **A city's skyline** on the horizon (`LandDef.SkylineFrom`, `SkylineTo`): tower silhouettes across a range of
   bearings, in the middle layer of the horizon, so the city stands at that bearing wherever the car is (page 1's

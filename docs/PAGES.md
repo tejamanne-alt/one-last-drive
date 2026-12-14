@@ -313,8 +313,9 @@ tests, not played). The chase camera; the Stallion.
   and buff storefronts and a motel, set 20 to 35 m back behind their paved lots, with the water tower over them and
   sky above their roofs. Open fields stood there until 14 Dec 2026 (owner: "the starting point background isn't
   realistic"); the pasture fence now starts past town.
-- **The horizon** is frame 6's low eroded hills (`LandDef.Breaks`): ridges of 35 to 155 m at 7 km, lower ones in
-  front, not the caprock's flat mesas, which are page 6's.
+- **The horizon** is frame 6's low eroded hills (`LandDef.Breaks`): ridges of 50 to 250 m at 7 km (up to 2 degrees,
+  as frame 6's), lower ones in front, not the caprock's flat mesas, which are page 6's. At 35 to 155 m the panel saw a
+  flat band (14 Dec 2026).
 - **The flat** (0 to 1,510 m): dusk on the plain, the oil field's pumpjacks nodding, the dead in crowds.
 - **The convoy** (1,510 to 3,000 m): the Dust Kings ride out of the dusk on bikes and buggies, four waves, one
   of them a buggy waiting ahead. Their own models aren't made yet ([MODELS_NEEDED.md](MODELS_NEEDED.md)).
@@ -343,10 +344,11 @@ tests, not played). The chase camera; the Stallion.
   - Sit behind it and its ripper swings down on its hinge into the road and throws the tarmac back at the car (TOK).
   - Its bar shows a mark for each whip it has to take.
   - If it's still up when the Panel Run starts, it drops back and is left behind: a page always ends in its panel.
-- **The Panel Run** runs from 4,600 m to the end of the road at 5,200 m, heading east.
-  - The camera ends 14 m from the car's lane, 1.4 m up (frame 6 is low: its horizon is under the car's roof), with a
-    70-degree lens.
-  - At the freeze the car is at 0.6 across. The station is behind it at 0.17, and the windmill ahead of it at 0.8,
+- **The Panel Run** runs from 4,586 m to the end of the road at 5,186 m (18 m past the station), heading east.
+  - The camera ends 24 m from the car's lane, 1.4 m up (frame 6 is low: its horizon is under the car's roof), with a
+    44-degree lens, so the station, 56 m back of the road, stands 1.2 times the car's height as frame 6's does. From
+    14 m with a 70-degree lens (until 14 Dec 2026) the car was the same size and the station two thirds as big.
+  - At the freeze the car is at 0.6 across. The station is behind it at 0.21, and the windmill ahead of it at 0.88,
     black against the last light (`CoreTests.Page5EndsInFrame6WithTheStationBehindAndTheWindmillAhead`).
   - The panel is silent. The Photograph comes after, in the car: Cal's daughter, on the visor.
 - **The light** is frame 6 re-lit to the last blue light after sunset (`Palette.For("texas", Dusk)`):
