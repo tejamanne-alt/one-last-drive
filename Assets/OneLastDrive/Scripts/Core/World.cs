@@ -84,6 +84,11 @@ namespace OneLastDrive.Core
             { "chaser_garage", new Footprint(10.0f, 9.5f, 6.7f, ObstacleKind.Building) },
             { "adobe_house", new Footprint(10.5f, 6.3f, 5.7f, ObstacleKind.Building) },
             { "adobe_wall", new Footprint(10.0f, 1.2f, 2.6f, ObstacleKind.Building) },
+            // Old Town's kit buildings (tools/blender/r66_town.py), at their built bounds.
+            { "adobe_portal", new Footprint(17.7f, 14.6f, 5.6f, ObstacleKind.Building) },
+            { "adobe_block", new Footprint(14.25f, 13.36f, 8.4f, ObstacleKind.Building) },
+            { "adobe_casita", new Footprint(13.3f, 10.85f, 4.6f, ObstacleKind.Building) },
+            { "adobe_casita_rose", new Footprint(12.3f, 9.0f, 4.4f, ObstacleKind.Building) },
             { "old_town_garage", new Footprint(9.0f, 1.5f, 4.5f, ObstacleKind.Building) },
             { "dealership", new Footprint(26.0f, 26.6f, 12.0f, ObstacleKind.Building) },
             { "palm_tree", new Footprint(0.7f, 0.7f, 16f, ObstacleKind.Tree, true) },

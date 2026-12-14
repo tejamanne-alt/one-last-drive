@@ -420,6 +420,17 @@ tests, not played). The chase camera; the Stallion.
   - It ends 18 m from the car's lane, 1.6 m up, with a 60-degree lens, so the car is small beside the walls. The car
     is at 0.6 across, its wheels 0.18 up.
 - **Old Town is adobe** (the owner's models, 2 Dec 2026): the lanes lined with adobe houses and walls with blue doors by turns, the panel's houses with yards between, the town behind in adobe (`Towns.cs`, for any desert town), and the locked garage's front with its blue double doors (`old_town_garage`).
+- **Old Town's buildings, 14 Dec 2026.** The Unity tour found the owner's adobe house repeated the length of the
+  lanes. Four Pueblo Revival buildings from the kit (`tools/blender/r66_town.py`) now stand between the owner's house
+  and wall, each side of the lane in its own order (`Level07OldTown.Row`), and in the town behind:
+  - `adobe_portal`: a long shop under a portal of square posts on carved corbels, with a brick floor, a banco, ristras
+    and lanterns, a stepped parapet over vigas, and canales.
+  - `adobe_block`: two storeys stepped back over a terrace, with a pole ladder up to the top floor.
+  - `adobe_casita` and `adobe_casita_rose`: small houses, one with a little portal and a beehive horno in its yard.
+  - Their walls are mud plaster (bk_atlas's `adobe` style): earthy mottling, bleached high, and the foot eroded back
+    to the bricks. They have rounded parapets with knobs at the corners, as Old Town's are.
+  - The panel's houses with yards between are still the owner's house alone, as frame 7 has them.
+  - Not run in Unity.
 - **The dawn's sun** is 3 degrees up due east, behind the Sandias' highest part, as frame 7 has it (it stood clear of
   their end, a disc at the panel's edge). In the Unity check of 2 Dec 2026 a Syndicate raider ran the car off the road
   against an adobe house before the panel; the gang now drops away in the Panel Run.

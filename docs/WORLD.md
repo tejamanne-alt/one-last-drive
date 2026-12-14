@@ -314,7 +314,8 @@ Springfield is a downtown 800 m long; Oklahoma's Hollis Bend is a few blocks at 
 
 Built from parts like the rest of the route66 kit: `tools/blender/r66_land.py` (grain bin, stave silo, machine
 shed, round hay bale, wind turbine, pumpjack, yard light) and `tools/blender/r66_town.py` (four stores, two houses,
-a church, and Los Angeles's two stucco houses, stucco shop and two-storey stucco block). See [ASSET_CONTRACT.md](ASSET_CONTRACT.md) and `docs/previews/route66.png`.
+a church, Los Angeles's two stucco houses, stucco shop and two-storey stucco block, and Old Town's four Pueblo
+Revival buildings: a shop under its portal, a two-storey block over a terrace, two casitas). See [ASSET_CONTRACT.md](ASSET_CONTRACT.md) and `docs/previews/route66.png`.
 
 ## Seeing it without Unity
 

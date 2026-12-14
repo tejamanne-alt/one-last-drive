@@ -39,7 +39,9 @@ namespace OneLastDrive.Core
             { "store_brick", new Vector2(8f, 18f) }, { "store_buff", new Vector2(10f, 20f) }, { "store_corner", new Vector2(12f, 22f) },
             { "store_low", new Vector2(14f, 16f) }, { "house_bungalow", new Vector2(10f, 14.6f) },
             { "house_foursquare", new Vector2(10f, 13.2f) }, { "church", new Vector2(9.7f, 24f) },
-            { "adobe_house", new Vector2(10.5f, 6.3f) },
+            { "adobe_house", new Vector2(10.5f, 6.3f) }, { "adobe_portal", new Vector2(16f, 13.85f) },
+            { "adobe_block", new Vector2(13f, 12.6f) }, { "adobe_casita", new Vector2(12.6f, 10.5f) },
+            { "adobe_casita_rose", new Vector2(11.6f, 8.6f) },
             { "stucco_house", new Vector2(10f, 14.3f) }, { "stucco_house_peach", new Vector2(9f, 13.3f) },
             { "stucco_shop", new Vector2(12f, 16f) }, { "stucco_block", new Vector2(10f, 18f) },
         };
@@ -100,19 +102,24 @@ namespace OneLastDrive.Core
             // A coast town (TownZone.Coastal) is stucco: Los Angeles was built of the Midwest's brick stores and
             // clapboard houses until the Unity tour of 14 Dec 2026.
             if (coastal) return r < 0.3f ? "stucco_shop" : r < 0.6f ? "stucco_block" : r < 0.8f ? "store_low" : "store_corner";
-            // An adobe town (TownZone.Adobe: Old Town, Albuquerque) is adobe and flat roofs, not brick. (Every desert town
-            // was, until the Unity check of 2 Dec 2026 found Los Angeles built as New Mexico.)
-            if (adobe) return r < 0.55f ? "adobe_house" : "store_low";
+            // An adobe town (TownZone.Adobe: Old Town, Albuquerque) is adobe and flat roofs, not brick: shops under their
+            // portals, two-storey blocks over terraces. (Every desert town was, until the Unity check of 2 Dec 2026 found
+            // Los Angeles built as New Mexico; and one Meshy house stood the length of Old Town until the Unity tour of
+            // 14 Dec 2026.)
+            if (adobe) return r < 0.4f ? "adobe_portal" : r < 0.7f ? "adobe_block" : r < 0.85f ? "adobe_house" : "adobe_casita";
             if (!downtown) return r < 0.6f ? "store_low" : "store_brick";
             return r < 0.36f ? "store_brick" : r < 0.66f ? "store_buff" : r < 0.82f ? "store_corner" : "store_low";
         }
 
         private string House(bool adobe = false, bool coastal = false) =>
-            adobe ? "adobe_house" : coastal ? (_rng.Chance(0.55f) ? "stucco_house" : "stucco_house_peach")
+            adobe ? AdobeHouse(_rng.Value()) : coastal ? (_rng.Chance(0.55f) ? "stucco_house" : "stucco_house_peach")
             : _rng.Chance(0.55f) ? "house_bungalow" : "house_foursquare";
 
+        private static string AdobeHouse(float r) => r < 0.36f ? "adobe_casita" : r < 0.72f ? "adobe_casita_rose" : "adobe_house";
+
         /// <summary>A store, with no lawn round it (a house has one).</summary>
-        private static bool IsShop(string m) => m.StartsWith("store") || m == "stucco_shop" || m == "stucco_block";
+        private static bool IsShop(string m) =>
+            m.StartsWith("store") || m == "stucco_shop" || m == "stucco_block" || m == "adobe_portal" || m == "adobe_block";
 
         private void Lay(TownZone t)
         {

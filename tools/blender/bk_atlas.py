@@ -435,7 +435,7 @@ def wall_map(B, mp):
                     m = _ss(0.035, 0.0, np.abs(A - ax)) * _ss(zr - L, zr, Z) * (Z < zr + 0.02)
                     sub = _mul(sub, m * (0.6 + 0.4 * n3), (0.78, 0.55, 0.40), 0.55 if style == 'metal' else 0.35)
             sub = _mul(sub, _ss(1.2, 0.0, Z) * (0.4 + 0.6 * n2), (0.72, 0.64, 0.56), 0.4)
-        stucco = style == 'stucco'
+        stucco = style in ('stucco', 'adobe')
         if stucco:
             # Weathered stucco, as it looks after a few summers: broad soft blotches where the mix and
             # the sun have left it a shade lighter or darker, a fine sand finish, faint trowel arcs,
@@ -459,6 +459,25 @@ def wall_map(B, mp):
             sub = _mul(sub, _ss(0.08, 0.0, Z), (0.6, 0.56, 0.52), 0.45)
             sp = _ss(0.6, 0.75, n2 * 0.6 + nC * 0.4) * _ss(0.5, 0.05, Z)
             sub = _mul(sub, sp.astype(np.float32), (0.74, 0.69, 0.63), 0.4)
+        if style == 'adobe':
+            # Mud plaster over adobe (page 7's Old Town): broad earthy mottling, bleached high and yellower where the
+            # sun has had it, the hand-smoothed finish, and the foot eroded back to the mud bricks under a ragged lip
+            # of plaster, damp and darker above it. (The kit's stucco alone drew it as clean render streaked like
+            # metal, 14 Dec 2026.)
+            nL = _noise(H_, W_, ((a1 - a0) / 4.5, (b1 - b0) / 4.5), seed + 21)
+            nM = _noise(H_, W_, ((a1 - a0) / 0.45, (b1 - b0) / 0.45), seed + 22)
+            sub *= (0.9 + 0.16 * nL + 0.05 * (nM - 0.5) + 0.04 * _ss(0.5, 3.5, Z))[..., None]
+            sub *= np.stack([1 + 0.03 * (nL - 0.5), np.ones_like(nL), 1 - 0.06 * (nL - 0.5)], -1)
+            nE = _noise(H_, W_, ((a1 - a0) / 1.8, 1.0), seed + 23)
+            edge = 0.12 + 0.5 * nE + 0.06 * (nM - 0.5)
+            row = np.floor(Z / 0.11); xo = A + (row % 2) * 0.18
+            jz = np.minimum(Z % 0.11, 0.11 - Z % 0.11); jx = np.minimum(xo % 0.36, 0.36 - xo % 0.36)
+            bt = np.sin(np.floor(xo / 0.36) * 12.9 + row * 78.2) * 0.5 + 0.5
+            brick = (0.8 + 0.12 * bt)[..., None] * np.array((1.0, 0.95, 0.9), np.float32)
+            brick = np.where((np.minimum(jz, jx) < 1.5 / ppm)[..., None], brick * 0.84, brick)
+            sub = np.where((Z < edge)[..., None], sub * brick, sub)
+            sub = np.where(((Z >= edge) & (Z < edge + 2.5 / ppm))[..., None], sub * 1.07, sub)
+            sub = _mul(sub, _ss(edge + 0.45, edge, Z) * (Z >= edge), (0.86, 0.82, 0.78), 0.6)
         # base grime and splash
         g = _ss(0.75, 0.0, Z) * (0.55 + 0.45 * n2)
         sub = _mul(sub, g, (0.66, 0.61, 0.56), 0.55)

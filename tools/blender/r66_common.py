@@ -249,7 +249,7 @@ def wall_fn(B, mp):
         # rust and dirt runs from the top and from the features
         cols = pnoise(H_, W_, wm / 0.06, 2, seed + 3)
         run = pnoise(H_, W_, wm / 0.1, hm / 1.5, seed + 4)
-        st = _ss(0.66, 0.82, cols * 0.55 + run * 0.45)
+        st = _ss(0.66, 0.82, cols * 0.55 + run * 0.45) * (B.style.get("wall") != "adobe")   # (mud plaster: no runs)
         sub = _mul(sub, st * age * 0.7, (0.70, 0.56, 0.44), 0.8)
         for kind, kw in B.feats.get(mp, []):
             if kind == "rustline":      # a metal band or fixings bleeding rust downwards
