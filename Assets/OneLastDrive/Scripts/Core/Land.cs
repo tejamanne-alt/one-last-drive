@@ -27,6 +27,7 @@ namespace OneLastDrive.Core
         public float Depth = 240f;    // how far back from the road the town reaches
         public bool Downtown;         // brick blocks two and three floors high near the road (else a strip)
         public bool Adobe;            // built in adobe, flat roofs and blue doors (page 7's Old Town, Albuquerque)
+        public bool Coastal;          // stucco under red tile, palms in the yards (page 9's Los Angeles and Santa Monica)
     }
 
     /// <summary>

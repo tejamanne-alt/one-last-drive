@@ -408,6 +408,34 @@
       "category": "building"
     },
     {
+      "name": "stucco_house",
+      "display_name": "Stucco House",
+      "size": [10.86, 5.5, 14.685],
+      "footprint": [10.0, 14.3],
+      "category": "building"
+    },
+    {
+      "name": "stucco_house_peach",
+      "display_name": "Peach Stucco House",
+      "size": [9.86, 5.5, 13.685],
+      "footprint": [9.0, 13.3],
+      "category": "building"
+    },
+    {
+      "name": "stucco_shop",
+      "display_name": "Stucco Shop",
+      "size": [12.16, 5.54, 17.551],
+      "footprint": [12.0, 16.0],
+      "category": "building"
+    },
+    {
+      "name": "stucco_block",
+      "display_name": "Stucco Block",
+      "size": [10.16, 8.94, 19.551],
+      "footprint": [10.0, 18.0],
+      "category": "building"
+    },
+    {
       "name": "church",
       "display_name": "Church",
       "size": [9.69, 24.1, 23.98],

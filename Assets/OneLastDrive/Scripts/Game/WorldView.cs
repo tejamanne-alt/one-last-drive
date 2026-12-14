@@ -653,7 +653,7 @@ namespace OneLastDrive.Game
 
         /// <summary>A plant: drawn with the scenery, every version handing over smoothly.</summary>
         private static bool IsPlant(string model) =>
-            model.StartsWith("tree_") || model == "bush" || model == "corn_patch" || model == "verge_grass" || model == "prairie_grass" || Saguaro.Is(model) ||
+            model.StartsWith("tree_") || model == "bush" || model == "corn_patch" || model == "verge_grass" || model == "prairie_grass" || Saguaro.Is(model) || Palm.Is(model) ||
             Verges.IsShort(model);
 
         /// <summary>

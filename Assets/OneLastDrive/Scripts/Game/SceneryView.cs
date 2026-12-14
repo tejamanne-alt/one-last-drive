@@ -219,6 +219,7 @@ namespace OneLastDrive.Game
         {
             if (_kinds.TryGetValue(model, out var k)) return k;
             if (Saguaro.Is(model)) return _kinds[model] = Drawn(model, Saguaro.Mesh(model), Saguaro.FarMesh(model), Saguaro.Height(model));
+            if (Palm.Is(model)) return _kinds[model] = Drawn(model, Palm.Mesh(model), Palm.FarMesh(model), Palm.Height(model));
             string kit = ModelLibrary.KitOf(model);
             var prefab = ModelLibrary.Prefab(kit, model);
             if (prefab == null) { _kinds[model] = null; return null; }
@@ -303,6 +304,7 @@ namespace OneLastDrive.Game
         private static float ReachOf(string model)
         {
             if (Saguaro.Is(model)) return 1100f;
+            if (Palm.Is(model)) return 1800f;       // page 9's palms stand against the sunset a long way off
             switch (model)
             {
                 case "bush": case "hay_bale": return 520f;

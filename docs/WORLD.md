@@ -234,6 +234,13 @@ bare red dirt with a creosote bush every 7 m or so, dry tufts, and at the fence 
 tall grows on the panel camera's side of the road during the Panel Run. The saguaros are drawn by the game until there is
 a model (`Game/Saguaro.cs`), 4.6 to 8.4 m tall, the ribs' crests paler where the spines catch the light. `SceneryView` draws it instanced like the rest: whole near, and from 92 m a plain
 eight-sided version whose ribs would be under a pixel.
+
+Los Angeles's palms (page 9, 14 Dec 2026) are Mexican fan palms drawn by the game (`Game/Palm.cs`), as the saguaros
+are: a slim trunk ringed with old leaf scars, swelling at the foot and leaning a little, a skirt of dead fronds hanging
+under the head, and a head of pleated fans, each frond on its own stalk, the young ones standing up, the old ones
+drooping. They come in three kinds (`SceneryPlan.PalmKind`): 12, 19 and 24 m, the short ones with the fullest heads and
+skirts. They line the boulevard and stand in the yards; the owner's `palm_tree` model drew as shards at the boulevard's
+distance.
 `SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier, each plant fading in and out and
 handing over between its versions smoothly (with the level's own trees, bushes and corn); rotors turn, pumpjacks nod and
 the wind farm's lights blink at night. The trees, shrubs and corn are grown models with leaf cards and three
@@ -272,7 +279,7 @@ Props stand on `Track.PropGround`: the road's surface on the road, the simulatio
 
 ## The towns (Core/Towns.cs)
 
-Each `TownZone` (`Adobe`: built in adobe, as page 7's Old Town): a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
+Each `TownZone` (`Adobe`: built in adobe, as page 7's Old Town; `Coastal`: Los Angeles's stucco under red tile, shops with awnings and palms in the yards, since 14 Dec 2026): a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
 own businesses, detours and cross streets leave room; cross streets every 90 m and back streets parallel to the
 highway; rows of stores and frame houses on lawns behind, a yard tree here and there, one church, street lights.
 Springfield is a downtown 800 m long; Oklahoma's Hollis Bend is a few blocks at the motel.
@@ -281,7 +288,7 @@ Springfield is a downtown 800 m long; Oklahoma's Hollis Bend is a few blocks at 
 
 Built from parts like the rest of the route66 kit: `tools/blender/r66_land.py` (grain bin, stave silo, machine
 shed, round hay bale, wind turbine, pumpjack, yard light) and `tools/blender/r66_town.py` (four stores, two houses,
-a church). See [ASSET_CONTRACT.md](ASSET_CONTRACT.md) and `docs/previews/route66.png`.
+a church, and Los Angeles's two stucco houses, stucco shop and two-storey stucco block). See [ASSET_CONTRACT.md](ASSET_CONTRACT.md) and `docs/previews/route66.png`.
 
 ## Seeing it without Unity
 

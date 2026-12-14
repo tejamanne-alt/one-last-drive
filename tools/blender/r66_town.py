@@ -103,9 +103,13 @@ def store(W, D, floors, ground=4.3, upper=3.4, parapet=1.1, door_at=0.3, awning_
 
 
 # ---------------------------------------------------------------- frame houses
-def house(W, D, stories, porch=True, rise=2.6, door_left=False):
+def house(W, D, stories, porch=True, rise=2.6, door_left=False, stucco=False):
     """A frame house: clapboard walls on a block foundation, windows to every floor with shutters' trim, the front
-    door under a porch on posts with its rail and steps, a gable roof running across the front, and a brick chimney."""
+    door under a porch on posts with its rail and steps, a gable roof running across the front, and a brick chimney.
+    stucco: a Spanish revival house of the Pacific coast instead (page 9's Los Angeles): smooth stucco walls with no
+    corner boards, windows set deep in them, a low red-tiled roof, a stuccoed chimney, a stoop and a low garden wall
+    in place of the porch. (Los Angeles was built of the Midwest's brick stores and clapboard houses until the Unity
+    tour of 14 Dec 2026.)"""
     def fn(B):
         E = 0.55 + stories * 2.85
         x0, x1 = -W / 2, W / 2
@@ -122,13 +126,16 @@ def house(W, D, stories, porch=True, rise=2.6, door_left=False):
         sw += [(D * 0.62, D * 0.62 + 1.0, 0.62 + st * 2.85 + 0.85, 0.62 + st * 2.85 + 2.3) for st in range(stories)]
         gable_r = [(0.0, E), (D / 2, E + rise), (D, E)]
         gable_l = [(-D, E), (-D / 2, E + rise), (0.0, E)]
-        wall(B, F, x0, x1, E, [door_o] + fw, v0=0.55, mode="lap")
-        wall(B, Rt, 0, D, gable_r, sw, v0=0.55, mode="lap")
-        wall(B, Lf, -D, 0, gable_l, [(-b, -a, v0, v1) for a, b, v0, v1 in sw], v0=0.55, mode="lap")
-        wall(B, Bk, x0, x1, E, [(x0 + 1.3, x0 + 2.4, 1.45, 2.9), (1.0, 1.9, 0.62, 2.7)], v0=0.55, mode="lap")
+        mode = "flat" if stucco else "lap"
+        wall(B, F, x0, x1, E, [door_o] + fw, v0=0.55, mode=mode)
+        wall(B, Rt, 0, D, gable_r, sw, v0=0.55, mode=mode)
+        wall(B, Lf, -D, 0, gable_l, [(-b, -a, v0, v1) for a, b, v0, v1 in sw], v0=0.55, mode=mode)
+        wall(B, Bk, x0, x1, E, [(x0 + 1.3, x0 + 2.4, 1.45, 2.9), (1.0, 1.9, 0.62, 2.7)], v0=0.55, mode=mode)
         for wf, a, b in ((F, x0, x1), (Rt, 0, D), (Bk, x0, x1), (Lf, -D, 0)):
             put(B, wf, fbox((a, 0.0, 0.0), (b, 0.55, 0.06), 0.01, "concg"))
         wk = dict(cols=2, rows=2, glass="glass0", frame="trim", sill="trim", head=None, casing=(0.1, 0.05), depth=0.1, fw=0.06)
+        if stucco:   # set deep in the thick wall, no casing, dark wood frames
+            wk = dict(cols=2, rows=3, glass="glass0", frame="accent", sill="wall", head=None, casing=None, depth=0.24, fw=0.05)
         for o in fw:
             window(B, F, *o, **wk)
         for o in sw:
@@ -137,12 +144,21 @@ def house(W, D, stories, porch=True, rise=2.6, door_left=False):
         window(B, Bk, x0 + 1.3, x0 + 2.4, 1.45, 2.9, **wk)
         door(B, F, *door_o, depth=0.12, mat="accent", glass=0.3, panels=((2, 3),), casing=True, lining="trim", name="Door")
         door(B, Bk, 1.0, 1.9, 0.62, 2.7, depth=0.1, mat="trim", panels=((1, 1),), casing=True, lining="trim", name="BackDoor")
-        for x, y in ((x0, 0.0), (x1, 0.0), (x1, D), (x0, D)):
-            corner_board(B, x, y, 0.55, E, s=0.08, mat="trim")
+        if not stucco:
+            for x, y in ((x0, 0.0), (x1, 0.0), (x1, D), (x0, D)):
+                corner_board(B, x, y, 0.55, E, s=0.08, mat="trim")
         pitched(B, "x", -0.4, D + 0.4, x0 - 0.35, x1 + 0.35, E, rise)
-        ch = cbox2((x1 - 1.6, D * 0.55, E - 1.0), (x1 - 0.9, D * 0.55 + 0.7, E + rise + 0.6), 0.01, "tw_chim")
+        ch = cbox2((x1 - 1.6, D * 0.55, E - 1.0), (x1 - 0.9, D * 0.55 + 0.7, E + rise + 0.6), 0.01, "wall" if stucco else "tw_chim")
         B.add(ch)
-        if porch:
+        if stucco:
+            # a stoop to the door and a low garden wall along the front, capped in tile
+            B.add(cbox2((door_o[0] - 0.5, -1.4, 0.0), (door_o[1] + 0.5, 0.0, 0.6), 0.02, "tw_step"))
+            for a, b in ((x0 - 0.2, door_o[0] - 1.2), (door_o[1] + 1.2, x1 + 0.2)):
+                if b - a < 1.5:
+                    continue
+                B.add(cbox2((a, -3.2, 0.0), (b, -2.9, 0.95), 0.03, "wall"))
+                B.add(cbox2((a - 0.04, -3.24, 0.95), (b + 0.04, -2.86, 1.05), 0.01, "roof"))
+        elif porch:
             pd = 2.3
             px0, px1 = (x0 + 0.3, x1 - 0.3) if stories == 1 else (door_o[0] - 1.6, door_o[1] + 1.6)
             B.add(cbox2((px0, -pd, 0.0), (px1, 0.0, 0.55), 0.02, "tw_step"))
@@ -229,14 +245,22 @@ def _recolour(spec, shop_col, sign_col):
     return spec
 
 
-def _house_spec(name, display, W, D, stories, wall_col, door_col, roof_col, porch=True, door_left=False):
+def _house_spec(name, display, W, D, stories, wall_col, door_col, roof_col, porch=True, door_left=False, stucco=False):
     E = 0.55 + stories * 2.85
-    return Spec(name, display, "building", house(W, D, stories, porch=porch, door_left=door_left), (W, D, E, 2.6), atlas=1024,
-                maps=wall_maps(-W / 2 - 0.5, W / 2 + 0.5, -2.8, D + 0.5, E + 2.9), ppm=36 if stories == 1 else 26,
+    rise = 1.5 if stucco else 2.6
+    return Spec(name, display, "building", house(W, D, stories, porch=porch, rise=rise, door_left=door_left, stucco=stucco),
+                (W, D, E, rise), atlas=1024,
+                maps=wall_maps(-W / 2 - 0.5, W / 2 + 0.5, -3.4 if stucco else -2.8, D + 0.5, E + 2.9), ppm=36 if stories == 1 else 26,
                 pal={"wall": wall_col, "trim": (0.90, 0.89, 0.86), "roof": roof_col, "accent": door_col,
                      "soffit": (0.86, 0.85, 0.81)},
-                style={"wall": "siding", "age": 0.6, "under": (0.74, 0.70, 0.62)}, footprint=(W, D + 2.3),
-                extra={"town": True})
+                style={"wall": "stucco" if stucco else "siding", "age": 0.45 if stucco else 0.6,
+                       "under": (0.80, 0.74, 0.66) if stucco else (0.74, 0.70, 0.62)},
+                footprint=(W, D + (3.3 if stucco else 2.3)), extra={"town": True})
+
+
+# The Pacific coast's own (page 9's Los Angeles and Santa Monica): stucco in white, peach and pink under red clay tile;
+# shops with flat roofs behind parapets and canvas awnings.
+CLAY = (0.66, 0.31, 0.20)
 
 
 SPECS = {
@@ -267,6 +291,22 @@ SPECS = {
     "house_bungalow": _house_spec("house_bungalow", "Bungalow", 9.0, 11.0, 1, (0.60, 0.70, 0.74), (0.62, 0.17, 0.14), (0.34, 0.33, 0.32)),
     "house_foursquare": _house_spec("house_foursquare", "Foursquare House", 9.0, 9.5, 2, (0.86, 0.80, 0.56), (0.24, 0.32, 0.26), (0.40, 0.36, 0.33),
                                     door_left=True),
+    "stucco_house": _house_spec("stucco_house", "Stucco House", 10.0, 11.0, 1, (0.93, 0.91, 0.86), (0.36, 0.22, 0.14), CLAY,
+                                stucco=True),
+    "stucco_house_peach": _house_spec("stucco_house_peach", "Peach Stucco House", 9.0, 10.0, 1, (0.92, 0.76, 0.62), (0.20, 0.34, 0.36),
+                                      CLAY, stucco=True, door_left=True),
+    "stucco_shop": _recolour(Spec("stucco_shop", "Stucco Shop", "building", store(12.0, 16.0, 1, door_at=0.35, awning_cols=("tealg", "creamp2")),
+                                  (12.0, 16.0, 5.4, 0.0), atlas=1024, maps=wall_maps(-6.4, 6.4, -0.4, 16.4, 5.7), ppm=28,
+                                  pal={"wall": (0.90, 0.70, 0.66), "trim": (0.94, 0.92, 0.88), "roof": (0.36, 0.35, 0.34)},
+                                  style={"wall": "stucco", "age": 0.45, "under": (0.82, 0.74, 0.68)}, footprint=(12.0, 16.0),
+                                  extra={"town": True}),
+                             (0.16, 0.36, 0.38), (0.96, 0.94, 0.90)),
+    "stucco_block": _recolour(Spec("stucco_block", "Stucco Block", "building", store(10.0, 18.0, 2, door_at=0.6, awning_cols=("redp", "creamp2")),
+                                   (10.0, 18.0, 8.8, 0.0), atlas=1024, maps=wall_maps(-5.4, 5.4, -0.4, 18.4, 9.1), ppm=30,
+                                   pal={"wall": (0.94, 0.92, 0.87), "trim": (0.86, 0.80, 0.70), "roof": (0.36, 0.35, 0.34)},
+                                   style={"wall": "stucco", "age": 0.45, "under": (0.82, 0.78, 0.72)}, footprint=(10.0, 18.0),
+                                   extra={"town": True}),
+                              (0.30, 0.16, 0.12), (0.70, 0.30, 0.20)),
     "church": Spec("church", "Church", "landmark", m_church, (CH["W"], CH["D"] + CH["tw"], CH["E"], CH["rise"]), atlas=2048,
                    maps=wall_maps(-5.0, 5.0, -CH["tw"] - 2.2, CH["D"] + 0.5, CH["tz"] + CH["spire"] + 1.5), ppm=24,
                    pal={"wall": (0.92, 0.91, 0.88), "trim": (0.94, 0.93, 0.90), "roof": (0.30, 0.30, 0.31), "accent": (0.50, 0.18, 0.16)},

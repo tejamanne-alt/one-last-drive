@@ -440,6 +440,10 @@ namespace OneLastDrive.Core
         public static string SaguaroKind(float pick) =>
             pick < 0.2f ? "saguaro_young" : pick < 0.4f ? "saguaro_one" : pick < 0.72f ? "saguaro" : pick < 0.9f ? "saguaro_old" : "saguaro_droop";
 
+        /// <summary>Which of the three fan palms (Game/Palm.cs) stands somewhere, by a pick 0..1: most the middle
+        /// height, a quarter short and a quarter tall.</summary>
+        public static string PalmKind(float pick) => pick < 0.25f ? "palm_fan_short" : pick < 0.75f ? "palm_fan" : "palm_fan_tall";
+
         /// <summary>
         /// The desert's plants (owner, 1 Dec 2026: the new pages should match the look art; frame 8 is a saguaro over dense
         /// dark scrub under red cliffs): creosote bushes thick near the road and thinning out, and in the Sonoran

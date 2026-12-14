@@ -535,7 +535,11 @@ tests, not played). The chase camera; the Stallion.
     it doesn't turn) and the roller coaster on it, standing at the deck's height (`PropPlacement.Y`). At 16 m off the
     road, where the game's drawn wheel stood, the model filled the frame.
   - The fishing boat waits off the end of the road, at the water line.
-- **San Bernardino's dealership** and **the boulevard's palms** are the owner's models too.
+- **San Bernardino's dealership** is the owner's model too.
+- **Los Angeles, 14 Dec 2026** ("Improve the landscape art for all the levels. Game should be an artful escape"): the
+  towns were the Midwest's brick and clapboard. Now both are `TownZone.Coastal`: white, pink and peach stucco under red
+  tile, shops with striped awnings, garden walls, and a palm in the yards. The boulevard's palms are the game's own
+  Mexican fan palms (`Game/Palm.cs`; the owner's `palm_tree` drew as shards), three heights mixed along the street.
 - **The end:** "18:29. The boat is still there." With a high Bond, a last line: years later, June drives Cal down the
   coast. Then the closing comic page, "The Pier": June's drawing of the whole road, and the tape under the watch at 0.
 - **From the Unity check of 2 Dec 2026:** the pier sections and the coaster had shrunk to nothing (`ModelLibrary`

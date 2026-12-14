@@ -1,0 +1,17 @@
+{
+  "name": "stucco_house",
+  "kit": "route66",
+  "display_name": "Stucco House",
+  "size": [10.86, 5.5, 14.685],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 8.3425]
+  },
+  "triangles": 1856,
+  "footprint": [10.0, 14.3],
+  "category": "building",
+  "solid": true,
+  "texture": "stucco_house_color",
+  "method": "parts",
+  "town": true
+}

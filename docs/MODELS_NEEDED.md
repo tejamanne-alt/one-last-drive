@@ -38,7 +38,7 @@ fitted by `tools/blender/meshy_import.py` (sources in `art/meshy/`, see its READ
 | 7 | `adobe_house`, `adobe_wall`: Old Town's adobe | The lanes, by turns (`Walls`), the panel's houses with yards between, and the desert's towns (`Towns.cs`) |
 | 7 | `old_town_garage`: the locked garage's front, its blue double doors | The garage stop (`Level07OldTown.cs`) |
 | 9 | `dealership`: the dead dealership, canopy and pole sign | San Bernardino (`Level09SantaMonica.cs`) |
-| 9 | `palm_tree` | The boulevard, a palm every 32 m each side between the street lights |
+| 9 | `palm_tree` | Kept but not placed: at the boulevard's distance it drew as shards. Since 14 Dec 2026 the game draws its own fan palms (`Game/Palm.cs`) |
 | 9 | `pier_deck`, `pier_deck_open`: the timber pier, piles and lamps | Under the road from the bluff (`LevelKit.Sections`; the open variant has the camera side's railing cut away), and the end platform |
 | 9 | `ferris_wheel`, `roller_coaster` | On the end platform across the water, as frame 9 has them; the wheel, rusted, doesn't turn |
 | 9 | `pier_boat`: the fishing boat | Off the end of the road, at the water line |
