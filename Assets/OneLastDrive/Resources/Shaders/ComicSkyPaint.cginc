@@ -104,56 +104,17 @@ float OLD_CloudFbm(float2 p, float px, int first, int octaves, float billow)
     return sum / max(norm, 1e-3);
 }
 
-// The clouds over the sky's colour col, looking along d (d.y above 0), the sun (or moon) toward sd. Every page had the
-// same streaks of altocumulus, smeared by a flat projection into airbrush strokes; the colour script gives each its own
-// sky (owner, 14 Dec 2026: "Game should be an artful escape ... It should look amazing"): page 2's fair-weather heaps,
-// page 3's rain deck, page 4's storm roof, the sunsets' layers lit from below, wisps over the sea.
-float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
+// One layer of the clouds (for OLD_SkyClouds): its colour and how much it covers, where the ray along d met it at q
+// (in cells, the cells px pixels), its big shapes' noise n there over the threshold thresh; hitZ how high up a heap
+// the ray met it; stretch the layer's grain; col the sky behind, which the far clouds fade into.
+float4 OLD_CloudLayer(float2 q, float px, float n, float thresh, float hitZ, float2 stretch, float3 d, float3 sd,
+                      float sunSide, float3 col)
 {
     float kind = _Clouds.x;
     bool heaps = kind > 0.5 && kind < 1.5, deck = kind > 1.5 && kind < 3.5, wisps = kind > 3.5, storm = kind > 2.5 && kind < 3.5;
-    // The layer _Clouds.w km up over the round earth: straight up it is that far, at the horizon about 60 km, so near the
-    // horizon the clouds crowd into thin far bands as real ones do (a flat plane ran off to infinity there).
+    float2 wind = float2(0.8, 0.6), across = float2(-0.6, 0.8);
     float h = _Clouds.w * 1000.0;
     float e = max(d.y, 0.0);
-    float cell = kind < 0.5 ? 2600.0 : heaps ? 1900.0 : storm ? 3600.0 : deck ? 1500.0 : 3200.0;
-    float2 wind = float2(0.8, 0.6), across = float2(-0.6, 0.8);
-    // Layers lie in long rolls across the wind, cirrus in longer fibres; heaps and decks every way alike.
-    float2 stretch = kind < 0.5 ? float2(0.45, 1.3) : wisps ? float2(0.3, 2.2) : float2(1.0, 1.0);
-    float2 drift = float2(time * 6.0, 0.0);
-    float thresh = lerp(0.64, 0.36, _Clouds.y);
-
-    // A heap is a mound on the layer: from below its flat base, and toward the horizon its sides and lit tops above it,
-    // found by stepping up through the layer (a mound's height is how far its noise stands over the threshold).
-    // A storm's lobes hang under its base instead (frame 4's supercell): a ray from below meets the lowest first, so
-    // the planes are tried from the bottom up, each lower one needing a stronger lump, and the first that holds one is
-    // the lobe seen. (On one flat plane, the chase camera, looking along the plain under it, saw the lobes squashed
-    // into thin streaks; owner, 14 Dec 2026: "Don't miss the details of each asset.") Its lobes are few and huge, as
-    // frame 4's are: 3.6 km cells, lit softly along their rims (at 2.4 km, lit sharply, the roof was a busy weave of
-    // small pale streaks).
-    float rise = heaps ? 0.8 * h : 0.0, hang = storm ? 0.5 * h : 0.0;
-    float hitZ = 0.0, n = 0.0, px = 1.0;
-    float2 q = 0.0;
-    bool found = false;
-    [unroll] for (int k = 0; k < 4; k++)
-    {
-        if (!found)
-        {
-            float below = storm ? (3 - k) / 3.0 : 0.0;     // a storm plane's depth under the base, 1 the lowest
-            float z = heaps ? rise * k / 4.0 : -hang * below;
-            float t = (h + z) / (e + (h + z) / 60000.0);
-            float2 m = d.xz * t;
-            float2 qk = (float2(dot(m, wind), dot(m, across)) + drift) / cell * stretch;
-            float pxk = sqrt(length(ddx(qk)) * length(ddy(qk))) + 1e-5;
-            qk += (float2(OLD_SkyNoise(qk * 0.45 + 3.7), OLD_SkyNoise(qk * 0.45 + 8.1)) - 0.5) * 1.1
-                + (float2(OLD_SkyNoise(qk * 1.9 + 1.3), OLD_SkyNoise(qk * 1.9 + 5.9)) - 0.5) * 0.3;
-            float nk = OLD_CloudFbm(qk, pxk, 0, 3, 0.0);
-            float need = thresh + (1.0 - thresh) * (heaps ? 0.75 * k / 4.0 : 0.4 * below);
-            bool take = heaps ? k == 0 || nk > need : nk > need || below == 0.0;
-            if (take) { q = qk; px = pxk; n = nk; hitZ = heaps ? (k == 0 ? 0.0 : k / 4.0 + 0.25) : below; thresh = need; }
-            found = heaps ? hitZ >= 0.5 : take;
-        }
-    }
     // The detail: smaller lumps on the heaps' and storm's surfaces, fibres in the cirrus.
     // A storm's lumps are bigger, from the second octave, so its edge is scalloped into lobes (billowed, they average
     // about 0.6, not a half).
@@ -184,8 +145,6 @@ float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
     if (deck) body *= 1.0 - smoothstep(0.1, 0.0, e) * (kind > 2.5 ? 0.75 : 0.45);
 
     float3 skyLight = lerp(_SkyHorizon.rgb, _SkyTop.rgb, 0.55);
-    // Behind a storm, where it thins and low under it, the light comes through teal-grey (frame 4).
-    if (storm) col = lerp(col, _SkyHorizon.rgb * 1.3, 0.75 * (1.0 - smoothstep(0.0, 0.5, e)));
     float3 sunLight = _DiscColor.rgb * sunSide * (1.25 - _Stars);
     float3 under = skyLight * (1.0 - _Clouds.z) * lerp(1.0, 0.7, thick);
     // (A deck is lit by the sky's grey alone, its lumps only less dark: lit by the sun its thin spots went white.)
@@ -194,8 +153,80 @@ float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
     cloud += _DiscColor.rgb * pow(saturate(dot(d, sd)), 10.0) * (1.0 - thick) * 1.5 * sunSide;
     // Far off they fade into the sky behind them.
     cloud = lerp(cloud, col, (1.0 - exp(-t0 / 28000.0)) * 0.75);
-    float a = body * (wisps ? 0.65 : 0.97) * smoothstep(0.0, 0.03, e) * (1.0 - _Stars * 0.6);
-    return lerp(col, cloud, a);
+    return float4(cloud, body * (wisps ? 0.65 : 0.97) * smoothstep(0.0, 0.03, e) * (1.0 - _Stars * 0.6));
+}
+
+// The clouds over the sky's colour col, looking along d (d.y above 0), the sun (or moon) toward sd. Every page had the
+// same streaks of altocumulus, smeared by a flat projection into airbrush strokes; the colour script gives each its own
+// sky (owner, 14 Dec 2026: "Game should be an artful escape ... It should look amazing"): page 2's fair-weather heaps,
+// page 3's rain deck, page 4's storm roof, the sunsets' layers lit from below, wisps over the sea.
+float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
+{
+    float kind = _Clouds.x;
+    bool heaps = kind > 0.5 && kind < 1.5, wisps = kind > 3.5, storm = kind > 2.5 && kind < 3.5;
+    // The layer _Clouds.w km up over the round earth: straight up it is that far, at the horizon about 60 km, so near the
+    // horizon the clouds crowd into thin far bands as real ones do (a flat plane ran off to infinity there).
+    float h = _Clouds.w * 1000.0;
+    float e = max(d.y, 0.0);
+    float cell = kind < 0.5 ? 2600.0 : heaps ? 1900.0 : storm ? 3600.0 : kind < 2.5 ? 1500.0 : 3200.0;
+    float2 wind = float2(0.8, 0.6), across = float2(-0.6, 0.8);
+    // Layers lie in long rolls across the wind, cirrus in longer fibres; heaps and decks every way alike.
+    float2 stretch = kind < 0.5 ? float2(0.45, 1.3) : wisps ? float2(0.3, 2.2) : float2(1.0, 1.0);
+    float2 drift = float2(time * 6.0, 0.0);
+    float base = lerp(0.64, 0.36, _Clouds.y);
+
+    // A heap is a mound on the layer: from below its flat base, and toward the horizon its sides and lit tops above it,
+    // found by stepping up through the layer (a mound's height is how far its noise stands over the threshold).
+    // A storm's lobes hang under its base instead (frame 4's supercell): a ray from below meets the lowest first, so
+    // the planes are tried from the bottom up, each lower one needing a stronger lump, and the first that holds one is
+    // the lobe seen, the next that does behind it. (On one flat plane, the chase camera, looking along the plain under
+    // it, saw the lobes squashed into thin streaks; owner, 14 Dec 2026: "Don't miss the details of each asset.") Its
+    // lobes are few and huge, as frame 4's are: 3.6 km cells, lit softly along their rims (at 2.4 km, lit sharply, the
+    // roof was a busy weave of small pale streaks).
+    float rise = heaps ? 0.8 * h : 0.0, hang = storm ? 0.5 * h : 0.0;
+    float hitZ = 0.0, n = 0.0, px = 1.0, thresh = base, nB = 0.0, pxB = 1.0, threshB = base;
+    float2 q = 0.0, qB = 0.0;
+    int found = 0;
+    [unroll] for (int k = 0; k < 4; k++)
+    {
+        if (found < (storm ? 2 : 1))
+        {
+            float below = storm ? (3 - k) / 3.0 : 0.0;     // a storm plane's depth under the base, 1 the lowest
+            float z = heaps ? rise * k / 4.0 : -hang * below;
+            float t = (h + z) / (e + (h + z) / 60000.0);
+            float2 m = d.xz * t;
+            float2 qk = (float2(dot(m, wind), dot(m, across)) + drift) / cell * stretch;
+            float pxk = sqrt(length(ddx(qk)) * length(ddy(qk))) + 1e-5;
+            qk += (float2(OLD_SkyNoise(qk * 0.45 + 3.7), OLD_SkyNoise(qk * 0.45 + 8.1)) - 0.5) * 1.1
+                + (float2(OLD_SkyNoise(qk * 1.9 + 1.3), OLD_SkyNoise(qk * 1.9 + 5.9)) - 0.5) * 0.3;
+            float nk = OLD_CloudFbm(qk, pxk, 0, 3, 0.0);
+            float need = base + (1.0 - base) * (heaps ? 0.75 * k / 4.0 : 0.4 * below);
+            bool take = heaps ? k == 0 || nk > need : nk > need || below == 0.0;
+            if (take && found == 1) { qB = qk; pxB = pxk; nB = nk; threshB = need; found = 2; }
+            else if (take)
+            {
+                q = qk; px = pxk; n = nk; thresh = need;
+                hitZ = heaps ? (k == 0 ? 0.0 : k / 4.0 + 0.25) : below;
+                found = !heaps || hitZ >= 0.5 ? 1 : 0;
+            }
+        }
+    }
+
+    // Behind a storm, where it thins and low under it, the light comes through teal-grey (frame 4).
+    if (storm) col = lerp(col, _SkyHorizon.rgb * 1.3, 0.75 * (1.0 - smoothstep(0.0, 0.5, e)));
+    float4 front = OLD_CloudLayer(q, px, n, thresh, hitZ, stretch, d, sd, sunSide, col);
+    if (storm && hitZ > 0.0)
+    {
+        // A lobe fades out where its big shape ends, into the plane above it. (Cut off where the ray turned to that
+        // plane, it ended in a hard, smooth, pale line: the Unity check of 14 Dec 2026 saw lobes like flying saucers.)
+        front.a *= smoothstep(thresh, thresh + 0.05, n);
+        if (front.a < 0.995)
+        {
+            float4 back = OLD_CloudLayer(qB, pxB, nB, threshB, 0.0, stretch, d, sd, sunSide, col);
+            col = lerp(col, back.rgb, back.a);
+        }
+    }
+    return lerp(col, front.rgb, front.a);
 }
 
 // Frame 1's burning city: columns of smoke rising from behind the skyline, leaning with the wind, billowing out as
