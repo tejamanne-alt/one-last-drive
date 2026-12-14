@@ -520,6 +520,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* any repeated thin bright feature fades to its average before it is a pixel or two wide, and nothing natural runs unbroken down a field.
 - *Covers:* pages 3 and 4 (the wet pages). Seen in the preview. Not yet seen in Unity.
 
+**G17. The land pale as snow in Unity (14 Dec 2026).**
+- *What:* in the Unity tour, the land was far paler than in the preview, and most of all in dim light. Page 6's night land measured L* 30 against the preview's 6. Page 7's pavements were white, page 8's red canyon walls and desert floor were cream, and page 5's evening ground was frosty grey. The road, the cars, the buildings and the far horizon looked right.
+- *Why:* `Shader.SetGlobalColor` passes a colour's numbers through unconverted (only a material's colours are converted to linear). So every global colour (the ambient, the shadow tint, the fog, the sky's reflections, the lane lines and the land's own colours) reached the shaders as its sRGB numbers. At night the ambient was seven times too strong, and with the rim of sky light it lit the land more than the moon did. The models, the road and the horizon take their colours from their vertices, which each shader converts itself, so only their light was wrong, not their paint. The checker's land_bright test (52fe7df on diag-grass-capture) showed it: the ground photos, the headlights and the post effects made little or no difference, and turning the ambient off took the night land from L* 30 to 8.
+- *Fix:* `ComicMaterials.Linear` and `SetGlobalLinear`: every global colour is linear (rgb, its alpha as given), set by `SetGlobalLook` and `LandPainter.Bind`. The horizon's sun colour, which was sent as gamma so that a conversion that never happened would give linear, is now sent linear. The unused `_OLD_PaperColor` global is gone.
+- *Rule:* send every colour a shader reads as a global as linear numbers with `SetGlobalVector`, never with `SetGlobalColor`. When Unity and the preview disagree in brightness, switch the parts off in turn in Unity (sun, ambient, lights, photos, post) and measure, before retuning the art.
+- *Covers:* every page and everything lit (ComicGround, ComicRoad, ComicToon, ComicFoliage, ComicWater, ComicHorizon's sun and fog). Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

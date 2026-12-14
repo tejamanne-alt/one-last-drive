@@ -32,7 +32,6 @@ namespace OneLastDrive.Game.Rendering
         private static readonly int RimId = Shader.PropertyToID("_OLD_RimStrength");
         private static readonly int WetId = Shader.PropertyToID("_OLD_Wet");
         private static readonly int HalftoneDensityId = Shader.PropertyToID("_OLD_HalftoneDensity");
-        private static readonly int PaperId = Shader.PropertyToID("_OLD_PaperColor");
         private static readonly int PrintScaleId = Shader.PropertyToID("_OLD_PrintScale");
         private static readonly int SkyTopId = Shader.PropertyToID("_OLD_SkyTopC");
         private static readonly int SkyHorizonId = Shader.PropertyToID("_OLD_SkyHorizonC");
@@ -424,39 +423,55 @@ namespace OneLastDrive.Game.Rendering
             }
         }
 
+        /// <summary>
+        /// A colour for a shader global: rgb linear (in the linear colour space), alpha as given, as it can carry a
+        /// number. Shader.SetGlobalColor passes a colour's numbers through as they are (only a material's colours are
+        /// converted), so until 14 Dec 2026 every global colour reached the shaders as its sRGB numbers. At night the
+        /// ambient light was seven times too strong, and the land, lit mostly by it and painted in these colours, came
+        /// out pale as snow (Unity's land_bright check; owner, 14 Dec 2026: "It should look amazing.").
+        /// </summary>
+        public static Vector4 Linear(Color c)
+        {
+            Color l = QualitySettings.activeColorSpace == ColorSpace.Linear ? c.linear : c;
+            return new Vector4(l.r, l.g, l.b, c.a);
+        }
+
+        /// <summary>Sets a global colour as the shaders read it: linear (<see cref="Linear"/>).</summary>
+        public static void SetGlobalLinear(int id, Color c) => Shader.SetGlobalVector(id, Linear(c));
+
         /// <summary>Global shader values for the current state and time of day.</summary>
         public static void SetGlobalLook(LookPreset p)
         {
             CurrentLook = p;
             _globalsReady = true;
-            Shader.SetGlobalColor(InkId, p.Ink);
-            Shader.SetGlobalColor(ShadowTintId, p.ShadowTint);
+            SetGlobalLinear(InkId, p.Ink);
+            SetGlobalLinear(ShadowTintId, p.ShadowTint);
             Color sky = Color.Lerp(p.AmbientColor, p.SkyTop, 0.25f) * 1.1f;
             Color ground = Color.Lerp(p.AmbientColor, p.SkyGround, 0.35f) * 0.75f;
             sky.a = ground.a = 1f;
-            Shader.SetGlobalColor(AmbientSkyId, sky);
-            Shader.SetGlobalColor(AmbientGroundId, ground);
-            Shader.SetGlobalColor(FogColorId, p.FogColor);
+            SetGlobalLinear(AmbientSkyId, sky);
+            SetGlobalLinear(AmbientGroundId, ground);
+            SetGlobalLinear(FogColorId, p.FogColor);
             // The sun (or moon) for the far land (ComicHorizonPaint.cginc): toward it, how strongly it models the
             // land (none in the dark), its colour at its brightest channel 1.
             var toward = -p.SunDirection.normalized;
             Shader.SetGlobalVector(SunTowardId, new Vector4(toward.x, toward.y, toward.z, Mathf.Clamp01(p.SunIntensity / 1.2f)));
-            Color sunCol = p.SunColor.linear;
-            sunCol /= Mathf.Max(0.001f, sunCol.maxColorComponent);
-            Shader.SetGlobalColor(SunColId, sunCol.gamma);
+            Vector4 sunCol = Linear(p.SunColor);
+            sunCol /= Mathf.Max(0.001f, Mathf.Max(sunCol.x, Mathf.Max(sunCol.y, sunCol.z)));
+            sunCol.w = 1f;
+            Shader.SetGlobalVector(SunColId, sunCol);
             // The sky as shiny things reflect it (ComicLight.cginc's OLD_SkyIn): overhead, the horizon's haze, the land.
-            Shader.SetGlobalColor(SkyTopId, p.SkyTop);
-            Shader.SetGlobalColor(SkyHorizonId, Color.Lerp(p.SkyHorizon, p.FogColor, 0.5f));
+            SetGlobalLinear(SkyTopId, p.SkyTop);
+            SetGlobalLinear(SkyHorizonId, Color.Lerp(p.SkyHorizon, p.FogColor, 0.5f));
             // What shiny things see below the horizon: the road under them and the land beyond, as bright as the sun or
             // moon lights them. (It was the grass's colour, and once the Meshy maps made chrome a true mirror,
             // 29 Nov 2026, the Stallion's bumper came out olive green, and would have glowed at night.)
-            Shader.SetGlobalColor(SkyBelowId, Color.Lerp(p.Asphalt, p.SkyGround, 0.5f) * Mathf.Clamp01(p.SunIntensity));
-            Shader.SetGlobalColor(LaneLineId, p.LaneLine);
+            SetGlobalLinear(SkyBelowId, Color.Lerp(p.Asphalt, p.SkyGround, 0.5f) * Mathf.Clamp01(p.SunIntensity));
+            SetGlobalLinear(LaneLineId, p.LaneLine);
             bool fog = p.FogEnd > p.FogStart + 0.01f;
             Shader.SetGlobalVector(FogParamsId, new Vector4(p.FogStart, p.FogEnd, fog ? 1f : 0f, 0f));
             Shader.SetGlobalFloat(NeonId, Mathf.Max(1f, p.NeonBoost.maxColorComponent));
             Shader.SetGlobalFloat(RimId, p.Stars > 0.5f ? 0.45f : 0.18f);
-            Shader.SetGlobalColor(PaperId, p.Paper);
             Shader.SetGlobalFloat(HalftoneDensityId, HalftoneDensity);
             Shader.SetGlobalFloat(PrintScaleId, _printScale);
         }

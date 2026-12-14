@@ -38,21 +38,21 @@ namespace OneLastDrive.Game
                 int crop = (int)table[t].crop;
                 // The last real entry takes whatever rounding leaves over; the unused ones are never reached.
                 upTo[i] = new Vector4(i < table.Length - 1 ? table[i].upTo : (i == table.Length - 1 ? 1.5f : 2f), 0f, 0f, 0f);
-                bases[i] = Linear(c.CropBase[crop], c.RowSpacing[crop]);
-                rows[i] = Linear(c.CropRow[crop], c.Mottle[crop]);
+                bases[i] = ComicMaterials.Linear(WithA(c.CropBase[crop], c.RowSpacing[crop]));
+                rows[i] = ComicMaterials.Linear(WithA(c.CropRow[crop], c.Mottle[crop]));
                 photos[i] = new Vector4(GroundPlan.ForCrop(table[t].crop, land.Def.Style), 0f, 0f, 0f);
             }
             GroundPhotos.Bind(land.Def.Style, photos);
             Shader.SetGlobalVectorArray(UpToId, upTo);
             Shader.SetGlobalVectorArray(BaseId, bases);
             Shader.SetGlobalVectorArray(RowId, rows);
-            // SetGlobalColor linearises rgb and leaves alpha alone, so alpha can carry a number.
-            Shader.SetGlobalColor(VergeId, WithA(c.Verge, c.VergeMottle));
-            Shader.SetGlobalColor(GravelId, WithA(c.Gravel, Landscape.FarmRoadHalf));
-            Shader.SetGlobalColor(MarginId, c.Margin);
-            Shader.SetGlobalColor(LawnId, c.Lawn);
-            Shader.SetGlobalColor(LotId, c.Lot);
-            Shader.SetGlobalColor(WildId, c.Wild);
+            // Linear, as every global colour has to be (ComicMaterials.Linear); alpha can carry a number.
+            ComicMaterials.SetGlobalLinear(VergeId, WithA(c.Verge, c.VergeMottle));
+            ComicMaterials.SetGlobalLinear(GravelId, WithA(c.Gravel, Landscape.FarmRoadHalf));
+            ComicMaterials.SetGlobalLinear(MarginId, c.Margin);
+            ComicMaterials.SetGlobalLinear(LawnId, c.Lawn);
+            ComicMaterials.SetGlobalLinear(LotId, c.Lot);
+            ComicMaterials.SetGlobalLinear(WildId, c.Wild);
             // The ground's close detail (rows, clods, grass) on every tier: the shader works it out either way, so off it
             // saved nothing and left the phone's ground one flat colour (owner, 29 Nov 2026: "The grass, soil ... Their
             // textures are very bad").
@@ -61,13 +61,6 @@ namespace OneLastDrive.Game
         }
 
         private static Color WithA(Color c, float a) => new Color(c.r, c.g, c.b, a);
-
-        /// <summary>A colour for a vector array (no automatic conversion there), with a number in w.</summary>
-        private static Vector4 Linear(Color c, float w)
-        {
-            Color l = QualitySettings.activeColorSpace == ColorSpace.Linear ? c.linear : c;
-            return new Vector4(l.r, l.g, l.b, w);
-        }
 
         /// <summary>
         /// The colour of the ground at a point without the shader's detail: the vertex colour ComicToon shows if

@@ -295,7 +295,10 @@ way. The build stamp in the corner shows what the device is drawing at, e.g. `Hi
 1. At boot: `GraphicsTier.Apply(GraphicsTier.AutoDetect())`; on phones also `FramePacer.Ensure(go)`.
 2. Create the sky once: `var sky = SkyRig.Create(root)`.
 3. Per level: `var look = Palette.For(levelDef)`, then `sky.Configure(look)` (it also calls
-   `ComicMaterials.SetGlobalLook`) and `postFX.ApplyLook(look)`.
+   `ComicMaterials.SetGlobalLook`) and `postFX.ApplyLook(look)`. Every global colour goes through
+   `ComicMaterials.SetGlobalLinear` (or `ComicMaterials.Linear` for an array). `Shader.SetGlobalColor` passes a
+   colour's sRGB numbers through unconverted (only a material's colours are converted), and the shaders work in
+   linear light ([LEARNINGS G17](LEARNINGS.md)).
 4. Every frame after moving the camera: `sky.Follow(camera.transform.position)`.
 5. Models: `ComicMaterials.ApplyAll(modelRoot, paint, skin, cloth)` or `Apply(renderer, ...)`.
    Damage swaps, wheels and puppet parts keep the same material, so they still instance.
