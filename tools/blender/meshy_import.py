@@ -2396,15 +2396,27 @@ def import_static(name, display, category, fit, max_tris, texture_px=2048, extra
 
 
 def deck_height(obj, bin_m=0.25):
-    """The height of a model's deck: the level with the most upward-facing area, above the lowest fifth of it."""
+    """The height of the top of a model's deck: found as the level with the most upward-facing area, above the lowest
+    fifth of it, then the height its planks' tops reach (all but the highest 1% of that area). (The level's middle
+    alone left page 9's warped planks up to 0.19 m above the origin, and laid under the road they stood through it
+    in pale wedges: review of 14 Dec 2026.)"""
     lo, hi = K.scene_bounds([obj])
     floor = lo.z + 0.2 * (hi.z - lo.z)
+    up = [f for f in obj.data.polygons if f.normal.z > 0.9 and f.center.z > floor]
     bins = {}
-    for f in obj.data.polygons:
-        if f.normal.z > 0.9 and f.center.z > floor:
-            k = round(f.center.z / bin_m)
-            bins[k] = bins.get(k, 0.0) + f.area
-    return max(bins, key=bins.get) * bin_m if bins else 0.0
+    for f in up:
+        k = round(f.center.z / bin_m)
+        bins[k] = bins.get(k, 0.0) + f.area
+    if not bins:
+        return 0.0
+    level = max(bins, key=bins.get) * bin_m
+    tops = sorted((max(obj.data.vertices[i].co.z for i in f.vertices), f.area) for f in up if abs(f.center.z - level) < bin_m * 1.5)
+    total, run = sum(a for _, a in tops), 0.0
+    for z, a in tops:
+        run += a
+        if run >= 0.99 * total:
+            return z
+    return level
 
 
 # ------------------------------------------------------------------ registration
@@ -2537,12 +2549,13 @@ OVERRIDES = {
     # (preview of 14 Dec 2026): the +X end's lamps are cut above the railing's top (0.17), one lamp every 48 m.
     ("route66", "pier_deck"): import_static("pier_deck", "Pier Section", "structure", ("length", 16.0), 9000, deck=True,
                                             cut=lambda c, n: _pier_lamp(c)),
-    # The same section open on one side (its railing and lamps there cut away, everything above the deck in its outer
-    # quarter on +Y): laid under the road with that side to the panel's camera, so frame 9's car is seen with the railing
-    # behind it, not through it.
-    ("route66", "pier_deck_open"): import_static("pier_deck_open", "Pier Section (open side)", "structure", ("length", 16.0),
+    # The same section with nothing above its deck (the deck is at 0.045), laid under page 9's road. Fitted 16 m wide to
+    # carry the road, Meshy's railing stood 3 m tall on posts 0.8 m square and its lamps 10 m, so from the panel's camera
+    # the railing hid the sea frame 9 has over it (review of 14 Dec 2026); the road's pier has a railing and lamps of
+    # real size instead (BridgeFrame.Timber).
+    ("route66", "pier_deck_open"): import_static("pier_deck_open", "Pier Section (deck only)", "structure", ("length", 16.0),
                                                  9000, deck=True, src_name="pier_deck",
-                                                 cut=lambda c, n: (c.y > 0.17 and c.z > 0.055) or _pier_lamp(c)),   # (the deck is at 0.045)
+                                                 cut=lambda c, n: c.z > 0.055),
     ("route66", "ferris_wheel"): import_static("ferris_wheel", "Ferris Wheel", "landmark", ("height", 27.0), 14000),
     ("route66", "roller_coaster"): import_static("roller_coaster", "Roller Coaster", "landmark", ("width", 48.0), 14000),
     ("route66", "pier_boat"): import_static("pier_boat", "Fishing Boat", "landmark", ("width", 14.0), 8000),

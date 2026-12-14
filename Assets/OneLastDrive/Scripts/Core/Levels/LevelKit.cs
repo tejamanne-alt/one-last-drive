@@ -287,14 +287,24 @@ namespace OneLastDrive.Core.Levels
         /// <summary>A row of barriers across the corridor (gates and barricade wings).</summary>
         /// <summary>
         /// A model laid section after section along the main road from s0 to s1, every <paramref name="length"/> metres,
-        /// <paramref name="d"/> across, its length along the road (turned 90 degrees), its origin a few centimetres under
-        /// the road's own height there (page 9's pier: the deck's top under the road, its piles going down).
+        /// <paramref name="d"/> across, its length along the road (turned 90 degrees), leant to the road's grade from end
+        /// to end and its origin a few centimetres under the road (page 9's pier: the deck's top under the road, its
+        /// piles going down). Where the road sags below that line the section sits down by as much, so no plank stands
+        /// through the tarmac (level sections on the ramp from the bluff stood a metre through it: 14 Dec 2026).
         /// </summary>
         public void Sections(string model, float s0, float s1, float length, float d = 0f, float yawDeg = 90f)
         {
             var main = _def.Track.Main;
+            float H(float s) => main.Sample(MathX.Clamp(s, 0f, main.Length)).Position.Y;
             for (float s = s0 + length * 0.5f; s < s1 + length * 0.5f; s += length)
-                Prop(model, s, d, yawDeg, false).Y = main.Sample(MathX.Min(s, main.Length)).Position.Y - 0.05f;
+            {
+                float a = H(s - length * 0.5f), b = H(s + length * 0.5f), over = 0f;
+                for (int i = 1; i < 8; i++)
+                    over = MathX.Max(over, a + (b - a) * i / 8f - H(s - length * 0.5f + length * i / 8f));
+                var p = Prop(model, s, d, yawDeg, false);
+                p.Y = (a + b) * 0.5f - over - 0.05f;
+                p.PitchDeg = MathX.Atan2(a - b, length) * MathX.Rad2Deg;
+            }
         }
 
         public void BarrierRow(float s, float dFrom, float dTo, string model = "jersey_barrier", float step = 3f)

@@ -71,25 +71,29 @@ float4 OLD_SurfaceMaterial(float part, float4 surface)
     return float4(clamp(surface.g, 0.06, 1.0), m.y, lerp(m.z, 1.0, metal), metal);
 }
 
-// A normal map's normal (tangent space, +Y up as glTF and Meshy write them) set onto the surface. The surface's frame
-// comes from the screen derivatives of its position and uv (Schueler 2013), so meshes need no tangents.
+// A normal map's normal (tangent space, +Y up as glTF and Meshy write them) set onto the surface, in the frame the map
+// was baked in (MikkTSpace, as Blender and Unity use): the face's own uv directions, the tangent squared to the shading
+// normal N, the bitangent N x T, turned over where the face's uv is mirrored. The face's uv directions come from the
+// screen derivatives of its position and uv, so meshes need no tangents.
+// A Meshy model's shading normals stray 40 to 70 degrees from its faces, and its map is baked to cancel that. Until
+// 14 Dec 2026 the frame was Schueler's (2013), built square to N alone: it leaned with N, the map no longer cancelled
+// it, and page 9's pier rails, lit from behind, drew pale with dark lens-shaped blots (lit in Blender with the same
+// map, clean).
 // A face whose uv doesn't change across it (the plate closing a cut, all on one texel) has no frame: its uv's
-// derivatives are only rounding, which the frame's scaling blew up into a direction of its own at each pixel, and
-// the grader's blade plate, where the map leans 15 degrees, drew as a dark striped panel (Unity check, 3 Dec 2026).
-// Such a face keeps the mesh's normal. A millionth of the map a pixel is a 4096 map's texel over 240 pixels; a car's
-// paint seen from the chase camera moves about a thousandth.
+// derivatives are only rounding, which drew the grader's blade plate as a dark striped panel (Unity check, 3 Dec
+// 2026). Such a face keeps the mesh's normal. A millionth of the map a pixel is a 4096 map's texel over 240 pixels; a
+// car's paint seen from the chase camera moves about a thousandth.
 float3 OLD_NormalFromMap(float3 N, float3 p, float2 uv, float3 nts)
 {
     float3 dp1 = ddx(p), dp2 = ddy(p);
     float2 duv1 = ddx(uv), duv2 = ddy(uv);
-    float3 dp2perp = cross(dp2, N);
-    float3 dp1perp = cross(N, dp1);
-    float3 T = dp2perp * duv1.x + dp1perp * duv2.x;
-    float3 B = dp2perp * duv1.y + dp1perp * duv2.y;
-    float k = rsqrt(max(max(dot(T, T), dot(B, B)), 1e-24));
-    float3 n = T * (k * nts.x) + B * (k * nts.y) + N * nts.z;
+    float det = duv1.x * duv2.y - duv2.x * duv1.y;
     float2 moves = max(abs(duv1), abs(duv2));
-    return max(moves.x, moves.y) > 1e-6 && dot(n, n) > 1e-12 ? normalize(n) : N;
+    float3 T = (dp1 * duv2.y - dp2 * duv1.y) * sign(det);     // the way u grows across the face, and v's
+    float3 B = (dp2 * duv1.x - dp1 * duv2.x) * sign(det);
+    T -= N * dot(N, T);
+    float3 n = normalize(T) * nts.x + cross(N, normalize(T)) * (dot(cross(N, T), B) < 0.0 ? -nts.y : nts.y) + N * nts.z;
+    return max(moves.x, moves.y) > 1e-6 && abs(det) > 1e-16 && dot(T, T) > 1e-24 && dot(n, n) > 1e-12 ? normalize(n) : N;
 }
 
 // The light on a surface. albedo linear; N, V, L unit (L toward the light); lightCol the sun's colour times its

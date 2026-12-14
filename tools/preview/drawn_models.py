@@ -82,7 +82,7 @@ def saguaro(kind="saguaro"):
     return v, n, np.array(c), t
 
 
-PALMS = {"palm_fan": (19.0, 0.7, 18, 2.2), "palm_fan_tall": (24.0, 1.4, 15, 1.6), "palm_fan_short": (12.0, 0.3, 22, 3.2)}
+PALMS = {"palm_fan": (19.0, 0.7, 26, 2.2), "palm_fan_tall": (24.0, 1.4, 22, 1.6), "palm_fan_short": (12.0, 0.3, 30, 3.2)}
 
 
 def _hash(a, b):
@@ -122,24 +122,25 @@ def palm(kind="palm_fan", far=False):
             c.append(col)
     _strip(t, start, rings, sides)
     top = axis(H)
-    sk = 7 if far else 16
+    sk = 8 if far else 24
     start = len(v)
-    for i in range(4):
-        f = 1 - i / 3
+    for i in range(5):
+        f = 1 - i / 4
         for s in range(sk + 1):
-            a = s / sk * math.pi * 2
-            rag = 0.55 * _hash(s % sk, 3) if i == 0 else 0.0
-            r = 0.7 + (0.85 - 0.7) * f + 0.12 * _hash(s % sk, i)
-            v.append(top + np.array((math.cos(a) * r, -0.35 - f * skirt - rag, math.sin(a) * r)))
-            c.append(skirt_c + (skirt_d - skirt_c) * (f * 0.8 + 0.2 * _hash(s % sk, i + 7)))
-    _strip(t, start, 3, sk)
+            j = s % sk
+            a = j / sk * math.pi * 2
+            rag = 0.7 * _hash(j, 3) if i == 0 else 0.0
+            r = (1.05 + (0.62 - 1.05) * f) * (1.0 if j % 2 == 0 else 0.86) + 0.1 * _hash(j, i)
+            v.append(top + np.array((math.cos(a) * r, -0.25 - f * skirt - rag, math.sin(a) * r)))
+            c.append(skirt_c + (skirt_d - skirt_c) * (f * 0.6 + (0.0 if j % 2 == 0 else 0.25) + 0.15 * _hash(j, i + 7)))
+    _strip(t, start, 4, sk)
     up = np.array((0.0, 1.0, 0.0))
     for k in range(fronds):
         az = math.radians(k * 137.5)
         age = (k + 0.5) / fronds
-        tilt = math.radians(48 + (-52 - 48) * age)
+        tilt = math.radians(55 + (-58 - 55) * age)
         d = np.array((math.cos(az) * math.cos(tilt), math.sin(tilt), math.sin(az) * math.cos(tilt)))
-        hand = top + d * 1.7
+        hand = top + d * 1.1
         # the stalk
         s_ = np.cross(d, up if abs(d[1]) <= 0.9 else np.array((0.0, 0.0, 1.0)))
         s_ = s_ / np.linalg.norm(s_) * 0.045
@@ -156,20 +157,26 @@ def palm(kind="palm_fan", far=False):
         side = side / np.linalg.norm(side)
         face = np.cross(side, d)
         face = face / np.linalg.norm(face)
-        fingers = 7 if far else 17
+        segs = 8 if far else 20
+        ln = 1.15 * (0.9 + 0.2 * _hash(k, 5))
+
+        def at(deg, r, lift):
+            a = math.radians(deg)
+            return hand + (d * math.cos(a) + side * math.sin(a)) * r + face * lift - up * (0.22 * r * r + 0.2 * r * abs(math.sin(a)))
         for pass_ in range(2):
             start = len(v)
             v.append(hand.copy())
-            c.append(col * 0.85)
-            for i in range(fingers + 1):
-                a = math.radians(-100 + 200 * i / fingers)
-                ln = (1.35 if i % 2 == 0 else 1.0) * (0.9 + 0.2 * _hash(i, k))
-                ray = (d * math.cos(a) + side * math.sin(a)) * ln
-                fold = 0.07 if i % 2 == 0 else -0.07
-                v.append(hand + ray + face * fold - up * 0.35 * ln * ln * (0.6 + 0.4 * abs(math.sin(a))))
-                c.append(col * (1.08 if i % 2 == 0 else 0.82))
-            for i in range(fingers):
-                t.append((start, start + 1 + i, start + 2 + i) if pass_ == 0 else (start, start + 2 + i, start + 1 + i))
+            c.append(col * 0.8)
+            for i in range(segs + 1):
+                v.append(at(-110 + 220 * i / segs, ln * 0.5, 0.05 if i % 2 == 0 else -0.05))
+                c.append(col * (1.06 if i % 2 == 0 else 0.86))
+            for i in range(segs):
+                r = ln * (0.92 + 0.16 * _hash(i, k))
+                v.append(at(-110 + 220 * (i + 0.5) / segs, r, 0.0) - up * 0.15 * r)
+                c.append(col * 0.95)
+            for i in range(segs):
+                a_, b_, tip = start + 1 + i, start + 2 + i, start + 2 + segs + i
+                t += [(start, a_, b_), (a_, tip, b_)] if pass_ == 0 else [(start, b_, a_), (a_, b_, tip)]
     v = np.array(v) - np.array([0, 0.3, 0])
     n = np.zeros_like(v)
     for a, b, d in t:

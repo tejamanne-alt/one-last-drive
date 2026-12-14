@@ -321,9 +321,11 @@ cars kit's `Front` marker. They all come from Meshy
   colour map, at its size: `<name>_normal.jpg`, Meshy's tangent-space normal map (+Y up, as glTF writes it), and
   `<name>_surface.jpg`, its metallic-roughness map as glTF packs it (green roughness, blue metal; on a vehicle
   whose manifest says `"lenses": true`, red marks its lamps' lenses, see the lamps below). Both are data,
-  imported linear. ComicToon bends a textured face's normal by the first (its frame from screen derivatives, so the
-  meshes carry no tangents; a face whose uv doesn't change across it, as a plate closing a cut, keeps its own
-  normal) and lights it by the second, so seams, rivets, brick and tread show, and chrome, bare
+  imported linear. ComicToon bends a textured face's normal by the first, in the frame the map was baked in
+  (MikkTSpace: the face's uv directions squared to the smooth shading normal, which on a Meshy model strays 40 to 70
+  degrees from the face and which the map cancels; found from screen derivatives, so the meshes carry no tangents; a
+  face whose uv doesn't change across it, as a plate closing a cut, keeps its own normal; see LEARNINGS G31), and
+  lights it by the second, so seams, rivets, brick and tread show, and chrome, bare
   steel, paint, rust and rubber each shine as they should. `wreck_compact` and `wreck_vintage` came with colour only.
   The part-built buildings (stores, houses, farmhouse, barn, church, sheds, bins, silo) have a `_normal.jpg` derived
   from their own colour map (`tools/blender/derived_normal.py`, written by `r66_common.build` on every rebuild). The

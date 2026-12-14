@@ -164,9 +164,14 @@ namespace OneLastDrive.Core.Levels
             var pier = k.Bridge(PierS, End + 40f, false, "Santa Monica Pier");
             pier.Ground = 3f;   // the beach under it, the sea carved past the shore
             pier.Model = "pier_deck";
+            // Its railing of real size on the side away from the panel's camera, behind the car, waist high, so the sea
+            // shows over it as in frame 9 (the model's, 3 m tall, hid it: review of 14 Dec 2026).
+            pier.RailSide = -1;
+            pier.RailOut = 7.7f;
             const float Section = 47.9f;
             k.Sections("pier_deck_open", PierS, End + 40f, Section, 0f, -90f);
-            foreach (float pd in new[] { -112f, -128f, -144f }) k.Sections("pier_deck", End - 120f, End + 40f, Section, pd);
+            // The end platform ends behind the car, so to the right of it, under the sun, is open sea (frame 9).
+            foreach (float pd in new[] { -112f, -128f, -144f }) k.Sections("pier_deck", End - 160f, End - 10f, Section, pd);
             float deck = main.Sample(End).Position.Y - 0.05f;
             k.Prop("ferris_wheel", End - 37f, -128f, 90f, false).Y = deck;         // its face along the road, to the camera
             k.Prop("roller_coaster", End - 85f, -136f, 90f, false).Y = deck;
@@ -179,9 +184,9 @@ namespace OneLastDrive.Core.Levels
                 Side = 1,
                 // Frame 9's camera: off the pier's north side over the water, looking south-south-west across the car to
                 // the Ferris wheel behind it and the sun touching the sea to its right.
-                Distance = 18f,
-                Height = 2.2f,
-                HFov = 70f,
+                Distance = 16f,
+                Height = 3.6f,
+                HFov = 58f,
                 CarX = 0.44f,
                 CarLow = 0.2f,
                 StartX = 0.3f,

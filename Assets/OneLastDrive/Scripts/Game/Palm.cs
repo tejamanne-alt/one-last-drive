@@ -22,9 +22,9 @@ namespace OneLastDrive.Game
         private static readonly Dictionary<string, (float height, float lean, int fronds, float skirt)> Kinds =
             new Dictionary<string, (float, float, int, float)>
             {
-                ["palm_fan"] = (19f, 0.7f, 18, 2.2f),
-                ["palm_fan_tall"] = (24f, 1.4f, 15, 1.6f),
-                ["palm_fan_short"] = (12f, 0.3f, 22, 3.2f),
+                ["palm_fan"] = (19f, 0.7f, 26, 2.2f),
+                ["palm_fan_tall"] = (24f, 1.4f, 22, 1.6f),
+                ["palm_fan_short"] = (12f, 0.3f, 30, 3.2f),
             };
 
         private static readonly Dictionary<string, Mesh> _near = new Dictionary<string, Mesh>(), _far = new Dictionary<string, Mesh>();
@@ -59,32 +59,35 @@ namespace OneLastDrive.Game
             }
             Strip(t, start, rings, sides);
             var top = Axis(H);
-            // The skirt: dead fronds hanging in a shag round the trunk under the head, its hem ragged.
-            int sk = far ? 7 : 16;
+            // The skirt: dead fronds hanging in a thatch round the trunk under the head, widest at the top where they
+            // hang from it, in long folds, its hem ragged (a straight shag of 16 sides drew as a box: 14 Dec 2026).
+            int sk = far ? 8 : 24;
             start = v.Count;
-            for (int i = 0; i <= 3; i++)                                         // from the hem up, as the trunk's rings run
+            for (int i = 0; i <= 4; i++)                                         // from the hem up, as the trunk's rings run
             {
-                float f = 1f - i / 3f;
+                float f = 1f - i / 4f;
                 for (int s = 0; s <= sk; s++)
                 {
-                    float a = s / (float)sk * Mathf.PI * 2f;
-                    float rag = i == 0 ? 0.55f * Hash(s % sk, 3) : 0f;
-                    float r = Mathf.Lerp(0.7f, 0.85f, f) + 0.12f * Hash(s % sk, i);     // hanging straight, flaring a little
-                    v.Add(top + new Vector3(Mathf.Cos(a) * r, -0.35f - f * skirt - rag, Mathf.Sin(a) * r));
-                    c.Add(Color.Lerp(Skirt, SkirtDark, f * 0.8f + 0.2f * Hash(s % sk, i + 7)));
+                    int j = s % sk;
+                    float a = j / (float)sk * Mathf.PI * 2f;
+                    float rag = i == 0 ? 0.7f * Hash(j, 3) : 0f;
+                    float r = Mathf.Lerp(1.05f, 0.62f, f) * (j % 2 == 0 ? 1f : 0.86f) + 0.1f * Hash(j, i);
+                    v.Add(top + new Vector3(Mathf.Cos(a) * r, -0.25f - f * skirt - rag, Mathf.Sin(a) * r));
+                    c.Add(Color.Lerp(Skirt, SkirtDark, f * 0.6f + (j % 2 == 0 ? 0f : 0.25f) + 0.15f * Hash(j, i + 7)));
                 }
             }
-            Strip(t, start, 3, sk);
-            // The head: fronds on long stalks round the crown, from upright to drooping, each a pleated fan.
+            Strip(t, start, 4, sk);
+            // The head: a dense ball of fronds on stalks a metre long, from upright to drooping, each a split fan. (Fewer
+            // fronds on 1.7 m stalks stood apart round the crown like a paper star: page 9's side run, 14 Dec 2026.)
             for (int k = 0; k < fronds; k++)
             {
                 float az = k * 137.5f * Mathf.Deg2Rad;                        // round the crown, no two in line
                 float age = (k + 0.5f) / fronds;                               // 0 the youngest, 1 the oldest
-                float tilt = Mathf.Lerp(48f, -52f, age) * Mathf.Deg2Rad;      // above the level, or drooping below it
+                float tilt = Mathf.Lerp(55f, -58f, age) * Mathf.Deg2Rad;      // above the level, or drooping below it
                 var dir = new Vector3(Mathf.Cos(az) * Mathf.Cos(tilt), Mathf.Sin(tilt), Mathf.Sin(az) * Mathf.Cos(tilt));
-                var hand = top + dir * 1.7f;                                   // where the stalk ends and the fan opens
+                var hand = top + dir * 1.1f;                                   // where the stalk ends and the fan opens
                 Box(v, c, t, top, hand, 0.045f, Stalk);
-                Fan(v, c, t, hand, dir, Color.Lerp(FrondYoung, Frond, age), far ? 7 : 17, k);
+                Fan(v, c, t, hand, dir, Color.Lerp(FrondYoung, Frond, age), far ? 8 : 20, k);
             }
             for (int i = 0; i < v.Count; i++) v[i] -= Vector3.up * 0.3f;
             var mesh = new Mesh { name = name };
@@ -97,35 +100,44 @@ namespace OneLastDrive.Game
         }
 
         /// <summary>
-        /// A fan frond opening from <paramref name="hand"/>: fingers radiating over 200 degrees round the stalk's line,
-        /// 1.35 m long, folded like a paper fan (each finger's crease out, the next in), their tips sagging; drawn both
-        /// sides, each with its own normals.
+        /// A fan frond opening from <paramref name="hand"/> over 220 degrees round the stalk's line, about 1.15 m: the
+        /// blade joined to half its length, pleated (each crease up, the next down), and split beyond into narrow
+        /// segments whose tips hang, the whole fan bowed down off its midrib; drawn both sides, each with its own normals.
         /// </summary>
-        private static void Fan(List<Vector3> v, List<Color> c, List<int> t, Vector3 hand, Vector3 dir, Color col, int fingers, int seed)
+        private static void Fan(List<Vector3> v, List<Color> c, List<int> t, Vector3 hand, Vector3 dir, Color col, int segs, int seed)
         {
             var side = Vector3.Cross(dir, Vector3.up);
             if (side.sqrMagnitude < 1e-4f) side = Vector3.right;
             side.Normalize();
             var face = Vector3.Cross(side, dir).normalized;                    // the fan's face, mostly up
+            float len = 1.15f * (0.9f + 0.2f * Hash(seed, 5));
+            Vector3 At(float deg, float r, float lift)
+            {
+                float a = deg * Mathf.Deg2Rad;
+                return hand + (dir * Mathf.Cos(a) + side * Mathf.Sin(a)) * r + face * lift
+                    - Vector3.up * (0.22f * r * r + 0.2f * r * Mathf.Abs(Mathf.Sin(a)));
+            }
             for (int pass = 0; pass < 2; pass++)
             {
                 int start = v.Count;
                 v.Add(hand);
-                c.Add(col * 0.85f);
-                for (int i = 0; i <= fingers; i++)
+                c.Add(col * 0.8f);
+                for (int i = 0; i <= segs; i++)                                // the joined blade's rim, at its creases
                 {
-                    float a = Mathf.Lerp(-100f, 100f, i / (float)fingers) * Mathf.Deg2Rad;
-                    float len = (i % 2 == 0 ? 1.35f : 1.0f) * (0.9f + 0.2f * Hash(i, seed));      // fingers, and the splits between
-                    var ray = (dir * Mathf.Cos(a) + side * Mathf.Sin(a)) * len;
-                    float fold = (i % 2 == 0 ? 0.07f : -0.07f);
-                    var p = hand + ray + face * fold - Vector3.up * 0.35f * len * len * (0.6f + 0.4f * Mathf.Abs(Mathf.Sin(a)));
-                    v.Add(p);
-                    c.Add(col * (i % 2 == 0 ? 1.08f : 0.82f));
+                    v.Add(At(Mathf.Lerp(-110f, 110f, i / (float)segs), len * 0.5f, i % 2 == 0 ? 0.05f : -0.05f));
+                    c.Add(col * (i % 2 == 0 ? 1.06f : 0.86f));
                 }
-                for (int i = 0; i < fingers; i++)
+                for (int i = 0; i < segs; i++)                                 // each free segment's tip, hanging
                 {
-                    if (pass == 0) { t.Add(start); t.Add(start + 1 + i); t.Add(start + 2 + i); }
-                    else { t.Add(start); t.Add(start + 2 + i); t.Add(start + 1 + i); }
+                    float r = len * (0.92f + 0.16f * Hash(i, seed));
+                    v.Add(At(Mathf.Lerp(-110f, 110f, (i + 0.5f) / segs), r, 0f) - Vector3.up * 0.15f * r);
+                    c.Add(col * 0.95f);
+                }
+                for (int i = 0; i < segs; i++)
+                {
+                    int a = start + 1 + i, b = a + 1, tip = start + 2 + segs + i;
+                    if (pass == 0) { t.Add(start); t.Add(a); t.Add(b); t.Add(a); t.Add(tip); t.Add(b); }
+                    else { t.Add(start); t.Add(b); t.Add(a); t.Add(a); t.Add(b); t.Add(tip); }
                 }
             }
         }

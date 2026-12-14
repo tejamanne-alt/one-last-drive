@@ -561,11 +561,14 @@ tests, not played). The chase camera; the Stallion.
     across the car.
   - The Ferris wheel and the roller coaster stand across the water behind the car, on the frame's left, and the sun
     touches the sea to their right (`CoreTests.Page9EndsOnThePierOverTheSeaWithTheWheelBehind`).
-  - It ends 18 m from the car's lane, 2.2 m up, with a 70-degree lens.
+  - It ends 16 m from the car's lane, 3.6 m up, with a 58-degree lens, so the sea shows over the railing.
 - **The pier** is the owner's models (2 Dec 2026; MODELS_NEEDED.md, "Delivered"):
   - Timber sections 48 m long under the road from the bluff (`LevelKit.Sections`, `BridgeDef.Model`: no concrete deck),
     their piles going down into the beach and the sea. Under the road the section is open on the camera's side
-    (`pier_deck_open`), so the car is seen with the railing behind it, as in frame 9, not through it.
+    (`pier_deck_open`), so the car is seen with the railing behind it, as in frame 9, not through it. Down the ramp
+    each section leans with the road (`PropPlacement.PitchDeg`).
+  - The model's own railing was 3 m tall at the road's scale, so it is cut off the open section, and the game draws a
+    waist-high timber railing on the far side with an iron lamp every 24 m (`BridgeFrame.Timber`; LEARNINGS G32).
   - Across the water, 110 to 150 m off, the pier's end platform, three sections wide, with the Ferris wheel (rusted:
     it doesn't turn) and the roller coaster on it, standing at the deck's height (`PropPlacement.Y`). At 16 m off the
     road, where the game's drawn wheel stood, the model filled the frame.

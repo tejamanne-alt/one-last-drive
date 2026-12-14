@@ -27,6 +27,9 @@ namespace OneLastDrive.Core
         /// <summary>Stands at this height, not on the ground (NaN): a pier's deck and what stands on it, a boat on the
         /// water (page 9). Off the road the ground under a pier is the sea bed.</summary>
         public float Y = float.NaN;
+        /// <summary>Leans along the road by this many degrees, nose down, about the road's own right (page 9's pier
+        /// sections down the ramp from the bluff, level ones standing up to a metre through the road: 14 Dec 2026).</summary>
+        public float PitchDeg;
     }
 
     public sealed class ZombieGroup
@@ -97,6 +100,11 @@ namespace OneLastDrive.Core
         /// <summary>Its own model, laid section by section under the road (LevelKit.Sections; page 9's timber pier), in
         /// place of the concrete deck, parapets and piers the game draws.</summary>
         public string Model;
+        /// <summary>A model bridge's timber railing and lamps (BridgeFrame.Timber), along its left edge (-1) or its right
+        /// (1), RailOut metres from the road's middle; 0 none. Page 9's pier model, fitted wide enough to carry the road,
+        /// stood its own railing 3 m tall (review of 14 Dec 2026), so the road's sections are its deck alone.</summary>
+        public int RailSide;
+        public float RailOut;
     }
 
     /// <summary>
