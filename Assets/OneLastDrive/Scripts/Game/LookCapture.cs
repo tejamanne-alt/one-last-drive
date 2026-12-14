@@ -220,6 +220,19 @@ namespace OneLastDrive.Game
                             {
                                 frame += "_a" + Mathf.RoundToInt(orbit[v]);
                                 var car = DiagTarget(session, frame) ?? session.PlayerView.transform;   // DIAG: -diagTarget
+                                string camAt = Arg("-diagCamAt");   // DIAG: "s,d,h,lookS,lookD": a camera stood over the road
+                                if (camAt != null)
+                                {
+                                    var q = Array.ConvertAll(camAt.Split(','), x => float.Parse(x, CultureInfo.InvariantCulture));
+                                    var tr = session.Def.Track.Main;
+                                    cam.transform.position = Conv.V(tr.WorldAt(q[0], q[1], q[2]));
+                                    cam.transform.LookAt(Conv.V(tr.WorldAt(q[3], q[4], 0f)));
+                                    frame += "_camAt";
+                                    string f2 = Path.Combine(outDir, frame + ".png");
+                                    File.WriteAllBytes(f2, Render(cam.Cam, w, h)); done++;
+                                    Debug.Log($"[LookCapture] {frame}: {f2}");
+                                    continue;
+                                }
                                 var back = Quaternion.Euler(0f, car.eulerAngles.y + orbit[v], 0f) * Vector3.back;
                                 cam.transform.position = car.position + back * orbitDist + Vector3.up * orbitHeight;
                                 cam.transform.LookAt(car.position + Vector3.up * 0.8f);
@@ -371,10 +384,12 @@ namespace OneLastDrive.Game
             var hudAt = ParseAngles(Arg("-diagHudAt"));      // DIAG: HUD shots (the DRIFT button) when the car passes these metres
             float prevS = session.Sim.Player.Loc.MainS;
             if (cue) { session.DiagSetAttract(false); session.DiagCmd = drive; }
+            int evF = 0; LevelSim.DiagOnEmit = e => Debug.Log($"[EventDiag] {name} f={evF} s={session.Sim.Player.Loc.MainS:F1} type={e.Type} text={e.Text} value={e.Value:F2}");
             for (int f = 0; f < frames; f++)
             {
                 yield return null;
                 SceneryView.DiagDrawnRead();
+                evF = f;
                 float t0 = Time.realtimeSinceStartup;
                 if (cue)
                 {
