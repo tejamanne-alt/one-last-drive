@@ -1,0 +1,6 @@
+[LightsDiag] L6_1000_wall player=coronet_skyliner dist=0.0 light=Headlight enabled=True type=Spot spot=62.0 inner=21.8 range=40.0 intensity=6.90 renderMode=ForcePixel cookie=[LowBeam Alpha8 128x128 wrap=Clamp dim=Tex2D] parent=Attach.Headlight.L parentLocalRot=(0.0, 0.0, 0.0) localRot=(6.0, 0.0, 0.0) pos=(-222.10, 45.87, 961.16) heightAboveCarRoot=0.91 fwd=(-0.424, -0.094, 0.901) up=(-0.040, 0.996, 0.085)
+[LightsDiag] L6_1000_wall player=coronet_skyliner dist=0.0 light=Headlight enabled=True type=Spot spot=62.0 inner=21.8 range=40.0 intensity=6.90 renderMode=ForcePixel cookie=[LowBeam Alpha8 128x128 wrap=Clamp dim=Tex2D] parent=Attach.Headlight.R parentLocalRot=(0.0, 0.0, 0.0) localRot=(6.0, 0.0, 0.0) pos=(-220.84, 45.87, 961.75) heightAboveCarRoot=0.91 fwd=(-0.424, -0.094, 0.901) up=(-0.040, 0.996, 0.085)
+[LightsDiag] L6_1000_wall nearest: none
+[BeamWall] L6_1000 wall face at 7.7 m ahead of the car's middle, road y=44.96, material=ComicToon (runtime) shader=OneLastDrive/ComicToon
+[BeamWall] L6_1000 test cookie DiagCookie_rgba RGBA32 intensity=1
+[BeamWall] L6_1000 rows: h0.00=y636 h0.25=y604 h0.50=y572 h0.75=y540 h1.00=y508 h1.25=y476 h1.50=y443 h1.75=y410 h2.00=y377 h2.25=y344 h2.50=y311 h2.75=y277 h3.00=y243 h3.25=y210 h3.50=y175 h3.75=y141 h4.00=y107 h4.25=y72 h4.50=y37 h4.75=y2 h5.00=y-33 h5.25=y-69 h5.50=y-104 h5.75=y-140 h6.00=y-176 centreX=960
