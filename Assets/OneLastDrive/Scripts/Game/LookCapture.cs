@@ -1194,6 +1194,22 @@ namespace OneLastDrive.Game
             r.sharedMaterial = OneLastDrive.Game.Rendering.ComicMaterials.Toon;
             OneLastDrive.Game.Rendering.ComicMaterials.Apply(r, Color.white, Color.white, Color.white, 1f, Color.white);
             Debug.Log($"[BeamWall] {name} wall face at {session.Sim.Player.Spec.HalfLength + dist:F1} m ahead of the car's middle, road y={road:F2}, material={r.sharedMaterial.name} shader={r.sharedMaterial.shader.name}");
+            string tc = Arg("-beamCookie");   // DIAG: a test cookie: top half lit, bottom dark, a notch in the lit half's first 32 columns
+            if (tc != null)
+            {
+                var fmt = tc == "rgba" ? TextureFormat.RGBA32 : TextureFormat.Alpha8;
+                var tex = new Texture2D(128, 128, fmt, false) { wrapMode = TextureWrapMode.Clamp, name = "DiagCookie_" + tc };
+                var px = new Color[128 * 128];
+                for (int y = 0; y < 128; y++) for (int x = 0; x < 128; x++)
+                {
+                    float a = (y < 64 && x >= 32) ? 1f : 0f;
+                    px[y * 128 + x] = new Color(1f, 1f, 1f, a);
+                }
+                tex.SetPixels(px); tex.Apply(false, false);
+                foreach (var l in session.PlayerView.GetComponentsInChildren<Light>(true)) { l.cookie = tex; l.intensity = FloatArg("-beamIntensity", 1f); }
+                Debug.Log($"[BeamWall] {name} test cookie {tex.name} {tex.format} intensity={FloatArg("-beamIntensity", 1f)}");
+            }
+            else if (Arg("-beamIntensity") != null) foreach (var l in session.PlayerView.GetComponentsInChildren<Light>(true)) l.intensity = FloatArg("-beamIntensity", 1f);
             for (int k = 0; k < 3; k++) { session.Update(1f / 30f, false); yield return null; }
             cam.transform.position = car.position - fwd * 4f + Vector3.up * 3f;
             cam.transform.LookAt(wall.transform.position - fwd * 0.1f + Vector3.down * 1.5f);
