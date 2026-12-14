@@ -39,7 +39,7 @@ static class LandPreview
         foreach (var p in scenery.Pieces) counts[p.Model] = counts.TryGetValue(p.Model, out int n) ? n + 1 : 1;
         foreach (var kv in counts) Console.WriteLine($"  {kv.Key,-16} {kv.Value}");
         var look = Palette.For(def);
-        var colors = Palette.Land(def.Land.Style, def.Time);
+        var colors = Palette.Land(def);
 
         // Cal's car in the right-hand lane; the chase camera is placed behind it by render_look.py, as ChaseCamera
         // places it. The other views set their own eye.

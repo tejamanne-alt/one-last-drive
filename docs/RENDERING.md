@@ -71,10 +71,12 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    the land fading into a haze of the fog's colour. Each page has its own clouds (`LookPreset.Clouds`, made with
    `Palette.Deck(kind, cover, darkness, height)`, drawn by `OLD_SkyClouds`), after the colour script: a layer of
    mackerel cloud over Chicago, fair-weather heaps over the corn at dawn and over the Arizona canyon, a low grey
-   deck in the rain, a dark lumpy storm roof that lifts to a pale band at the horizon, and high wisps over the
+   deck in the rain, a storm's base in great dark lobes with teal light behind and under it, and high wisps over the
    Texas dusk and the Pacific. The cloud layer lies over a round earth, so it thins into the distance instead of
    smearing into streaks; its finest noise fades out where a pixel is too big to hold it; a heap's sunward side
-   is lit by the sun and its belly by the sky; the rain and storm decks are lit by the sky alone. The sky is drawn
+   is lit by the sun and its belly by the sky; the rain deck is lit by the sky alone. The storm is lit by the light
+   coming in under it from the horizon: each lobe catches it along its far edge, low in the view, and the big
+   masses are dark in their cores (frame 4). The sky is drawn
    after the land and the cars (`SkyRig.SkyQueue`, with the horizon's hills pinned to the far plane), so the
    cloud work is only paid for where the sky shows (14 Dec 2026). Over a burning city (`LookPreset.Smoke`, page 1),
    columns of smoke rise from behind the skyline (`OLD_SkySmoke`; see WORLD.md, "A burning city"). At night, as L7: a

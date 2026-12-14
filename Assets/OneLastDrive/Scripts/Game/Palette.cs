@@ -47,12 +47,15 @@ namespace OneLastDrive.Game
     public static class Palette
     {
         /// <summary>
-        /// The land's colours for its style at an hour: each crop's ground and rows (late-summer Illinois; Oklahoma's
-        /// red soil, wheat and pasture), the verges, gravel roads, lawns, town ground and rough country. Night dims and
-        /// cools them, as the other night colours are.
+        /// The land's colours for a page's style and light: each crop's ground and rows (late-summer Illinois; Oklahoma's
+        /// red soil, wheat and pasture), the verges, gravel roads, lawns, town ground, rough country and the horizon's
+        /// silhouettes. At night and under page 4's storm the silhouettes are unlit and dark; the land itself keeps its
+        /// colours, as the light falls on it.
         /// </summary>
-        public static LandColors Land(LandStyle style, TimeOfDay time)
+        public static LandColors Land(LevelDef def)
         {
+            var style = def.Land != null ? def.Land.Style : LandStyle.Cornbelt;
+            var time = def.Time;
             var c = new LandColors();
             void Crop(Crop k, string ground, string rows, float spacing, float mottle)
             {
@@ -123,6 +126,13 @@ namespace OneLastDrive.Game
                 // little cool, as L7's far land is (they were indigo, from the violet night the look test took out, and
                 // stood along the horizon as a saturated blue strip in the game's frame; 30 Nov 2026).
                 c.Silhouettes = new[] { Hex("#111216"), Hex("#16181D"), Hex("#1C1F25") };
+            }
+            else if (def.PaletteKey == "storm")
+            {
+                // Under page 4's supercell the far land is unlit too: dark slate under the teal light low in the sky, as
+                // frame 4's horizon (#2C353A). In the plains' sunlit colours it stood along the horizon as a dusty pink
+                // cliff (owner, 14 Dec 2026: "Don't miss the details of each asset").
+                c.Silhouettes = new[] { Hex("#2A3033"), Hex("#31393C"), Hex("#3A4447") };
             }
             return c;
         }
@@ -210,7 +220,9 @@ namespace OneLastDrive.Game
                     p.AmbientColor = Hex("#4A504E");
                     p.FogStart = 60f; p.FogEnd = 1600f; p.Stars = 0f; p.Headlights = true;
                     // Frame 4's roof of the supercell, low, heavy and lumped, the light coming in under it at the horizon.
-                    p.Clouds = Deck(CloudKind.Storm, 1f, 0.82f, 0.9f);
+                    // (Its undersides half as bright as the light under it, as frame 4's darkest cloud: at 0.82 they were
+                    // near black.)
+                    p.Clouds = Deck(CloudKind.Storm, 0.95f, 0.55f, 0.9f);
                     break;
                 case "rain":
                     // Page 3's Saturday morning rain over the Mississippi (docs/NINE_LEVELS.md, frame 3): a low grey sky
