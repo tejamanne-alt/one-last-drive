@@ -569,6 +569,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* a test of "before the start" or "past the end" must ask which stretch of road is nearest, never a plane or a distance alone: roads loop, double back and run beside themselves. Check a change to the land's hole from a camera that looks down on the road.
 - *Covers:* page 5 (62% of its road); page 2 had 4 points of 1,098 taken; the other pages none. Seen in the preview. Not yet seen in Unity.
 
+**G24. Grass growing on page 3's bridge (14 Dec 2026).**
+- *What:* in Unity's tour, tufts of dry grass stood on the Chain of Rocks deck, between the lane and the railing, where the bridge crosses dry land (page 3 at 3960 m).
+- *Why:* the verges are planted the length of the road, a few metres out from the shoulder, and kept off water, towns and props, but not off bridges. Out there the deck is still wider than the road, so the tufts stood on it.
+- *Fix:* `Verges.Plan` plants nothing where `Landscape.BridgeAt` finds a bridge. Each piece is still drawn from its random sequence, so the grass past a bridge stays where it was.
+- *Rule:* anything planted along the road asks whether that stretch is a bridge, as it asks about water and towns.
+- *Covers:* every page's verge grass, tufts, fence-line trees and stones along a bridge (page 3 had 9,588 tufts and 868 tall grasses along its bridge). Seen in the preview. Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**
