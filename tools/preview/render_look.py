@@ -106,18 +106,27 @@ out vec4 i_road; out vec3 i_col; out vec3 i_wn; out vec3 i_wp;
 void main() { i_road = in_road; i_col = pow(in_col, vec3(2.2)); i_wn = in_nrm; i_wp = in_pos; gl_Position = mvp * vec4(in_pos.xy, -in_pos.z, 1.0); }
 """
 
-# Models, instanced: each instance's place, yaw (degrees), size and moving part's phase; rotors spin, beams nod.
+# An instance's turn: its yaw (degrees), then leant along the road by i_lean.x degrees about the road's right, the road
+# running at yaw i_lean.y (WorldView: the road's turn, PropPlacement.PitchDeg, the prop's own turn; page 9's pier).
+TURN = """
+in vec3 i_at; in vec3 i_turn; in vec2 i_lean;
+vec3 turn(vec3 p) {
+    float y = radians(i_turn.x), c = cos(y), s = sin(y), t = radians(i_lean.x);
+    vec3 v = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z);
+    vec3 a = vec3(cos(radians(i_lean.y)), 0.0, -sin(radians(i_lean.y)));
+    return v * cos(t) + cross(a, v) * sin(t) + a * dot(a, v) * (1.0 - cos(t));
+}
+vec3 world(vec3 p) { return turn(p) * i_turn.y + i_at; }
+"""
+
+# Models, instanced: each instance's place, turn, size and moving part's phase; rotors spin, beams nod.
 VS_MODEL = """
 #version 330
 uniform mat4 mvp;
 uniform float spin;
 in vec3 in_pos; in vec3 in_nrm; in vec3 in_col; in vec2 in_uv0; in vec2 in_uv1; in float in_rotor; in vec2 in_piv;
-in vec3 i_at; in vec3 i_turn;
 out vec4 i_uvPart; out vec4 i_color; out vec3 i_wn; out vec3 i_wp;
-vec3 world(vec3 p) {
-    float y = radians(i_turn.x), c = cos(y), s = sin(y);
-    return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z) * i_turn.y + i_at;
-}
+""" + TURN + """
 void main() {
     vec3 p = in_pos, n = in_nrm;
     if (in_rotor > 0.5 && in_rotor < 1.5) {
@@ -130,8 +139,7 @@ void main() {
         p = q + piv;
     }
     vec3 w = world(p);
-    float y = radians(i_turn.x);
-    i_wn = vec3(cos(y) * n.x + sin(y) * n.z, n.y, -sin(y) * n.x + cos(y) * n.z);
+    i_wn = turn(n);
     i_wp = w;
     float part = floor(in_uv1.x + 0.5);
     i_color = vec4(pow(in_col, vec3(2.2)), in_uv1.y);
@@ -175,10 +183,10 @@ void main() { o = vec4(normalize(viewRot * normalize(vec3(i_wn.xy, -i_wn.z))), d
 VS_DEPTH = """
 #version 330
 uniform mat4 lightVp;
-in vec3 in_pos; in vec3 i_at; in vec3 i_turn;
+in vec3 in_pos;
+""" + TURN + """
 void main() {
-    float y = radians(i_turn.x), c = cos(y), s = sin(y);
-    vec3 w = vec3(c * in_pos.x + s * in_pos.z, in_pos.y, -s * in_pos.x + c * in_pos.z) * i_turn.y + i_at;
+    vec3 w = world(in_pos);
     gl_Position = lightVp * vec4(w.xy, -w.z, 1.0);
 }
 """
@@ -188,10 +196,10 @@ FS_DEPTH = "#version 330\nvoid main() {}\n"
 VS_DEPTH_LEAF = """
 #version 330
 uniform mat4 lightVp;
-in vec3 in_pos; in vec2 in_uv0; in vec3 i_at; in vec3 i_turn; out vec2 v_uv;
+in vec3 in_pos; in vec2 in_uv0; out vec2 v_uv;
+""" + TURN + """
 void main() {
-    float y = radians(i_turn.x), c = cos(y), s = sin(y);
-    vec3 w = vec3(c * in_pos.x + s * in_pos.z, in_pos.y, -s * in_pos.x + c * in_pos.z) * i_turn.y + i_at;
+    vec3 w = world(in_pos);
     v_uv = in_uv0;
     gl_Position = lightVp * vec4(w.xy, -w.z, 1.0);
 }
@@ -589,7 +597,7 @@ def main():
     road = np.concatenate([rv, rn], 1).astype("f4")
     streets = read_bin(os.path.join(a.src, "streets.bin"), 6) if os.path.exists(os.path.join(a.src, "streets.bin")) else np.zeros((0, 6), "f4")
 
-    inst = read_bin(os.path.join(a.src, "scenery.bin"), 7)
+    inst = read_bin(os.path.join(a.src, "scenery.bin"), 9)
     models = []
     hide = set(filter(None, os.environ.get("PREVIEW_HIDE", "").split(",")))      # models left out, to find one
     for mi, name in enumerate(view["models"]):
@@ -600,7 +608,7 @@ def main():
         if m is None:
             continue
         spin = 0.0 if name == "pumpjack" else 1.0
-        placed = np.concatenate([sel[:, 1:4], sel[:, 4:7]], 1).astype("f4")
+        placed = sel[:, 1:9].astype("f4")
         if m["lods"] is None:
             m.update(inst=ctx.buffer(placed.tobytes()), n=len(sel), spin=spin)
             models.append(m)
@@ -630,10 +638,10 @@ def main():
         # turned here. Until 14 Dec 2026 the preview kept the back twin of every two-sided quad, its normal facing
         # away, and drew the truss rim-lit grey (L* 31) where Unity drew it near black (1.4) (tour3, page 3 at 3240).
         bv = np.ascontiguousarray(bv.reshape(-1, 3, 16)[:, [0, 2, 1]].reshape(-1, 16))
-        models.append(dict(buf=ctx.buffer(bv.tobytes()), tex=None, inst=ctx.buffer(np.array([[0, 0, 0, 0, 1, 0]], "f4").tobytes()),
+        models.append(dict(buf=ctx.buffer(bv.tobytes()), tex=None, inst=ctx.buffer(np.array([[0, 0, 0, 0, 1, 0, 0, 0]], "f4").tobytes()),
                            n=1, spin=1.0))
     if carm is not None:
-        carm["inst"] = ctx.buffer(np.array([[*car["pos"], car["yaw"], 1.0, 0.0]], "f4").tobytes())
+        carm["inst"] = ctx.buffer(np.array([[*car["pos"], car["yaw"], 1.0, 0.0, 0.0, 0.0]], "f4").tobytes())
         carm["n"] = 1
         carm["spin"] = 1.0
         models.append(carm)
@@ -662,10 +670,10 @@ def main():
     lprog["tex"].value = 3
     for m in models:
         if m.get("buf") is not None:
-            ctx.vertex_array(dprog, [(m["buf"], "3f 52x", "in_pos"), (m["inst"], "3f 3f/i", "i_at", "i_turn")]).render(instances=m["n"])
+            ctx.vertex_array(dprog, [(m["buf"], "3f 52x", "in_pos"), (m["inst"], "3f 3f 2f/i", "i_at", "i_turn", "i_lean")]).render(instances=m["n"])
         if m.get("leaf") is not None and m.get("tex") is not None:
             m["tex"].use(location=3)
-            ctx.vertex_array(lprog, [(m["leaf"], "3f 24x 2f 20x", "in_pos", "in_uv0"), (m["inst"], "3f 3f/i", "i_at", "i_turn")]).render(instances=m["n"])
+            ctx.vertex_array(lprog, [(m["leaf"], "3f 24x 2f 20x", "in_pos", "in_uv0"), (m["inst"], "3f 3f 2f/i", "i_at", "i_turn", "i_lean")]).render(instances=m["n"])
     # world -> shadow map (x, y, depth in 0..1), as rows for the wrappers
     tomap = np.array([[0.5, 0, 0, 0.5], [0, 0.5, 0, 0.5], [0, 0, 0.5, 0.5], [0, 0, 0, 1]]) @ lvp @ np.diag([1, 1, -1, 1])
     shadow_globals = [("_ShadowRow0", tuple(tomap[0])), ("_ShadowRow1", tuple(tomap[1])), ("_ShadowRow2", tuple(tomap[2])),
@@ -833,12 +841,12 @@ def main():
         sv[:, 4] = 1.0
         sv[:, 6:9] = np.power(np.clip(streets[:, 3:6], 0, None), 1 / 2.2)
         sv[:, 12] = 1.0                 # "textured": reads _BaseMap, plain white here, so the tar shows its own colour
-        m = dict(buf=ctx.buffer(sv.tobytes()), tex=None, inst=ctx.buffer(np.array([[0, 0, 0, 0, 1, 0]], "f4").tobytes()), n=1, spin=1.0, streets=True)
+        m = dict(buf=ctx.buffer(sv.tobytes()), tex=None, inst=ctx.buffer(np.array([[0, 0, 0, 0, 1, 0, 0, 0]], "f4").tobytes()), n=1, spin=1.0, streets=True)
         models.insert(0, m)
 
     def model_vao(prog, m, key="buf"):
         return ctx.vertex_array(prog, [(m[key], "3f 3f 3f 2f 2f 1f 2f", "in_pos", "in_nrm", "in_col", "in_uv0", "in_uv1", "in_rotor", "in_piv"),
-                                       (m["inst"], "3f 3f/i", "i_at", "i_turn")])
+                                       (m["inst"], "3f 3f 2f/i", "i_at", "i_turn", "i_lean")])
 
     ctx.enable(moderngl.CULL_FACE)
     for m in models:

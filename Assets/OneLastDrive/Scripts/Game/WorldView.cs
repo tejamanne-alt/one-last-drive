@@ -634,7 +634,9 @@ namespace OneLastDrive.Game
             float y = float.IsNaN(p.Y) ? _def.Track.PropGround(new N.Vector2(w.X, w.Z), _land.Height) : p.Y;
             string kit = ModelLibrary.KitOf(p.Model);
             var go = ModelLibrary.Spawn(kit, p.Model, parent, ModelLibrary.FootprintSize(p.Model));
-            go.transform.SetPositionAndRotation(new Vector3(w.X, y, w.Z), Quaternion.Euler(0f, (f.Yaw * Mathf.Rad2Deg) + p.YawDeg, 0f));
+            // Turned to the road, leant along it about its right (PitchDeg: page 9's pier down the ramp), then its own turn.
+            go.transform.SetPositionAndRotation(new Vector3(w.X, y, w.Z),
+                Quaternion.Euler(0f, f.Yaw * Mathf.Rad2Deg, 0f) * Quaternion.Euler(p.PitchDeg, 0f, 0f) * Quaternion.Euler(0f, p.YawDeg, 0f));
             go.transform.localScale = Vector3.one * p.Scale;
             if (kit == "cars")
             {

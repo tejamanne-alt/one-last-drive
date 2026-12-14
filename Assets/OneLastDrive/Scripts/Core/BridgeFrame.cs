@@ -27,6 +27,9 @@ namespace OneLastDrive.Core
         public static readonly Vector3 Steel = new Vector3(0.6f, 0.63f, 0.66f);
         public static readonly Vector3 Rust = new Vector3(0.31f, 0.24f, 0.2f);
         public static readonly Vector3 Galvanised = new Vector3(0.52f, 0.53f, 0.53f);
+        // Page 9's pier: timber weathered silver-brown (art/references/pier_deck_views.png), and its lamps' painted iron.
+        public static readonly Vector3 Weathered = new Vector3(0.52f, 0.47f, 0.4f);
+        public static readonly Vector3 Iron = new Vector3(0.17f, 0.19f, 0.18f);
 
         private readonly RoadPath _main;
         private readonly float _edge;
@@ -47,7 +50,11 @@ namespace OneLastDrive.Core
                                         bool piersOnly = false, bool deckOnly = false)
         {
             var f = new BridgeFrame(track.Main);
-            if (br.Model != null) return f;   // a bridge of its own model (page 9's pier), laid as the level's props
+            if (br.Model != null)   // a bridge of its own model (page 9's pier), laid as the level's props: its railing alone
+            {
+                if (br.RailSide != 0 && !piersOnly) f.Timber(br, s0, s1);
+                return f;
+            }
             if (!piersOnly) f.Deck(br, s0, s1);
             if (!deckOnly) f.Piers(br, s0, s1, ground);
             if (!piersOnly)
@@ -199,6 +206,36 @@ namespace OneLastDrive.Core
                 var tip = W(s, d - side * 3.2f, 10.9f);
                 Beam(top, tip, 0.12f, 0.12f, Galvanised * 0.85f);
                 Beam(tip, W(s, d - side * 3.9f, 10.85f), 0.36f, 0.16f, Galvanised * 0.6f);
+            }
+        }
+
+        // ------------------------------------------------------------------ a timber pier's railing (page 9)
+
+        /// <summary>
+        /// A pier's railing as frame 9 has it, along one edge: weathered posts every 2.4 m, a cap rail 1.07 m up, two board
+        /// rails under it on the deck's side, and every 24 m an iron lamp post 4.4 m tall, its arm reaching out over the
+        /// deck to the lamp's shade.
+        /// </summary>
+        private void Timber(BridgeDef br, float s0, float s1)
+        {
+            float side = br.RailSide, d = side * br.RailOut, inner = d - side * 0.09f;
+            const float bay = 2.4f;
+            for (float s = br.S0 + MathF.Floor((s0 - br.S0) / bay) * bay; s < s1 - 0.01f; s += bay)
+            {
+                float a = MathF.Max(s, s0), b = MathF.Min(s + bay, s1), tone = 0.88f + 0.18f * Hash(s, 7f);
+                if (s >= s0) Beam(W(s, d, 0f), W(s, d, 1.1f), 0.14f, 0.14f, Weathered * tone);
+                if (b - a < 0.02f) continue;
+                Beam(W(a, d, 1.1f), W(b, d, 1.1f), 0.2f, 0.07f, Weathered * 1.08f);
+                Beam(W(a, inner, 0.74f), W(b, inner, 0.74f), 0.04f, 0.15f, Weathered * (tone * 0.96f));
+                Beam(W(a, inner, 0.4f), W(b, inner, 0.4f), 0.04f, 0.15f, Weathered * (tone * 0.92f));
+            }
+            for (float s = br.S0 + 12f + MathF.Ceiling((s0 - br.S0 - 12f) / 24f) * 24f; s < s1; s += 24f)
+            {
+                var top = W(s, d, 4.4f);
+                Beam(W(s, d, 0f), top, 0.13f, 0.13f, Iron);
+                var tip = W(s, d - side * 0.75f, 4.6f);
+                Beam(top, tip, 0.06f, 0.06f, Iron);
+                Beam(tip, W(s, d - side * 0.75f, 4.3f), 0.42f, 0.42f, Iron * 1.3f);
             }
         }
 
