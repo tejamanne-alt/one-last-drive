@@ -21,8 +21,10 @@ namespace OneLastDrive.Core
         public readonly List<Quad> Quads = new List<Quad>();
 
         public static readonly Vector3 Concrete = new Vector3(0.6f, 0.58f, 0.54f);
-        // Frame 3's truss: dark grey steel gone a little green and brown in the weather, not the red-brown it was.
-        public static readonly Vector3 Steel = new Vector3(0.25f, 0.27f, 0.27f);
+        // Frame 3's truss: painted steel weathered to a blue-grey, its faces L* 20 to 38 against a wet road of 20. At
+        // 0.25 it drew near black in the rain's shade (Unity tour3, page 3 at 3240: L* 1.4); vertical faces get half
+        // the overcast light the road does, so the paint has to be this pale to read as frame 3's mid grey.
+        public static readonly Vector3 Steel = new Vector3(0.6f, 0.63f, 0.66f);
         public static readonly Vector3 Rust = new Vector3(0.31f, 0.24f, 0.2f);
         public static readonly Vector3 Galvanised = new Vector3(0.52f, 0.53f, 0.53f);
 

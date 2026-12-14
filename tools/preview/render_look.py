@@ -617,6 +617,11 @@ def main():
         bv[:, 3:6] = normals(bridges[:, :3].astype("f8"), np.arange(len(bridges)))
         bv[:, 6:9] = bridges[:, 3:6]
         bv[:, 9:11] = (0.0625, 0.9375)      # the atlas's plain cell (WorldView's CellFlat)
+        # Core winds them as Unity does, clockwise seen from the front: the opposite of the baked models this GL front
+        # face is set for (mirroring z leaves the picture, and so each triangle's turn on screen, as it was). Each is
+        # turned here. Until 14 Dec 2026 the preview kept the back twin of every two-sided quad, its normal facing
+        # away, and drew the truss rim-lit grey (L* 31) where Unity drew it near black (1.4) (tour3, page 3 at 3240).
+        bv = np.ascontiguousarray(bv.reshape(-1, 3, 16)[:, [0, 2, 1]].reshape(-1, 16))
         models.append(dict(buf=ctx.buffer(bv.tobytes()), tex=None, inst=ctx.buffer(np.array([[0, 0, 0, 0, 1, 0]], "f4").tobytes()),
                            n=1, spin=1.0))
     if carm is not None:
