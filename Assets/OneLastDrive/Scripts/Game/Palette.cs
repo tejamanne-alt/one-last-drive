@@ -217,7 +217,11 @@ namespace OneLastDrive.Game
                     // (Frame 4 sees the plain to the horizon under the storm, its grass brown, #554543 far off: the haze
                     // ended the world at 260 m in the owner's recording of 1 Dec 2026, and the green grade and fill turned the
                     // grass green. A slate haze to 1.6 km, the grade and fill neutral.)
-                    p.AmbientColor = Hex("#4A504E");
+                    // (The fill #4A504E was seen in the owner's recording while the game sent it unconverted, four times
+                    // as strong as it reads now (LEARNINGS G17); sent right, the wet road near the car was L* 4 to 6 where
+                    // frame 4's is 29, and the car's tail a black shape (Unity tour3, 14 Dec 2026). #6E7472 shows the
+                    // road's grey and the cars' shapes and keeps the storm dark.)
+                    p.AmbientColor = Hex("#6E7472");
                     p.FogStart = 60f; p.FogEnd = 1600f; p.Stars = 0f; p.Headlights = true;
                     // Frame 4's roof of the supercell, low, heavy and lumped, the light coming in under it at the horizon.
                     // (Its undersides half as bright as the light under it, as frame 4's darkest cloud: at 0.82 they were
@@ -272,8 +276,12 @@ namespace OneLastDrive.Game
                         // (The Unity check of 30 Nov 2026 found a magenta-pink wash over the lower frame, a* 10 to 13, and the
                         // ground still lit: the haze and the grade made blue-grey and neutral, the afterglow orange, the
                         // ground darker, toward L* 20.)
+                        // (That check saw the fill sent unconverted, three times as strong as it reads now (LEARNINGS G17).
+                        // Sent right, the land near the car was L* 6 under an L* 52 sky, a black ground the Dust Kings rode
+                        // out of unseen (Unity tour3, 14 Dec 2026). The fill #7A84B4, from #545C7E, puts it at 18: two
+                        // stops under the sky, as the land under a blue-hour sky is.)
                         p.SkyTop = Hex("#26335E"); p.SkyHorizon = Hex("#E8955A"); p.SkyGround = Hex("#3E3836");
-                        p.SunColor = Hex("#FFA06A"); p.SunIntensity = 0.42f; p.AmbientColor = Hex("#545C7E"); p.ShadowTint = Hex("#30324E");
+                        p.SunColor = Hex("#FFA06A"); p.SunIntensity = 0.42f; p.AmbientColor = Hex("#7A84B4"); p.ShadowTint = Hex("#30324E");
                         p.SunDirection = new Vector3(0.9f, -0.06f, 0.42f); p.FogColor = Hex("#6C7088");
                         p.GradeTint = Hex("#F2F2F6"); p.GradeSaturation = 0.85f; p.Exposure = 1f; p.Contrast = 1.05f;
                         p.Grass = Hex("#8E7E58"); p.Stars = 0.12f; p.Headlights = true;
@@ -502,8 +510,13 @@ namespace OneLastDrive.Game
                     // nearest (middle 11 to 12, the brightest twentieth 26 against 27, the land 15 to 16); then the moon
                     // at 0.24, a little more fill and a faintly rose grade nudged the deepest shade and the red-green
                     // toward the references' (L* 2.1 to 2.6 against 3 to 4, a* 1.4 against 2).
+                    // All of that was measured while the game sent its global colours unconverted, the fill seven times
+                    // too strong (LEARNINGS G17). Sent right, the land fell to L* 5 and the Coronet from behind was a black
+                    // shape (Unity tour3, 14 Dec 2026). Of five tried in the preview, now as the game lights it, the moon
+                    // at 0.36, the fill #5A5E68 and the film 1.2 put the middle at L* 12.8 and 8.0 against L7's 10.1 and
+                    // the land at 13.5 against 10 to 15 (6 measures off of 24; 11 before).
                     p.SkyTop = Hex("#13161D"); p.SkyHorizon = Hex("#2B3039"); p.SkyGround = Hex("#0A0B0E");
-                    p.SunColor = Hex("#BCC3D2"); p.SunIntensity = 0.24f; p.AmbientColor = Hex("#2E3036"); p.ShadowTint = Hex("#1C1E25");
+                    p.SunColor = Hex("#BCC3D2"); p.SunIntensity = 0.36f; p.AmbientColor = Hex("#5A5E68"); p.ShadowTint = Hex("#1C1E25");
                     p.SunDirection = new Vector3(-0.3f, -0.6f, -0.74f); p.FogColor = Hex("#1B1E24"); p.GradeTint = Hex("#F2EDEE");
                     p.Stars = 1f; p.Moon = true; p.Headlights = true;
                     // The look test (owner, 29 Nov 2026: "Run a look test against the key art references and fix all the
@@ -516,7 +529,7 @@ namespace OneLastDrive.Game
                     // in front of the road ahead; owner, 30 Nov 2026: "the road ahead is not visible, the car is
                     // blocking the view. It was good before.")
                     p.FogStart = 60f; p.FogEnd = 1100f;
-                    p.Exposure = 1.0f;
+                    p.Exposure = 1.2f;
                     p.PrintLut = "night";
                     // A clear night, as L7 is: a few thin wisps across the stars.
                     p.Clouds = Deck(CloudKind.Wisps, 0.14f, 0.6f, 7f);

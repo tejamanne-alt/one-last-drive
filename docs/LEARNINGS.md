@@ -541,6 +541,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* when the preview shows something the game might not, check the preview against the game's own code first. Each rule the preview copies names the game's code it copies, so it can be checked again when that code changes.
 - *Covers:* the preview, every page. Page 2's far leg now stands on its ground, and its corn wall is lit evenly.
 
+**G20. Black undersides, black cars and black nights once the colours were right (14 Dec 2026).**
+- *What:* in Unity's tour after G17's fix, everything that faced away from the sun went near black: page 8's shrubs were yellow caps on black balls, the Pontiac's side on page 2's dawn stretch and the Coronet's tail on pages 6 and 7 were black shapes, page 4's wet road was L* 4 against frame 4's 29, page 5's land L* 6 under an L* 52 sky, and page 6's night middle L* 4 against L7's 10.
+- *Why:* two things. The light from below (`_OLD_AmbientGround`) was a fixed dim fill that took no account of the sun: sunlit ground throws a great deal of light back up onto what stands on it, and a red canyon floor lights its shrubs and cars red from under. And the night, page 4's storm and page 5's dusk had been tuned in Unity while the fill was sent unconverted, three to seven times too strong; sent right, they were tuned for a light that was no longer there.
+- *Fix:* `ComicMaterials.SetGlobalLook` adds the sun thrown back up by the ground (the ground's colour times the sun's, times its strength and height) to the light from below; the preview does the same. The ground's own shade faces up and takes none of it, so the measured looks stand. The night is the moon 0.36, the fill #5A5E68 and the film 1.2; page 4's fill #6E7472; page 5's #7A84B4. Each is in `Palette.cs` with what it was measured against.
+- *Rule:* after fixing how a value reaches the shaders, list every value that was tuned while it was wrong, and tune each again against its reference. Light from below should come from what is below.
+- *Covers:* every lit model and plant on every page; the night (pages 6 and 7), page 4 and page 5. Seen in the preview. Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

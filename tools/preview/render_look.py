@@ -514,7 +514,10 @@ def main():
     # Globals every lit wrapper reads, as ComicMaterials.SetGlobalLook sets them (linear).
     # ComicMaterials scales these in sRGB, then SetGlobalColor linearises them.
     amb_sky = lin([x * 1.1 for x in lerp(lk["ambient"], lk["skyTop"], 0.25)])
-    amb_ground = lin([x * 0.75 for x in lerp(lk["ambient"], lk["skyGround"], 0.35)])
+    # From below: the fill, and the sun thrown back up by the ground (ComicMaterials.SetGlobalLook).
+    bounce = lk["sunIntensity"] * max(0.0, -sd[1])
+    amb_ground = [f + g * s * bounce for f, g, s in
+                  zip(lin([x * 0.75 for x in lerp(lk["ambient"], lk["skyGround"], 0.35)]), lin(lk["skyGround"]), lin(lk["sun"]))]
     lit_globals = {
         "_OLD_InkColor": tuple(lin(lk["ink"]) + [1.0]), "_OLD_ShadowTint": tuple(lin(lk["shadowTint"]) + [1.0]),
         "_OLD_AmbientSky": tuple(amb_sky + [1.0]), "_OLD_AmbientGround": tuple(amb_ground + [1.0]),

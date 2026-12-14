@@ -450,7 +450,13 @@ namespace OneLastDrive.Game.Rendering
             Color ground = Color.Lerp(p.AmbientColor, p.SkyGround, 0.35f) * 0.75f;
             sky.a = ground.a = 1f;
             SetGlobalLinear(AmbientSkyId, sky);
-            SetGlobalLinear(AmbientGroundId, ground);
+            // What lights a surface from below: the fill, and the sun thrown back up by the ground (its colour, lit as
+            // the sun lights it from its height). Without the sun's part, once the globals went linear, everything's
+            // undersides and shaded sides went near black: page 8's shrubs were yellow caps on black balls, and the
+            // cars' sides and backs black shapes (Unity tour3; owner, 14 Dec 2026: "Don't miss the details of each
+            // asset"). The ground's own shade faces up and takes none of it.
+            Shader.SetGlobalVector(AmbientGroundId, Linear(ground) + Vector4.Scale(Linear(p.SkyGround), Linear(p.SunColor))
+                * (p.SunIntensity * Mathf.Max(0f, -p.SunDirection.normalized.y)));
             SetGlobalLinear(FogColorId, p.FogColor);
             // The sun (or moon) for the far land (ComicHorizonPaint.cginc): toward it, how strongly it models the
             // land (none in the dark), its colour at its brightest channel 1.
