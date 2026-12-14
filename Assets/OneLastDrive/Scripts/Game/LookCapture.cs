@@ -173,6 +173,14 @@ namespace OneLastDrive.Game
                     yield return null;
                     continue;
                 }
+                if (Arg("-beamWall") != null)   // DIAG: the low beam on a wall 5 m ahead of the parked car
+                {
+                    for (int f = 0; f < Mathf.RoundToInt(settle * 30f); f++) { session.Update(1f / 30f, false); yield return null; }
+                    yield return BeamWall(session, cam.Cam, outDir, name, w, h);
+                    session.Dispose();
+                    yield return null;
+                    continue;
+                }
                 if (Arg("-shakeCapture") != null)   // DIAG: phone-like uneven frames, the car's screen x, the camera's advance and roll
                 {
                     for (int f = 0; f < Mathf.RoundToInt(settle * 30f); f++) { session.Update(Time.captureDeltaTime, false); yield return null; }
@@ -212,6 +220,7 @@ namespace OneLastDrive.Game
                         DiagPin(session);   // DIAG
                         session.Update(Time.captureDeltaTime, false);
                         SeatDiag(session, frame0);   // DIAG
+                        if (Arg("-diagLights") != null) LightsLog(session, frame0);   // DIAG
                         GraderDiag(session, frame0);   // DIAG
                         int views = orbit.Count > 0 ? orbit.Count : 1;
                         for (int v = 0; v < views; v++)
@@ -1137,6 +1146,69 @@ namespace OneLastDrive.Game
             bool roadAhead = va.z > 0f && va.x >= 0f && va.x <= 1f && va.y >= 0f && va.y <= 1f;
             float hidden = all > 0 ? 1f - vis / (float)all : 1f;
             Debug.Log($"[ShotDiag] {key} k={k:F2} s={bdy.Loc.MainS:F1} carPx={all} box=({x0},{y0})-({x1},{y1}) boxShare={(all > 0 ? (x1 - x0 + 1) * (y1 - y0 + 1) / (float)(w * h) : 0f):F3} hidden={hidden:F3} roadAhead={roadAhead} roadAheadPx=({va.x * w:F0},{(1f - va.y) * h:F0}) file={Path.GetFileName(file)}");
+        }
+
+        /// <summary>DIAG: every Light under the player's car and under the nearest gang car.</summary>
+        private static void LightsLog(DriveSession session, string frame)
+        {
+            var me = session.PlayerView;
+            VehicleView near = null; float best = 1e9f;
+            foreach (var v in UnityEngine.Object.FindObjectsByType<VehicleView>(FindObjectsSortMode.None))
+            {
+                if (v == me) continue;
+                float d = Vector3.Distance(v.transform.position, me.transform.position);
+                if (d < best) { best = d; near = v; }
+            }
+            foreach (var (tag, v) in new[] { ("player", me), ("nearest", near) })
+            {
+                if (v == null) { Debug.Log($"[LightsDiag] {frame} {tag}: none"); continue; }
+                float road = v.transform.position.y;
+                foreach (var l in v.GetComponentsInChildren<Light>(true))
+                {
+                    var c = l.cookie;
+                    string ck = c == null ? "null" : $"{c.name} {(c is Texture2D t2 ? t2.format.ToString() : c.GetType().Name)} {c.width}x{c.height} wrap={c.wrapMode} dim={c.dimension}";
+                    var par = l.transform.parent;
+                    Debug.Log($"[LightsDiag] {frame} {tag}={v.Spec?.Id} dist={(v == me ? 0f : best):F1} light={l.name} enabled={l.enabled} type={l.type} spot={l.spotAngle:F1} inner={l.innerSpotAngle:F1} range={l.range:F1} intensity={l.intensity:F2} renderMode={l.renderMode} cookie=[{ck}] parent={(par == null ? "-" : par.name)} parentLocalRot={(par == null ? "-" : par.localRotation.eulerAngles.ToString("F1"))} localRot={l.transform.localRotation.eulerAngles:F1} pos={l.transform.position:F2} heightAboveCarRoot={l.transform.position.y - road:F2} fwd={l.transform.forward:F3} up={l.transform.up:F3}");
+                }
+            }
+        }
+
+        /// <summary>DIAG: a white ComicToon wall 5 m ahead of the parked car, lit by its headlights, seen from behind and above.</summary>
+        private IEnumerator BeamWall(DriveSession session, Camera cam, string outDir, string name, int w, int h)
+        {
+            session.Parked = true;
+            var pb = session.Sim.Player; pb.Velocity = System.Numerics.Vector2.Zero; pb.YawRate = 0f;
+            for (int k = 0; k < 30; k++) { session.Update(1f / 30f, false); yield return null; }
+            var car = session.PlayerView.transform;
+            LightsLog(session, name + "_wall");
+            float dist = FloatArg("-wallDist", 5f);
+            Vector3 fwd = Vector3.ProjectOnPlane(car.forward, Vector3.up).normalized;
+            float road = car.position.y;
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.name = "DiagBeamWall";
+            Destroy(wall.GetComponent<Collider>());
+            wall.transform.position = car.position + fwd * (session.Sim.Player.Spec.HalfLength + dist) + Vector3.up * 3f;
+            wall.transform.rotation = Quaternion.LookRotation(fwd, Vector3.up);
+            wall.transform.localScale = new Vector3(14f, 6f, 0.2f);
+            var r = wall.GetComponent<MeshRenderer>();
+            r.sharedMaterial = OneLastDrive.Game.Rendering.ComicMaterials.Toon;
+            OneLastDrive.Game.Rendering.ComicMaterials.Apply(r, Color.white, Color.white, Color.white, 1f, Color.white);
+            Debug.Log($"[BeamWall] {name} wall face at {session.Sim.Player.Spec.HalfLength + dist:F1} m ahead of the car's middle, road y={road:F2}, material={r.sharedMaterial.name} shader={r.sharedMaterial.shader.name}");
+            for (int k = 0; k < 3; k++) { session.Update(1f / 30f, false); yield return null; }
+            cam.transform.position = car.position - fwd * 4f + Vector3.up * 3f;
+            cam.transform.LookAt(wall.transform.position - fwd * 0.1f + Vector3.down * 1.5f);
+            File.WriteAllBytes(Path.Combine(outDir, name + "_beamwall.png"), Render(cam, w, h));
+            // Where heights on the wall fall on the frame (pixel rows), on the wall's centre line.
+            Vector3 face = wall.transform.position - fwd * 0.1f; face.y = road;
+            var sb = new StringBuilder($"[BeamWall] {name} rows:");
+            for (float hh = 0f; hh <= 6.01f; hh += 0.25f) { var v = cam.WorldToViewportPoint(face + Vector3.up * hh); sb.Append($" h{hh:F2}=y{(1f - v.y) * h:F0}"); }
+            var vl = cam.WorldToViewportPoint(face + Vector3.left * 0f); 
+            sb.Append($" centreX={cam.WorldToViewportPoint(face).x * w:F0}");
+            Debug.Log(sb.ToString());
+            // Lights off for a reference frame.
+            foreach (var l in session.PlayerView.GetComponentsInChildren<Light>(true)) l.enabled = false;
+            File.WriteAllBytes(Path.Combine(outDir, name + "_beamwall_off.png"), Render(cam, w, h));
+            Destroy(wall);
         }
     }
 }
