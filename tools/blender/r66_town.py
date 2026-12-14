@@ -66,11 +66,46 @@ def store(W, D, floors, ground=4.3, upper=3.4, parapet=1.1, door_at=0.3, awning_
         # the shop front's frame and the sign band in paint, the rest brick
         zones = [(x0 + pier, x1 - pier, 0.0, 3.32, "tw_shop"), (x0 + pier, x1 - pier, 3.32, 4.05, "tw_sign")]
         wall(B, F, x0, x1, H, [door_o] + shop + uwin, zones=zones)
-        wall(B, Rt, 0, D, H, [])
-        wall(B, Lf, -D, 0, H, [])
+        # The parapet falls toward the back in two steps over the roof's fall, from its full height over the front to
+        # 0.45 m above the roof at the back, as a Main Street store's side wall does.
+        deck = H - parapet + 0.15
+        Hb, H1 = deck + 0.45, (H + deck + 0.45) / 2
+        a, b = round(D * 0.34, 2), round(D * 0.67, 2)
+        # The side walls, which a town shows the road at every gap and block's end. (They were bare brick or render
+        # 16 to 22 m long until the Unity tour of 14 Dec 2026 saw them from page 1's road.) A shop window round the
+        # front corner, a high storeroom window, a side door toward the back, the upper floors' windows, and a
+        # downspout down the back corner.
+        sides = []
+        for wf, sg in ((Rt, 1.0), (Lf, -1.0)):
+            def o(t0, t1, v0, v1, sg=sg):     # an opening between t0 and t1 metres back from the front
+                return (min(sg * t0, sg * t1), max(sg * t0, sg * t1), v0, v1)
+            show, room, sdoor = o(0.9, 3.1, 0.6, 3.2), o(D * 0.55 - 0.8, D * 0.55 + 0.8, 2.2, 3.0), o(D - 4.4, D - 3.3, 0.12, 2.3)
+            n = max(2, int(D / 6.0))
+            uside = [o(tc - 0.52, tc + 0.52, ground + (f - 1) * upper + 0.95, ground + (f - 1) * upper + 2.7)
+                   for f in range(1, floors) for tc in (2.4 + (D - 4.8) * k / (n - 1) for k in range(n))]
+            wall(B, wf, min(0.0, sg * D), max(0.0, sg * D), Hb, [show, room, sdoor] + uside)
+            sides.append((wf, sg, show, room, sdoor, uside))
         bdoor = (-x1 + 1.0, -x1 + 2.0, 0.12, 2.3)
         bwins = [(-x0 - 2.2, -x0 - 1.0, 1.4, 2.4)] + [(-x0 - 2.2, -x0 - 1.0, ground + (f - 1) * upper + 1.0, ground + (f - 1) * upper + 2.2) for f in range(1, floors)]
-        wall(B, Bk, -x1, -x0, H, [bdoor] + bwins)
+        wall(B, Bk, -x1, -x0, Hb, [bdoor] + bwins)
+        for wf, sg, show, room, sdoor, uside in sides:
+            window(B, wf, *show, cols=1, rows=1, glass="glass1", frame="tw_shop", sill="tw_shop", head=None, depth=0.14,
+                   fw=0.07, transom=0.55)
+            put(B, wf, fbox((show[0], 0.12, 0.0), (show[1], 0.6, 0.06), 0.01, "tw_shop"))
+            window(B, wf, *room, cols=2, rows=1, glass="glass0", frame="frame", sill="trim", head="lintel", depth=0.14, cheap=True)
+            for u in uside:
+                window(B, wf, *u, cols=2, rows=2, glass="glass0", frame="frame", sill="trim", head="lintel", depth=0.16,
+                       cheap=True)
+            door(B, wf, *sdoor, depth=0.12, mat="steeld", panels=((1, 1),), casing=False, lining="steeld",
+                 name="SideDoorR" if sg > 0 else "SideDoorL")
+            # the parapet's two upper steps over the wall, flush with its face
+            for t0, t1, top in ((0.0, a, H), (a, b, H1)):
+                put(B, wf, box((min(sg * t0, sg * t1), Hb, -0.22), (max(sg * t0, sg * t1), top, 0.0), "wall",
+                               skip=("-y", "+y", "-x" if sg > 0 else "+x")))
+            # the downspout from its leader head under the back parapet to the ground
+            ud = sg * (D - 0.3)
+            put(B, wf, cbox2((ud - 0.05, 0.08, 0.03), (ud + 0.05, Hb - 0.42, 0.13), 0.012, "steeld"))
+            put(B, wf, cbox2((ud - 0.14, Hb - 0.64, 0.02), (ud + 0.14, Hb - 0.36, 0.22), 0.02, "steeld"))
         for o in shop:
             window(B, F, *o, cols=max(1, int((o[1] - o[0]) / 1.4)), rows=1, glass="glass1", frame="tw_shop", sill="tw_shop",
                    head=None, depth=0.14, fw=0.07, transom=0.55)
@@ -89,11 +124,13 @@ def store(W, D, floors, ground=4.3, upper=3.4, parapet=1.1, door_at=0.3, awning_
         for k in range(1, floors):
             put(B, F, fbox((x0, ground + (k - 1) * upper - 0.06, 0.0), (x1, ground + (k - 1) * upper + 0.06, 0.05), 0.01, "trim"))
         cornice(B, [(x1, 0.0), (x0, 0.0)], H - parapet + 0.25, mat="trim")
-        path = [(x0, 0.0), (x1, 0.0), (x1, D), (x0, D)]
-        B.add(box((x0 + 0.2, 0.2, H - parapet + 0.05), (x1 - 0.2, D - 0.2, H - parapet + 0.15), "roof", skip=("-z", "-x", "+x", "-y", "+y")))
+        B.add(box((x0 + 0.2, 0.2, H - parapet + 0.05), (x1 - 0.2, D - 0.2, deck), "roof", skip=("-z", "-x", "+x", "-y", "+y")))
         B.feat("roof", "flat", x0=x0 + 0.2, x1=x1 - 0.2, y0=0.2, y1=D - 0.2)
-        B.add(band(path, [(-0.22, H), (-0.22, H - parapet + 0.15)], "wall", closed=True), shade=0.85)
-        coping(B, path, H, mat="concg", inner=0.24, out=0.08, h=0.12)
+        # the parapet's inner face and its coping, step by step (each run in the order the plan goes round)
+        for path, top in (([(x0, a), (x0, 0.0), (x1, 0.0), (x1, a)], H), ([(x1, a), (x1, b)], H1), ([(x0, b), (x0, a)], H1),
+                          ([(x1, b), (x1, D), (x0, D), (x0, b)], Hb)):
+            B.add(band(path, [(-0.22, top), (-0.22, deck)], "wall"), shade=0.85)
+            coping(B, path, top, mat="concg", inner=0.24, out=0.08, h=0.12, closed=False)
         B.add(cbox2((x0 + 1.4, D * 0.6, H - parapet + 0.15), (x0 + 2.4, D * 0.6 + 1.0, H - parapet + 0.75), 0.02, "greyw"))
         B.add(xform(cap_lathe([(0.14, 0.0), (0.14, 0.5), (0.0, 0.5)], 10, "steel"), T(x1 - 1.6, D * 0.45, H - parapet + 0.15)))
         if awning_cols:

@@ -31,7 +31,34 @@ namespace OneLastDrive.Core
         private readonly LevelDef _def;
         private readonly Landscape _land;
         private readonly Rng _rng;
-        private readonly List<(Vector2 p, float r)> _taken = new List<(Vector2, float)>();
+        private readonly List<Lot> _taken = new List<Lot>();
+
+        /// <summary>
+        /// A footprint taken: a rectangle about its centre, its depth along <see cref="Face"/> and its frontage across
+        /// it. (Each building's lot was a circle as wide as its longest side until 14 Dec 2026: a store 8 m wide and
+        /// 18 m deep kept every neighbour 19 m off, so a downtown's stores, laid 0.5 to 3 m apart as a Main Street's
+        /// are, stood 14 to 20 m apart and showed their bare party walls to the road (Unity tour4, page 1 at 368 m).)
+        /// </summary>
+        private readonly struct Lot
+        {
+            public readonly Vector2 C, Face;
+            public readonly float HalfW, HalfD;
+            public Lot(Vector2 c, Vector2 face, float halfW, float halfD) { C = c; Face = face; HalfW = halfW; HalfD = halfD; }
+
+            /// <summary>How far the rectangle reaches from its centre along a unit axis.</summary>
+            public float Reach(Vector2 axis) =>
+                HalfW * MathX.Abs(Face.Y * axis.X - Face.X * axis.Y) + HalfD * MathX.Abs(Vector2.Dot(Face, axis));
+
+            /// <summary>Whether two rectangles overlap: they don't if any of their four side directions parts them.</summary>
+            public bool Overlaps(in Lot o)
+            {
+                var d = o.C - C;
+                return !Parts(d, Face, o) && !Parts(d, new Vector2(Face.Y, -Face.X), o)
+                    && !Parts(d, o.Face, o) && !Parts(d, new Vector2(o.Face.Y, -o.Face.X), o);
+            }
+
+            private bool Parts(Vector2 d, Vector2 axis, in Lot o) => MathX.Abs(Vector2.Dot(d, axis)) >= Reach(axis) + o.Reach(axis);
+        }
 
         // Each building's frontage (along its street) and depth, metres, as the models are built (r66_town.py).
         private static readonly Dictionary<string, Vector2> Size = new Dictionary<string, Vector2>
@@ -56,19 +83,19 @@ namespace OneLastDrive.Core
             {
                 var w = def.Track.Paths[p.Path].WorldAt(p.S, p.D);
                 float r = PropCatalog.TryGet(p.Model, out var fp) ? 0.5f * MathX.Max(fp.Width, fp.Length) + 3f : 3f;
-                _taken.Add((new Vector2(w.X, w.Z), r));
+                _taken.Add(new Lot(new Vector2(w.X, w.Z), Vector2.UnitY, r, r));
             }
             if (def.Land == null) return;
             foreach (var t in def.Land.Towns) Lay(t);
         }
 
-        private bool Clear(Vector2 c, float r)
+        /// <summary>Whether a lot is free: off everything taken, and <paramref name="r"/> off every detour's corridor
+        /// (the truck stop, the motel lot).</summary>
+        private bool Clear(in Lot lot, float r)
         {
-            foreach (var (p, pr) in _taken) if (Vector2.DistanceSquared(p, c) < (pr + r) * (pr + r)) return false;
-            // Off every detour's corridor (the truck stop, the motel lot).
-            var n = _land.NearestRoad(c.X, c.Y, 60f);
-            if (n.Found && n.Path != 0 && n.Dist < n.Bounds + r) return false;
-            return true;
+            foreach (var t in _taken) if (t.Overlaps(lot)) return false;
+            var n = _land.NearestRoad(lot.C.X, lot.C.Y, 60f);
+            return !(n.Found && n.Path != 0 && n.Dist < n.Bounds + r);
         }
 
         private static float Yaw(Vector2 dir) => MathX.Atan2(dir.X, dir.Y) * 180f / MathX.Pi;
@@ -77,9 +104,11 @@ namespace OneLastDrive.Core
         private bool Build(string model, Vector2 c, Vector2 face, bool lawn, bool coastal = false)
         {
             var sz = Size[model];
-            float r = 0.5f * MathX.Max(sz.X, sz.Y) + 1f;
-            if (!Clear(c, r)) return false;
-            _taken.Add((c, r));
+            face = Vector2.Normalize(face);
+            // Its walls and 0.25 m round them: neighbours at least half a metre apart.
+            var lot = new Lot(c, face, sz.X * 0.5f + 0.25f, sz.Y * 0.5f + 0.25f);
+            if (!Clear(lot, 0.5f * MathX.Max(sz.X, sz.Y) + 1f)) return false;
+            _taken.Add(lot);
             Pieces.Add(new ScenePiece(model, c.X, c.Y, Yaw(face)));
             if (lawn)
             {
@@ -90,7 +119,14 @@ namespace OneLastDrive.Core
                     var tree = c + side + face * _rng.Range(-3f, 6f);
                     // (A coast town's yard tree is a fan palm, as Los Angeles' streets have them.)
                     string kind = coastal ? SceneryPlan.PalmKind(_rng.Value()) : _rng.Chance(0.85f) ? "tree_cottonwood" : "tree_dead";
-                    Pieces.Add(new ScenePiece(kind, tree.X, tree.Y, _rng.Range(0f, 360f), coastal ? _rng.Range(0.85f, 1.1f) : _rng.Range(0.8f, 1.15f)));
+                    float yaw = _rng.Range(0f, 360f), scale = coastal ? _rng.Range(0.85f, 1.1f) : _rng.Range(0.8f, 1.15f);
+                    // Its trunk clear of the next house, which is built round it: lots are as close as their walls now.
+                    var trunk = new Lot(tree, face, 1.5f, 1.5f);
+                    if (Clear(trunk, 0f))
+                    {
+                        _taken.Add(trunk);
+                        Pieces.Add(new ScenePiece(kind, tree.X, tree.Y, yaw, scale));
+                    }
                 }
             }
             return true;

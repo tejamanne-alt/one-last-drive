@@ -2,12 +2,12 @@
   "name": "stucco_shop",
   "kit": "route66",
   "display_name": "Stucco Shop",
-  "size": [12.16, 5.54, 17.551],
+  "size": [12.44, 5.54, 17.551],
   "nodes": {
     "Body": [0.0, 0.0, 0.0],
     "Front": [0.0, 0.0, 9.7755]
   },
-  "triangles": 1252,
+  "triangles": 2108,
   "footprint": [12.0, 16.0],
   "category": "building",
   "solid": true,
