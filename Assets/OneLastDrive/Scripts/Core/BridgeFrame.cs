@@ -259,8 +259,10 @@ namespace OneLastDrive.Core
                     Beam(W(s, out_, high + 0.3f), W(e, -out_, high + 0.3f), 0.12f, 0.12f, strut * 0.95f);
                 }
             }
-            // The pipe railing along the deck inside the truss: posts every 2 m, a top rail and a mid rail.
-            var rail = Steel * 1.35f;
+            // The pipe railing along the deck inside the truss: posts every 2 m, a top rail and a mid rail, in the truss's
+            // own paint. (Paler than it, 0.81, the railing beside the lens stood out as the lightest thing on the bridge,
+            // L* 39 against the truss's 24: Unity truss check, 14 Dec 2026.)
+            var rail = Steel;
             for (float s = MathF.Ceiling(s0 / 2f) * 2f; s < s1 - 0.01f; s += 2f)
             {
                 float t = MathF.Min(s + 2f, s1);

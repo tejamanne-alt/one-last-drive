@@ -114,17 +114,20 @@ namespace OneLastDrive.Core
         }
 
         /// <summary>
-        /// Behind the main road's first metre or past its last, where the strip (RoadStrip), square to the road from end
-        /// to end, never reaches: no hole there. Until 14 Dec 2026 the hole ran 63 m round each end, and from page 5's
-        /// side-on start the sky showed through it, with the cut tiles' skirts standing in it as a dark striped wall
-        /// (owner: "the starting point background isn't realistic").
+        /// Behind the main road's start or past its end, where the strip (RoadStrip), square to the road from end to end,
+        /// never reaches: no hole there. Past an end means that end is the road's nearest stretch (its first or last
+        /// sample, <paramref name="mainS"/>) and the point lies beyond it. Until 14 Dec 2026 the hole ran 63 m round each
+        /// end, and from page 5's side-on start the sky showed through it, with the cut tiles' skirts standing in it as a
+        /// dark striped wall (owner: "the starting point background isn't realistic"). Then for a day the test was the
+        /// end's plane alone, and page 5's road, which comes back east beside its way out, lost its hole along the whole
+        /// way out: the land lay over the lanes wherever it rose above them (Unity tour4, page 5 at 1144 m).
         /// </summary>
-        private bool PastEnds(float x, float z)
+        private bool PastEnds(float x, float z, float mainS)
         {
             var main = _land.Track.Main;
             RoadFrame a = main.Sample(0f), b = main.Sample(main.Length);
-            return (x - a.Position.X) * a.Tangent.X + (z - a.Position.Z) * a.Tangent.Y < 0f
-                || (x - b.Position.X) * b.Tangent.X + (z - b.Position.Z) * b.Tangent.Y > 0f;
+            return (mainS < 0.5f && (x - a.Position.X) * a.Tangent.X + (z - a.Position.Z) * a.Tangent.Y < 0f)
+                || (mainS > main.Length - RoadIndex.Step - 0.5f && (x - b.Position.X) * b.Tangent.X + (z - b.Position.Z) * b.Tangent.Y > 0f);
         }
 
         /// <summary>One tile's ground: its grid (with normals from a ring of extra samples, so neighbours match), its
@@ -152,7 +155,7 @@ namespace OneLastDrive.Core
                     if (i >= 1 && j >= 1 && i <= Cells + 1 && j <= Cells + 1)
                     {
                         masks[i - 1, j - 1] = s.Mask;
-                        hole[i - 1, j - 1] = fine && s.Road.Found && s.Road.Path == 0 && s.Road.Dist < _holeReach && !PastEnds(x, z);
+                        hole[i - 1, j - 1] = fine && s.Road.Found && s.Road.Path == 0 && s.Road.Dist < _holeReach && !PastEnds(x, z, s.Road.MainS);
                     }
                 }
 
