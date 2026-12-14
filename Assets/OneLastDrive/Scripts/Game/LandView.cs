@@ -23,6 +23,7 @@ namespace OneLastDrive.Game
         private static readonly int LotId = Shader.PropertyToID("_OLD_LandLot");
         private static readonly int WildId = Shader.PropertyToID("_OLD_LandWild");
         private static readonly int DetailId = Shader.PropertyToID("_OLD_LandDetail");
+        private static readonly int SandId = Shader.PropertyToID("_OLD_LandSand");
 
         public static void Bind(Landscape land, LandColors c, int tier, bool night)
         {
@@ -53,6 +54,9 @@ namespace OneLastDrive.Game
             ComicMaterials.SetGlobalLinear(LawnId, c.Lawn);
             ComicMaterials.SetGlobalLinear(LotId, c.Lot);
             ComicMaterials.SetGlobalLinear(WildId, c.Wild);
+            // The sea's beach (RiverDef.Sea): its sand, and in alpha the water's level (none: far below everything).
+            var sea = land.Def.Rivers.Find(r => r.Sea);
+            ComicMaterials.SetGlobalLinear(SandId, WithA(c.Sand, sea != null ? sea.Level : -1e4f));
             // The ground's close detail (rows, clods, grass) on every tier: the shader works it out either way, so off it
             // saved nothing and left the phone's ground one flat colour (owner, 29 Nov 2026: "The grass, soil ... Their
             // textures are very bad").

@@ -130,7 +130,7 @@ namespace OneLastDrive.Core
         private void RiverTrees()
         {
             foreach (var r in _def.Rivers)
-                for (int i = 0; i + 1 < r.Points.Count; i++)
+                for (int i = 0; i + 1 < r.Points.Count && !r.Sea; i++)       // (the sea has its beach: no cottonwoods on the sand)
                 {
                     Vector2 a = r.Points[i], along = r.Points[i + 1] - a;
                     float len = along.Length();
@@ -460,7 +460,7 @@ namespace OneLastDrive.Core
                     float wild = _land.Wild(p.X, p.Y);
                     if (H(cu, cv, 160 + k) > 0.18f + 0.6f * wild) continue;
                     float off = _land.OffRoad(p.X, p.Y);
-                    if (off < 40f || off > 1400f || _land.TownAt(p.X, p.Y) > 0.02f || NearFarm(p.X, p.Y, 120f)) continue;
+                    if (off < 40f || off > 1400f || _land.TownAt(p.X, p.Y) > 0.02f || NearFarm(p.X, p.Y, 120f) || _land.OnBeach(p.X, p.Y)) continue;
                     int big = _rng.Range(1, 3), small = _rng.Range(2, 7);
                     for (int i = 0; i < big + small; i++)
                     {

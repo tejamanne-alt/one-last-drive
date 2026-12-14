@@ -348,5 +348,20 @@ namespace OneLastDrive.Core
         public bool HeadlightsOn => Time == TimeOfDay.Night || Time == TimeOfDay.Dusk;
 
         public Vector3 WorldAt(int path, float s, float d, float lift = 0f) => Track.Paths[path].WorldAt(s, d, lift);
+
+        /// <summary>
+        /// Takes out the props standing between the Panel Run's camera and the road, from just before the run to the
+        /// end: off the road on the camera's side, nearer the road than the camera (owner's rule: nothing may block the
+        /// view of the road). On the road itself they stay. (Page 9's boulevard palms stood 9 m from the camera, a trunk
+        /// across the whole frame: 14 Dec 2026.) LevelRegistry.Build calls it on every page.
+        /// </summary>
+        public void ClearPanelView()
+        {
+            if (Panel == null) return;
+            var main = Track.Main;
+            float edge = main.HalfWidth + main.Shoulder;
+            Props.RemoveAll(p => p.Path == 0 && p.S > Panel.StartS - 40f && System.Math.Sign(p.D) == Panel.Side
+                                 && System.Math.Abs(p.D) > edge && System.Math.Abs(p.D) < edge + Panel.Distance);
+        }
     }
 }

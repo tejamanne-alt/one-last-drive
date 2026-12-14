@@ -41,6 +41,7 @@ namespace OneLastDrive.Game
         public readonly Color[] CropBase = new Color[9], CropRow = new Color[9];
         public readonly float[] RowSpacing = new float[9], Mottle = new float[9];
         public Color Verge, Gravel, Margin, Lawn, Lot, Wild;
+        public Color Sand = Palette.Hex("#C8B38C");   // a sea's beach, dry (RiverDef.Sea; page 9)
         public float VergeMottle = 0.55f;
         public Color[] Silhouettes;   // the horizon's three layers, near to far, before haze
     }

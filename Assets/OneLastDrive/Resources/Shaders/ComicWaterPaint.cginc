@@ -7,7 +7,8 @@
 //     is smaller than a pixel, leaving long soft swells 40 m across and 120 m along: laid by the river's width, page 3's
 //     1.4 km Mississippi ran its ripples 100 m across and streaked from the bridge like a ploughed field (preview,
 //     14 Dec 2026);
-//   - a paler, muddier band where it meets the banks (uv.x 0 and 1 are its edges).
+//   - a paler, muddier band where it meets the banks (uv.x 0 and 1 are its edges);
+//   - on the sea, surf on the beach (OLD_Surf).
 // The open sea (_Sea 1, RiverDef.Sea: page 9's Pacific) has its waves the same size every way, in metres across the
 // world, and no banks: a river's ripples, laid by its width and length, ran 3 m one way and 860 m the other across a
 // 6 km sea and streaked it (Unity check, 2 Dec 2026).
@@ -28,6 +29,25 @@ float OLD_WaterNoise(float2 p)
     f = f * f * (3.0 - 2.0 * f);
     return lerp(lerp(OLD_WaterHash(i), OLD_WaterHash(i + float2(1, 0)), f.x),
                 lerp(OLD_WaterHash(i + float2(0, 1)), OLD_WaterHash(i + float2(1, 1)), f.x), f.y);
+}
+
+// The sea's surf on its beach (page 9: the Pacific met the sand in a hard line, review of 14 Dec 2026): breakers coming
+// in every 14 m over the last 60 m, each a crest of white water with its foam trailing out behind it, in long lines
+// broken here and there (9 m pieces read as a road's dashed line from above), and the swash running up the sand at the
+// edge. edge: metres to the water's edge; along: metres along the shore. 0..1.
+// Where a band would be under a couple of pixels (no specks) the surf zone is its bands' average, a pale reach of foam
+// (from the pier's deck, 200 m off, the bands faded out and the sea met the sand in a hard line again: 14 Dec 2026).
+float OLD_Surf(float edge, float along, float t)
+{
+    float px = fwidth(edge);
+    float u = frac(edge / 14.0 + t * 0.2 + 0.3 * OLD_WaterNoise(float2(along / 70.0, 2.0))) - 0.5;   // 0 at the crest
+    float crest = u < 0.0 ? exp(-u * u * 49.0) : exp(-u * 9.0) * (0.75 + 0.25 * OLD_WaterNoise(float2(along / 3.0, edge / 3.0)));
+    float broken = smoothstep(0.2, 0.55, OLD_WaterNoise(float2(along / 38.0, edge / 14.0 + t * 0.05)));
+    float far = smoothstep(0.4, 1.0, px);
+    float breakers = lerp(crest * broken, 0.22 + 0.1 * OLD_WaterNoise(float2(along / 40.0, 1.0)), far)
+                   * (1.0 - smoothstep(12.0, 60.0, edge));
+    float swash = 1.0 - smoothstep(0.0, 2.0 + 2.0 * OLD_WaterNoise(float2(along / 7.0 + t * 0.05, 3.0)), edge);
+    return saturate(max(breakers * 0.8, swash * (1.0 - smoothstep(0.6, 1.5, px))));
 }
 
 // The water at wp, uv across (x 0..1), along (y, metres) and half its width (z, metres), seen from cam at time t
@@ -59,6 +79,9 @@ float3 OLD_PaintWater(float3 wp, float3 uv, float3 cam, float t)
     float3 L = normalize(_OLD_SunTowardC.xyz + float3(0.0, 0.0001, 0.0));
     float glint = pow(saturate(dot(R, L)), 160.0) * _OLD_SunTowardC.w;
     col += _OLD_SunColC.rgb * glint * 2.2;
+    // The surf, lit by the sky and the low sun.
+    float surf = _Sea * OLD_Surf((0.5 - abs(uv.x - 0.5)) * 2.0 * uv.z, uv.y, t);
+    col = lerp(col, _OLD_SkyHorizonC.rgb * 0.95 + _OLD_SunColC.rgb * 0.12, surf);
     // Fogged as the land is (OLD_FogAmountAt), so the water's far reaches fade with their banks.
     return lerp(col, _OLD_FogColor.rgb, OLD_FogAmountAt(wp, cam));
 }
