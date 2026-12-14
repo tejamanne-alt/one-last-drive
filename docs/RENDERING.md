@@ -71,10 +71,12 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    the land fading into a haze of the fog's colour. Each page has its own clouds (`LookPreset.Clouds`, made with
    `Palette.Deck(kind, cover, darkness, height)`, drawn by `OLD_SkyClouds`), after the colour script: a layer of
    mackerel cloud over Chicago, fair-weather heaps over the corn at dawn and over the Arizona canyon, a low grey
-   deck in the rain, a dark lumpy storm roof that lifts to a pale band at the horizon, and high wisps over the
+   deck in the rain, a storm's base in great dark lobes with teal light behind and under it, and high wisps over the
    Texas dusk and the Pacific. The cloud layer lies over a round earth, so it thins into the distance instead of
    smearing into streaks; its finest noise fades out where a pixel is too big to hold it; a heap's sunward side
-   is lit by the sun and its belly by the sky; the rain and storm decks are lit by the sky alone. The sky is drawn
+   is lit by the sun and its belly by the sky; the rain deck is lit by the sky alone. The storm is lit by the light
+   coming in under it from the horizon: each lobe catches it along its far edge, low in the view, and the big
+   masses are dark in their cores (frame 4). The sky is drawn
    after the land and the cars (`SkyRig.SkyQueue`, with the horizon's hills pinned to the far plane), so the
    cloud work is only paid for where the sky shows (14 Dec 2026). Over a burning city (`LookPreset.Smoke`, page 1),
    columns of smoke rise from behind the skyline (`OLD_SkySmoke`; see WORLD.md, "A burning city"). At night, as L7: a
@@ -192,6 +194,14 @@ up; the land is 15 to 16), the red-green (a* 1.4 against 2), the deepest shade (
 detail; by day the detail at 1600 m. The night references are 0.5 L* apart, so most of these are within 1 to 3 L*.
 The Milky Way is still fainter and less defined than L7's and L2's. The preview is for shapes and colours; tone is
 measured in the game.
+
+**All of the above was measured while the game sent its global colours unconverted** (the fill three to seven times
+too strong; [LEARNINGS G17](LEARNINGS.md)), which is also why the preview "lit the land a third as bright". Once they
+were sent right (14 Dec 2026) the game and the preview agreed, and the night fell to a middle of L* 4 with the car a
+black shape ([LEARNINGS G20](LEARNINGS.md)). Tuned again in the preview, now a fair stand-in for tone too: the moon
+0.36, the fill #5A5E68 and the film 1.2 (middle L* 12.8 and 8.0, the land 13.5; 6 measures off of 24, 11 at the old
+values). Still to be measured in the game, whose headlights lift the road. The light from below now includes the sun
+thrown back up by the ground, so what faces away from the sun is lit by the ground under it.
 
 Run again on the game at 98360c9 (30 Nov 2026, the owner: "Run a look test against the look art references"): the
 same 9 measures off of 60. What the measures don't catch, seen in the frames and fixed: the night's far hills were

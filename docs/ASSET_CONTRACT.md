@@ -209,7 +209,8 @@ cottonwood's mid green (the look test found them pale yellow-olive under the low
   both faces, light through the leaves; `ComicMaterials.For` picks it for any part named `Leaves...`, a copy of
   `Resources/Materials/ComicFoliage.mat` so a build keeps its instanced variants). The corn is all `Leaves`.
 - **Levels of detail.** `Body.LOD1` and `Leaves.LOD1` hold the limbs and a third of the clusters, larger;
-  `Leaves.LOD2` is three crossed cards with a picture of the whole model. `SceneryView` picks by distance (the
+  `Leaves.LOD2` is three crossed cards with a picture of the whole model, rendered in Cycles through as many
+  see-through cards as a ray meets (at Cycles' default of 8 they came out as black blobs; [LEARNINGS G18](LEARNINGS.md)). `SceneryView` picks by distance (the
   whole model nearer than 14 of its heights, LOD1 to 45, LOD2 beyond; models under a thousand triangles whole,
   the grass, corn and bush, skip LOD1 and stay whole to 50 heights), and nothing swaps outright: across a band 20%
   of the distance wide both versions draw and `ComicFoliage` dissolves the leaves of one into the other, pixel for

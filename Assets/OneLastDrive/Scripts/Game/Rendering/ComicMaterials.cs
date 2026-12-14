@@ -70,7 +70,7 @@ namespace OneLastDrive.Game.Rendering
         /// <summary>The ComicToon LOD with the ink hull pass; below this (Low tier) the hull is skipped.</summary>
         public const int OutlineLod = 300;
 
-        private static Material _toon, _fx, _fxChip, _fxAdditive, _fxGlow, _fxAdditiveFlat;
+        private static Material _toon, _fx, _fxChip, _fxAdditive, _fxGlow, _fxAdditiveFlat, _shade;
         private static Texture2D _smokeTex, _flameTex;
         private static readonly Dictionary<Color32, Material> _unlit = new Dictionary<Color32, Material>();
         private static MaterialPropertyBlock _mpb;
@@ -184,6 +184,28 @@ namespace OneLastDrive.Game.Rendering
                 if (_fxAdditiveFlat == null)
                     _fxAdditiveFlat = CreateUnlit("ComicFXAdditiveFlat", BlendMode.One, BlendMode.One, false, CullMode.Off, ColorWriteMask.All, false, 0f, true, true, 3001);
                 return _fxAdditiveFlat;
+            }
+        }
+
+        /// <summary>
+        /// A shadow laid on the ground: black, as strong as the vertex alpha, over the road with a small polygon
+        /// offset, so the road shows through it darkened. Fogged as ComicUnlit fogs, which leaves the fog over it as it
+        /// was. Page 7's wall shadows (HuntView).
+        /// </summary>
+        public static Material Shade
+        {
+            get
+            {
+                EnsureGlobals();
+                if (_shade == null)
+                {
+                    _shade = CreateUnlit("ComicShade", BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, false, CullMode.Off,
+                        ColorWriteMask.Red | ColorWriteMask.Green | ColorWriteMask.Blue, false, 0f, false, false, 2460);
+                    _shade.SetColor(ColorId, Color.black);
+                    _shade.SetFloat("_OffsetFactor", -1f);
+                    _shade.SetFloat("_OffsetUnits", -1f);
+                }
+                return _shade;
             }
         }
 
@@ -450,7 +472,13 @@ namespace OneLastDrive.Game.Rendering
             Color ground = Color.Lerp(p.AmbientColor, p.SkyGround, 0.35f) * 0.75f;
             sky.a = ground.a = 1f;
             SetGlobalLinear(AmbientSkyId, sky);
-            SetGlobalLinear(AmbientGroundId, ground);
+            // What lights a surface from below: the fill, and the sun thrown back up by the ground (its colour, lit as
+            // the sun lights it from its height). Without the sun's part, once the globals went linear, everything's
+            // undersides and shaded sides went near black: page 8's shrubs were yellow caps on black balls, and the
+            // cars' sides and backs black shapes (Unity tour3; owner, 14 Dec 2026: "Don't miss the details of each
+            // asset"). The ground's own shade faces up and takes none of it.
+            Shader.SetGlobalVector(AmbientGroundId, Linear(ground) + Vector4.Scale(Linear(p.SkyGround), Linear(p.SunColor))
+                * (p.SunIntensity * Mathf.Max(0f, -p.SunDirection.normalized.y)));
             SetGlobalLinear(FogColorId, p.FogColor);
             // The sun (or moon) for the far land (ComicHorizonPaint.cginc): toward it, how strongly it models the
             // land (none in the dark), its colour at its brightest channel 1.

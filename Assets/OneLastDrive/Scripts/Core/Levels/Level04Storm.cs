@@ -74,6 +74,9 @@ namespace OneLastDrive.Core.Levels
                 TreeLines = 0.15f,
                 WindFarm = false,
                 ButteHeight = 0f,
+                // Low rolling ridges on the horizon, dark under the storm, as frame 4's: the plains' caprock mesas stood
+                // there as a lit pink cliff all along it (owner, 14 Dec 2026: "Don't miss the details of each asset").
+                Breaks = true,
             };
 
             var k = new LevelKit(def, 4404);

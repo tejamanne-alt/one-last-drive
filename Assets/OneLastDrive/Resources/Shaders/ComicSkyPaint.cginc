@@ -111,12 +111,12 @@ float OLD_CloudFbm(float2 p, float px, int first, int octaves, float billow)
 float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
 {
     float kind = _Clouds.x;
-    bool heaps = kind > 0.5 && kind < 1.5, deck = kind > 1.5 && kind < 3.5, wisps = kind > 3.5;
+    bool heaps = kind > 0.5 && kind < 1.5, deck = kind > 1.5 && kind < 3.5, wisps = kind > 3.5, storm = kind > 2.5 && kind < 3.5;
     // The layer _Clouds.w km up over the round earth: straight up it is that far, at the horizon about 60 km, so near the
     // horizon the clouds crowd into thin far bands as real ones do (a flat plane ran off to infinity there).
     float h = _Clouds.w * 1000.0;
     float e = max(d.y, 0.0);
-    float cell = kind < 0.5 ? 2600.0 : heaps ? 1900.0 : deck ? 1500.0 : 3200.0;
+    float cell = kind < 0.5 ? 2600.0 : heaps ? 1900.0 : storm ? 2400.0 : deck ? 1500.0 : 3200.0;
     float2 wind = float2(0.8, 0.6), across = float2(-0.6, 0.8);
     // Layers lie in long rolls across the wind, cirrus in longer fibres; heaps and decks every way alike.
     float2 stretch = kind < 0.5 ? float2(0.45, 1.3) : wisps ? float2(0.3, 2.2) : float2(1.0, 1.0);
@@ -145,27 +145,41 @@ float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
         }
     }
     // The detail: smaller lumps on the heaps' and storm's surfaces, fibres in the cirrus.
-    n += (OLD_CloudFbm(q, px, 3, 6, heaps || deck ? 0.8 : 0.0) - 0.5) * (heaps ? 0.3 : 0.24);
+    // A storm's lumps are bigger, from the second octave, so its edge is scalloped into lobes (billowed, they average
+    // about 0.6, not a half).
+    int lumpsFrom = storm ? 2 : 3;
+    float lumps = storm ? 0.34 : heaps ? 0.3 : 0.24;
+    float mass = n;     // the big shapes alone
+    n += (OLD_CloudFbm(q, px, lumpsFrom, 6, heaps || deck ? (storm ? 1.0 : 0.8) : 0.0) - (storm ? 0.6 : 0.5)) * lumps;
     float t0 = h / (e + h / 60000.0);
 
-    float2 sq = float2(dot(sd.xz, wind), dot(sd.xz, across)) * stretch;
-    float n2 = OLD_CloudFbm(q + sq / max(length(sq), 1e-3) * 0.08, px, 0, 4, 0.0);
-    float body = smoothstep(thresh, thresh + (heaps ? 0.06 : wisps ? 0.18 : 0.1), n);
+    // Where the light comes from across the layer: the sun's way, or under a storm, in from the horizon beyond.
+    float2 sq = storm ? float2(dot(d.xz, wind), dot(d.xz, across)) : float2(dot(sd.xz, wind), dot(sd.xz, across)) * stretch;
+    float2 q2 = q + sq / max(length(sq), 1e-3) * (storm ? 0.05 : 0.08);
+    float n2 = OLD_CloudFbm(q2, px, 0, 4, 0.0);
+    if (storm) n2 += (OLD_CloudFbm(q2, px, 2, 5, 1.0) - 0.6) * lumps;     // each lobe lit, not just the mass
+    float body = smoothstep(thresh, thresh + (heaps ? 0.06 : wisps ? 0.18 : storm ? 0.07 : 0.1), n);
     float thick = saturate((n - thresh) * 5.0);
     // Lit where the cloud thins toward the sun, shaded where it thickens: the sunward side of each heap bright, the far
     // side and the thick middle in shadow; a heap's sides brighter the higher up them.
     float lit = saturate(0.5 + (n - n2) * 8.0);
     if (heaps) lit = saturate(lerp(lit * 0.45, 0.35 + lit * 0.75, hitZ));
     if (deck) lit = saturate(0.4 + (n - n2) * 4.0 - (n - 0.5) * 1.2);
+    // Frame 4's supercell: its base hangs in great lobes, each catching the light that comes in under the storm along
+    // its far edge, low in the view, and dark in its thick core. (Shaded as the rain deck is, it read as a mottled grey
+    // blanket.)
+    if (storm) lit = saturate((n - n2) * 9.0 + 0.3) * (1.0 - 0.7 * smoothstep(thresh + 0.04, thresh + 0.22, mass));
 
     // A storm's or a rain deck's underside lifts toward the horizon, where the light comes in under it (frames 3 and 4).
     if (deck) body *= 1.0 - smoothstep(0.1, 0.0, e) * (kind > 2.5 ? 0.75 : 0.45);
 
     float3 skyLight = lerp(_SkyHorizon.rgb, _SkyTop.rgb, 0.55);
+    // Behind a storm, where it thins and low under it, the light comes through teal-grey (frame 4).
+    if (storm) col = lerp(col, _SkyHorizon.rgb * 1.3, 0.75 * (1.0 - smoothstep(0.0, 0.5, e)));
     float3 sunLight = _DiscColor.rgb * sunSide * (1.25 - _Stars);
     float3 under = skyLight * (1.0 - _Clouds.z) * lerp(1.0, 0.7, thick);
     // (A deck is lit by the sky's grey alone, its lumps only less dark: lit by the sun its thin spots went white.)
-    float3 cloud = lerp(under, deck ? skyLight * 1.1 : sunLight + skyLight * 0.25, lit);
+    float3 cloud = lerp(under, storm ? _SkyHorizon.rgb * 1.15 : deck ? skyLight * 1.1 : sunLight + skyLight * 0.25, lit);
     // Their thin edges glow round the sun.
     cloud += _DiscColor.rgb * pow(saturate(dot(d, sd)), 10.0) * (1.0 - thick) * 1.5 * sunSide;
     // Far off they fade into the sky behind them.

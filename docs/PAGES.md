@@ -263,6 +263,10 @@ tests, not played). The chase camera; the Stallion.
 - **The look, 1 Dec 2026** (the owner's recording beside frame 4): a slate haze from 60 m to 1.6 km, so the plain
   shows to the horizon under the storm as frame 4's does (it ended at 260 m), and the grade and fill neutral, not
   green, so the grass reads brown.
+- **The sky and horizon, 14 Dec 2026** (frame 4): the supercell's base hangs in great dark lobes, each lit along its
+  far edge by the light coming in under the storm, with teal light in the breaks and low down
+  (`OLD_SkyClouds`). The horizon is low rolling ridges in dark slate (`LandDef.Breaks`, and the storm's own
+  silhouettes in `Palette.Land`). The plains' flat-topped mesas stood there before, lit as a dusty pink cliff.
 - **The owner's models** (2 Dec 2026): the storm chasers' corrugated garage at Catoosa (`chaser_garage`), and five downed power poles (`power_pole_down`) fallen off the verge, their wires toward the shoulder, the lanes clear.
 - **Test:** `PlaythroughTests.Page4LightningSightIsCompletable`: about 2.6 minutes, 22 flashes, each with its thunder.
 
@@ -393,8 +397,9 @@ tests, not played). The chase camera; the Stallion.
 - **Hunted** (`LevelDef.Searchlights` and `Shadows`, `LevelSim.Searchlights`):
   - A Syndicate truck stands in a side street off the middle of each of the seven lanes. Its lamp sweeps across the
     lane and along it, 60 m out (`HuntView` draws the shafts and the pools of light; they go red as the alarm rises).
-  - A wall's shadow lies either side of each truck, inside the beam's reach. On the road they're pools of ink the
-    beams don't light.
+  - A wall's shadow lies either side of each truck, inside the beam's reach. On the road each is a soft shadow the
+    beams don't light: dark at the heart, fading at the edge, stretched away from its lamp and lying on the road's
+    rise and fall. (Drawn flat in unlit ink until 14 Dec 2026, they stood as black flaps beside the car in Unity.)
   - The alarm rises if the car moves in a beam (a third of a second) or stands in one in the open (two thirds). It also
     rises if the car shows its headlights anywhere in a lamp's reach (under two seconds).
   - Stopped in a shadow with the lights off, the car is never seen.

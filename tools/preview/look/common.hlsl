@@ -13,9 +13,13 @@ float OLD_PreviewShadow(float3 wp)
     float4 w = float4(wp, 1.0);
     float3 p = float3(dot(_ShadowRow0, w), dot(_ShadowRow1, w), dot(_ShadowRow2, w));
     if (p.x <= 0.0 || p.x >= 1.0 || p.y <= 0.0 || p.y >= 1.0) return 1.0;
+    // Only as far as the game's shadows reach (GraphicsTier: 80 m on High), faded over its last fifth. The map is a
+    // long column down a low sun, and corn 200 m off shadowed itself, card on card, in hard dark blocks (14 Dec 2026).
+    float reach = 1.0 - smoothstep(64.0, 80.0, distance(wp, _CamPos.xyz));
+    if (reach <= 0.0) return 1.0;
     float2 o = _ShadowTexel.xy * 0.7;
     float b = p.z - 0.0015;
     float s = step(b, tex2D(_ShadowMap, p.xy + float2(-o.x, -o.y)).r) + step(b, tex2D(_ShadowMap, p.xy + float2(o.x, -o.y)).r) +
               step(b, tex2D(_ShadowMap, p.xy + float2(-o.x, o.y)).r) + step(b, tex2D(_ShadowMap, p.xy + float2(o.x, o.y)).r);
-    return s * 0.25;
+    return lerp(1.0, s * 0.25, reach);
 }

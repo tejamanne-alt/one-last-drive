@@ -527,6 +527,27 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* send every colour a shader reads as a global as linear numbers with `SetGlobalVector`, never with `SetGlobalColor`. When Unity and the preview disagree in brightness, switch the parts off in turn in Unity (sun, ambient, lights, photos, post) and measure, before retuning the art.
 - *Covers:* every page and everything lit (ComicGround, ComicRoad, ComicToon, ComicFoliage, ComicWater, ComicHorizon's sun and fog). Not yet seen in Unity.
 
+**G18. Black blobs in every far plant's picture (14 Dec 2026).**
+- *What:* the far corn's top edge had a row of black blocks along its tassels, and the far cottonwood, dead tree, cedar, bush and grass tufts had black blots in their crowns. On the far fields they showed as dark specks.
+- *Why:* the far picture is rendered in Cycles through every card of the near model, and the clear parts of a card are a see-through shader. Cycles stops after 8 see-through surfaces by default and returns opaque black. Across the corn's eight rows of crossed cards, or a crown's clusters, a ray passes more than 8.
+- *Fix:* `render_impostor` in `tools/blender/r66_trees.py` sets `transparent_max_bounces` to 256. The nine plants were rebuilt, and none of their far pictures has a near-black opaque pixel now.
+- *Rule:* after baking a picture through alpha cards, count its opaque near-black pixels. There should be none.
+- *Covers:* corn_patch, verge_grass, grass_tuft, prairie_grass, grass_tuft_prairie, bush, tree_cottonwood, tree_dead and tree_cedar. Seen in the preview. Not yet seen in Unity.
+
+**G19. Corn floating over the sky in the preview, and dark blocks in it (14 Dec 2026).**
+- *What:* side-on at page 2's Vermilion hairpins (2391 m), the far leg's corn and verge stood in the air with sky under them, and the corn wall was striped with hard dark blocks.
+- *Why:* the preview differed from the game in three ways. It built the strip of ground beside the road only along the car's own stretch (220 m behind to 900 m ahead), while `WorldView` also builds every stretch within 480 m of the camera; the land's tiles leave a hole for that strip, so the other leg's ground was missing. Its shadow map is a long column down the sun, so with a low sun the far corn's crossed cards shadowed each other 200 m out, where the game draws no shadows (`GraphicsTier`: 80 m on High, 50 m on Medium). And it changed a plant's version at 10 and 35 heights, the game's numbers before 30 Nov.
+- *Fix:* `tools/preview/Program.cs` builds the road chunks `WorldView.Tick` builds; `look/common.hlsl` ends the shadow at 80 m, faded over its last fifth; `render_look.py` picks versions as `SceneryView` does (14 and 45 heights; a model under a thousand triangles whole to 50 heights).
+- *Rule:* when the preview shows something the game might not, check the preview against the game's own code first. Each rule the preview copies names the game's code it copies, so it can be checked again when that code changes.
+- *Covers:* the preview, every page. Page 2's far leg now stands on its ground, and its corn wall is lit evenly.
+
+**G20. Black undersides, black cars and black nights once the colours were right (14 Dec 2026).**
+- *What:* in Unity's tour after G17's fix, everything that faced away from the sun went near black: page 8's shrubs were yellow caps on black balls, the Pontiac's side on page 2's dawn stretch and the Coronet's tail on pages 6 and 7 were black shapes, page 4's wet road was L* 4 against frame 4's 29, page 5's land L* 6 under an L* 52 sky, and page 6's night middle L* 4 against L7's 10.
+- *Why:* two things. The light from below (`_OLD_AmbientGround`) was a fixed dim fill that took no account of the sun: sunlit ground throws a great deal of light back up onto what stands on it, and a red canyon floor lights its shrubs and cars red from under. And the night, page 4's storm and page 5's dusk had been tuned in Unity while the fill was sent unconverted, three to seven times too strong; sent right, they were tuned for a light that was no longer there.
+- *Fix:* `ComicMaterials.SetGlobalLook` adds the sun thrown back up by the ground (the ground's colour times the sun's, times its strength and height) to the light from below; the preview does the same. The ground's own shade faces up and takes none of it, so the measured looks stand. The night is the moon 0.36, the fill #5A5E68 and the film 1.2; page 4's fill #6E7472; page 5's #7A84B4. Each is in `Palette.cs` with what it was measured against.
+- *Rule:* after fixing how a value reaches the shaders, list every value that was tuned while it was wrong, and tune each again against its reference. Light from below should come from what is below.
+- *Covers:* every lit model and plant on every page; the night (pages 6 and 7), page 4 and page 5. Seen in the preview. Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

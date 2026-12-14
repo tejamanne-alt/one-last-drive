@@ -39,7 +39,7 @@ static class LandPreview
         foreach (var p in scenery.Pieces) counts[p.Model] = counts.TryGetValue(p.Model, out int n) ? n + 1 : 1;
         foreach (var kv in counts) Console.WriteLine($"  {kv.Key,-16} {kv.Value}");
         var look = Palette.For(def);
-        var colors = Palette.Land(def.Land.Style, def.Time);
+        var colors = Palette.Land(def);
 
         // Cal's car in the right-hand lane; the chase camera is placed behind it by render_look.py, as ChaseCamera
         // places it. The other views set their own eye.
@@ -147,15 +147,27 @@ static class LandPreview
         tiles.Collect(eye.X, eye.Z, 2600f, keys);
         var ground = new List<GroundData>();
         foreach (long k in keys) ground.Add(tiles.Build(k));
+        // The road's chunks WorldView builds: 220 m behind the car to 900 m ahead along it, and any other within 480 m of
+        // the camera (WorldView.Tick, Gap). With the window alone, page 2's other leg 200 m off had no strip of ground, and
+        // its corn and verge stood over the sky in the hole the land's tiles leave for it (14 Dec 2026).
+        var chunks = new List<int>();
         int c0 = Math.Max(0, (int)Math.Floor((mainS - 220f) / 100f)), c1 = (int)Math.Floor(Math.Min(main.Length, mainS + 900f) / 100f);
-        for (int c = c0; c <= c1; c++) ground.Add(RoadStrip.Build(def.Track, land, c * 100f, Math.Min((c + 1) * 100f, main.Length)));
+        for (int c = 0; c * 100f < main.Length; c++)
+        {
+            float s0 = c * 100f, s1 = Math.Min(s0 + 100f, main.Length);
+            var mid = main.Sample((s0 + s1) * 0.5f).Position;
+            float reach = 0f;
+            for (float s = s0; s <= s1 + 0.1f; s += 10f) reach = MathF.Max(reach, Vector3.Distance(mid, main.Sample(MathF.Min(s, s1)).Position));
+            if ((c >= c0 && c <= c1) || Vector3.Distance(eye, mid) - reach - 70f <= 480f) chunks.Add(c);
+        }
+        foreach (int c in chunks) ground.Add(RoadStrip.Build(def.Track, land, c * 100f, Math.Min((c + 1) * 100f, main.Length)));
         WriteGround(Path.Combine(outDir, "ground.bin"), ground);
 
         // The road, as WorldView lays it (RoadSurface), and the towns' streets as WorldView.BuildStreets lays them.
-        WriteRoad(Path.Combine(outDir, "road.bin"), def, look, Math.Max(0f, mainS - 220f), Math.Min(main.Length, mainS + 900f));
+        WriteRoad(Path.Combine(outDir, "road.bin"), def, look, chunks);
         WriteStreets(Path.Combine(outDir, "streets.bin"), look, towns, land);
         // The bridges over the same stretch, as WorldView builds them chunk by chunk (Core's BridgeFrame).
-        WriteBridges(Path.Combine(outDir, "bridges.bin"), def, land, c0 * 100f, Math.Min(main.Length, (c1 + 1) * 100f));
+        WriteBridges(Path.Combine(outDir, "bridges.bin"), def, land, chunks);
 
         // The scenery round the camera: model, position on the land, turn, size, the moving part's phase.
         var models = new List<string>();
@@ -280,21 +292,25 @@ static class LandPreview
         foreach (var g in parts) { foreach (int t in g.T) w.Write(t + b); b += g.V.Count; }
     }
 
-    static void WriteRoad(string file, LevelDef def, LookPreset look, float s0, float s1)
+    static void WriteRoad(string file, LevelDef def, LookPreset look, List<int> chunks)
     {
-        // As WorldView.BuildChunk: the main road, and the detours whose stretch falls in it.
+        // As WorldView.BuildChunk, chunk by chunk: the main road, and the detours whose stretch falls in it.
         var road = new RoadSurface();
-        road.Add(def.Track.Main, s0, s1, true);
-        for (int i = 1; i < def.Track.Paths.Count; i++)
+        foreach (int c in chunks)
         {
-            var det = def.Track.Paths[i];
-            float a = -1f, b = -1f;
-            for (int k = 0; k < det.Count; k++)
+            float s0 = c * 100f, s1 = MathF.Min(s0 + 100f, def.Track.Main.Length);
+            road.Add(def.Track.Main, s0, s1, true);
+            for (int i = 1; i < def.Track.Paths.Count; i++)
             {
-                float ms = det.MainS[k];
-                if (ms >= s0 && ms < s1) { if (a < 0f) a = det.S[k]; b = det.S[k]; }
+                var det = def.Track.Paths[i];
+                float a = -1f, b = -1f;
+                for (int k = 0; k < det.Count; k++)
+                {
+                    float ms = det.MainS[k];
+                    if (ms >= s0 && ms < s1) { if (a < 0f) a = det.S[k]; b = det.S[k]; }
+                }
+                if (a >= 0f) road.Add(det, Math.Max(0f, a - 2f), Math.Min(det.Length, b + 2f), false);
             }
-            if (a >= 0f) road.Add(det, Math.Max(0f, a - 2f), Math.Min(det.Length, b + 2f), false);
         }
         using var w = new BinaryWriter(File.Create(file));
         w.Write(road.V.Count); w.Write(road.T.Count);
@@ -308,15 +324,16 @@ static class LandPreview
         foreach (int t in road.T) w.Write(t);
     }
 
-    static void WriteBridges(string file, LevelDef def, Landscape land, float s0, float s1)
+    static void WriteBridges(string file, LevelDef def, Landscape land, List<int> chunks)
     {
         // Each quad both ways, in the order WorldView's MeshBuilder.Both winds them, as (position, colour) per corner.
         var v = new List<float>();
         void Put(Vector3 p, Vector3 c) { v.Add(p.X); v.Add(p.Y); v.Add(p.Z); v.Add(c.X); v.Add(c.Y); v.Add(c.Z); }
         foreach (var br in def.Bridges)
-            for (float c = MathF.Floor(s0 / 100f) * 100f; c < s1; c += 100f)
+            foreach (int ci in chunks)
             {
-                float a = MathF.Max(br.S0, c), e = MathF.Min(br.S1, c + 100f);
+                float c = ci * 100f;
+                float a = MathF.Max(br.S0, c), e = MathF.Min(br.S1, MathF.Min(c + 100f, def.Track.Main.Length));
                 if (e <= a) continue;
                 foreach (var q in BridgeFrame.Build(def.Track, br, a, e, land.Height).Quads)
                     foreach (var p in new[] { q.A, q.C, q.B, q.A, q.D, q.C, q.D, q.B, q.C, q.D, q.A, q.B })

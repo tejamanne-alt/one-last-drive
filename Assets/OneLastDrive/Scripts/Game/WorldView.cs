@@ -74,7 +74,7 @@ namespace OneLastDrive.Game
             System.Func<float, float, float> ground = (x, z) => def.Track.PropGround(new N.Vector2(x, z), _land.Height);
             _scenery = new SceneryView(plan, ground, def.Time == TimeOfDay.Night, PlantProps(ground));
             BuildStreets(towns);
-            _landColors = Palette.Land(def.Land != null ? def.Land.Style : LandStyle.Cornbelt, def.Time);
+            _landColors = Palette.Land(def);
             BindLand();
             // The land's tiles leave a hole along the highway where the strip beside the road is drawn finely.
             _terrain = new LandTerrain(_land, _landColors, _root, ComicMaterials.Ground(0f), def.Track.Main.BoundsHalfWidth + 44f);
