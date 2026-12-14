@@ -176,8 +176,9 @@ float3 OLD_PaintRock(float3 wp, float2 g, float3 N, float mot, float foot, float
     float3 face = lerp(fx, fz, wz);
 
     // Cliff: buff sandstone over the red (a little paler and less orange than the slope), its beds cream and rust by
-    // turns, then the joints and the varnish. (At 1.5 times the ground and a beds' swing of 0.45, the walls drew pale
-    // cream in the Unity tour of 14 Dec 2026, where frame 8's cliffs are warm orange-red.)
+    // turns, then the joints and the varnish. (The walls drew pale cream in the Unity tour of 14 Dec 2026, where frame
+    // 8's cliffs are warm orange-red. Toning them down here didn't cure it: the land's colours were reaching Unity's
+    // shaders unconverted, ComicMaterials.Linear.)
     float lum = dot(base, float3(0.3, 0.59, 0.11));
     float3 rock = lerp(base, lum * float3(1.2, 1.0, 0.8), 0.2) * 1.12;
     rock *= 1.0 + 0.3 * bed * _OLD_LandDetail.z;
