@@ -304,10 +304,14 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
 - **The verges' grass** (`Core/Verges.cs`), each state's own, from the owner's photographs: in Illinois brome and
   fescue gone to seed, giant foxtail, Queen Anne's lace and chicory (`verge_grass`) over mown grass grown back and dry
   straw tufts (`grass_tuft`); in Oklahoma little bluestem gone copper, sideoats grama, soapweed yucca and broom
-  snakeweed (`prairie_grass`) over buffalo grass and blue grama (`grass_tuft_prairie`). The tall runs stand every
-  2.4 m down both sides of the main road, 0.8 to 3 m past its shoulders, with a gap here and there; none in a town,
-  on a detour or cross street, or against the level's own props. Under and round them, patches of short grass
-  out to 11 m, thinning outward, drawn only within 70 m of the camera: from a car the ground beside
+  snakeweed (`prairie_grass`) over buffalo grass and blue grama (`grass_tuft_prairie`). The tall runs stand 1.6 to
+  3.2 m apart down both sides of the main road, 0.8 to 3 m past its shoulders, turned up to 35 degrees off it, taller
+  and shorter over stretches of tens of metres (a value noise along the road) and breaking where they are thinnest,
+  lower toward each break: about 8% of the roadside. Laid every 2.4 m at one height, the one model's tall weeds came
+  round on a beat and its single gaps cut it into square-ended blocks, a planted hedge near by and a row of bales far
+  off (page 2, 14 Dec 2026). None in a town, on a detour or cross street, or against the level's own props. Under and
+  round them, patches of short grass from a metre past the shoulder out to 11 m, thinning outward, drawn only within
+  70 m of the camera: from a car the ground beside
   the road is grass standing up, which no painting on flat ground can show. Both draw from their own random
   sequences.
   ![The verges before and with the short grass](previews/verge_grass.jpg)
@@ -320,6 +324,9 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
   their near versions' do. Until 14 Dec 2026 they bent out from each patch's middle, as a tree's crown does, so every
   patch was lit on one side and dark on the other, and a field's edge stood on the horizon as a row of light and dark
   blocks, read in the Unity tour as a wall of hay bales (`tools/blender/r66_trees.py`, `impostor(canopy=True)`).
+  A corn patch's and a grass run's foot lies on the slope under it (`Core/PlantSlope`, sheared by `SceneryView` and
+  the preview): stood level, each 6 m patch's flat foot hung over the ground downhill, and a field's edge on a slope
+  stepped like stacked bales (page 2's hairpins, 14 Dec 2026). Sheared, the stalks stay upright.
   ![The corn, the trees and the plowed soil, before and now](previews/vegetation_soil.jpg)
 - **The far towns' landmarks** (Illinois): a grain elevator, often with a water tower beside it, a kilometre or more
   off the road, standing in the haze as L1 and L10 have them (the Meshy models). They were cut into the horizon's

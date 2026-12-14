@@ -58,29 +58,40 @@ namespace OneLastDrive.Core
             // between the lane and the railing of page 3's truss (Unity tour4, 14 Dec 2026). Each piece is still drawn
             // from its sequence, so the grass past a bridge stays where it was.
             bool Bridged(float s) => land.BridgeAt(s) != null;
-            for (float s = 2f; s < main.Length - 2f; s += tallStep)
+            // The grass is one model, so laid every 2.4 m along the road at one height its tall weeds came round on a beat,
+            // and its single gaps cut it into blocks with square ends: past a hairpin it stood as a planted hedge, and far
+            // off as a row of bales (page 2, 14 Dec 2026). So the runs come 1.6 to 3.2 m apart, turned up to 35 degrees off
+            // the road (and moved out by as much as that brings their ends in), grow taller and shorter over stretches of
+            // tens of metres, and break where it is thinnest, lower toward each break.
+            int seed = (def.Land != null ? def.Land.Seed : 1) * 31 + 7;
+            for (float s = 2f; s < main.Length - 2f; s += scrub ? tallStep : rng.Range(1.6f, 3.2f))
             {
                 var f = main.Sample(s);
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    if (rng.Chance(tallGap) || side == open) continue;      // a gap
+                    float lush = Noise.Fbm1D(s / 24f + side * 57f, seed);      // -0.9..0.9, smooth over tens of metres
+                    if (rng.Chance(scrub ? tallGap : 0.04f) || (!scrub && lush < -0.42f) || side == open) continue;   // a break
                     if (def.Panel != null && s > def.Panel.StartS && side == def.Panel.Side) continue;   // the panel camera's side
-                    float d = side * (edge + 0.8f + rng.Range(0f, scrub ? 9f : 2.2f));
+                    float turn = scrub ? rng.Range(-12f, 12f) : rng.Range(-35f, 35f);
+                    float d = side * (edge + 0.8f + MathF.Abs(MathF.Sin(turn * MathX.Deg2Rad)) * 1.5f + rng.Range(0f, scrub ? 9f : 2.2f));
                     var w = main.WorldAt(s, d);
                     if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;  // a town, a prop, a detour's own road, a bend
-                    float yaw = f.Yaw * MathX.Rad2Deg + rng.Range(-12f, 12f) + (rng.Chance(0.5f) ? 180f : 0f);
-                    float scale = scrub ? rng.Range(0.6f, 1.2f) : rng.Range(0.8f, 1.2f);
+                    float yaw = f.Yaw * MathX.Rad2Deg + turn + (rng.Chance(0.5f) ? 180f : 0f);
+                    float scale = scrub ? rng.Range(0.6f, 1.2f)
+                                : MathX.Clamp(0.9f + 0.45f * lush + rng.Range(-0.12f, 0.12f), 0.55f, 1.3f) * MathX.Lerp(0.6f, 1f, MathX.SmoothStep(-0.42f, -0.2f, lush));
                     if (!Bridged(s)) pieces.Add(new ScenePiece(tall, w.X, w.Z, yaw, scale));
                 }
             }
-            // The short grass: patches 2 m by 1.6 m, about one every 1.8 m along and 1.5 m out, from the shoulder's
-            // edge to 11 m, thinning outward, from a sequence of its own (so the tall grass above stays where it was).
+            // The short grass: patches 2 m by 1.6 m, about one every 1.8 m along and 1.5 m out, the first a metre past the
+            // shoulder's edge (from 0.3 m a patch reached a metre onto the gravel, in front of the side-on camera's lane:
+            // page 2, 14 Dec 2026), out to 11 m, thinning outward, from a sequence of its own (so the tall grass above
+            // stays where it was).
             var rt = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 97);
             for (float s = 1f; s < main.Length - 1f; s += 1.8f)
             {
                 var f = main.Sample(s);
                 for (int side = -1; side <= 1; side += 2)
-                    for (float out_ = 0.3f; out_ < 11f; out_ += 1.5f)
+                    for (float out_ = 1f; out_ < 11f; out_ += 1.5f)
                     {
                         if (rt.Chance(0.12f + out_ * 0.03f + shortGap)) continue;      // gaps, more of them further out
                         float d = side * (edge + out_ + rt.Range(-0.4f, 0.4f));

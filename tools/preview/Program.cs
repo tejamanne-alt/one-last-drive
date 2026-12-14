@@ -196,7 +196,8 @@ static class LandPreview
         // The rivers' water, as WaterView lays it (RiverDef.Surface).
         WriteWater(Path.Combine(outDir, "water.bin"), def.Land);
 
-        // The scenery round the camera: model, position on the land, turn, size, the moving part's phase, the lean along the road.
+        // The scenery round the camera: model, position on the land, turn, size, the moving part's phase, the lean along the road,
+        // the slope under its foot.
         var models = new List<string>();
         using (var w = new BinaryWriter(File.Create(Path.Combine(outDir, "scenery.bin"))))
         {
@@ -225,7 +226,10 @@ static class LandPreview
                 // Stood as the game stands them (Track.PropGround: the road's ground near it, the land beyond).
                 float gy = fixedY.TryGetValue(pi, out float fy) ? fy : def.Track.PropGround(new Vector2(p.X, p.Z), land.Height);
                 var (pitch, roadYaw) = lean.TryGetValue(pi, out var l) ? l : (0f, 0f);
+                // A corn patch's or a grass run's foot on the slope under it, as SceneryView shears it.
+                var slope = PlantSlope.Follows(p.Model) ? PlantSlope.At((x, z) => def.Track.PropGround(new Vector2(x, z), land.Height), p.X, p.Z) : Vector2.Zero;
                 w.Write((float)mi); w.Write(p.X); w.Write(gy); w.Write(p.Z); w.Write(p.Yaw); w.Write(p.Scale); w.Write(p.Phase); w.Write(pitch); w.Write(roadYaw);
+                w.Write(slope.X); w.Write(slope.Y);
             }
         }
 

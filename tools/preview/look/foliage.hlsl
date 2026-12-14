@@ -1,6 +1,7 @@
-// Leaves as ComicFoliage.shader's fragLeaf draws them: cut out by their alpha, lit through bent normals, light
-// through the leaves toward the sun.
+// Leaves as ComicFoliage.shader's fragLeaf draws them: cut out by their alpha and along the sightline to the car
+// (ComicLeaf.cginc), lit through bent normals, light through the leaves toward the sun.
 #include "ComicLight.cginc"
+#include "ComicLeaf.cginc"
 #include "common.hlsl"
 
 sampler2D _BaseMap;
@@ -11,8 +12,7 @@ struct PSIn { float4 pos : SV_Position; float4 uvPart : TEXCOORD0; float4 color 
 float4 main(PSIn i) : SV_Target
 {
     float4 tex = tex2D(_BaseMap, i.uvPart.xy);
-    float far = saturate(distance(i.wp, _CamPos.xyz) / 120.0);
-    clip(tex.a - lerp(_Cutoff, _Cutoff * 0.55, far));
+    OLD_CutLeaf(tex.a, _Cutoff, i.wp, _CamPos.xyz, 1.0, 0.0);
     float3 albedo = tex.rgb * i.color.rgb;
     float fog = OLD_FogAmountAt(i.wp, _CamPos.xyz);
     float3 V = normalize(_CamPos.xyz - i.wp);
