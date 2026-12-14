@@ -266,12 +266,19 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     hg = lerp(hg, hg * 0.3 + hgG, gravel);
     ink *= 1.0 - vergeBand;
 
-    // Rough country: scrub and rock, with strata on the steep sides.
+    // Rough country: scrub and rock, with strata on the steep sides: beds of uneven thickness, 2 to 8 m, each a little
+    // paler or darker, graded into the next, dipping and thinning out along the cliff, and faded to their average
+    // where a bed would be under a few pixels. Until 14 Dec 2026 a hard dark ledge every 3.4 m of height drew as
+    // contour lines ruled across every butte (Unity check of page 8, after the owner's "Fix all the kind of issues
+    // across all the levels").
     float3 wild = _OLD_LandWild.rgb * (0.85 + 0.3 * mot);
     float steep = 1.0 - smoothstep(0.6, 0.85, up);
-    float strata = frac(wp.y / 3.4 + OLD_ValueNoise(g / 40.0) * 0.6);
-    float band = smoothstep(0.0, 0.08, strata) * (1.0 - smoothstep(0.86, 0.94, strata));
-    wild = lerp(wild, wild * lerp(0.72, 1.08, band), steep * _OLD_LandDetail.z);
+    float bedY = wp.y + 5.0 * OLD_ValueNoise(g / 70.0);
+    float fy = max(fwidth(bedY), 1e-3);
+    float lens = (g.x + g.y) / 160.0;
+    float bed = (OLD_ValueNoise(float2(bedY / 5.0, lens)) - 0.5) * saturate((5.0 / fy - 2.0) / 3.0)
+              + (OLD_ValueNoise(float2(bedY / 1.9, lens + 7.3)) - 0.5) * 0.5 * saturate((1.9 / fy - 2.0) / 3.0);
+    wild = lerp(wild, wild * (1.02 + 0.4 * bed), steep * _OLD_LandDetail.z);
     float wildAmt = saturate(max(mask.w, steep * mask.w * 2.0));
     col = lerp(col, wild, wildAmt);
     ink *= 1.0 - wildAmt;
