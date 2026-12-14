@@ -250,7 +250,11 @@ namespace OneLastDrive.Game
                     // (1 Dec 2026, from the owner's recording beside frame 1: the sky lighter, a lilac grey #9C99A7, and the
                     // haze lilac-grey, as the skyline stands in it (#847477), not a brown from 80 m that buried the city.)
                     p.SkyTop = Hex("#8E8CA2"); p.SkyHorizon = Hex("#F29A5E"); p.SkyGround = Hex("#6E5A54");
-                    p.SunColor = Hex("#FF9E5E"); p.SunIntensity = 1.5f; p.AmbientColor = Hex("#7E6E78"); p.ShadowTint = Hex("#4A3E58");
+                    // (The fill #7E6E78 was tuned before the globals went linear (LEARNINGS G17). Sent right, with the sun
+                    // 4 degrees up and the corn's shadow over the road, it left the road nearly black in Unity, L* 0.3 to
+                    // 1.2 by the car, where frame 1's road is 37 and its car 22 (Unity tour4, 14 Dec 2026). #CAB0C0, the
+                    // same lilac 1.6 times as bright, puts the car at 22 and the road at 15 to 26 in the preview.)
+                    p.SunColor = Hex("#FF9E5E"); p.SunIntensity = 1.5f; p.AmbientColor = Hex("#CAB0C0"); p.ShadowTint = Hex("#4A3E58");
                     p.SunDirection = new Vector3(0.9965f, -0.0698f, 0.0348f); p.FogColor = Hex("#9A8488");
                     p.GradeTint = Hex("#FFF0E6"); p.GradeSaturation = 0.9f; p.Exposure = 0.95f; p.Contrast = 1.15f;
                     p.FogStart = 250f; p.FogEnd = 6000f; p.Stars = 0f; p.Headlights = false;
