@@ -604,6 +604,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* place the key light for the views the player sees most (the chase camera behind the car) and for the page's panel, and check both on every stretch of road that turns.
 - *Covers:* pages 6 and 7 (page 7's panel is at dawn, lit by its own sun). Seen in the preview (page 6 at 1,144, 4,100 and 4,450 m chase and 4,800 and 5,150 m panel; page 7 at 968 m). Not yet seen in Unity.
 
+**G29. Page 4's supercell a weave of thin streaks (14 Dec 2026).**
+- *What:* page 4's storm sky, from the chase camera, was a busy weave of thin wavy streaks with pale gaps between them, where frame 4 has a heavy roof of a few huge, rounded, dark lobes.
+- *Why:* the storm's roof was one flat plane of noise 0.9 km up. The chase camera looks along the plain, 0 to 20 degrees up, where a flat plane is seen nearly edge-on: a lobe 1 km across stood a tenth as tall on screen as it was wide. Its cells were small (2.4 km) and lit sharply along every rim, so each lobe drew a pale line.
+- *Fix:* in `ComicSkyPaint.cginc`, the storm's lobes hang below its base, up to half its height, found by stepping up through four planes from the lowest. This is the method the fair-weather heaps use to rise. The cells are 3.6 km and the rims lit more softly. The other cloud kinds draw exactly as before (page 2's sky unchanged to the pixel).
+- *Rule:* a cloud layer seen near the horizon needs depth, not only a pattern on a plane: look at a sky from the camera the player has, not from above.
+- *Covers:* page 4 (the chase camera and its panel, where the roof now sweeps across the sky in banded shelves, the "mothership" shape real supercells have). Seen in the preview (page 4 at 1,200 and 2,500 m chase, 3,600 m panel). Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**
