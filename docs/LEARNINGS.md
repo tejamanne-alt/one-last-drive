@@ -502,9 +502,9 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 **G14. Headlights washed nearby cars white (14 Dec 2026).**
 - *What:* in the owner's night video (page 7), raiders ahead were lit cream, and a gang car's lamps behind lit the player's blue Coronet white up to its seats.
 - *Why:* each headlight was a round spot that lit everything in its cone alike, and its falloff gave a car 5 m ahead five times the light of the road 20 m on.
-- *Fix:* `VehicleView.LowBeam`: a dipped beam as the spot's cookie, cut off just above level, strongest just under the cut-off toward the road far ahead. Drawn first with row 0 at the cone's foot, it lit everything above level: the Unity check found a gang car's beam lighting the player's whole boot and seats. Unity projects a spot's cookie turned half round, so row 0 is now the top.
+- *Fix:* `VehicleView.LowBeam`: a dipped beam as the spot's cookie, cut off just above level, strongest just under the cut-off toward the road far ahead. Drawn first with row 0 at the cone's foot, it lit everything above level: the Unity check found a gang car's beam lighting the player's whole boot and seats. Unity projects a spot's cookie turned half round, so row 0 is now the top. Turned over, the light fell on the bumper and the road (Unity check of 2b8cf79), but the 4% left above the cut-off still paled the boot of a car 3 m ahead; it is 1.5% now, about what the European rules allow a real low beam.
 - *Rule:* a lamp is shaped like the real one before it is made brighter or dimmer. A texture Unity projects is checked in Unity the right way up before it is relied on.
-- *Covers:* every vehicle's headlights. The flipped beam is not yet seen in Unity.
+- *Covers:* every vehicle's headlights. The 1.5% spill is not yet seen in Unity.
 
 ## H. Audio
 
