@@ -287,6 +287,9 @@ tests, not played). The chase camera; the Stallion.
   the base's far lobes, the light from beyond showing between them, faintly streaked and leaning with the wind. Before,
   the whole band under the base was one pale even glow. In the panel the rain fills the left, and the gap on the right
   is where the panel's lightning fork stands (`PanelFreeze`).
+- **The open plain behind the panel, 14 Dec 2026:** the turnpike's pole line turns off 120 m before the Panel Run.
+  In Unity's freeze a telephone pole stood at the car's back with its wires across the storm, where frame 4 has open
+  plain and a low fence.
 - **The owner's models** (2 Dec 2026): the storm chasers' corrugated garage at Catoosa (`chaser_garage`), and five downed power poles (`power_pole_down`) fallen off the verge, their wires toward the shoulder, the lanes clear.
 - **Test:** `PlaythroughTests.Page4LightningSightIsCompletable`: about 2.6 minutes, 22 flashes, each with its thunder.
 
@@ -591,7 +594,10 @@ tests, not played). The chase camera; the Stallion.
   - The fishing boat waits off the end of the road, at the water line.
 - **The beach and the bluff** (14 Dec 2026; LEARNINGS G33): Santa Monica's beach runs 160 m from the water to the
   foot of the bluff (`RiverDef.Banks`, `ShoreRise`). It has dry rippled sand, a wrack line, wet sand that mirrors the
-  sky, and surf coming in, with six lifeguard towers on the sand (`lifeguard_tower`). The bluff rises at 0.7, and the
+  sky, and surf coming in, with six lifeguard towers on the sand (`lifeguard_tower`). From the chase camera the sand
+  was one flat mauve sheet (Unity check, 14 Dec 2026), so it now has what a low sun picks out: hummocks a few metres
+  across, churned patches, the damp sand below the last tide, two older high-water lines, and a lifeguard truck's ruts
+  along the beach (`OLD_PaintSand`, placed in metres from the water). The bluff rises at 0.7, and the
   pier leaves from its top. A row of tall fan palms runs along the top for 1.4 km each side, as Palisades Park has. Nothing stands between the panel camera and the road
   (`LevelDef.ClearPanelView`).
 - **San Bernardino's dealership** is the owner's model too.
