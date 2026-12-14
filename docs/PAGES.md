@@ -265,7 +265,8 @@ tests, not played). The chase camera; the Stallion.
   green, so the grass reads brown.
 - **The sky and horizon, 14 Dec 2026** (frame 4): the supercell's base hangs in great dark lobes, each lit along its
   far edge by the light coming in under the storm, with teal light in the breaks and low down
-  (`OLD_SkyClouds`). The horizon is low rolling ridges in dark slate (`LandDef.Breaks`, and the storm's own
+  (`OLD_SkyClouds`). The lobes hang below the base with depth, so from the chase camera the roof is a few huge banded
+  shelves, not streaks (LEARNINGS G29). The horizon is low rolling ridges in dark slate (`LandDef.Breaks`, and the storm's own
   silhouettes in `Palette.Land`). The plains' flat-topped mesas stood there before, lit as a dusty pink cliff.
 - **The owner's models** (2 Dec 2026): the storm chasers' corrugated garage at Catoosa (`chaser_garage`), and five downed power poles (`power_pole_down`) fallen off the verge, their wires toward the shoulder, the lanes clear.
 - **Test:** `PlaythroughTests.Page4LightningSightIsCompletable`: about 2.6 minutes, 22 flashes, each with its thunder.

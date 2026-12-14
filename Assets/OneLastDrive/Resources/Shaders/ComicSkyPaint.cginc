@@ -116,7 +116,7 @@ float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
     // horizon the clouds crowd into thin far bands as real ones do (a flat plane ran off to infinity there).
     float h = _Clouds.w * 1000.0;
     float e = max(d.y, 0.0);
-    float cell = kind < 0.5 ? 2600.0 : heaps ? 1900.0 : storm ? 2400.0 : deck ? 1500.0 : 3200.0;
+    float cell = kind < 0.5 ? 2600.0 : heaps ? 1900.0 : storm ? 3600.0 : deck ? 1500.0 : 3200.0;
     float2 wind = float2(0.8, 0.6), across = float2(-0.6, 0.8);
     // Layers lie in long rolls across the wind, cirrus in longer fibres; heaps and decks every way alike.
     float2 stretch = kind < 0.5 ? float2(0.45, 1.3) : wisps ? float2(0.3, 2.2) : float2(1.0, 1.0);
@@ -125,14 +125,22 @@ float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
 
     // A heap is a mound on the layer: from below its flat base, and toward the horizon its sides and lit tops above it,
     // found by stepping up through the layer (a mound's height is how far its noise stands over the threshold).
-    float rise = heaps ? 0.8 * h : 0.0;
+    // A storm's lobes hang under its base instead (frame 4's supercell): a ray from below meets the lowest first, so
+    // the planes are tried from the bottom up, each lower one needing a stronger lump, and the first that holds one is
+    // the lobe seen. (On one flat plane, the chase camera, looking along the plain under it, saw the lobes squashed
+    // into thin streaks; owner, 14 Dec 2026: "Don't miss the details of each asset.") Its lobes are few and huge, as
+    // frame 4's are: 3.6 km cells, lit softly along their rims (at 2.4 km, lit sharply, the roof was a busy weave of
+    // small pale streaks).
+    float rise = heaps ? 0.8 * h : 0.0, hang = storm ? 0.5 * h : 0.0;
     float hitZ = 0.0, n = 0.0, px = 1.0;
     float2 q = 0.0;
+    bool found = false;
     [unroll] for (int k = 0; k < 4; k++)
     {
-        if (k == 0 || (heaps && hitZ < 0.5))
+        if (!found)
         {
-            float z = rise * k / 4.0;
+            float below = storm ? (3 - k) / 3.0 : 0.0;     // a storm plane's depth under the base, 1 the lowest
+            float z = heaps ? rise * k / 4.0 : -hang * below;
             float t = (h + z) / (e + (h + z) / 60000.0);
             float2 m = d.xz * t;
             float2 qk = (float2(dot(m, wind), dot(m, across)) + drift) / cell * stretch;
@@ -140,15 +148,17 @@ float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
             qk += (float2(OLD_SkyNoise(qk * 0.45 + 3.7), OLD_SkyNoise(qk * 0.45 + 8.1)) - 0.5) * 1.1
                 + (float2(OLD_SkyNoise(qk * 1.9 + 1.3), OLD_SkyNoise(qk * 1.9 + 5.9)) - 0.5) * 0.3;
             float nk = OLD_CloudFbm(qk, pxk, 0, 3, 0.0);
-            float need = thresh + (1.0 - thresh) * 0.75 * k / 4.0;
-            if (k == 0 || nk > need) { q = qk; px = pxk; n = nk; hitZ = k == 0 ? 0.0 : k / 4.0 + 0.25; if (k > 0) thresh = need; }
+            float need = thresh + (1.0 - thresh) * (heaps ? 0.75 * k / 4.0 : 0.4 * below);
+            bool take = heaps ? k == 0 || nk > need : nk > need || below == 0.0;
+            if (take) { q = qk; px = pxk; n = nk; hitZ = heaps ? (k == 0 ? 0.0 : k / 4.0 + 0.25) : below; thresh = need; }
+            found = heaps ? hitZ >= 0.5 : take;
         }
     }
     // The detail: smaller lumps on the heaps' and storm's surfaces, fibres in the cirrus.
     // A storm's lumps are bigger, from the second octave, so its edge is scalloped into lobes (billowed, they average
     // about 0.6, not a half).
     int lumpsFrom = storm ? 2 : 3;
-    float lumps = storm ? 0.34 : heaps ? 0.3 : 0.24;
+    float lumps = storm || heaps ? 0.3 : 0.24;
     float mass = n;     // the big shapes alone
     n += (OLD_CloudFbm(q, px, lumpsFrom, 6, heaps || deck ? (storm ? 1.0 : 0.8) : 0.0) - (storm ? 0.6 : 0.5)) * lumps;
     float t0 = h / (e + h / 60000.0);
@@ -168,7 +178,7 @@ float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
     // Frame 4's supercell: its base hangs in great lobes, each catching the light that comes in under the storm along
     // its far edge, low in the view, and dark in its thick core. (Shaded as the rain deck is, it read as a mottled grey
     // blanket.)
-    if (storm) lit = saturate((n - n2) * 9.0 + 0.3) * (1.0 - 0.7 * smoothstep(thresh + 0.04, thresh + 0.22, mass));
+    if (storm) lit = saturate((n - n2) * 6.5 + 0.3) * (1.0 - 0.7 * smoothstep(thresh + 0.04, thresh + 0.22, mass));
 
     // A storm's or a rain deck's underside lifts toward the horizon, where the light comes in under it (frames 3 and 4).
     if (deck) body *= 1.0 - smoothstep(0.1, 0.0, e) * (kind > 2.5 ? 0.75 : 0.45);
