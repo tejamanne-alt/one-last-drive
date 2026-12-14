@@ -204,6 +204,18 @@ namespace OneLastDrive.Game
                     for (int f = 0; f < frames; f++)
                     {
                         if (Arg("-diagNoGang") != null) foreach (var gu in session.Sim.Gangs.Units) gu.Removed = true;   // DIAG: no gang cars
+                        if (Arg("-diagGangAhead") != null)   // DIAG: hold the first gang car this many metres ahead of the player
+                        {
+                            var pl = session.Sim.Player;
+                            foreach (var gu in session.Sim.Gangs.Units)
+                            {
+                                if (!gu.Active) continue;
+                                var at = pl.ToWorld(new System.Numerics.Vector2(0f, FloatArg("-diagGangAhead", 8f) + pl.Spec.HalfLength + gu.Body.Spec.HalfLength));
+                                gu.Body.Position = new System.Numerics.Vector3(at.X, pl.Position.Y, at.Y);
+                                gu.Body.Yaw = pl.Yaw; gu.Body.Velocity = pl.Velocity; gu.Body.YawRate = 0f;
+                                break;
+                            }
+                        }
                         DiagPin(session);   // DIAG
                         session.Update(Time.captureDeltaTime, false);
                         yield return null;
