@@ -1041,6 +1041,338 @@ def build_lifeguard_tower():
     return finish("lifeguard_tower", "Lifeguard Tower", "landmark", solid=False, footprint=(3.2, 8.5))
 
 
+# ---------------------------------------------------------------------------
+# Chicago's blocks (page 1): the city from the Skyway out to its skyline. Frame 1 has streets of brick to the horizon
+# under the towers, where the panel showed green fields (review of 14 Dec 2026; owner: "Improve the landscape art for
+# all the levels ... Don't miss the details of each asset"). Each model is a whole block side or a works, laid on the
+# city's grid by Core (TownPlan.LayCity), seen from 70 m to 1.5 km: brick and windows, cornices, back porches and
+# rooftop tanks, under 1000 triangles whole (SceneryView keeps a cheap model whole to 50 of its heights), and a far
+# version ("Body.LOD2") of its walls and windows beyond. A row's lot runs from its street (-Y) to its alley (+Y).
+
+CHI = {
+    "red": "#8E3B2A", "red2": "#9A4733", "brown": "#6B4233", "common": "#B5845C", "buff": "#C9B089", "grey": "#B5AE9F",
+    "trim": "#D9D1BF", "sash": "#E3DCCB", "tar": "#3E3C3A", "porch": "#8F877B", "porch2": "#6F7B78", "door": "#4A3428",
+    "shingle": "#4B4541", "shingle2": "#5A4036", "zinc": "#9A9C98", "rust": "#7E4A33", "concrete": "#A8A397",
+    "iron": "#2E2F30", "tank": "#6E5A48", "white": "#D8D4C8", "pale": "#B9BBB5",
+}
+LOT = 18.5          # half a lot's depth, street line to alley
+
+
+def _pane(b, corner, u, v, n, color=CHI["sash"], cell="window", part=GLASS):
+    """One quad 3 cm proud of a wall: a window (the atlas's sash in it), a door, a shop front. corner + u + v spans it,
+    n is the wall's outward normal."""
+    c = Vector(corner) + Vector(n) * 0.03
+    u, v = Vector(u), Vector(v)
+    b.quad(c, c + u, c + u + v, c + v, expect=n, color=color, cell=cell, part=part)
+
+
+def _windows_y(b, x0, x1, n_bays, zs, h, y, facing, w=0.95):
+    """A row of windows on a wall at plane y facing -Y (-1) or +Y (+1): n_bays across x0..x1, one per floor at each z."""
+    for z in zs:
+        for k in range(n_bays):
+            cx = x0 + (x1 - x0) * (k + 0.5) / n_bays
+            _pane(b, (cx - w / 2, y, z), (w, 0, 0), (0, 0, h), (0, facing, 0))
+
+
+def _windows_x(b, y0, y1, n_bays, zs, h, x, facing, w=0.9):
+    for z in zs:
+        for k in range(n_bays):
+            cy = y0 + (y1 - y0) * (k + 0.5) / n_bays
+            _pane(b, (x, cy - w / 2, z), (0, w, 0), (0, 0, h), (facing, 0, 0))
+
+
+def _flat(b, f, x0, w, floors, wall, bay, ends, far):
+    """A Chicago two- or three-flat on its lot: brick over a half-sunk garden flat, the first floor up a stoop, a
+    greystone's full-height bay or a flat front with three windows a floor, a pressed-metal cornice over the parapet,
+    and out the back the wooden porches stacked floor on floor with their stair, a door to each. `ends` the side walls
+    the gangway doesn't hide (-1 its left, 1 its right). Far: the walls and windows alone."""
+    y0, d, fh, base = -LOT + 4.0, 17.0, 3.2, 1.0
+    x1 = x0 + w
+    h = base + floors * fh + 0.3
+    par = h + (0.9 if not far else 0.6)
+    b.box_minmax((x0, y0, 0), (x1, y0 + d, h), color=wall, cell="grime",
+                 faces_attrs={"bottom": False, "top": {"color": CHI["tar"]}})
+    zs = [base + k * fh + 0.75 for k in range(floors)]
+    if bay:
+        bx0, bx1 = x0 + 0.5, x0 + 0.5 + 3.4
+        b.box_minmax((bx0, y0 - 0.9, 0), (bx1, y0, par - 0.1), color=wall, cell="grime", faces_attrs={"bottom": False, "back": False})
+        _windows_y(b, bx0, bx1, 2, zs, 1.7, y0 - 0.9, -1)
+        _windows_y(b, bx1 + 0.4, x1, 1, zs, 1.7, y0, -1)
+        door_x = bx1 + 0.4 + (x1 - bx1 - 0.4) / 2
+    else:
+        _windows_y(b, x0, x1, 3, zs[1:], 1.7, y0, -1)
+        _windows_y(b, x0, x0 + w * 2 / 3, 2, zs[:1], 1.7, y0, -1)
+        door_x = x0 + w * 5 / 6
+    # the front parapet over the roof and its cornice on brackets' depth
+    b.box_minmax((x0, y0, h), (x1, y0 + 0.35, par), color=wall, cell="grime", faces_attrs={"bottom": False})
+    _windows_y(b, x0 + 0.5, x1 - 0.5, 2, [0.25], 0.6, y0, -1, w=1.2)                  # the garden flat's windows
+    _windows_y(b, x0, x1, 2, zs, 1.6, y0 + d, 1)                                      # the back
+    for side in ends:
+        xx = x1 if side > 0 else x0
+        _windows_x(b, y0 + 1.5, y0 + d - 1.5, 4, zs, 1.5, xx, side)
+    if far:
+        return
+    b.box_minmax((x0 - 0.15, y0 - (1.35 if bay else 0.45), par - 0.45), (x1 + 0.15, y0 + 0.1, par),
+                 color=f["cornice"], cell="grime", faces_attrs={"back": False})
+    b.box_minmax((x0, y0 - 0.06, base + fh - 0.12), (x1, y0, base + fh + 0.1), color=CHI["trim"],
+                 faces_attrs={"back": False, "bottom": False})                         # a limestone belt course
+    # the stoop to the first floor and the door at its head
+    b.box_minmax((door_x - 0.85, y0 - 2.4, 0), (door_x + 0.85, y0, base), color=CHI["grey"], cell="grime",
+                 faces_attrs={"back": False, "bottom": False})
+    _pane(b, (door_x - 0.55, y0, base), (1.1, 0, 0), (0, 0, 2.4), (0, -1, 0), color=CHI["door"], cell="wood", part=P)
+    # the back porches: a deck to each floor on two posts, a rail round it, the stair zig-zagging up beside them
+    py0, py1, px0, px1 = y0 + d, y0 + d + 2.8, x0 + 0.4, x0 + w * 0.62
+    for x in (px0 + 0.1, px1 - 0.1):
+        b.box_minmax((x - 0.1, py1 - 0.2, 0), (x + 0.1, py1, h - 0.4), color=f["porch"], cell="wood")
+    for k in range(floors):
+        z = base + k * fh
+        b.box_minmax((px0, py0, z - 0.2), (px1, py1, z), color=f["porch"], cell="wood")
+        _pane(b, (px0, py1, z), (px1 - px0, 0, 0), (0, 0, 1.0), (0, 1, 0), color=f["porch"], cell="wood", part=P)   # its rail
+        _pane(b, (px0 + 0.4, py0, z), (0.95, 0, 0), (0, 0, 2.2), (0, 1, 0), color=CHI["door"], cell="wood", part=P)
+        b.beam((px1 + 0.5, py0 + 0.6, z - fh + 0.1 if k else 0.05), (px1 + 0.5, py1 - 0.3, z), 0.9, depth=0.18,
+               color=f["porch"], cell="wood")
+    b.box_minmax((x1 - 1.6, y0 + d * 0.55, h), (x1 - 0.9, y0 + d * 0.55 + 0.7, h + 1.3), color=wall, cell="grime",
+                 faces_attrs={"bottom": False})                                         # the chimney
+
+
+FLATS = {
+    "city_flats": dict(walls=[CHI["red"], CHI["grey"], CHI["brown"], CHI["red2"], CHI["common"]], floors=[2, 3, 2, 3, 2],
+                       bays=[False, True, False, True, False], cornice=CHI["zinc"], porch=CHI["porch"]),
+    "city_flats_buff": dict(walls=[CHI["buff"], CHI["common"], CHI["grey"], CHI["red"], CHI["buff"]], floors=[3, 2, 3, 3, 2],
+                            bays=[True, False, True, False, False], cornice=CHI["iron"], porch=CHI["porch2"]),
+}
+
+
+def _flats_row(name, far):
+    f = FLATS[name]
+    b = MeshBuilder()
+    widths = [8.0, 8.6, 7.6, 9.2, 7.8]
+    gap = (44.0 - sum(widths)) / (len(widths) - 1)
+    x = -22.0
+    for i, w in enumerate(widths):
+        ends = ([-1] if i == 0 else []) + ([1] if i == len(widths) - 1 else [])
+        _flat(b, f, x, w, f["floors"][i], f["walls"][i], f["bays"][i], ends, far)
+        x += w + gap
+    return b
+
+
+def _build_flats(name, display):
+    _flats_row(name, False).to_object("Body")
+    _flats_row(name, True).to_object("Body.LOD2")
+    return finish(name, display, "building", footprint=(44.0, 2 * LOT), extra={"city": True})
+
+
+@model(KIT)
+def build_city_flats():
+    """A block side of two- and three-flats in red brick and greystone (Chicago's South Side)."""
+    return _build_flats("city_flats", "Chicago Flats")
+
+
+@model(KIT)
+def build_city_flats_buff():
+    """A block side of three- and two-flats in buff and common brick."""
+    return _build_flats("city_flats_buff", "Chicago Flats (Buff)")
+
+
+def _bungalow(b, x0, w, wall, roof, far):
+    """A Chicago bungalow: a storey and a half of brick on a raised basement, a low hipped roof, the octagonal bay to
+    the street, the entry up a stoop at its front corner; a frame garage on the alley behind. Far: its walls, roof and
+    windows."""
+    y0, d, eave, o = -LOT + 6.0, 15.5, 4.3, 0.45
+    x1, cx = x0 + w, x0 + w / 2
+    ridge = eave + 2.0
+    b.box_minmax((x0, y0, 0), (x1, y0 + d, eave), color=wall, cell="grime", faces_attrs={"bottom": False, "top": False})
+    e0, e1, f0, f1 = x0 - o, x1 + o, y0 - o, y0 + d + o
+    r0, r1 = (cx, f0 + (w / 2 + o) * 0.9, ridge), (cx, f1 - (w / 2 + o) * 0.9, ridge)
+    b.tri((e0, f0, eave), (e1, f0, eave), r0, expect=(0, -1, 1), color=roof, cell="grime")         # the hips
+    b.tri((e1, f1, eave), (e0, f1, eave), r1, expect=(0, 1, 1), color=roof, cell="grime")
+    b.quad((e0, f0, eave), r0, r1, (e0, f1, eave), expect=(-1, 0, 1), color=roof, cell="grime")     # the long slopes
+    b.quad((e1, f0, eave), (e1, f1, eave), r1, r0, expect=(1, 0, 1), color=roof, cell="grime")
+    # The bay: three faces out to the street, windows in each, its own low roof.
+    bw, bf, bd = 3.8, 2.6, 1.1
+    pts = [(cx - bw / 2, y0), (cx - bf / 2, y0 - bd), (cx + bf / 2, y0 - bd), (cx + bw / 2, y0)]
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        n = Vector((by - ay, -(bx - ax), 0)).normalized()
+        b.quad((ax, ay, 0), (bx, by, 0), (bx, by, eave - 0.4), (ax, ay, eave - 0.4), expect=n, color=wall, cell="grime")
+        L = (Vector((bx, by, 0)) - Vector((ax, ay, 0)))
+        _pane(b, Vector((ax, ay, 1.6)) + L * 0.12, L * 0.76, (0, 0, 1.7), n)
+    apex = (cx, y0 - 0.1, eave + 0.25)
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        b.tri((ax, ay, eave - 0.4), (bx, by, eave - 0.4), apex, expect=(0, -1, 1), color=roof, cell="grime")
+    _windows_x(b, y0 + 2.0, y0 + d - 1.5, 3, [1.6], 1.5, x0, -1)
+    _windows_x(b, y0 + 2.0, y0 + d - 1.5, 3, [1.6], 1.5, x1, 1)
+    _windows_y(b, x0, x1, 2, [1.6], 1.5, y0 + d, 1)
+    if far:
+        return
+    _windows_y(b, x0 + 0.6, x1 - 0.6, 2, [0.25], 0.55, y0, -1, w=1.1)                 # the basement's
+    sx = x1 - 1.0
+    b.box_minmax((sx - 0.8, y0 - 2.2, 0), (sx + 0.8, y0, 1.1), color=CHI["grey"], cell="grime",
+                 faces_attrs={"back": False, "bottom": False})
+    _pane(b, (sx - 0.5, y0, 1.1), (1.0, 0, 0), (0, 0, 2.2), (0, -1, 0), color=CHI["door"], cell="wood", part=P)
+    b.box_minmax((x0 + 0.6, y0 + d * 0.6, eave), (x0 + 1.3, y0 + d * 0.6 + 0.7, ridge + 0.6), color=wall, cell="grime",
+                 faces_attrs={"bottom": False})
+    # the garage on the alley: clapboard, a gable roof, its door to the alley
+    gx0, gx1, gy0, gy1, gh = x0 + 0.5, x0 + 6.5, LOT - 7.0, LOT - 0.6, 2.7
+    b.box_minmax((gx0, gy0, 0), (gx1, gy1, gh), color=CHI["porch"], cell="siding", faces_attrs={"bottom": False, "top": False})
+    gc, gr = (gx0 + gx1) / 2, gh + 1.2
+    b.quad((gx0 - 0.2, gy0, gh), (gc, gy0, gr), (gc, gy1, gr), (gx0 - 0.2, gy1, gh), expect=(-1, 0, 1), color=roof, cell="grime")
+    b.quad((gc, gy0, gr), (gx1 + 0.2, gy0, gh), (gx1 + 0.2, gy1, gh), (gc, gy1, gr), expect=(1, 0, 1), color=roof, cell="grime")
+    for y, n in ((gy0, -1), (gy1, 1)):
+        b.tri((gx0, y, gh), (gx1, y, gh), (gc, y, gr), expect=(0, n, 0), color=CHI["porch"], cell="siding")
+    _pane(b, (gx0 + 0.6, gy1, 0.02), (4.8, 0, 0), (0, 0, 2.2), (0, 1, 0), color=CHI["sash"], cell="siding", part=P)
+
+
+def _bungalow_row(far):
+    b = MeshBuilder()
+    walls = [CHI["common"], CHI["red"], CHI["brown"], CHI["red2"]]
+    roofs = [CHI["shingle"], CHI["shingle2"], CHI["shingle"], CHI["tar"]]
+    w, gap = 9.4, 1.8
+    for i in range(4):
+        _bungalow(b, -22.0 + i * (w + gap), w, walls[i], roofs[i], far)
+    return b
+
+
+@model(KIT)
+def build_city_bungalows():
+    """A block side of Chicago bungalows, the city's commonest house, each with its garage on the alley."""
+    _bungalow_row(False).to_object("Body")
+    _bungalow_row(True).to_object("Body.LOD2")
+    return finish("city_bungalows", "Chicago Bungalows", "building", footprint=(44.0, 2 * LOT), extra={"city": True})
+
+
+def _tall_block(far):
+    """A six-storey brick block on an arterial's corner: shop fronts under a sign band, five floors of windows, a
+    cornice, and on the roof the wooden water tank on its steel legs and the lift's penthouse; a fire escape down the
+    side street's wall."""
+    b = MeshBuilder()
+    W, D, g, fh = 30.0, 24.0, 4.5, 3.3
+    x0, x1, y0, y1 = -W / 2, W / 2, -D / 2, D / 2
+    h = g + 5 * fh
+    b.box_minmax((x0, y0, 0), (x1, y1, h + 1.0), color=CHI["red"], cell="grime",
+                 faces_attrs={"bottom": False, "top": {"color": CHI["tar"]}})
+    zs = [g + k * fh + 0.7 for k in range(5)]
+    _windows_y(b, x0, x1, 9, zs, 1.9, y0, -1, w=1.3)
+    _windows_y(b, x0, x1, 5, zs, 1.9, y1, 1, w=1.3)
+    _windows_x(b, y0, y1, 7, zs, 1.9, x0, -1, w=1.3)
+    _windows_x(b, y0, y1, 7, zs, 1.9, x1, 1, w=1.3)
+    for k in range(4):                                                                   # the shop fronts
+        sx = x0 + 1.0 + k * 7.1
+        _pane(b, (sx, y0, 0.3), (6.0, 0, 0), (0, 0, 3.0), (0, -1, 0), color=CHI["sash"])
+    for k in range(3):
+        sy = y0 + 1.0 + k * 7.6
+        _pane(b, (x1, sy, 0.3), (0, 6.4, 0), (0, 0, 3.0), (1, 0, 0), color=CHI["sash"])
+    # the roof: the water tank on its legs, its conical cap
+    tx, ty, tz = x0 + 7.0, y1 - 7.0, h + 1.0
+    for dx in (-1.5, 1.5):
+        for dy in (-1.5, 1.5):
+            b.box((tx + dx, ty + dy, tz + 1.6), (0.25, 0.25, 3.2), color=CHI["iron"])
+    b.frustum((tx, ty, tz + 3.2), (tx, ty, tz + 7.0), 2.3, 2.3, 10 if far else 14, caps=False, smooth=True, color=CHI["tank"], cell="wood")
+    b.frustum((tx, ty, tz + 7.0), (tx, ty, tz + 8.3), 2.45, 0.15, 10 if far else 14, caps=True, smooth=True, color=CHI["tar"])
+    b.box_minmax((x1 - 8.0, y0 + 6.0, h + 1.0), (x1 - 3.5, y0 + 10.5, h + 4.2), color=CHI["red"], cell="grime",
+                 faces_attrs={"bottom": False, "top": {"color": CHI["tar"]}})
+    if far:
+        return b
+    b.box_minmax((x0 - 0.3, y0 - 0.3, h), (x1 + 0.3, y0 + 0.4, h + 1.0), color=CHI["zinc"], cell="grime",
+                 faces_attrs={"back": False})                                             # the cornice, front and side
+    b.box_minmax((x1 - 0.4, y0, h), (x1 + 0.3, y1 + 0.3, h + 1.0), color=CHI["zinc"], cell="grime",
+                 faces_attrs={"right": False})
+    b.box_minmax((x0, y0 - 0.15, 3.4), (x1, y0, 4.3), color=CHI["trim"], faces_attrs={"back": False})   # the sign band
+    b.box_minmax((x1, y0, 3.4), (x1 + 0.15, y1, 4.3), color=CHI["trim"], faces_attrs={"right": False})
+    # The fire escape on the side street's wall: a landing to each floor, a rail, the stair slanting between.
+    ey0, ey1 = y0 + 9.0, y0 + 13.0
+    for k in range(5):
+        z = g + k * fh
+        b.box_minmax((x1, ey0, z - 0.1), (x1 + 1.2, ey1, z), color=CHI["iron"])
+        b.box_minmax((x1 + 1.12, ey0, z), (x1 + 1.2, ey1, z + 1.0), color=CHI["iron"], faces_attrs={"top": False, "bottom": False})
+        if k:
+            b.beam((x1 + 0.6, ey0 + 0.3, z - fh), (x1 + 0.6, ey1 - 0.4, z), 0.7, depth=0.12, color=CHI["iron"])
+    return b
+
+
+@model(KIT)
+def build_city_block_tall():
+    """A six-storey brick block, shops below and a water tank on the roof, at an arterial's corners."""
+    _tall_block(False).to_object("Body")
+    _tall_block(True).to_object("Body.LOD2")
+    return finish("city_block_tall", "Chicago Corner Block", "building", footprint=(30.0, 24.0), extra={"city": True})
+
+
+def _works_hall(far):
+    """A steel works' shed by the Calumet: a long hall in rusted corrugated sheet over a concrete plinth, glazing along
+    its eaves, a sawtooth roof of north lights, two loading doors, and at one end its brick stack."""
+    b = MeshBuilder()
+    W, D, H = 64.0, 30.0, 13.0
+    x0, x1, y0, y1 = -W / 2, W / 2, -D / 2, D / 2
+    b.box_minmax((x0, y0, 0), (x1, y1, 2.4), color=CHI["concrete"], cell="grime", faces_attrs={"bottom": False, "top": False})
+    b.box_minmax((x0, y0, 2.4), (x1, y1, H), color=CHI["rust"], cell="flat" if far else "corrugated", tile=None if far else 4.5,
+                 faces_attrs={"bottom": False, "top": False})
+    for y, n in ((y0, -1), (y1, 1)):                                                     # the glazing under the eaves
+        if far:
+            _pane(b, (x0 + 1.0, y, H - 3.4), (W - 2.0, 0, 0), (0, 0, 2.2), (0, n, 0), color=CHI["pale"], cell="flat")
+        else:
+            b.grid((x0 + 1.0, y + 0.03 * n, H - 3.4), (W - 2.0, 0, 0), (0, 0, 2.2), 20, 1, expect=(0, n, 0),
+                   color=CHI["sash"], cell="window", part=GLASS)
+    for k in range(2):                                                                   # the loading doors
+        _pane(b, (x0 + 10.0 + k * 30.0, y0, 0.02), (7.0, 0, 0), (0, 0, 6.5), (0, -1, 0), color=CHI["zinc"], cell="corrugated", part=P)
+    # The sawtooth: five teeth across the depth, each a glazed upright facing +Y and a slope falling back to the next.
+    teeth, rise = 5, 3.0
+    step = D / teeth
+    for k in range(teeth):
+        ya, yb = y0 + k * step, y0 + (k + 1) * step
+        b.quad((x0, ya, H), (x1, ya, H), (x1, yb, H + rise), (x0, yb, H + rise), expect=(0, -1, 1), color=CHI["zinc"], cell="grime")
+        _pane(b, (x1, yb, H), (-W, 0, 0), (0, 0, rise), (0, 1, 0), color=CHI["pale"], cell="flat" if far else "window",
+              part=GLASS)
+        for x, n in ((x0, -1), (x1, 1)):
+            b.tri((x, ya, H), (x, yb, H), (x, yb, H + rise), expect=(n, 0, 0), color=CHI["rust"], cell="grime")
+    sx, sy = x1 - 5.0, y1 + 4.0
+    b.frustum((sx, sy, 0), (sx, sy, 44.0), 2.1, 1.4, 8 if far else 12, caps=True, smooth=True, color=CHI["red"], cell="grime")
+    if not far:
+        for z in (30.0, 42.5):
+            b.frustum((sx, sy, z), (sx, sy, z + 0.6), 1.75, 1.7, 12, caps=False, smooth=True, color=CHI["iron"])
+        for k in range(3):                                                               # ventilators on the ridges
+            b.box((x0 + 14.0 + k * 18.0, y0 + 2.5 * step, H + rise + 0.6), (1.4, 1.4, 1.2), color=CHI["zinc"])
+    return b
+
+
+@model(KIT)
+def build_city_hall():
+    """A steel works' shed on the Calumet: rusted sheet, north-light roof, a brick stack."""
+    _works_hall(False).to_object("Body")
+    _works_hall(True).to_object("Body.LOD2")
+    return finish("city_hall", "Calumet Works Shed", "building", footprint=(64.0, 38.0), extra={"city": True})
+
+
+def _tank_farm(far):
+    """A tank farm on the river: three storage tanks, white, pale and rust-streaked, with their low conical roofs, a
+    stair round each, a pipe between them on its rack, inside a low concrete bund."""
+    b = MeshBuilder()
+    tanks = [(-12.0, -2.0, 10.5, 13.0, CHI["white"]), (11.0, -6.0, 8.0, 11.0, CHI["pale"]), (10.0, 12.5, 6.0, 9.0, CHI["rust"])]
+    for x, y, r, h, col in tanks:
+        n = 12 if far else (24 if r > 7 else 18)
+        b.frustum((x, y, 0), (x, y, h), r, r, n, caps=False, smooth=True, color=col, cell="grime")
+        b.frustum((x, y, h), (x, y, h + r * 0.12), r + 0.15, 0.4, n, caps=True, smooth=True, color=CHI["zinc"])
+        if not far:
+            for k in range(3):                                                           # the stair round its side
+                a0, a1 = 0.6 + k * 0.7, 0.6 + (k + 1) * 0.7
+                p0 = (x + math.cos(a0) * (r + 0.6), y + math.sin(a0) * (r + 0.6), max(0.1, h * k / 3))
+                p1 = (x + math.cos(a1) * (r + 0.6), y + math.sin(a1) * (r + 0.6), h * (k + 1) / 3)
+                b.beam(p0, p1, 0.9, depth=0.15, color=CHI["iron"])
+    if not far:
+        b.beam((-1.5, -2.0, 4.5), (3.0, -5.0, 4.5), 0.6, depth=0.6, color=CHI["iron"])
+        b.beam((10.5, 1.8, 4.0), (10.2, 6.6, 4.0), 0.5, depth=0.5, color=CHI["iron"])
+        for (ax, ay), (bx, by) in zip([(-24, -16), (21, -16), (21, 21), (-24, 21)], [(21, -16), (21, 21), (-24, 21), (-24, -16)]):
+            b.beam((ax, ay, 0.6), (bx, by, 0.6), 0.4, depth=1.2, color=CHI["concrete"], cell="grime")
+    return b
+
+
+@model(KIT)
+def build_city_tanks():
+    """Three storage tanks in their bund, by the river (the Calumet's tank farms)."""
+    _tank_farm(False).to_object("Body")
+    _tank_farm(True).to_object("Body.LOD2")
+    return finish("city_tanks", "Calumet Tank Farm", "landmark", footprint=(46.0, 38.0), extra={"city": True})
+
+
 @model(KIT)
 def build_oil_slick_decal():
     b = MeshBuilder()

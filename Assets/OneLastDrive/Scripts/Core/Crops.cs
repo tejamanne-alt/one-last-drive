@@ -11,7 +11,8 @@ namespace OneLastDrive.Core
     /// height, nothing beyond a cornfield's first rows shows over 2.7 m corn; so along both sides of the main road the
     /// first cornfield out is planted with corn_patch two deep, turned to the field's own rows, from where it starts
     /// (past its grass margin) out to 600 m. None in a town, on rough ground, on a section road, or where the level has
-    /// planted its own corn already. From a random sequence of its own.
+    /// planted its own corn already, and none on a page whose road runs through a city (page 1's Chicago: the corn
+    /// stood in walls along the expressway, between it and the city's first streets). From a random sequence of its own.
     /// </summary>
     public static class Crops
     {
@@ -21,6 +22,7 @@ namespace OneLastDrive.Core
         public static List<ScenePiece> Plan(LevelDef def, Landscape land)
         {
             var pieces = new List<ScenePiece>();
+            if (def.Land != null && def.Land.CityTo > def.Land.CityFrom) return pieces;
             var main = def.Track.Main;
             var rng = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 131);
             // The level's own corn, bucketed by 8 m.

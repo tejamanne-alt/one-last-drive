@@ -184,7 +184,17 @@ On tight bends:
   degrees across, as the side camera's 34-degree lens sees them; broad swells alone read as one flat band.
 - **A city's skyline** on the horizon (`LandDef.SkylineFrom`, `SkylineTo`): tower silhouettes across a range of
   bearings, in the middle layer of the horizon, so the city stands at that bearing wherever the car is (page 1's
-  Chicago, until it has a model).
+  Chicago's towers).
+- **A city's streets** (`LandDef.CityFrom`, `CityTo`; `TownPlan.LayCity`): the city between the road and its skyline,
+  on the land's own grid. Blocks are a quarter by a half of a section (100 by 200 m), so the section roads fall on
+  its streets. Each block side is one row, picked by neighbourhood (a value noise 800 m across): two- and three-flats
+  in red or buff brick (`city_flats`, `city_flats_buff`) or brick bungalows with their garages on the alley
+  (`city_bungalows`). Six-storey blocks with roof water tanks stand on the corners where the half-mile streets cross,
+  and now and then along them (`city_block_tall`). Within 450 m of a river, works with sawtooth roofs and brick stacks
+  and tank farms (`city_hall`, `city_tanks`). Street trees, and a park of cottonwoods on one block in 25. The city's
+  ground is painted as lots (`Landscape.CityAt`), which keeps fields, verges and scenery out of it; past CityTo the
+  horizon's near layer is low roofs with gaps for the streets (`HorizonPlan.Roofs`), not trees; and no corn is
+  planted along a city page's road. Page 1: 50 m to 1.5 km, about 6,850 blocks.
 - **The city is painted as a city** (kind 3 in `ComicHorizonPaint.cginc`), in two depths: a denser block of lower
   towers 3 km out, paler in the haze, and downtown 2.4 km out in front (`HorizonPlan.Towers`). Each building stands in
   its own slot (1.2 degrees downtown, 0.8 behind; `Layer.Cell`). Most step back as they rise, once or twice, some

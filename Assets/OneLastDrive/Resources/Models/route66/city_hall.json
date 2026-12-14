@@ -1,0 +1,15 @@
+{
+  "name": "city_hall",
+  "kit": "route66",
+  "display_name": "Calumet Works Shed",
+  "size": [64.0, 44.0, 36.13],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Body.LOD2": [0.0, 0.0, 0.0]
+  },
+  "triangles": 500,
+  "footprint": [64.0, 38.0],
+  "category": "building",
+  "solid": true,
+  "city": true
+}

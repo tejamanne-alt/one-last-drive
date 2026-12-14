@@ -356,7 +356,9 @@ namespace OneLastDrive.Core
                     // cut-outs in the Unity tour of 14 Dec 2026).
                     Cells(Make(3000f, 0.5f, 1, 3, az => Towers(az, a0 - pad, a1 + pad, seed + 9, 0.8f, 0.6f)), 0.8f),
                     Cells(Make(2400f, 0.32f, 0, 3, az => Towers(az, a0, a1, seed + 5, 1.2f, 1f)), 1.2f),
-                    Make(2000f, 0.42f, 0, 1, az => TreeLine(az, seed + 1)),
+                    // In front, the city going on past its last blocks (LandDef.CityTo): low roofs, not a tree line.
+                    def.CityTo > def.CityFrom ? Cells(Make(2000f, 0.42f, 0, 3, az => Roofs(az, seed + 1)), 0.4f)
+                                              : Make(2000f, 0.42f, 0, 1, az => TreeLine(az, seed + 1)),
                 };
                 if (def.MillsTo > def.MillsFrom)
                     city.Insert(4, Cells(Make(2200f, 0.3f, 0, 3, az => Mills(az, def.MillsFrom * MathX.Deg2Rad, def.MillsTo * MathX.Deg2Rad, seed + 11)), 1.1f));
@@ -478,6 +480,20 @@ namespace OneLastDrive.Core
             float sample = Segments / 360f * cellDeg;                                          // samples to a slot
             if (r < 0.3f && x < w * 0.22f) return H * 1.06f;                                   // a lantern
             return r > 0.75f && x < 1f / sample ? H * 1.22f : H;                               // a mast, one sample wide
+        }
+
+        /// <summary>
+        /// The city's low roofs going on to the horizon (LandDef.CityTo): flats and works 8 to 22 m, one to a slot of
+        /// 0.4 degrees, a gap for a street now and then, and here and there a block of six or eight storeys.
+        /// </summary>
+        private static float Roofs(float az, int seed)
+        {
+            float u = az / (0.4f * MathX.Deg2Rad);
+            int slot = (int)System.Math.Floor(u);
+            float h = Landscape.Hash12(slot * 1.9f, seed * 0.43f);
+            if (h < 0.1f) return 2f;                                                             // a street
+            float tall = Landscape.Hash12(slot * 5.3f, seed * 0.31f);
+            return 8f + 14f * h * Wave(az, seed + 4, 40f) + (tall > 0.93f ? 18f : 0f);
         }
 
         /// <summary>

@@ -990,6 +990,38 @@ public class CoreTests
     }
 
     [Fact]
+    public void Page1sCityFillsTheGroundBetweenTheRoadAndTheTowers()
+    {
+        // Frame 1 has brick streets from the Skyway out to the towers, where the panel showed green fields until the
+        // review of 14 Dec 2026. The city's blocks stand from CityFrom to CityTo off the road, never in the Calumet or
+        // on a road, and fill the panel's side of the bridge; no corn grows in it.
+        var def = Level01Skyway.Build();
+        var land = new Landscape(def);
+        var city = new TownPlan(def, land).Pieces.FindAll(p => p.Model.StartsWith("city_"));
+        var end = def.Track.Main.Sample(def.EndMainS);
+        var r = def.Land.Rivers[0];
+        int behind = 0, bad = 0;
+        foreach (var p in city)
+        {
+            float off = land.OffRoad(p.X, p.Z);
+            var road = land.NearestRoad(p.X, p.Z, 30f);
+            if (off < def.Land.CityFrom || off > def.Land.CityTo || r.Distance(p.X, p.Z) < r.Half + 10f || (road.Found && road.Dist < 25f))
+            {
+                _out.WriteLine($"  {p.Model} at ({p.X:0}, {p.Z:0}): {off:0} m off the road, {r.Distance(p.X, p.Z) - r.Half:0} m from the water");
+                bad++;
+            }
+            // The panel camera looks across the deck to the side Panel.Side names; the blocks out to 1.5 km on it.
+            float across = (p.X - end.Position.X) * -end.Right.X * def.Panel.Side + (p.Z - end.Position.Z) * -end.Right.Y * def.Panel.Side;
+            if (across > 0f && Vector2.Distance(new Vector2(p.X, p.Z), new Vector2(end.Position.X, end.Position.Z)) < 1500f) behind++;
+        }
+        _out.WriteLine($"{city.Count} city blocks, {behind} within 1.5 km behind the panel's car");
+        Assert.Equal(0, bad);
+        Assert.InRange(city.Count, 3000, 12000);
+        Assert.True(behind > 400, "the city stands behind the bridge's top");
+        Assert.Empty(Crops.Plan(def, land));
+    }
+
+    [Fact]
     public void Page3EndsLookingThroughTheTrussOverTheRiver()
     {
         // docs/NINE_LEVELS.md, frame 3: the camera just outside the bridge's near truss, looking through its girders at the

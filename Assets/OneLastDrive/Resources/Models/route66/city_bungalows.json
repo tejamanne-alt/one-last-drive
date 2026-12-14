@@ -1,0 +1,15 @@
+{
+  "name": "city_bungalows",
+  "kit": "route66",
+  "display_name": "Chicago Bungalows",
+  "size": [43.9, 6.9, 32.63],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Body.LOD2": [0.0, 0.0, 0.0]
+  },
+  "triangles": 520,
+  "footprint": [44.0, 37.0],
+  "category": "building",
+  "solid": true,
+  "city": true
+}

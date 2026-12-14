@@ -303,6 +303,48 @@
       "solid": false
     },
     {
+      "name": "city_flats",
+      "display_name": "Chicago Flats",
+      "size": [44.3, 12.23, 22.23],
+      "footprint": [44.0, 37.0],
+      "category": "building"
+    },
+    {
+      "name": "city_flats_buff",
+      "display_name": "Chicago Flats (Buff)",
+      "size": [44.3, 12.23, 22.23],
+      "footprint": [44.0, 37.0],
+      "category": "building"
+    },
+    {
+      "name": "city_bungalows",
+      "display_name": "Chicago Bungalows",
+      "size": [43.9, 6.9, 32.63],
+      "footprint": [44.0, 37.0],
+      "category": "building"
+    },
+    {
+      "name": "city_block_tall",
+      "display_name": "Chicago Corner Block",
+      "size": [31.5, 30.3, 24.6],
+      "footprint": [30.0, 24.0],
+      "category": "building"
+    },
+    {
+      "name": "city_hall",
+      "display_name": "Calumet Works Shed",
+      "size": [64.0, 44.0, 36.13],
+      "footprint": [64.0, 38.0],
+      "category": "building"
+    },
+    {
+      "name": "city_tanks",
+      "display_name": "Calumet Tank Farm",
+      "size": [45.4, 14.325, 37.4],
+      "footprint": [46.0, 38.0],
+      "category": "landmark"
+    },
+    {
       "name": "oil_slick_decal",
       "display_name": "Oil Slick",
       "size": [2.736, 0.02, 2.513],

@@ -1,0 +1,15 @@
+{
+  "name": "city_block_tall",
+  "kit": "route66",
+  "display_name": "Chicago Corner Block",
+  "size": [31.5, 30.3, 24.6],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Body.LOD2": [0.0, 0.0, 0.0]
+  },
+  "triangles": 1048,
+  "footprint": [30.0, 24.0],
+  "category": "building",
+  "solid": true,
+  "city": true
+}
