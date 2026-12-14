@@ -71,12 +71,12 @@ namespace OneLastDrive.Core.Levels
             var track = new TrackNetwork { TerrainSeed = 99, ScenicHillHeight = 5f };
             track.AddMain(main);
             def.Track = track;
-            // Southern California's dry land: open scrub and small dark trees, no fields (it was Illinois's land, with corn
-            // walls, hay bales and cottonwoods along the freeway, until 1 Dec 2026; the desert style stands in until
-            // there is a coastal one). The San Gabriel Mountains to the north on the horizon.
+            // Southern California's dry land: golden grass, chaparral and live oaks, no fields (it was Illinois's land, with
+            // corn walls, hay bales and cottonwoods along the freeway, until 1 Dec 2026, then the desert's red dirt until
+            // 14 Dec 2026). The San Gabriel Mountains to the north on the horizon.
             def.Land = new LandDef
             {
-                Style = LandStyle.Desert,
+                Style = LandStyle.Coast,
                 Seed = 9,
                 GridAngleDeg = 0f,
                 Relief = 3f,

@@ -2,11 +2,11 @@
   "name": "pier_deck_open",
   "kit": "route66",
   "display_name": "Pier Section (open side)",
-  "size": [47.904, 22.198, 16.0],
+  "size": [47.904, 22.192, 16.0],
   "nodes": {
     "Body": [0.0, 0.0, 0.0]
   },
-  "triangles": 7129,
+  "triangles": 7056,
   "footprint": [47.15, 14.34],
   "category": "structure",
   "solid": true,

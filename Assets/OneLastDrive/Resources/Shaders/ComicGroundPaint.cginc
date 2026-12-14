@@ -18,7 +18,8 @@
 //   _OLD_LandLot      rgb town ground: lots, yards, cinders
 //   _OLD_LandWild     rgb rough country: scrub and rock (the buttes)
 //   _OLD_LandDetail   x rows, furrows and the close detail on (1 on every tier), y field edge ink, z rock strata,
-//                     w open desert (Landscape.Open: no fields, farm roads or grass; scrub dotted over the ground)
+//                     w open land (Landscape.Open: no fields or farm roads; scrub dotted over the ground): 1 the
+//                       desert's bare ground, 2 the coast's dry grass (Landscape.OpenKind)
 //   _OLD_CropLayer[8] x the ground photo under each crop (ComicGroundPhoto.cginc; -1 none)
 //   _OLD_LandLayers   the photos of x the verges and margins, y lawns, z town lots, w gravel roads
 
@@ -216,6 +217,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     float id = OLD_LandH(cell.x * 4.0 + k * (1.0 - stackV), cell.y * 4.0 + k * stackV, 2.0);
     // Open desert (Landscape.FieldAt): patches a few hundred metres across, no field edges.
     float open = step(0.5, _OLD_LandDetail.w);
+    float grassy = step(1.5, _OLD_LandDetail.w);     // the coast's hills: grass between the chaparral, not bare ground
     float landSeed = _OLD_LandGrid.w;
     id = lerp(id, OLD_ValueNoise(float2(g.x / 230.0 + landSeed * 1.7, g.y / 230.0 - landSeed * 2.3)), open);
     edge = lerp(edge, 1000.0, open);
@@ -301,10 +303,10 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     float pebLight = smoothstep(0.86, 0.93, OLD_ValueNoise(g / 0.07 + 2.3));
     float pebDark = smoothstep(0.88, 0.95, OLD_ValueNoise(g / 0.06 + 8.9));
     float lumP = dot(col, float3(0.3, 0.55, 0.15));
-    float stony = max(rows, open);     // ploughed soil, and the desert's bare ground
+    float stony = max(rows, open * (1.0 - grassy));     // ploughed soil, and the desert's bare ground
     col = lerp(col, float3(lumP, lumP, lumP) * 1.45, pebLight * 0.6 * near * stony);
     col = lerp(col, col * 0.55, pebDark * 0.5 * near * stony);
-    if (baseC.w <= 0.01 && open < 0.5) col = OLD_GrassDetail(col, g, near, hg);
+    if (baseC.w <= 0.01 && (open < 0.5 || grassy > 0.5)) col = OLD_GrassDetail(col, g, near, hg);
     // The field's own ground in the photo, its rows along the field's (x along them, y across).
     if (saturate(mask.x) + saturate(mask.z) < 0.99)
     {

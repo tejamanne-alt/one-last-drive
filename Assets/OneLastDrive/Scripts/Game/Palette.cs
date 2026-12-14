@@ -89,6 +89,19 @@ namespace OneLastDrive.Game
                 c.Lawn = Hex("#6A7040"); c.Lot = Hex("#927A64"); c.Wild = Hex("#6A4232");   // red-brown rock, not a pure red
                 c.Silhouettes = new[] { Hex("#8A4A36"), Hex("#985A48"), Hex("#8E6E72") };
             }
+            else if (style == LandStyle.Coast)
+            {
+                // Los Angeles at the end of September: the hills' grass dry and golden, chaparral dark olive-green over
+                // them (the row colour: the shader dots it in, thick as the mottle says), bare ground a dusty brown; in
+                // town, pale concrete and watered lawns. Brown hills going blue with distance on the horizon.
+                Crop(OneLastDrive.Core.Crop.Scrub, "#8A7650", "#3C4428", 0f, 1f);
+                Crop(OneLastDrive.Core.Crop.Fallow, "#B39858", "#56592F", 0f, 0.28f);
+                Crop(OneLastDrive.Core.Crop.RedDirt, "#86684A", "#4A4A2C", 0f, 0.2f);
+                c.Verge = Hex("#A88E58"); c.VergeMottle = 0.5f; c.Gravel = Hex("#A49684"); c.Margin = Hex("#9A8552");
+                // (The concrete a shade under the preview's pick: Unity draws pale ground paler, LEARNINGS A4.)
+                c.Lawn = Hex("#6E8E42"); c.Lot = Hex("#A39C90"); c.Wild = Hex("#7A6646");
+                c.Silhouettes = new[] { Hex("#6E6448"), Hex("#857A66"), Hex("#8E8C90") };
+            }
             else
             {
                 Crop(OneLastDrive.Core.Crop.Corn, "#7A8E36", "#4B5E25", 0.76f, 0.5f);

@@ -56,8 +56,8 @@ namespace OneLastDrive.Game
             // The ground's close detail (rows, clods, grass) on every tier: the shader works it out either way, so off it
             // saved nothing and left the phone's ground one flat colour (owner, 29 Nov 2026: "The grass, soil ... Their
             // textures are very bad").
-            // w: open desert, no fields or farm roads (Landscape.Open).
-            Shader.SetGlobalVector(DetailId, new Vector4(1f, night ? 0.45f : 1f, 1f, land.Open ? 1f : 0f));
+            // w: open land, no fields or farm roads (Landscape.Open): 1 the desert's bare ground, 2 the coast's grass.
+            Shader.SetGlobalVector(DetailId, new Vector4(1f, night ? 0.45f : 1f, 1f, land.OpenKind));
         }
 
         private static Color WithA(Color c, float a) => new Color(c.r, c.g, c.b, a);

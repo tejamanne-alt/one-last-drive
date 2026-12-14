@@ -72,8 +72,8 @@ On tight bends:
   in Oklahoma): quarter-mile cells cut into one to three strips, each a crop from the style's table (corn, soy,
   stubble, plowed, pasture, fallow; wheat, red dirt, scrub), rows the long way of the strip, a grass margin and an
   ink line round each, gravel section roads with their wheel tracks on every mile line.
-- **The desert** (`LandStyle.Desert`, since 1 Dec 2026: pages 7 and 8, and page 9's dry Los Angeles until there is a
-  coastal style). The owner's recording of page 8 showed
+- **The desert** (`LandStyle.Desert`, since 1 Dec 2026: pages 7 and 8, and page 9 until 14 Dec 2026). The owner's
+  recording of page 8 showed
   Arizona planted as Oklahoma, with hay bales, prairie grass and farmhouses: "the look doesn't match with the look art
   references". Open desert has no fields, farms or section roads (`Landscape.Open`).
   - **Ground.** Patches a few hundred metres across, picked by a smooth noise (`Landscape.ValueNoise`, the shader's
@@ -139,8 +139,17 @@ On tight bends:
   (`ComicMaterials.Sea`). As a river its ripples ran 3 m one way and 860 m the other, and the sea came out an olive
   mudflat streaked across (Unity check, 2 Dec 2026). Between `LandDef.SeaFrom` and `SeaTo` (bearings, degrees) the
   horizon's hills sink to the water's line, easing back up over 12 degrees either side (`HorizonPlan.For`), so the sea
-  runs flat to the sky. A desert land by the sea (page 9's coast) has low brown hills on its horizon and its mountains,
-  not the desert's red cliffs.
+  runs flat to the sky. The coast's land (page 9) has low brown hills on its horizon and its mountains, not the
+  desert's red cliffs.
+- **Southern California** (`LandStyle.Coast`, page 9, since 14 Dec 2026: "Improve the landscape art for all the
+  levels. Game should be an artful escape"). Open like the desert, no fields or farms (`Landscape.Open`), but its own
+  ground and plants. Page 9 had stood in the desert's red dirt, and its towns' lots drew orange.
+  - **Ground.** Golden dry grass in patches, dark chaparral dotted thick over the slopes and thin through the grass,
+    a bare brown patch here and there (`Landscape.CropTable`). The shader paints grass blades close by on the coast's
+    open land, as on the plains, and no desert pebbles (`_OLD_LandDetail.w` 2, `Landscape.OpenKind`).
+  - **Plants.** Chaparral bushes along the road and thinning out, and now and then a live oak, round and spreading,
+    6 to 9.5 m tall (`SceneryPlan.OpenTree`); a live oak at the fence line too (`Verges`).
+  - **Towns.** Pale concrete and watered green lawns (`Palette.Land`), stucco under red tile (`TownZone.Coastal`).
 - **Two great mesas** (`LandDef.MesasFrom`, `MesasTo`): on a red-plains page, two flat-topped mesas 150 and 120 m up
   on a ring 2.6 km out, one a fifth of the way in from each end of the arc (page 6's frame 5).
 - **Eroded breaks** (`LandDef.Breaks`, page 5's frame 6): on a red-plains page, low rolling ridges in place of the
@@ -225,7 +234,7 @@ a fieldstone pile every few hundred metres in Illinois and a lone cedar in Oklah
 roadside. Where a level has no farms (`FarmChance` 0: Chicago, Albuquerque, Arizona, Los Angeles) none are laid along
 the highway either. Until 1 Dec 2026 the highway's farms ignored it.
 
-In the desert (`SceneryPlan.DesertPlants`) creosote (`bush`, 1 to 2.5 m tall) grows thick near the road, a bush every
+In the desert and on the coast (`SceneryPlan.DesertPlants`; chaparral and live oaks on the coast) creosote (`bush`, 1 to 2.5 m tall) grows thick near the road, a bush every
 25 m or so, and thins out by 380 m, with now and then a small juniper. Through it stand saguaros (`LandDef.Saguaros`,
 page 8), thick near the road and thinning to 1.4 km, or New Mexico's junipers (page 7). The saguaros come in five
 kinds (`SceneryPlan.SaguaroKind`): young ones with no arms, one arm, two, old ones with four, and some with an arm

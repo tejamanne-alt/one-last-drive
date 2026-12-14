@@ -359,7 +359,7 @@ namespace OneLastDrive.Core
                     city.Insert(4, Cells(Make(2200f, 0.3f, 0, 3, az => Mills(az, def.MillsFrom * MathX.Deg2Rad, def.MillsTo * MathX.Deg2Rad, seed + 11)), 1.1f));
                 return city.ToArray();
             }
-            if (def.Style == LandStyle.Desert && def.SeaTo > def.SeaFrom)
+            if (def.Style == LandStyle.Coast)
             {
                 // The coast (page 9's Los Angeles): low brown hills going blue with distance, and its mountains, not the
                 // desert's red cliffs, which stood across the Pacific in the Unity check of 2 Dec 2026.

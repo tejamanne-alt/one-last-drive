@@ -14,6 +14,11 @@ namespace OneLastDrive.Core
         // 1 Dec 2026 page 8 was planted as Oklahoma (hay bales, prairie grass, farmhouses): "the look doesn't match with
         // the look art references".
         Desert,
+        // Southern California (page 9): Los Angeles's basin, its hills and its coast. Open like the desert (no fields,
+        // farms or section roads) but golden dry grass and dark chaparral, live oaks, no red rock; the towns on pale
+        // concrete with watered lawns. (Page 9 stood in the desert's red dirt until 14 Dec 2026, its town lots orange:
+        // "Improve the landscape art for all the levels. Game should be an artful escape".)
+        Coast,
     }
 
     /// <summary>What grows in a field (the view picks the colours for the style and the hour).</summary>
@@ -278,8 +283,11 @@ namespace OneLastDrive.Core
             return ab + (cd - ab) * uy;
         }
 
-        /// <summary>Open country: no fields, farm roads or farms (the desert).</summary>
-        public bool Open => Def.Style == LandStyle.Desert;
+        /// <summary>Open country: no fields, farm roads or farms (the desert, the coast's hills).</summary>
+        public bool Open => Def.Style == LandStyle.Desert || Def.Style == LandStyle.Coast;
+
+        /// <summary>The ground shader's open-land kind (_OLD_LandDetail.w): 0 fields, 1 the desert's bare ground, 2 the coast's grass.</summary>
+        public float OpenKind => !Open ? 0f : Def.Style == LandStyle.Coast ? 2f : 1f;
 
         /// <summary>Red rock country: the swells, buttes and rough ground of the plains and the desert.</summary>
         public bool RedRock => Def.Style == LandStyle.RedPlains || Def.Style == LandStyle.Desert;
@@ -337,6 +345,9 @@ namespace OneLastDrive.Core
                     // Picked by a smooth noise, not a field's number (FieldAt), which sits near 0.5 more than at the
                     // ends: about two thirds creosote flats, a fifth bare red ground, the rest pale caliche.
                     return new[] { (Crop.Scrub, 0.56f), (Crop.RedDirt, 0.7f), (Crop.Fallow, 1f) };
+                case LandStyle.Coast:
+                    // Chaparral on the slopes, golden grass between, now and then a bare brown patch.
+                    return new[] { (Crop.Scrub, 0.42f), (Crop.Fallow, 0.9f), (Crop.RedDirt, 1f) };
                 default:
                     return new[]
                     {

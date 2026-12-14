@@ -540,6 +540,10 @@ tests, not played). The chase camera; the Stallion.
   towns were the Midwest's brick and clapboard. Now both are `TownZone.Coastal`: white, pink and peach stucco under red
   tile, shops with striped awnings, garden walls, and a palm in the yards. The boulevard's palms are the game's own
   Mexican fan palms (`Game/Palm.cs`; the owner's `palm_tree` drew as shards), three heights mixed along the street.
+  The land is Southern California's own (`LandStyle.Coast`, not the desert's red dirt): golden grass, chaparral and
+  live oaks out of town, pale concrete and green lawns in it.
+  The pier's sections had a lamp at both ends of each railing, so the lamps stood in pairs at every joint; one end's
+  are cut on import now (`meshy_import.py`, `_pier_lamp`), a lamp every 48 m.
 - **The end:** "18:29. The boat is still there." With a high Bond, a last line: years later, June drives Cal down the
   coast. Then the closing comic page, "The Pier": June's drawing of the whole road, and the tape under the watch at 0.
 - **From the Unity check of 2 Dec 2026:** the pier sections and the coaster had shrunk to nothing (`ModelLibrary`
