@@ -26,6 +26,7 @@ float4 _OLD_SkyTopC;        // the sky, for what shiny things reflect: overhead,
 float4 _OLD_SkyHorizonC;
 float4 _OLD_SkyBelowC;
 float _OLD_RimStrength;
+float _OLD_SunSoft;         // how far the sun is lost in cloud (LookPreset.SunSoft): its highlights at least this rough
 
 float OLD_FogAmountAt(float3 worldPos, float3 camPos)
 {
@@ -112,10 +113,12 @@ float3 OLD_ShadeSurface(float3 albedo, float3 N, float3 V, float3 L, float3 ligh
     float3 fresnel = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
     float3 col = diffAlbedo * (lightCol * diffuse + amb) * (1.0 - fresnel * mirror * 0.6);
 
-    // The highlight (GGX), on the lit side only.
+    // The highlight (GGX), on the lit side only. A sun lost in cloud is a broad light, its highlight as broad: under
+    // page 4's storm the sun stood as a white blot in the Kestrel's rear window (Unity tour3, 14 Dec 2026).
     float3 H = normalize(L + V);
     float ndh = saturate(dot(N, H));
-    float a = rough * rough;
+    float a = max(rough, _OLD_SunSoft);
+    a *= a;
     float a2 = a * a;
     float dd = ndh * ndh * (a2 - 1.0) + 1.0;
     float D = a2 / (3.14159265 * dd * dd);

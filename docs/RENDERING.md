@@ -201,7 +201,9 @@ were sent right (14 Dec 2026) the game and the preview agreed, and the night fel
 black shape ([LEARNINGS G20](LEARNINGS.md)). Tuned again in the preview, now a fair stand-in for tone too: the moon
 0.36, the fill #5A5E68 and the film 1.2 (middle L* 12.8 and 8.0, the land 13.5; 6 measures off of 24, 11 at the old
 values). Still to be measured in the game, whose headlights lift the road. The light from below now includes the sun
-thrown back up by the ground, so what faces away from the sun is lit by the ground under it.
+thrown back up by the ground, so what faces away from the sun is lit by the ground under it. Page 4's storm is the
+fill #6E7472, the sun 0.6 and the film 1.25 against frame 4, and its sun, lost in cloud, makes only broad highlights
+(`LookPreset.SunSoft`; [LEARNINGS G21](LEARNINGS.md)).
 
 Run again on the game at 98360c9 (30 Nov 2026, the owner: "Run a look test against the look art references"): the
 same 9 measures off of 60. What the measures don't catch, seen in the frames and fixed: the night's far hills were
