@@ -23,11 +23,12 @@ Shader "OneLastDrive/ComicSky"
         _Stars ("Stars visibility", Float) = 0
         _StarsBoost ("Stars boost", Float) = 0
         _MilkyNormal ("Milky Way plane normal", Vector) = (0,0,1,0)
+        _MilkyCore ("Milky Way core direction", Vector) = (0,0,1,0)
         _LineColor ("Constellation line", Color) = (0.95,0.96,1,1)
         _Fade ("Fade", Float) = 1
         _Draw ("Draw-on progress", Float) = 1
         _Mode ("Mode (0 dome, 1 stars, 2 lines)", Float) = 0
-        _CloudCover ("Cloud cover (lower: more cloud)", Float) = 0.56
+        _Clouds ("Clouds (kind, cover, darkness, height km)", Vector) = (0,0.5,0.3,3)
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Src Blend", Float) = 1
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Dst Blend", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 0
@@ -35,7 +36,8 @@ Shader "OneLastDrive/ComicSky"
 
     SubShader
     {
-        Tags { "Queue"="Background" "RenderType"="Background" "PreviewType"="Skybox" "IgnoreProjector"="True" }
+        // (SkyRig sets the queue: after the solid scenery, so the sky is worked out only where it shows.)
+        Tags { "Queue"="AlphaTest+51" "RenderType"="Background" "PreviewType"="Skybox" "IgnoreProjector"="True" }
 
         Pass
         {

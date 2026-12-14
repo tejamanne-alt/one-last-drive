@@ -133,8 +133,14 @@ level select, the save file and the trophy case"). It's built into `GameFlow.Dra
   smoky orange low in the west, the sun 4 degrees up, a warm brown haze for the skyline to stand in.
 - **The look, 1 Dec 2026** (the owner's recording beside frame 1): the haze is a lilac grey from 250 m to 6 km, not
   a brown from 80 m that buried the city, and the sky lighter, as frame 1's. The skyline's towers draw as towers, not
-  spikes (see WORLD.md, "A city's skyline"). Still to come: the Calumet's mills and smokestacks, and Chicago's own
-  brick bungalows and two-flats, where the South Side streets have small-town frame houses now.
+  spikes (see WORLD.md, "A city's skyline").
+- **The city burning, 14 Dec 2026** (the owner: "an artful escape"): downtown stepped and varied, with masts and lit
+  rooms, a lower block behind it, the Calumet's mills and stacks against the sun at 246° to 281°, five columns of
+  smoke bending north on the wind, and fires glowing along the city's foot (WORLD.md, "Steel mills", "A burning
+  city"). Still to come: Chicago's own brick bungalows and two-flats, where the South Side streets have small-town
+  frame houses now.
+- **The Skyway, 14 Dec 2026:** concrete safety barriers poured in 6 m lengths with dark joints, a galvanised rail on
+  top, and lamp standards on alternate sides, where it had a flat salmon slab (WORLD.md, "Bridges").
 - **The toll plaza's booths** are the owner's `toll_booth` (2 Dec 2026): two on their islands, the outer lanes closed by jersey barriers.
 - **Test:** `PlaythroughTests.Page1TheLongWayOutIsCompletable`: about 2.5 minutes. The robot weaves the whole jam
   almost unmarked. Drifting, it spends 11 s sideways.
@@ -221,6 +227,8 @@ tests, not played). The chase camera; the Stallion.
   - The camera stands just outside the near truss, 8 m from the road's middle and 1.6 m up, looking through its
     girders at the car (`CoreTests.Page3EndsLookingThroughTheTrussOverTheRiver`). The lens is 70 degrees.
   - The car is at 0.45 across, its wheels 0.22 up.
+- **The truss, 14 Dec 2026** (frame 3's riveted steel): laced verticals and diagonals, gusset plates at every
+  joint, overhead struts and bracing, a rusted bottom chord and a pipe railing (WORLD.md, "Bridges").
 - **Test:** `PlaythroughTests.Page3TheRoadEatsItselfIsCompletable`: about 2.3 minutes. 52 spans go down, the last
   right behind the car.
 
@@ -348,6 +356,13 @@ tests, not played). The chase camera; the Stallion.
   - Not built yet: the radio's beat for the rhythm drifts.
 - **Frame 5's two mesas** stand on the horizon where the panel's camera looks (`LandDef.MesasFrom` 100 to
   `MesasTo` 170 degrees). The first Unity check found the horizon a flat ridge there.
+- **The caprock, 14 Dec 2026** (the owner: "Analyze each and every level"): the high plain ends at an escarpment
+  facing west-south-west (`LandDef.ScarpFrom` 3,479 to `ScarpTo` 4,149 m, `ScarpFacing` 250 degrees; WORLD.md,
+  "Escarpment"), and the run ends on the plain 43 m below it. The Unity tour found the panel looking at a dark red
+  bank: away from the road the land had risen back to the high plain's height. Now the panel looks over the dark
+  plain to the mesas, with the Milky Way rising from the right (RENDERING.md, the night sky).
+- **Still open:** the Unity tour measured the night land at L* 25 to 32, where the night look was tuned to 15 or 16
+  on 30 Nov 2026. The cloud preview can't show it (it lights the night land a third as bright as the game).
 - **The overlook** (stop there to start it): Cal teaches June to change gear in the empty car park. Then he sleeps
   an hour, the first time since Pontiac, and June keeps watch under the whole sky, the dead moving far off on the plain
   below. The overlook's camera drifts up to the sky while they talk.
@@ -405,6 +420,17 @@ tests, not played). The chase camera; the Stallion.
   - It ends 18 m from the car's lane, 1.6 m up, with a 60-degree lens, so the car is small beside the walls. The car
     is at 0.6 across, its wheels 0.18 up.
 - **Old Town is adobe** (the owner's models, 2 Dec 2026): the lanes lined with adobe houses and walls with blue doors by turns, the panel's houses with yards between, the town behind in adobe (`Towns.cs`, for any desert town), and the locked garage's front with its blue double doors (`old_town_garage`).
+- **Old Town's buildings, 14 Dec 2026.** The Unity tour found the owner's adobe house repeated the length of the
+  lanes. Four Pueblo Revival buildings from the kit (`tools/blender/r66_town.py`) now stand between the owner's house
+  and wall, each side of the lane in its own order (`Level07OldTown.Row`), and in the town behind:
+  - `adobe_portal`: a long shop under a portal of square posts on carved corbels, with a brick floor, a banco, ristras
+    and lanterns, a stepped parapet over vigas, and canales.
+  - `adobe_block`: two storeys stepped back over a terrace, with a pole ladder up to the top floor.
+  - `adobe_casita` and `adobe_casita_rose`: small houses, one with a little portal and a beehive horno in its yard.
+  - Their walls are mud plaster (bk_atlas's `adobe` style): earthy mottling, bleached high, and the foot eroded back
+    to the bricks. They have rounded parapets with knobs at the corners, as Old Town's are.
+  - The panel's houses with yards between are still the owner's house alone, as frame 7 has them.
+  - Not run in Unity.
 - **The dawn's sun** is 3 degrees up due east, behind the Sandias' highest part, as frame 7 has it (it stood clear of
   their end, a disc at the panel's edge). In the Unity check of 2 Dec 2026 a Syndicate raider ran the car off the road
   against an adobe house before the panel; the gang now drops away in the Panel Run.
@@ -467,14 +493,16 @@ tests, not played). The chase camera; the Stallion.
   prairie grass and farmhouses. Then the owner's recording showed it under a milky white haze: "the look doesn't
   match with the look art references". The arizona palette's haze is now a thin blue from 500 m to 9 km, not white
   from 200 m. The shade is deeper (ambient #7E8494, not #A9A6A2) and the contrast 1.22.
-- **The canyon** (2,050 to 3,450 m): red rock walls 70 m high either side, from 140 m off the road
-  (`LandDef.CanyonFrom`).
+- **The canyon** (2,050 to 3,450 m): red mesas 70 m high either side, as frame 8's: a talus slope from 100 m off the
+  road, a ledge, then the sheer cap rock and a level rim (`LandDef.CanyonFrom`, `Landscape.Canyon`; WORLD.md,
+  "Canyon"). Until 14 Dec 2026 they were smooth orange humps.
 - **The Choice's low side shot** is 1.3 m up, behind the rear wheel, looking up the road past both cars. At 0.6 m,
   level with the front wheel, the flank filled half the frame (Unity check, 1 Dec 2026).
 - **Bishop's boss bar** says "TOO HEAVY TO RAM: STAY AHEAD OF HIM" (`BossDef.Heavy`). The recording showed the tow
   rig's tank and winch bars under his name.
-- **Saguaros** are drawn by the game (`Game/Saguaro.cs`) until there's a model: a ribbed olive column 7 m tall with two
-  arms bent up, instanced with the scenery, with a plain far version.
+- **Saguaros** are drawn by the game (`Game/Saguaro.cs`) until there's a model: ribbed olive columns in five kinds,
+  from a young armless spear to an old one with four arms (frame 8's has two), instanced with the scenery, with a
+  plain far version.
 - **Tests:**
   - `PlaythroughTests.Page8TheWatchIsReadAtEveryCheckpointAndTheChoiceIsThePedal`: the robot keeps the throttle
     floored, so it has already answered. June reads the watch four times, ahead of it. Then the ram, and Bishop is
@@ -529,7 +557,15 @@ tests, not played). The chase camera; the Stallion.
     it doesn't turn) and the roller coaster on it, standing at the deck's height (`PropPlacement.Y`). At 16 m off the
     road, where the game's drawn wheel stood, the model filled the frame.
   - The fishing boat waits off the end of the road, at the water line.
-- **San Bernardino's dealership** and **the boulevard's palms** are the owner's models too.
+- **San Bernardino's dealership** is the owner's model too.
+- **Los Angeles, 14 Dec 2026** ("Improve the landscape art for all the levels. Game should be an artful escape"): the
+  towns were the Midwest's brick and clapboard. Now both are `TownZone.Coastal`: white, pink and peach stucco under red
+  tile, shops with striped awnings, garden walls, and a palm in the yards. The boulevard's palms are the game's own
+  Mexican fan palms (`Game/Palm.cs`; the owner's `palm_tree` drew as shards), three heights mixed along the street.
+  The land is Southern California's own (`LandStyle.Coast`, not the desert's red dirt): golden grass, chaparral and
+  live oaks out of town, pale concrete and green lawns in it.
+  The pier's sections had a lamp at both ends of each railing, so the lamps stood in pairs at every joint; one end's
+  are cut on import now (`meshy_import.py`, `_pier_lamp`), a lamp every 48 m.
 - **The end:** "18:29. The boat is still there." With a high Bond, a last line: years later, June drives Cal down the
   coast. Then the closing comic page, "The Pier": June's drawing of the whole road, and the tape under the watch at 0.
 - **From the Unity check of 2 Dec 2026:** the pier sections and the coaster had shrunk to nothing (`ModelLibrary`

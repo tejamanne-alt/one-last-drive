@@ -14,6 +14,11 @@ namespace OneLastDrive.Core
         // 1 Dec 2026 page 8 was planted as Oklahoma (hay bales, prairie grass, farmhouses): "the look doesn't match with
         // the look art references".
         Desert,
+        // Southern California (page 9): Los Angeles's basin, its hills and its coast. Open like the desert (no fields,
+        // farms or section roads) but golden dry grass and dark chaparral, live oaks, no red rock; the towns on pale
+        // concrete with watered lawns. (Page 9 stood in the desert's red dirt until 14 Dec 2026, its town lots orange:
+        // "Improve the landscape art for all the levels. Game should be an artful escape".)
+        Coast,
     }
 
     /// <summary>What grows in a field (the view picks the colours for the style and the hour).</summary>
@@ -27,6 +32,7 @@ namespace OneLastDrive.Core
         public float Depth = 240f;    // how far back from the road the town reaches
         public bool Downtown;         // brick blocks two and three floors high near the road (else a strip)
         public bool Adobe;            // built in adobe, flat roofs and blue doors (page 7's Old Town, Albuquerque)
+        public bool Coastal;          // stucco under red tile, palms in the yards (page 9's Los Angeles and Santa Monica)
     }
 
     /// <summary>
@@ -65,6 +71,8 @@ namespace OneLastDrive.Core
         /// horizon's own distance, so it stands at that bearing wherever the car is. Both 0: none.
         /// </summary>
         public float SkylineFrom, SkylineTo;
+        // Steel mills on the horizon between these bearings, degrees: halls, furnaces and stacks (page 1's Calumet).
+        public float MillsFrom, MillsTo;
         // The sea (page 9's Pacific): between these bearings, degrees, the horizon is the water's flat line, no hills.
         public float SeaFrom, SeaTo;
         // Two great mesas on the horizon between these bearings, degrees, one near each end (page 6's frame 5: the
@@ -81,6 +89,11 @@ namespace OneLastDrive.Core
         // CanyonHeight high both sides, rising from 140 m off the road (clear of the verge and of everything the land's
         // no-walls rule covers, TheLandNeverStandsInWalls) and falling back to the desert behind them by 300 m.
         public float CanyonFrom, CanyonTo, CanyonHeight = 70f;
+        // An escarpment (page 6's caprock): the high plain on one side of a line, the low plain on the other, the land
+        // falling from the main road's height at ScarpFrom (the rim) to its height at ScarpTo (the foot). The line runs
+        // midway between those two points of the road, square to ScarpFacing (degrees from north toward east, the way
+        // the slope faces). Near the road the land still follows the road (Landscape.Lie).
+        public float ScarpFrom, ScarpTo, ScarpFacing;
     }
 
     /// <summary>
@@ -215,6 +228,16 @@ namespace OneLastDrive.Core
             BaseY = _roads.MeanY;
             Min = _roads.Min;
             Max = _roads.Max;
+            if (Def.ScarpTo > Def.ScarpFrom)
+            {
+                Vector3 rim = _track.Main.Sample(Def.ScarpFrom).Position, foot = _track.Main.Sample(Def.ScarpTo).Position;
+                _scarpMid = new Vector2((rim.X + foot.X) * 0.5f, (rim.Z + foot.Z) * 0.5f);
+                float f = Def.ScarpFacing * MathX.Pi / 180f;
+                _scarpDown = new Vector2(MathX.Sin(f), MathX.Cos(f));
+                _scarpHi = rim.Y;
+                _scarpLo = foot.Y;
+                _scarp = true;
+            }
             BuildLie();
             foreach (var t in Def.Towns)
             {
@@ -275,8 +298,11 @@ namespace OneLastDrive.Core
             return ab + (cd - ab) * uy;
         }
 
-        /// <summary>Open country: no fields, farm roads or farms (the desert).</summary>
-        public bool Open => Def.Style == LandStyle.Desert;
+        /// <summary>Open country: no fields, farm roads or farms (the desert, the coast's hills).</summary>
+        public bool Open => Def.Style == LandStyle.Desert || Def.Style == LandStyle.Coast;
+
+        /// <summary>The ground shader's open-land kind (_OLD_LandDetail.w): 0 fields, 1 the desert's bare ground, 2 the coast's grass.</summary>
+        public float OpenKind => !Open ? 0f : Def.Style == LandStyle.Coast ? 2f : 1f;
 
         /// <summary>Red rock country: the swells, buttes and rough ground of the plains and the desert.</summary>
         public bool RedRock => Def.Style == LandStyle.RedPlains || Def.Style == LandStyle.Desert;
@@ -334,6 +360,9 @@ namespace OneLastDrive.Core
                     // Picked by a smooth noise, not a field's number (FieldAt), which sits near 0.5 more than at the
                     // ends: about two thirds creosote flats, a fifth bare red ground, the rest pale caliche.
                     return new[] { (Crop.Scrub, 0.56f), (Crop.RedDirt, 0.7f), (Crop.Fallow, 1f) };
+                case LandStyle.Coast:
+                    // Chaparral on the slopes, golden grass between, now and then a bare brown patch.
+                    return new[] { (Crop.Scrub, 0.42f), (Crop.Fallow, 0.9f), (Crop.RedDirt, 1f) };
                 default:
                     return new[]
                     {
@@ -468,10 +497,12 @@ namespace OneLastDrive.Core
 
         // The road's climbs and descents carried out into the country round it, so a hill the road goes over is a hill
         // in the fields too, not an embankment (owner, 30 Nov 2026: "Instead have some steep corners, uphill, downhill").
-        // A grid of the main road's heights every 16 m, each weighted by nearness out to LieReach, fading to BaseY
-        // where little road is near; the land's relief rides on it.
+        // A grid of the main road's heights every 16 m, each weighted by nearness out to LieReach, fading to the land's
+        // own height where little road is near (Far: BaseY, or an escarpment's high and low plains); the land's relief
+        // rides on it. With an escarpment the grid also keeps how open each point is (little road near) and the
+        // escarpment's height there, so its rim stays sharp far from the road (Lie) where 64 m cells would round it off.
         private const float LieCell = 64f, LieReach = 320f;
-        private float[] _lie;
+        private float[] _lie, _lieOpen, _lieFar;
         private int _lieW, _lieH;
         private Vector2 _lieMin;
 
@@ -489,12 +520,17 @@ namespace OneLastDrive.Core
             _lieW = (int)Math.Ceiling((Max.X - Min.X + 2f * (LieReach + LieCell)) / LieCell) + 1;
             _lieH = (int)Math.Ceiling((Max.Y - Min.Y + 2f * (LieReach + LieCell)) / LieCell) + 1;
             _lie = new float[_lieW * _lieH];
+            if (_scarp)
+            {
+                _lieOpen = new float[_lie.Length];
+                _lieFar = new float[_lie.Length];
+            }
             // Beside a straight road the weights add up to about (16/15) * LieReach / 16; most of that counts as "near".
             float full = 0.75f * (16f / 15f) * LieReach / 16f, r2 = LieReach * LieReach;
             for (int j = 0; j < _lieH; j++)
                 for (int i = 0; i < _lieW; i++)
                 {
-                    float x = _lieMin.X + i * LieCell, z = _lieMin.Y + j * LieCell, sw = 0f, sy = 0f;
+                    float x = _lieMin.X + i * LieCell, z = _lieMin.Y + j * LieCell, sw = 0f, sy = 0f, far = Far(x, z);
                     foreach (var p in pts)
                     {
                         float dx = p.X - x, dz = p.Z - z, d2 = dx * dx + dz * dz;
@@ -502,18 +538,30 @@ namespace OneLastDrive.Core
                         float k = 1f - d2 / r2;
                         k *= k;
                         sw += k;
-                        sy += k * (p.Y - BaseY);
+                        sy += k * (p.Y - far);
                     }
-                    _lie[j * _lieW + i] = BaseY + sy / Math.Max(sw, full);
+                    _lie[j * _lieW + i] = far + sy / Math.Max(sw, full);
+                    if (_scarp)
+                    {
+                        _lieOpen[j * _lieW + i] = 1f - MathX.Min(sw / full, 1f);
+                        _lieFar[j * _lieW + i] = far;
+                    }
                 }
         }
 
-        /// <summary>The land's base height at a point: the road's rises and falls nearby, the road's mean height far off.</summary>
+        /// <summary>The land's base height at a point: the road's rises and falls nearby, the land's own height far off (Far).</summary>
         public float Lie(float x, float z)
         {
             if (_lie == null) return BaseY;
             float u = (x - _lieMin.X) / LieCell, v = (z - _lieMin.Y) / LieCell;
-            if (u < 0f || v < 0f || u >= _lieW - 1 || v >= _lieH - 1) return BaseY;
+            if (u < 0f || v < 0f || u >= _lieW - 1 || v >= _lieH - 1) return Far(x, z);
+            float lie = Grid(_lie, u, v);
+            // The escarpment's own height where little road is near, in place of the grid's rounded copy of it.
+            return _scarp ? lie + Grid(_lieOpen, u, v) * (Far(x, z) - Grid(_lieFar, u, v)) : lie;
+        }
+
+        private float Grid(float[] g, float u, float v)
+        {
             // Catmull-Rom both ways (bilinear left 64 m facets with creases between them, which raking moonlight showed
             // as flat slabs; 30 Nov 2026).
             int i = (int)u, j = (int)v;
@@ -521,7 +569,7 @@ namespace OneLastDrive.Core
             float Row(int jj)
             {
                 jj = Math.Max(0, Math.Min(_lieH - 1, jj));
-                float L(int ii) => _lie[jj * _lieW + Math.Max(0, Math.Min(_lieW - 1, ii))];
+                float L(int ii) => g[jj * _lieW + Math.Max(0, Math.Min(_lieW - 1, ii))];
                 return CatmullRom(L(i - 1), L(i), L(i + 1), L(i + 2), fu);
             }
             return CatmullRom(Row(j - 1), Row(j), Row(j + 1), Row(j + 2), fv);
@@ -530,20 +578,61 @@ namespace OneLastDrive.Core
         private static float CatmullRom(float a, float b, float c, float d, float t) =>
             b + 0.5f * t * (c - a + t * (2f * a - 5f * b + 4f * c - d + t * (3f * (b - c) + d - a)));
 
+        private bool _scarp;
+        private Vector2 _scarpMid, _scarpDown;
+        private float _scarpHi, _scarpLo;
+
+        /// <summary>The land's height where no road is near: the roads' mean height, or an escarpment's plains.</summary>
+        private float Far(float x, float z) => _scarp ? _scarpLo + (_scarpHi - _scarpLo) * Scarp(x, z) : BaseY;
+
+        /// <summary>
+        /// How high an escarpment (LandDef.ScarpFrom) holds the land at a point, 0 (the low plain) to 1 (the high plain),
+        /// as the caprock's edge stands over the plain below it in eastern New Mexico and the Texas panhandle: a level
+        /// rim, a sheer band of cap rock a quarter of the height, steep red slopes ribbed with gullies, a narrow bench,
+        /// lower slopes, and a long foot easing out into the plain. Its line wanders in headlands and bays by up to
+        /// 175 m. Until 14 Dec 2026 the land far from page 6's road rose to the road's mean height, and the panel looked
+        /// at a dark red bank where frame 5 has the plain and its mesas (owner: "Analyze each and every level").
+        /// </summary>
+        public float Scarp(float x, float z)
+        {
+            if (!_scarp) return 0f;
+            int seed = Def.Seed * 13 + 17;
+            float dx = x - _scarpMid.X, dz = z - _scarpMid.Y;
+            float along = -dx * _scarpDown.Y + dz * _scarpDown.X;
+            float t = dx * _scarpDown.X + dz * _scarpDown.Y                   // metres out past the line, downhill
+                    + 130f * Noise.Value2D(x / 900f, z / 900f, seed) + 45f * Noise.Value2D(x / 260f, z / 260f, seed + 1);
+            t += 6f * Noise.Value2D(along / 28f, t / 90f, seed + 2) * MathX.SmoothStep(8f, 20f, t);   // the gullies
+            float fall = 0.25f * MathX.SmoothStep(0f, 12f, t)
+                       + 0.35f * MathX.SmoothStep(12f, 52f, t)
+                       + 0.05f * MathX.SmoothStep(52f, 82f, t)
+                       + 0.25f * MathX.SmoothStep(82f, 142f, t)
+                       + 0.10f * MathX.SmoothStep(142f, 292f, t);
+            return 1f - fall;
+        }
+
+        /// <summary>An escarpment's face, 0..1: from its rim to the foot of its lower slopes, rough ground and rock.</summary>
+        private float ScarpFace(float x, float z)
+        {
+            if (!_scarp) return 0f;
+            float h = Scarp(x, z);
+            return MathX.SmoothStep(0.995f, 0.97f, h) * MathX.SmoothStep(0.04f, 0.12f, h);
+        }
+
         /// <summary>The land's own rise and fall, metres about <see cref="Lie"/>.</summary>
         public float Relief(float x, float z)
         {
             int seed = Def.Seed * 13 + 5;
             float r = Def.Relief * (0.62f * Noise.Value2D(x / 610f, z / 610f, seed) + 0.38f * Noise.Value2D(x / 230f, z / 230f, seed + 1));
-            // Broken rock, not a smooth bank: buttresses and gullies down the walls, every 20 m or so.
-            r += Canyon(x, z) * Def.CanyonHeight * (0.75f + 0.35f * Noise.Value2D(x / 90f, z / 90f, seed + 9) + 0.25f * Noise.Value2D(x / 21f, z / 21f, seed + 10));
+            // The canyon's walls (Canyon): a level rim, rising and falling a few metres over half a kilometre.
+            r += Canyon(x, z) * Def.CanyonHeight * (0.94f + 0.06f * Noise.Value2D(x / 420f, z / 420f, seed + 9));
             if (RedRock)
             {
                 // Long low swells, and far out the red buttes: flat tops on stepped sides, where the noise runs high.
                 r += Def.Relief * 0.8f * Noise.Value2D(x / 1300f, z / 1300f, seed + 2);
                 if (Def.ButteHeight > 0f)
                 {
-                    float far = MathX.SmoothStep(Def.ButteFrom, Def.ButteFrom + 400f, OffRoad(x, z));
+                    // (Under an escarpment, out on the low plain only: the high plain is the caprock's level top.)
+                    float far = MathX.SmoothStep(Def.ButteFrom, Def.ButteFrom + 400f, OffRoad(x, z)) * (1f - Scarp(x, z));
                     if (far > 0f)
                     {
                         float m = Noise.Value2D(x / 520f, z / 520f, seed + 3) * 0.5f + 0.5f;
@@ -565,23 +654,81 @@ namespace OneLastDrive.Core
         {
             float wet = 0f;   // a river's banks and bed: rough ground, nothing planted in it
             foreach (var r in Def.Rivers) wet = MathX.Max(wet, 1f - MathX.SmoothStep(r.Half + r.Banks * 0.6f, r.Half + r.Banks + 8f, r.Distance(x, z)));
-            wet = MathX.Max(wet, MathX.SmoothStep(0f, 0.25f, Canyon(x, z)));   // the canyon's walls: red rock
+            wet = MathX.Max(wet, MathX.SmoothStep(0f, 0.06f, Canyon(x, z)));   // the canyon's talus and walls: red rock
+            wet = MathX.Max(wet, ScarpFace(x, z));                                // an escarpment's face
             if (!RedRock || Def.ButteHeight <= 0f) return wet;
-            float far = MathX.SmoothStep(Def.ButteFrom - 50f, Def.ButteFrom + 250f, OffRoad(x, z));
+            float far = MathX.SmoothStep(Def.ButteFrom - 50f, Def.ButteFrom + 250f, OffRoad(x, z)) * (1f - Scarp(x, z));
             if (far <= 0f) return wet;
             float m = Noise.Value2D(x / 520f, z / 520f, Def.Seed * 13 + 8) * 0.5f + 0.5f;
             return MathX.Max(wet, far * MathX.SmoothStep(0.5f, 0.57f, m));
         }
 
-        /// <summary>How much a point is in a canyon's wall (LandDef.CanyonFrom), 0..1: up from 140 m off the road over 35 m,
-        /// back down from 240 m to 300 m, easing in and out over 150 m of road at its ends.</summary>
+        /// <summary>
+        /// How high a canyon's wall (LandDef.CanyonFrom) stands at a point, 0..1 of its height, as frame 8's mesas
+        /// stand: a talus slope from 100 m off the road, ribbed with gullies, a ledge part way up, then the cap rock,
+        /// a sheer band a third of the height, and a level rim; the foot wanders in and out by up to 27 m, buttresses
+        /// standing forward and bays cut back. It eases in and out over 150 m of road at its ends, and falls away
+        /// again from 250 m off. Until 14 Dec 2026 the wall rose as one smooth bank with its height in noise, and the
+        /// walls read as rounded orange humps (owner: "Improve the landscape art for all the levels ... Don't miss the
+        /// details of each asset").
+        /// </summary>
         public float Canyon(float x, float z)
         {
             if (Def.CanyonTo <= Def.CanyonFrom) return 0f;
             var n = _roads.Nearest(x, z, 300f);
             if (!n.Found || n.Path != 0) return 0f;
             float along = MathX.SmoothStep(Def.CanyonFrom - 150f, Def.CanyonFrom, n.MainS) * (1f - MathX.SmoothStep(Def.CanyonTo, Def.CanyonTo + 150f, n.MainS));
-            return along * MathX.SmoothStep(140f, 175f, n.Dist) * (1f - MathX.SmoothStep(240f, 300f, n.Dist));
+            if (along <= 0f) return 0f;
+            int seed = Def.Seed * 13 + 11;
+            float p = n.Dist - 20f * Noise.Value2D(x / 170f, z / 170f, seed) - 7f * Noise.Value2D(x / 52f, z / 52f, seed + 1);
+            // Gullies straight down the talus, 30 m or so apart along the wall (the far side's differ by the offset).
+            float s = n.MainS + 60f * Noise.Value2D(x / 700f, z / 700f, seed + 2);
+            float rib = Noise.Value2D(s / 26f, p / 90f, seed + 3);
+            float talus = MathX.Clamp01((p - 100f) / 62f);
+            float h = 0.42f * (float)Math.Pow(talus, 1.6) * (1f + 0.14f * rib)
+                    + 0.12f * MathX.SmoothStep(144f, 150f, p)
+                    + 0.13f * MathX.Clamp01((p - 156f) / 16f)
+                    + 0.33f * MathX.SmoothStep(171f, 177f, p);
+            return along * h * (1f - MathX.SmoothStep(250f, 310f, n.Dist));
+        }
+
+        /// <summary>
+        /// Whether a square of ground may hold a canyon's wall, so the land's tiles there are cut fine enough to keep
+        /// its cliffs sheer (LandTiles): from 90 to 210 m off the main road, along the canyon and 150 m past its ends,
+        /// in 32 m cells.
+        /// </summary>
+        public bool NearCanyon(float x0, float z0, float size)
+        {
+            if (Def.CanyonTo <= Def.CanyonFrom) return false;
+            var cells = _canyonCells ?? (_canyonCells = CanyonCells());
+            const float c = 32f;
+            int i0 = (int)Math.Floor(x0 / c), i1 = (int)Math.Floor((x0 + size) / c);
+            int j0 = (int)Math.Floor(z0 / c), j1 = (int)Math.Floor((z0 + size) / c);
+            for (int j = j0; j <= j1; j++)
+                for (int i = i0; i <= i1; i++)
+                    if (cells.Contains(CellKey(i, j))) return true;
+            return false;
+        }
+
+        private HashSet<long> _canyonCells;
+
+        private static long CellKey(int i, int j) => ((long)i << 32) ^ (uint)j;
+
+        private HashSet<long> CanyonCells()
+        {
+            var cells = new HashSet<long>();
+            var main = Track.Main;
+            for (float s = MathX.Max(0f, Def.CanyonFrom - 150f); s <= MathX.Min(main.Length, Def.CanyonTo + 150f); s += 8f)
+            {
+                RoadFrame f = main.Sample(s);
+                for (int side = -1; side <= 1; side += 2)
+                    for (float d = 90f; d <= 210f; d += 8f)
+                    {
+                        float x = f.Position.X + f.Right.X * side * d, z = f.Position.Z + f.Right.Y * side * d;
+                        cells.Add(CellKey((int)Math.Floor(x / 32f), (int)Math.Floor(z / 32f)));
+                    }
+            }
+            return cells;
         }
 
         /// <summary>True in a river's water, or within <paramref name="margin"/> metres of its edge.</summary>

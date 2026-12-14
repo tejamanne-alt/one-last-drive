@@ -39,7 +39,11 @@ namespace OneLastDrive.Core
             { "store_brick", new Vector2(8f, 18f) }, { "store_buff", new Vector2(10f, 20f) }, { "store_corner", new Vector2(12f, 22f) },
             { "store_low", new Vector2(14f, 16f) }, { "house_bungalow", new Vector2(10f, 14.6f) },
             { "house_foursquare", new Vector2(10f, 13.2f) }, { "church", new Vector2(9.7f, 24f) },
-            { "adobe_house", new Vector2(10.5f, 6.3f) },
+            { "adobe_house", new Vector2(10.5f, 6.3f) }, { "adobe_portal", new Vector2(16f, 13.85f) },
+            { "adobe_block", new Vector2(13f, 12.6f) }, { "adobe_casita", new Vector2(12.6f, 10.5f) },
+            { "adobe_casita_rose", new Vector2(11.6f, 8.6f) },
+            { "stucco_house", new Vector2(10f, 14.3f) }, { "stucco_house_peach", new Vector2(9f, 13.3f) },
+            { "stucco_shop", new Vector2(12f, 16f) }, { "stucco_block", new Vector2(10f, 18f) },
         };
 
         public TownPlan(LevelDef def, Landscape land)
@@ -70,7 +74,7 @@ namespace OneLastDrive.Core
         private static float Yaw(Vector2 dir) => MathX.Atan2(dir.X, dir.Y) * 180f / MathX.Pi;
 
         /// <summary>A building on its lot, facing <paramref name="face"/>, if the lot is clear.</summary>
-        private bool Build(string model, Vector2 c, Vector2 face, bool lawn)
+        private bool Build(string model, Vector2 c, Vector2 face, bool lawn, bool coastal = false)
         {
             var sz = Size[model];
             float r = 0.5f * MathX.Max(sz.X, sz.Y) + 1f;
@@ -84,23 +88,38 @@ namespace OneLastDrive.Core
                 {
                     var side = new Vector2(face.Y, -face.X) * (sz.X * 0.5f + 3f) * (_rng.Chance(0.5f) ? 1f : -1f);
                     var tree = c + side + face * _rng.Range(-3f, 6f);
-                    Pieces.Add(new ScenePiece(_rng.Chance(0.85f) ? "tree_cottonwood" : "tree_dead", tree.X, tree.Y, _rng.Range(0f, 360f), _rng.Range(0.8f, 1.15f)));
+                    // (A coast town's yard tree is a fan palm, as Los Angeles' streets have them.)
+                    string kind = coastal ? SceneryPlan.PalmKind(_rng.Value()) : _rng.Chance(0.85f) ? "tree_cottonwood" : "tree_dead";
+                    Pieces.Add(new ScenePiece(kind, tree.X, tree.Y, _rng.Range(0f, 360f), coastal ? _rng.Range(0.85f, 1.1f) : _rng.Range(0.8f, 1.15f)));
                 }
             }
             return true;
         }
 
-        private string Store(bool downtown, bool adobe = false)
+        private string Store(bool downtown, bool adobe = false, bool coastal = false)
         {
             float r = _rng.Value();
-            // An adobe town (TownZone.Adobe: Old Town, Albuquerque) is adobe and flat roofs, not brick. (Every desert town
-            // was, until the Unity check of 2 Dec 2026 found Los Angeles built as New Mexico.)
-            if (adobe) return r < 0.55f ? "adobe_house" : "store_low";
+            // A coast town (TownZone.Coastal) is stucco: Los Angeles was built of the Midwest's brick stores and
+            // clapboard houses until the Unity tour of 14 Dec 2026.
+            if (coastal) return r < 0.3f ? "stucco_shop" : r < 0.6f ? "stucco_block" : r < 0.8f ? "store_low" : "store_corner";
+            // An adobe town (TownZone.Adobe: Old Town, Albuquerque) is adobe and flat roofs, not brick: shops under their
+            // portals, two-storey blocks over terraces. (Every desert town was, until the Unity check of 2 Dec 2026 found
+            // Los Angeles built as New Mexico; and one Meshy house stood the length of Old Town until the Unity tour of
+            // 14 Dec 2026.)
+            if (adobe) return r < 0.4f ? "adobe_portal" : r < 0.7f ? "adobe_block" : r < 0.85f ? "adobe_house" : "adobe_casita";
             if (!downtown) return r < 0.6f ? "store_low" : "store_brick";
             return r < 0.36f ? "store_brick" : r < 0.66f ? "store_buff" : r < 0.82f ? "store_corner" : "store_low";
         }
 
-        private string House(bool adobe = false) => adobe ? "adobe_house" : _rng.Chance(0.55f) ? "house_bungalow" : "house_foursquare";
+        private string House(bool adobe = false, bool coastal = false) =>
+            adobe ? AdobeHouse(_rng.Value()) : coastal ? (_rng.Chance(0.55f) ? "stucco_house" : "stucco_house_peach")
+            : _rng.Chance(0.55f) ? "house_bungalow" : "house_foursquare";
+
+        private static string AdobeHouse(float r) => r < 0.36f ? "adobe_casita" : r < 0.72f ? "adobe_casita_rose" : "adobe_house";
+
+        /// <summary>A store, with no lawn round it (a house has one).</summary>
+        private static bool IsShop(string m) =>
+            m.StartsWith("store") || m == "stucco_shop" || m == "stucco_block" || m == "adobe_portal" || m == "adobe_block";
 
         private void Lay(TownZone t)
         {
@@ -143,11 +162,11 @@ namespace OneLastDrive.Core
                 // The front row along Route 66, set back past the corridor and a pavement's width.
                 for (float s = t.S0 + 12f; s < t.S1 - 12f;)
                 {
-                    string m = t.Downtown || _rng.Chance(0.5f) ? Store(t.Downtown, t.Adobe) : House(t.Adobe);
+                    string m = t.Downtown || _rng.Chance(0.5f) ? Store(t.Downtown, t.Adobe, t.Coastal) : House(t.Adobe, t.Coastal);
                     var sz = Size[m];
                     if (NearCross(s, sz.X * 0.5f)) { s += 8f; continue; }
                     float d = side * (bounds + 5f + sz.Y * 0.5f);
-                    bool ok = Build(m, At(s + sz.X * 0.5f, d), -side * RightAt(s), !m.StartsWith("store"));
+                    bool ok = Build(m, At(s + sz.X * 0.5f, d), -side * RightAt(s), !IsShop(m), t.Coastal);
                     s += sz.X + (ok ? (t.Downtown ? _rng.Range(0.5f, 3f) : _rng.Range(4f, 14f)) : 6f);
                 }
                 // The rows behind, each side of every back street, facing it.
@@ -160,13 +179,13 @@ namespace OneLastDrive.Core
                         {
                             float centreness = 1f - MathX.Abs(s - mid) / MathX.Max(1f, (t.S1 - t.S0) * 0.5f);
                             bool shop = t.Downtown && bd < 150f && centreness > 0.35f;
-                            string m = !church && bd > 150f && centreness > 0.6f ? "church" : shop ? Store(true, t.Adobe) : House(t.Adobe);
+                            string m = !church && bd > 150f && centreness > 0.6f ? "church" : shop ? Store(true, t.Adobe, t.Coastal) : House(t.Adobe, t.Coastal);
                             var sz = Size[m];
                             if (NearCross(s, sz.X * 0.5f)) { s += 8f; continue; }
                             float d = side * (bd + face * (4.5f + 3f + sz.Y * 0.5f));
                             if (MathX.Abs(d) > t.Depth) break;
                             var faceDir = side * face * -RightAt(s);
-                            bool ok = Build(m, At(s + sz.X * 0.5f, d), faceDir, !shop);
+                            bool ok = Build(m, At(s + sz.X * 0.5f, d), faceDir, !shop, t.Coastal);
                             if (ok && m == "church") church = true;
                             s += sz.X + (ok ? (shop ? _rng.Range(0.5f, 2.5f) : _rng.Range(5f, 10f)) : 6f);
                         }

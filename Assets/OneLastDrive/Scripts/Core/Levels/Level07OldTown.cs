@@ -146,8 +146,9 @@ namespace OneLastDrive.Core.Levels
         }
 
         /// <summary>
-        /// Lines a stretch of road with Old Town's adobe (adobe houses and walls with blue doors, by turns),
-        /// fronts 6.5 m off the road's middle, door to door, leaving the bends clear and a side street at each lamp.
+        /// Lines a stretch of road with Old Town's adobe, fronts 6.5 m off the road's middle, door to door, leaving the
+        /// bends clear and a side street at each lamp: the owner's adobe house and blue-doored wall between the kit's
+        /// shops under their portals, two-storey blocks over terraces and casitas, each side in its own order.
         /// </summary>
         /// <param name="low">Only adobe houses, a yard's width between them, so the mountains show over and between.</param>
         private static void Walls(LevelKit k, LevelDef def, float from, float to, (float s, float side)[] gaps, float only = 0f, bool low = false)
@@ -156,22 +157,34 @@ namespace OneLastDrive.Core.Levels
             foreach (float side in new[] { -1f, 1f })
             {
                 if (only != 0f && side != only) continue;
-                bool buff = side < 0f;
+                int i = side < 0f ? 0 : 5;
                 for (float s = from + 8f; s < to;)
                 {
-                    // Old Town's adobe (the owner's models, 2 Dec 2026): a house with its doors to the lane, then a wall
-                    // with a blue door, by turns.
-                    float front = buff ? 10.5f : 10f, deep = buff ? 6.3f : 1.2f;
+                    // (The owner's two models alone, by turns, stood the length of the lanes until the Unity tour of
+                    // 14 Dec 2026 found one house repeated for two and a half kilometres.)
+                    string model = low ? "adobe_house" : Row[i++ % Row.Length];
+                    var size = RowSize[model];
                     float turn = MathX.Abs(MathX.WrapAngle(main.Sample(MathX.Min(s + 26f, main.Length)).Yaw - main.Sample(MathX.Max(s - 26f, 0f)).Yaw));
                     bool street = false;
                     if (gaps != null) foreach (var g in gaps) street |= g.side == side && MathX.Abs(s - g.s) < 16f;
-                    if (low) { buff = true; front = 10.5f; deep = 6.3f; }
-                    if (turn < 0.15f && !street) k.Building(buff ? "adobe_house" : "adobe_wall", s, side * (6.5f + deep * 0.5f));
-                    s += front + (low ? 22f : 1.5f);
-                    buff = !buff;
+                    if (turn < 0.15f && !street) k.Building(model, s, side * (6.5f + size.Y * 0.5f));
+                    s += size.X + (low ? 22f : 1.5f);
                 }
             }
         }
+
+        // The lanes' order of buildings, and each one's frontage and depth (its footprint, World.cs).
+        private static readonly string[] Row =
+        {
+            "adobe_house", "adobe_portal", "adobe_wall", "adobe_block", "adobe_casita_rose", "adobe_wall", "adobe_portal",
+            "adobe_house", "adobe_wall", "adobe_casita", "adobe_block", "adobe_wall",
+        };
+        private static readonly System.Collections.Generic.Dictionary<string, Vector2> RowSize = new System.Collections.Generic.Dictionary<string, Vector2>
+        {
+            { "adobe_house", new Vector2(10.5f, 6.3f) }, { "adobe_wall", new Vector2(10f, 1.2f) },
+            { "adobe_portal", new Vector2(17.7f, 14.6f) }, { "adobe_block", new Vector2(14.25f, 13.36f) },
+            { "adobe_casita", new Vector2(13.3f, 10.85f) }, { "adobe_casita_rose", new Vector2(12.3f, 9f) },
+        };
 
         private static void Story(LevelDef def, LevelKit k)
         {

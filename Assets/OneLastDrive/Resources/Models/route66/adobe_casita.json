@@ -1,0 +1,17 @@
+{
+  "name": "adobe_casita",
+  "kit": "route66",
+  "display_name": "Adobe Casita",
+  "size": [13.3, 4.605, 10.848],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 6.4238]
+  },
+  "triangles": 4133,
+  "footprint": [12.6, 10.5],
+  "category": "building",
+  "solid": true,
+  "texture": "adobe_casita_color",
+  "method": "parts",
+  "town": true
+}

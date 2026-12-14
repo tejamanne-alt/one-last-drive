@@ -2440,6 +2440,12 @@ def zombie(name, height, display, max_tris, arm_clear=7.0, borrow=None, holds=No
     return build
 
 
+def _pier_lamp(c):
+    """The pier section's lamp posts at its +X end, above the railing (Meshy's units: the posts stand at x 0.83 to 0.91,
+    0.19 to 0.29 out from the middle; the railing's top is at 0.17)."""
+    return c.x > 0.82 and c.z > 0.18 and 0.17 < abs(c.y) < 0.3
+
+
 OVERRIDES = {
     ("cars", "vance_stallion_gt"): car_stallion,
     ("cars", "rust_saints_bike"): gang_bike,
@@ -2527,13 +2533,16 @@ OVERRIDES = {
     # roller coaster, and the boat at the end of it. The wheel stands still: rusted, it doesn't turn.
     ("route66", "dealership"): import_static("dealership", "Car Dealership", "building", ("width", 26.0), 12000),
     ("route66", "palm_tree"): import_static("palm_tree", "Palm Tree", "tree", ("height", 16.0), 8000, texture_px=1024),
-    ("route66", "pier_deck"): import_static("pier_deck", "Pier Section", "structure", ("length", 16.0), 9000, deck=True),
+    # The section has a lamp post at both ends of each railing, so laid end to end they stood in pairs at every joint
+    # (preview of 14 Dec 2026): the +X end's lamps are cut above the railing's top (0.17), one lamp every 48 m.
+    ("route66", "pier_deck"): import_static("pier_deck", "Pier Section", "structure", ("length", 16.0), 9000, deck=True,
+                                            cut=lambda c, n: _pier_lamp(c)),
     # The same section open on one side (its railing and lamps there cut away, everything above the deck in its outer
     # quarter on +Y): laid under the road with that side to the panel's camera, so frame 9's car is seen with the railing
     # behind it, not through it.
     ("route66", "pier_deck_open"): import_static("pier_deck_open", "Pier Section (open side)", "structure", ("length", 16.0),
                                                  9000, deck=True, src_name="pier_deck",
-                                                 cut=lambda c, n: c.y > 0.17 and c.z > 0.055),   # (the deck is at 0.045)
+                                                 cut=lambda c, n: (c.y > 0.17 and c.z > 0.055) or _pier_lamp(c)),   # (the deck is at 0.045)
     ("route66", "ferris_wheel"): import_static("ferris_wheel", "Ferris Wheel", "landmark", ("height", 27.0), 14000),
     ("route66", "roller_coaster"): import_static("roller_coaster", "Roller Coaster", "landmark", ("width", 48.0), 14000),
     ("route66", "pier_boat"): import_static("pier_boat", "Fishing Boat", "landmark", ("width", 14.0), 8000),

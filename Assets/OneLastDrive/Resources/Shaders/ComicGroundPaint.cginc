@@ -18,7 +18,8 @@
 //   _OLD_LandLot      rgb town ground: lots, yards, cinders
 //   _OLD_LandWild     rgb rough country: scrub and rock (the buttes)
 //   _OLD_LandDetail   x rows, furrows and the close detail on (1 on every tier), y field edge ink, z rock strata,
-//                     w open desert (Landscape.Open: no fields, farm roads or grass; scrub dotted over the ground)
+//                     w open land (Landscape.Open: no fields or farm roads; scrub dotted over the ground): 1 the
+//                       desert's bare ground, 2 the coast's dry grass (Landscape.OpenKind)
 //   _OLD_CropLayer[8] x the ground photo under each crop (ComicGroundPhoto.cginc; -1 none)
 //   _OLD_LandLayers   the photos of x the verges and margins, y lawns, z town lots, w gravel roads
 
@@ -110,6 +111,85 @@ float3 OLD_GrassDetail(float3 base, float2 g, float near, inout float2 hg)
     return col;
 }
 
+// One side of the rock's vertical detail, seen along one world axis: h runs across the face, y up it. Returns x the
+// desert varnish (dark streaks hanging from a bed's top), y a joint (a vertical crack), z the talus' rills, each
+// faded to its average where it would be under a couple of pixels (fh: a pixel's width along h, in metres).
+float3 OLD_RockFace(float h, float y, float fh)
+{
+    float hang = frac(y / 9.0 + OLD_ValueNoise(float2(h / 23.0, 1.7)) * 0.8);    // 0 at a bed's top, down to 1 at its foot
+    float streak = smoothstep(0.52, 0.78, OLD_ValueNoise(float2(h / 1.6, y / 30.0)));
+    streak = lerp(streak, 0.25, saturate(fh / 0.6 - 0.5));
+    float varnish = streak * smoothstep(0.3, 0.75, OLD_ValueNoise(float2(h / 8.0, y / 14.0 + 5.1))) * (1.0 - hang * 0.6);
+    float q = h / 7.5 + 0.7 * OLD_ValueNoise(float2(h / 31.0, y / 19.0 + 2.2));
+    float d = min(frac(q), 1.0 - frac(q)) * 7.5;
+    float crack = (1.0 - smoothstep(0.1, 0.1 + fh * 1.5, d)) * smoothstep(0.35, 0.55, OLD_ValueNoise(float2(floor(q) * 3.1, y / 11.0)));
+    crack *= saturate(0.5 / fh - 0.6);
+    float rill = (OLD_ValueNoise(float2(h / 1.3, y / 14.0)) - 0.5) * saturate(0.6 / fh - 0.4)
+               + (OLD_ValueNoise(float2(h / 5.0, y / 40.0)) - 0.5) * 0.7;
+    return float3(varnish, crack, rill);
+}
+
+// Rough country's rock, the buttes', the mesas' and the canyon's, painted by how steep it is (owner, 14 Dec 2026:
+// "Improve the landscape art for all the levels ... Don't miss the details of each asset"):
+//   cliffs (the cap rock, near sheer): paler, in beds of uneven thickness, 2 to 8 m, graded into each other and
+//     thinning along the wall; cut by vertical joints; desert varnish hanging in dark streaks from the beds' tops;
+//   talus (the slope under a cliff): darker and redder, rilled straight down, dotted with scrub;
+//   ledges, tops and the apron at a wall's foot: red ground with the same scrub, so the rock's ground runs on
+//   into the slope without a seam. (The desert floor's own patches, a few hundred metres across, run up the walls
+//   in hard-edged blocks of red, olive and cream: not used here.)
+// A vertical streak has to run straight down whichever way the wall faces, so the face's detail is worked out along
+// x and along z and blended by the way the face is turned. Until 14 Dec 2026 the rock was one colour in faint bands,
+// and the canyon's walls read as orange plasticine. (Before that a hard dark ledge every 3.4 m drew as contour lines
+// ruled across every butte, Unity check of page 8.) fw: a pixel's size in metres along x, y and z, taken by the caller
+// (a derivative inside a branch is undefined on some phones' GPUs).
+float3 OLD_PaintRock(float3 wp, float2 g, float3 N, float mot, float foot, float3 fw)
+{
+    float up = N.y;
+    float3 base = _OLD_LandWild.rgb * (0.85 + 0.3 * mot);
+    float cliff = 1.0 - smoothstep(0.42, 0.62, up);
+    float talus = (1.0 - smoothstep(0.72, 0.9, up)) * (1.0 - cliff);
+
+    // Scrub in loose clusters (dark olive, as frame 8's), each bush half a metre or so across; where a bush would be
+    // under a few pixels, its share of the ground.
+    float thick = smoothstep(0.35, 0.8, OLD_ValueNoise(g / 19.0 + 4.4));
+    float2 cell = floor(g / 2.4);
+    float2 hc = float2(OLD_LandH(cell.x, cell.y, 5.0), OLD_LandH(cell.x, cell.y, 6.0));
+    float r = 0.3 + 0.4 * OLD_LandH(cell.x, cell.y, 7.0);
+    float dist = length(g - (cell + 0.2 + 0.6 * hc) * 2.4);
+    float aa = foot * 0.75 + 0.05;
+    float bush = (1.0 - smoothstep(r - aa, r + aa, dist)) * step(OLD_LandH(cell.x, cell.y, 8.0), thick * 0.8);
+    bush = lerp(bush, 0.22 * thick, saturate(foot / 0.3 - 0.5));
+    float3 ground = lerp(base, base * float3(0.5, 0.56, 0.42), bush * 0.85 * (1.0 - cliff));
+    if (cliff + talus < 0.01) return ground;
+
+    // The beds, dipping gently across the country.
+    float bedY = wp.y + 5.0 * OLD_ValueNoise(g / 70.0);
+    float fy = max(fw.y, 1e-3);
+    float lens = (g.x + g.y) / 160.0;
+    float bed = (OLD_ValueNoise(float2(bedY / 5.0, lens)) - 0.5) * saturate((5.0 / fy - 2.0) / 3.0)
+              + (OLD_ValueNoise(float2(bedY / 1.9, lens + 7.3)) - 0.5) * 0.5 * saturate((1.9 / fy - 2.0) / 3.0);
+
+    float2 w2 = N.xz * N.xz;
+    float wz = w2.x / max(w2.x + w2.y, 1e-4);         // a face turned to x runs along z
+    float3 fx = OLD_RockFace(wp.x, bedY, max(fw.x, 1e-3));
+    float3 fz = OLD_RockFace(wp.z + 311.0, bedY, max(fw.z, 1e-3));
+    float3 face = lerp(fx, fz, wz);
+
+    // Cliff: buff sandstone over the red (a little paler and less orange than the slope), its beds cream and rust by
+    // turns, then the joints and the varnish. (At 1.5 times the ground and a beds' swing of 0.45, the walls drew pale
+    // cream in the Unity tour of 14 Dec 2026, where frame 8's cliffs are warm orange-red.)
+    float lum = dot(base, float3(0.3, 0.59, 0.11));
+    float3 rock = lerp(base, lum * float3(1.2, 1.0, 0.8), 0.2) * 1.12;
+    rock *= 1.0 + 0.3 * bed * _OLD_LandDetail.z;
+    rock = lerp(rock, rock * float3(1.06, 1.08, 1.14), saturate(bed * 3.0) * _OLD_LandDetail.z);
+    rock *= 1.0 - 0.38 * face.y;
+    rock = lerp(rock, base * float3(0.42, 0.36, 0.36), face.x * 0.75);
+    // Talus: the red slope under it, darker and redder, rilled straight down.
+    float3 slope = ground * float3(0.97, 0.84, 0.82) * (1.0 + 0.45 * face.z) * (1.0 + 0.18 * bed * _OLD_LandDetail.z);
+
+    return lerp(lerp(ground, slope, talus), rock, cliff);
+}
+
 // The ground's colour at a world position, and its normal bent by the ground's small relief (furrows and ridges,
 // clods, grass clumps) for the light to rake across: a flat colour under a low sun read as paint (29 Nov 2026).
 // mask: x the highway verge, y a lawn (farmyard), z town ground, w rough country. N: the surface's normal in, bent
@@ -137,6 +217,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     float id = OLD_LandH(cell.x * 4.0 + k * (1.0 - stackV), cell.y * 4.0 + k * stackV, 2.0);
     // Open desert (Landscape.FieldAt): patches a few hundred metres across, no field edges.
     float open = step(0.5, _OLD_LandDetail.w);
+    float grassy = step(1.5, _OLD_LandDetail.w);     // the coast's hills: grass between the chaparral, not bare ground
     float landSeed = _OLD_LandGrid.w;
     id = lerp(id, OLD_ValueNoise(float2(g.x / 230.0 + landSeed * 1.7, g.y / 230.0 - landSeed * 2.3)), open);
     edge = lerp(edge, 1000.0, open);
@@ -222,10 +303,10 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     float pebLight = smoothstep(0.86, 0.93, OLD_ValueNoise(g / 0.07 + 2.3));
     float pebDark = smoothstep(0.88, 0.95, OLD_ValueNoise(g / 0.06 + 8.9));
     float lumP = dot(col, float3(0.3, 0.55, 0.15));
-    float stony = max(rows, open);     // ploughed soil, and the desert's bare ground
+    float stony = max(rows, open * (1.0 - grassy));     // ploughed soil, and the desert's bare ground
     col = lerp(col, float3(lumP, lumP, lumP) * 1.45, pebLight * 0.6 * near * stony);
     col = lerp(col, col * 0.55, pebDark * 0.5 * near * stony);
-    if (baseC.w <= 0.01 && open < 0.5) col = OLD_GrassDetail(col, g, near, hg);
+    if (baseC.w <= 0.01 && (open < 0.5 || grassy > 0.5)) col = OLD_GrassDetail(col, g, near, hg);
     // The field's own ground in the photo, its rows along the field's (x along them, y across).
     if (saturate(mask.x) + saturate(mask.z) < 0.99)
     {
@@ -266,21 +347,13 @@ float3 OLD_PaintGround(float3 wp, float4 mask, inout float3 N, out float ink)
     hg = lerp(hg, hg * 0.3 + hgG, gravel);
     ink *= 1.0 - vergeBand;
 
-    // Rough country: scrub and rock, with strata on the steep sides: beds of uneven thickness, 2 to 8 m, each a little
-    // paler or darker, graded into the next, dipping and thinning out along the cliff, and faded to their average
-    // where a bed would be under a few pixels. Until 14 Dec 2026 a hard dark ledge every 3.4 m of height drew as
-    // contour lines ruled across every butte (Unity check of page 8, after the owner's "Fix all the kind of issues
-    // across all the levels").
-    float3 wild = _OLD_LandWild.rgb * (0.85 + 0.3 * mot);
-    float steep = 1.0 - smoothstep(0.6, 0.85, up);
-    float bedY = wp.y + 5.0 * OLD_ValueNoise(g / 70.0);
-    float fy = max(fwidth(bedY), 1e-3);
-    float lens = (g.x + g.y) / 160.0;
-    float bed = (OLD_ValueNoise(float2(bedY / 5.0, lens)) - 0.5) * saturate((5.0 / fy - 2.0) / 3.0)
-              + (OLD_ValueNoise(float2(bedY / 1.9, lens + 7.3)) - 0.5) * 0.5 * saturate((1.9 / fy - 2.0) / 3.0);
-    wild = lerp(wild, wild * (1.02 + 0.4 * bed), steep * _OLD_LandDetail.z);
-    float wildAmt = saturate(max(mask.w, steep * mask.w * 2.0));
-    col = lerp(col, wild, wildAmt);
+    // Rough country: scrub and rock (OLD_PaintRock).
+    float wildAmt = saturate(max(mask.w, (1.0 - smoothstep(0.6, 0.85, up)) * mask.w * 2.0));
+    float3 fwRock = fwidth(wp);
+    if (wildAmt > 0.001)
+    {
+        col = lerp(col, OLD_PaintRock(wp, g, N, mot, foot, fwRock), wildAmt);
+    }
     ink *= 1.0 - wildAmt;
 
     // What the view laid over the fields: town ground (lots and cinders), the lawns on it, and the highway's own

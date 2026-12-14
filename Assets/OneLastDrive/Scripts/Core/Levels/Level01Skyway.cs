@@ -76,6 +76,7 @@ namespace OneLastDrive.Core.Levels
                 FarmChance = 0f,
                 TreeLines = 0.15f,
                 SkylineFrom = 285f, SkylineTo = 325f,   // the Loop's towers, west-north-west of the bridge's top
+                MillsFrom = 246f, MillsTo = 281f,       // the mills by the lake, their stacks against the sun
             };
             def.Land.Towns.Add(new TownZone { Name = "South Side", S0 = 0f, S1 = 800f, Depth = 160f });
             // The Calumet River, under the high bridge.

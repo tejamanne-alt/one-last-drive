@@ -537,7 +537,7 @@ def main():
         "_OLD_LandVerge": tuple(lin(view["verge"]) + [view["vergeMottle"]]), "_OLD_LandGravel": tuple(lin(view["gravel"]) + [view["gravelHalf"]]),
         "_OLD_LandMargin": tuple(lin(view["margin"]) + [1.0]), "_OLD_LandLawn": tuple(lin(view["lawn"]) + [1.0]),
         "_OLD_LandLot": tuple(lin(view["lot"]) + [1.0]), "_OLD_LandWild": tuple(lin(view["wild"]) + [1.0]),
-        "_OLD_LandDetail": (1.0, 0.45 if night else 1.0, 1.0, 1.0 if view.get("open") else 0.0),
+        "_OLD_LandDetail": (1.0, 0.45 if night else 1.0, 1.0, float(view.get("open", 0))),
     }
     # The ground photos, as GroundPhotos.Bind sets them.
     plan = view.get("photos")
@@ -601,6 +601,17 @@ def main():
             sub = placed[pick == k]
             if len(sub):
                 models.append(dict(m["lods"][k], normal=m["normal"], surface=m["surface"], inst=ctx.buffer(sub.tobytes()), n=len(sub), spin=spin))
+    # The bridges (Core's BridgeFrame, as WorldView meshes it): flat faces in their vertex colours, casting shadows.
+    bpath = os.path.join(a.src, "bridges.bin")
+    bridges = read_bin(bpath, 6) if os.path.exists(bpath) else np.zeros((0, 6), "f4")
+    if len(bridges):
+        bv = np.zeros((len(bridges), 16), "f4")
+        bv[:, :3] = bridges[:, :3]
+        bv[:, 3:6] = normals(bridges[:, :3].astype("f8"), np.arange(len(bridges)))
+        bv[:, 6:9] = bridges[:, 3:6]
+        bv[:, 9:11] = (0.0625, 0.9375)      # the atlas's plain cell (WorldView's CellFlat)
+        models.append(dict(buf=ctx.buffer(bv.tobytes()), tex=None, inst=ctx.buffer(np.array([[0, 0, 0, 0, 1, 0]], "f4").tobytes()),
+                           n=1, spin=1.0))
     if carm is not None:
         carm["inst"] = ctx.buffer(np.array([[*car["pos"], car["yaw"], 1.0, 0.0]], "f4").tobytes())
         carm["n"] = 1
@@ -667,7 +678,10 @@ def main():
     setu(sky, "_MoonMode", 1.0 if moon else 0.0)
     setu(sky, "_Stars", float(lk["stars"]))
     setu(sky, "_MilkyNormal", tuple(lk.get("milkyNormal", [0.42, 0.5, 0.76])) + (0.0,))     # the game's, NightSky.MilkyNormal
-    setu(sky, "_CloudCover", 0.76 if moon else 0.5)
+    setu(sky, "_MilkyCore", tuple(lk.get("milkyCore", [0.0, 0.3, -0.95])) + (0.0,))         # NightSky.MilkyCore
+    setu(sky, "_Clouds", tuple(lk.get("clouds", [0.0, 0.5, 0.3, 3.0])))
+    smoke = tuple(lk.get("smoke", [0.0, 0.0, 0.0, 0.0]))
+    setu(sky, "_OLD_Smoke", smoke)
     ctx.vertex_array(sky, [(quad, "2f", "in_xy")]).render()
     if lk["stars"] > 0.01:
         rng = np.random.default_rng(66)
@@ -719,8 +733,8 @@ def main():
         for i in range(n):
             for j in (i, i + 1):
                 a0 = j / n * 2 * math.pi
-                top = hs[j]
-                slope = (hs[min(n, j + 1)] - hs[max(0, j - 1)]) / (step * (2 if 0 < j < n else 1))
+                top = hs[i] if layer.get("kind") == 3 else hs[j]   # a city's buildings stand square (Horizon.Ring)
+                slope = 0.0 if layer.get("kind") == 3 else (hs[min(n, j + 1)] - hs[max(0, j - 1)]) / (step * (2 if 0 < j < n else 1))
                 px, pz = eye[0] + math.sin(a0) * 50, eye[2] + math.cos(a0) * 50
                 ring.append(((px, cy + top * k, pz), (j / n, top, top, slope)))
                 ring.append(((px, cy - 60 * k, pz), (j / n, -60.0, top, slope)))
@@ -732,6 +746,8 @@ def main():
         setu(hprog_h, "_HorizonKind", float(layer.get("kind", 0)))
         setu(hprog_h, "_HorizonHaze", float(layer["haze"]))
         setu(hprog_h, "_HorizonDist", float(layer["dist"]))
+        setu(hprog_h, "_HorizonCell", float(layer.get("cell", 1.0)))
+        setu(hprog_h, "_OLD_Smoke", smoke)
         ctx.vertex_array(hprog_h, [(ctx.buffer(arr.tobytes()), "3f 3f 4f", "in_pos", "in_col", "in_hz")]).render()
 
     ctx.enable(moderngl.DEPTH_TEST)

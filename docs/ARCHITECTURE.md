@@ -29,6 +29,7 @@ tools/
 | File | What it owns |
 | --- | --- |
 | `Track.cs` | Roads as dense centreline polylines. `RoadBuilder` lays the main road with turtle steps (straight, curve, meander, elevation keys). Detours are authored in the main road's (s, d) frame. `TrackNetwork` answers "where am I" (`Locate`), ground height (including jump ramps), terrain height for scenery, and the drivable corridor. |
+| `BridgeFrame.cs` | A bridge's steel and concrete as quads (deck, piers, barriers and lamps, or a laced truss), built from the road so the game and the look preview draw the same bridge ([WORLD.md](WORLD.md)). |
 | `VehicleBody.cs` | Arcade car physics: a bicycle model with weight, grip that breaks into a handbrake drift, boost, hills that pull on the car, airtime off ramps and crests, and landings. Integrated by the simulation, not Unity physics. |
 | `Pages.cs` | A page's end and score ([PAGES.md](PAGES.md)): `PanelRunDef` (the last stretch into the colour-script frame), `PageScore` (drifts for Ink, June hurt or heard for Kept), `PageGrade` (the three ticks). |
 | `ShotCamera.cs` | Where each authored shot's camera stands and looks ([PAGES.md](PAGES.md#camera-shots)): which shots cut, a long lens's or trackside camera's spot raised to see the car over the land and props, and its zoom. |

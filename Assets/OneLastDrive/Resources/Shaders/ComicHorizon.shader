@@ -1,5 +1,6 @@
 // One Last Drive: the horizon's rings (Game/LandView.cs's Horizon): each a silhouette of the far land at its true
-// distance, drawn behind everything at 50 m and lit as the land it stands for (ComicHorizonPaint.cginc).
+// distance, drawn at 50 m but on the far plane, after the solid scenery and the sky, and lit as the land it stands for
+// (ComicHorizonPaint.cginc).
 // Mesh: vertex on the ring (object space, centred on the eye), colour the layer's silhouette colour (sRGB),
 // uv0 (azimuth 0..1, metres above the land's base), uv1 (the profile's height there, its rise per metre along the ring).
 
@@ -10,6 +11,7 @@ Shader "OneLastDrive/ComicHorizon"
         _HorizonKind ("Kind (0 swells, 1 tree line, 2 buttes)", Float) = 0
         _HorizonHaze ("Haze (0..1)", Float) = 0.5
         _HorizonDist ("True distance (m)", Float) = 3000
+        _HorizonCell ("A city's slot (degrees)", Float) = 1
     }
 
     SubShader
@@ -38,6 +40,13 @@ Shader "OneLastDrive/ComicHorizon"
             {
                 v2f o;
                 o.pos = UnityObjectToClipPos(v.vertex);
+                // On the far plane, as the sky is: drawn after the solid scenery (SkyRig.SkyQueue), it shows only where
+                // nothing nearer stands.
+                #if defined(UNITY_REVERSED_Z)
+                    o.pos.z = o.pos.w * 0.000001;
+                #else
+                    o.pos.z = o.pos.w * 0.999999;
+                #endif
                 o.hz = float4(v.uv0, v.uv1);
                 float3 c = v.color.rgb;
                 #ifndef UNITY_COLORSPACE_GAMMA

@@ -7,6 +7,9 @@ namespace OneLastDrive.Game
     /// The look of one stretch of road: a colour key per state drawn from vintage travel postcards,
     /// crossed with the authored time of day. Zombies always read sickly desaturated green.
     /// </summary>
+    /// <summary>The sky's kinds of cloud (ComicSkyPaint.cginc, OLD_SkyClouds).</summary>
+    public enum CloudKind { Layered, Heaps, RainDeck, Storm, Wisps }
+
     public struct LookPreset
     {
         public Color SkyTop, SkyHorizon, SkyGround;
@@ -27,6 +30,8 @@ namespace OneLastDrive.Game
         public float Exposure;           // the film's exposure, times ComicPostFX.Exposure (night prints bright, as L7's comic)
         public float Contrast;           // the film's contrast, times ComicPostFX.Contrast (0 or 1: as it is)
         public string PrintLut;          // the print's colour table, Resources/Looks/print_<name>: "day" (L1 to L11), "night" (L7)
+        public Vector4 Clouds;           // the sky's clouds (ComicSkyPaint.cginc, OLD_SkyClouds): kind, cover, darkness, height km (Deck)
+        public Vector4 Smoke;            // a burning city's smoke (OLD_SkySmoke) and fires (ComicHorizon): bearings from, to, columns, darkness
     }
 
     /// <summary>The colours of a level's land (ComicGround's globals, and the vertex colours its fallback shows).</summary>
@@ -84,6 +89,19 @@ namespace OneLastDrive.Game
                 c.Lawn = Hex("#6A7040"); c.Lot = Hex("#927A64"); c.Wild = Hex("#6A4232");   // red-brown rock, not a pure red
                 c.Silhouettes = new[] { Hex("#8A4A36"), Hex("#985A48"), Hex("#8E6E72") };
             }
+            else if (style == LandStyle.Coast)
+            {
+                // Los Angeles at the end of September: the hills' grass dry and golden, chaparral dark olive-green over
+                // them (the row colour: the shader dots it in, thick as the mottle says), bare ground a dusty brown; in
+                // town, pale concrete and watered lawns. Brown hills going blue with distance on the horizon.
+                Crop(OneLastDrive.Core.Crop.Scrub, "#8A7650", "#3C4428", 0f, 1f);
+                Crop(OneLastDrive.Core.Crop.Fallow, "#B39858", "#56592F", 0f, 0.28f);
+                Crop(OneLastDrive.Core.Crop.RedDirt, "#86684A", "#4A4A2C", 0f, 0.2f);
+                c.Verge = Hex("#A88E58"); c.VergeMottle = 0.5f; c.Gravel = Hex("#A49684"); c.Margin = Hex("#9A8552");
+                // (The concrete a shade under the preview's pick: Unity draws pale ground paler, LEARNINGS A4.)
+                c.Lawn = Hex("#6E8E42"); c.Lot = Hex("#A39C90"); c.Wild = Hex("#7A6646");
+                c.Silhouettes = new[] { Hex("#6E6448"), Hex("#857A66"), Hex("#8E8C90") };
+            }
             else
             {
                 Crop(OneLastDrive.Core.Crop.Corn, "#7A8E36", "#4B5E25", 0.76f, 0.5f);
@@ -122,6 +140,10 @@ namespace OneLastDrive.Game
             return Color.magenta;
         }
 
+        /// <summary>The sky's clouds as the sky shader takes them (OLD_SkyClouds): their kind, how much of the sky they cover
+        /// (0 to 1), how dark their undersides are (0 to 1), and how high the layer is.</summary>
+        public static Vector4 Deck(CloudKind kind, float cover, float dark, float km) => new Vector4((float)kind, cover, dark, km);
+
         public static LookPreset For(LevelDef def) => For(def.PaletteKey, def.Time);
 
         public static LookPreset For(string stateKey, TimeOfDay time)
@@ -152,6 +174,8 @@ namespace OneLastDrive.Game
                         // (The haze thinned, from 250 m to 6 km, 1 Dec 2026: from 60 m to 1.5 km it washed the corn and the
                         // far trees pale in the owner's recording, where frame 2 has the trees dark and crisp, #494433.)
                         p.Stars = 0f; p.FogStart = 250f; p.FogEnd = 6000f;
+                        // Frame 2's fair-weather heaps on the pale blue, their sunward sides lit gold, grey underneath.
+                        p.Clouds = Deck(CloudKind.Heaps, 0.34f, 0.3f, 1.4f);
                     }
                     break;
                 case "albuquerque":
@@ -168,6 +192,8 @@ namespace OneLastDrive.Game
                         // (A thinner haze, from 150 m to 5 km: at 60 m to 1.8 km it washed the Sandias out to the sky's pink,
                         // where frame 7 has them standing clear; 1 Dec 2026.)
                         p.Stars = 0.05f; p.Moon = false; p.Headlights = true; p.FogStart = 150f; p.FogEnd = 5000f; p.PrintLut = "day";
+                        // Frame 7's broken layer lit pink and orange from under by the sun below the Sandias.
+                        p.Clouds = Deck(CloudKind.Layered, 0.52f, 0.35f, 3.5f);
                     }
                     break;
                 case "storm":
@@ -183,6 +209,8 @@ namespace OneLastDrive.Game
                     // grass green. A slate haze to 1.6 km, the grade and fill neutral.)
                     p.AmbientColor = Hex("#4A504E");
                     p.FogStart = 60f; p.FogEnd = 1600f; p.Stars = 0f; p.Headlights = true;
+                    // Frame 4's roof of the supercell, low, heavy and lumped, the light coming in under it at the horizon.
+                    p.Clouds = Deck(CloudKind.Storm, 1f, 0.82f, 0.9f);
                     break;
                 case "rain":
                     // Page 3's Saturday morning rain over the Mississippi (docs/NINE_LEVELS.md, frame 3): a low grey sky
@@ -193,6 +221,8 @@ namespace OneLastDrive.Game
                     p.SunDirection = new Vector3(0.2f, -0.9f, 0.4f); p.FogColor = Hex("#8E9496");
                     p.GradeTint = Hex("#F2F4F6"); p.GradeSaturation = 0.72f; p.Exposure = 1.05f; p.Contrast = 1.05f;
                     p.FogStart = 30f; p.FogEnd = 1100f; p.Stars = 0f; p.Headlights = true;
+                    // Frame 3's low rain deck, grey and ragged, lighter toward the horizon.
+                    p.Clouds = Deck(CloudKind.RainDeck, 1f, 0.5f, 0.7f);
                     break;
                 case "chicago":
                     // Page 1, Friday sunset over a burning city (docs/NINE_LEVELS.md, frame 1): a lilac-grey sky going
@@ -205,6 +235,11 @@ namespace OneLastDrive.Game
                     p.SunDirection = new Vector3(0.9965f, -0.0698f, 0.0348f); p.FogColor = Hex("#9A8488");
                     p.GradeTint = Hex("#FFF0E6"); p.GradeSaturation = 0.9f; p.Exposure = 0.95f; p.Contrast = 1.15f;
                     p.FogStart = 250f; p.FogEnd = 6000f; p.Stars = 0f; p.Headlights = false;
+                    // Frame 1's broken layer of stratocumulus, lit orange from under on the sun's side, lilac away from it.
+                    p.Clouds = Deck(CloudKind.Layered, 0.58f, 0.35f, 2.5f);
+                    // Frame 1's city burning: five columns of smoke over the towers and the mills (Level01Skyway's
+                    // skyline, 285 to 325 degrees, and mills, 246 to 281), leaning north on the wind.
+                    p.Smoke = new Vector4(250f, 318f, 5f, 0.8f);
                     break;
                 case "oklahoma":
                 case "oklahoma_night":
@@ -231,6 +266,8 @@ namespace OneLastDrive.Game
                         p.GradeTint = Hex("#F2F2F6"); p.GradeSaturation = 0.85f; p.Exposure = 1f; p.Contrast = 1.05f;
                         p.Grass = Hex("#8E7E58"); p.Stars = 0.12f; p.Headlights = true;
                         p.FogStart = 60f; p.FogEnd = 1400f; p.NeonBoost = new Color(1.6f, 1.6f, 1.6f, 1f);
+                        // A few high wisps catching the afterglow.
+                        p.Clouds = Deck(CloudKind.Wisps, 0.4f, 0.4f, 7f);
                     }
                     if (time == TimeOfDay.Morning)
                     {
@@ -265,6 +302,8 @@ namespace OneLastDrive.Game
                         p.SunDirection = new Vector3(-0.32f, -0.82f, 0.47f); p.FogColor = Hex("#A8BAD0");
                         p.GradeTint = Hex("#FFF6EE"); p.GradeSaturation = 1.12f; p.Exposure = 1f; p.Contrast = 1.22f;
                         p.Grass = Hex("#8E8650"); p.Dirt = Hex("#A8603E"); p.FogStart = 500f; p.FogEnd = 9000f;
+                        // Small desert cumulus, high-based and white, scattered over the deep blue.
+                        p.Clouds = Deck(CloudKind.Heaps, 0.22f, 0.22f, 2.4f);
                     }
                     break;
                 case "california":
@@ -278,6 +317,7 @@ namespace OneLastDrive.Game
                         p.SunDirection = new Vector3(0.85f, -0.21f, 0.49f); p.FogColor = Hex("#E8C6A4");
                         p.GradeTint = Hex("#FFF2E2"); p.GradeSaturation = 1f; p.Exposure = 1f; p.Contrast = 1.08f;
                         p.FogStart = 150f; p.FogEnd = 2600f;
+                        p.Clouds = Deck(CloudKind.Wisps, 0.42f, 0.3f, 8f);
                     }
                     if (time == TimeOfDay.Dusk)
                     {
@@ -288,6 +328,8 @@ namespace OneLastDrive.Game
                         p.SunDirection = new Vector3(0.7f, -0.04f, 0.71f); p.FogColor = Hex("#F0A880");
                         p.GradeTint = Hex("#FFF0E6"); p.GradeSaturation = 1.05f; p.Exposure = 1.05f; p.Contrast = 1.05f;
                         p.FogStart = 120f; p.FogEnd = 3600f; p.Headlights = true;
+                        // Frame 9's clear sunset over the sea: thin high wisps lit orange.
+                        p.Clouds = Deck(CloudKind.Wisps, 0.36f, 0.3f, 8f);
                     }
                     break;
             }
@@ -325,6 +367,7 @@ namespace OneLastDrive.Game
             p.ShadowTint = Color.Lerp(a.ShadowTint, b.ShadowTint, t); p.GradeTint = Color.Lerp(a.GradeTint, b.GradeTint, t);
             p.GradeSaturation = Mathf.Lerp(a.GradeSaturation, b.GradeSaturation, t);
             p.Stars = Mathf.Lerp(a.Stars, b.Stars, t);
+            p.Clouds = new Vector4(p.Clouds.x, Mathf.Lerp(a.Clouds.y, b.Clouds.y, t), Mathf.Lerp(a.Clouds.z, b.Clouds.z, t), Mathf.Lerp(a.Clouds.w, b.Clouds.w, t));
             return p;
         }
 
@@ -383,6 +426,7 @@ namespace OneLastDrive.Game
                 // carry on past it (Horizon).
                 FogStart = 90f,
                 FogEnd = 2200f,
+                Clouds = Deck(CloudKind.Layered, 0.5f, 0.3f, 3f),
             };
             switch (time)
             {
@@ -462,6 +506,8 @@ namespace OneLastDrive.Game
                     p.FogStart = 60f; p.FogEnd = 1100f;
                     p.Exposure = 1.0f;
                     p.PrintLut = "night";
+                    // A clear night, as L7 is: a few thin wisps across the stars.
+                    p.Clouds = Deck(CloudKind.Wisps, 0.14f, 0.6f, 7f);
                     p.NeonBoost = new Color(2.2f, 2.2f, 2.2f, 1f);
                     break;
             }
@@ -494,6 +540,20 @@ namespace OneLastDrive.Game
             var n = new Vector3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
             float len = System.MathF.Sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
             return Turn(p.SkyTurn, new Vector3(n.x / len, n.y / len, n.z / len));
+        }
+
+        /// <summary>
+        /// The galaxy's core, in Sagittarius: on the band 17 degrees from Scorpius toward Cygnus, as the real centre lies
+        /// from Antares, turned as the look turns the sky. The Milky Way swells and warms toward it (ComicSkyPaint).
+        /// </summary>
+        public static Vector3 MilkyCore(LookPreset p)
+        {
+            Vector3 a = Scorpius, b = Cygnus;
+            float dot = a.x * b.x + a.y * b.y + a.z * b.z;
+            var t = new Vector3(b.x - a.x * dot, b.y - a.y * dot, b.z - a.z * dot);           // along the band from a
+            float len = System.MathF.Sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
+            float ang = 17f * (System.MathF.PI / 180f), c = System.MathF.Cos(ang), s = System.MathF.Sin(ang) / len;
+            return Turn(p.SkyTurn, new Vector3(a.x * c + t.x * s, a.y * c + t.y * s, a.z * c + t.z * s));
         }
 
         /// <summary>v turned by Euler angles (degrees) as Unity's Quaternion.Euler turns it: about z, then x, then y.</summary>

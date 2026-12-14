@@ -5,7 +5,7 @@ shader code, compiled HLSL to SPIR-V with glslang and to GLSL with SPIRV-Cross, 
 
 - `LandPreview` (C#, `Program.cs`) runs the game's Core code (land, scenery, towns, the road's `RoadSurface`) and its
   palette (`Game/Palette.cs`, against the stand-ins in `UnityStubs.cs`) and writes one view of a level: the ground, the
-  road, the streets, the scenery and props, Cal's car in its lane, the horizon's layers and the look.
+  road, the streets, the bridges (`Core/BridgeFrame.cs`), the scenery and props, Cal's car in its lane, the horizon's layers and the look.
 - `bake_models.py` (Blender's Python) bakes the models a view lists into small files: positions, normals, vertex
   colours, both UV sets and the moving parts, in Unity's axes. `drawn_models.py` writes the ones the game draws in
   code (the saguaro) in the same format.

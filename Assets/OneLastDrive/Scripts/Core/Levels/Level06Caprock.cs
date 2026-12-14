@@ -93,6 +93,9 @@ namespace OneLastDrive.Core.Levels
                 ButteHeight = 50f,
                 // Frame 5's two mesas, under the Milky Way: where the panel's camera looks, south-east.
                 MesasFrom = 100f, MesasTo = 170f,
+                // The caprock's edge (14 Dec 2026): the high plain the road crosses ends at a rim by the overlook, and the
+                // escarpment falls 43 m west-south-west to the plain the run ends on, its buttes out on the plain.
+                ScarpFrom = 3479f, ScarpTo = 4149f, ScarpFacing = 250f,
             };
 
             var k = new LevelKit(def, 6606);

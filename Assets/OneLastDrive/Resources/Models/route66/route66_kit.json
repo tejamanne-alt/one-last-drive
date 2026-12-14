@@ -408,6 +408,62 @@
       "category": "building"
     },
     {
+      "name": "stucco_house",
+      "display_name": "Stucco House",
+      "size": [10.86, 5.5, 14.685],
+      "footprint": [10.0, 14.3],
+      "category": "building"
+    },
+    {
+      "name": "stucco_house_peach",
+      "display_name": "Peach Stucco House",
+      "size": [9.86, 5.5, 13.685],
+      "footprint": [9.0, 13.3],
+      "category": "building"
+    },
+    {
+      "name": "stucco_shop",
+      "display_name": "Stucco Shop",
+      "size": [12.16, 5.54, 17.551],
+      "footprint": [12.0, 16.0],
+      "category": "building"
+    },
+    {
+      "name": "stucco_block",
+      "display_name": "Stucco Block",
+      "size": [10.16, 8.94, 19.551],
+      "footprint": [10.0, 18.0],
+      "category": "building"
+    },
+    {
+      "name": "adobe_portal",
+      "display_name": "Adobe Shop with Portal",
+      "size": [17.7, 5.605, 14.6],
+      "footprint": [16.0, 13.85],
+      "category": "building"
+    },
+    {
+      "name": "adobe_block",
+      "display_name": "Two-Storey Adobe",
+      "size": [14.25, 8.393, 13.356],
+      "footprint": [13.0, 12.6],
+      "category": "building"
+    },
+    {
+      "name": "adobe_casita",
+      "display_name": "Adobe Casita",
+      "size": [13.3, 4.605, 10.848],
+      "footprint": [12.6, 10.5],
+      "category": "building"
+    },
+    {
+      "name": "adobe_casita_rose",
+      "display_name": "Rose Adobe Casita",
+      "size": [12.3, 4.405, 8.989],
+      "footprint": [11.6, 8.6],
+      "category": "building"
+    },
+    {
       "name": "church",
       "display_name": "Church",
       "size": [9.69, 24.1, 23.98],

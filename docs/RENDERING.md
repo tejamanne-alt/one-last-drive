@@ -61,11 +61,25 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    blacktop's patches, repairs, tyre tracks, cracks and worn lines. Close to the car, the owner's ground photographs
    lie over the paint at their real size (below).
 4. **The sky**: lilac-grey overhead, rose through the middle, peach at the horizon and orange toward a low sun,
-   streaks of altocumulus lit peach and pink, the land fading into a haze of the fog's colour. At night, as L7: a
-   clear, dark navy sky, a Milky Way with a bright clumped core and a dark lane of dust down it, a dense star field,
-   and a moon that lights only the sky right round it. The Milky Way is grey-white with a warm heart, clumped along
-   its length, and turned (`LookPreset.SkyTurn`) to rise across the view ahead of the car as it does in L7 and L2,
-   not behind it; the stars and constellations turn with it (`NightSky`, shared with the preview).
+   the land fading into a haze of the fog's colour. Each page has its own clouds (`LookPreset.Clouds`, made with
+   `Palette.Deck(kind, cover, darkness, height)`, drawn by `OLD_SkyClouds`), after the colour script: a layer of
+   mackerel cloud over Chicago, fair-weather heaps over the corn at dawn and over the Arizona canyon, a low grey
+   deck in the rain, a dark lumpy storm roof that lifts to a pale band at the horizon, and high wisps over the
+   Texas dusk and the Pacific. The cloud layer lies over a round earth, so it thins into the distance instead of
+   smearing into streaks; its finest noise fades out where a pixel is too big to hold it; a heap's sunward side
+   is lit by the sun and its belly by the sky; the rain and storm decks are lit by the sky alone. The sky is drawn
+   after the land and the cars (`SkyRig.SkyQueue`, with the horizon's hills pinned to the far plane), so the
+   cloud work is only paid for where the sky shows (14 Dec 2026). Over a burning city (`LookPreset.Smoke`, page 1),
+   columns of smoke rise from behind the skyline (`OLD_SkySmoke`; see WORLD.md, "A burning city"). At night, as L7: a
+   clear, dark navy sky, a Milky Way, a dense star field, and a moon that lights only the sky right round it. The
+   Milky Way (14 Dec 2026, after the Unity tour showed it as a few soft blobs) is a river of star clouds, grainy
+   down to a fraction of a degree, its edges wandering. Thin threads of dust cross it in patches, and the Great Rift
+   runs dark and ragged just off its middle. It swells and warms toward the galaxy's core in Sagittarius
+   (`NightSky.MilkyCore`, 17 degrees from Scorpius along the band). It is grey-white, warm at the core, and turned
+   (`LookPreset.SkyTurn`) to rise across the view ahead of the car as it does in L7 and L2, not behind it; the stars
+   and constellations turn with it (`NightSky`, shared with the preview). All of it is 3D noise on the view
+   direction (`OLD_SkyFbm3`, each octave turned so no two line up), and it is only worked out within 18 degrees of
+   the band.
 5. **The palette** (`Palette.cs`) was measured off the references: Illinois' golden afternoon from L1, L2 and L10
    (sky #BBB6C1 to #FCC39E, warm brown shade, peach haze; the fill warmed so the road's shade is brown as L1's,
    not purple); the Oklahoma night from L7 and L2 (a dark navy sky over a dark warm-grey land, a faint grey-blue moon

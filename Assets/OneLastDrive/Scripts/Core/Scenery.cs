@@ -434,25 +434,45 @@ namespace OneLastDrive.Core
         }
 
         /// <summary>
-        /// The desert's plants (owner, 1 Dec 2026: the new pages should match the look art; frame 8 is a saguaro over dense
-        /// dark scrub under red cliffs): creosote bushes thick near the road and thinning out, and in the Sonoran
-        /// desert (LandDef.Saguaros, page 8) saguaros standing through them, or else New Mexico's junipers (page 7).
-        /// Fewer the further from the road, where the ground's own painted scrub (ComicGroundPaint.cginc) carries it.
+        /// Which of the five saguaros (Game/Saguaro.cs) stands somewhere, by a pick 0..1: a young one with no arms, one
+        /// arm, two, an old one with four, or one with a drooping arm, in about the shares a stand of them has.
+        /// </summary>
+        public static string SaguaroKind(float pick) =>
+            pick < 0.2f ? "saguaro_young" : pick < 0.4f ? "saguaro_one" : pick < 0.72f ? "saguaro" : pick < 0.9f ? "saguaro_old" : "saguaro_droop";
+
+        /// <summary>Which of the three fan palms (Game/Palm.cs) stands somewhere, by a pick 0..1: most the middle
+        /// height, a quarter short and a quarter tall.</summary>
+        public static string PalmKind(float pick) => pick < 0.25f ? "palm_fan_short" : pick < 0.75f ? "palm_fan" : "palm_fan_tall";
+
+        /// <summary>The open land's lone tree and its size, by a pick 0..1: New Mexico's small junipers, or on the coast
+        /// (page 9) a live oak, round and spreading, 6 to 9.5 m tall (the cottonwood's broad crown, kept small).</summary>
+        public static (string model, float scale) OpenTree(LandStyle style, float pick) =>
+            style == LandStyle.Coast ? ("tree_cottonwood", 0.42f + 0.23f * pick) : ("tree_cedar", 0.45f + 0.45f * pick);
+
+        /// <summary>
+        /// The open land's plants (owner, 1 Dec 2026: the new pages should match the look art; frame 8 is a saguaro over
+        /// dense dark scrub under red cliffs): creosote bushes (chaparral on the coast) thick near the road and thinning
+        /// out, and in the Sonoran desert (LandDef.Saguaros, page 8) saguaros standing through them, or else New
+        /// Mexico's junipers (page 7) or the coast's live oaks (page 9). Fewer the further from the road, where the
+        /// ground's own painted scrub (ComicGroundPaint.cginc) carries it.
         /// </summary>
         private void DesertPlants(List<(int cu, int cv)> cells)
         {
             float sec = Landscape.Section;
             foreach (var (cu, cv) in cells)
             {
-                for (int k = 0; k < 160; k++)
+                // 260 tries a cell, a bush every 25 m or so by the road (160 left it every 32 m, sparse beside frame 8's
+                // thick scrub; 14 Dec 2026), on hash salts of their own (the saguaros' are 420 to 533).
+                for (int k = 0; k < 260; k++)
                 {
-                    var p = _land.FromGrid((cu + H(cu, cv, 300 + k)) * sec, (cv + H(cu, cv, 1340 + k)) * sec);
+                    var p = _land.FromGrid((cu + H(cu, cv, 3000 + k)) * sec, (cv + H(cu, cv, 4000 + k)) * sec);
                     float off = _land.OffRoad(p.X, p.Y);
-                    if (off > 380f || H(cu, cv, 2380 + k) > 1f - MathX.SmoothStep(40f, 380f, off)) continue;   // thick near, thin out
+                    if (off > 380f || H(cu, cv, 5000 + k) > 1f - MathX.SmoothStep(40f, 380f, off)) continue;   // thick near, thin out
                     if (!Free(p.X, p.Y, 18f) || _land.Cleared(p.X, p.Y) || _land.FieldAt(p.X, p.Y).Crop == Crop.RedDirt) continue;
                     // Creosote 1 to 2.5 m tall (the bush model is 1.5 m), and now and then a small juniper.
-                    bool tree = H(cu, cv, 2700 + k) < 0.06f;
-                    Pieces.Add(tree ? new ScenePiece("tree_cedar", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.32f, 0.5f))
+                    bool tree = H(cu, cv, 6000 + k) < 0.06f;
+                    var young = OpenTree(_def.Style, 0f);
+                    Pieces.Add(tree ? new ScenePiece(young.model, p.X, p.Y, _rng.Range(0f, 360f), young.scale * _rng.Range(0.75f, 1.1f))
                                     : new ScenePiece("bush", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.75f, 1.5f)));
                 }
                 for (int k = 0; k < 24; k++)
@@ -462,9 +482,9 @@ namespace OneLastDrive.Core
                     float keep = _def.Saguaros ? 1f - 0.85f * MathX.SmoothStep(120f, 900f, off) : 0.25f;
                     if (H(cu, cv, 480 + k) > keep || off > 1400f) continue;
                     if (!Free(p.X, p.Y, 16f) || _land.Cleared(p.X, p.Y)) continue;
-                    Pieces.Add(_def.Saguaros
-                        ? new ScenePiece("saguaro", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.7f, 1.3f))
-                        : new ScenePiece("tree_cedar", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.45f, 0.9f)));
+                    float yaw = _rng.Range(0f, 360f), pick = _rng.Value();
+                    var lone = _def.Saguaros ? (SaguaroKind(H(cu, cv, 510 + k)), 0.8f + 0.4f * pick) : OpenTree(_def.Style, pick);
+                    Pieces.Add(new ScenePiece(lone.Item1, p.X, p.Y, yaw, lone.Item2));
                 }
             }
         }

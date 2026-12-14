@@ -1,0 +1,17 @@
+{
+  "name": "stucco_block",
+  "kit": "route66",
+  "display_name": "Stucco Block",
+  "size": [10.16, 8.94, 19.551],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 10.7755]
+  },
+  "triangles": 1600,
+  "footprint": [10.0, 18.0],
+  "category": "building",
+  "solid": true,
+  "texture": "stucco_block_color",
+  "method": "parts",
+  "town": true
+}

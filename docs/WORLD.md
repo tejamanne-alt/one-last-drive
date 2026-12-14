@@ -72,8 +72,8 @@ On tight bends:
   in Oklahoma): quarter-mile cells cut into one to three strips, each a crop from the style's table (corn, soy,
   stubble, plowed, pasture, fallow; wheat, red dirt, scrub), rows the long way of the strip, a grass margin and an
   ink line round each, gravel section roads with their wheel tracks on every mile line.
-- **The desert** (`LandStyle.Desert`, since 1 Dec 2026: pages 7 and 8, and page 9's dry Los Angeles until there is a
-  coastal style). The owner's recording of page 8 showed
+- **The desert** (`LandStyle.Desert`, since 1 Dec 2026: pages 7 and 8, and page 9 until 14 Dec 2026). The owner's
+  recording of page 8 showed
   Arizona planted as Oklahoma, with hay bales, prairie grass and farmhouses: "the look doesn't match with the look art
   references". Open desert has no fields, farms or section roads (`Landscape.Open`).
   - **Ground.** Patches a few hundred metres across, picked by a smooth noise (`Landscape.ValueNoise`, the shader's
@@ -86,10 +86,29 @@ On tight bends:
   - **Rock.** The red buttes' sides are cliffs, three times as steep as the plains'. `LandDef.ButteFrom` brings them
     nearer than the plains' 700 m (page 8's are 400 m off).
   - **Canyon** (`LandDef.CanyonFrom`, `CanyonTo`, `CanyonHeight`; page 8's Black Canyon). Along a stretch of the main
-    road, red rock walls rise either side from 140 m off the road, broken into buttresses and gullies, and fall back to
-    the desert behind them by 300 m. They count as rough country, so nothing is planted on them. They stand clear of
-    everything `TheLandNeverStandsInWalls` covers. The Unity check of 1 Dec 2026 found open, flat desert at 2,500 m:
-    "nothing closes in".
+    road, red mesas stand either side as frame 8's do (`Landscape.Canyon`): a talus slope from 100 m off the road,
+    ribbed with gullies about 30 m apart, a ledge part way up, then the cap rock, a sheer band a third of the height,
+    and a level rim. The foot wanders in and out by up to 27 m, buttresses standing forward and bays cut back. They
+    fall back to the desert behind them by 310 m. The land's tiles over them are cut finer than their distance asks
+    (`Landscape.NearCanyon`: 4 m cells to 320 m, 8 m to 800 m), so the cap rock stays sheer. They count as rough
+    country, so nothing is planted on them, and `TheLandNeverStandsInWalls` covers the land within 100 m of the road,
+    short of them. The Unity check of 1 Dec 2026 found open, flat desert at 2,500 m: "nothing closes in". Until 14 Dec
+    2026 the walls rose as one smooth bank with noise in their height, and read as rounded orange humps.
+  - **Escarpment** (`LandDef.ScarpFrom`, `ScarpTo`, `ScarpFacing`; page 6's caprock, 14 Dec 2026). The high plain
+    ends at a line midway between the main road's rim and foot, facing `ScarpFacing`, and the land falls from the
+    road's height at the rim to its height at the foot (`Landscape.Scarp`): a level rim, a sheer band of cap rock a
+    quarter of the height, steep red slopes ribbed with gullies, a narrow bench, lower slopes and a long foot easing
+    into the plain. The line wanders in headlands and bays by up to 175 m. Its face is rough country. The buttes
+    stand only on the low plain. Near the road the land follows the road as everywhere else: the land's height grid
+    (`Lie`) keeps how open each point is, and only there does the escarpment's own height replace the grid's rounded
+    copy of it. Until then the land far from page 6's road rose to the road's mean height, 32 m, and the panel looked
+    at a dark red bank where frame 5 has the plain and its mesas.
+  - **Rock paint** (`OLD_PaintRock` in `ComicGroundPaint.cginc`, every butte, mesa and canyon wall): the cliffs are
+    buff sandstone in beds 2 to 8 m thick, cream and rust by turns, cut by vertical joints, with desert varnish
+    hanging in dark streaks from the beds' tops. The talus under them is darker and redder, rilled straight down.
+    Talus, ledges and the ground at a wall's foot carry scrub in loose clusters, each bush half a metre across. A
+    streak runs straight down whichever way a wall faces: the detail is worked out along x and along z and blended
+    by the face's turn. Every detail fades to its average where it would be under a couple of pixels.
   - **No camouflage.** The land's large mottle patches are off in open desert; they drew as camouflage there. The scrub
     is a metre across, not two, so it averages into a dark carpet with distance and doesn't run into blotches.
   - **Horizon.** Red cliffs in three rings, hazed blue far off, 250 to 320 m high with broken, craggy rims. At 120 to
@@ -114,23 +133,40 @@ On tight bends:
     water by the banks.
   - Tested by `CoreTests.Page2sRiverRunsUnderTheThirdHairpinAndNothingStandsInIt` and the land-slope test.
 - **Bridges** (`LevelDef.Bridges`, `BridgeDef`, `LevelKit.Bridge`; since 30 Nov 2026, page 1's Skyway over the
-  Calumet, and page 3's Chain of Rocks to come).
+  Calumet and page 3's Chain of Rocks over the Mississippi).
   - The road's own profile is the deck, and the car is held to it: the drivable width narrows to the road and shoulder
     (`RoadPath.Narrows`, `BoundsAt`).
   - The land under a bridge lies at its ends' height, or the bridge's own `Ground` for one that climbs high over flats.
     It falls to that from each end at an abutment's slope, carved to any river below, and nothing is held up to the
     deck. The ground strip beside the road meets the land there, not the deck's edge. The land's lie takes the ground
     under a bridge, not its deck.
-  - The view draws the deck's sides and underside, piers every 36 m down to the ground or the bed, and concrete
-    parapets, or a truss bridge's steel girders (`WorldView.BuildBridge`).
+  - `Core/BridgeFrame.cs` builds the steel and concrete as quads, so the game (`WorldView.BuildBridge`) and the look
+    preview draw the same bridge. The owner, 14 Dec 2026: "Don't miss the details of each asset."
+    - Every bridge: the deck's sides and underside on two girders, and piers every 36 m with a cap beam, down to the
+      ground or the bed.
+    - A road bridge (the Skyway): safety-shape concrete barriers poured in 6 m lengths with dark joints, a
+      galvanised rail on posts every 3 m, and lamp standards every 48 m on alternate sides.
+    - A truss (the Chain of Rocks, colour-script frame 3): an 8 m Warren truss 6.5 m high. Its verticals and diagonals
+      are two flats with zigzag lacing between, as riveted bridges of 1929 were built, with gusset plates at every
+      joint, a boxed top chord, an I-beam bottom chord gone to rust, overhead struts with knee braces and cross
+      bracing, and a pipe railing along each side.
   - Tested by `CoreTests.ABridgeStandsOverTheRiverAndHoldsTheCarToItsDeck`.
 - **The sea** (page 9's Pacific): a river 6 km wide past the shore (`LandDef.Rivers`), marked `RiverDef.Sea`, so the
   water shader draws it deep blue-green with waves the same size every way, in metres across the world, and no banks
   (`ComicMaterials.Sea`). As a river its ripples ran 3 m one way and 860 m the other, and the sea came out an olive
   mudflat streaked across (Unity check, 2 Dec 2026). Between `LandDef.SeaFrom` and `SeaTo` (bearings, degrees) the
   horizon's hills sink to the water's line, easing back up over 12 degrees either side (`HorizonPlan.For`), so the sea
-  runs flat to the sky. A desert land by the sea (page 9's coast) has low brown hills on its horizon and its mountains,
-  not the desert's red cliffs.
+  runs flat to the sky. The coast's land (page 9) has low brown hills on its horizon and its mountains, not the
+  desert's red cliffs.
+- **Southern California** (`LandStyle.Coast`, page 9, since 14 Dec 2026: "Improve the landscape art for all the
+  levels. Game should be an artful escape"). Open like the desert, no fields or farms (`Landscape.Open`), but its own
+  ground and plants. Page 9 had stood in the desert's red dirt, and its towns' lots drew orange.
+  - **Ground.** Golden dry grass in patches, dark chaparral dotted thick over the slopes and thin through the grass,
+    a bare brown patch here and there (`Landscape.CropTable`). The shader paints grass blades close by on the coast's
+    open land, as on the plains, and no desert pebbles (`_OLD_LandDetail.w` 2, `Landscape.OpenKind`).
+  - **Plants.** Chaparral bushes along the road and thinning out, and now and then a live oak, round and spreading,
+    6 to 9.5 m tall (`SceneryPlan.OpenTree`); a live oak at the fence line too (`Verges`).
+  - **Towns.** Pale concrete and watered green lawns (`Palette.Land`), stucco under red tile (`TownZone.Coastal`).
 - **Two great mesas** (`LandDef.MesasFrom`, `MesasTo`): on a red-plains page, two flat-topped mesas 150 and 120 m up
   on a ring 2.6 km out, one a fifth of the way in from each end of the arc (page 6's frame 5).
 - **Eroded breaks** (`LandDef.Breaks`, page 5's frame 6): on a red-plains page, low rolling ridges in place of the
@@ -139,11 +175,27 @@ On tight bends:
 - **A city's skyline** on the horizon (`LandDef.SkylineFrom`, `SkylineTo`): tower silhouettes across a range of
   bearings, in the middle layer of the horizon, so the city stands at that bearing wherever the car is (page 1's
   Chicago, until it has a model).
-- **The city is painted as a city** (kind 3 in `ComicHorizonPaint.cginc`): its towers stand on their own ring 2.4 km
-  out, with little haze. They have flat facades facing you, dark against the sky, with scattered lit windows. The
-  Unity check of 30 Nov 2026 found them drawn as rock walls (kind 2), small and washed out. The horizon is sampled
-  every eighth of a degree (`HorizonPlan.Segments`, 2,880): at half a degree each 0.9-degree tower was one or two
-  samples and drew as a spike (the owner's recording of 1 Dec 2026).
+- **The city is painted as a city** (kind 3 in `ComicHorizonPaint.cginc`), in two depths: a denser block of lower
+  towers 3 km out, paler in the haze, and downtown 2.4 km out in front (`HorizonPlan.Towers`). Each building stands in
+  its own slot (1.2 degrees downtown, 0.8 behind; `Layer.Cell`). Most step back as they rise, once or twice, some
+  carry a lantern on top and a quarter a mast, and a few downtown reach 400 m among many lower ones. The shader tells
+  the buildings apart by their slot: each is glass or stone, lighter or darker, and most are seen corner-on, one face
+  lit by the low sun and one in shade. A few rooms are lit, dim amber, two floors at a time, with a darker band of
+  plant floors every 40 to 70 m. City rings are drawn square, each sample's height held to the next (`Horizon.Ring`);
+  joined sample to sample, the setbacks sloped and the towers drew as rounded bullets. The horizon is sampled every
+  eighth of a degree (`HorizonPlan.Segments`, 2,880). History: drawn as rock walls until 30 Nov 2026, as spikes at
+  half-degree samples until 1 Dec, and as one row of flat grey blocks until 14 Dec (the Unity tour).
+- **Steel mills** on the horizon (`LandDef.MillsFrom`, `MillsTo`; `HorizonPlan.Mills`): long low halls in blocks,
+  blast furnaces over them and stacks 55 to 95 m up, one sample wide. Page 1's Calumet mills stand at 246° to 281°,
+  their stacks against the setting sun.
+- **A burning city** (`LookPreset.Smoke`: two bearings, how many columns, how dark): columns of smoke rise in the sky
+  from behind the skyline, bending downwind and billowing out as they rise, their feet lit orange
+  (`OLD_SkySmoke` in `ComicSkyPaint.cginc`). Fires glow along the city's foot in patches (`ComicHorizonPaint.cginc`).
+  Page 1 has five columns over 250° to 318°.
+- **Mountains** (a range, kind 0 above 60 m): spurs run down from the crest, each lit on the sun's side and shaded on
+  the other, with ravines between; they drew as flat grey cut-outs at page 7's dawn in the Unity tour of 14 Dec 2026.
+  **Mesa strata** are beds of uneven thickness and contrast that pinch out along the wall; a single sine of 5.7 m
+  drew even stripes like scanlines across pages 7's and 8's far mesas.
 - **Tiles.** A quadtree of square tiles round the camera, 64 m (4 m cells) near it and coarser out to 2.6 km, with
   skirts; a hole along the highway where the strip beside the road is drawn finely instead (WorldView). The hole
   stops at the road's two ends (`LandTiles.PastEnds`), where the strip stops too. Until 14 Dec 2026 it went on round
@@ -199,13 +251,22 @@ a fieldstone pile every few hundred metres in Illinois and a lone cedar in Oklah
 roadside. Where a level has no farms (`FarmChance` 0: Chicago, Albuquerque, Arizona, Los Angeles) none are laid along
 the highway either. Until 1 Dec 2026 the highway's farms ignored it.
 
-In the desert (`SceneryPlan.DesertPlants`) creosote (`bush`, 1 to 2.5 m tall) grows thick near the road and thins out
-by 380 m, with now and then a small juniper. Through it stand saguaros (`LandDef.Saguaros`, page 8), thick near the road
-and thinning to 1.4 km, or New Mexico's junipers (page 7). There are no hedgerows, pole lines or bales. The roadside is
+In the desert and on the coast (`SceneryPlan.DesertPlants`; chaparral and live oaks on the coast) creosote (`bush`, 1 to 2.5 m tall) grows thick near the road, a bush every
+25 m or so, and thins out by 380 m, with now and then a small juniper. Through it stand saguaros (`LandDef.Saguaros`,
+page 8), thick near the road and thinning to 1.4 km, or New Mexico's junipers (page 7). The saguaros come in five
+kinds (`SceneryPlan.SaguaroKind`): young ones with no arms, one arm, two, old ones with four, and some with an arm
+drooping before it turns up, each arm leaving the trunk at its own height and its own way. There are no hedgerows, pole lines or bales. The roadside is
 bare red dirt with a creosote bush every 7 m or so, dry tufts, and at the fence line a saguaro or a juniper. Nothing
-tall grows on the panel camera's side of the road during the Panel Run. The saguaro is drawn by the game until there is
-a model (`Game/Saguaro.cs`). `SceneryView` draws it instanced like the rest: whole near, and from 92 m a plain
+tall grows on the panel camera's side of the road during the Panel Run. The saguaros are drawn by the game until there is
+a model (`Game/Saguaro.cs`), 4.6 to 8.4 m tall, the ribs' crests paler where the spines catch the light. `SceneryView` draws it instanced like the rest: whole near, and from 92 m a plain
 eight-sided version whose ribs would be under a pixel.
+
+Los Angeles's palms (page 9, 14 Dec 2026) are Mexican fan palms drawn by the game (`Game/Palm.cs`), as the saguaros
+are: a slim trunk ringed with old leaf scars, swelling at the foot and leaning a little, a skirt of dead fronds hanging
+under the head, and a head of pleated fans, each frond on its own stalk, the young ones standing up, the old ones
+drooping. They come in three kinds (`SceneryPlan.PalmKind`): 12, 19 and 24 m, the short ones with the fullest heads and
+skirts. They line the boulevard and stand in the yards; the owner's `palm_tree` model drew as shards at the boulevard's
+distance.
 `SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier, each plant fading in and out and
 handing over between its versions smoothly (with the level's own trees, bushes and corn); rotors turn, pumpjacks nod and
 the wind farm's lights blink at night. The trees, shrubs and corn are grown models with leaf cards and three
@@ -244,7 +305,7 @@ Props stand on `Track.PropGround`: the road's surface on the road, the simulatio
 
 ## The towns (Core/Towns.cs)
 
-Each `TownZone` (`Adobe`: built in adobe, as page 7's Old Town): a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
+Each `TownZone` (`Adobe`: built in adobe, as page 7's Old Town; `Coastal`: Los Angeles's stucco under red tile, shops with awnings and palms in the yards, since 14 Dec 2026): a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
 own businesses, detours and cross streets leave room; cross streets every 90 m and back streets parallel to the
 highway; rows of stores and frame houses on lawns behind, a yard tree here and there, one church, street lights.
 Springfield is a downtown 800 m long; Oklahoma's Hollis Bend is a few blocks at the motel.
@@ -253,7 +314,8 @@ Springfield is a downtown 800 m long; Oklahoma's Hollis Bend is a few blocks at 
 
 Built from parts like the rest of the route66 kit: `tools/blender/r66_land.py` (grain bin, stave silo, machine
 shed, round hay bale, wind turbine, pumpjack, yard light) and `tools/blender/r66_town.py` (four stores, two houses,
-a church). See [ASSET_CONTRACT.md](ASSET_CONTRACT.md) and `docs/previews/route66.png`.
+a church, Los Angeles's two stucco houses, stucco shop and two-storey stucco block, and Old Town's four Pueblo
+Revival buildings: a shop under its portal, a two-storey block over a terrace, two casitas). See [ASSET_CONTRACT.md](ASSET_CONTRACT.md) and `docs/previews/route66.png`.
 
 ## Seeing it without Unity
 

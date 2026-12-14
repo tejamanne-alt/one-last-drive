@@ -15,7 +15,14 @@ float4 _SunDir, _DiscColor;
 float _DiscCos, _MoonMode;
 float _Stars;
 float4 _MilkyNormal;
-float _CloudCover;
+float4 _MilkyCore;     // the galaxy's centre, in Sagittarius (NightSky.MilkyCore), turned as the stars are
+// The page's clouds (Palette's LookPreset.Clouds): x their kind (0 layered alto- and stratocumulus, 1 fair-weather
+// heaps, 2 a low rain deck, 3 a storm's roof, 4 high wisps of cirrus), y how much of the sky they cover, z how dark
+// their undersides are, w the layer's height in km.
+float4 _Clouds;
+// A burning city's smoke (Palette's LookPreset.Smoke): x, y the bearings its columns rise between (degrees from north
+// toward east, as LandDef's skyline), z how many, w how dark.
+float4 _OLD_Smoke;
 
 float OLD_SkyHash(float3 p)
 {
@@ -50,6 +57,154 @@ float OLD_SkyNoise3(float3 p)
     return lerp(lerp(a, b, u.y), lerp(c, e, u.y), u.z);
 }
 
+// Fractal noise over the sky in 3D (the Milky Way's star clouds and dust). Each octave is turned, so no two octaves'
+// cells line up (lined up, the finer ones showed as squares), and faded out as its cells get under about two pixels
+// (px: the first octave's cells a pixel); each octave weighs gain times the last. ridge 1 folds each octave into thin crests where it crosses a half, the
+// branching threads dust lanes make.
+float OLD_SkyFbm3(float3 p, float px, int octaves, float ridge, float gain)
+{
+    const float3x3 turn = float3x3(0.0, 0.8, 0.6, -0.8, 0.36, -0.48, -0.6, -0.48, 0.64);
+    float sum = 0.0, amp = 0.5, norm = 0.0, f = 1.0;
+    [unroll] for (int k = 0; k < 5; k++)
+    {
+        if (k < octaves)
+        {
+            float keep = saturate(0.5 / (f * px) - 0.5);
+            float v = OLD_SkyNoise3(p);
+            v = lerp(v, 1.0 - abs(v * 2.0 - 1.0), ridge);
+            sum += amp * lerp(0.5, v, keep);
+            norm += amp;
+        }
+        p = mul(turn, p) * 2.07 + 3.1;
+        amp *= gain;
+        f *= 2.07;
+    }
+    return sum / max(norm, 1e-3);
+}
+
+// Fractal noise over the cloud layer, each finer octave faded out as its cells get under about two pixels (px: the
+// layer's cells a pixel), so the clouds crowding to the horizon go soft instead of glittering. Billowed (billow 1), each
+// octave folded into rounded lumps with creases between, as a storm's or a heap's surface is.
+float OLD_CloudFbm(float2 p, float px, int first, int octaves, float billow)
+{
+    float sum = 0.0, amp = 0.5, norm = 0.0, f = 1.0;
+    [unroll] for (int k = 0; k < 6; k++)
+    {
+        if (k >= first && k < octaves)
+        {
+            float keep = saturate(0.5 / (f * px) - 0.5);
+            float v = OLD_SkyNoise(p * f + float2(k * 17.3, k * 9.1));
+            v = lerp(v, 1.1 - abs(v * 2.0 - 1.0), billow);       // (billows re-centred on a half, as the plain noise is)
+            sum += amp * lerp(0.5, v, keep);
+            norm += amp;
+        }
+        amp *= 0.5;
+        f *= 2.03;
+    }
+    return sum / max(norm, 1e-3);
+}
+
+// The clouds over the sky's colour col, looking along d (d.y above 0), the sun (or moon) toward sd. Every page had the
+// same streaks of altocumulus, smeared by a flat projection into airbrush strokes; the colour script gives each its own
+// sky (owner, 14 Dec 2026: "Game should be an artful escape ... It should look amazing"): page 2's fair-weather heaps,
+// page 3's rain deck, page 4's storm roof, the sunsets' layers lit from below, wisps over the sea.
+float3 OLD_SkyClouds(float3 d, float3 col, float3 sd, float sunSide, float time)
+{
+    float kind = _Clouds.x;
+    bool heaps = kind > 0.5 && kind < 1.5, deck = kind > 1.5 && kind < 3.5, wisps = kind > 3.5;
+    // The layer _Clouds.w km up over the round earth: straight up it is that far, at the horizon about 60 km, so near the
+    // horizon the clouds crowd into thin far bands as real ones do (a flat plane ran off to infinity there).
+    float h = _Clouds.w * 1000.0;
+    float e = max(d.y, 0.0);
+    float cell = kind < 0.5 ? 2600.0 : heaps ? 1900.0 : deck ? 1500.0 : 3200.0;
+    float2 wind = float2(0.8, 0.6), across = float2(-0.6, 0.8);
+    // Layers lie in long rolls across the wind, cirrus in longer fibres; heaps and decks every way alike.
+    float2 stretch = kind < 0.5 ? float2(0.45, 1.3) : wisps ? float2(0.3, 2.2) : float2(1.0, 1.0);
+    float2 drift = float2(time * 6.0, 0.0);
+    float thresh = lerp(0.64, 0.36, _Clouds.y);
+
+    // A heap is a mound on the layer: from below its flat base, and toward the horizon its sides and lit tops above it,
+    // found by stepping up through the layer (a mound's height is how far its noise stands over the threshold).
+    float rise = heaps ? 0.8 * h : 0.0;
+    float hitZ = 0.0, n = 0.0, px = 1.0;
+    float2 q = 0.0;
+    [unroll] for (int k = 0; k < 4; k++)
+    {
+        if (k == 0 || (heaps && hitZ < 0.5))
+        {
+            float z = rise * k / 4.0;
+            float t = (h + z) / (e + (h + z) / 60000.0);
+            float2 m = d.xz * t;
+            float2 qk = (float2(dot(m, wind), dot(m, across)) + drift) / cell * stretch;
+            float pxk = sqrt(length(ddx(qk)) * length(ddy(qk))) + 1e-5;
+            qk += (float2(OLD_SkyNoise(qk * 0.45 + 3.7), OLD_SkyNoise(qk * 0.45 + 8.1)) - 0.5) * 1.1
+                + (float2(OLD_SkyNoise(qk * 1.9 + 1.3), OLD_SkyNoise(qk * 1.9 + 5.9)) - 0.5) * 0.3;
+            float nk = OLD_CloudFbm(qk, pxk, 0, 3, 0.0);
+            float need = thresh + (1.0 - thresh) * 0.75 * k / 4.0;
+            if (k == 0 || nk > need) { q = qk; px = pxk; n = nk; hitZ = k == 0 ? 0.0 : k / 4.0 + 0.25; if (k > 0) thresh = need; }
+        }
+    }
+    // The detail: smaller lumps on the heaps' and storm's surfaces, fibres in the cirrus.
+    n += (OLD_CloudFbm(q, px, 3, 6, heaps || deck ? 0.8 : 0.0) - 0.5) * (heaps ? 0.3 : 0.24);
+    float t0 = h / (e + h / 60000.0);
+
+    float2 sq = float2(dot(sd.xz, wind), dot(sd.xz, across)) * stretch;
+    float n2 = OLD_CloudFbm(q + sq / max(length(sq), 1e-3) * 0.08, px, 0, 4, 0.0);
+    float body = smoothstep(thresh, thresh + (heaps ? 0.06 : wisps ? 0.18 : 0.1), n);
+    float thick = saturate((n - thresh) * 5.0);
+    // Lit where the cloud thins toward the sun, shaded where it thickens: the sunward side of each heap bright, the far
+    // side and the thick middle in shadow; a heap's sides brighter the higher up them.
+    float lit = saturate(0.5 + (n - n2) * 8.0);
+    if (heaps) lit = saturate(lerp(lit * 0.45, 0.35 + lit * 0.75, hitZ));
+    if (deck) lit = saturate(0.4 + (n - n2) * 4.0 - (n - 0.5) * 1.2);
+
+    // A storm's or a rain deck's underside lifts toward the horizon, where the light comes in under it (frames 3 and 4).
+    if (deck) body *= 1.0 - smoothstep(0.1, 0.0, e) * (kind > 2.5 ? 0.75 : 0.45);
+
+    float3 skyLight = lerp(_SkyHorizon.rgb, _SkyTop.rgb, 0.55);
+    float3 sunLight = _DiscColor.rgb * sunSide * (1.25 - _Stars);
+    float3 under = skyLight * (1.0 - _Clouds.z) * lerp(1.0, 0.7, thick);
+    // (A deck is lit by the sky's grey alone, its lumps only less dark: lit by the sun its thin spots went white.)
+    float3 cloud = lerp(under, deck ? skyLight * 1.1 : sunLight + skyLight * 0.25, lit);
+    // Their thin edges glow round the sun.
+    cloud += _DiscColor.rgb * pow(saturate(dot(d, sd)), 10.0) * (1.0 - thick) * 1.5 * sunSide;
+    // Far off they fade into the sky behind them.
+    cloud = lerp(cloud, col, (1.0 - exp(-t0 / 28000.0)) * 0.75);
+    float a = body * (wisps ? 0.65 : 0.97) * smoothstep(0.0, 0.03, e) * (1.0 - _Stars * 0.6);
+    return lerp(col, cloud, a);
+}
+
+// Frame 1's burning city: columns of smoke rising from behind the skyline, leaning with the wind, billowing out as
+// they rise; their feet lit orange by the fires, their edge toward the sun lit by it. Sizes in degrees of the view.
+float3 OLD_SkySmoke(float3 d, float3 col, float3 sd, float time)
+{
+    float az = degrees(atan2(d.x, d.z));
+    float e = degrees(asin(saturate(d.y)));
+    float sunAz = degrees(atan2(sd.x, sd.z));
+    float3 smoke = lerp(col, float3(0.14, 0.11, 0.11), _OLD_Smoke.w);
+    for (int i = 0; i < 6; i++)
+    {
+        if (i >= (int)_OLD_Smoke.z) break;
+        float c = lerp(_OLD_Smoke.x, _OLD_Smoke.y, (i + 0.2 + 0.6 * OLD_SkyHash(float3(i, 3.1, 7.7))) / _OLD_Smoke.z);
+        float top = 8.0 + 8.0 * OLD_SkyHash(float3(i, 1.7, 2.3));
+        float rise = saturate(e / top);
+        float da = az - (c + e * 0.15 + e * e * 0.03);      // round the column's axis, bending downwind
+        da -= 360.0 * round(da / 360.0);
+        float width = 1.0 + e * 0.16 + rise * rise * 2.2;
+        float billow = OLD_SkyNoise(float2(az * 0.6 + i * 17.0, e * 0.6 - time * 0.15)) * 0.6
+                     + OLD_SkyNoise(float2(az * 1.5 + i * 5.0, e * 1.5 - time * 0.3)) * 0.4;
+        float x = da / width + (billow - 0.5) * 0.8;
+        float body = (1.0 - smoothstep(0.35, 1.0, abs(x))) * (1.0 - smoothstep(0.6, 1.0, rise)) * (0.65 + 0.35 * billow);
+        float sun = sunAz - c;
+        sun -= 360.0 * round(sun / 360.0);
+        float3 lit = smoke * (0.75 + 0.5 * billow)
+                   + _DiscColor.rgb * saturate(x * sign(sun)) * 0.18 * billow
+                   + float3(1.0, 0.42, 0.12) * exp(-e / 1.5) * 0.6;
+        col = lerp(col, lit, body * 0.95);
+    }
+    return col;
+}
+
 float3 OLD_SkyDome(float3 d, float time)
 {
     float y = d.y;
@@ -73,51 +228,50 @@ float3 OLD_SkyDome(float3 d, float time)
     // Haze where the sky meets the land: the fog's colour, so the land fades into it.
     col = lerp(col, _HazeColor.rgb, exp(-abs(y) * 28.0) * 0.8);
 
-    // Altocumulus in long streaks on a plane overhead, drifting: peach and pink where the low sun lights their
-    // undersides, lilac where it doesn't, thinning toward the horizon.
-    if (y > 0.0)
-    {
-        // (Near the horizon a flat plane's projection, d.xz / y, stretches the noise into long radial smears, and a
-        // clamp on it leaves columns that hang on azimuth alone: either stood up from the land as pale vertical
-        // streaks. Dividing by y + 0.1 keeps the clouds changing with height all the way down, into the haze.)
-        float2 cp = d.xz / (y + 0.1) * 0.85;
-        cp = float2(cp.x * 0.8 + cp.y * 0.6, cp.y * 0.8 - cp.x * 0.6) * float2(0.32, 1.4) + float2(time * 0.004, time * 0.0015);
-        float n = OLD_SkyNoise(cp) * 0.5 + OLD_SkyNoise(cp * 2.1 + 7.1) * 0.3 + OLD_SkyNoise(cp * 4.9 + 3.3) * 0.2;
-        float cover = smoothstep(_CloudCover, _CloudCover + 0.16, n) * smoothstep(0.03, 0.15, y);
-        float body = saturate((n - _CloudCover) * 3.5);
-        float3 shade = lerp(_SkyTop.rgb, mid, 0.4) * 0.92;
-        float3 lit = lerp(_SkyHorizon.rgb, _DiscColor.rgb, 0.55) * (1.25 - _Stars * 1.0);
-        float glow = pow(toward, 2.0) * (1.0 - body * 0.5);
-        // Away from the sun their undersides still catch its colour, rose against the lilac (L1's clouds ahead).
-        float3 cloud = lerp(shade, lit, saturate(0.55 + glow * 0.6 - body * 0.25)) + _DiscColor.rgb * pow(saturate(c), 6.0) * 0.5 * sunSide;
-        col = lerp(col, cloud, cover * (0.9 - _Stars * 0.5));
-    }
+    // The page's own clouds (OLD_SkyClouds).
+    if (y > 0.0) col = OLD_SkyClouds(d, col, sd, sunSide, time);
+    if (_OLD_Smoke.z > 0.5 && y > -0.01 && y < 0.45) col = OLD_SkySmoke(d, col, sd, time);
 
-    // The Milky Way, as L7 has it: a bright, clumped river of light with a dark lane of dust down it, warm white at
-    // its heart and cool grey-white at its edges, in a faint glow either side; the sky away from it stays dark navy (a
-    // broad, even band had washed the whole sky lilac). Its clumps are 3D noise on the view direction: noise on the
-    // sky's x and z stood them up near the horizon as vertical streaks, noise on the band's longitude (an angle) left a
-    // seam where it wrapped from 180 degrees to -180 (seen in the game's frame), and on the band's plane it streaked.
+    // The Milky Way, as frame 5 and L7 have it: a river of star clouds, grainy down to a fraction of a degree, threaded
+    // with dark lanes of dust and split by the Great Rift, swelling and warming to the galaxy's core in Sagittarius, in a
+    // faint glow either side; the sky away from it stays dark navy. The owner's Unity tour (14 Dec 2026) showed it as a
+    // few soft blobs: two sizes of clump and one lane, all wider than a degree. Everything is 3D noise on the view
+    // direction, so nothing streaks toward the horizon or seams where an angle wraps.
     if (_Stars > 0.001)
     {
         float3 mn = normalize(_MilkyNormal.xyz + float3(0.0, 0.0, 0.00001));
-        float across = dot(d, mn);
-        float wob = (OLD_SkyNoise3(d * 4.0 + 1.3) - 0.5) * 0.06;
-        float core = exp(-pow((across + wob) / 0.075, 2.0));
-        float halo = exp(-pow(across / 0.22, 2.0));
-        // Two sizes of clump, about 4 and 1.5 degrees (a third, finer one showed the noise's cells as squares).
-        float3 q = d * 11.0;
-        float clump = OLD_SkyNoise3(q) * 0.65 + OLD_SkyNoise3(q * 2.7 + 5.7) * 0.35;
-        float lane = 1.0 - 0.8 * exp(-pow((across + wob * 1.6 - 0.012) / 0.02, 2.0));
-        float river = core * lane * smoothstep(0.2, 0.8, clump);
-        // (As bright as L7's and L2's long exposures show it: the look test found the night frames' highlights far
-        // short, and with the night's film down to 1.0 in the game (30 Nov 2026) the band was a dim haze barely above
-        // the sky. Grey-white, not violet: the violet band made the night frames magenta, a* 5 against the references' 2.)
-        float3 milky = halo * 0.018 * float3(0.6, 0.64, 0.75)
-                     + river * 0.32 * lerp(float3(0.74, 0.74, 0.8), float3(1.0, 0.84, 0.66), smoothstep(0.55, 0.85, clump));
-        // Down to the horizon, as the references' long exposures show it: the chase camera sees only the lowest 12
-        // degrees of sky, and a fade over the lowest 14 hid the Milky Way from it (look test, 29 Nov 2026).
-        col += milky * _Stars * smoothstep(-0.005, 0.05, y);
+        float3 mc = normalize(_MilkyCore.xyz + float3(0.0, 0.00001, 0.0));
+        // The band's edges wander a few degrees either way.
+        float across = dot(d, mn) + (OLD_SkyNoise3(d * 2.6 + 1.3) - 0.5) * 0.07;
+        if (abs(across) < 0.32)
+        {
+            float pxd = max(length(ddx(d)), length(ddy(d))) + 1e-6;
+            float bulge = exp((dot(d, mc) - 1.0) / 0.03);          // within about 14 degrees of the core
+            float width = 0.07 + 0.035 * bulge;
+            float band = exp(-pow(across / width, 2.0));
+            float halo = exp(-pow(across / (width * 2.8), 2.0));
+            // Star clouds: cells from 6 degrees down to under half a degree, the fine ones weighed nearly as much as the
+            // coarse, so the band is grainy as a long exposure's is, not smooth as smoke.
+            float stars = smoothstep(0.34, 0.72, OLD_SkyFbm3(d * 9.0, pxd * 9.0, 5, 0.0, 0.78));
+            // Dust: patches of thin threads, and the Great Rift, a ragged dark lane wandering just off the band's middle
+            // from Cygnus to the core, broken in places.
+            float patches = smoothstep(0.45, 0.75, OLD_SkyNoise3(d * 6.0 + 4.7));
+            float threads = pow(OLD_SkyFbm3(d * 8.0 + 2.1, pxd * 8.0, 3, 1.0, 0.6), 4.0) * patches;
+            float riftAt = across - 0.018 + (OLD_SkyNoise3(d * 5.0 + 9.1) - 0.5) * 0.04;
+            float rift = exp(-pow(riftAt / (0.01 + 0.008 * bulge), 2.0)) * smoothstep(0.38, 0.68, OLD_SkyNoise3(d * 3.3 + 2.2));
+            rift *= 0.45 + 0.55 * smoothstep(0.3, 0.6, OLD_SkyFbm3(d * 20.0 + 6.6, pxd * 20.0, 2, 0.0, 0.7));
+            float dust = saturate(max(rift * 0.8, threads * 0.9 * band));
+            // (As bright as L7's and L2's long exposures: the night's film is down to 1.0 in the game, 30 Nov 2026.
+            // Grey-white, warming to the core: a violet band made the night frames magenta, a* 5 against the
+            // references' 2. The dust is brown where it dims the light.)
+            float lit = band * (0.2 + 1.0 * stars) * (1.0 + 0.9 * bulge) * (1.0 - dust);
+            float3 tone = lerp(float3(0.72, 0.74, 0.8), float3(1.0, 0.84, 0.64), saturate(bulge * 1.4 + stars * band * 0.35));
+            float3 milky = halo * 0.016 * float3(0.6, 0.64, 0.75) * (1.0 - dust * 0.6)
+                         + lit * 0.2 * lerp(float3(0.62, 0.5, 0.42), tone, 1.0 - dust);
+            // Down to the horizon, as the references' long exposures show it: the chase camera sees only the lowest 12
+            // degrees of sky, and a fade over the lowest 14 hid the Milky Way from it (look test, 29 Nov 2026).
+            col += milky * _Stars * smoothstep(-0.005, 0.05, y);
+        }
     }
 
     // The sun burns past white (the bloom spreads it); the moon is pale and mottled.

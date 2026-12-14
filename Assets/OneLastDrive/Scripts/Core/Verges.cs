@@ -17,12 +17,13 @@ namespace OneLastDrive.Core
     /// corridor ends, what the owner's photographs bring to each state's roadside: in Illinois a pile of the granite
     /// fieldstones the plough turns up, in Oklahoma a lone eastern red cedar ("use them effectively in the demo levels").
     /// The desert's roadside (Arizona, New Mexico) is no wall of grass but bare red dirt: a creosote bush here and there
-    /// and a few dry tufts, and at the fence line a saguaro (page 8) or a juniper (page 7).
+    /// and a few dry tufts, and at the fence line a saguaro (page 8) or a juniper (page 7). Southern California's
+    /// (page 9) is golden grass with chaparral here and there, and at the fence line a live oak.
     /// </summary>
     public static class Verges
     {
         /// <summary>The verge's tall grass and short grass for the land's style.</summary>
-        public static string Tall(LandStyle style) => style == LandStyle.RedPlains ? "prairie_grass" : style == LandStyle.Desert ? "bush" : "verge_grass";
+        public static string Tall(LandStyle style) => style == LandStyle.RedPlains ? "prairie_grass" : style == LandStyle.Desert || style == LandStyle.Coast ? "bush" : "verge_grass";
         public static string Short(LandStyle style) => style == LandStyle.Cornbelt ? "grass_tuft" : "grass_tuft_prairie";
         public static bool IsShort(string model) => model == "grass_tuft" || model == "grass_tuft_prairie";
 
@@ -43,8 +44,8 @@ namespace OneLastDrive.Core
             float edge = main.HalfWidth + main.Shoulder;
             var across = new RoadIndex(def.Track, true);   // a tight bend's other leg (RoadIndex.Across)
             int open = def.Land != null ? def.Land.OpenSide : 0;   // a side-on camera's side: only the short grass there
-            bool desert = style == LandStyle.Desert;
-            float tallStep = desert ? 7f : 2.4f, tallGap = desert ? 0.45f : 0.15f, shortGap = desert ? 0.6f : 0f;
+            bool desert = style == LandStyle.Desert, scrub = desert || style == LandStyle.Coast;   // scrub, not a wall of grass
+            float tallStep = scrub ? 7f : 2.4f, tallGap = scrub ? 0.45f : 0.15f, shortGap = desert ? 0.6f : 0f;
             bool Clear(Vector3 w)
             {
                 if (land.TownAt(w.X, w.Z) > 0.05f || land.Cleared(w.X, w.Z)) return false;   // (a farm's lawn, drive or yard)
@@ -60,11 +61,11 @@ namespace OneLastDrive.Core
                 {
                     if (rng.Chance(tallGap) || side == open) continue;      // a gap
                     if (def.Panel != null && s > def.Panel.StartS && side == def.Panel.Side) continue;   // the panel camera's side
-                    float d = side * (edge + 0.8f + rng.Range(0f, desert ? 9f : 2.2f));
+                    float d = side * (edge + 0.8f + rng.Range(0f, scrub ? 9f : 2.2f));
                     var w = main.WorldAt(s, d);
                     if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;  // a town, a prop, a detour's own road, a bend
                     float yaw = f.Yaw * MathX.Rad2Deg + rng.Range(-12f, 12f) + (rng.Chance(0.5f) ? 180f : 0f);
-                    pieces.Add(new ScenePiece(tall, w.X, w.Z, yaw, desert ? rng.Range(0.6f, 1.2f) : rng.Range(0.8f, 1.2f)));
+                    pieces.Add(new ScenePiece(tall, w.X, w.Z, yaw, scrub ? rng.Range(0.6f, 1.2f) : rng.Range(0.8f, 1.2f)));
                 }
             }
             // The short grass: patches 2 m by 1.6 m, about one every 1.8 m along and 1.5 m out, from the shoulder's
@@ -97,7 +98,10 @@ namespace OneLastDrive.Core
                 if (!corn)
                 {
                     bool saguaro = desert && def.Land.Saguaros;
-                    pieces.Add(new ScenePiece(saguaro ? "saguaro" : "tree_cedar", w.X, w.Z, rf.Range(0f, 360f), saguaro ? rf.Range(0.8f, 1.2f) : rf.Range(0.6f, 1.15f)));
+                    float yaw = rf.Range(0f, 360f), pick = rf.Value();
+                    var tree = saguaro ? (SceneryPlan.SaguaroKind(Noise.Value2D(w.X * 0.37f, w.Z * 0.37f, 77) * 0.5f + 0.5f), 0.85f + 0.3f * pick)
+                             : style == LandStyle.Coast ? SceneryPlan.OpenTree(style, pick) : ("tree_cedar", 0.6f + 0.55f * pick);
+                    pieces.Add(new ScenePiece(tree.Item1, w.X, w.Z, yaw, tree.Item2));
                     continue;
                 }
                 int n = rf.Range(1, 4);

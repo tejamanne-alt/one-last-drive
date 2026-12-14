@@ -154,6 +154,8 @@ static class LandPreview
         // The road, as WorldView lays it (RoadSurface), and the towns' streets as WorldView.BuildStreets lays them.
         WriteRoad(Path.Combine(outDir, "road.bin"), def, look, Math.Max(0f, mainS - 220f), Math.Min(main.Length, mainS + 900f));
         WriteStreets(Path.Combine(outDir, "streets.bin"), look, towns, land);
+        // The bridges over the same stretch, as WorldView builds them chunk by chunk (Core's BridgeFrame).
+        WriteBridges(Path.Combine(outDir, "bridges.bin"), def, land, c0 * 100f, Math.Min(main.Length, (c1 + 1) * 100f));
 
         // The scenery round the camera: model, position on the land, turn, size, the moving part's phase.
         var models = new List<string>();
@@ -229,23 +231,27 @@ static class LandPreview
         sb.Append("\"gravel\":").Append(C(colors.Gravel)).Append(",\"gravelHalf\":").Append(F(Landscape.FarmRoadHalf)).Append(',');
         sb.Append("\"margin\":").Append(C(colors.Margin)).Append(",\"lawn\":").Append(C(colors.Lawn)).Append(",\"lot\":").Append(C(colors.Lot)).Append(",\"wild\":").Append(C(colors.Wild)).Append(',');
         sb.Append("\"night\":").Append(def.Time == TimeOfDay.Night ? "true" : "false").Append(',');
-        sb.Append("\"open\":").Append(land.Open ? "true" : "false").Append(',');
+        sb.Append("\"open\":").Append(F(land.OpenKind)).Append(',');
         var mn = NightSky.MilkyNormal(look);
-        sb.Append("\"look\":{\"milkyNormal\":[").Append(F(mn.x)).Append(',').Append(F(mn.y)).Append(',').Append(F(mn.z)).Append("],\"skyTop\":").Append(C(look.SkyTop)).Append(",\"skyHorizon\":").Append(C(look.SkyHorizon)).Append(",\"fog\":").Append(C(look.FogColor))
+        var mc = NightSky.MilkyCore(look);
+        sb.Append("\"look\":{\"milkyNormal\":[").Append(F(mn.x)).Append(',').Append(F(mn.y)).Append(',').Append(F(mn.z))
+          .Append("],\"milkyCore\":[").Append(F(mc.x)).Append(',').Append(F(mc.y)).Append(',').Append(F(mc.z)).Append("],\"skyTop\":").Append(C(look.SkyTop)).Append(",\"skyHorizon\":").Append(C(look.SkyHorizon)).Append(",\"fog\":").Append(C(look.FogColor))
           .Append(",\"fogStart\":").Append(F(look.FogStart)).Append(",\"fogEnd\":").Append(F(look.FogEnd)).Append(",\"sun\":").Append(C(look.SunColor))
           .Append(",\"sunIntensity\":").Append(F(look.SunIntensity)).Append(",\"sunDir\":[").Append(F(look.SunDirection.x)).Append(',').Append(F(look.SunDirection.y)).Append(',').Append(F(look.SunDirection.z))
           .Append("],\"ambient\":").Append(C(look.AmbientColor)).Append(",\"shadowTint\":").Append(C(look.ShadowTint)).Append(",\"ink\":").Append(C(look.Ink))
           .Append(",\"skyGround\":").Append(C(look.SkyGround)).Append(",\"grass\":").Append(C(look.Grass)).Append(",\"asphalt\":").Append(C(look.Asphalt)).Append(",\"laneLine\":").Append(C(look.LaneLine))
           .Append(",\"paper\":").Append(C(look.Paper)).Append(",\"grade\":").Append(C(look.GradeTint)).Append(",\"saturation\":").Append(F(look.GradeSaturation))
           .Append(",\"neon\":").Append(F(look.NeonBoost.maxColorComponent)).Append(",\"stars\":").Append(F(look.Stars)).Append(",\"moon\":").Append(look.Moon ? "true" : "false")
-          .Append(",\"exposure\":").Append(F(look.Exposure)).Append(",\"contrast\":").Append(F(look.Contrast)).Append("},");
+          .Append(",\"exposure\":").Append(F(look.Exposure)).Append(",\"contrast\":").Append(F(look.Contrast))
+          .Append(",\"clouds\":[").Append(F(look.Clouds.x)).Append(',').Append(F(look.Clouds.y)).Append(',').Append(F(look.Clouds.z)).Append(',').Append(F(look.Clouds.w)).Append(']')
+          .Append(",\"smoke\":[").Append(F(look.Smoke.x)).Append(',').Append(F(look.Smoke.y)).Append(',').Append(F(look.Smoke.z)).Append(',').Append(F(look.Smoke.w)).Append("]},");
         sb.Append("\"horizon\":[");
         var layers = HorizonPlan.For(land.Def);
         for (int i = 0; i < layers.Length; i++)
         {
             var L = layers[i];
             if (i > 0) sb.Append(',');
-            sb.Append("{\"dist\":").Append(F(L.Dist)).Append(",\"kind\":").Append(L.Kind).Append(",\"haze\":").Append(F(L.Haze)).Append(",\"color\":").Append(C(colors.Silhouettes[Math.Min(L.Shade, colors.Silhouettes.Length - 1)])).Append(",\"h\":[");
+            sb.Append("{\"dist\":").Append(F(L.Dist)).Append(",\"kind\":").Append(L.Kind).Append(",\"haze\":").Append(F(L.Haze)).Append(",\"cell\":").Append(F(L.Cell)).Append(",\"color\":").Append(C(colors.Silhouettes[Math.Min(L.Shade, colors.Silhouettes.Length - 1)])).Append(",\"h\":[");
             for (int j = 0; j < L.Height.Length; j++) { if (j > 0) sb.Append(','); sb.Append(F(L.Height[j])); }
             sb.Append("]}");
         }
@@ -299,6 +305,25 @@ static class LandPreview
             w.Write(road.UV0[i].X); w.Write(road.UV0[i].Y); w.Write(road.UV1[i].X); w.Write(road.UV1[i].Y);
         }
         foreach (int t in road.T) w.Write(t);
+    }
+
+    static void WriteBridges(string file, LevelDef def, Landscape land, float s0, float s1)
+    {
+        // Each quad both ways, in the order WorldView's MeshBuilder.Both winds them, as (position, colour) per corner.
+        var v = new List<float>();
+        void Put(Vector3 p, Vector3 c) { v.Add(p.X); v.Add(p.Y); v.Add(p.Z); v.Add(c.X); v.Add(c.Y); v.Add(c.Z); }
+        foreach (var br in def.Bridges)
+            for (float c = MathF.Floor(s0 / 100f) * 100f; c < s1; c += 100f)
+            {
+                float a = MathF.Max(br.S0, c), e = MathF.Min(br.S1, c + 100f);
+                if (e <= a) continue;
+                foreach (var q in BridgeFrame.Build(def.Track, br, a, e, land.Height).Quads)
+                    foreach (var p in new[] { q.A, q.C, q.B, q.A, q.D, q.C, q.D, q.B, q.C, q.D, q.A, q.B })
+                        Put(p, q.Colour);
+            }
+        using var w = new BinaryWriter(File.Create(file));
+        w.Write(v.Count / 6);
+        foreach (float x in v) w.Write(x);
     }
 
     static void WriteStreets(string file, LookPreset look, TownPlan towns, Landscape land)

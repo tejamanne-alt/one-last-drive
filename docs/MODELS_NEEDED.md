@@ -38,7 +38,7 @@ fitted by `tools/blender/meshy_import.py` (sources in `art/meshy/`, see its READ
 | 7 | `adobe_house`, `adobe_wall`: Old Town's adobe | The lanes, by turns (`Walls`), the panel's houses with yards between, and the desert's towns (`Towns.cs`) |
 | 7 | `old_town_garage`: the locked garage's front, its blue double doors | The garage stop (`Level07OldTown.cs`) |
 | 9 | `dealership`: the dead dealership, canopy and pole sign | San Bernardino (`Level09SantaMonica.cs`) |
-| 9 | `palm_tree` | The boulevard, a palm every 32 m each side between the street lights |
+| 9 | `palm_tree` | Kept but not placed: at the boulevard's distance it drew as shards. Since 14 Dec 2026 the game draws its own fan palms (`Game/Palm.cs`) |
 | 9 | `pier_deck`, `pier_deck_open`: the timber pier, piles and lamps | Under the road from the bluff (`LevelKit.Sections`; the open variant has the camera side's railing cut away), and the end platform |
 | 9 | `ferris_wheel`, `roller_coaster` | On the end platform across the water, as frame 9 has them; the wheel, rusted, doesn't turn |
 | 9 | `pier_boat`: the fishing boat | Off the end of the road, at the water line |
@@ -66,11 +66,11 @@ restyles them: when the owner's Meshy models come, `tools/blender/meshy_import.p
 | 5, Tail-whip | The Dust Kings' buggy: a sand-rail dune buggy, roll cage, big rear tyres | The Rust Saints' raider | `Vehicles.cs`: `KingsBuggy`, `Model = SaintsRaider` |
 | 5, Tail-whip | A canopy light for the station's "last bulb", flickering on | None yet: the station has no light | `Level05Shamrock.cs`, the station |
 | 1, The long way out | Chicago's skyline: the Loop's towers, seen 2 to 3 km off at sunset | Tower silhouettes on the horizon at the city's bearing (`LandDef.SkylineFrom`/`SkylineTo`, `HorizonPlan.Towers`) | `Level01Skyway.cs`: `SkylineFrom = 285f` |
-| 1, The long way out | Smoke rising from the city's stacks, and fires burning behind on the South Side | None yet | `Level01Skyway.cs` |
+| 1, The long way out | Smoke rising from the city's stacks, and fires burning behind on the South Side | Smoke columns in the sky and fires along the skyline's foot (`LookPreset.Smoke`, `OLD_SkySmoke`); the mills on the horizon (`LandDef.MillsFrom`) | `Palette.cs` (`chicago`), `Level01Skyway.cs` |
 | 1, The long way out | A city bus with words spray-painted on its roof | The words are painted on the road (`LevelKit.Words`) | `Level01Skyway.cs`: `k.Words(...)` |
 | 1, The long way out | A jackknifed truck across the ramp | The Halvorsen semi and its trailer | `Level01Skyway.cs`: `halvorsen_titan18` |
 | 6, Lights off | Nothing new: the barn, the overlook sign and the land's own caprock do it | (none) | |
-| 3, The road eats itself | The Chain of Rocks Bridge's steel truss, with its famous bend | Drawn by the game: a Warren truss of steel girders over the deck (`WorldView.BuildBridge`), spans falling (`BuildSpans`) | `Level03ChainOfRocks.cs`: `k.Bridge(..., true, ...)` |
+| 3, The road eats itself | The Chain of Rocks Bridge's steel truss, with its famous bend | Drawn by the game: a laced Warren truss with gussets, bracing and railings over the deck (`Core/BridgeFrame.cs`), spans falling (`BuildSpans`) | `Level03ChainOfRocks.cs`: `k.Bridge(..., true, ...)` |
 | 3, The road eats itself | The Rust Saints' toll barricade of old school buses | Rusted vans across the road, a junk roadblock as the weak one | `Level03ChainOfRocks.cs`, the toll |
 | 3, The road eats itself | Rain on the windshield and the river; a wet road shine | Rain streaks round the camera (`DriveSession.Rain`); no wet shine yet | `DriveSession.cs` |
 | 4, Lightning sight | A tornado: the funnel, its debris cloud, and wrecks rolling across the road | A dark, turning, tapering column with dust round its foot (`StormView.Funnel`) | `StormView.cs` |
@@ -79,7 +79,7 @@ restyles them: when the owner's Meshy models come, `tools/blender/meshy_import.p
 | 7, Hunted | The Mojave Syndicate's searchlight truck: a black pickup with a lamp on a mast | The Rust Saints' raider, with a lamp and its shaft drawn by the game (`HuntView`) | `Level07OldTown.cs`: the lamps; `HuntView.cs` |
 | 7, Hunted | The Syndicate's chase trucks | The Rust Saints' bikes and raiders | `Level07OldTown.cs`: `GangBike`, `GangRaider` |
 | 7, Hunted | The Sandia Mountains, black against the dawn | A range on the horizon east of Old Town (`LandDef.RangeFrom`, `RangeTo`, `RangeHeight`) | `Level07OldTown.cs`: `def.Land` |
-| 8, The watch | Saguaro cacti, frame 8's one above all | Drawn by the game: a ribbed olive column with two arms bent up (`Game/Saguaro.cs`), planted through the desert | `Level08BlackCanyon.cs`: `k.Prop("saguaro", ...)`; `LandDef.Saguaros` (`SceneryPlan.DesertPlants`) |
+| 8, The watch | Saguaro cacti, frame 8's one above all | Drawn by the game: ribbed olive columns in five kinds, none to four arms (`Game/Saguaro.cs`), planted through the desert | `Level08BlackCanyon.cs`: `k.Prop("saguaro", ...)`; `LandDef.Saguaros` (`SceneryPlan.DesertPlants`) |
 | 8, The watch | Bishop's Dominion Prelate: a heavy, black, armoured luxury car | The Bulwark M7, painted black | `Vehicles.cs`: `BishopPrelate`, `Model = Bulwark` |
 | 8, The watch | The Verde Valley's red cliffs | The land's own red buttes (`ButteHeight = 120`) and red rock boulders | `Level08BlackCanyon.cs`: `def.Land` |
 | 8, The watch | Heat shimmer over the road | None yet | |

@@ -71,12 +71,12 @@ namespace OneLastDrive.Core.Levels
             var track = new TrackNetwork { TerrainSeed = 99, ScenicHillHeight = 5f };
             track.AddMain(main);
             def.Track = track;
-            // Southern California's dry land: open scrub and small dark trees, no fields (it was Illinois's land, with corn
-            // walls, hay bales and cottonwoods along the freeway, until 1 Dec 2026; the desert style stands in until
-            // there is a coastal one). The San Gabriel Mountains to the north on the horizon.
+            // Southern California's dry land: golden grass, chaparral and live oaks, no fields (it was Illinois's land, with
+            // corn walls, hay bales and cottonwoods along the freeway, until 1 Dec 2026, then the desert's red dirt until
+            // 14 Dec 2026). The San Gabriel Mountains to the north on the horizon.
             def.Land = new LandDef
             {
-                Style = LandStyle.Desert,
+                Style = LandStyle.Coast,
                 Seed = 9,
                 GridAngleDeg = 0f,
                 Relief = 3f,
@@ -88,8 +88,9 @@ namespace OneLastDrive.Core.Levels
                 SeaFrom = 160f, SeaTo = 330f,
                 RangeFrom = 15f, RangeTo = 95f, RangeHeight = 420f,
             };
-            def.Land.Towns.Add(new TownZone { Name = "Los Angeles", S0 = 700f, S1 = 3500f, Depth = 160f });
-            def.Land.Towns.Add(new TownZone { Name = "Santa Monica", S0 = 3620f, S1 = ShoreS - 120f, Depth = 140f, Downtown = true });
+            // Stucco under red tile, palms in the yards (TownZone.Coastal; 14 Dec 2026, for the Midwest's brick and clapboard).
+            def.Land.Towns.Add(new TownZone { Name = "Los Angeles", S0 = 700f, S1 = 3500f, Depth = 160f, Coastal = true });
+            def.Land.Towns.Add(new TownZone { Name = "Santa Monica", S0 = 3620f, S1 = ShoreS - 120f, Depth = 140f, Downtown = true, Coastal = true });
             // The Pacific: everything past the shore, straight across the road's last heading.
             var shore = main.Sample(ShoreS);
             var sea = new RiverDef { Width = 6000f, Level = 0f, Depth = 10f, Banks = 24f, Sea = true };
@@ -144,13 +145,14 @@ namespace OneLastDrive.Core.Levels
             k.Prompt(DriftS - 140f, "The last bend. {HANDBRAKE} and hold it.", 4f);
 
             // ---------------- the boulevard (3600 - 4400): quiet, the sea at the end of it
-            // Street lights and palms by turns, a palm every 32 m each side (the owner's palm, 2 Dec 2026).
+            // Street lights and palms by turns, a palm every 32 m each side: the tall, slender fan palms of the city's
+            // boulevards, in three heights (Game/Palm.cs; the owner's Meshy palm of 2 Dec 2026 drew as broken shards).
             for (float s = 3640f; s < HandOffS + 200f; s += 32f)
             {
                 k.Prop("street_light", s, main.HalfWidth + main.Shoulder + 1.5f, 0f, false);
                 k.Prop("street_light", s + 16f, -(main.HalfWidth + main.Shoulder + 1.5f), 180f, false);
-                k.Prop("palm_tree", s + 16f, main.HalfWidth + main.Shoulder + 2.5f, s * 7f, false);
-                k.Prop("palm_tree", s, -(main.HalfWidth + main.Shoulder + 2.5f), s * 11f, false);
+                k.Prop(SceneryPlan.PalmKind(Noise.Value2D(s * 0.31f, 1f, 9) * 0.5f + 0.5f), s + 16f, main.HalfWidth + main.Shoulder + 2.5f, s * 7f, false);
+                k.Prop(SceneryPlan.PalmKind(Noise.Value2D(s * 0.31f, 2f, 9) * 0.5f + 0.5f), s, -(main.HalfWidth + main.Shoulder + 2.5f), s * 11f, false);
             }
             k.Checkpoint(3700, "The boulevard");
 

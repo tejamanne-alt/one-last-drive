@@ -210,7 +210,9 @@ public class CoreTests
     public void TheLandNeverStandsInWalls(int level)
     {
         // Off the road the land climbs between a switchback's legs and round climbing bends; it never steps (Level 8's
-        // hillsides stood in walls, 30 Nov 2026). Steepest allowed: 0.8 m a metre, about 39 degrees.
+        // hillsides stood in walls, 30 Nov 2026). Steepest allowed: 0.8 m a metre, about 39 degrees. Within 100 m of the
+        // road: beyond it, the corners of the square reached page 8's canyon walls, which are cliffs on purpose
+        // (Landscape.Canyon, from 100 m off; 14 Dec 2026).
         var def = LevelRegistry.Build(level);
         var land = new Landscape(def);
         var roads = new RoadIndex(def.Track);
@@ -224,7 +226,7 @@ public class CoreTests
                 {
                     float x = c.X + dx, z = c.Z + dz;
                     var n = roads.Nearest(x, z, 200f);
-                    if (!n.Found || n.Dist < n.Half + n.Shoulder + 2f) continue;
+                    if (!n.Found || n.Dist < n.Half + n.Shoulder + 2f || n.Dist > 100f) continue;
                     float h = land.Height(x, z), hx = land.Height(x + 2f, z), hz = land.Height(x, z + 2f);
                     worst = MathX.Max(worst, MathX.Sqrt((hx - h) * (hx - h) + (hz - h) * (hz - h)) / 2f);
                 }
@@ -630,7 +632,7 @@ public class CoreTests
         int near = 0;
         foreach (var p in new SceneryPlan(land).Pieces)
         {
-            bool plant = p.Model.StartsWith("tree") || p.Model == "bush" || p.Model == "saguaro";
+            bool plant = p.Model.StartsWith("tree") || p.Model == "bush" || p.Model.StartsWith("saguaro");
             var road = land.NearestRoad(p.X, p.Z, 30f);
             if (!road.Found || road.Dist >= (plant ? 14f : 25f)) continue;
             _out.WriteLine($"page {page}: {p.Model} {road.Dist:0.0} m from path {road.Path} at main S {road.MainS:0}");
