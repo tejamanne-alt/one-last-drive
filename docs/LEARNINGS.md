@@ -618,6 +618,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* check a panel against its frame for what stands behind the car, not only how the car is framed; and give the preview everything the game draws before judging a view in it.
 - *Covers:* pages 1, 2, 3 and 9 (every river and the sea: the ripples, now the Vermilion's size everywhere; page 2's are unchanged in size). Seen in the preview (page 3 at 3,600, 3,900 and 4,100 m chase and high, 4,500 m panel; page 9's panel). Not yet seen in Unity.
 
+**G31. Page 9's pier rails blotched with dark lenses (14 Dec 2026).**
+- *What:* in page 9's panel, the pier railing behind the car, lit from behind by the sunset, drew pale with long dark lens-shaped blots on every rail, like a stretched texture. The Kestrel's door and the Stratos's flank had softer dark smudges of the same kind.
+- *Why:* not the texture: lit in Blender with the same colour and normal maps, the rails are clean. A Meshy model's shading normals are smooth, straying 40 to 70 degrees from its faces (page 9's pier: half its corners more than 39), and its normal map is baked to cancel that, in MikkTSpace's frame (the face's uv directions, squared to the shading normal). ComicToon built its frame from screen derivatives by Schueler's method (2013), square to the shading normal alone, so where the normal leaned far from the face the frame leaned and stretched with it, and the map's correction no longer cancelled the lean. A flat normal map took the blots away, which pointed at the map's frame.
+- *Fix:* `OLD_NormalFromMap` (`ComicLight.cginc`) builds MikkTSpace's frame per pixel: the face's u direction from the screen derivatives, squared to the shading normal, the bitangent N x T, turned over where the uv is mirrored. Meshes still carry no tangents. The guard for faces whose uv doesn't change stays.
+- *Rule:* a normal map is only right in the frame it was baked in. Check a model's lit look against Blender's (which uses MikkTSpace) before blaming its texture.
+- *Covers:* every textured model on every page (the Meshy cars, cast, props and the pier; the part-built buildings' derived maps, whose normals lie on their faces, are unchanged). Seen in the preview: page 9's panel (the blots gone, the rails dark against the sunset as Blender draws them), the Stallion from behind on page 4 (its bumper's edge now catches the light), the Kestrel on page 5, the Coronet on page 7 and the Stratos on page 8 (the smudges gone). Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**
