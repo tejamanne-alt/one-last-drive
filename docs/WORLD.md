@@ -192,9 +192,14 @@ On tight bends:
   (`city_bungalows`). Six-storey blocks with roof water tanks stand on the corners where the half-mile streets cross,
   and now and then along them (`city_block_tall`). Within 450 m of a river, works with sawtooth roofs and brick stacks
   and tank farms (`city_hall`, `city_tanks`). Street trees, and a park of cottonwoods on one block in 25. The city's
-  ground is painted as lots (`Landscape.CityAt`), which keeps fields, verges and scenery out of it; past CityTo the
-  horizon's near layer is low roofs with gaps for the streets (`HorizonPlan.Roofs`), not trees; and no corn is
-  planted along a city page's road. Page 1: 50 m to 1.5 km, about 6,850 blocks.
+  ground is town ground (`Landscape.CityAt`), which keeps fields, verges and scenery out of it, and the ground shader
+  lays the streets on it along the same block lines (`OLD_PaintCity`, on when `_OLD_LandLot.w` is 1): asphalt 9.6 m
+  between the curbs, patched, with a dark gutter; a grass parkway, where the street trees stand, and a concrete walk
+  in its slabs; asphalt out to the walk on the half-mile streets; an alley down each block's middle; worn grass yards
+  round the houses. Where a walk is under a pixel or two it gives way to its mix with the parkway, and far off the
+  whole city to its average, so no hairlines are ruled across it. Past CityTo the horizon's near layer is low roofs
+  with gaps for the streets (`HorizonPlan.Roofs`), not trees; and no corn is planted along a city page's road.
+  Page 1: 30 m to 1.5 km, about 6,850 blocks.
 - **The city is painted as a city** (kind 3 in `ComicHorizonPaint.cginc`), in two depths: a denser block of lower
   towers 3 km out, paler in the haze, and downtown 2.4 km out in front (`HorizonPlan.Towers`). Each building stands in
   its own slot (1.2 degrees downtown, 0.8 behind; `Layer.Cell`). Most step back as they rise, once or twice, some

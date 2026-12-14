@@ -147,6 +147,8 @@ level select, the save file and the trophy case"). It's built into `GameFlow.Dra
   tank farms line the Calumet (`city_hall`, `city_tanks`), street trees, and a park now and then. Beyond 1.5 km the
   horizon is low roofs, not trees. No corn grows on a city page. About 6,850 blocks, 0.2 million triangles in view
   at the Medium tier (`CoreTests.Page1sCityFillsTheGroundBetweenTheRoadAndTheTowers`).
+  Between the rows the ground was one bare grey plain; it now has the streets the rows face, with their parkways and
+  walks, the alleys the garages open on, and worn grass yards (`OLD_PaintCity`; WORLD.md, "A city's streets").
 - **The Skyway, 14 Dec 2026:** concrete safety barriers poured in 6 m lengths with dark joints, a galvanised rail on
   top, and lamp standards on alternate sides, where it had a flat salmon slab (WORLD.md, "Bridges").
 - **The toll plaza's booths** are the owner's `toll_booth` (2 Dec 2026): two on their islands, the outer lanes closed by jersey barriers.

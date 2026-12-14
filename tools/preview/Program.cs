@@ -277,6 +277,7 @@ static class LandPreview
         sb.Append("\"night\":").Append(def.Time == TimeOfDay.Night ? "true" : "false").Append(',');
         sb.Append("\"wet\":").Append(def.Wet ? "true" : "false").Append(',');
         sb.Append("\"open\":").Append(F(land.OpenKind)).Append(',');
+        sb.Append("\"city\":").Append(land.Def.CityTo > land.Def.CityFrom ? 1 : 0).Append(',');
         var mn = NightSky.MilkyNormal(look);
         var mc = NightSky.MilkyCore(look);
         sb.Append("\"look\":{\"milkyNormal\":[").Append(F(mn.x)).Append(',').Append(F(mn.y)).Append(',').Append(F(mn.z))
