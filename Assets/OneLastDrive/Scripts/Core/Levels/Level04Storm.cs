@@ -87,7 +87,9 @@ namespace OneLastDrive.Core.Levels
             stallion.Kind = ObstacleKind.Wreck;
             k.Prop("oil_drum", 80, -15f, 0f);
             k.Prop("tire_pile", 95, -18f, 0f);
-            k.Poles(20, End + 40f, 48f, -12f);
+            // The pole line turns off before the Panel Run: frame 4 has open plain behind the car, and the freeze had a
+            // pole standing at its back with the wires across the storm (Unity check, 14 Dec 2026).
+            k.Poles(20, PanelStart - 120f, 48f, -12f);
             k.Fences(100, End + 40f, -14f, 0.4f);
             k.Fences(100, End + 40f, 14f, 0.45f);
 

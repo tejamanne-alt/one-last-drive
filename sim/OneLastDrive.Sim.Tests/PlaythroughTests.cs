@@ -415,7 +415,8 @@ public class PlaythroughTests
     [Fact]
     public void ATornadoShovesAndBattersACarInItsPath()
     {
-        // The funnel crossing the road (LevelDef.Tornadoes): a car sitting where it crosses is shoved and hurt.
+        // The funnel crossing the road (LevelDef.Tornadoes): a car sitting where it crosses is shoved and hurt. (No input:
+        // held on the brake, a stopped car reverses, and it backed out of the funnel's path once no wreck stood behind it.)
         var def = Level04Storm.Build();
         var sim = new LevelSim(def, Level03Springfield.FreshRun(), 3399f);
         var tw = def.Tornadoes[0];
@@ -424,7 +425,7 @@ public class PlaythroughTests
         bool met = false;
         for (int i = 0; i < 60 * 40 && sim.Outcome == LevelOutcome.Running; i++)
         {
-            sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = -1, Drive = new DriveInput { Brake = 1f } });
+            sim.Tick(LevelSim.FixedDt, new PlayerCommands { Choice = -1, Drive = new DriveInput() });
             if (sim.Funnels.Count > 0 && !float.IsNaN(sim.Funnels[0].X) && System.Numerics.Vector2.Distance(sim.Funnels[0], sim.Player.Pos2) < tw.Radius) met = true;
         }
         _out.WriteLine($"met the funnel {met}; shoved {System.Numerics.Vector2.Distance(sim.Player.Pos2, start):0.0} m; integrity {before:0.00} -> {sim.Damage.Integrity:0.00}");
