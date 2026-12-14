@@ -378,11 +378,13 @@ namespace OneLastDrive.Game
         // it met alike, and Unity's falloff gives a car 5 m ahead five times the light of the road 20 m on: at night the
         // raiders ahead were lit cream, and a gang car's lamps behind washed the player's blue Coronet white up to its
         // seats (the owner, 14 Dec 2026: "the enemy cars tyres are also too bad"; their video at night, page 7). A real
-        // low beam is cut off level with the lamp, a few percent of it above, so a car just ahead is lit below its
-        // bumper line; and it is strongest just under the cut-off, toward the road far ahead, less down at the road
-        // close in. Measured in degrees above level, the lamp aimed BeamPitch down. Unity projects a spot's cookie turned
-        // half round (its light matrix scales x and y by -0.5), so row 0 is the top of the cone: drawn with row 0 at the
-        // foot, the Unity check of 14 Dec 2026 saw a gang car's beam light the player's whole boot and seats.
+        // low beam is cut off level with the lamp, about a hundredth of it above (the European rules allow 0.4 lux just
+        // over the cut-off against 12 or more at its brightest), so a car just ahead is lit below its bumper line; and it
+        // is strongest just under the cut-off, toward the road far ahead, less down at the road close in. Measured in
+        // degrees above level, the lamp aimed BeamPitch down. Unity projects a spot's cookie turned half round (its light
+        // matrix scales x and y by -0.5), so row 0 is the top of the cone: drawn with row 0 at the foot, the Unity check
+        // of 14 Dec 2026 saw a gang car's beam light the player's whole boot and seats; turned over, the light fell on
+        // the bumper and the road, and the 4% left above the cut-off still paled the boot 3 m ahead, hence 1.5%.
         private static Texture2D _lowBeam;
         private static Texture2D LowBeam()
         {
@@ -396,7 +398,7 @@ namespace OneLastDrive.Game
                 float v = 1f - (j + 0.5f) / n * 2f;                                   // 1 to -1 down the cone (row 0 its top)
                 float up = Mathf.Atan(v * tanHalf) * Mathf.Rad2Deg - BeamPitch;
                 float beam = Mathf.Lerp(1f, 0.3f, Mathf.InverseLerp(-1.5f, -12f, up));
-                beam = Mathf.Lerp(beam, 0.04f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.5f, -0.3f, up)));
+                beam = Mathf.Lerp(beam, 0.015f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.5f, -0.3f, up)));
                 for (int i = 0; i < n; i++)
                 {
                     float u = (i + 0.5f) / n * 2f - 1f;
