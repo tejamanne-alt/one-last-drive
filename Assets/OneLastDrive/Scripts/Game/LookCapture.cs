@@ -195,6 +195,7 @@ namespace OneLastDrive.Game
                     int frames = Mathf.Max(1, Mathf.RoundToInt((n == 0 ? settle : every) * 30f));
                     for (int f = 0; f < frames; f++)
                     {
+                        if (Arg("-diagNoGang") != null) foreach (var gu in session.Sim.Gangs.Units) gu.Removed = true;   // DIAG: no gang cars
                         DiagPin(session);   // DIAG
                         session.Update(Time.captureDeltaTime, false);
                         yield return null;
