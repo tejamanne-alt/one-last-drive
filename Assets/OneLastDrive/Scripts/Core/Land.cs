@@ -101,6 +101,10 @@ namespace OneLastDrive.Core
         // midway between those two points of the road, square to ScarpFacing (degrees from north toward east, the way
         // the slope faces). Near the road the land still follows the road (Landscape.Lie).
         public float ScarpFrom, ScarpTo, ScarpFacing;
+        // A concrete flood channel the main road runs down between ChannelFrom and ChannelTo, metres (page 9's Los Angeles
+        // River): its banks at ChannelTop, metres, the city's own level, and wherever the road is below them a level
+        // concrete bed beside it and concrete walls up to the banks (Landscape.ChannelDepth). Both 0: none.
+        public float ChannelFrom, ChannelTo, ChannelTop;
     }
 
     /// <summary>
@@ -343,7 +347,7 @@ namespace OneLastDrive.Core
             float a = Def.GridAngleDeg * MathX.Pi / 180f;
             Cos = MathX.Cos(a);
             Sin = MathX.Sin(a);
-            _roads = new RoadIndex(_track);
+            _roads = new RoadIndex(_track, false, BankY);
             BaseY = _roads.MeanY;
             Min = _roads.Min;
             Max = _roads.Max;
@@ -357,6 +361,7 @@ namespace OneLastDrive.Core
                 _scarpLo = foot.Y;
                 _scarp = true;
             }
+            MeasureChannel();
             BuildLie();
             foreach (var t in Def.Towns)
             {
@@ -613,8 +618,73 @@ namespace OneLastDrive.Core
             float roadY = OnBridge(n) ? n.Y : MathX.Lerp(n.Y, _roads.BlendY(x, z, n.Y), MathX.SmoothStep(edge + 4f, edge + 18f, n.Dist));
             float verge = roadY + MathX.SmoothStep(edge, edge + 4f, n.Dist) * bump;
             float w = MathX.SmoothStep(n.Bounds + 6f, n.Bounds + 96f, n.Dist);
-            return MathX.LerpUnclamped(verge, land, w);
+            float h = MathX.LerpUnclamped(verge, land, w);
+            // In a channel (LandDef.ChannelFrom) the bed level with the road out to ChannelBed past its shoulder, then the
+            // wall straight up at ChannelSlope to the banks, which stand at the channel's top (BankY): never below it
+            // along the rim, where the ground's paint tells the wall from the bank by height (OLD_PaintChannel), and the
+            // land's own lie and relief from 20 m past the rim.
+            if (n.Path != 0 || ChannelDepth(n.MainS, n.Y) <= 0f) return h;
+            float cut = n.Y - 0.05f + ChannelSlope * MathX.Max(0f, n.Dist - edge - ChannelBed);
+            float banks = Def.ChannelTop - ChannelSlope * MathX.Max(0f, n.Dist - ChannelRim - 20f);
+            return n.Dist - edge < ChannelBed ? cut : MathX.Min(MathX.Max(h, banks), cut);
         }
+
+        // ------------------------------------------------------------------ the channel (LandDef.ChannelFrom)
+
+        /// <summary>
+        /// A channel's bed past the road's shoulder, metres: out past the drivable corridor, so the car is on level
+        /// concrete wherever it can go. Its walls' slope, metres a metre: Los Angeles lays its channel walls at 2 to 1,
+        /// and the 7 m of page 9's at 0.5 run from 10 to 24 m past the shoulder, two of the roadside strip's columns
+        /// (RoadStrip.Across), so the toe and the rim are crisp lines, not rounded off between rows.
+        /// </summary>
+        public const float ChannelBed = 10f, ChannelSlope = 0.5f;
+
+        /// <summary>
+        /// Along a channel's banks, metres past its rim where deepest (ChannelRim): the path along the top (Los Angeles'
+        /// river path) from PathFrom, PathWidth wide, and the town from TownFrom (TownPlan.Lay); OLD_PaintChannel paints
+        /// them from Landscape.ChannelBank.
+        /// </summary>
+        public const float ChannelPathFrom = 1f, ChannelPathWidth = 3.6f, ChannelTownFrom = 9f;
+
+        /// <summary>Whether the main road runs down the channel at mainS.</summary>
+        public bool InChannel(float mainS) => Def.ChannelTo > Def.ChannelFrom && mainS >= Def.ChannelFrom && mainS <= Def.ChannelTo;
+
+        /// <summary>How deep the channel is beside the main road at mainS, where the road is roadY high (0: none there).</summary>
+        public float ChannelDepth(float mainS, float roadY) => InChannel(mainS) ? MathX.Max(0f, Def.ChannelTop - roadY) : 0f;
+
+        /// <summary>
+        /// Metres from the main road's centre line to the channel's rim where it's deepest (0: no channel). The path and
+        /// the town stand back from this line its whole length, where the bed rises to the ends too.
+        /// </summary>
+        public float ChannelRim { get; private set; }
+
+        /// <summary>The channel for the ground shader (_OLD_Channel): x, y from and to along the main road, z its walls'
+        /// toe, metres from the centre line, w its banks' height.</summary>
+        public Vector4 Channel()
+        {
+            var main = _track.Main;
+            return new Vector4(Def.ChannelFrom, Def.ChannelTo, main.HalfWidth + main.Shoulder + ChannelBed, Def.ChannelTop);
+        }
+
+        /// <summary>Its banks for the ground shader (_OLD_ChannelBank), metres from the centre line: x the rim where deepest,
+        /// y and z the path's edges, w where the town begins.</summary>
+        public Vector4 ChannelBank() => new Vector4(ChannelRim, ChannelRim + ChannelPathFrom,
+            ChannelRim + ChannelPathFrom + ChannelPathWidth, ChannelRim + ChannelTownFrom);
+
+        private void MeasureChannel()
+        {
+            if (Def.ChannelTo <= Def.ChannelFrom) return;
+            var main = _track.Main;
+            float low = float.MaxValue;
+            for (float s = Def.ChannelFrom; s <= Def.ChannelTo; s += 4f) low = MathX.Min(low, main.Sample(MathX.Clamp(s, 0f, main.Length)).Position.Y);
+            ChannelRim = main.HalfWidth + main.Shoulder + ChannelBed + MathX.Max(0f, Def.ChannelTop - low) / ChannelSlope;
+        }
+
+        /// <summary>
+        /// The height the land round the main road takes from it at mainS (the lie, BlendY): the road's own, or in a channel
+        /// its banks', so the city stands level round the channel and doesn't sink into it.
+        /// </summary>
+        private float BankY(float mainS, float roadY) => roadY + ChannelDepth(mainS, roadY);
 
         // ------------------------------------------------------------------ the lie of the land
 
@@ -636,7 +706,7 @@ namespace OneLastDrive.Core
             for (float s = 0f; s <= main.Length; s += 16f)
             {
                 var p = main.Sample(s).Position;
-                pts.Add(new Vector3(p.X, GroundAt(s, p.Y), p.Z));   // (under a bridge, the ground it spans, not its deck)
+                pts.Add(new Vector3(p.X, BankY(s, GroundAt(s, p.Y)), p.Z));   // (under a bridge, the ground it spans, not its deck)
             }
             if (pts.Count == 0) return;
             _lieMin = Min - new Vector2(LieReach + LieCell);
@@ -921,7 +991,7 @@ namespace OneLastDrive.Core
         {
             var main = _track.Main;
             var w = main.WorldAt(MathX.Clamp(mainS, 0f, main.Length), main.HalfWidth + main.Shoulder);
-            return Def.Towns.Count > 0 && StripAt(w.X, w.Z) > 0.9f;
+            return Def.Towns.Count > 0 && StripAt(w.X, w.Z) > 0.9f && !InChannel(mainS);   // (no curb down a channel)
         }
 
         /// <summary>How much a point is town ground, 0..1: a town's (StripAt) or the city's (CityAt).</summary>
@@ -1005,13 +1075,17 @@ namespace OneLastDrive.Core
         private readonly List<float> _mainS = new List<float>();
         private readonly List<Vector2> _coarse = new List<Vector2>();
         private readonly TrackNetwork _track;
+        private readonly Func<float, float, float> _bankY;
         public readonly float MeanY;
         public readonly Vector2 Min, Max;
 
         /// <param name="mainOnly">Just the main road (for <see cref="Across"/>): the detours left out.</param>
-        public RoadIndex(TrackNetwork track, bool mainOnly = false)
+        /// <param name="bankY">The height the land takes from the main road at (s, its height) for BlendY (Landscape.BankY:
+        /// a channel's banks); null, the road's own.</param>
+        public RoadIndex(TrackNetwork track, bool mainOnly = false, Func<float, float, float> bankY = null)
         {
             _track = track;
+            _bankY = bankY;
             float sumY = 0f;
             var min = new Vector2(float.MaxValue);
             var max = new Vector2(float.MinValue);
@@ -1091,7 +1165,7 @@ namespace OneLastDrive.Core
                         float fade = 1f - (past / 120f) * (past / 120f);
                         float w = fade * fade / (past * past);
                         sw += w;
-                        sy += w * _pts[k].Y;
+                        sy += w * (_bankY == null ? _pts[k].Y : _bankY(_mainS[k], _pts[k].Y));
                     }
                     if (sw > 0f) _blendY[j * _blendW + i] = sy / sw;
                 }

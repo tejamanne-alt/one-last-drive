@@ -30,6 +30,7 @@ light, because each cut-out part worked its normals out alone. The car's normals
 | `Resources/Shaders/ComicGround.shader`, `ComicGroundPaint.cginc` | The land, painted per pixel from world position |
 | `Resources/Shaders/ComicRoad.shader`, `ComicRoadPaint.cginc` | The road in its own metres: blacktop, repairs, cracks, lines |
 | `Resources/Shaders/ComicGroundPhoto.cginc` | The owner's ground photographs laid over the land and road near the car |
+| `Resources/Shaders/ComicChannelPaint.cginc` | A concrete river channel's bed and walls (page 9's Los Angeles River), shared by the road and the ground so its slabs run on across both ([WORLD.md](WORLD.md#the-land-corelandcs-corelandmeshcs)) |
 | `Scripts/Core/GroundPlan.cs`, `Scripts/Game/Rendering/GroundPhotos.cs` | Which photo lies where; the photos as texture arrays |
 | `Resources/Shaders/ComicSky.shader`, `ComicSkyPaint.cginc` | Sky dome (gradient, clouds, sun, moon, Milky Way), stars, constellations |
 | `Resources/Shaders/ComicPostFX.shader`, `ComicPrint.cginc` | The film (tone curve, grade) and the comic print |

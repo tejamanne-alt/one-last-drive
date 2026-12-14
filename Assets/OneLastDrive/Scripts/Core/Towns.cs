@@ -290,6 +290,15 @@ namespace OneLastDrive.Core
             // Cross streets every 90 m or so along the town's stretch.
             var cross = new List<float>();
             for (float s = t.S0 + 45f; s < t.S1 - 30f; s += 85f + _rng.Range(0f, 15f)) cross.Add(s);
+            // A channel's ends (LandDef.ChannelFrom) are crossings, so the walks end at a corner and the ramp down into it
+            // begins past the street, as a city's river access does (they ended in a straight cut across the walks, the
+            // car parks and the lawns: preview, 14 Dec 2026). The crossings within 40 m of them give way.
+            foreach (float e in new[] { _def.Land.ChannelFrom - 7f, _def.Land.ChannelTo + 7f })
+                if (_def.Land.ChannelTo > _def.Land.ChannelFrom && e > t.S0 && e < t.S1)
+                {
+                    cross.RemoveAll(c => MathX.Abs(c - e) < 40f);
+                    cross.Add(e);
+                }
             bool NearCross(float s, float half)
             {
                 foreach (float c in cross) if (MathX.Abs(s - c) < half + 6f) return true;
@@ -307,13 +316,21 @@ namespace OneLastDrive.Core
             var backs = new List<float>();
             for (float d = 96f; d < t.Depth - 30f; d += 92f) backs.Add(d);
 
+            // Where the road runs down a channel (LandDef.ChannelFrom) the town stands back on its banks, past the path
+            // along the rim (Landscape.ChannelTownFrom), so nothing is built down the walls (page 9's Los Angeles was laid along the Los Angeles River
+            // as along a street, its sidewalks and shops down in the concrete: 14 Dec 2026).
+            bool Channel(float s0, float s1) => _land.InChannel(s0) || _land.InChannel(s1);
+            float Front(float s0, float s1) => Channel(s0, s1)
+                ? MathX.Max(bounds + FrontSetback, _land.ChannelRim + Landscape.ChannelTownFrom) : bounds + FrontSetback;
+
             // The cross streets run in to the highway's curb, across the walk (they stopped a corridor's width short,
-            // and the sidewalk ran on across their mouths; 14 Dec 2026).
+            // and the sidewalk ran on across their mouths; 14 Dec 2026); by a channel, to the path along its rim.
             foreach (float c in cross)
                 for (int side = -1; side <= 1; side += 2)
                 {
                     float far = backs.Count > 0 ? backs[backs.Count - 1] + 30f : t.Depth;
-                    Streets.Add(new TownStreet(At(c, side * (main.HalfWidth + main.Shoulder)), At(c, side * far), 4f));
+                    float near = Channel(c - 4f, c + 4f) ? _land.ChannelBank().Z : main.HalfWidth + main.Shoulder;
+                    Streets.Add(new TownStreet(At(c, side * near), At(c, side * far), 4f));
                 }
             foreach (float d in backs)
                 for (int side = -1; side <= 1; side += 2)
@@ -328,7 +345,7 @@ namespace OneLastDrive.Core
                     string m = t.Downtown || _rng.Chance(0.5f) ? Store(t.Downtown, t.Adobe, t.Coastal) : House(t.Adobe, t.Coastal);
                     var sz = Size[m];
                     if (NearCross(s, sz.X * 0.5f)) { s += 8f; continue; }
-                    float d = side * (bounds + FrontSetback + sz.Y * 0.5f);
+                    float d = side * (Front(s, s + sz.X) + sz.Y * 0.5f);
                     bool ok = Build(m, At(s + sz.X * 0.5f, d), -side * RightAt(s), !IsShop(m), t.Coastal);
                     s += sz.X + (ok ? (t.Downtown ? _rng.Range(0.5f, 3f) : _rng.Range(4f, 14f)) : 6f);
                 }
@@ -355,7 +372,7 @@ namespace OneLastDrive.Core
                     }
                 // Street lights down the cross streets.
                 foreach (float c in cross)
-                    for (float d = bounds + 12f; d < t.Depth - 20f; d += 38f)
+                    for (float d = MathX.Max(bounds + 12f, Front(c - 6f, c - 6f)); d < t.Depth - 20f; d += 38f)
                     {
                         var p = At(c - 6f, side * d);
                         Pieces.Add(new ScenePiece("street_light", p.X, p.Y, Yaw(AlongAt(c))));

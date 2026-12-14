@@ -11,8 +11,10 @@
 //   - white edge lines and the yellow centre dashes (3.5 m on, 5.5 m off), worn where the tyres cross them;
 //   - shoulders of mottled gravel with their own wheel ruts; in a town, the blacktop on out to a concrete gutter at
 //     the curb (the sidewalk beyond is the ground's: OLD_PaintFrontage).
+//   - down a channel (page 9's Los Angeles River), the channel's concrete bed, lanes and shoulders alike, no lines on
+//     it: the bed the ground beside it lays too (ComicChannelPaint.cginc).
 // uv: x metres across from the centre line (right +), y metres along. kind: 0 asphalt, 1 a gravel shoulder, 2 plus
-// its width a town's shoulder (RoadSurface).
+// its width a town's shoulder, -1 a channel's bed (RoadSurface).
 // halfWidth: the asphalt's half width, negative for a road with no centre line. slope: the surface's relief, dh/duv,
 // for OLD_RoadBend.
 
@@ -23,6 +25,7 @@ float4 _OLD_LaneLineC;     // the centre line's yellow (linear)
 float4 _OLD_RoadLayers;    // the ground photos of x the asphalt, y the shoulder (GroundPhotos.cs)
 
 #include "ComicGroundPhoto.cginc"
+#include "ComicChannelPaint.cginc"
 
 float OLD_RoadHash(float2 p)
 {
@@ -66,6 +69,11 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth, inout 
     float pnear = OLD_PhotoNear(px);
     float seed = OLD_RoadNoise(uv / 4.3);
 
+    if (kind < -0.5)
+    {
+        slope = float2(0.0, 0.0);
+        return OLD_ChannelBed(across, along, px);
+    }
     if (kind > 1.5)
     {
         // A town's shoulder: the blacktop, patched as the lanes are, to a gutter pan of concrete 0.45 m wide at the

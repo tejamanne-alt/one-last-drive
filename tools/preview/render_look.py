@@ -563,6 +563,8 @@ def main():
         "_OLD_LandSand": tuple(lin(view["sand"]) + [view["seaLevel"]]),
         "_OLD_LandDetail": (1.0, 0.45 if night else 1.0, 1.0, float(view.get("open", 0))),
         "_OLD_Frontage": tuple(float(x) for x in view.get("frontage", [0.0, 0.0, 0.0, 0.0])),
+        "_OLD_Channel": tuple(float(x) for x in view.get("channel", [0.0, 0.0, 0.0, 0.0])),
+        "_OLD_ChannelBank": tuple(float(x) for x in view.get("channelBank", [0.0, 0.0, 0.0, 0.0])),
     }
     # The ground photos, as GroundPhotos.Bind sets them.
     plan = view.get("photos")

@@ -291,6 +291,10 @@ static class LandPreview
         sb.Append("\"city\":").Append(land.Def.CityTo > land.Def.CityFrom ? 1 : 0).Append(',');
         var front = land.Frontage();   // a town's frontage, as LandPainter.Bind sets _OLD_Frontage
         sb.Append("\"frontage\":[").Append(F(front.X)).Append(',').Append(F(front.Y)).Append(',').Append(F(front.Z)).Append(',').Append(F(front.W)).Append("],");
+        var ch = land.Channel();      // a concrete channel the road runs down, and its banks (_OLD_Channel, _OLD_ChannelBank)
+        var cb = land.ChannelBank();
+        sb.Append("\"channel\":[").Append(F(ch.X)).Append(',').Append(F(ch.Y)).Append(',').Append(F(ch.Z)).Append(',').Append(F(ch.W)).Append("],");
+        sb.Append("\"channelBank\":[").Append(F(cb.X)).Append(',').Append(F(cb.Y)).Append(',').Append(F(cb.Z)).Append(',').Append(F(cb.W)).Append("],");
         var mn = NightSky.MilkyNormal(look);
         var mc = NightSky.MilkyCore(look);
         sb.Append("\"look\":{\"milkyNormal\":[").Append(F(mn.x)).Append(',').Append(F(mn.y)).Append(',').Append(F(mn.z))
@@ -346,7 +350,7 @@ static class LandPreview
         foreach (int c in chunks)
         {
             float s0 = c * 100f, s1 = MathF.Min(s0 + 100f, def.Track.Main.Length);
-            road.Add(def.Track.Main, s0, s1, true, land.KerbAt);
+            road.Add(def.Track.Main, s0, s1, true, land);
             for (int i = 1; i < def.Track.Paths.Count; i++)
             {
                 var det = def.Track.Paths[i];

@@ -667,6 +667,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* paint anything that lines a road in the road's own coordinates, not the world's. A town's edge is a sequence of real parts (curb, strip, walk, lot), each with its own width and material, and a lawn or a car park says what stands behind it.
 - *Covers:* every town on pages 1, 7 and 9 along the main road (not the back streets or the city's, `OLD_PaintCity`). A page's style comes from its first town, so Santa Monica takes Los Angeles's. Springfield's downtown walk is 16 m wide because its corridor is; it isn't played. Seen in the preview: page 9's chase and high views at 1,144 m, page 7 at 352 m, page 1 at 368 m. Not yet seen in Unity.
 
+**G38. Page 9's river channel was a town street lined with barriers (14 Dec 2026).**
+- *What:* the level's comment says "the freeway down in the concrete, walls each side", and the road dips 7 m from 1,820 to 2,150 m for it. In the Unity tour and the preview the stretch was Los Angeles' main street: the curb, the walk, the car parks and the shops ran along it at road level, with two rows of jersey barriers staggered down the shoulders.
+- *Why:* the channel existed only as a dip in the road's height. The land round a road takes the road's height, so it dipped with it. The town zone ran from 700 to 3,500 m, so the town was laid along the dip as along any street. The barriers stood in for the walls.
+- *Fix:* the land knows the channel (`LandDef.ChannelFrom`, `Landscape.ChannelDepth`). It cuts a level bed and walls at 1 in 2, and it gives the land round the channel the banks' height, so the city doesn't sink. The road there is the bed's concrete. The town stands back past the rim and its path, with no curb or frontage down the channel, and a cross street at each end. The ground and the road paint the bed, the walls and the banks from one shared include (`ComicChannelPaint.cginc`). The barrier rows are gone.
+- *Rule:* when a level's words name a place ("the river channel"), build the place: its ground, its walls and what is painted on them. A dip in the road and a row of props only stand in for it. Check that the zones laid over the stretch (towns, verges, frontage) don't contradict it.
+- *Covers:* page 9 from 1,700 to 2,280 m. Seen in the preview: chase at 1,690, 1,740 and 1,976 m; crane at 1,690, 1,976 and 2,270 m; high at 1,976 m; drone at 2,060 m; side at 1,990 m. Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

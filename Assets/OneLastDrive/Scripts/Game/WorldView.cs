@@ -267,13 +267,12 @@ namespace OneLastDrive.Game
 
             var road = new RoadSurface();
             var fall = _def.Collapse;
-            System.Func<float, bool> kerb = _land.KerbAt;
-            if (fall == null || fall.S1 <= s0 || fall.S0 >= s1) road.Add(_def.Track.Main, s0, s1, true, kerb);
+            if (fall == null || fall.S1 <= s0 || fall.S0 >= s1) road.Add(_def.Track.Main, s0, s1, true, _land);
             else
             {
                 // A collapsing bridge's spans carry their own stretch of road, to fall with it (BuildSpans).
-                if (fall.S0 > s0) road.Add(_def.Track.Main, s0, fall.S0, true, kerb);
-                if (fall.S1 < s1) road.Add(_def.Track.Main, fall.S1, s1, true, kerb);
+                if (fall.S0 > s0) road.Add(_def.Track.Main, s0, fall.S0, true, _land);
+                if (fall.S1 < s1) road.Add(_def.Track.Main, fall.S1, s1, true, _land);
                 BuildSpans(go.transform, Mathf.Max(fall.S0, s0), Mathf.Min(fall.S1, s1));   // (whole spans: they may reach into the next chunk)
             }
             for (int i = 1; i < _def.Track.Paths.Count; i++)
