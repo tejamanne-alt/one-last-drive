@@ -54,6 +54,9 @@ namespace OneLastDrive.Core.Levels
                 IntroCaption = "Adrian, Texas. Saturday, 22:15.",
                 OutroCutscene = "l8_outro",
                 LightsRule = true,
+                // The moon eased round over the switchbacks, after the long lens at 3,700, from behind the car on the
+                // drive north to behind the panel camera for frame 5 (Palette's "caprock_panel"; Unity tour4, 14 Dec 2026).
+                LookTo = "caprock_panel", LookToTime = TimeOfDay.Night, LookFromS = 3900f, LookToS = 4400f,
             };
             def.RadioStations.AddRange(Stations);
 

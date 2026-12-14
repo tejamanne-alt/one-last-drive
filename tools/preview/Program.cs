@@ -39,6 +39,10 @@ static class LandPreview
         foreach (var p in scenery.Pieces) counts[p.Model] = counts.TryGetValue(p.Model, out int n) ? n + 1 : 1;
         foreach (var kv in counts) Console.WriteLine($"  {kv.Key,-16} {kv.Value}");
         var look = Palette.For(def);
+        // The light changing along the page (LevelDef.LookTo), eased as DriveSession.ShiftLook eases it.
+        if (def.LookTo != null)
+            look = Palette.Lerp(look, Palette.For(def.LookTo, def.LookToTime),
+                Math.Clamp((mainS - def.LookFromS) / Math.Max(1f, def.LookToS - def.LookFromS), 0f, 1f));
         var colors = Palette.Land(def);
 
         // Cal's car in the right-hand lane; the chase camera is placed behind it by render_look.py, as ChaseCamera

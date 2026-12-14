@@ -271,6 +271,16 @@ namespace OneLastDrive.Game
                     p.Dirt = time == TimeOfDay.Night ? Hex("#463F38") : Hex("#9A7A55");
                     if (time != TimeOfDay.Night) p.GradeTint = Hex("#E8F2E0");
                     break;
+                case "caprock_panel":
+                    // Page 6's panel (frame 5: the Coronet side-on, its flank lit under the Milky Way). The road there runs
+                    // back south-west under the caprock, so the night's moon, behind the car for the drive north, lit the
+                    // far side and left the near flank a dark shape against the sky. Eased round over the switchbacks
+                    // (Level06Caprock's LookTo), it stands behind June's camera, a little ahead of the car: it lights the
+                    // flank the panel sees (its middle L* 16 in the preview, from 5) and the tail the chase camera sees on the
+                    // way there. Never in either view.
+                    p = For("oklahoma_night", time);
+                    p.SunDirection = new Vector3(0.21f, -0.6f, -0.77f);
+                    break;
                 case "texas":
                     p.GradeTint = Hex("#FFE7B8");
                     p.Grass = Hex("#B59A52");
@@ -524,7 +534,12 @@ namespace OneLastDrive.Game
                     // the land at 13.5 against 10 to 15 (6 measures off of 24; 11 before).
                     p.SkyTop = Hex("#13161D"); p.SkyHorizon = Hex("#2B3039"); p.SkyGround = Hex("#0A0B0E");
                     p.SunColor = Hex("#BCC3D2"); p.SunIntensity = 0.36f; p.AmbientColor = Hex("#5A5E68"); p.ShadowTint = Hex("#1C1E25");
-                    p.SunDirection = new Vector3(-0.3f, -0.6f, -0.74f); p.FogColor = Hex("#1B1E24"); p.GradeTint = Hex("#F2EDEE");
+                    // The moon behind the car, 37 degrees up: it stood ahead of it on both night pages, so the chase camera saw
+                    // the Coronet's tail and boot unlit, a black shape (L* 2 in Unity tour4, 14 Dec 2026, where L7 lights its
+                    // car to 35 to 45 over land at 10). Behind, it lights the tail on four fifths of page 6's road before its
+                    // panel and of page 7's before the dawn: its middle L* 15 in the preview, from 7 to 9. (Page 6's panel turns
+                    // it round again for frame 5: "caprock_panel".)
+                    p.SunDirection = new Vector3(-0.3f, -0.6f, 0.74f); p.FogColor = Hex("#1B1E24"); p.GradeTint = Hex("#F2EDEE");
                     p.Stars = 1f; p.Moon = true; p.Headlights = true;
                     // The look test (owner, 29 Nov 2026: "Run a look test against the key art references and fix all the
                     // issues"): L7 and L2's night frame fill their skies with the Milky Way rising diagonally across the
