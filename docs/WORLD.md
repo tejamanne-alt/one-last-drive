@@ -133,6 +133,9 @@ On tight bends:
   not the desert's red cliffs.
 - **Two great mesas** (`LandDef.MesasFrom`, `MesasTo`): on a red-plains page, two flat-topped mesas 150 and 120 m up
   on a ring 2.6 km out, one a fifth of the way in from each end of the arc (page 6's frame 5).
+- **Eroded breaks** (`LandDef.Breaks`, page 5's frame 6): on a red-plains page, low rolling ridges in place of the
+  caprock's mesas, 35 to 155 m at 7 km and lower in front (`HorizonPlan.Breaks`). Most of their rise is in ridges a few
+  degrees across, as the side camera's 34-degree lens sees them; broad swells alone read as one flat band.
 - **A city's skyline** on the horizon (`LandDef.SkylineFrom`, `SkylineTo`): tower silhouettes across a range of
   bearings, in the middle layer of the horizon, so the city stands at that bearing wherever the car is (page 1's
   Chicago, until it has a model).
@@ -142,14 +145,20 @@ On tight bends:
   every eighth of a degree (`HorizonPlan.Segments`, 2,880): at half a degree each 0.9-degree tower was one or two
   samples and drew as a spike (the owner's recording of 1 Dec 2026).
 - **Tiles.** A quadtree of square tiles round the camera, 64 m (4 m cells) near it and coarser out to 2.6 km, with
-  skirts; a hole along the highway where the strip beside the road is drawn finely instead (WorldView).
+  skirts; a hole along the highway where the strip beside the road is drawn finely instead (WorldView). The hole
+  stops at the road's two ends (`LandTiles.PastEnds`), where the strip stops too. Until 14 Dec 2026 it went on round
+  each end in a half-disc 63 m across with no ground in it: the side camera at page 5's start looked into it and saw
+  the sky through the land and the cut tiles' skirts as a dark striped wall (owner: "the starting point background
+  isn't realistic").
 - **The horizon.** Three layers of silhouettes drawn with the sky (`HorizonPlan`): tree lines, woodlots and a
   town's elevator or water tower in Illinois; swells, then buttes and mesas in Oklahoma (flat caprock over cliffs
   and talus, rims notched by erosion). Day fog ends at 2.2 km, night at 1.2 km. Each ring is lit as the land it
   stands for (`ComicHorizon.shader`, `ComicHorizonPaint.cginc`, since 29 Nov 2026; they were flat cut-outs): the
   buttes' talus pale, their walls banded with strata and cut by gullies under a dark caprock, tree lines in lumpy
   crowns lit on top, swells in patchy fields; lit or shaded by the way each faces the sun, rimmed when it's behind
-  them, then hazed by distance.
+  them, then hazed by distance. Each layer of detail (strata, gullies, talus, crowns, windows) fades out as it gets
+  finer than about three pixels (`OLD_HKeep`, by `fwidth`). Through the side camera's long lens the strata were
+  finer than a pixel and drew as hard stripes across the mesas (14 Dec 2026).
 
 The ground has relief for the light to rake across (since 29 Nov 2026; flat colour under a low sun read as paint):
 rows and furrows are ridges as well as colour, the soil has clods and grit close by, grass (pasture, margins, verges,
@@ -173,7 +182,11 @@ are just placed randomly"):
 
 They stand on the gravel section roads, every kilometre or so along the highway itself (fewer out west), and where a
 level places them by hand (`LevelKit.Farmstead`: Level 3's two). Corn, verge grass and bushes don't grow on their lawns,
-drives or yards (`Landscape.Cleared`). The scenery also has hedgerows, woodlots, pole lines, round bales; in Illinois
+drives or yards (`Landscape.Cleared`). A farm is laid only if none of its buildings stands within 25 m of any road,
+and none of its yard lights, tanks or trees within 14 m (`Scenery.Lay`). It used to be checked only against the road
+it faces, and on page 5, where the road comes back past itself, a barn stood in the other leg (owner, 14 Dec 2026:
+"there is house in the middle of the road"; `CoreTests.NoSceneryStandsOnOrBesideARoad`, all nine pages). The scenery
+also has hedgerows, woodlots, pole lines, round bales; in Illinois
 piles of granite fieldstones at a third of the fields' corners (`rock_granite`); and in Oklahoma a wind farm, pumpjacks,
 red sandstone outcrops (a boulder or two with smaller rocks round them, most on the rough ground), and eastern red
 cedars (`tree_cedar`), half of every hedgerow's trees and a few standing alone in each pasture. Nothing stands in the

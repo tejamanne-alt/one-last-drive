@@ -413,7 +413,7 @@ namespace OneLastDrive.Core
                     break;
                 case BossPattern.SideRam:
                     targetRel = 0f; targetD = pD + (myD > pD ? 0.5f : -0.5f);
-                    if (b.PatternTimer <= 0f) { b.Pattern = BossPattern.Chase; b.PatternTimer = _rng.Range(3f, 5f); }
+                    if (b.PatternTimer <= 0f || Undodgeable) { b.Pattern = BossPattern.Chase; b.PatternTimer = _rng.Range(3f, 5f); }
                     break;
                 case BossPattern.Alongside:
                     // The Choice (page 8): level with the car on its left, door to door, while Bishop talks.
@@ -468,13 +468,22 @@ namespace OneLastDrive.Core
             body.Step(dt, input, _sim.Track);
         }
 
+        /// <summary>
+        /// The car is held in a drift round a bend on a side-on page, where the player has no steering: a ram or a blade
+        /// strike then can't be dodged, and threw the car off the road mid-slide (page 5's hairpin, the drift test of
+        /// 14 Dec 2026: 9 m out, against the owner's "Whenever there is a curve assist the drift", 10 Dec 2026). The
+        /// boss rides beside the tail instead, where the slide's tail-whip lands, and rams on the straights.
+        /// </summary>
+        private bool Undodgeable => _sim.DriftCue.Holding;
+
         private void NextPattern(BossUnit b, float relS)
         {
             float r = _rng.Value();
             if (b.Def.Whips > 0 || b.Def.Heavy)
             {
                 // A grader, or Bishop's Prelate: no hook and no barrels. It shoulders in from the side, or rides close.
-                if (r < 0.35f)
+                // Never into a bend the car is drifting on the assist (see Undodgeable).
+                if (r < 0.35f && !Undodgeable)
                 {
                     b.Pattern = BossPattern.SideRam; b.PatternTimer = 2.2f;
                     _sim.Emit(new SimEvent(SimEventType.BossTelegraph, b.Body.Position, 1f, 2, "ram"));
@@ -526,7 +535,7 @@ namespace OneLastDrive.Core
             // The blade reaches 1.2 m past the grader's side when swung right out; it spans its front half, 0 to 3 m ahead
             // of its middle.
             float near = MathX.Abs(local.X) - p.Spec.HalfWidth;
-            if (b.Blade * side > 0.7f && near < spec.HalfWidth + 1.2f * MathX.Abs(b.Blade)
+            if (!Undodgeable && b.Blade * side > 0.7f && near < spec.HalfWidth + 1.2f * MathX.Abs(b.Blade)
                 && local.Y > -p.Spec.HalfLength && local.Y < 3f + p.Spec.HalfLength)
             {
                 b.StrikeTimer = 2.4f;

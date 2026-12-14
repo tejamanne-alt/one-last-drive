@@ -186,19 +186,205 @@ def maps_pixels(image):
     return buf.reshape(image.size[1], image.size[0], 4)
 
 
-def clean_wheel(wheel, nm, hub, r, lugs=False, caliper=None, color=None):
+def clean_wheel(wheel, nm, hub, r, lugs=False, caliper=None, color=None, built=False, out=1, body=None):
     """A Meshy wheel cut away whole, made fit to spin: trued into a circle (true_round; not a mud tyre, whose lugs are
     its outline) with the tread Meshy left out under the fender built (fill_tread), and its brake caliper (faces whose
     colour passes ``caliper``, read under each face's middle) split off as ``Caliper.<corner>``, which steers with the
     wheel but does not spin (VehicleView). The owner, 2 Dec 2026:
     the cars should match their reference sheets (art/references/<car>_views.png), the alloys most of all; Meshy built
-    its rims from those sheets, so its wheels are kept, and only the cut is cleaned up."""
+    its rims from those sheets, so its wheels are kept, and only the cut is cleaned up. A vehicle whose Meshy tyres are
+    too coarse to true (``built``) keeps its rim and has its tyre built round instead (build_tyre)."""
     thaw_normals(wheel)
-    if not lugs:
+    if not lugs and not built:
         true_round(wheel, hub, r)
     if caliper is not None:
         split_caliper(wheel, nm, hub, caliper, color)
-    fill_tread(wheel, hub, r, color, lugs)
+    if built:
+        build_tyre(wheel, hub, r, out, color, body)
+    else:
+        fill_tread(wheel, hub, r, color, lugs)
+
+
+WHEEL_STEPS, WHEEL_RINGS = 72, 9
+
+
+def wheel_cells(wheel, hub, r):
+    """Where a ray along the axle first meets a wheel, by angle round it (WHEEL_STEPS, 0 toward +Y, a quarter turn up)
+    and ring out from the hub (WHEEL_RINGS, to the tyre's radius ``r``): the x it meets at, or None where the wheel is
+    open right through."""
+    co = [v.co for v in wheel.data.vertices]
+    bvh = BVHTree.FromPolygons(co, [p.vertices for p in wheel.data.polygons])
+    xs = [c.x for c in co]
+    x0, span = max(xs) + 0.1, max(xs) - min(xs) + 0.2
+    out = []
+    for k in range(WHEEL_RINGS):
+        rho = r * (k + 0.5) / WHEEL_RINGS
+        row = []
+        for a in range(WHEEL_STEPS):
+            t = 2 * math.pi * (a + 0.5) / WHEEL_STEPS
+            hit = bvh.ray_cast(Vector((x0, hub.y + rho * math.cos(t), hub.z + rho * math.sin(t))), Vector((-1, 0, 0)), span)
+            row.append(hit[0].x if hit[0] is not None else None)
+        out.append(row)
+    return out
+
+
+def wheel_shown(wheel, hub, r):
+    """The share of a wheel's cells (wheel_cells) that are there."""
+    cells = wheel_cells(wheel, hub, r)
+    return sum(c is not None for row in cells for c in row) / (WHEEL_STEPS * WHEEL_RINGS)
+
+
+def build_tyre(wheel, hub, r, out, color, body=None, steps=72, rings=20):
+    """Builds a wheel's tyre round about Meshy's rim. The Rust Saints' raider and chopper and the freight trailer come
+    from Meshy's low-poly models (6.5k, 10k and 3k triangles for the whole vehicle), and the RV's front tyres are
+    open over the top where its fenders hid them: their tyres were 11 to 37-sided, lumpy, open over the top, with flaps
+    of the arch's liner standing off them, and the chopper's were a slice down the middle, the rest left on its frame
+    not turning (Blender check, 14 Dec 2026; the owner, 14 Dec 2026: "the enemy cars tyres are also too bad. Fix them
+    for all the vehicles"). No truing makes such a tyre whole, so it is built: Meshy's rim stays, out to where the
+    tyre's sidewall stands proud of it (read along the axle from ``out``, the wheel's outer side: the rim's face lies
+    set back in the tyre, 2 cm or more), and everything past that goes, the tyre made round in its place at the
+    tread's measured width: a sidewall each side swelling a little past the tread, a rounded shoulder, the tread flat
+    across, in the rubber's own tone; a pair of them for duals. ``body`` (the chopper's, whose cut is narrower than its fat rear tyre, to leave
+    its swing arm): its dark faces round the tread count toward the width, and those the new tyre covers go."""
+    me = wheel.data
+    co = [v.co for v in me.vertices]
+
+    def ring(c):
+        return (c - hub).yz.length
+    polys = [list(p.vertices) for p in me.polygons]
+    pts = list(co)
+    if body is not None:
+        # The chopper's tyre is read off its frame too: the faces round the wheel, inside its tyre.
+        bv = body.data.vertices
+        for p in body.data.polygons:
+            if ring(p.center) < 1.03 * r and abs(p.center.x - hub.x) < 0.6 * r:
+                polys.append([len(pts) + i for i in range(len(p.vertices))])
+                pts += [bv[i].co for i in p.vertices]
+    bvh = BVHTree.FromPolygons(pts, polys)
+    far = max(out * c.x for c in pts) + 0.1
+    depth = []
+    for k in range(rings):
+        rho = r * (k + 0.5) / rings
+        d = sorted(far - out * h[0].x for h in (
+            bvh.ray_cast(Vector((out * far, hub.y + rho * math.cos(t), hub.z + rho * math.sin(t))), Vector((-out, 0, 0)), 9.0)
+            for t in (2 * math.pi * (a + 0.5) / steps for a in range(steps))) if h[0] is not None)
+        depth.append(d[len(d) // 2] if len(d) > steps // 2 else None)
+    # The sidewall's crown: the ring standing furthest out between 0.6 and 0.95 of the radius. In from it, the rings
+    # within 5% of the radius of it are sidewall too; the first set back further (or open, between spokes) is rim.
+    crown = [k for k in range(rings * 3 // 5, rings * 19 // 20) if depth[k] is not None]
+    if not crown:
+        print("  %s: no sidewall to build a tyre from" % wheel.name)
+        return
+    top = min(crown, key=lambda k: depth[k])
+    k = top
+    while k > rings * 9 // 20 and depth[k - 1] is not None and depth[k - 1] < depth[top] + 0.05 * r:
+        k -= 1
+    r_rim = r * k / rings
+    tread = [c.x for c in co if 0.9 * r < ring(c) < 1.03 * r]
+    if body is not None:
+        bv = body.data.vertices
+        tread += [bv[i].co.x for p in body.data.polygons if 0.9 * r < ring(p.center) < 1.03 * r
+                  and abs(p.center.x - hub.x) < 0.6 * r and dark(body, p.index, color) for i in p.vertices]
+    tread.sort()
+    if len(tread) < 20:
+        print("  %s: no tread to build a tyre from" % wheel.name)
+        return
+    x0, x1 = tread[len(tread) // 20], tread[-1 - len(tread) // 20]
+    mid, w, h = (x0 + x1) / 2, (x1 - x0) / 2, r - r_rim
+
+    # The rubber's tone: the darker quarter of the tyre faces that go.
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    gone = [f for f in bm.faces if ring(f.calc_center_median()) > r_rim or any(ring(v.co) > 1.02 * r for v in f.verts)]
+    tone = [face_color(wheel, f.index, color) for f in gone if rubber(wheel, f.index, color)]
+    rgb = [min(0.12, sorted(c[i] for c in tone)[len(tone) // 4]) for i in range(3)] if tone else (0.07, 0.07, 0.075)
+    bmesh.ops.delete(bm, geom=gone, context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+    if body is not None:
+        inside = [p.index for p in body.data.polygons if r_rim < ring(p.center) < 1.02 * r
+                  and abs(p.center.x - mid) < 1.05 * w and dark(body, p.index, color)]
+        if inside:
+            bpy.data.objects.remove(split(body, inside, "Scraps"))
+
+    # Half the section, from the bead (tucked just under the rim's edge) round the shoulder to the tread's middle:
+    # (across, out from the hub), across in the tread's half-width from its middle toward ``out``.
+    half = [(0.86, r_rim - 0.04 * h), (0.97, r_rim + 0.22 * h)]
+    half += [(0.72 + 0.31 * math.cos(a), r_rim + 0.55 * h + 0.45 * h * math.sin(a)) for a in (0, 0.4, 0.8, 1.2, math.pi / 2)]
+    half += [(0.3, r)]
+    # Wider than a road tyre comes (36 cm) is a pair of duals, the RV's and the trailer's: two tyres with a gap
+    # between, an eighth of the pair's width.
+    pair = [(mid, w)] if 2 * w <= 0.36 else [(mid + d * 0.53125 * w, 0.46875 * w) for d in (-1, 1)]
+    core = r_rim + 0.5 * h
+    b = MeshBuilder()
+
+    def spoke(a):
+        t = 2 * math.pi * a / steps
+        return Vector((0.0, math.cos(t), math.sin(t)))
+    for m, hw in pair:
+        section = [(m + out * u * hw, q) for u, q in half] + [(m - out * u * hw, q) for u, q in reversed(half)]
+        grid = [[b.vert(Vector((x, hub.y, hub.z)) + spoke(a) * q) for x, q in section] for a in range(steps)]
+        for a in range(steps):
+            for j in range(len(section) - 1):
+                quad = [grid[a][j], grid[(a + 1) % steps][j], grid[(a + 1) % steps][j + 1], grid[a][j + 1]]
+                c = sum((b.verts[i] for i in quad), Vector()) / 4
+                axis = Vector((m, hub.y, hub.z)) + spoke(a + 0.5) * core
+                b.face(quad, expect=c - axis, color=K.rgb_hex(rgb), part=K.PART_BASE, smooth=True)
+    tyre = b.to_object("Tyre")
+    bpy.ops.object.select_all(action="DESELECT")
+    tyre.select_set(True)
+    wheel.select_set(True)
+    bpy.context.view_layer.objects.active = wheel
+    bpy.ops.object.join()
+    print("  %s: %s built round, %.0f cm wide, rim kept to %.2f of the radius"
+          % (wheel.name, "tyre" if len(pair) == 1 else "dual tyres", 200 * w, r_rim / r))
+
+
+def wheel_from(wheel, hub, r, donor, d_r, side):
+    """Rebuilds a wheel Meshy made less than half of from a whole one of the same car on the same side, sized to it.
+    The Coronet's rear wheels, behind their fender skirts, were a wedge of the bottom third with no hub (Blender check,
+    14 Dec 2026): no turn of it makes a wheel. A 1949 cruiser wears the same whitewalls and hubcaps all round, so each
+    takes its front wheel's, scaled to its own tyre's radius and squeezed across to the width it was cut at, so it stays
+    inside the skirt. ``donor`` is already placed on its hub (its mesh about its own origin), of radius ``d_r``."""
+    xs = [side * v.co.x for v in wheel.data.vertices]
+    lo, hi = min(xs), max(xs)
+    dx = [side * v.co.x for v in donor.data.vertices]
+    d_lo, d_hi = min(dx), max(dx)
+    me = donor.data.copy()
+    k = r / d_r
+    for v in me.vertices:
+        u = (side * v.co.x - d_lo) / max(d_hi - d_lo, 1e-6)
+        v.co = Vector((side * (lo + u * (hi - lo)), hub.y + v.co.y * k, hub.z + v.co.z * k))
+    old = wheel.data
+    wheel.data = me
+    me.name = wheel.name
+    bpy.data.meshes.remove(old)
+
+
+def give_back(wheel, body, hub, r):
+    """Hands back to the body what a wheel's cut took out at the tyre's edge (past 0.75 of its radius) beyond the
+    tyre's width (a fifth of it past either side of its tread). The cut reaches well out past the tyre for a hubcap,
+    and in past it for the last of the inner sidewall; out at the edge that took the fender's lower lip and bits of
+    the chassis. Turning with the wheel, the Coronet's stood as a thin dark arc under its tyre, and truing the tyre
+    round (true_round) to its outline pushed the tread in under them (Blender check, 14 Dec 2026; the owner,
+    14 Dec 2026: "Still the back tyres of Buick ... are bad"). The Stallion's took up to 29 such faces a wheel."""
+    co = [v.co for v in wheel.data.vertices]
+    xs = sorted(c.x for c in co if (c - hub).yz.length > 0.92 * r)
+    if len(xs) < 20:
+        return
+    x0, x1 = xs[len(xs) // 20], xs[-1 - len(xs) // 20]
+    m = 0.2 * (x1 - x0)
+    ids = [p.index for p in wheel.data.polygons
+           if (p.center - hub).yz.length > 0.75 * r and not x0 - m <= p.center.x <= x1 + m]
+    if not ids:
+        return
+    stray = split(wheel, ids, "Stray")
+    bpy.ops.object.select_all(action="DESELECT")
+    stray.select_set(True)
+    body.select_set(True)
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.join()
+    print("  %s: %d faces past the tyre's width handed back to the body" % (wheel.name, len(ids)))
 
 
 def split_caliper(wheel, nm, hub, caliper, color):
@@ -1138,6 +1324,7 @@ def import_car(name, length, display, extra):
         near = faces_where(body, lambda c, n, hub=hub, sx=sx, r=r: sx * c.x > inner and math.hypot(c.y - hub.y, c.z - hub.z) < r * 1.15)
         ids = tyre_faces(body, ids, near, hub, r, color)
         w = split(body, ids, nm)
+        give_back(w, body, hub, r)
         ease_lip(body, hub, r, sx * inner, sx * (inner + 0.6))
         outer = max(sx * v.co.x for v in w.data.vertices)
         clean_wheel(w, nm, hub, r, color=color)
@@ -1355,6 +1542,7 @@ def import_vehicle(name, length, display, extra, cfg):
     hubs = {}
     made = []
     scraps = []
+    whole = {}      # the wheels done: name -> (object, radius, side, share there); wheel_from takes from these
     for nm, hub_x, band, r_guess in cfg["wheels"]:
         r, cx, _ = fits[nm]
         side = 0 if band[0] <= 0.0 else (1 if nm.endswith("L") or nm.endswith("L2") else -1)
@@ -1389,6 +1577,8 @@ def import_vehicle(name, length, display, extra, cfg):
                                            and math.hypot(m.x - cx, m.z - (ground + r)) < r * 1.15))
             sel = tyre_faces(body, sel, near, h0, r0, color)
         w = split(body, sel, nm)
+        if side:
+            give_back(w, body, hub, r * s)
         if lips:
             ease_lip(body, h0, r0, side * lo_y * s, side * hi_y * s)
         # Centre the hub between the wheel's front and back edges when both came away whole (a swing arm or an
@@ -1398,8 +1588,19 @@ def import_vehicle(name, length, display, extra, cfg):
         if ys and 0.97 * rm < hub.y - min(ys) < 1.08 * rm and 0.97 * rm < max(ys) - hub.y < 1.08 * rm:
             hub.y = (min(ys) + max(ys)) / 2
         hubs[nm] = hub.copy()
+        built = cfg.get("tyres") == "built"
+        if not side and built:
+            clean_wheel(w, nm, hub, rm, color=color, built=True, body=body)
         if side:
-            clean_wheel(w, nm, hub, rm, lugs=cfg.get("lugs", False), caliper=cfg.get("caliper"), color=color)
+            clean_wheel(w, nm, hub, rm, lugs=cfg.get("lugs", False), caliper=cfg.get("caliper"), color=color,
+                        built=built, out=side)
+            share = wheel_shown(w, hub, rm)
+            if share < 0.5:
+                d = max((o for o in whole.values() if o[2] == side and o[3] > 0.9), key=lambda o: o[3], default=None)
+                if d is not None:
+                    wheel_from(w, hub, rm, d[0], d[1], side)
+                    print("  %s: %d%% there, rebuilt from %s (%d%%)" % (nm, share * 100, d[0].name, wheel_shown(w, hub, rm) * 100))
+            whole[nm] = (w, rm, side, share)
             made.append((hub.copy(), rm, (band[1] - band[0]) * s * 1.04, side))
             # Scraps of tyre Meshy fused into the arch's lip just outside the cut: dark rubber faces left standing
             # in a jagged line over the wheel. They go, and the arch's dark liner shows clean behind.
@@ -1544,7 +1745,7 @@ def _box(x0, x1, z0, z1, y0=0.0, y1=9.0):
 
 # Landmarks measured on each model in Meshy space (ortho views with a coordinate grid).
 BIKE = {
-    "tris": 7000, "texture_px": 1024, "wheel_cut": 0.97,
+    "tris": 7000, "texture_px": 1024, "wheel_cut": 0.97, "tyres": "built",
     "wheels": [("Wheel.FL", -0.683, (0.0, 0.05), 0.262), ("Wheel.RL", 0.572, (0.0, 0.06), 0.231)],
     # The fuel tank stands in for the hood, the front crash bars for the bumper, the engine's side covers for doors.
     "hood": lambda m, n: _box(-0.26, 0.11, 0.02, 0.24, 0.0, 0.10)(m, n) and n.z > 0.2,
@@ -1565,7 +1766,7 @@ BIKE = {
                     "Attach.Peg.L": (-0.23, -0.22, -0.26), "Attach.Peg.R": (-0.23, 0.22, -0.26)},
 }
 RAIDER = {
-    "tris": 7000,
+    "tris": 7000, "tyres": "built",
     "wheels": [("Wheel.FL", -0.529, (0.22, 0.36), 0.127), ("Wheel.FR", -0.529, (0.22, 0.36), 0.127),
                ("Wheel.RL", 0.493, (0.22, 0.36), 0.127), ("Wheel.RR", 0.493, (0.22, 0.36), 0.127)],
     "hood": lambda m, n: _box(-0.85, -0.32, -0.03, 0.12, 0.0, 0.33)(m, n) and n.z > 0.55,
@@ -1610,7 +1811,8 @@ TOWRIG = {
 # sheets, and the owner wants the cars to match those (2 Dec 2026). Cal's cars keep every triangle Meshy gave them
 # (20-30k), the big trucks most of theirs: the owner found the cars rough at 12-14k. ``lugs``: a mud tyre, left as
 # Meshy shaped it; ``caliper``: the colour of a brake caliper to split off so it does not spin; ``skirted``: wheels
-# behind a fender skirt.
+# behind a fender skirt; ``tyres`` "built": Meshy's rims kept and the tyres built round about them (build_tyre), where
+# Meshy's are too coarse or too open to true (the raider, the chopper, the RV and the trailer).
 def _car_wheels(fx, rx, band_f, band_r, rf, rr):
     return [("Wheel.FL", fx, band_f, rf), ("Wheel.FR", fx, band_f, rf), ("Wheel.RL", rx, band_r, rr), ("Wheel.RR", rx, band_r, rr)]
 
@@ -1692,7 +1894,7 @@ RIDGEBACK = {
               "seat2": (-0.12, 0.145, -0.11), "exhaust": (0.9, -0.25, -0.2)},
 }
 WANDERER = {
-    "tris": 20000, "origin": "centre",
+    "tris": 20000, "origin": "centre", "tyres": "built",
     "wheels": _car_wheels(-0.723, 0.297, (0.179, 0.253), (0.131, 0.27), 0.116, 0.115),
     "hood": lambda m, n: _box(-0.96, -0.84, -0.12, 0.05, 0.0, 0.26)(m, n) and n.z > 0.45,
     "bumper": _box(-0.97, -0.9, -0.4, -0.15),
@@ -1751,7 +1953,7 @@ GRADER = {
               "exhaust": (0.505, 0.0, 0.31)},
 }
 TRAILER = {
-    "tris": 6000, "origin": "centre", "texture_px": 1024,
+    "tris": 6000, "origin": "centre", "texture_px": 1024, "tyres": "built",
     "wheels": [("Wheel.RL", 0.565, (0.077, 0.186), 0.085), ("Wheel.RR", 0.565, (0.077, 0.186), 0.085),
                ("Wheel.RL2", 0.736, (0.077, 0.186), 0.086), ("Wheel.RR2", 0.736, (0.077, 0.186), 0.086)],
     "tail": [(0.14, -0.119, 0.065, 0.02), (-0.142, -0.119, 0.065, 0.02)],

@@ -70,6 +70,10 @@ namespace OneLastDrive.Core
         // Two great mesas on the horizon between these bearings, degrees, one near each end (page 6's frame 5: the
         // two mesa silhouettes under the Milky Way).
         public float MesasFrom, MesasTo;
+        // The red plains' far country as eroded breaks, long ridges with rounded crests and no cliffs, as page 5's frame 6
+        // has it east of the caprock; else caprock mesas (pages 4 and 6). Owner, 14 Dec 2026, of page 5's start: "the
+        // starting point background isn't realistic" (it stood a flat band of striped mesas 120 m high behind Shamrock).
+        public bool Breaks;
         // A mountain range on the horizon between these bearings, degrees (page 7's Sandias east of Old Town), its crest
         // RangeHeight metres high at the horizon's distance, tapering at both ends.
         public float RangeFrom, RangeTo, RangeHeight = 600f;

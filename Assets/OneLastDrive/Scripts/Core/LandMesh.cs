@@ -110,6 +110,20 @@ namespace OneLastDrive.Core
             into.Add(Key(level, ix, iz));
         }
 
+        /// <summary>
+        /// Behind the main road's first metre or past its last, where the strip (RoadStrip), square to the road from end
+        /// to end, never reaches: no hole there. Until 14 Dec 2026 the hole ran 63 m round each end, and from page 5's
+        /// side-on start the sky showed through it, with the cut tiles' skirts standing in it as a dark striped wall
+        /// (owner: "the starting point background isn't realistic").
+        /// </summary>
+        private bool PastEnds(float x, float z)
+        {
+            var main = _land.Track.Main;
+            RoadFrame a = main.Sample(0f), b = main.Sample(main.Length);
+            return (x - a.Position.X) * a.Tangent.X + (z - a.Position.Z) * a.Tangent.Y < 0f
+                || (x - b.Position.X) * b.Tangent.X + (z - b.Position.Z) * b.Tangent.Y > 0f;
+        }
+
         /// <summary>One tile's ground: its grid (with normals from a ring of extra samples, so neighbours match), its
         /// hole along the highway, and its skirt.</summary>
         public GroundData Build(long key)
@@ -135,7 +149,7 @@ namespace OneLastDrive.Core
                     if (i >= 1 && j >= 1 && i <= Cells + 1 && j <= Cells + 1)
                     {
                         masks[i - 1, j - 1] = s.Mask;
-                        hole[i - 1, j - 1] = fine && s.Road.Found && s.Road.Path == 0 && s.Road.Dist < _holeReach;
+                        hole[i - 1, j - 1] = fine && s.Road.Found && s.Road.Path == 0 && s.Road.Dist < _holeReach && !PastEnds(x, z);
                     }
                 }
 
@@ -373,12 +387,20 @@ namespace OneLastDrive.Core
             }
             if (def.Style == LandStyle.RedPlains)
             {
-                var red = new List<Layer>
-                {
-                    Make(7000f, 0.66f, 2, 2, az => Mesas(az, seed + 3, 30f, 120f, 5f)),
-                    Make(4600f, 0.48f, 1, 2, az => Mesas(az, seed + 2, 14f, 70f, 9f)),
-                    Make(3000f, 0.38f, 0, 0, az => 6f + 12f * Wave(az, seed + 1, 7f)),
-                };
+                var red = def.Breaks
+                    ? new List<Layer>
+                    {
+                        // Frame 6's hills: ridges going blue in the haze, lit as slopes (kind 0), no strata or caprock.
+                        Make(7000f, 0.6f, 2, 0, az => Breaks(az, seed + 3, 35f, 120f, 7f)),
+                        Make(4600f, 0.45f, 1, 0, az => Breaks(az, seed + 2, 12f, 70f, 13f)),
+                        Make(3000f, 0.38f, 0, 0, az => 6f + 12f * Wave(az, seed + 1, 7f)),
+                    }
+                    : new List<Layer>
+                    {
+                        Make(7000f, 0.66f, 2, 2, az => Mesas(az, seed + 3, 30f, 120f, 5f)),
+                        Make(4600f, 0.48f, 1, 2, az => Mesas(az, seed + 2, 14f, 70f, 9f)),
+                        Make(3000f, 0.38f, 0, 0, az => 6f + 12f * Wave(az, seed + 1, 7f)),
+                    };
                 if (def.MesasTo > def.MesasFrom)
                 {
                     float m0 = def.MesasFrom * MathX.Deg2Rad, m1 = def.MesasTo * MathX.Deg2Rad;
@@ -452,6 +474,16 @@ namespace OneLastDrive.Core
             float W(int k, float lobes) => MathX.Clamp01((Wave(az, seed + k, lobes) - 0.5f) * 2.2f + 0.5f);
             float crest = 0.35f + 0.4f * W(0, 40f) + 0.17f * W(1, 140f) + 0.08f * W(2, 500f);
             return height * ends * crest;
+        }
+
+        /// <summary>Breaks: the eroded country along the plains' rivers (frame 6, east of the caprock): ridges with rounded
+        /// crests and saddles between them, at three sizes, no cliffs.</summary>
+        private static float Breaks(float az, int seed, float low, float high, float lobes)
+        {
+            float W(int k, float l) => MathX.Clamp01((Wave(az, seed + k, l) - 0.5f) * 2.2f + 0.5f);
+            // (Most of it in the middle size, a ridge every few degrees: with the long ridges alone they stood as one flat
+            // band across the side-on camera's 34 degrees.)
+            return low + high * (0.3f * W(0, lobes) + 0.45f * W(1, lobes * 4f) + 0.25f * W(2, lobes * 13f));
         }
 
         /// <summary>A tree line: hedgerows and shelterbelts with woodlots standing above them.</summary>

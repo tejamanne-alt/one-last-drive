@@ -58,7 +58,7 @@
     {
       "name": "pioneer_wanderer",
       "display_name": "Pioneer Wanderer RV",
-      "size": [2.52, 3.114, 7.4],
+      "size": [2.52, 3.115, 7.4],
       "kind": "car",
       "brand": "Pioneer Coach",
       "texture": "pioneer_wanderer_color"
@@ -74,7 +74,7 @@
     {
       "name": "halvorsen_trailer",
       "display_name": "Halvorsen Freight Trailer",
-      "size": [2.605, 4.194, 13.0],
+      "size": [2.605, 4.18, 13.0],
       "kind": "trailer",
       "brand": "Halvorsen Freight",
       "texture": "halvorsen_trailer_color"
@@ -82,7 +82,7 @@
     {
       "name": "rust_saints_raider",
       "display_name": "Rust Saints Raider",
-      "size": [2.137, 1.894, 5.4],
+      "size": [2.137, 1.89, 5.4],
       "kind": "gang",
       "brand": "Rust Saints",
       "texture": "rust_saints_raider_color"
@@ -98,7 +98,7 @@
     {
       "name": "rust_saints_bike",
       "display_name": "Rust Saints Chopper",
-      "size": [0.969, 1.353, 2.494],
+      "size": [0.969, 1.353, 2.492],
       "kind": "gang",
       "brand": "Rust Saints",
       "texture": "rust_saints_bike_color"

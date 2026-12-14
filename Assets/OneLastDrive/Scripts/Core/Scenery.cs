@@ -154,10 +154,19 @@ namespace OneLastDrive.Core
 
         /// <summary>
         /// Lays a farm's plan (Farmstead.Layout) where at(along, out) puts it, facing the road (face, degrees): its
-        /// lawns and gravel into the land, its buildings and trees onto it. Its trees keep clear of every road.
+        /// lawns and gravel into the land, its buildings and trees onto it. Its trees and yard light keep 14 m from every
+        /// road's centre line. If any building or bin would stand within 25 m of one, the farm isn't laid at all and this
+        /// returns false: the checks before it looked only at the house and the back of the farm, and on page 5, where
+        /// the highway doubles back 80 m away, a farm facing the return leg put its barn on the outbound leg (owner,
+        /// 14 Dec 2026: "there is house in the middle of the road").
         /// </summary>
-        private void Lay(Farmstead.Plan plan, System.Func<float, float, Vector2> at, float face)
+        private bool Lay(Farmstead.Plan plan, System.Func<float, float, Vector2> at, float face)
         {
+            foreach (var part in plan.Parts)
+            {
+                var w = at(part.Along, part.Out);
+                if (part.Solid && _land.OffRoad(w.X, w.Y) < 25f) return false;
+            }
             foreach (var g in plan.Grounds)
             {
                 var w = at(g.Along, g.Out);
@@ -166,9 +175,10 @@ namespace OneLastDrive.Core
             foreach (var part in plan.Parts)
             {
                 var w = at(part.Along, part.Out);
-                if (!part.Solid && part.Model.StartsWith("tree") && _land.OffRoad(w.X, w.Y) < 14f) continue;
+                if (!part.Solid && _land.OffRoad(w.X, w.Y) < 14f) continue;
                 Pieces.Add(new ScenePiece(part.Model, w.X, w.Y, face + part.Yaw, part.Scale, part.Phase));
             }
+            return true;
         }
 
         /// <summary>
@@ -199,8 +209,7 @@ namespace OneLastDrive.Core
                 var inW = _land.FromGrid(inG.X, inG.Y);
                 var alW = _land.FromGrid(alongG.X, alongG.Y);
                 var e = _land.FromGrid(edgeG.X, edgeG.Y);
-                Farmsteads.Add(o);
-                Lay(Farmstead.Layout(_rng, corn), (a, i) => e + alW * a + inW * (i + 4f), Yaw(-inW));
+                if (Lay(Farmstead.Layout(_rng, corn), (a, i) => e + alW * a + inW * (i + 4f), Yaw(-inW))) Farmsteads.Add(o);
             }
         }
 
@@ -235,8 +244,7 @@ namespace OneLastDrive.Core
                 if (_land.Wild(house.X, house.Y) > 0.3f || NearFarm(house.X, house.Y, 420f) || _land.NearLevelBuilding(house.X, house.Y, 140f)) continue;
                 var f = main.Sample(s);
                 float face = f.Yaw * MathX.Rad2Deg + (sign > 0 ? -90f : 90f);
-                Farmsteads.Add(house);
-                Lay(plan, At, face);
+                if (Lay(plan, At, face)) Farmsteads.Add(house);
             }
         }
 

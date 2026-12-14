@@ -11,7 +11,9 @@ shader code, compiled HLSL to SPIR-V with glslang and to GLSL with SPIRV-Cross, 
   code (the saguaro) in the same format.
 - Any page, 1 to 9 (0: the old Springfield), at a main-road distance. The views: `chase` (the default), `high`, `farm`,
   `tree`, `near <model>`, `prop <model>`, and `panel`: the Panel Run's camera as `SideRig.Rail` places it, the car where
-  the frame has it, at the frame's lens (render at the page's end to compare with its colour-script frame).
+  the frame has it, at the frame's lens (render at the page's end to compare with its colour-script frame); and
+  `side`: a side-on page's camera as `SideRig.Rail` places it while driving (21 m out, its standing lens), for the
+  background behind the car.
   `PREVIEW_TIME=Dawn` draws it at another hour (a page that shifts its look, as page 7 to dawn).
 - `render_look.py` draws the view as the game does, at the phone's resolution (2868 x 1320): the sky
   (`ComicSkyPaint.cginc`), the land (`ComicGroundPaint.cginc`), the road (`ComicRoadPaint.cginc`) and the models (as

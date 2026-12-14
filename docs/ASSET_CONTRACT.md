@@ -437,6 +437,18 @@ cars kit's `Front` marker. They all come from Meshy
   Where Meshy built no tread at all (under a fender it made only what showed: the Coronet's and the Stratos's front
   tyres were a U, open over the top), the cut wheel gets a band of rubber in the tyre's own tone over the gap, at
   the tread's radius and only across the tread, so no hole turns into view as the wheel spins.
+  Since 14 Dec 2026 (owner: "Still the back tyres of Buick ... are bad. Also the enemy cars tyres are also too bad.
+  Fix them for all the vehicles"):
+  - What the cut takes at the tyre's edge beyond the tyre's own width (a fender's lower lip, bits of chassis) goes
+    back to the body (`give_back`). Turning with the wheel, it drew as a dark arc under the Coronet's tyres; the
+    Stallion's took up to 29 such faces a wheel.
+  - A wheel Meshy made less than half of (the Coronet's rears, a wedge behind the skirts with no hub) is its front
+    wheel on the same side, scaled to its tyre and squeezed to the width it was cut at, so it stays inside the skirt
+    (`wheel_from`).
+  - Where Meshy's tyres are too coarse or too open to true (the raider, the chopper, the RV and the trailer: 11 to
+    37-sided, open over the top, with liner flaps), Meshy's rim stays and the tyre is built round it at the tread's
+    measured width: sidewalls, rounded shoulders and a flat tread, in the rubber's tone (`build_tyre`, the car's
+    `"tyres": "built"`). Wider than 36 cm it is a pair of duals.
 - **Characters are skinned humanoids**, not puppets: one mesh, `Body`, on an armature with Meshy's
   Unity humanoid bone names (`Hips`, `Spine`, `Chest`, `Neck`, `Head`, `LeftUpperArm`,
   `LeftLowerArm`, `LeftHand`, `LeftUpperLeg`, `LeftLowerLeg`, `LeftFoot`, `LeftToes`, and the `Right` ones; the toe

@@ -467,6 +467,13 @@ public class PlaythroughTests
         int whips = r.Events.FindAll(e => e.Type == SimEventType.CarImpact && e.Text == "WHAM").Count;
         _out.WriteLine($"  whips on riders {whips}, gangs wrecked {r.Count(SimEventType.GangWrecked)}");
         Assert.True(whips >= 2, "the tail whipped riders " + whips);
+        // The Dust Kings' barricade on the way to the grader (owner, 14 Dec 2026: "items to smash through"): the wheel
+        // drives through it, not round it.
+        var barricade = r.Sim.Obstacles.FindAll(o => o.MainS > 3690f && o.MainS < 3750f && o.Breakable);
+        int smashed = barricade.FindAll(o => o.Broken).Count;
+        _out.WriteLine($"  barricade: {smashed} of {barricade.Count} smashed");
+        Assert.Contains(barricade, o => o.Model == "roadblock_junk" && o.Broken);
+        Assert.True(smashed >= 3, "smashed " + smashed);
     }
 
     [Theory]
