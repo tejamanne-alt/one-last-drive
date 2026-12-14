@@ -1,0 +1,27 @@
+[LandDiag] L6_1144 variant F
+  Sun 'Sun' enabled True color (0.7373, 0.7647, 0.8235, 1.0000) intensity 0.2400 colour x intensity linear (0.1207, 0.1310, 0.1547, 0.2400)
+  lightsUseLinearIntensity True colorSpace Linear camera allowHDR True post enabled False
+  _OLD_AmbientSky (0.1693, 0.1790, 0.2060, 1.0000)
+  _OLD_AmbientGround (0.0982, 0.1031, 0.1176, 1.0000)
+  _OLD_FogColor (0.1059, 0.1176, 0.1412, 1.0000)
+  _OLD_FogParams (60.0000, 1100.0000, 1.0000, 0.0000)
+  _OLD_LandDetail (1.0000, 0.4500, 1.0000, 0.0000)
+  _OLD_GroundOn (1.0000, 0.0000, 0.0000, 0.0000)
+  _OLD_Wet (0.0000, 0.0000, 0.0000, 0.0000)
+  _OLD_RimStrength 0.4500
+  _OLD_CropBase[0] (0.5841, 0.3916, 0.1022, 0.1900)
+  _OLD_CropBase[1] (0.2705, 0.3419, 0.0976, 0.0000)
+  _OLD_CropBase[2] (0.3663, 0.1301, 0.0685, 1.0000)
+  _OLD_CropBase[3] (0.2542, 0.0931, 0.0497, 0.9000)
+  _OLD_CropBase[4] (0.2623, 0.2542, 0.1022, 0.0000)
+  _OLD_CropBase[5] (0.5776, 0.4233, 0.1683, 0.2500)
+  _OLD_CropBase[6] (0.5776, 0.4233, 0.1683, 0.2500)
+  _OLD_CropBase[7] (0.5776, 0.4233, 0.1683, 0.2500)
+  light 'Headlight' Spot intensity 6.9000 color (1.0000, 0.9300, 0.7800, 1.0000) range 40.0 cullingMask -1
+  light 'Sun' Directional intensity 0.2400 color (0.7373, 0.7647, 0.8235, 1.0000) range 10.0 cullingMask -1
+  light 'Headlight' Spot intensity 6.9000 color (1.0000, 0.9300, 0.7800, 1.0000) range 40.0 cullingMask -1
+  Land MeshRenderers 215
+  land[0] 'Land 8/142/121' enabled True material 'ComicGround 0' shader 'OneLastDrive/ComicGround'
+  land[1] 'Land 8/142/122' enabled True material 'ComicGround 0' shader 'OneLastDrive/ComicGround'
+  land[2] 'Land 8/140/121' enabled True material 'ComicGround 0' shader 'OneLastDrive/ComicGround'
+  land[3] 'Land 8/140/122' enabled True material 'ComicGround 0' shader 'OneLastDrive/ComicGround'
