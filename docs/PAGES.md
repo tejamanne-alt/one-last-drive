@@ -591,7 +591,10 @@ tests, not played). The chase camera; the Stallion.
   - The fishing boat waits off the end of the road, at the water line.
 - **The beach and the bluff** (14 Dec 2026; LEARNINGS G33): Santa Monica's beach runs 160 m from the water to the
   foot of the bluff (`RiverDef.Banks`, `ShoreRise`). It has dry rippled sand, a wrack line, wet sand that mirrors the
-  sky, and surf coming in, with six lifeguard towers on the sand (`lifeguard_tower`). The bluff rises at 0.7, and the
+  sky, and surf coming in, with six lifeguard towers on the sand (`lifeguard_tower`). From the chase camera the sand
+  was one flat mauve sheet (Unity check, 14 Dec 2026), so it now has what a low sun picks out: hummocks a few metres
+  across, churned patches, the damp sand below the last tide, two older high-water lines, and a lifeguard truck's ruts
+  along the beach (`OLD_PaintSand`, placed in metres from the water). The bluff rises at 0.7, and the
   pier leaves from its top. A row of tall fan palms runs along the top for 1.4 km each side, as Palisades Park has. Nothing stands between the panel camera and the road
   (`LevelDef.ClearPanelView`).
 - **San Bernardino's dealership** is the owner's model too.

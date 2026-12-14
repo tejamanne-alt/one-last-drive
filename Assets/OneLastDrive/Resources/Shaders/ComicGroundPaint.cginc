@@ -208,7 +208,26 @@ float3 OLD_PaintSand(float2 g, float h, float mot, float near, inout float2 hg, 
     float wrack = 1.0 - smoothstep(0.0, 0.1, abs(h - 0.95 - 0.2 * OLD_ValueNoise(g / 15.0)));
     // (In clumps a few metres long, soft-edged: 0.8 m blobs read as a line of handwriting from above, 14 Dec 2026.)
     dry *= 1.0 - 0.22 * wrack * smoothstep(0.3, 0.7, OLD_ValueNoise(g / 2.5)) * (0.7 + 0.3 * OLD_ValueNoise(g / 0.7));
-    hg = lerp(rip, hg * 0.2, wet);
+    // What a low sun picks out across the beach from a car's height, where the sand was one flat sheet (Unity check,
+    // 14 Dec 2026): sand trodden into hummocks a few metres across, churned greyer in patches; the last tide's sand
+    // still damp below the wrack; two older high-water lines further up, fainter; a lifeguard truck's two ruts along
+    // the beach. Placed in metres from the water (xm: the beach rises BeachRise (1 - e^(-x/40)), Land.ShoreRise), each
+    // fading as it gets finer than a pixel or two.
+    float xm = -40.0 * log(saturate(1.0 - h / 3.0) + 0.002);
+    float fx = fwidth(xm) + 1e-3;
+    float up = smoothstep(12.0, 24.0, xm);                                     // above the tide's reach
+    float churn = smoothstep(0.4, 0.75, OLD_ValueNoise(g / 4.0 + 21.0) * 0.65 + OLD_ValueNoise(g / 11.0 + 3.0) * 0.35);
+    dry *= 1.0 - 0.1 * churn * up;
+    dry *= 1.0 - 0.12 * (1.0 - smoothstep(13.0, 16.0, xm + 2.0 * OLD_ValueNoise(g / 9.0)));     // damp
+    float old1 = 1.0 - smoothstep(0.0, 0.35 + fx, abs(xm - 23.0 - 5.0 * OLD_ValueNoise(g / 18.0 + 4.0)));
+    float old2 = 1.0 - smoothstep(0.0, 0.45 + fx, abs(xm - 33.0 - 6.0 * OLD_ValueNoise(g / 23.0 + 9.0)));
+    dry *= 1.0 - (0.12 * old1 + 0.08 * old2) * smoothstep(0.3, 0.7, OLD_ValueNoise(g / 3.0 + 1.0)) * saturate(1.5 - fx);
+    float lane = abs(xm - 52.0 - 10.0 * OLD_ValueNoise(g / 45.0 + 2.0));
+    float ruts = 1.0 - smoothstep(0.15, 0.15 + fx, abs(lane - 0.9));
+    dry *= 1.0 - 0.16 * ruts * saturate(1.5 - fx * 1.5);
+    float2 humps = (OLD_ValueNoiseD(g / 5.0 + 9.0).yz / 5.0 * 0.2 + OLD_ValueNoiseD(g / 13.0 + 2.0).yz / 13.0 * 0.35)
+                 * up * saturate(1.5 - fwidth(g.x) * 0.4);                     // (0.2 m and 0.35 m high)
+    hg = lerp(rip + humps, hg * 0.2, wet);
     return lerp(dry, _OLD_LandSand.rgb * float3(0.52, 0.5, 0.48), wet);
 }
 
