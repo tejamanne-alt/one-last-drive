@@ -1,0 +1,8 @@
+[LookCapture] 1 shots at 1920x886, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/tyres/trailer/frames
+[TargetDiag] L1_2270_a90: halvorsen_trailer at 7.2 m from the car
+[LookCapture] L1_2270_a90: /home/user/one-last-drive/Builds/LookTest/tyres/trailer/frames/L1_2270_a90.png
+[TargetDiag] L1_2270_a270: halvorsen_trailer at 7.2 m from the car
+[LookCapture] L1_2270_a270: /home/user/one-last-drive/Builds/LookTest/tyres/trailer/frames/L1_2270_a270.png
+[TargetDiag] L1_2270_a0: halvorsen_trailer at 7.2 m from the car
+[LookCapture] L1_2270_a0: /home/user/one-last-drive/Builds/LookTest/tyres/trailer/frames/L1_2270_a0.png
+[LookCapture] done: 3 frames, 0 failed

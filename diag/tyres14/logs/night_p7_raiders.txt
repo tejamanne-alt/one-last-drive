@@ -1,0 +1,6 @@
+[LookCapture] 4 shots at 1920x886, tier 1, 3 s settle, into /home/user/one-last-drive/Builds/LookTest/night/p7_raiders/frames
+[LookCapture] L7_2200: /home/user/one-last-drive/Builds/LookTest/night/p7_raiders/frames/L7_2200.png
+[LookCapture] L7_2300: /home/user/one-last-drive/Builds/LookTest/night/p7_raiders/frames/L7_2300.png
+[LookCapture] L7_2750: /home/user/one-last-drive/Builds/LookTest/night/p7_raiders/frames/L7_2750.png
+[LookCapture] L7_2850: /home/user/one-last-drive/Builds/LookTest/night/p7_raiders/frames/L7_2850.png
+[LookCapture] done: 4 frames, 0 failed

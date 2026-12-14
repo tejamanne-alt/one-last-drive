@@ -1,0 +1,6 @@
+[LookCapture] 1 shots at 1920x886, tier 1, 3 s settle, into /home/user/one-last-drive/Builds/LookTest/tyres/rust_saints_bike/frames
+[LookCapture] L8_1000_0_a90: /home/user/one-last-drive/Builds/LookTest/tyres/rust_saints_bike/frames/L8_1000_0_a90.png
+[LookCapture] L8_1000_0_a0: /home/user/one-last-drive/Builds/LookTest/tyres/rust_saints_bike/frames/L8_1000_0_a0.png
+[LookCapture] L8_1000_1_a90: /home/user/one-last-drive/Builds/LookTest/tyres/rust_saints_bike/frames/L8_1000_1_a90.png
+[LookCapture] L8_1000_1_a0: /home/user/one-last-drive/Builds/LookTest/tyres/rust_saints_bike/frames/L8_1000_1_a0.png
+[LookCapture] done: 4 frames, 0 failed

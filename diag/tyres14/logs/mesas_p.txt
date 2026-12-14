@@ -1,0 +1,9 @@
+[LookCapture] 7 shots at 1920x886, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/mesas/p/frames
+[LookCapture] L4_1500: /home/user/one-last-drive/Builds/LookTest/mesas/p/frames/L4_1500.png
+[LookCapture] L4_2500: /home/user/one-last-drive/Builds/LookTest/mesas/p/frames/L4_2500.png
+[LookCapture] L6_1000: /home/user/one-last-drive/Builds/LookTest/mesas/p/frames/L6_1000.png
+[LookCapture] L6_2500: /home/user/one-last-drive/Builds/LookTest/mesas/p/frames/L6_2500.png
+[LookCapture] L7_1500: /home/user/one-last-drive/Builds/LookTest/mesas/p/frames/L7_1500.png
+[LookCapture] L8_1500: /home/user/one-last-drive/Builds/LookTest/mesas/p/frames/L8_1500.png
+[LookCapture] L8_2500: /home/user/one-last-drive/Builds/LookTest/mesas/p/frames/L8_2500.png
+[LookCapture] done: 7 frames, 0 failed
