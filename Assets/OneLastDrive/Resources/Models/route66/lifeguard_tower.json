@@ -1,0 +1,13 @@
+{
+  "name": "lifeguard_tower",
+  "kit": "route66",
+  "display_name": "Lifeguard Tower",
+  "size": [3.2, 4.26, 8.568],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 892,
+  "footprint": [3.2, 8.5],
+  "category": "landmark",
+  "solid": false
+}

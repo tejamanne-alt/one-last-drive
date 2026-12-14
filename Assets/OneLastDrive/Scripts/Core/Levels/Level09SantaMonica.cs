@@ -177,6 +177,10 @@ namespace OneLastDrive.Core.Levels
                     float pick = Noise.Value2D(d * 0.21f, side * 3f, 22) * 0.5f + 0.5f;
                     k.Prop(pick < 0.2f ? "palm_fan" : "palm_fan_tall", s - 5f, dd, d * 13f + side * 40f, false, 0.9f + 0.25f * pick);
                 }
+            // Lifeguard towers on the sand, facing the sea, 55 to 75 m up from the water and a couple of hundred metres
+            // apart: the beach read as a flat sheet from the pier with nothing on it to give its size (14 Dec 2026).
+            foreach (float d in new[] { -660f, -430f, -230f, 42f, 250f, 480f })
+                k.Prop("lifeguard_tower", ShoreS - 55f - 20f * (Noise.Value2D(d * 0.07f, 3f, 23) * 0.5f + 0.5f), d, 8f * Noise.Value2D(d, 4f, 23), false);
             k.Checkpoint(3700, "The boulevard");
 
             // ---------------- hand-off (4400 - End): the ramp down, the pier over the water, the Ferris wheel

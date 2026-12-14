@@ -992,6 +992,56 @@ def build_street_light():
 
 
 @model(KIT)
+def build_lifeguard_tower():
+    """A beach lifeguard tower (page 9's Santa Monica beach: the sand read as a flat sheet from the pier with nothing on
+    it to give its scale, 14 Dec 2026). A pale cabin on timber stilts, windows all round under a flat roof, a railed
+    deck at the front (-Y, the sea) and a ramp down the back to the sand. Parts no thinner than 0.1 m (no specks)."""
+    b = MeshBuilder()
+    fl, top = 1.9, 4.1                       # the cabin's floor and its roof's underside
+    # Stilts on pads, with cross braces under the floor.
+    for x in (-1.15, 1.15):
+        for y in (-1.15, 1.15):
+            b.box((x, y, fl / 2), (0.2, 0.2, fl), color=PAL["wood_grey"], cell="wood")
+            b.box((x, y, 0.05), (0.4, 0.4, 0.1), color=PAL["concrete"])
+    for y in (-1.15, 1.15):
+        b.beam((-1.15, y, 0.25), (1.15, y, fl - 0.15), 0.12, color=PAL["wood_grey"], cell="wood")
+    for x in (-1.15, 1.15):
+        b.beam((x, -1.15, 0.25), (x, 1.15, fl - 0.15), 0.12, color=PAL["wood_grey"], cell="wood")
+    # Floor slab and the deck out front.
+    b.box((0, -0.45, fl - 0.08), (2.9, 3.8, 0.16), color=PAL["wood"], cell="wood")
+    # The cabin: walls to sill height, a band of windows, a fascia, the roof slab overhanging.
+    b.box((0, 0.2, fl + 0.5), (2.6, 2.6, 1.0), color=PAL["sky"], bevel=0.03)
+    b.box((0, 0.2, fl + 1.5), (2.5, 2.5, 1.0), color=PAL["glass"], part=GLASS)
+    for x in (-1.25, 1.25):
+        for y in (-1.05, 1.45):
+            b.box((x, y, fl + 1.5), (0.12, 0.12, 1.0), color=PAL["white"])
+    b.box((0, 0.2, top - 0.1), (2.6, 2.6, 0.2), color=PAL["white"])
+    b.box((0, 0.2, top + 0.08), (3.2, 3.2, 0.16), color=PAL["sky"], bevel=0.04)
+    # The deck's railing: posts and a top rail on three sides.
+    yd = -2.3
+    for x in (-1.4, 0.0, 1.4):
+        b.box((x, yd, fl + 0.5), (0.1, 0.1, 1.0), color=PAL["white"])
+    for y in (-1.6, yd):
+        for x in (-1.4, 1.4):
+            b.box((x, y, fl + 0.5), (0.1, 0.1, 1.0), color=PAL["white"])
+    b.box((0, yd, fl + 0.98), (2.9, 0.1, 0.1), color=PAL["white"])
+    for x in (-1.4, 1.4):
+        b.box((x, (yd - 1.1) / 2, fl + 0.98), (0.1, 1.2, 0.1), color=PAL["white"])
+    # The ramp down the back, on its own two posts, with a hand rail.
+    y0, y1 = 1.45, 6.2
+    b.beam((0, y0, fl - 0.05), (0, y1, 0.05), 1.0, depth=0.1, color=PAL["wood"], cell="wood")
+    for x in (-0.5, 0.5):
+        b.beam((x, y0, fl + 0.9), (x, y1, 0.95), 0.08, color=PAL["white"])
+        b.box((x, (y0 + y1) / 2, 0.45), (0.14, 0.14, 0.9), color=PAL["wood_grey"], cell="wood")
+    # The door at the ramp's head, and the tower's number beside it and on the front under the windows.
+    b.box((0, 1.53, fl + 0.98), (0.85, 0.06, 1.95), color=PAL["steel_blue"])
+    text_centered(b, "26", -0.8, fl + 0.15, 1.52, 0.5, PAL["navy"], facing=1)
+    text_centered(b, "26", 0, fl + 0.15, -1.12, 0.55, PAL["navy"])
+    b.to_object("Body")
+    return finish("lifeguard_tower", "Lifeguard Tower", "landmark", solid=False, footprint=(3.2, 8.5))
+
+
+@model(KIT)
 def build_oil_slick_decal():
     b = MeshBuilder()
     rng = random.Random(13)

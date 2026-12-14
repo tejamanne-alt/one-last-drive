@@ -295,6 +295,14 @@
       "category": "pole"
     },
     {
+      "name": "lifeguard_tower",
+      "display_name": "Lifeguard Tower",
+      "size": [3.2, 4.26, 8.568],
+      "footprint": [3.2, 8.5],
+      "category": "landmark",
+      "solid": false
+    },
+    {
       "name": "oil_slick_decal",
       "display_name": "Oil Slick",
       "size": [2.736, 0.02, 2.513],
