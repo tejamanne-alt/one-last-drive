@@ -492,19 +492,19 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Fix:* the far hills near black and a little cool; what can't blend switches halfway.
 - *Rule:* when a look changes, search for every value that belonged to the old one.
 
-**G13. Stripes on the far mesas through the long lens (14 Dec 2026).**
-- *What:* in the owner's picture of page 5's start, the mesas on the horizon were striped in hard bands.
-- *Why:* the horizon's strata, gullies and talus were painted with noise whose finest layers were smaller than a pixel through the side camera's 34-degree lens, and drew as aliased stripes.
-- *Fix:* `ComicHorizonPaint.cginc` fades each layer of detail out as it gets finer than about three pixels (`OLD_HKeep`, from `fwidth`), keeping its average.
-- *Rule:* any detail painted in a shader fades by its size on screen. Check it through the narrowest lens that sees it.
-- *Covers:* every page's horizon. Not run in Unity: `fwidth` there is not yet checked in Unity's shader compile.
+**G13. Ruled lines across the mesas and buttes (14 Dec 2026).**
+- *What:* in the owner's picture of page 5's start, the far mesas were striped in hard bands. After the horizon was fixed, the Unity check found thin, hard, evenly spaced dark lines still drawn across every face of page 8's buttes, like contour lines.
+- *Why:* two shaders painted rock strata as regular patterns. The horizon's strata, gullies and talus were noise whose finest layers were smaller than a pixel through the side camera's 34-degree lens, and aliased into stripes. Page 8's buttes are terrain, not horizon: `ComicGroundPaint.cginc` drew a hard dark ledge every 3.4 m of height on all steep rough ground, which read as ruled lines from any distance.
+- *Fix:* `ComicHorizonPaint.cginc` fades each layer of detail out as it gets finer than about three pixels (`OLD_HKeep`, from `fwidth`), keeping its average. `ComicGroundPaint.cginc` paints the ground's strata as beds of uneven thickness (2 to 8 m) that grade into each other, dip and thin out along the cliff, faded the same way.
+- *Rule:* nature has no ruled lines. Any detail painted in a shader is irregular and fades by its size on screen; check it through the narrowest lens that sees it, and look for the same pattern in every shader before calling it fixed.
+- *Covers:* every page's horizon and every steep rough slope. Seen in the preview for page 8. Not yet seen in Unity after the ground fix.
 
 **G14. Headlights washed nearby cars white (14 Dec 2026).**
 - *What:* in the owner's night video (page 7), raiders ahead were lit cream, and a gang car's lamps behind lit the player's blue Coronet white up to its seats.
 - *Why:* each headlight was a round spot that lit everything in its cone alike, and its falloff gave a car 5 m ahead five times the light of the road 20 m on.
-- *Fix:* `VehicleView.LowBeam`: a dipped beam as the spot's cookie, cut off just above level, strongest just under the cut-off toward the road far ahead.
-- *Rule:* a lamp is shaped like the real one before it is made brighter or dimmer.
-- *Covers:* every vehicle's headlights. Not run in Unity: which way up Unity reads the cookie is unchecked.
+- *Fix:* `VehicleView.LowBeam`: a dipped beam as the spot's cookie, cut off just above level, strongest just under the cut-off toward the road far ahead. Drawn first with row 0 at the cone's foot, it lit everything above level: the Unity check found a gang car's beam lighting the player's whole boot and seats. Unity projects a spot's cookie turned half round, so row 0 is now the top.
+- *Rule:* a lamp is shaped like the real one before it is made brighter or dimmer. A texture Unity projects is checked in Unity the right way up before it is relied on.
+- *Covers:* every vehicle's headlights. The flipped beam is not yet seen in Unity.
 
 ## H. Audio
 

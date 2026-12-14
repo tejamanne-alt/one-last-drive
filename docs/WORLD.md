@@ -166,6 +166,10 @@ lawns) has blades and clumps, all fading out by their size on screen; the mottle
 and furrows wander and rise and fall along their length as a plough leaves them, dust lies pale on their crests,
 and close by the soil has clods and pebbles.
 
+On the steep sides of rough country the rock shows its strata: beds of uneven thickness, 2 to 8 m, a little paler or
+darker, graded into each other and dipping along the cliff, faded out where a bed would be under a few pixels. Until
+14 Dec 2026 a hard ledge every 3.4 m drew as ruled contour lines across page 8's buttes.
+
 The shader is `ComicGround.shader`, painting from `ComicGroundPaint.cginc` with the same numbers as
 `Landscape.FieldAt` (keep the two in step). `tools/shaders/check_ground.sh` compiles its HLSL. If it can't run on a
 device, the land falls back to ComicToon with the fields' colours in its vertices.
