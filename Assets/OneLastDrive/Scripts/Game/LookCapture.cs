@@ -425,6 +425,7 @@ namespace OneLastDrive.Game
                 {
                     File.WriteAllBytes(Path.Combine(dir, $"f{f:0000}.png"), Render(cam, w, h));
                     PoseDiag(session, cam, w, h, name, f);
+                    if (Arg("-diagGrader") != null) GraderDiag(session, $"{name}_f{f}");
                 }
                 float t2 = Time.realtimeSinceStartup;
                 var b = session.Sim.Player;
