@@ -17,7 +17,7 @@ shader code, compiled HLSL to SPIR-V with glslang and to GLSL with SPIRV-Cross, 
   `PREVIEW_TIME=Dawn` draws it at another hour (a page that shifts its look, as page 7 to dawn).
 - `render_look.py` draws the view as the game does, at the phone's resolution (2868 x 1320): the sky
   (`ComicSkyPaint.cginc`), the land (`ComicGroundPaint.cginc`), the road (`ComicRoadPaint.cginc`) and the models (as
-  `ComicToon` draws them, with its ink hull), lit by `ComicLight.cginc` with the sun's shadow, in HDR; then the film and
+  `ComicToon` draws them, with its ink hull), lit by `ComicLight.cginc` with the sun's shadow (to 80 m, as the game's High tier), in HDR; then the film and
   the comic print (`ComicPrint.cginc`) with the scene's ink edges, as `ComicPostFX` does. The print is off,
   as it is in the game; `--print` turns it on. The camera sits where `ChaseCamera` puts it at `--speed` (m/s). The HLSL in `look/` wraps the game's files.
 - `fit_print.py` fits the print to the references: the colour tables (`Resources/Looks/print_*.bytes`) and the settings

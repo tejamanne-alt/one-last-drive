@@ -482,7 +482,8 @@ def main():
         near = v[lod == 0]
         return dict(v=v, buf=lods[0]["buf"], leaf=lods[0]["leaf"], tex=tex, normal=maps["normal"], surface=maps["surface"],
                     lods=lods if (lod > 0).any() else None,
-                    top=float(near[:, 1].max()), width=float(near[:, 0].max() - near[:, 0].min()), rear=float(-near[:, 2].min()))
+                    top=float(near[:, 1].max()), width=float(near[:, 0].max() - near[:, 0].min()), rear=float(-near[:, 2].min()),
+                    whole_tris=len(near) // 3)
 
     # ---- camera
     car = view["car"]
@@ -593,11 +594,13 @@ def main():
             m.update(inst=ctx.buffer(placed.tobytes()), n=len(sel), spin=spin)
             models.append(m)
             continue
-        # A tree's version by its distance, as SceneryView picks it: the whole tree nearer than 10 heights, ".LOD1"
-        # to 35, ".LOD2" beyond.
+        # A plant's version by its distance, as SceneryView picks it (High): the whole tree nearer than 14 heights,
+        # ".LOD1" to 45, ".LOD2" beyond; one under a thousand triangles whole (grass, corn, the bush) whole to 50
+        # heights, then ".LOD2". (10 and 35 for all, as here until 14 Dec 2026, was the game's before 30 Nov.)
         d = np.linalg.norm(placed[:, :3] - np.array(eye, "f4"), axis=1)
         h = max(1.0, m["top"])
-        pick = np.where(d < h * 10, 0, np.where(d < h * 35, 1, 2))
+        near, mid = (h * 50, h * 50) if m["whole_tris"] <= 1000 else (h * 14, h * 45)
+        pick = np.where(d < near, 0, np.where(d < mid, 1, 2))
         for k in range(3):
             sub = placed[pick == k]
             if len(sub):

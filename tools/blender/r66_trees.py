@@ -356,6 +356,11 @@ def render_impostor(atlas, objects, width, height, size=256, at=(ATLAS // 4, 0))
     sc.cycles.device = "CPU"
     sc.cycles.samples = 24
     sc.cycles.use_denoising = True
+    # A ray may pass the clear parts of many cards: across the corn's eight rows of crossed cards, or through a crown.
+    # At Cycles' default of 8 it stopped there and the pixel came out opaque black: black blobs along the corn's tassels
+    # and in every far crown and grass run, seen as dark specks on the far fields (owner, 14 Dec 2026: "Don't miss
+    # the details of each asset").
+    sc.cycles.transparent_max_bounces = 256
     sc.render.film_transparent = True
     sc.view_settings.view_transform = "Standard"
     sc.render.resolution_x = sc.render.resolution_y = size * 2
