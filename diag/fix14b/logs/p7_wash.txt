@@ -1,0 +1,4 @@
+[LookCapture] 2 shots at 1920x886, tier 1, 3 s settle, into /home/user/one-last-drive/Builds/LookTest/f2/p7_wash/frames
+[LookCapture] L7_2750: /home/user/one-last-drive/Builds/LookTest/f2/p7_wash/frames/L7_2750.png
+[LookCapture] L7_2850: /home/user/one-last-drive/Builds/LookTest/f2/p7_wash/frames/L7_2850.png
+[LookCapture] done: 2 frames, 0 failed

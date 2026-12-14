@@ -1,0 +1,814 @@
+[LookCapture] 1 shots at 1920x886, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/f2/hairpin/frames
+[CueDiag] L5_4100 f=0 s=4105.6 d=2.13 holding=False kmh=39 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=0 t=0.00 s=4105.6 d=2.1 kmh=39 holding=False stargazing=False camPitch=0.88 camYaw=180.0 carY=0.4241 carX=0.4333 carZ=21.0 drawn=1480 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=1 s=4106.0 d=2.13 holding=False kmh=40 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=1 t=0.03 s=4106.0 d=2.1 kmh=40 holding=False stargazing=False camPitch=0.88 camYaw=180.0 carY=0.4239 carX=0.4329 carZ=21.0 drawn=1477 updateMs=1.5 renderMs=0
+[CueDiag] L5_4100 f=2 s=4106.4 d=2.12 holding=False kmh=41 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=2 t=0.07 s=4106.4 d=2.1 kmh=41 holding=False stargazing=False camPitch=0.87 camYaw=180.0 carY=0.4237 carX=0.4324 carZ=21.0 drawn=1480 updateMs=1.5 renderMs=0
+[CueDiag] L5_4100 f=3 s=4106.8 d=2.11 holding=False kmh=42 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_4100 f=3 t=0.10 s=4106.8 d=2.1 kmh=42 holding=False stargazing=False camPitch=0.87 camYaw=180.0 carY=0.4235 carX=0.4318 carZ=21.0 drawn=1478 updateMs=1.5 renderMs=0
+[CueDiag] L5_4100 f=4 s=4107.2 d=2.11 holding=False kmh=43 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_4100 f=4 t=0.13 s=4107.2 d=2.1 kmh=43 holding=False stargazing=False camPitch=0.86 camYaw=180.0 carY=0.4233 carX=0.4313 carZ=21.0 drawn=1475 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=5 s=4107.6 d=2.10 holding=False kmh=45 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_4100 f=5 t=0.17 s=4107.6 d=2.1 kmh=45 holding=False stargazing=False camPitch=0.85 camYaw=180.0 carY=0.4231 carX=0.4308 carZ=21.0 drawn=1473 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=6 s=4108.0 d=2.09 holding=False kmh=46 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_4100 f=6 t=0.20 s=4108.0 d=2.1 kmh=46 holding=False stargazing=False camPitch=0.85 camYaw=180.0 carY=0.4229 carX=0.4303 carZ=21.0 drawn=1470 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=7 s=4108.4 d=2.09 holding=False kmh=47 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_4100 f=7 t=0.23 s=4108.4 d=2.1 kmh=47 holding=False stargazing=False camPitch=0.84 camYaw=180.0 carY=0.4228 carX=0.4298 carZ=21.0 drawn=1477 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=8 s=4108.9 d=2.08 holding=False kmh=48 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_4100 f=8 t=0.27 s=4108.9 d=2.1 kmh=48 holding=False stargazing=False camPitch=0.84 camYaw=180.0 carY=0.4226 carX=0.4293 carZ=21.0 drawn=1477 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=9 s=4109.3 d=2.07 holding=False kmh=49 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_4100 f=9 t=0.30 s=4109.3 d=2.1 kmh=49 holding=False stargazing=False camPitch=0.83 camYaw=180.0 carY=0.4224 carX=0.4288 carZ=21.0 drawn=1479 updateMs=1.5 renderMs=0
+[CueDiag] L5_4100 f=10 s=4109.8 d=2.06 holding=False kmh=51 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_4100 f=10 t=0.33 s=4109.8 d=2.1 kmh=51 holding=False stargazing=False camPitch=0.83 camYaw=180.0 carY=0.4222 carX=0.4283 carZ=21.0 drawn=1477 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=11 s=4110.3 d=2.06 holding=False kmh=52 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[GraderDiag] L5_4100_f11: active=True pattern=Chase speed=30.9 blade=0.00 ripper=0.00 strike=-1.40 carLocal=(-4.5,30.6) Wheel.FL=274,178,180 Wheel.FR=274,178,180 Wheel.RL=274,180,180 Wheel.RR=274,180,180 Wheel.RL2=274,180,180 Wheel.RR2=274,180,180 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=False | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=False
+[DriveDiag] L5_4100 f=11 t=0.37 s=4110.3 d=2.1 kmh=52 holding=False stargazing=False camPitch=0.82 camYaw=180.0 carY=0.4220 carX=0.4278 carZ=21.0 drawn=1475 updateMs=1.3 renderMs=23067
+[CueDiag] L5_4100 f=12 s=4110.8 d=2.05 holding=False kmh=53 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_4100 f=12 t=0.40 s=4110.8 d=2.1 kmh=53 holding=False stargazing=False camPitch=0.81 camYaw=180.0 carY=0.4219 carX=0.4273 carZ=21.0 drawn=1472 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=13 s=4111.3 d=2.05 holding=False kmh=54 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_4100 f=13 t=0.43 s=4111.3 d=2.0 kmh=54 holding=False stargazing=False camPitch=0.81 camYaw=180.0 carY=0.4217 carX=0.4268 carZ=21.0 drawn=1479 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=14 s=4111.8 d=2.04 holding=False kmh=55 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_4100 f=14 t=0.47 s=4111.8 d=2.0 kmh=55 holding=False stargazing=False camPitch=0.80 camYaw=180.0 carY=0.4215 carX=0.4263 carZ=21.0 drawn=1480 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=15 s=4112.3 d=2.03 holding=False kmh=57 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_4100 f=15 t=0.50 s=4112.3 d=2.0 kmh=57 holding=False stargazing=False camPitch=0.80 camYaw=180.0 carY=0.4213 carX=0.4258 carZ=21.0 drawn=1480 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=16 s=4112.8 d=2.03 holding=False kmh=58 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.02
+[DriveDiag] L5_4100 f=16 t=0.53 s=4112.8 d=2.0 kmh=58 holding=False stargazing=False camPitch=0.79 camYaw=180.0 carY=0.4212 carX=0.4253 carZ=21.0 drawn=1483 updateMs=1.5 renderMs=0
+[CueDiag] L5_4100 f=17 s=4113.4 d=2.02 holding=False kmh=59 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=17 t=0.57 s=4113.4 d=2.0 kmh=59 holding=False stargazing=False camPitch=0.79 camYaw=180.0 carY=0.4210 carX=0.4248 carZ=21.0 drawn=1484 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=18 s=4113.9 d=2.02 holding=False kmh=60 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=18 t=0.60 s=4113.9 d=2.0 kmh=60 holding=False stargazing=False camPitch=0.78 camYaw=180.0 carY=0.4208 carX=0.4244 carZ=21.0 drawn=1483 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=19 s=4114.5 d=2.01 holding=False kmh=61 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=19 t=0.63 s=4114.5 d=2.0 kmh=61 holding=False stargazing=False camPitch=0.77 camYaw=180.0 carY=0.4207 carX=0.4239 carZ=21.0 drawn=1484 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=20 s=4115.1 d=2.01 holding=False kmh=62 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=20 t=0.67 s=4115.1 d=2.0 kmh=62 holding=False stargazing=False camPitch=0.77 camYaw=180.0 carY=0.4205 carX=0.4233 carZ=21.0 drawn=1481 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=21 s=4115.7 d=2.00 holding=False kmh=64 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=21 t=0.70 s=4115.7 d=2.0 kmh=64 holding=False stargazing=False camPitch=0.76 camYaw=180.0 carY=0.4203 carX=0.4229 carZ=21.0 drawn=1477 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=22 s=4116.3 d=2.00 holding=False kmh=65 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=22 t=0.73 s=4116.3 d=2.0 kmh=65 holding=False stargazing=False camPitch=0.76 camYaw=180.0 carY=0.4202 carX=0.4224 carZ=21.0 drawn=1471 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=23 s=4116.9 d=1.99 holding=False kmh=66 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=23 t=0.77 s=4116.9 d=2.0 kmh=66 holding=False stargazing=False camPitch=0.75 camYaw=180.0 carY=0.4200 carX=0.4219 carZ=21.0 drawn=1471 updateMs=16.4 renderMs=0
+[CueDiag] L5_4100 f=24 s=4117.5 d=1.99 holding=False kmh=67 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=24 t=0.80 s=4117.5 d=2.0 kmh=67 holding=False stargazing=False camPitch=0.75 camYaw=180.0 carY=0.4198 carX=0.4214 carZ=21.0 drawn=1473 updateMs=17.6 renderMs=0
+[CueDiag] L5_4100 f=25 s=4118.1 d=1.98 holding=False kmh=68 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=25 t=0.83 s=4118.1 d=2.0 kmh=68 holding=False stargazing=False camPitch=0.74 camYaw=180.0 carY=0.4197 carX=0.4209 carZ=21.0 drawn=1467 updateMs=12.7 renderMs=0
+[CueDiag] L5_4100 f=26 s=4118.7 d=1.98 holding=False kmh=69 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=26 t=0.87 s=4118.7 d=2.0 kmh=69 holding=False stargazing=False camPitch=0.73 camYaw=180.0 carY=0.4195 carX=0.4205 carZ=21.0 drawn=1471 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=27 s=4119.4 d=1.98 holding=False kmh=70 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=27 t=0.90 s=4119.4 d=2.0 kmh=70 holding=False stargazing=False camPitch=0.73 camYaw=180.0 carY=0.4194 carX=0.4200 carZ=21.0 drawn=1469 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=28 s=4120.1 d=1.97 holding=False kmh=72 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[GraderDiag] L5_4100_f28: active=True pattern=Chase speed=30.8 blade=0.00 ripper=0.00 strike=-1.97 carLocal=(-4.0,23.0) Wheel.FL=8,178,180 Wheel.FR=8,178,180 Wheel.RL=8,180,180 Wheel.RR=8,180,180 Wheel.RL2=8,180,180 Wheel.RR2=8,180,180 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=False | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=False
+[DriveDiag] L5_4100 f=28 t=0.93 s=4120.1 d=2.0 kmh=72 holding=False stargazing=False camPitch=0.72 camYaw=180.0 carY=0.4192 carX=0.4195 carZ=21.0 drawn=1461 updateMs=1.3 renderMs=16830
+[CueDiag] L5_4100 f=29 s=4120.7 d=1.97 holding=False kmh=73 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=29 t=0.97 s=4120.7 d=2.0 kmh=73 holding=False stargazing=False camPitch=0.72 camYaw=180.0 carY=0.4190 carX=0.4190 carZ=21.0 drawn=1462 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=30 s=4121.4 d=1.97 holding=False kmh=74 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=30 t=1.00 s=4121.4 d=2.0 kmh=74 holding=False stargazing=False camPitch=0.71 camYaw=180.0 carY=0.4189 carX=0.4186 carZ=21.0 drawn=1458 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=31 s=4122.1 d=1.96 holding=False kmh=75 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=31 t=1.03 s=4122.1 d=2.0 kmh=75 holding=False stargazing=False camPitch=0.71 camYaw=180.0 carY=0.4187 carX=0.4181 carZ=21.0 drawn=1457 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=32 s=4122.8 d=1.96 holding=False kmh=76 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=32 t=1.07 s=4122.8 d=2.0 kmh=76 holding=False stargazing=False camPitch=0.71 camYaw=179.9 carY=0.4185 carX=0.4175 carZ=21.0 drawn=1459 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=33 s=4123.5 d=1.96 holding=False kmh=77 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=33 t=1.10 s=4123.5 d=2.0 kmh=77 holding=False stargazing=False camPitch=0.72 camYaw=179.7 carY=0.4182 carX=0.4169 carZ=20.9 drawn=1454 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=34 s=4124.2 d=1.96 holding=False kmh=78 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=34 t=1.13 s=4124.2 d=2.0 kmh=78 holding=False stargazing=False camPitch=0.73 camYaw=179.3 carY=0.4177 carX=0.4161 carZ=20.8 drawn=1468 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=35 s=4125.0 d=1.95 holding=False kmh=79 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=35 t=1.17 s=4125.0 d=2.0 kmh=79 holding=False stargazing=False camPitch=0.77 camYaw=178.6 carY=0.4170 carX=0.4151 carZ=20.6 drawn=1471 updateMs=1.8 renderMs=0
+[EventDiag] L5_4100 f=36 s=4125.7 type=Line text=Ten minutes ago. We're driving on what's left of it. value=4.26
+[CueDiag] L5_4100 f=36 s=4125.7 d=1.95 holding=False kmh=81 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=36 t=1.20 s=4125.7 d=2.0 kmh=81 holding=False stargazing=False camPitch=0.82 camYaw=177.6 carY=0.4160 carX=0.4138 carZ=20.4 drawn=1470 updateMs=2.8 renderMs=0
+[CueDiag] L5_4100 f=37 s=4126.5 d=1.95 holding=False kmh=82 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=37 t=1.23 s=4126.5 d=1.9 kmh=82 holding=False stargazing=False camPitch=0.91 camYaw=176.1 carY=0.4146 carX=0.4122 carZ=20.0 drawn=1468 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=38 s=4127.2 d=1.95 holding=False kmh=83 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=38 t=1.27 s=4127.2 d=1.9 kmh=83 holding=False stargazing=False camPitch=1.04 camYaw=173.8 carY=0.4128 carX=0.4103 carZ=19.5 drawn=1466 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=39 s=4128.0 d=1.95 holding=False kmh=84 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=39 t=1.30 s=4128.0 d=1.9 kmh=84 holding=False stargazing=False camPitch=1.23 camYaw=170.7 carY=0.4106 carX=0.4083 carZ=18.9 drawn=1462 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=40 s=4128.8 d=1.94 holding=False kmh=85 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=40 t=1.33 s=4128.8 d=1.9 kmh=85 holding=False stargazing=False camPitch=1.48 camYaw=166.4 carY=0.4082 carX=0.4065 carZ=18.2 drawn=1464 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=41 s=4129.6 d=1.94 holding=False kmh=86 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.01
+[DriveDiag] L5_4100 f=41 t=1.37 s=4129.6 d=1.9 kmh=86 holding=False stargazing=False camPitch=1.82 camYaw=160.4 carY=0.4060 carX=0.4063 carZ=17.5 drawn=1470 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=42 s=4130.4 d=1.94 holding=False kmh=87 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[GraderDiag] L5_4100_f42: active=True pattern=Chase speed=30.3 blade=0.00 ripper=0.00 strike=-2.43 carLocal=(-4.0,19.1) Wheel.FL=61,179,180 Wheel.FR=61,179,180 Wheel.RL=61,180,180 Wheel.RR=61,180,180 Wheel.RL2=61,180,180 Wheel.RR2=61,180,180 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=False | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=False
+[DriveDiag] L5_4100 f=42 t=1.40 s=4130.4 d=1.9 kmh=87 holding=False stargazing=False camPitch=2.24 camYaw=152.6 carY=0.4051 carX=0.4093 carZ=16.9 drawn=1476 updateMs=1.4 renderMs=16073
+[CueDiag] L5_4100 f=43 s=4131.2 d=1.94 holding=False kmh=88 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=43 t=1.43 s=4131.2 d=1.9 kmh=88 holding=False stargazing=False camPitch=2.73 camYaw=142.5 carY=0.4068 carX=0.4184 carZ=16.6 drawn=1473 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=44 s=4132.0 d=1.94 holding=False kmh=89 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=44 t=1.47 s=4132.0 d=1.9 kmh=89 holding=False stargazing=False camPitch=3.21 camYaw=130.5 carY=0.4121 carX=0.4351 carZ=16.8 drawn=1472 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=45 s=4132.9 d=1.94 holding=False kmh=90 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=45 t=1.50 s=4132.9 d=1.9 kmh=90 holding=False stargazing=False camPitch=3.57 camYaw=117.4 carY=0.4208 carX=0.4573 carZ=17.8 drawn=1483 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=46 s=4133.7 d=1.94 holding=False kmh=91 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=46 t=1.53 s=4133.7 d=1.9 kmh=91 holding=False stargazing=False camPitch=3.76 camYaw=105.0 carY=0.4311 carX=0.4789 carZ=19.7 drawn=1489 updateMs=9.4 renderMs=0
+[CueDiag] L5_4100 f=47 s=4134.5 d=1.94 holding=False kmh=92 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=47 t=1.57 s=4134.5 d=1.9 kmh=92 holding=False stargazing=False camPitch=3.79 camYaw=94.2 carY=0.4412 carX=0.4949 carZ=22.5 drawn=1493 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=48 s=4135.4 d=1.94 holding=False kmh=93 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=48 t=1.60 s=4135.4 d=1.9 kmh=93 holding=False stargazing=False camPitch=3.73 camYaw=85.4 carY=0.4503 carX=0.5046 carZ=26.2 drawn=1528 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=49 s=4136.3 d=1.94 holding=False kmh=94 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=49 t=1.63 s=4136.3 d=1.9 kmh=94 holding=False stargazing=False camPitch=3.63 camYaw=78.6 carY=0.4580 carX=0.5095 carZ=30.5 drawn=1560 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=50 s=4137.2 d=1.94 holding=False kmh=95 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=50 t=1.67 s=4137.2 d=1.9 kmh=95 holding=False stargazing=False camPitch=3.52 camYaw=73.3 carY=0.4645 carX=0.5114 carZ=35.4 drawn=1595 updateMs=19.1 renderMs=0
+[CueDiag] L5_4100 f=51 s=4138.1 d=1.94 holding=False kmh=96 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=51 t=1.70 s=4138.1 d=1.9 kmh=96 holding=False stargazing=False camPitch=3.42 camYaw=69.2 carY=0.4697 carX=0.5117 carZ=40.7 drawn=1674 updateMs=18.7 renderMs=0
+[CueDiag] L5_4100 f=52 s=4139.0 d=1.94 holding=False kmh=97 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=52 t=1.73 s=4139.0 d=1.9 kmh=97 holding=False stargazing=False camPitch=3.34 camYaw=65.9 carY=0.4740 carX=0.5112 carZ=46.3 drawn=1716 updateMs=17.0 renderMs=0
+[CueDiag] L5_4100 f=53 s=4139.9 d=1.94 holding=False kmh=98 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=53 t=1.77 s=4139.9 d=1.9 kmh=98 holding=False stargazing=False camPitch=3.27 camYaw=63.2 carY=0.4776 carX=0.5103 carZ=52.0 drawn=1775 updateMs=18.8 renderMs=0
+[CueDiag] L5_4100 f=54 s=4140.8 d=1.94 holding=False kmh=99 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[GraderDiag] L5_4100_f54: active=True pattern=Chase speed=30.0 blade=0.00 ripper=0.00 strike=-2.83 carLocal=(-4.0,17.4) Wheel.FL=326,179,180 Wheel.FR=326,179,180 Wheel.RL=326,180,180 Wheel.RR=326,180,180 Wheel.RL2=326,180,180 Wheel.RR2=326,180,180 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=54 t=1.80 s=4140.8 d=1.9 kmh=99 holding=False stargazing=False camPitch=3.22 camYaw=61.0 carY=0.4805 carX=0.5092 carZ=57.7 drawn=1792 updateMs=12.3 renderMs=19125
+[CueDiag] L5_4100 f=55 s=4141.7 d=1.94 holding=False kmh=100 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=55 t=1.83 s=4141.7 d=1.9 kmh=100 holding=False stargazing=False camPitch=3.18 camYaw=59.2 carY=0.4829 carX=0.5081 carZ=63.3 drawn=1786 updateMs=15.6 renderMs=0
+[CueDiag] L5_4100 f=56 s=4142.6 d=1.94 holding=False kmh=101 active=False waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=56 t=1.87 s=4142.6 d=1.9 kmh=101 holding=False stargazing=False camPitch=3.14 camYaw=57.7 carY=0.4849 carX=0.5071 carZ=68.8 drawn=1751 updateMs=14.0 renderMs=0
+[CueDiag] L5_4100 f=57 s=4143.6 d=1.94 holding=False kmh=102 active=True waited=0.00 timeScale=1.00 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=57 t=1.90 s=4143.6 d=1.9 kmh=102 holding=False stargazing=False camPitch=3.12 camYaw=56.4 carY=0.4865 carX=0.5060 carZ=73.9 drawn=1705 updateMs=15.3 renderMs=0
+[CueDiag] L5_4100 f=58 s=4144.5 d=1.95 holding=False kmh=103 active=True waited=0.13 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=58 t=1.93 s=4144.5 d=1.9 kmh=103 holding=False stargazing=False camPitch=3.11 camYaw=55.3 carY=0.4879 carX=0.5051 carZ=78.6 drawn=1648 updateMs=15.3 renderMs=0
+[CueDiag] L5_4100 f=59 s=4144.5 d=1.95 holding=False kmh=103 active=True waited=0.13 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=59 t=1.97 s=4144.5 d=1.9 kmh=103 holding=False stargazing=False camPitch=3.10 camYaw=55.1 carY=0.4882 carX=0.5049 carZ=79.7 drawn=1605 updateMs=14.3 renderMs=0
+[CueDiag] L5_4100 f=60 s=4145.0 d=1.95 holding=False kmh=104 active=True waited=0.20 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=60 t=2.00 s=4145.0 d=1.9 kmh=104 holding=False stargazing=False camPitch=3.10 camYaw=54.8 carY=0.4885 carX=0.5047 carZ=80.8 drawn=1590 updateMs=16.9 renderMs=0
+[CueDiag] L5_4100 f=61 s=4145.0 d=1.95 holding=False kmh=104 active=True waited=0.20 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=61 t=2.03 s=4145.0 d=1.9 kmh=104 holding=False stargazing=False camPitch=3.10 camYaw=54.6 carY=0.4888 carX=0.5044 carZ=81.9 drawn=1570 updateMs=11.5 renderMs=0
+[CueDiag] L5_4100 f=62 s=4145.5 d=1.95 holding=False kmh=104 active=True waited=0.27 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=62 t=2.07 s=4145.5 d=1.9 kmh=104 holding=False stargazing=False camPitch=3.10 camYaw=54.4 carY=0.4891 carX=0.5042 carZ=82.9 drawn=1565 updateMs=15.9 renderMs=0
+[CueDiag] L5_4100 f=63 s=4145.5 d=1.95 holding=False kmh=104 active=True waited=0.27 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=63 t=2.10 s=4145.5 d=1.9 kmh=104 holding=False stargazing=False camPitch=3.10 camYaw=54.1 carY=0.4893 carX=0.5040 carZ=83.9 drawn=1547 updateMs=16.1 renderMs=0
+[CueDiag] L5_4100 f=64 s=4146.0 d=1.95 holding=False kmh=105 active=True waited=0.33 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=64 t=2.13 s=4146.0 d=1.9 kmh=105 holding=False stargazing=False camPitch=3.10 camYaw=53.9 carY=0.4896 carX=0.5038 carZ=84.8 drawn=1534 updateMs=12.3 renderMs=0
+[CueDiag] L5_4100 f=65 s=4146.0 d=1.95 holding=False kmh=105 active=True waited=0.33 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=65 t=2.17 s=4146.0 d=1.9 kmh=105 holding=False stargazing=False camPitch=3.10 camYaw=53.7 carY=0.4898 carX=0.5036 carZ=85.7 drawn=1526 updateMs=18.0 renderMs=0
+[CueDiag] L5_4100 f=66 s=4146.5 d=1.95 holding=False kmh=105 active=True waited=0.40 timeScale=0.25 tap=False drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=66 t=2.20 s=4146.5 d=1.9 kmh=105 holding=False stargazing=False camPitch=3.09 camYaw=53.5 carY=0.4900 carX=0.5034 carZ=86.6 drawn=1516 updateMs=13.0 renderMs=0
+[CueDiag] L5_4100 f=67 s=4146.5 d=1.95 holding=False kmh=105 active=True waited=0.40 timeScale=0.25 tap=True drifting=False yawRate=0.00
+[DriveDiag] L5_4100 f=67 t=2.23 s=4146.5 d=1.9 kmh=105 holding=False stargazing=False camPitch=3.09 camYaw=53.3 carY=0.4903 carX=0.5032 carZ=87.4 drawn=1506 updateMs=16.9 renderMs=0
+[CueDiag] L5_4100 f=68 s=4147.0 d=1.95 holding=True kmh=106 active=False waited=0.47 timeScale=0.25 tap=True drifting=True yawRate=0.00
+[DriveDiag] L5_4100 f=68 t=2.27 s=4147.0 d=1.9 kmh=106 holding=False stargazing=False camPitch=3.10 camYaw=53.1 carY=0.4905 carX=0.5031 carZ=88.2 drawn=1496 updateMs=20.5 renderMs=0
+[CueDiag] L5_4100 f=69 s=4147.0 d=1.95 holding=True kmh=106 active=False waited=0.47 timeScale=1.00 tap=True drifting=True yawRate=0.00
+[DriveDiag] L5_4100 f=69 t=2.30 s=4147.0 d=1.9 kmh=106 holding=False stargazing=False camPitch=3.10 camYaw=52.9 carY=0.4906 carX=0.5029 carZ=89.0 drawn=1489 updateMs=18.0 renderMs=0
+[CueDiag] L5_4100 f=70 s=4148.0 d=1.95 holding=True kmh=106 active=False waited=0.47 timeScale=1.00 tap=True drifting=True yawRate=0.00
+[DriveDiag] L5_4100 f=70 t=2.33 s=4148.0 d=1.9 kmh=106 holding=False stargazing=False camPitch=3.10 camYaw=52.2 carY=0.4913 carX=0.5022 carZ=91.7 drawn=1478 updateMs=21.8 renderMs=0
+[CueDiag] L5_4100 cue ended after 0.47 real s, tapped=True
+[CueDiag] L5_4100 f=71 s=4148.9 d=1.95 holding=True kmh=106 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.00
+[DriveDiag] L5_4100 f=71 t=2.37 s=4148.9 d=2.0 kmh=106 holding=False stargazing=False camPitch=3.11 camYaw=51.6 carY=0.4917 carX=0.5017 carZ=93.7 drawn=1434 updateMs=8.9 renderMs=0
+[CueDiag] L5_4100 f=72 s=4149.9 d=1.95 holding=True kmh=107 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.00
+[DriveDiag] L5_4100 f=72 t=2.40 s=4149.9 d=2.0 kmh=107 holding=False stargazing=False camPitch=3.12 camYaw=51.1 carY=0.4920 carX=0.5012 carZ=95.2 drawn=1410 updateMs=10.4 renderMs=0
+[CueDiag] L5_4100 f=73 s=4150.9 d=1.95 holding=True kmh=107 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.00
+[GraderDiag] L5_4100_f73: active=True pattern=Chase speed=29.8 blade=0.00 ripper=0.00 strike=-3.18 carLocal=(-4.1,17.1) Wheel.FL=2,178,180 Wheel.FR=2,178,180 Wheel.RL=2,180,180 Wheel.RR=2,180,180 Wheel.RL2=2,180,180 Wheel.RR2=2,180,180 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=73 t=2.43 s=4150.9 d=2.0 kmh=107 holding=False stargazing=False camPitch=3.14 camYaw=50.5 carY=0.4922 carX=0.5008 carZ=96.1 drawn=1400 updateMs=1.4 renderMs=18126
+[CueDiag] L5_4100 f=74 s=4151.9 d=1.95 holding=True kmh=108 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.00
+[DriveDiag] L5_4100 f=74 t=2.47 s=4151.9 d=2.0 kmh=108 holding=False stargazing=False camPitch=3.16 camYaw=50.1 carY=0.4923 carX=0.5005 carZ=96.6 drawn=1384 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=75 s=4152.9 d=1.96 holding=True kmh=108 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.00
+[DriveDiag] L5_4100 f=75 t=2.50 s=4152.9 d=2.0 kmh=108 holding=False stargazing=False camPitch=3.18 camYaw=49.6 carY=0.4922 carX=0.5003 carZ=96.7 drawn=1375 updateMs=1.5 renderMs=0
+[CueDiag] L5_4100 f=76 s=4153.9 d=1.96 holding=True kmh=108 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.00
+[DriveDiag] L5_4100 f=76 t=2.53 s=4153.9 d=2.0 kmh=108 holding=False stargazing=False camPitch=3.20 camYaw=49.2 carY=0.4921 carX=0.5001 carZ=96.4 drawn=1371 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=77 s=4154.9 d=1.96 holding=True kmh=109 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.05
+[DriveDiag] L5_4100 f=77 t=2.57 s=4154.9 d=2.0 kmh=109 holding=False stargazing=False camPitch=3.22 camYaw=48.8 carY=0.4919 carX=0.5000 carZ=95.9 drawn=1364 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=78 s=4155.9 d=1.96 holding=True kmh=109 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.09
+[DriveDiag] L5_4100 f=78 t=2.60 s=4155.9 d=2.0 kmh=109 holding=False stargazing=False camPitch=3.25 camYaw=48.4 carY=0.4917 carX=0.5000 carZ=95.3 drawn=1356 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=79 s=4156.9 d=1.96 holding=True kmh=109 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.22
+[DriveDiag] L5_4100 f=79 t=2.63 s=4156.9 d=2.0 kmh=109 holding=False stargazing=False camPitch=3.27 camYaw=47.9 carY=0.4915 carX=0.5000 carZ=94.5 drawn=1357 updateMs=1.5 renderMs=0
+[CueDiag] L5_4100 f=80 s=4158.0 d=1.96 holding=True kmh=108 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.36
+[DriveDiag] L5_4100 f=80 t=2.67 s=4158.0 d=2.0 kmh=108 holding=False stargazing=False camPitch=3.30 camYaw=47.5 carY=0.4913 carX=0.5000 carZ=93.8 drawn=1356 updateMs=1.4 renderMs=0
+[EventDiag] L5_4100 f=81 s=4158.5 type=Prompt text=swipe value=0.80
+[CueDiag] L5_4100 f=81 s=4158.9 d=1.96 holding=True kmh=107 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.57
+[DriveDiag] L5_4100 f=81 t=2.70 s=4158.9 d=2.0 kmh=107 holding=False stargazing=False camPitch=3.33 camYaw=47.1 carY=0.4911 carX=0.5000 carZ=93.1 drawn=1355 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=82 s=4159.9 d=1.96 holding=True kmh=105 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.77
+[DriveDiag] L5_4100 f=82 t=2.73 s=4159.9 d=2.0 kmh=105 holding=False stargazing=False camPitch=3.35 camYaw=46.7 carY=0.4910 carX=0.5000 carZ=92.4 drawn=1355 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=83 s=4160.9 d=1.96 holding=True kmh=103 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.95
+[GraderDiag] L5_4100_f83: active=True pattern=Chase speed=29.6 blade=0.00 ripper=0.00 strike=-3.52 carLocal=(-4.0,17.2) Wheel.FL=62,359,0 Wheel.FR=62,359,0 Wheel.RL=62,0,0 Wheel.RR=62,0,0 Wheel.RL2=62,0,0 Wheel.RR2=62,0,0 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=83 t=2.77 s=4160.9 d=2.0 kmh=103 holding=False stargazing=False camPitch=3.38 camYaw=46.3 carY=0.4908 carX=0.5000 carZ=91.7 drawn=1355 updateMs=1.4 renderMs=21406
+[CueDiag] L5_4100 f=84 s=4161.8 d=1.95 holding=True kmh=101 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.10
+[DriveDiag] L5_4100 f=84 t=2.80 s=4161.8 d=2.0 kmh=101 holding=False stargazing=False camPitch=3.40 camYaw=45.9 carY=0.4907 carX=0.5000 carZ=91.0 drawn=1355 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=85 s=4162.8 d=1.95 holding=True kmh=99 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.24
+[DriveDiag] L5_4100 f=85 t=2.83 s=4162.8 d=1.9 kmh=99 holding=False stargazing=False camPitch=3.43 camYaw=45.5 carY=0.4905 carX=0.5000 carZ=90.3 drawn=1355 updateMs=1.5 renderMs=0
+[CueDiag] L5_4100 f=86 s=4163.7 d=1.94 holding=True kmh=97 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.36
+[DriveDiag] L5_4100 f=86 t=2.87 s=4163.7 d=1.9 kmh=97 holding=False stargazing=False camPitch=3.46 camYaw=45.2 carY=0.4904 carX=0.4993 carZ=87.9 drawn=1355 updateMs=1.4 renderMs=0
+[EventDiag] L5_4100 f=87 s=4164.6 type=DriftStart text=SKRRRT value=26.98
+[CueDiag] L5_4100 f=87 s=4164.6 d=1.93 holding=True kmh=94 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.48
+[DriveDiag] L5_4100 f=87 t=2.90 s=4164.6 d=1.9 kmh=94 holding=False stargazing=False camPitch=3.50 camYaw=45.1 carY=0.4904 carX=0.4971 carZ=82.5 drawn=1373 updateMs=2.5 renderMs=0
+[CueDiag] L5_4100 f=88 s=4165.5 d=1.91 holding=True kmh=92 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.56
+[DriveDiag] L5_4100 f=88 t=2.93 s=4165.5 d=1.9 kmh=92 holding=False stargazing=False camPitch=3.54 camYaw=45.4 carY=0.4906 carX=0.4939 carZ=74.9 drawn=1404 updateMs=1.4 renderMs=0
+[EventDiag] L5_4100 f=89 s=4166.4 type=Prompt text=swipe value=0.80
+[CueDiag] L5_4100 f=89 s=4166.4 d=1.89 holding=True kmh=89 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.58
+[DriveDiag] L5_4100 f=89 t=2.97 s=4166.4 d=1.9 kmh=89 holding=False stargazing=False camPitch=3.60 camYaw=46.0 carY=0.4908 carX=0.4897 carZ=65.5 drawn=1477 updateMs=1.5 renderMs=0
+[CueDiag] L5_4100 f=90 s=4167.2 d=1.86 holding=True kmh=87 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.56
+[DriveDiag] L5_4100 f=90 t=3.00 s=4167.2 d=1.9 kmh=87 holding=False stargazing=False camPitch=3.67 camYaw=47.2 carY=0.4911 carX=0.4849 carZ=55.1 drawn=1549 updateMs=1.9 renderMs=0
+[CueDiag] L5_4100 f=91 s=4168.1 d=1.82 holding=True kmh=85 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.50
+[DriveDiag] L5_4100 f=91 t=3.03 s=4168.1 d=1.8 kmh=85 holding=False stargazing=False camPitch=3.77 camYaw=49.2 carY=0.4912 carX=0.4794 carZ=44.4 drawn=1626 updateMs=1.9 renderMs=0
+[CueDiag] L5_4100 f=92 s=4168.9 d=1.78 holding=True kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-1.40
+[DriveDiag] L5_4100 f=92 t=3.07 s=4168.9 d=1.8 kmh=82 holding=False stargazing=False camPitch=3.88 camYaw=52.7 carY=0.4909 carX=0.4735 carZ=34.0 drawn=1672 updateMs=2.0 renderMs=0
+[EventDiag] L5_4100 f=93 s=4169.4 type=GangHit text=ram value=137.65
+[EventDiag] L5_4100 f=93 s=4169.4 type=GangWrecked text=SKRRASH value=8.00
+[EventDiag] L5_4100 f=93 s=4169.4 type=Line text=One less Saint. value=2.23
+[EventDiag] L5_4100 f=93 s=4169.4 type=CarImpact text=SLAM value=8.05
+[CueDiag] L5_4100 f=93 s=4169.8 d=1.74 holding=True kmh=81 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.39
+[DriveDiag] L5_4100 f=93 t=3.10 s=4169.8 d=1.7 kmh=81 holding=False stargazing=False camPitch=3.86 camYaw=58.9 carY=0.4761 carX=0.4686 carZ=24.3 drawn=1675 updateMs=6.9 renderMs=0
+[CueDiag] L5_4100 f=94 s=4170.6 d=1.70 holding=True kmh=80 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.45
+[GraderDiag] L5_4100_f94: active=True pattern=Chase speed=29.4 blade=0.00 ripper=0.00 strike=-3.88 carLocal=(-4.0,16.1) Wheel.FL=35,359,0 Wheel.FR=35,359,0 Wheel.RL=35,0,0 Wheel.RR=35,0,0 Wheel.RL2=35,0,0 Wheel.RR2=35,0,0 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=94 t=3.13 s=4170.6 d=1.7 kmh=80 holding=False stargazing=False camPitch=4.19 camYaw=69.8 carY=0.4869 carX=0.4704 carZ=16.5 drawn=1616 updateMs=2.0 renderMs=14380
+[CueDiag] L5_4100 f=95 s=4171.4 d=1.66 holding=True kmh=79 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.50
+[DriveDiag] L5_4100 f=95 t=3.17 s=4171.4 d=1.7 kmh=79 holding=False stargazing=False camPitch=4.00 camYaw=87.3 carY=0.4785 carX=0.5030 carZ=11.4 drawn=1561 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=96 s=4172.3 d=1.62 holding=True kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.53
+[DriveDiag] L5_4100 f=96 t=3.20 s=4172.3 d=1.6 kmh=78 holding=False stargazing=False camPitch=3.23 camYaw=106.5 carY=0.4688 carX=0.5572 carZ=9.3 drawn=1519 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=97 s=4173.0 d=1.58 holding=True kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.55
+[DriveDiag] L5_4100 f=97 t=3.23 s=4173.0 d=1.6 kmh=78 holding=False stargazing=False camPitch=2.79 camYaw=114.2 carY=0.4687 carX=0.5788 carZ=9.0 drawn=1507 updateMs=1.9 renderMs=0
+[CueDiag] L5_4100 f=98 s=4173.8 d=1.54 holding=True kmh=77 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.57
+[DriveDiag] L5_4100 f=98 t=3.27 s=4173.8 d=1.5 kmh=77 holding=False stargazing=False camPitch=2.82 camYaw=113.0 carY=0.4707 carX=0.5751 carZ=9.0 drawn=1490 updateMs=3.0 renderMs=0
+[CueDiag] L5_4100 f=99 s=4174.6 d=1.50 holding=True kmh=77 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.58
+[DriveDiag] L5_4100 f=99 t=3.30 s=4174.6 d=1.5 kmh=77 holding=False stargazing=False camPitch=2.88 camYaw=112.0 carY=0.4732 carX=0.5723 carZ=9.0 drawn=1487 updateMs=1.5 renderMs=0
+[EventDiag] L5_4100 f=100 s=4175.4 type=GangHit text=ram value=99.43
+[EventDiag] L5_4100 f=100 s=4175.4 type=GangWrecked text=SKRRASH value=8.00
+[EventDiag] L5_4100 f=100 s=4175.4 type=CarImpact text=SLAM value=5.81
+[CueDiag] L5_4100 f=100 s=4175.4 d=1.47 holding=True kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.08
+[DriveDiag] L5_4100 f=100 t=3.33 s=4175.4 d=1.5 kmh=78 holding=False stargazing=False camPitch=3.06 camYaw=111.8 carY=0.4828 carX=0.5705 carZ=9.0 drawn=1485 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=101 s=4176.2 d=1.45 holding=True kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.18
+[DriveDiag] L5_4100 f=101 t=3.37 s=4176.2 d=1.5 kmh=78 holding=False stargazing=False camPitch=3.10 camYaw=110.7 carY=0.4851 carX=0.5690 carZ=9.0 drawn=1488 updateMs=1.5 renderMs=0
+[CueDiag] L5_4100 f=102 s=4177.0 d=1.43 holding=True kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.28
+[DriveDiag] L5_4100 f=102 t=3.40 s=4177.0 d=1.4 kmh=78 holding=False stargazing=False camPitch=3.08 camYaw=109.7 carY=0.4840 carX=0.5675 carZ=9.0 drawn=1487 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=103 s=4177.8 d=1.42 holding=True kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.37
+[DriveDiag] L5_4100 f=103 t=3.43 s=4177.8 d=1.4 kmh=78 holding=False stargazing=False camPitch=3.02 camYaw=108.7 carY=0.4813 carX=0.5660 carZ=9.0 drawn=1481 updateMs=1.5 renderMs=0
+[CueDiag] L5_4100 f=104 s=4178.6 d=1.40 holding=True kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.46
+[DriveDiag] L5_4100 f=104 t=3.47 s=4178.6 d=1.4 kmh=78 holding=False stargazing=False camPitch=2.95 camYaw=107.7 carY=0.4784 carX=0.5646 carZ=9.0 drawn=1481 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=105 s=4179.4 d=1.39 holding=True kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.52
+[DriveDiag] L5_4100 f=105 t=3.50 s=4179.4 d=1.4 kmh=78 holding=False stargazing=False camPitch=2.89 camYaw=106.7 carY=0.4759 carX=0.5633 carZ=9.0 drawn=1482 updateMs=1.4 renderMs=0
+[EventDiag] L5_4100 f=106 s=4179.8 type=Prompt text=swipe value=0.80
+[CueDiag] L5_4100 f=106 s=4180.2 d=1.38 holding=True kmh=77 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.58
+[GraderDiag] L5_4100_f106: active=True pattern=Chase speed=29.1 blade=0.00 ripper=0.00 strike=-4.28 carLocal=(-4.7,14.4) Wheel.FL=87,176,180 Wheel.FR=87,176,180 Wheel.RL=87,180,180 Wheel.RR=87,180,180 Wheel.RL2=87,180,180 Wheel.RR2=87,180,180 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=106 t=3.53 s=4180.2 d=1.4 kmh=77 holding=False stargazing=False camPitch=2.85 camYaw=105.7 carY=0.4744 carX=0.5622 carZ=9.0 drawn=1478 updateMs=1.4 renderMs=10032
+[CueDiag] L5_4100 f=107 s=4180.9 d=1.36 holding=True kmh=77 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.62
+[DriveDiag] L5_4100 f=107 t=3.57 s=4180.9 d=1.4 kmh=77 holding=False stargazing=False camPitch=2.84 camYaw=104.7 carY=0.4739 carX=0.5612 carZ=9.0 drawn=1483 updateMs=1.9 renderMs=0
+[CueDiag] L5_4100 f=108 s=4181.7 d=1.36 holding=True kmh=77 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.65
+[DriveDiag] L5_4100 f=108 t=3.60 s=4181.7 d=1.4 kmh=77 holding=False stargazing=False camPitch=2.85 camYaw=103.6 carY=0.4742 carX=0.5609 carZ=9.0 drawn=1483 updateMs=2.2 renderMs=0
+[EventDiag] L5_4100 f=109 s=4182.1 type=Prompt text=swipe value=0.80
+[EventDiag] L5_4100 f=109 s=4182.1 type=Prompt text=swipe value=0.80
+[CueDiag] L5_4100 f=109 s=4182.6 d=1.34 holding=True kmh=76 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.67
+[DriveDiag] L5_4100 f=109 t=3.63 s=4182.6 d=1.3 kmh=76 holding=False stargazing=False camPitch=2.85 camYaw=102.6 carY=0.4740 carX=0.5605 carZ=9.0 drawn=1480 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=110 s=4183.3 d=1.34 holding=True kmh=76 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.68
+[DriveDiag] L5_4100 f=110 t=3.67 s=4183.3 d=1.3 kmh=76 holding=False stargazing=False camPitch=2.85 camYaw=101.5 carY=0.4739 carX=0.5602 carZ=9.0 drawn=1480 updateMs=1.5 renderMs=0
+[CueDiag] L5_4100 f=111 s=4184.1 d=1.33 holding=True kmh=76 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.68
+[DriveDiag] L5_4100 f=111 t=3.70 s=4184.1 d=1.3 kmh=76 holding=False stargazing=False camPitch=2.85 camYaw=100.5 carY=0.4737 carX=0.5600 carZ=9.0 drawn=1483 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=112 s=4184.8 d=1.32 holding=True kmh=75 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.68
+[DriveDiag] L5_4100 f=112 t=3.73 s=4184.8 d=1.3 kmh=75 holding=False stargazing=False camPitch=2.85 camYaw=99.4 carY=0.4736 carX=0.5597 carZ=9.0 drawn=1481 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=113 s=4185.6 d=1.32 holding=True kmh=75 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.66
+[DriveDiag] L5_4100 f=113 t=3.77 s=4185.6 d=1.3 kmh=75 holding=False stargazing=False camPitch=2.85 camYaw=98.3 carY=0.4736 carX=0.5596 carZ=9.0 drawn=1475 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=114 s=4186.4 d=1.31 holding=True kmh=75 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.65
+[DriveDiag] L5_4100 f=114 t=3.80 s=4186.4 d=1.3 kmh=75 holding=False stargazing=False camPitch=2.85 camYaw=97.3 carY=0.4735 carX=0.5594 carZ=9.0 drawn=1476 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=115 s=4187.2 d=1.31 holding=True kmh=74 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.63
+[DriveDiag] L5_4100 f=115 t=3.83 s=4187.2 d=1.3 kmh=74 holding=False stargazing=False camPitch=2.85 camYaw=96.2 carY=0.4734 carX=0.5593 carZ=9.0 drawn=1476 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=116 s=4188.0 d=1.31 holding=True kmh=74 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.61
+[DriveDiag] L5_4100 f=116 t=3.87 s=4188.0 d=1.3 kmh=74 holding=False stargazing=False camPitch=2.85 camYaw=95.1 carY=0.4734 carX=0.5592 carZ=9.0 drawn=1472 updateMs=1.4 renderMs=0
+[CueDiag] L5_4100 f=117 s=4188.7 d=1.29 holding=True kmh=74 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.59
+[DriveDiag] L5_4100 f=117 t=3.90 s=4188.7 d=1.3 kmh=74 holding=False stargazing=False camPitch=2.85 camYaw=94.0 carY=0.4733 carX=0.5591 carZ=9.0 drawn=1468 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=118 s=4189.5 d=1.30 holding=True kmh=73 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.57
+[DriveDiag] L5_4100 f=118 t=3.93 s=4189.5 d=1.3 kmh=73 holding=False stargazing=False camPitch=2.85 camYaw=92.9 carY=0.4733 carX=0.5591 carZ=9.0 drawn=1470 updateMs=1.3 renderMs=0
+[CueDiag] L5_4100 f=119 s=4190.3 d=1.29 holding=True kmh=73 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.56
+[GraderDiag] L5_4100_f119: active=True pattern=Chase speed=28.2 blade=0.00 ripper=0.00 strike=-4.72 carLocal=(-5.4,13.0) Wheel.FL=321,173,180 Wheel.FR=321,173,180 Wheel.RL=321,180,180 Wheel.RR=321,180,180 Wheel.RL2=321,180,180 Wheel.RR2=321,180,180 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=119 t=3.97 s=4190.3 d=1.3 kmh=73 holding=False stargazing=False camPitch=2.85 camYaw=91.8 carY=0.4732 carX=0.5590 carZ=9.0 drawn=1484 updateMs=33.7 renderMs=8822
+[EventDiag] L5_4100 f=120 s=4191.0 type=GangHit text=ram value=18.14
+[EventDiag] L5_4100 f=120 s=4191.0 type=PartDamaged text=Fuel tank value=0.03
+[EventDiag] L5_4100 f=120 s=4191.0 type=CarImpact text=SLAM value=3.32
+[CueDiag] L5_4100 f=120 s=4191.0 d=1.28 holding=True kmh=79 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.26
+[DriveDiag] L5_4100 f=120 t=4.00 s=4191.0 d=1.3 kmh=79 holding=False stargazing=False camPitch=2.99 camYaw=89.5 carY=0.4785 carX=0.5593 carZ=9.0 drawn=1479 updateMs=5.3 renderMs=0
+[CueDiag] L5_4100 f=121 s=4191.8 d=1.27 holding=True kmh=79 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.35
+[DriveDiag] L5_4100 f=121 t=4.03 s=4191.8 d=1.3 kmh=79 holding=False stargazing=False camPitch=2.86 camYaw=88.7 carY=0.4739 carX=0.5590 carZ=9.0 drawn=1484 updateMs=2.9 renderMs=0
+[CueDiag] L5_4100 f=122 s=4192.6 d=1.24 holding=True kmh=79 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.43
+[DriveDiag] L5_4100 f=122 t=4.07 s=4192.6 d=1.2 kmh=79 holding=False stargazing=False camPitch=2.85 camYaw=87.7 carY=0.4735 carX=0.5590 carZ=9.0 drawn=1485 updateMs=2.8 renderMs=0
+[CueDiag] L5_4100 f=123 s=4193.4 d=1.24 holding=True kmh=79 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.30
+[DriveDiag] L5_4100 f=123 t=4.10 s=4193.4 d=1.2 kmh=79 holding=False stargazing=False camPitch=2.85 camYaw=87.1 carY=0.4737 carX=0.5590 carZ=9.0 drawn=1487 updateMs=2.6 renderMs=0
+[EventDiag] L5_4100 f=124 s=4194.3 type=Prompt text=swipe value=0.80
+[CueDiag] L5_4100 f=124 s=4194.3 d=1.23 holding=True kmh=79 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.32
+[DriveDiag] L5_4100 f=124 t=4.13 s=4194.3 d=1.2 kmh=79 holding=False stargazing=False camPitch=2.85 camYaw=86.4 carY=0.4737 carX=0.5589 carZ=9.0 drawn=1490 updateMs=2.5 renderMs=0
+[CueDiag] L5_4100 f=125 s=4195.0 d=1.23 holding=True kmh=79 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.38
+[DriveDiag] L5_4100 f=125 t=4.17 s=4195.0 d=1.2 kmh=79 holding=False stargazing=False camPitch=2.85 camYaw=85.5 carY=0.4736 carX=0.5589 carZ=9.0 drawn=1482 updateMs=2.4 renderMs=0
+[CueDiag] L5_4100 f=126 s=4195.9 d=1.24 holding=True kmh=79 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.44
+[DriveDiag] L5_4100 f=126 t=4.20 s=4195.9 d=1.2 kmh=79 holding=False stargazing=False camPitch=2.85 camYaw=84.6 carY=0.4735 carX=0.5589 carZ=9.0 drawn=1485 updateMs=3.0 renderMs=0
+[CueDiag] L5_4100 f=127 s=4196.6 d=1.24 holding=True kmh=79 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.50
+[DriveDiag] L5_4100 f=127 t=4.23 s=4196.6 d=1.2 kmh=79 holding=False stargazing=False camPitch=2.85 camYaw=83.7 carY=0.4735 carX=0.5589 carZ=9.0 drawn=1483 updateMs=2.6 renderMs=0
+[CueDiag] L5_4100 f=128 s=4197.5 d=1.27 holding=True kmh=79 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.48
+[DriveDiag] L5_4100 f=128 t=4.27 s=4197.5 d=1.3 kmh=79 holding=False stargazing=False camPitch=2.85 camYaw=82.7 carY=0.4734 carX=0.5589 carZ=9.0 drawn=1480 updateMs=2.6 renderMs=0
+[CueDiag] L5_4100 f=129 s=4198.3 d=1.28 holding=True kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.50
+[DriveDiag] L5_4100 f=129 t=4.30 s=4198.3 d=1.3 kmh=78 holding=False stargazing=False camPitch=2.85 camYaw=81.7 carY=0.4733 carX=0.5589 carZ=9.0 drawn=1476 updateMs=2.5 renderMs=0
+[CueDiag] L5_4100 f=130 s=4199.1 d=1.30 holding=True kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.49
+[DriveDiag] L5_4100 f=130 t=4.33 s=4199.1 d=1.3 kmh=78 holding=False stargazing=False camPitch=2.85 camYaw=80.6 carY=0.4733 carX=0.5588 carZ=9.0 drawn=1480 updateMs=2.5 renderMs=0
+[EventDiag] L5_4100 f=131 s=4199.5 type=GangHit text=ram value=68.13
+[EventDiag] L5_4100 f=131 s=4199.5 type=GangWrecked text=SKRRASH value=8.00
+[EventDiag] L5_4100 f=131 s=4199.5 type=CarImpact text=SLAM value=3.98
+[CueDiag] L5_4100 f=131 s=4199.9 d=1.34 holding=True kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.31
+[DriveDiag] L5_4100 f=131 t=4.37 s=4199.9 d=1.3 kmh=78 holding=False stargazing=False camPitch=2.76 camYaw=80.3 carY=0.4699 carX=0.5599 carZ=9.0 drawn=1479 updateMs=3.0 renderMs=0
+[CueDiag] L5_4100 f=132 s=4200.7 d=1.37 holding=True kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.26
+[GraderDiag] L5_4100_f132: active=True pattern=Chase speed=27.4 blade=0.00 ripper=0.00 strike=-5.15 carLocal=(-6.1,13.0) Wheel.FL=302,352,0 Wheel.FR=302,352,0 Wheel.RL=302,0,0 Wheel.RR=302,0,0 Wheel.RL2=302,0,0 Wheel.RR2=302,0,0 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=132 t=4.40 s=4200.7 d=1.4 kmh=78 holding=False stargazing=False camPitch=2.85 camYaw=79.5 carY=0.4734 carX=0.5604 carZ=9.0 drawn=1477 updateMs=11.8 renderMs=7741
+[CueDiag] L5_4100 f=133 s=4201.5 d=1.42 holding=True kmh=77 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.06
+[DriveDiag] L5_4100 f=133 t=4.43 s=4201.5 d=1.4 kmh=77 holding=False stargazing=False camPitch=2.86 camYaw=79.8 carY=0.4759 carX=0.5592 carZ=9.0 drawn=1474 updateMs=2.5 renderMs=0
+[CueDiag] L5_4100 f=134 s=4202.3 d=1.48 holding=True kmh=75 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.07
+[DriveDiag] L5_4100 f=134 t=4.47 s=4202.3 d=1.5 kmh=75 holding=False stargazing=False camPitch=2.80 camYaw=79.6 carY=0.4753 carX=0.5592 carZ=9.0 drawn=1478 updateMs=2.6 renderMs=0
+[CueDiag] L5_4100 f=135 s=4203.0 d=1.55 holding=True kmh=74 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.05
+[DriveDiag] L5_4100 f=135 t=4.50 s=4203.0 d=1.5 kmh=74 holding=False stargazing=False camPitch=2.82 camYaw=79.3 carY=0.4783 carX=0.5594 carZ=9.0 drawn=1478 updateMs=2.5 renderMs=0
+[CueDiag] L5_4100 f=136 s=4203.8 d=1.64 holding=True kmh=73 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.19
+[DriveDiag] L5_4100 f=136 t=4.53 s=4203.8 d=1.6 kmh=73 holding=False stargazing=False camPitch=2.86 camYaw=79.7 carY=0.4824 carX=0.5596 carZ=9.0 drawn=1470 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=137 s=4204.6 d=1.73 holding=True kmh=72 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.06
+[DriveDiag] L5_4100 f=137 t=4.57 s=4204.6 d=1.7 kmh=72 holding=False stargazing=False camPitch=2.86 camYaw=78.6 carY=0.4830 carX=0.5596 carZ=9.0 drawn=1475 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=138 s=4205.3 d=1.84 holding=True kmh=71 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.01
+[DriveDiag] L5_4100 f=138 t=4.60 s=4205.3 d=1.8 kmh=71 holding=False stargazing=False camPitch=2.85 camYaw=78.4 carY=0.4836 carX=0.5596 carZ=9.0 drawn=1468 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=139 s=4206.0 d=1.95 holding=True kmh=70 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.03
+[DriveDiag] L5_4100 f=139 t=4.63 s=4206.0 d=1.9 kmh=70 holding=False stargazing=False camPitch=2.85 camYaw=77.7 carY=0.4842 carX=0.5597 carZ=9.0 drawn=1468 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=140 s=4206.6 d=2.05 holding=True kmh=69 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.06
+[DriveDiag] L5_4100 f=140 t=4.67 s=4206.6 d=2.1 kmh=69 holding=False stargazing=False camPitch=2.85 camYaw=77.0 carY=0.4845 carX=0.5597 carZ=9.0 drawn=1464 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=141 s=4207.4 d=2.18 holding=True kmh=69 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.09
+[DriveDiag] L5_4100 f=141 t=4.70 s=4207.4 d=2.2 kmh=69 holding=False stargazing=False camPitch=2.85 camYaw=76.3 carY=0.4845 carX=0.5597 carZ=9.0 drawn=1465 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=142 s=4208.1 d=2.29 holding=True kmh=68 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.08
+[DriveDiag] L5_4100 f=142 t=4.73 s=4208.1 d=2.3 kmh=68 holding=False stargazing=False camPitch=2.85 camYaw=75.8 carY=0.4846 carX=0.5597 carZ=9.0 drawn=1466 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=143 s=4208.7 d=2.40 holding=True kmh=67 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.18
+[DriveDiag] L5_4100 f=143 t=4.77 s=4208.7 d=2.4 kmh=67 holding=False stargazing=False camPitch=2.85 camYaw=74.7 carY=0.4839 carX=0.5596 carZ=9.0 drawn=1460 updateMs=1.9 renderMs=0
+[CueDiag] L5_4100 f=144 s=4209.3 d=2.53 holding=True kmh=66 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.10
+[DriveDiag] L5_4100 f=144 t=4.80 s=4209.3 d=2.5 kmh=66 holding=False stargazing=False camPitch=2.85 camYaw=74.4 carY=0.4839 carX=0.5597 carZ=9.0 drawn=1461 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=145 s=4210.0 d=2.65 holding=True kmh=66 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.31
+[GraderDiag] L5_4100_f145: active=True pattern=Chase speed=26.0 blade=0.00 ripper=0.00 strike=-5.58 carLocal=(-5.0,12.9) Wheel.FL=339,352,0 Wheel.FR=339,352,0 Wheel.RL=339,0,0 Wheel.RR=339,0,0 Wheel.RL2=339,0,0 Wheel.RR2=339,0,0 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=145 t=4.83 s=4210.0 d=2.6 kmh=66 holding=False stargazing=False camPitch=2.85 camYaw=73.2 carY=0.4824 carX=0.5596 carZ=9.0 drawn=1465 updateMs=1.8 renderMs=9048
+[CueDiag] L5_4100 f=146 s=4210.6 d=2.75 holding=True kmh=64 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.22
+[DriveDiag] L5_4100 f=146 t=4.87 s=4210.6 d=2.7 kmh=64 holding=False stargazing=False camPitch=2.85 camYaw=72.6 carY=0.4818 carX=0.5595 carZ=9.0 drawn=1460 updateMs=3.1 renderMs=0
+[CueDiag] L5_4100 f=147 s=4211.2 d=2.88 holding=True kmh=63 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.25
+[DriveDiag] L5_4100 f=147 t=4.90 s=4211.2 d=2.9 kmh=63 holding=False stargazing=False camPitch=2.85 camYaw=71.6 carY=0.4811 carX=0.5595 carZ=9.0 drawn=1458 updateMs=2.5 renderMs=0
+[CueDiag] L5_4100 f=148 s=4211.9 d=2.99 holding=True kmh=63 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.15
+[DriveDiag] L5_4100 f=148 t=4.93 s=4211.9 d=3.0 kmh=63 holding=False stargazing=False camPitch=2.85 camYaw=70.2 carY=0.4812 carX=0.5595 carZ=9.0 drawn=1454 updateMs=2.3 renderMs=0
+[CueDiag] L5_4100 f=149 s=4212.5 d=3.09 holding=True kmh=62 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.21
+[DriveDiag] L5_4100 f=149 t=4.97 s=4212.5 d=3.1 kmh=62 holding=False stargazing=False camPitch=2.85 camYaw=69.5 carY=0.4808 carX=0.5594 carZ=9.0 drawn=1453 updateMs=2.3 renderMs=0
+[CueDiag] L5_4100 f=150 s=4213.0 d=3.19 holding=True kmh=61 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.28
+[DriveDiag] L5_4100 f=150 t=5.00 s=4213.0 d=3.2 kmh=61 holding=False stargazing=False camPitch=2.85 camYaw=68.4 carY=0.4800 carX=0.5594 carZ=9.0 drawn=1451 updateMs=2.3 renderMs=0
+[CueDiag] L5_4100 f=151 s=4213.6 d=3.29 holding=True kmh=60 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.25
+[DriveDiag] L5_4100 f=151 t=5.03 s=4213.6 d=3.3 kmh=60 holding=False stargazing=False camPitch=2.85 camYaw=67.4 carY=0.4795 carX=0.5594 carZ=9.0 drawn=1447 updateMs=2.4 renderMs=0
+[CueDiag] L5_4100 f=152 s=4214.2 d=3.38 holding=True kmh=60 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.30
+[DriveDiag] L5_4100 f=152 t=5.07 s=4214.2 d=3.4 kmh=60 holding=False stargazing=False camPitch=2.85 camYaw=66.1 carY=0.4787 carX=0.5593 carZ=9.0 drawn=1449 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=153 s=4214.7 d=3.46 holding=True kmh=59 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.33
+[DriveDiag] L5_4100 f=153 t=5.10 s=4214.7 d=3.5 kmh=59 holding=False stargazing=False camPitch=2.85 camYaw=65.0 carY=0.4779 carX=0.5592 carZ=9.0 drawn=1456 updateMs=2.3 renderMs=0
+[CueDiag] L5_4100 f=154 s=4215.3 d=3.55 holding=True kmh=58 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.26
+[DriveDiag] L5_4100 f=154 t=5.13 s=4215.3 d=3.6 kmh=58 holding=False stargazing=False camPitch=2.85 camYaw=64.3 carY=0.4777 carX=0.5592 carZ=9.0 drawn=1460 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=155 s=4215.9 d=3.63 holding=True kmh=58 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.45
+[DriveDiag] L5_4100 f=155 t=5.17 s=4215.9 d=3.6 kmh=58 holding=False stargazing=False camPitch=2.85 camYaw=62.5 carY=0.4769 carX=0.5592 carZ=9.0 drawn=1463 updateMs=2.3 renderMs=0
+[CueDiag] L5_4100 f=156 s=4216.5 d=3.69 holding=True kmh=56 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.42
+[DriveDiag] L5_4100 f=156 t=5.20 s=4216.5 d=3.7 kmh=56 holding=False stargazing=False camPitch=2.85 camYaw=61.9 carY=0.4763 carX=0.5591 carZ=9.0 drawn=1463 updateMs=2.2 renderMs=0
+[EventDiag] L5_4100 f=157 s=4216.6 type=Prompt text=swipe value=0.80
+[CueDiag] L5_4100 f=157 s=4216.8 d=3.77 holding=True kmh=55 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.36
+[DriveDiag] L5_4100 f=157 t=5.23 s=4216.8 d=3.8 kmh=55 holding=False stargazing=False camPitch=2.85 camYaw=61.1 carY=0.4758 carX=0.5590 carZ=9.0 drawn=1464 updateMs=2.6 renderMs=0
+[CueDiag] L5_4100 f=158 s=4217.4 d=3.84 holding=True kmh=55 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.53
+[DriveDiag] L5_4100 f=158 t=5.27 s=4217.4 d=3.8 kmh=55 holding=False stargazing=False camPitch=2.85 camYaw=59.3 carY=0.4754 carX=0.5590 carZ=9.0 drawn=1463 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=159 s=4218.0 d=3.90 holding=True kmh=54 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.48
+[DriveDiag] L5_4100 f=159 t=5.30 s=4218.0 d=3.9 kmh=54 holding=False stargazing=False camPitch=2.85 camYaw=58.8 carY=0.4750 carX=0.5590 carZ=9.0 drawn=1465 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=160 s=4218.5 d=3.95 holding=True kmh=53 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.41
+[DriveDiag] L5_4100 f=160 t=5.33 s=4218.5 d=4.0 kmh=53 holding=False stargazing=False camPitch=2.85 camYaw=58.0 carY=0.4747 carX=0.5590 carZ=9.0 drawn=1466 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=161 s=4218.9 d=4.01 holding=True kmh=52 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.52
+[DriveDiag] L5_4100 f=161 t=5.37 s=4218.9 d=4.0 kmh=52 holding=False stargazing=False camPitch=2.85 camYaw=56.3 carY=0.4745 carX=0.5589 carZ=9.0 drawn=1466 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=162 s=4219.4 d=4.07 holding=True kmh=51 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.47
+[DriveDiag] L5_4100 f=162 t=5.40 s=4219.4 d=4.1 kmh=51 holding=False stargazing=False camPitch=2.85 camYaw=55.7 carY=0.4742 carX=0.5589 carZ=9.0 drawn=1468 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=163 s=4219.9 d=4.11 holding=True kmh=50 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.40
+[DriveDiag] L5_4100 f=163 t=5.43 s=4219.9 d=4.1 kmh=50 holding=False stargazing=False camPitch=2.85 camYaw=54.9 carY=0.4741 carX=0.5589 carZ=9.0 drawn=1463 updateMs=2.3 renderMs=0
+[CueDiag] L5_4100 f=164 s=4220.4 d=4.15 holding=True kmh=54 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.10
+[GraderDiag] L5_4100_f164: active=True pattern=Chase speed=20.0 blade=0.00 ripper=0.00 strike=-6.22 carLocal=(-3.2,11.3) Wheel.FL=298,352,0 Wheel.FR=298,352,0 Wheel.RL=298,0,0 Wheel.RR=298,0,0 Wheel.RL2=298,0,0 Wheel.RR2=298,0,0 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=164 t=5.47 s=4220.4 d=4.2 kmh=54 holding=False stargazing=False camPitch=2.85 camYaw=51.5 carY=0.4756 carX=0.5590 carZ=9.0 drawn=1459 updateMs=2.2 renderMs=10828
+[CueDiag] L5_4100 f=165 s=4220.8 d=4.16 holding=True kmh=55 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.31
+[DriveDiag] L5_4100 f=165 t=5.50 s=4220.8 d=4.2 kmh=55 holding=False stargazing=False camPitch=2.85 camYaw=50.9 carY=0.4754 carX=0.5590 carZ=9.0 drawn=1459 updateMs=2.7 renderMs=0
+[CueDiag] L5_4100 f=166 s=4221.4 d=4.19 holding=True kmh=56 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.38
+[DriveDiag] L5_4100 f=166 t=5.53 s=4221.4 d=4.2 kmh=56 holding=False stargazing=False camPitch=2.85 camYaw=50.2 carY=0.4750 carX=0.5590 carZ=9.0 drawn=1453 updateMs=2.5 renderMs=0
+[CueDiag] L5_4100 f=167 s=4222.0 d=4.21 holding=True kmh=55 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.51
+[DriveDiag] L5_4100 f=167 t=5.57 s=4222.0 d=4.2 kmh=55 holding=False stargazing=False camPitch=2.85 camYaw=49.0 carY=0.4747 carX=0.5589 carZ=9.0 drawn=1455 updateMs=2.3 renderMs=0
+[CueDiag] L5_4100 f=168 s=4222.5 d=4.22 holding=True kmh=55 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.26
+[DriveDiag] L5_4100 f=168 t=5.60 s=4222.5 d=4.2 kmh=55 holding=False stargazing=False camPitch=2.85 camYaw=47.5 carY=0.4750 carX=0.5590 carZ=9.0 drawn=1463 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=169 s=4222.9 d=4.24 holding=True kmh=54 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.41
+[DriveDiag] L5_4100 f=169 t=5.63 s=4222.9 d=4.2 kmh=54 holding=False stargazing=False camPitch=2.85 camYaw=47.4 carY=0.4747 carX=0.5589 carZ=9.0 drawn=1459 updateMs=2.7 renderMs=0
+[CueDiag] L5_4100 f=170 s=4223.5 d=4.27 holding=True kmh=54 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.43
+[DriveDiag] L5_4100 f=170 t=5.67 s=4223.5 d=4.3 kmh=54 holding=False stargazing=False camPitch=2.85 camYaw=45.5 carY=0.4744 carX=0.5589 carZ=9.0 drawn=1453 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=171 s=4224.1 d=4.27 holding=True kmh=53 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.45
+[DriveDiag] L5_4100 f=171 t=5.70 s=4224.1 d=4.3 kmh=53 holding=False stargazing=False camPitch=2.85 camYaw=45.1 carY=0.4742 carX=0.5589 carZ=9.0 drawn=1454 updateMs=2.3 renderMs=0
+[CueDiag] L5_4100 f=172 s=4224.5 d=4.28 holding=True kmh=53 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.39
+[DriveDiag] L5_4100 f=172 t=5.73 s=4224.5 d=4.3 kmh=53 holding=False stargazing=False camPitch=2.85 camYaw=44.5 carY=0.4740 carX=0.5589 carZ=9.0 drawn=1454 updateMs=2.2 renderMs=0
+[EventDiag] L5_4100 f=173 s=4224.7 type=ConversationEnd text=l5_intro value=0.00
+[EventDiag] L5_4100 f=173 s=4224.7 type=Line text=Cal. Panhandle's crawling with them. Dust Kings. They ride at dusk. value=5.09
+[CueDiag] L5_4100 f=173 s=4225.0 d=4.30 holding=True kmh=53 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.55
+[DriveDiag] L5_4100 f=173 t=5.77 s=4225.0 d=4.3 kmh=53 holding=False stargazing=False camPitch=2.85 camYaw=43.0 carY=0.4739 carX=0.5588 carZ=9.0 drawn=1454 updateMs=3.1 renderMs=0
+[CueDiag] L5_4100 f=174 s=4225.5 d=4.30 holding=True kmh=52 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.52
+[DriveDiag] L5_4100 f=174 t=5.80 s=4225.5 d=4.3 kmh=52 holding=False stargazing=False camPitch=2.85 camYaw=42.5 carY=0.4737 carX=0.5589 carZ=9.0 drawn=1459 updateMs=2.1 renderMs=0
+[CueDiag] L5_4100 f=175 s=4226.0 d=4.31 holding=True kmh=52 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.48
+[DriveDiag] L5_4100 f=175 t=5.83 s=4226.0 d=4.3 kmh=52 holding=False stargazing=False camPitch=2.85 camYaw=41.5 carY=0.4736 carX=0.5588 carZ=9.0 drawn=1463 updateMs=2.4 renderMs=0
+[CueDiag] L5_4100 f=176 s=4226.5 d=4.30 holding=True kmh=51 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.41
+[DriveDiag] L5_4100 f=176 t=5.87 s=4226.5 d=4.3 kmh=51 holding=False stargazing=False camPitch=2.85 camYaw=40.5 carY=0.4735 carX=0.5589 carZ=9.0 drawn=1462 updateMs=2.3 renderMs=0
+[CueDiag] L5_4100 f=177 s=4226.9 d=4.31 holding=True kmh=51 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.52
+[DriveDiag] L5_4100 f=177 t=5.90 s=4226.9 d=4.3 kmh=51 holding=False stargazing=False camPitch=2.85 camYaw=39.5 carY=0.4735 carX=0.5588 carZ=9.0 drawn=1461 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=178 s=4227.4 d=4.32 holding=True kmh=50 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.40
+[DriveDiag] L5_4100 f=178 t=5.93 s=4227.4 d=4.3 kmh=50 holding=False stargazing=False camPitch=2.85 camYaw=38.4 carY=0.4734 carX=0.5588 carZ=9.0 drawn=1460 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=179 s=4228.0 d=4.31 holding=True kmh=50 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.54
+[DriveDiag] L5_4100 f=179 t=5.97 s=4228.0 d=4.3 kmh=50 holding=False stargazing=False camPitch=2.85 camYaw=37.5 carY=0.4733 carX=0.5589 carZ=9.0 drawn=1460 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=180 s=4228.5 d=4.29 holding=True kmh=51 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.55
+[DriveDiag] L5_4100 f=180 t=6.00 s=4228.5 d=4.3 kmh=51 holding=False stargazing=False camPitch=2.85 camYaw=36.6 carY=0.4733 carX=0.5588 carZ=9.0 drawn=1467 updateMs=2.1 renderMs=0
+[CueDiag] L5_4100 f=181 s=4228.8 d=4.29 holding=True kmh=50 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.49
+[DriveDiag] L5_4100 f=181 t=6.03 s=4228.8 d=4.3 kmh=50 holding=False stargazing=False camPitch=2.85 camYaw=35.9 carY=0.4733 carX=0.5588 carZ=9.0 drawn=1464 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=182 s=4229.3 d=4.29 holding=True kmh=49 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.63
+[DriveDiag] L5_4100 f=182 t=6.07 s=4229.3 d=4.3 kmh=49 holding=False stargazing=False camPitch=2.85 camYaw=34.8 carY=0.4732 carX=0.5588 carZ=9.0 drawn=1468 updateMs=2.5 renderMs=0
+[CueDiag] L5_4100 f=183 s=4229.8 d=4.28 holding=True kmh=48 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.64
+[DriveDiag] L5_4100 f=183 t=6.10 s=4229.8 d=4.3 kmh=48 holding=False stargazing=False camPitch=2.85 camYaw=34.3 carY=0.4732 carX=0.5588 carZ=9.0 drawn=1466 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=184 s=4230.3 d=4.26 holding=True kmh=47 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.59
+[GraderDiag] L5_4100_f184: active=True pattern=Chase speed=16.4 blade=0.00 ripper=0.00 strike=-6.88 carLocal=(-2.9,11.2) Wheel.FL=2,353,0 Wheel.FR=2,353,0 Wheel.RL=2,0,0 Wheel.RR=2,0,0 Wheel.RL2=2,0,0 Wheel.RR2=2,0,0 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=184 t=6.13 s=4230.3 d=4.3 kmh=47 holding=False stargazing=False camPitch=2.85 camYaw=33.7 carY=0.4732 carX=0.5588 carZ=9.0 drawn=1470 updateMs=2.0 renderMs=11120
+[CueDiag] L5_4100 f=185 s=4230.6 d=4.25 holding=True kmh=47 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.62
+[DriveDiag] L5_4100 f=185 t=6.17 s=4230.6 d=4.2 kmh=47 holding=False stargazing=False camPitch=2.85 camYaw=32.3 carY=0.4732 carX=0.5588 carZ=9.0 drawn=1470 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=186 s=4231.1 d=4.24 holding=True kmh=45 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.54
+[DriveDiag] L5_4100 f=186 t=6.20 s=4231.1 d=4.2 kmh=45 holding=False stargazing=False camPitch=2.85 camYaw=31.8 carY=0.4731 carX=0.5588 carZ=9.0 drawn=1470 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=187 s=4231.6 d=4.23 holding=True kmh=45 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.49
+[DriveDiag] L5_4100 f=187 t=6.23 s=4231.6 d=4.2 kmh=45 holding=False stargazing=False camPitch=2.85 camYaw=31.4 carY=0.4731 carX=0.5588 carZ=9.0 drawn=1473 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=188 s=4232.1 d=4.21 holding=True kmh=45 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.66
+[DriveDiag] L5_4100 f=188 t=6.27 s=4232.1 d=4.2 kmh=45 holding=False stargazing=False camPitch=2.85 camYaw=30.5 carY=0.4731 carX=0.5588 carZ=9.0 drawn=1474 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=189 s=4232.5 d=4.19 holding=True kmh=44 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.67
+[DriveDiag] L5_4100 f=189 t=6.30 s=4232.5 d=4.2 kmh=44 holding=False stargazing=False camPitch=2.85 camYaw=29.5 carY=0.4731 carX=0.5588 carZ=9.0 drawn=1473 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=190 s=4232.8 d=4.17 holding=True kmh=44 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.44
+[DriveDiag] L5_4100 f=190 t=6.33 s=4232.8 d=4.2 kmh=44 holding=False stargazing=False camPitch=2.85 camYaw=28.7 carY=0.4731 carX=0.5588 carZ=9.0 drawn=1475 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=191 s=4233.3 d=4.16 holding=True kmh=44 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.62
+[DriveDiag] L5_4100 f=191 t=6.37 s=4233.3 d=4.2 kmh=44 holding=False stargazing=False camPitch=2.85 camYaw=27.9 carY=0.4731 carX=0.5588 carZ=9.0 drawn=1479 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=192 s=4233.8 d=4.14 holding=True kmh=43 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.50
+[DriveDiag] L5_4100 f=192 t=6.40 s=4233.8 d=4.1 kmh=43 holding=False stargazing=False camPitch=2.85 camYaw=27.4 carY=0.4731 carX=0.5588 carZ=9.0 drawn=1474 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=193 s=4234.2 d=4.12 holding=True kmh=43 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.64
+[DriveDiag] L5_4100 f=193 t=6.43 s=4234.2 d=4.1 kmh=43 holding=False stargazing=False camPitch=2.85 camYaw=26.6 carY=0.4731 carX=0.5588 carZ=9.0 drawn=1475 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=194 s=4234.5 d=4.08 holding=True kmh=42 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.49
+[DriveDiag] L5_4100 f=194 t=6.47 s=4234.5 d=4.1 kmh=42 holding=False stargazing=False camPitch=2.85 camYaw=26.1 carY=0.4731 carX=0.5588 carZ=9.0 drawn=1471 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=195 s=4235.0 d=4.08 holding=True kmh=42 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.52
+[DriveDiag] L5_4100 f=195 t=6.50 s=4235.0 d=4.1 kmh=42 holding=False stargazing=False camPitch=2.85 camYaw=25.8 carY=0.4731 carX=0.5588 carZ=9.0 drawn=1472 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=196 s=4235.4 d=4.06 holding=True kmh=42 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.63
+[DriveDiag] L5_4100 f=196 t=6.53 s=4235.4 d=4.1 kmh=42 holding=False stargazing=False camPitch=2.85 camYaw=24.6 carY=0.4731 carX=0.5588 carZ=9.0 drawn=1472 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=197 s=4235.9 d=4.04 holding=True kmh=41 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.34
+[DriveDiag] L5_4100 f=197 t=6.57 s=4235.9 d=4.0 kmh=41 holding=False stargazing=False camPitch=2.85 camYaw=23.9 carY=0.4731 carX=0.5588 carZ=9.0 drawn=1466 updateMs=2.1 renderMs=0
+[CueDiag] L5_4100 f=198 s=4236.3 d=4.01 holding=True kmh=41 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.51
+[DriveDiag] L5_4100 f=198 t=6.60 s=4236.3 d=4.0 kmh=41 holding=False stargazing=False camPitch=2.85 camYaw=23.0 carY=0.4731 carX=0.5588 carZ=9.0 drawn=1469 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=199 s=4236.6 d=3.98 holding=True kmh=40 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.38
+[DriveDiag] L5_4100 f=199 t=6.63 s=4236.6 d=4.0 kmh=40 holding=False stargazing=False camPitch=2.85 camYaw=22.6 carY=0.4730 carX=0.5588 carZ=9.0 drawn=1477 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=200 s=4237.0 d=3.96 holding=True kmh=40 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.52
+[DriveDiag] L5_4100 f=200 t=6.67 s=4237.0 d=4.0 kmh=40 holding=False stargazing=False camPitch=2.85 camYaw=22.0 carY=0.4730 carX=0.5588 carZ=9.0 drawn=1475 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=201 s=4237.4 d=3.94 holding=True kmh=40 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.35
+[DriveDiag] L5_4100 f=201 t=6.70 s=4237.4 d=3.9 kmh=40 holding=False stargazing=False camPitch=2.85 camYaw=21.1 carY=0.4730 carX=0.5588 carZ=9.0 drawn=1475 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=202 s=4237.9 d=3.91 holding=True kmh=39 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.41
+[DriveDiag] L5_4100 f=202 t=6.73 s=4237.9 d=3.9 kmh=39 holding=False stargazing=False camPitch=2.85 camYaw=20.5 carY=0.4730 carX=0.5588 carZ=9.0 drawn=1472 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=203 s=4238.3 d=3.88 holding=True kmh=39 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.45
+[DriveDiag] L5_4100 f=203 t=6.77 s=4238.3 d=3.9 kmh=39 holding=False stargazing=False camPitch=2.85 camYaw=19.8 carY=0.4730 carX=0.5588 carZ=9.0 drawn=1468 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=204 s=4238.5 d=3.85 holding=True kmh=39 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.42
+[DriveDiag] L5_4100 f=204 t=6.80 s=4238.5 d=3.8 kmh=39 holding=False stargazing=False camPitch=2.85 camYaw=19.5 carY=0.4730 carX=0.5588 carZ=9.0 drawn=1465 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=205 s=4238.9 d=3.83 holding=False kmh=39 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.33
+[DriveDiag] L5_4100 f=205 t=6.83 s=4238.9 d=3.8 kmh=39 holding=False stargazing=False camPitch=2.85 camYaw=17.8 carY=0.4730 carX=0.5588 carZ=9.0 drawn=1464 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=206 s=4239.4 d=3.79 holding=False kmh=39 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.47
+[DriveDiag] L5_4100 f=206 t=6.87 s=4239.4 d=3.8 kmh=39 holding=False stargazing=False camPitch=2.85 camYaw=16.8 carY=0.4730 carX=0.5588 carZ=9.0 drawn=1462 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=207 s=4239.8 d=3.75 holding=False kmh=39 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.37
+[DriveDiag] L5_4100 f=207 t=6.90 s=4239.8 d=3.8 kmh=39 holding=False stargazing=False camPitch=2.85 camYaw=16.0 carY=0.4730 carX=0.5588 carZ=9.0 drawn=1469 updateMs=1.7 renderMs=0
+[EventDiag] L5_4100 f=208 s=4240.2 type=Prompt text=swipe value=0.80
+[CueDiag] L5_4100 f=208 s=4240.2 d=3.71 holding=False kmh=38 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.52
+[GraderDiag] L5_4100_f208: active=True pattern=Chase speed=13.9 blade=0.00 ripper=0.00 strike=-7.68 carLocal=(-3.1,10.7) Wheel.FL=86,353,0 Wheel.FR=86,353,0 Wheel.RL=86,0,0 Wheel.RR=86,0,0 Wheel.RL2=86,0,0 Wheel.RR2=86,0,0 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=208 t=6.93 s=4240.2 d=3.7 kmh=38 holding=False stargazing=False camPitch=2.85 camYaw=15.0 carY=0.4730 carX=0.5588 carZ=9.0 drawn=1467 updateMs=1.8 renderMs=9580
+[EventDiag] L5_4100 f=209 s=4240.4 type=GangHit text=ram value=44.91
+[EventDiag] L5_4100 f=209 s=4240.4 type=CarImpact text=SLAM value=2.63
+[CueDiag] L5_4100 f=209 s=4240.5 d=3.66 holding=False kmh=39 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.29
+[DriveDiag] L5_4100 f=209 t=6.97 s=4240.5 d=3.7 kmh=39 holding=False stargazing=False camPitch=2.87 camYaw=13.4 carY=0.4741 carX=0.5589 carZ=9.0 drawn=1464 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=210 s=4240.8 d=3.62 holding=False kmh=39 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.50
+[DriveDiag] L5_4100 f=210 t=7.00 s=4240.8 d=3.6 kmh=39 holding=False stargazing=False camPitch=2.85 camYaw=12.5 carY=0.4733 carX=0.5588 carZ=9.0 drawn=1468 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=211 s=4241.2 d=3.57 holding=False kmh=38 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.58
+[DriveDiag] L5_4100 f=211 t=7.03 s=4241.2 d=3.6 kmh=38 holding=False stargazing=False camPitch=2.85 camYaw=11.6 carY=0.4733 carX=0.5588 carZ=9.0 drawn=1473 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=212 s=4241.6 d=3.51 holding=False kmh=39 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.30
+[DriveDiag] L5_4100 f=212 t=7.07 s=4241.6 d=3.5 kmh=39 holding=False stargazing=False camPitch=2.85 camYaw=9.9 carY=0.4735 carX=0.5588 carZ=9.0 drawn=1466 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=213 s=4242.0 d=3.44 holding=False kmh=39 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.53
+[DriveDiag] L5_4100 f=213 t=7.10 s=4242.0 d=3.4 kmh=39 holding=False stargazing=False camPitch=2.85 camYaw=9.3 carY=0.4734 carX=0.5588 carZ=9.0 drawn=1472 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=214 s=4242.4 d=3.37 holding=False kmh=39 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.65
+[DriveDiag] L5_4100 f=214 t=7.13 s=4242.4 d=3.4 kmh=39 holding=False stargazing=False camPitch=2.85 camYaw=8.2 carY=0.4734 carX=0.5588 carZ=9.0 drawn=1476 updateMs=1.7 renderMs=0
+[EventDiag] L5_4100 f=215 s=4242.7 type=GangHit text=ram value=53.39
+[EventDiag] L5_4100 f=215 s=4242.7 type=RushFull text=RUSH! value=1.00
+[EventDiag] L5_4100 f=215 s=4242.7 type=GangWrecked text=SKRRASH value=8.00
+[EventDiag] L5_4100 f=215 s=4242.7 type=CarImpact text=SLAM value=3.12
+[CueDiag] L5_4100 f=215 s=4242.7 d=3.31 holding=False kmh=39 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.24
+[DriveDiag] L5_4100 f=215 t=7.17 s=4242.7 d=3.3 kmh=39 holding=False stargazing=False camPitch=2.33 camYaw=6.3 carY=0.4550 carX=0.5634 carZ=9.0 drawn=1478 updateMs=2.1 renderMs=0
+[CueDiag] L5_4100 f=216 s=4243.1 d=3.23 holding=False kmh=39 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.35
+[DriveDiag] L5_4100 f=216 t=7.20 s=4243.1 d=3.2 kmh=39 holding=False stargazing=False camPitch=2.46 camYaw=5.1 carY=0.4597 carX=0.5617 carZ=9.0 drawn=1479 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=217 s=4243.5 d=3.15 holding=False kmh=39 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.43
+[DriveDiag] L5_4100 f=217 t=7.23 s=4243.5 d=3.2 kmh=39 holding=False stargazing=False camPitch=2.61 camYaw=4.2 carY=0.4648 carX=0.5605 carZ=9.0 drawn=1481 updateMs=1.8 renderMs=0
+[EventDiag] L5_4100 f=218 s=4243.9 type=Prompt text=swipe value=0.80
+[CueDiag] L5_4100 f=218 s=4243.9 d=3.07 holding=False kmh=38 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.48
+[DriveDiag] L5_4100 f=218 t=7.27 s=4243.9 d=3.1 kmh=38 holding=False stargazing=False camPitch=2.73 camYaw=3.4 carY=0.4692 carX=0.5597 carZ=9.0 drawn=1483 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=219 s=4244.2 d=2.99 holding=False kmh=38 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.43
+[DriveDiag] L5_4100 f=219 t=7.30 s=4244.2 d=3.0 kmh=38 holding=False stargazing=False camPitch=2.82 camYaw=3.0 carY=0.4722 carX=0.5592 carZ=9.0 drawn=1485 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=220 s=4244.5 d=2.90 holding=False kmh=37 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.43
+[DriveDiag] L5_4100 f=220 t=7.33 s=4244.5 d=2.9 kmh=37 holding=False stargazing=False camPitch=2.85 camYaw=2.5 carY=0.4734 carX=0.5590 carZ=9.0 drawn=1476 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=221 s=4244.8 d=2.83 holding=False kmh=37 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.46
+[DriveDiag] L5_4100 f=221 t=7.37 s=4244.8 d=2.8 kmh=37 holding=False stargazing=False camPitch=2.85 camYaw=1.5 carY=0.4734 carX=0.5588 carZ=9.0 drawn=1480 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=222 s=4245.2 d=2.75 holding=False kmh=37 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.42
+[DriveDiag] L5_4100 f=222 t=7.40 s=4245.2 d=2.7 kmh=37 holding=False stargazing=False camPitch=2.85 camYaw=0.7 carY=0.4733 carX=0.5588 carZ=9.0 drawn=1476 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=223 s=4245.6 d=2.67 holding=False kmh=36 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.41
+[DriveDiag] L5_4100 f=223 t=7.43 s=4245.6 d=2.7 kmh=36 holding=False stargazing=False camPitch=2.85 camYaw=0.6 carY=0.4733 carX=0.5588 carZ=9.0 drawn=1480 updateMs=1.7 renderMs=0
+[EventDiag] L5_4100 f=224 s=4245.8 type=GangHit text=ram value=51.82
+[EventDiag] L5_4100 f=224 s=4245.8 type=GangWrecked text=SKRRASH value=8.00
+[EventDiag] L5_4100 f=224 s=4245.8 type=CarImpact text=SLAM value=3.03
+[CueDiag] L5_4100 f=224 s=4245.9 d=2.58 holding=False kmh=38 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.50
+[DriveDiag] L5_4100 f=224 t=7.47 s=4245.9 d=2.6 kmh=38 holding=False stargazing=False camPitch=3.32 camYaw=359.2 carY=0.4883 carX=0.5626 carZ=9.0 drawn=1482 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=225 s=4246.3 d=2.49 holding=False kmh=37 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.51
+[DriveDiag] L5_4100 f=225 t=7.50 s=4246.3 d=2.5 kmh=37 holding=False stargazing=False camPitch=3.34 camYaw=358.3 carY=0.4889 carX=0.5633 carZ=9.0 drawn=1486 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=226 s=4246.6 d=2.40 holding=False kmh=37 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.46
+[DriveDiag] L5_4100 f=226 t=7.53 s=4246.6 d=2.4 kmh=37 holding=False stargazing=False camPitch=3.28 camYaw=357.4 carY=0.4865 carX=0.5631 carZ=9.0 drawn=1493 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=227 s=4246.9 d=2.32 holding=False kmh=37 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.23
+[DriveDiag] L5_4100 f=227 t=7.57 s=4246.9 d=2.3 kmh=37 holding=False stargazing=False camPitch=3.16 camYaw=356.7 carY=0.4837 carX=0.5623 carZ=9.0 drawn=1488 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=228 s=4247.3 d=2.23 holding=False kmh=36 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.24
+[DriveDiag] L5_4100 f=228 t=7.60 s=4247.3 d=2.2 kmh=36 holding=False stargazing=False camPitch=3.04 camYaw=356.3 carY=0.4802 carX=0.5612 carZ=9.0 drawn=1490 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=229 s=4247.6 d=2.14 holding=False kmh=35 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.24
+[DriveDiag] L5_4100 f=229 t=7.63 s=4247.6 d=2.1 kmh=35 holding=False stargazing=False camPitch=2.93 camYaw=355.5 carY=0.4772 carX=0.5600 carZ=9.0 drawn=1490 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=230 s=4248.0 d=2.05 holding=False kmh=35 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.24
+[DriveDiag] L5_4100 f=230 t=7.67 s=4248.0 d=2.1 kmh=35 holding=False stargazing=False camPitch=2.85 camYaw=354.7 carY=0.4753 carX=0.5590 carZ=9.0 drawn=1492 updateMs=18.4 renderMs=0
+[CueDiag] L5_4100 f=231 s=4248.3 d=1.95 holding=False kmh=35 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.16
+[DriveDiag] L5_4100 f=231 t=7.70 s=4248.3 d=2.0 kmh=35 holding=False stargazing=False camPitch=2.85 camYaw=353.9 carY=0.4762 carX=0.5591 carZ=9.0 drawn=1493 updateMs=17.6 renderMs=0
+[CueDiag] L5_4100 f=232 s=4248.5 d=1.86 holding=False kmh=34 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.11
+[DriveDiag] L5_4100 f=232 t=7.73 s=4248.5 d=1.9 kmh=34 holding=False stargazing=False camPitch=2.85 camYaw=353.5 carY=0.4773 carX=0.5592 carZ=9.0 drawn=1494 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=233 s=4248.9 d=1.78 holding=False kmh=34 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=-0.05
+[DriveDiag] L5_4100 f=233 t=7.77 s=4248.9 d=1.8 kmh=34 holding=False stargazing=False camPitch=2.85 camYaw=352.7 carY=0.4787 carX=0.5592 carZ=9.0 drawn=1494 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=234 s=4249.2 d=1.70 holding=False kmh=33 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.00
+[DriveDiag] L5_4100 f=234 t=7.80 s=4249.2 d=1.7 kmh=33 holding=False stargazing=False camPitch=2.85 camYaw=351.9 carY=0.4803 carX=0.5594 carZ=9.0 drawn=1490 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=235 s=4249.5 d=1.61 holding=False kmh=33 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.06
+[DriveDiag] L5_4100 f=235 t=7.83 s=4249.5 d=1.6 kmh=33 holding=False stargazing=False camPitch=2.85 camYaw=351.2 carY=0.4820 carX=0.5595 carZ=9.0 drawn=1492 updateMs=1.9 renderMs=0
+[CueDiag] L5_4100 f=236 s=4249.8 d=1.52 holding=False kmh=32 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.10
+[DriveDiag] L5_4100 f=236 t=7.87 s=4249.8 d=1.5 kmh=32 holding=False stargazing=False camPitch=2.85 camYaw=350.6 carY=0.4838 carX=0.5597 carZ=9.0 drawn=1492 updateMs=1.9 renderMs=0
+[CueDiag] L5_4100 f=237 s=4250.1 d=1.43 holding=False kmh=32 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.14
+[GraderDiag] L5_4100_f237: active=True pattern=Chase speed=14.3 blade=0.00 ripper=0.00 strike=-8.65 carLocal=(-4.9,8.4) Wheel.FL=337,353,0 Wheel.FR=337,353,0 Wheel.RL=337,0,0 Wheel.RR=337,0,0 Wheel.RL2=337,0,0 Wheel.RR2=337,0,0 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=237 t=7.90 s=4250.1 d=1.4 kmh=32 holding=False stargazing=False camPitch=2.85 camYaw=350.0 carY=0.4856 carX=0.5597 carZ=9.0 drawn=1494 updateMs=1.8 renderMs=6754
+[EventDiag] L5_4100 f=238 s=4250.2 type=Prompt text=swipe value=0.80
+[CueDiag] L5_4100 f=238 s=4250.4 d=1.34 holding=False kmh=31 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.17
+[DriveDiag] L5_4100 f=238 t=7.93 s=4250.4 d=1.3 kmh=31 holding=False stargazing=False camPitch=2.85 camYaw=349.4 carY=0.4873 carX=0.5598 carZ=9.0 drawn=1496 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=239 s=4250.6 d=1.26 holding=False kmh=31 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.19
+[DriveDiag] L5_4100 f=239 t=7.97 s=4250.6 d=1.3 kmh=31 holding=False stargazing=False camPitch=2.85 camYaw=348.9 carY=0.4889 carX=0.5599 carZ=9.0 drawn=1496 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=240 s=4250.9 d=1.18 holding=False kmh=31 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.21
+[DriveDiag] L5_4100 f=240 t=8.00 s=4250.9 d=1.2 kmh=31 holding=False stargazing=False camPitch=2.85 camYaw=348.5 carY=0.4904 carX=0.5600 carZ=9.0 drawn=1499 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=241 s=4251.1 d=1.10 holding=False kmh=30 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.22
+[DriveDiag] L5_4100 f=241 t=8.03 s=4251.1 d=1.1 kmh=30 holding=False stargazing=False camPitch=2.85 camYaw=348.1 carY=0.4918 carX=0.5600 carZ=9.0 drawn=1499 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=242 s=4251.4 d=1.02 holding=False kmh=30 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.23
+[DriveDiag] L5_4100 f=242 t=8.07 s=4251.4 d=1.0 kmh=30 holding=False stargazing=False camPitch=2.85 camYaw=347.8 carY=0.4931 carX=0.5600 carZ=9.0 drawn=1502 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=243 s=4251.7 d=0.94 holding=False kmh=30 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.24
+[DriveDiag] L5_4100 f=243 t=8.10 s=4251.7 d=0.9 kmh=30 holding=False stargazing=False camPitch=3.00 camYaw=348.1 carY=0.4936 carX=0.5610 carZ=9.0 drawn=1501 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=244 s=4252.0 d=0.87 holding=False kmh=29 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.25
+[DriveDiag] L5_4100 f=244 t=8.13 s=4252.0 d=0.9 kmh=29 holding=False stargazing=False camPitch=3.43 camYaw=349.5 carY=0.4932 carX=0.5639 carZ=8.9 drawn=1503 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=245 s=4252.2 d=0.79 holding=False kmh=29 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.26
+[DriveDiag] L5_4100 f=245 t=8.17 s=4252.2 d=0.8 kmh=29 holding=False stargazing=False camPitch=4.13 camYaw=352.0 carY=0.4919 carX=0.5685 carZ=8.7 drawn=1504 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=246 s=4252.5 d=0.71 holding=False kmh=29 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.27
+[DriveDiag] L5_4100 f=246 t=8.20 s=4252.5 d=0.7 kmh=29 holding=False stargazing=False camPitch=5.12 camYaw=355.8 carY=0.4901 carX=0.5745 carZ=8.5 drawn=1504 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=247 s=4252.7 d=0.64 holding=False kmh=29 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.28
+[DriveDiag] L5_4100 f=247 t=8.23 s=4252.7 d=0.6 kmh=29 holding=False stargazing=False camPitch=6.37 camYaw=0.8 carY=0.4885 carX=0.5813 carZ=8.3 drawn=1498 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=248 s=4253.0 d=0.58 holding=False kmh=29 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.30
+[DriveDiag] L5_4100 f=248 t=8.27 s=4253.0 d=0.6 kmh=29 holding=False stargazing=False camPitch=7.85 camYaw=7.1 carY=0.4877 carX=0.5879 carZ=8.2 drawn=1494 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=249 s=4253.2 d=0.52 holding=False kmh=28 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.32
+[DriveDiag] L5_4100 f=249 t=8.30 s=4253.2 d=0.5 kmh=28 holding=False stargazing=False camPitch=9.46 camYaw=14.7 carY=0.4887 carX=0.5922 carZ=8.2 drawn=1491 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=250 s=4253.5 d=0.46 holding=False kmh=28 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.34
+[DriveDiag] L5_4100 f=250 t=8.33 s=4253.5 d=0.5 kmh=28 holding=False stargazing=False camPitch=11.06 camYaw=23.3 carY=0.4918 carX=0.5925 carZ=8.4 drawn=1483 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=251 s=4253.7 d=0.40 holding=False kmh=29 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.36
+[DriveDiag] L5_4100 f=251 t=8.37 s=4253.7 d=0.4 kmh=29 holding=False stargazing=False camPitch=12.46 camYaw=32.4 carY=0.4962 carX=0.5880 carZ=8.8 drawn=1473 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=252 s=4254.0 d=0.34 holding=False kmh=29 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.38
+[DriveDiag] L5_4100 f=252 t=8.40 s=4254.0 d=0.3 kmh=29 holding=False stargazing=False camPitch=13.54 camYaw=41.4 carY=0.5005 carX=0.5792 carZ=9.4 drawn=1463 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=253 s=4254.3 d=0.29 holding=False kmh=29 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.40
+[DriveDiag] L5_4100 f=253 t=8.43 s=4254.3 d=0.3 kmh=29 holding=False stargazing=False camPitch=14.25 camYaw=49.9 carY=0.5033 carX=0.5679 carZ=10.2 drawn=1453 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=254 s=4254.5 d=0.24 holding=False kmh=29 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.43
+[DriveDiag] L5_4100 f=254 t=8.47 s=4254.5 d=0.2 kmh=29 holding=False stargazing=False camPitch=14.62 camYaw=57.5 carY=0.5044 carX=0.5562 carZ=11.2 drawn=1438 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=255 s=4254.8 d=0.20 holding=False kmh=30 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.46
+[DriveDiag] L5_4100 f=255 t=8.50 s=4254.8 d=0.2 kmh=30 holding=False stargazing=False camPitch=14.75 camYaw=64.1 carY=0.5039 carX=0.5454 carZ=12.3 drawn=1431 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=256 s=4255.1 d=0.17 holding=False kmh=31 active=False waited=0.47 timeScale=1.00 tap=False drifting=True yawRate=0.46
+[DriveDiag] L5_4100 f=256 t=8.53 s=4255.1 d=0.2 kmh=31 holding=False stargazing=False camPitch=14.72 camYaw=69.7 carY=0.5025 carX=0.5360 carZ=13.5 drawn=1413 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=257 s=4255.4 d=0.13 holding=False kmh=31 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.43
+[DriveDiag] L5_4100 f=257 t=8.57 s=4255.4 d=0.1 kmh=31 holding=False stargazing=False camPitch=14.63 camYaw=74.4 carY=0.5007 carX=0.5281 carZ=14.7 drawn=1409 updateMs=1.9 renderMs=0
+[CueDiag] L5_4100 f=258 s=4255.7 d=0.09 holding=False kmh=32 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.46
+[DriveDiag] L5_4100 f=258 t=8.60 s=4255.7 d=0.1 kmh=32 holding=False stargazing=False camPitch=14.46 camYaw=78.3 carY=0.4987 carX=0.5216 carZ=16.0 drawn=1411 updateMs=10.5 renderMs=0
+[CueDiag] L5_4100 f=259 s=4256.0 d=0.05 holding=False kmh=33 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.53
+[DriveDiag] L5_4100 f=259 t=8.63 s=4256.0 d=0.1 kmh=33 holding=False stargazing=False camPitch=14.26 camYaw=81.7 carY=0.4968 carX=0.5163 carZ=17.3 drawn=1403 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=260 s=4256.3 d=0.01 holding=False kmh=34 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.58
+[DriveDiag] L5_4100 f=260 t=8.67 s=4256.3 d=0.0 kmh=34 holding=False stargazing=False camPitch=14.04 camYaw=84.5 carY=0.4949 carX=0.5120 carZ=18.5 drawn=1396 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=261 s=4256.6 d=-0.02 holding=False kmh=36 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.57
+[DriveDiag] L5_4100 f=261 t=8.70 s=4256.6 d=0.0 kmh=36 holding=False stargazing=False camPitch=13.81 camYaw=86.9 carY=0.4932 carX=0.5086 carZ=19.8 drawn=1381 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=262 s=4256.9 d=-0.04 holding=False kmh=37 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.52
+[DriveDiag] L5_4100 f=262 t=8.73 s=4256.9 d=0.0 kmh=37 holding=False stargazing=False camPitch=13.58 camYaw=89.0 carY=0.4918 carX=0.5059 carZ=20.9 drawn=1384 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=263 s=4257.3 d=-0.06 holding=False kmh=38 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.46
+[DriveDiag] L5_4100 f=263 t=8.77 s=4257.3 d=-0.1 kmh=38 holding=False stargazing=False camPitch=13.37 camYaw=90.7 carY=0.4906 carX=0.5038 carZ=22.0 drawn=1381 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=264 s=4257.6 d=-0.08 holding=False kmh=39 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.37
+[DriveDiag] L5_4100 f=264 t=8.80 s=4257.6 d=-0.1 kmh=39 holding=False stargazing=False camPitch=13.18 camYaw=92.2 carY=0.4896 carX=0.5022 carZ=22.9 drawn=1371 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=265 s=4258.0 d=-0.10 holding=False kmh=40 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.29
+[DriveDiag] L5_4100 f=265 t=8.83 s=4258.0 d=-0.1 kmh=40 holding=False stargazing=False camPitch=13.00 camYaw=93.5 carY=0.4889 carX=0.5011 carZ=23.6 drawn=1360 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=266 s=4258.4 d=-0.11 holding=False kmh=42 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.21
+[DriveDiag] L5_4100 f=266 t=8.87 s=4258.4 d=-0.1 kmh=42 holding=False stargazing=False camPitch=12.84 camYaw=94.5 carY=0.4884 carX=0.5004 carZ=24.2 drawn=1357 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=267 s=4258.8 d=-0.10 holding=False kmh=43 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.13
+[DriveDiag] L5_4100 f=267 t=8.90 s=4258.8 d=-0.1 kmh=43 holding=False stargazing=False camPitch=12.70 camYaw=95.3 carY=0.4881 carX=0.5001 carZ=24.6 drawn=1358 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=268 s=4259.2 d=-0.09 holding=False kmh=44 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.06
+[DriveDiag] L5_4100 f=268 t=8.93 s=4259.2 d=-0.1 kmh=44 holding=False stargazing=False camPitch=12.57 camYaw=96.1 carY=0.4880 carX=0.5001 carZ=24.8 drawn=1355 updateMs=1.7 renderMs=0
+[EventDiag] L5_4100 f=269 s=4259.4 type=GangHit text=ram value=58.86
+[EventDiag] L5_4100 f=269 s=4259.4 type=GangWrecked text=SKRRASH value=8.00
+[EventDiag] L5_4100 f=269 s=4259.4 type=CarImpact text=SLAM value=3.44
+[CueDiag] L5_4100 f=269 s=4259.6 d=-0.08 holding=False kmh=45 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.21
+[DriveDiag] L5_4100 f=269 t=8.97 s=4259.6 d=-0.1 kmh=45 holding=False stargazing=False camPitch=12.59 camYaw=96.8 carY=0.4968 carX=0.4998 carZ=25.1 drawn=1355 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=270 s=4260.0 d=-0.07 holding=False kmh=47 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.22
+[GraderDiag] L5_4100_f270: active=True pattern=Chase speed=14.2 blade=0.00 ripper=0.00 strike=-9.75 carLocal=(-5.9,4.6) Wheel.FL=69,351,0 Wheel.FR=69,351,0 Wheel.RL=69,0,0 Wheel.RR=69,0,0 Wheel.RL2=69,0,0 Wheel.RR2=69,0,0 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=270 t=9.00 s=4260.0 d=-0.1 kmh=47 holding=False stargazing=False camPitch=12.42 camYaw=97.5 carY=0.4951 carX=0.4998 carZ=25.4 drawn=1355 updateMs=1.8 renderMs=9300
+[CueDiag] L5_4100 f=271 s=4260.5 d=-0.05 holding=False kmh=48 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.23
+[DriveDiag] L5_4100 f=271 t=9.03 s=4260.5 d=0.0 kmh=48 holding=False stargazing=False camPitch=12.17 camYaw=98.3 carY=0.4890 carX=0.4999 carZ=25.7 drawn=1355 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=272 s=4260.9 d=-0.01 holding=False kmh=49 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.23
+[DriveDiag] L5_4100 f=272 t=9.07 s=4260.9 d=0.0 kmh=49 holding=False stargazing=False camPitch=12.02 camYaw=99.0 carY=0.4889 carX=0.4999 carZ=26.0 drawn=1355 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=273 s=4261.4 d=0.03 holding=False kmh=50 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.19
+[DriveDiag] L5_4100 f=273 t=9.10 s=4261.4 d=0.0 kmh=50 holding=False stargazing=False camPitch=11.87 camYaw=99.7 carY=0.4886 carX=0.4998 carZ=26.3 drawn=1355 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=274 s=4261.9 d=0.06 holding=False kmh=51 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.22
+[DriveDiag] L5_4100 f=274 t=9.13 s=4261.9 d=0.1 kmh=51 holding=False stargazing=False camPitch=11.72 camYaw=100.5 carY=0.4881 carX=0.4999 carZ=26.6 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=275 s=4262.4 d=0.10 holding=False kmh=53 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.27
+[DriveDiag] L5_4100 f=275 t=9.17 s=4262.4 d=0.1 kmh=53 holding=False stargazing=False camPitch=11.56 camYaw=101.2 carY=0.4876 carX=0.5000 carZ=27.0 drawn=1355 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=276 s=4262.8 d=0.16 holding=False kmh=54 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.29
+[DriveDiag] L5_4100 f=276 t=9.20 s=4262.8 d=0.2 kmh=54 holding=False stargazing=False camPitch=11.40 camYaw=101.9 carY=0.4875 carX=0.5000 carZ=27.3 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=277 s=4263.3 d=0.21 holding=False kmh=55 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.32
+[DriveDiag] L5_4100 f=277 t=9.23 s=4263.3 d=0.2 kmh=55 holding=False stargazing=False camPitch=11.25 camYaw=102.6 carY=0.4875 carX=0.5000 carZ=27.7 drawn=1355 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=278 s=4263.9 d=0.27 holding=False kmh=56 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.34
+[DriveDiag] L5_4100 f=278 t=9.27 s=4263.9 d=0.3 kmh=56 holding=False stargazing=False camPitch=11.09 camYaw=103.3 carY=0.4875 carX=0.5000 carZ=28.1 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=279 s=4264.4 d=0.33 holding=False kmh=57 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.36
+[DriveDiag] L5_4100 f=279 t=9.30 s=4264.4 d=0.3 kmh=57 holding=False stargazing=False camPitch=10.94 camYaw=104.0 carY=0.4875 carX=0.5000 carZ=28.5 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=280 s=4264.9 d=0.40 holding=False kmh=58 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.38
+[DriveDiag] L5_4100 f=280 t=9.33 s=4264.9 d=0.4 kmh=58 holding=False stargazing=False camPitch=10.78 camYaw=104.7 carY=0.4875 carX=0.5000 carZ=28.9 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=281 s=4265.4 d=0.47 holding=False kmh=59 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.40
+[DriveDiag] L5_4100 f=281 t=9.37 s=4265.4 d=0.5 kmh=59 holding=False stargazing=False camPitch=10.62 camYaw=105.3 carY=0.4875 carX=0.5000 carZ=29.3 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=282 s=4266.0 d=0.54 holding=False kmh=61 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.41
+[DriveDiag] L5_4100 f=282 t=9.40 s=4266.0 d=0.5 kmh=61 holding=False stargazing=False camPitch=10.46 camYaw=106.0 carY=0.4875 carX=0.5000 carZ=29.8 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=283 s=4266.5 d=0.62 holding=False kmh=62 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.43
+[DriveDiag] L5_4100 f=283 t=9.43 s=4266.5 d=0.6 kmh=62 holding=False stargazing=False camPitch=10.30 camYaw=106.6 carY=0.4875 carX=0.5000 carZ=30.2 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=284 s=4267.1 d=0.70 holding=False kmh=63 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.44
+[DriveDiag] L5_4100 f=284 t=9.47 s=4267.1 d=0.7 kmh=63 holding=False stargazing=False camPitch=10.14 camYaw=107.2 carY=0.4875 carX=0.5000 carZ=30.7 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=285 s=4267.7 d=0.79 holding=False kmh=64 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.44
+[DriveDiag] L5_4100 f=285 t=9.50 s=4267.7 d=0.8 kmh=64 holding=False stargazing=False camPitch=9.98 camYaw=107.8 carY=0.4875 carX=0.5000 carZ=31.2 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=286 s=4268.3 d=0.86 holding=False kmh=65 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.38
+[DriveDiag] L5_4100 f=286 t=9.53 s=4268.3 d=0.9 kmh=65 holding=False stargazing=False camPitch=9.82 camYaw=108.4 carY=0.4875 carX=0.5000 carZ=31.7 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=287 s=4268.8 d=0.95 holding=False kmh=66 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.37
+[DriveDiag] L5_4100 f=287 t=9.57 s=4268.8 d=1.0 kmh=66 holding=False stargazing=False camPitch=9.66 camYaw=108.9 carY=0.4875 carX=0.5000 carZ=32.2 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=288 s=4269.5 d=1.04 holding=False kmh=67 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.37
+[DriveDiag] L5_4100 f=288 t=9.60 s=4269.5 d=1.0 kmh=67 holding=False stargazing=False camPitch=9.50 camYaw=109.4 carY=0.4875 carX=0.5000 carZ=32.7 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=289 s=4270.1 d=1.12 holding=False kmh=68 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.37
+[GraderDiag] L5_4100_f289: active=True pattern=Chase speed=15.2 blade=0.00 ripper=0.00 strike=-10.38 carLocal=(-4.4,6.6) Wheel.FL=291,174,180 Wheel.FR=291,174,180 Wheel.RL=291,180,180 Wheel.RR=291,180,180 Wheel.RL2=291,180,180 Wheel.RR2=291,180,180 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=289 t=9.63 s=4270.1 d=1.1 kmh=68 holding=False stargazing=False camPitch=9.34 camYaw=109.9 carY=0.4875 carX=0.5000 carZ=33.3 drawn=1355 updateMs=1.7 renderMs=13215
+[CueDiag] L5_4100 f=290 s=4270.6 d=1.21 holding=False kmh=69 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.38
+[DriveDiag] L5_4100 f=290 t=9.67 s=4270.6 d=1.2 kmh=69 holding=False stargazing=False camPitch=9.18 camYaw=110.4 carY=0.4875 carX=0.5000 carZ=33.9 drawn=1355 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=291 s=4271.3 d=1.31 holding=False kmh=70 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.39
+[DriveDiag] L5_4100 f=291 t=9.70 s=4271.3 d=1.3 kmh=70 holding=False stargazing=False camPitch=9.02 camYaw=110.8 carY=0.4876 carX=0.5000 carZ=34.4 drawn=1355 updateMs=1.9 renderMs=0
+[CueDiag] L5_4100 f=292 s=4271.9 d=1.41 holding=False kmh=71 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.40
+[DriveDiag] L5_4100 f=292 t=9.73 s=4271.9 d=1.4 kmh=71 holding=False stargazing=False camPitch=8.87 camYaw=111.3 carY=0.4876 carX=0.5000 carZ=35.0 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=293 s=4272.5 d=1.51 holding=False kmh=72 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.45
+[DriveDiag] L5_4100 f=293 t=9.77 s=4272.5 d=1.5 kmh=72 holding=False stargazing=False camPitch=8.72 camYaw=111.7 carY=0.4876 carX=0.5000 carZ=35.6 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=294 s=4273.2 d=1.62 holding=False kmh=73 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.48
+[DriveDiag] L5_4100 f=294 t=9.80 s=4273.2 d=1.6 kmh=73 holding=False stargazing=False camPitch=8.57 camYaw=112.1 carY=0.4876 carX=0.5000 carZ=36.3 drawn=1355 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=295 s=4273.9 d=1.73 holding=False kmh=74 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.51
+[DriveDiag] L5_4100 f=295 t=9.83 s=4273.9 d=1.7 kmh=74 holding=False stargazing=False camPitch=8.42 camYaw=112.4 carY=0.4876 carX=0.5000 carZ=36.9 drawn=1355 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=296 s=4274.5 d=1.84 holding=False kmh=75 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.54
+[DriveDiag] L5_4100 f=296 t=9.87 s=4274.5 d=1.8 kmh=75 holding=False stargazing=False camPitch=8.27 camYaw=112.8 carY=0.4876 carX=0.5000 carZ=37.6 drawn=1355 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=297 s=4275.2 d=1.96 holding=False kmh=77 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.56
+[DriveDiag] L5_4100 f=297 t=9.90 s=4275.2 d=2.0 kmh=77 holding=False stargazing=False camPitch=8.12 camYaw=113.1 carY=0.4876 carX=0.5000 carZ=38.2 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=298 s=4275.9 d=2.07 holding=False kmh=77 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.13
+[DriveDiag] L5_4100 f=298 t=9.93 s=4275.9 d=2.1 kmh=77 holding=False stargazing=False camPitch=7.98 camYaw=113.4 carY=0.4876 carX=0.5000 carZ=38.9 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=299 s=4276.5 d=2.17 holding=False kmh=78 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.28
+[DriveDiag] L5_4100 f=299 t=9.97 s=4276.5 d=2.2 kmh=78 holding=False stargazing=False camPitch=7.84 camYaw=113.7 carY=0.4876 carX=0.5000 carZ=39.6 drawn=1355 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=300 s=4277.2 d=2.27 holding=False kmh=79 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.04
+[DriveDiag] L5_4100 f=300 t=10.00 s=4277.2 d=2.3 kmh=79 holding=False stargazing=False camPitch=7.70 camYaw=113.9 carY=0.4876 carX=0.5000 carZ=40.3 drawn=1355 updateMs=1.6 renderMs=0
+[EventDiag] L5_4100 f=301 s=4277.6 type=GangHit text=pileup value=23.01
+[CueDiag] L5_4100 f=301 s=4277.9 d=2.38 holding=False kmh=80 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.23
+[DriveDiag] L5_4100 f=301 t=10.03 s=4277.9 d=2.4 kmh=80 holding=False stargazing=False camPitch=7.57 camYaw=114.1 carY=0.4876 carX=0.5000 carZ=41.0 drawn=1355 updateMs=1.7 renderMs=0
+[EventDiag] L5_4100 f=302 s=4278.3 type=GangHit text=ram value=20.61
+[EventDiag] L5_4100 f=302 s=4278.3 type=PartDamaged text=Tires value=0.04
+[EventDiag] L5_4100 f=302 s=4278.3 type=CarImpact text=SLAM value=3.78
+[CueDiag] L5_4100 f=302 s=4278.6 d=2.48 holding=False kmh=80 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.42
+[DriveDiag] L5_4100 f=302 t=10.07 s=4278.6 d=2.5 kmh=80 holding=False stargazing=False camPitch=7.44 camYaw=114.3 carY=0.4880 carX=0.5000 carZ=41.7 drawn=1355 updateMs=1.9 renderMs=0
+[CueDiag] L5_4100 f=303 s=4279.3 d=2.59 holding=False kmh=81 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.51
+[DriveDiag] L5_4100 f=303 t=10.10 s=4279.3 d=2.6 kmh=81 holding=False stargazing=False camPitch=7.31 camYaw=114.4 carY=0.4878 carX=0.5000 carZ=42.5 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=304 s=4280.0 d=2.70 holding=False kmh=81 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.55
+[GraderDiag] L5_4100_f304: active=True pattern=Chase speed=15.7 blade=0.00 ripper=0.00 strike=-10.88 carLocal=(-3.3,9.9) Wheel.FL=278,353,0 Wheel.FR=278,353,0 Wheel.RL=278,0,0 Wheel.RR=278,0,0 Wheel.RL2=278,0,0 Wheel.RR2=278,0,0 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=304 t=10.13 s=4280.0 d=2.7 kmh=81 holding=False stargazing=False camPitch=7.18 camYaw=114.6 carY=0.4876 carX=0.5000 carZ=43.2 drawn=1355 updateMs=1.7 renderMs=13084
+[CueDiag] L5_4100 f=305 s=4280.7 d=2.82 holding=False kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.58
+[DriveDiag] L5_4100 f=305 t=10.17 s=4280.7 d=2.8 kmh=82 holding=False stargazing=False camPitch=7.06 camYaw=114.7 carY=0.4876 carX=0.5000 carZ=44.0 drawn=1355 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=306 s=4281.4 d=2.94 holding=False kmh=83 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.60
+[DriveDiag] L5_4100 f=306 t=10.20 s=4281.4 d=2.9 kmh=83 holding=False stargazing=False camPitch=6.94 camYaw=114.8 carY=0.4876 carX=0.5000 carZ=44.7 drawn=1355 updateMs=2.1 renderMs=0
+[CueDiag] L5_4100 f=307 s=4282.2 d=3.06 holding=False kmh=84 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.22
+[DriveDiag] L5_4100 f=307 t=10.23 s=4282.2 d=3.1 kmh=84 holding=False stargazing=False camPitch=6.82 camYaw=114.9 carY=0.4876 carX=0.5000 carZ=45.5 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=308 s=4282.8 d=3.18 holding=False kmh=85 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.35
+[DriveDiag] L5_4100 f=308 t=10.27 s=4282.8 d=3.2 kmh=85 holding=False stargazing=False camPitch=6.70 camYaw=115.0 carY=0.4876 carX=0.5000 carZ=46.3 drawn=1355 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=309 s=4283.6 d=3.30 holding=False kmh=85 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.20
+[DriveDiag] L5_4100 f=309 t=10.30 s=4283.6 d=3.3 kmh=85 holding=False stargazing=False camPitch=6.59 camYaw=115.0 carY=0.4876 carX=0.5000 carZ=47.0 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=310 s=4284.4 d=3.42 holding=False kmh=86 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.23
+[DriveDiag] L5_4100 f=310 t=10.33 s=4284.4 d=3.4 kmh=86 holding=False stargazing=False camPitch=6.48 camYaw=115.0 carY=0.4876 carX=0.5000 carZ=47.8 drawn=1355 updateMs=1.7 renderMs=0
+[EventDiag] L5_4100 f=311 s=4285.0 type=Prompt text=swipe value=0.80
+[CueDiag] L5_4100 f=311 s=4285.0 d=3.57 holding=False kmh=87 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.23
+[DriveDiag] L5_4100 f=311 t=10.37 s=4285.0 d=3.6 kmh=87 holding=False stargazing=False camPitch=6.38 camYaw=115.1 carY=0.4875 carX=0.5000 carZ=48.6 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=312 s=4285.8 d=3.73 holding=False kmh=88 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.11
+[DriveDiag] L5_4100 f=312 t=10.40 s=4285.8 d=3.7 kmh=88 holding=False stargazing=False camPitch=6.27 camYaw=115.1 carY=0.4875 carX=0.5000 carZ=49.4 drawn=1355 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=313 s=4286.4 d=3.88 holding=False kmh=89 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.01
+[DriveDiag] L5_4100 f=313 t=10.43 s=4286.4 d=3.9 kmh=89 holding=False stargazing=False camPitch=6.17 camYaw=115.1 carY=0.4875 carX=0.5000 carZ=50.3 drawn=1355 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=314 s=4287.2 d=4.05 holding=False kmh=90 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.05
+[DriveDiag] L5_4100 f=314 t=10.47 s=4287.2 d=4.1 kmh=90 holding=False stargazing=False camPitch=6.07 camYaw=115.1 carY=0.4875 carX=0.5000 carZ=51.1 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=315 s=4288.0 d=4.21 holding=False kmh=90 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.09
+[DriveDiag] L5_4100 f=315 t=10.50 s=4288.0 d=4.2 kmh=90 holding=False stargazing=False camPitch=5.97 camYaw=115.1 carY=0.4875 carX=0.5000 carZ=51.9 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=316 s=4288.7 d=4.38 holding=False kmh=91 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.13
+[DriveDiag] L5_4100 f=316 t=10.53 s=4288.7 d=4.4 kmh=91 holding=False stargazing=False camPitch=5.88 camYaw=115.1 carY=0.4875 carX=0.5000 carZ=52.7 drawn=1355 updateMs=1.6 renderMs=0
+[CueDiag] L5_4100 f=317 s=4289.5 d=4.57 holding=False kmh=91 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.19
+[DriveDiag] L5_4100 f=317 t=10.57 s=4289.5 d=4.6 kmh=91 holding=False stargazing=False camPitch=5.78 camYaw=115.0 carY=0.4875 carX=0.5000 carZ=53.6 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=318 s=4290.3 d=4.75 holding=False kmh=92 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.26
+[GraderDiag] L5_4100_f318: active=True pattern=Chase speed=16.4 blade=0.00 ripper=0.00 strike=-11.35 carLocal=(-2.4,14.1) Wheel.FL=288,352,0 Wheel.FR=288,352,0 Wheel.RL=288,0,0 Wheel.RR=288,0,0 Wheel.RL2=288,0,0 Wheel.RR2=288,0,0 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=318 t=10.60 s=4290.3 d=4.8 kmh=92 holding=False stargazing=False camPitch=5.69 camYaw=115.0 carY=0.4875 carX=0.5000 carZ=54.4 drawn=1355 updateMs=1.7 renderMs=11674
+[CueDiag] L5_4100 f=319 s=4290.9 d=4.97 holding=False kmh=92 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.34
+[DriveDiag] L5_4100 f=319 t=10.63 s=4290.9 d=5.0 kmh=92 holding=False stargazing=False camPitch=5.61 camYaw=115.0 carY=0.4875 carX=0.5000 carZ=55.3 drawn=1355 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=320 s=4291.7 d=5.19 holding=False kmh=92 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.42
+[DriveDiag] L5_4100 f=320 t=10.67 s=4291.7 d=5.2 kmh=92 holding=False stargazing=False camPitch=5.52 camYaw=114.9 carY=0.4875 carX=0.5000 carZ=56.1 drawn=1355 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=321 s=4292.4 d=5.42 holding=False kmh=93 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.32
+[DriveDiag] L5_4100 f=321 t=10.70 s=4292.4 d=5.4 kmh=93 holding=False stargazing=False camPitch=5.44 camYaw=114.9 carY=0.4875 carX=0.5000 carZ=57.0 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=322 s=4293.1 d=5.71 holding=False kmh=94 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=0.08
+[DriveDiag] L5_4100 f=322 t=10.73 s=4293.1 d=5.7 kmh=94 holding=False stargazing=False camPitch=5.36 camYaw=114.9 carY=0.4875 carX=0.5000 carZ=57.9 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=323 s=4293.9 d=6.00 holding=False kmh=94 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.10
+[DriveDiag] L5_4100 f=323 t=10.77 s=4293.9 d=6.0 kmh=94 holding=False stargazing=False camPitch=5.28 camYaw=114.8 carY=0.4875 carX=0.5000 carZ=58.7 drawn=1355 updateMs=2.8 renderMs=0
+[CueDiag] L5_4100 f=324 s=4294.4 d=6.32 holding=False kmh=95 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.23
+[DriveDiag] L5_4100 f=324 t=10.80 s=4294.4 d=6.3 kmh=95 holding=False stargazing=False camPitch=5.20 camYaw=114.8 carY=0.4874 carX=0.5000 carZ=59.6 drawn=1355 updateMs=1.9 renderMs=0
+[CueDiag] L5_4100 f=325 s=4295.3 d=6.67 holding=False kmh=96 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.34
+[DriveDiag] L5_4100 f=325 t=10.83 s=4295.3 d=6.7 kmh=96 holding=False stargazing=False camPitch=5.12 camYaw=114.8 carY=0.4874 carX=0.5000 carZ=60.5 drawn=1355 updateMs=1.7 renderMs=0
+[EventDiag] L5_4100 f=326 s=4295.7 type=Line text=It's dusk. value=2.00
+[CueDiag] L5_4100 f=326 s=4296.1 d=7.03 holding=False kmh=96 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.42
+[DriveDiag] L5_4100 f=326 t=10.87 s=4296.1 d=7.0 kmh=96 holding=False stargazing=False camPitch=5.05 camYaw=114.8 carY=0.4874 carX=0.5000 carZ=61.4 drawn=1355 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=327 s=4296.7 d=7.40 holding=False kmh=96 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.47
+[DriveDiag] L5_4100 f=327 t=10.90 s=4296.7 d=7.4 kmh=96 holding=False stargazing=False camPitch=4.98 camYaw=114.8 carY=0.4874 carX=0.5000 carZ=62.2 drawn=1355 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=328 s=4297.5 d=7.77 holding=False kmh=96 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.51
+[DriveDiag] L5_4100 f=328 t=10.93 s=4297.5 d=7.8 kmh=96 holding=False stargazing=False camPitch=4.91 camYaw=114.8 carY=0.4874 carX=0.5000 carZ=63.1 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=329 s=4298.3 d=8.14 holding=False kmh=95 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.54
+[DriveDiag] L5_4100 f=329 t=10.97 s=4298.3 d=8.1 kmh=95 holding=False stargazing=False camPitch=4.85 camYaw=114.8 carY=0.4874 carX=0.5000 carZ=64.0 drawn=1355 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=330 s=4299.1 d=8.50 holding=False kmh=95 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.57
+[DriveDiag] L5_4100 f=330 t=11.00 s=4299.1 d=8.5 kmh=95 holding=False stargazing=False camPitch=4.81 camYaw=114.8 carY=0.4874 carX=0.5000 carZ=64.9 drawn=1355 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=331 s=4299.9 d=8.85 holding=False kmh=94 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.59
+[DriveDiag] L5_4100 f=331 t=11.03 s=4299.9 d=8.8 kmh=94 holding=False stargazing=False camPitch=4.78 camYaw=114.8 carY=0.4874 carX=0.5000 carZ=65.8 drawn=1355 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=332 s=4300.7 d=9.19 holding=False kmh=94 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.61
+[GraderDiag] L5_4100_f332: active=True pattern=Chase speed=17.0 blade=0.00 ripper=0.00 strike=-11.82 carLocal=(1.2,18.7) Wheel.FL=325,353,0 Wheel.FR=325,353,0 Wheel.RL=325,0,0 Wheel.RR=325,0,0 Wheel.RL2=325,0,0 Wheel.RR2=325,0,0 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=332 t=11.07 s=4300.7 d=9.2 kmh=94 holding=False stargazing=False camPitch=4.75 camYaw=114.8 carY=0.4874 carX=0.5000 carZ=66.6 drawn=1355 updateMs=4.4 renderMs=10251
+[CueDiag] L5_4100 f=333 s=4301.5 d=9.52 holding=False kmh=93 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.63
+[DriveDiag] L5_4100 f=333 t=11.10 s=4301.5 d=9.5 kmh=93 holding=False stargazing=False camPitch=4.70 camYaw=114.8 carY=0.4875 carX=0.5000 carZ=67.5 drawn=1355 updateMs=2.2 renderMs=0
+[CueDiag] L5_4100 f=334 s=4302.3 d=9.84 holding=False kmh=93 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.64
+[DriveDiag] L5_4100 f=334 t=11.13 s=4302.3 d=9.8 kmh=93 holding=False stargazing=False camPitch=4.64 camYaw=114.7 carY=0.4875 carX=0.5000 carZ=68.4 drawn=1355 updateMs=2.1 renderMs=0
+[CueDiag] L5_4100 f=335 s=4303.1 d=10.14 holding=False kmh=93 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.65
+[DriveDiag] L5_4100 f=335 t=11.17 s=4303.1 d=10.1 kmh=93 holding=False stargazing=False camPitch=4.58 camYaw=114.7 carY=0.4876 carX=0.5000 carZ=69.2 drawn=1355 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=336 s=4303.9 d=10.43 holding=False kmh=92 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.66
+[DriveDiag] L5_4100 f=336 t=11.20 s=4303.9 d=10.4 kmh=92 holding=False stargazing=False camPitch=4.54 camYaw=114.6 carY=0.4877 carX=0.5000 carZ=70.1 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=337 s=4304.8 d=10.70 holding=False kmh=92 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.67
+[DriveDiag] L5_4100 f=337 t=11.23 s=4304.8 d=10.7 kmh=92 holding=False stargazing=False camPitch=4.48 camYaw=114.6 carY=0.4878 carX=0.5000 carZ=70.9 drawn=1355 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=338 s=4305.6 d=10.96 holding=False kmh=91 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.68
+[DriveDiag] L5_4100 f=338 t=11.27 s=4305.6 d=11.0 kmh=91 holding=False stargazing=False camPitch=4.40 camYaw=114.5 carY=0.4879 carX=0.5000 carZ=71.7 drawn=1355 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=339 s=4306.4 d=11.20 holding=False kmh=91 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.68
+[DriveDiag] L5_4100 f=339 t=11.30 s=4306.4 d=11.2 kmh=91 holding=False stargazing=False camPitch=4.33 camYaw=114.4 carY=0.4879 carX=0.5000 carZ=72.5 drawn=1356 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=340 s=4307.2 d=11.43 holding=False kmh=90 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.69
+[DriveDiag] L5_4100 f=340 t=11.33 s=4307.2 d=11.4 kmh=90 holding=False stargazing=False camPitch=4.31 camYaw=114.2 carY=0.4878 carX=0.5001 carZ=73.1 drawn=1356 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=341 s=4308.0 d=11.63 holding=False kmh=90 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.70
+[DriveDiag] L5_4100 f=341 t=11.37 s=4308.0 d=11.6 kmh=90 holding=False stargazing=False camPitch=4.33 camYaw=114.0 carY=0.4875 carX=0.5003 carZ=73.5 drawn=1356 updateMs=1.7 renderMs=0
+[CueDiag] L5_4100 f=342 s=4308.8 d=11.82 holding=False kmh=89 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.70
+[DriveDiag] L5_4100 f=342 t=11.40 s=4308.8 d=11.8 kmh=89 holding=False stargazing=False camPitch=4.34 camYaw=113.8 carY=0.4869 carX=0.5006 carZ=73.4 drawn=1356 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=343 s=4309.6 d=11.99 holding=False kmh=89 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.71
+[DriveDiag] L5_4100 f=343 t=11.43 s=4309.6 d=12.0 kmh=89 holding=False stargazing=False camPitch=4.31 camYaw=113.4 carY=0.4859 carX=0.5010 carZ=72.9 drawn=1363 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=344 s=4310.4 d=12.15 holding=False kmh=89 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.71
+[GraderDiag] L5_4100_f344: active=True pattern=Chase speed=17.4 blade=0.00 ripper=0.00 strike=-12.22 carLocal=(4.5,21.6) Wheel.FL=273,354,0 Wheel.FR=273,354,0 Wheel.RL=273,0,0 Wheel.RR=273,0,0 Wheel.RL2=273,0,0 Wheel.RR2=273,0,0 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=True
+[DriveDiag] L5_4100 f=344 t=11.47 s=4310.4 d=12.1 kmh=89 holding=False stargazing=False camPitch=4.27 camYaw=112.9 carY=0.4845 carX=0.5016 carZ=71.8 drawn=1374 updateMs=1.7 renderMs=8781
+[CueDiag] L5_4100 f=345 s=4311.3 d=12.28 holding=False kmh=88 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.71
+[DriveDiag] L5_4100 f=345 t=11.50 s=4311.3 d=12.3 kmh=88 holding=False stargazing=False camPitch=4.23 camYaw=112.3 carY=0.4825 carX=0.5023 carZ=70.0 drawn=1374 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=346 s=4312.1 d=12.40 holding=False kmh=88 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.72
+[DriveDiag] L5_4100 f=346 t=11.53 s=4312.1 d=12.4 kmh=88 holding=False stargazing=False camPitch=4.21 camYaw=111.5 carY=0.4799 carX=0.5032 carZ=67.6 drawn=1384 updateMs=1.9 renderMs=0
+[CueDiag] L5_4100 f=347 s=4312.9 d=12.50 holding=False kmh=87 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.72
+[DriveDiag] L5_4100 f=347 t=11.57 s=4312.9 d=12.5 kmh=87 holding=False stargazing=False camPitch=4.21 camYaw=110.4 carY=0.4767 carX=0.5042 carZ=64.4 drawn=1390 updateMs=10.6 renderMs=0
+[CueDiag] L5_4100 f=348 s=4313.7 d=12.58 holding=False kmh=87 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.73
+[DriveDiag] L5_4100 f=348 t=11.60 s=4313.7 d=12.6 kmh=87 holding=False stargazing=False camPitch=4.23 camYaw=109.2 carY=0.4727 carX=0.5052 carZ=60.5 drawn=1405 updateMs=1.9 renderMs=0
+[CueDiag] L5_4100 f=349 s=4314.5 d=12.64 holding=False kmh=86 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.73
+[DriveDiag] L5_4100 f=349 t=11.63 s=4314.5 d=12.6 kmh=86 holding=False stargazing=False camPitch=4.27 camYaw=107.5 carY=0.4678 carX=0.5062 carZ=56.0 drawn=1429 updateMs=9.7 renderMs=0
+[CueDiag] L5_4100 f=350 s=4315.3 d=12.68 holding=False kmh=86 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.73
+[DriveDiag] L5_4100 f=350 t=11.67 s=4315.3 d=12.7 kmh=86 holding=False stargazing=False camPitch=4.31 camYaw=105.4 carY=0.4619 carX=0.5070 carZ=51.1 drawn=1429 updateMs=1.8 renderMs=0
+[CueDiag] L5_4100 f=351 s=4316.1 d=12.70 holding=False kmh=86 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.74
+[DriveDiag] L5_4100 f=351 t=11.70 s=4316.1 d=12.7 kmh=86 holding=False stargazing=False camPitch=4.37 camYaw=102.8 carY=0.4547 carX=0.5073 carZ=45.8 drawn=1436 updateMs=7.4 renderMs=0
+[CueDiag] L5_4100 f=352 s=4316.9 d=12.71 holding=False kmh=85 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.74
+[DriveDiag] L5_4100 f=352 t=11.73 s=4316.9 d=12.7 kmh=85 holding=False stargazing=False camPitch=4.45 camYaw=99.3 carY=0.4458 carX=0.5067 carZ=40.3 drawn=1428 updateMs=8.3 renderMs=0
+[CueDiag] L5_4100 f=353 s=4317.7 d=12.69 holding=False kmh=85 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.73
+[DriveDiag] L5_4100 f=353 t=11.77 s=4317.7 d=12.7 kmh=85 holding=False stargazing=False camPitch=4.55 camYaw=94.8 carY=0.4348 carX=0.5043 carZ=34.9 drawn=1442 updateMs=8.7 renderMs=0
+[CueDiag] L5_4100 f=354 s=4318.5 d=12.66 holding=False kmh=85 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.71
+[DriveDiag] L5_4100 f=354 t=11.80 s=4318.5 d=12.7 kmh=85 holding=False stargazing=False camPitch=4.66 camYaw=89.0 carY=0.4213 carX=0.4989 carZ=29.8 drawn=1420 updateMs=8.3 renderMs=0
+[CueDiag] L5_4100 f=355 s=4319.3 d=12.60 holding=False kmh=84 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.69
+[DriveDiag] L5_4100 f=355 t=11.83 s=4319.3 d=12.6 kmh=84 holding=False stargazing=False camPitch=4.75 camYaw=81.3 carY=0.4054 carX=0.4882 carZ=25.3 drawn=1411 updateMs=15.8 renderMs=0
+[CueDiag] L5_4100 f=356 s=4320.0 d=12.53 holding=False kmh=84 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.66
+[GraderDiag] L5_4100_f356: active=True pattern=Chase speed=18.1 blade=0.00 ripper=0.00 strike=-12.62 carLocal=(6.2,23.6) Wheel.FL=297,177,180 Wheel.FR=297,177,180 Wheel.RL=297,180,180 Wheel.RR=297,180,180 Wheel.RL2=297,180,180 Wheel.RR2=297,180,180 Blade@(0.00,0.66,0.80) rot(0,0,0) BladeDust@(0.00,-0.56,-0.60) rot(321,180,0) Ripper@(0.00,0.98,-3.29) rot(0,0,0) | BladeDust: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=False | Spoil: count=0 playing=True rate=0.0 cull=AlwaysSimulate visible=False
+[DriveDiag] L5_4100 f=356 t=11.87 s=4320.0 d=12.5 kmh=84 holding=False stargazing=False camPitch=4.76 camYaw=71.4 carY=0.3887 carX=0.4703 carZ=21.6 drawn=1410 updateMs=22.2 renderMs=18301
+[CueDiag] L5_4100 f=357 s=4320.8 d=12.44 holding=False kmh=84 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.63
+[DriveDiag] L5_4100 f=357 t=11.90 s=4320.8 d=12.4 kmh=84 holding=False stargazing=False camPitch=4.58 camYaw=59.5 carY=0.3752 carX=0.4454 carZ=18.9 drawn=1423 updateMs=17.3 renderMs=0
+[CueDiag] L5_4100 f=358 s=4321.6 d=12.34 holding=False kmh=83 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.60
+[DriveDiag] L5_4100 f=358 t=11.93 s=4321.6 d=12.3 kmh=83 holding=False stargazing=False camPitch=4.07 camYaw=46.5 carY=0.3699 carX=0.4194 carZ=17.5 drawn=1425 updateMs=15.6 renderMs=0
+[CueDiag] L5_4100 f=359 s=4322.4 d=12.21 holding=False kmh=83 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.56
+[DriveDiag] L5_4100 f=359 t=11.97 s=4322.4 d=12.2 kmh=83 holding=False stargazing=False camPitch=3.31 camYaw=34.1 carY=0.3733 carX=0.4010 carZ=17.2 drawn=1418 updateMs=22.4 renderMs=0
+[EventDiag] L5_4100 f=360 s=4322.7 type=Prompt text=swipe value=0.80
+[CueDiag] L5_4100 f=360 s=4323.1 d=12.07 holding=False kmh=83 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.53
+[DriveDiag] L5_4100 f=360 t=12.00 s=4323.1 d=12.1 kmh=83 holding=False stargazing=False camPitch=2.57 camYaw=23.5 carY=0.3811 carX=0.3934 carZ=17.6 drawn=1402 updateMs=10.5 renderMs=0
+[CueDiag] L5_4100 f=361 s=4323.9 d=11.92 holding=False kmh=83 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.49
+[DriveDiag] L5_4100 f=361 t=12.03 s=4323.9 d=11.9 kmh=83 holding=False stargazing=False camPitch=2.04 camYaw=15.4 carY=0.3894 carX=0.3933 carZ=18.3 drawn=1378 updateMs=27.3 renderMs=0
+[EventDiag] L5_4100 f=362 s=4324.3 type=Prompt text=swipe value=0.80
+[CueDiag] L5_4100 f=362 s=4324.6 d=11.75 holding=False kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.45
+[DriveDiag] L5_4100 f=362 t=12.07 s=4324.6 d=11.7 kmh=82 holding=False stargazing=False camPitch=1.71 camYaw=9.6 carY=0.3966 carX=0.3967 carZ=19.1 drawn=1367 updateMs=26.5 renderMs=0
+[CueDiag] L5_4100 f=363 s=4325.4 d=11.56 holding=False kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.41
+[DriveDiag] L5_4100 f=363 t=12.10 s=4325.4 d=11.6 kmh=82 holding=False stargazing=False camPitch=1.51 camYaw=5.6 carY=0.4022 carX=0.4007 carZ=19.8 drawn=1348 updateMs=16.0 renderMs=0
+[CueDiag] L5_4100 f=364 s=4326.1 d=11.36 holding=False kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.37
+[DriveDiag] L5_4100 f=364 t=12.13 s=4326.1 d=11.4 kmh=82 holding=False stargazing=False camPitch=1.36 camYaw=3.0 carY=0.4065 carX=0.4043 carZ=20.3 drawn=1341 updateMs=9.4 renderMs=0
+[CueDiag] L5_4100 f=365 s=4326.8 d=11.15 holding=False kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.33
+[DriveDiag] L5_4100 f=365 t=12.17 s=4326.8 d=11.2 kmh=82 holding=False stargazing=False camPitch=1.23 camYaw=1.4 carY=0.4095 carX=0.4071 carZ=20.7 drawn=1337 updateMs=13.7 renderMs=0
+[CueDiag] L5_4100 f=366 s=4327.6 d=10.93 holding=False kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.30
+[DriveDiag] L5_4100 f=366 t=12.20 s=4327.6 d=10.9 kmh=82 holding=False stargazing=False camPitch=1.15 camYaw=0.6 carY=0.4117 carX=0.4092 carZ=20.9 drawn=1329 updateMs=22.2 renderMs=0
+[CueDiag] L5_4100 f=367 s=4328.3 d=10.69 holding=False kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.26
+[DriveDiag] L5_4100 f=367 t=12.23 s=4328.3 d=10.7 kmh=82 holding=False stargazing=False camPitch=1.12 camYaw=0.2 carY=0.4132 carX=0.4107 carZ=21.0 drawn=1334 updateMs=26.9 renderMs=0
+[CueDiag] L5_4100 f=368 s=4329.0 d=10.45 holding=False kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.22
+[DriveDiag] L5_4100 f=368 t=12.27 s=4329.0 d=10.5 kmh=82 holding=False stargazing=False camPitch=1.12 camYaw=0.0 carY=0.4143 carX=0.4119 carZ=21.0 drawn=1340 updateMs=23.3 renderMs=0
+[CueDiag] L5_4100 f=369 s=4329.7 d=10.20 holding=False kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.18
+[DriveDiag] L5_4100 f=369 t=12.30 s=4329.7 d=10.2 kmh=82 holding=False stargazing=False camPitch=1.11 camYaw=0.0 carY=0.4151 carX=0.4127 carZ=21.0 drawn=1350 updateMs=2.0 renderMs=0
+[CueDiag] L5_4100 f=370 s=4330.4 d=9.94 holding=False kmh=82 active=False waited=0.47 timeScale=1.00 tap=False drifting=False yawRate=-0.15
+[CueDiag] L5_4100 stop at s=4330.4 f=370
+[LookCapture] done: 0 frames, 0 failed
