@@ -284,8 +284,12 @@ def to_object(mesh, name):
     return obj
 
 
-def impostor(mesh, centre, width, height, uv):
-    """The far tree: three crossed upright cards through its middle, each showing the picture of the whole tree."""
+def impostor(mesh, centre, width, height, uv, canopy=False):
+    """The far plant: three crossed upright cards through its middle, each showing the picture of the whole plant.
+    A tree's normals bend out from its crown's middle, so it is lit round like a crown. A ``canopy`` (corn, a run of
+    grass) stands side by side with its neighbours as one field: its normals point up, as its near version's do. Bent
+    out from each patch's middle, every patch was lit on one side and dark on the other, and a field's edge stood on
+    the horizon as a row of light and dark blocks (Unity tour, 14 Dec 2026)."""
     u0, v0, u1, v1 = uv
     for k in range(3):
         a = k * math.pi / 3
@@ -293,7 +297,7 @@ def impostor(mesh, centre, width, height, uv):
         idx = []
         for cx, cz, u, v in ((-1, 0, u0, v0), (1, 0, u1, v0), (1, 1, u1, v1), (-1, 1, u0, v1)):
             q = np.array([0.0, 0.0, 0.0]) + d * cx * width * 0.5 + np.array([0, 0, cz * height])
-            bent = q - np.array(centre)
+            bent = np.array([0.0, 0.0, 1.0]) if canopy else q - np.array(centre)
             bent /= np.linalg.norm(bent) + 1e-9
             idx.append(mesh.add(q, bent, (u, v), (1.0, 1.0, 1.0)))
         mesh.f.append(tuple(idx))
@@ -592,7 +596,7 @@ def build_corn_patch():
     leaves = to_object(near, "Leaves")
     uv, side = render_impostor(atlas, [leaves], 6.4, 2.9, size=256, at=(768, 0))
     far = Mesh()
-    impostor(far, centre, side, side, uv)
+    impostor(far, centre, side, side, uv, canopy=True)
     to_object(mid, "Leaves.LOD1")
     to_object(far, "Leaves.LOD2")
     save_atlas("corn_patch", atlas)
@@ -643,7 +647,7 @@ def grass_run(name, display, seed, plants, weights, clumps, place, card, imposto
     leaves = to_object(near, "Leaves")
     uv, side = render_impostor(atlas, [leaves], impostor_wh[0], impostor_wh[1], size=256, at=(768, 512))
     far = Mesh()
-    impostor(far, (0.0, 0.0, impostor_wh[1] * 0.46), side, side, uv)
+    impostor(far, (0.0, 0.0, impostor_wh[1] * 0.46), side, side, uv, canopy=True)
     to_object(mid, "Leaves.LOD1")
     to_object(far, "Leaves.LOD2")
     save_atlas(name, atlas)
