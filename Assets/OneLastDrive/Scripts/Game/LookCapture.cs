@@ -222,6 +222,7 @@ namespace OneLastDrive.Game
                         }
                         DiagPin(session);   // DIAG
                         session.Update(Time.captureDeltaTime, false);
+                        DiagLand(session, cam.Cam, post, null);   // DIAG
                         yield return null;
                         if (Time.realtimeSinceStartup - started > timeout) break;
                     }
@@ -266,6 +267,7 @@ namespace OneLastDrive.Game
                                 if (pick != null) DiagPick(session, cam.Cam, pick, w, h, frame);
                             }
                             string file = Path.Combine(outDir, frame + ".png");
+                            DiagLand(session, cam.Cam, post, frame);   // DIAG: -diagLand A..F
                             var dustCopies = DustDiagBefore(session, cam.Cam, frame);   // DIAG: -diagDust
                             File.WriteAllBytes(file, Render(cam.Cam, w, h));
                             DustDiagAfter(dustCopies, frame);   // DIAG
@@ -486,6 +488,61 @@ namespace OneLastDrive.Game
         }
 
         /// <summary>The camera's frame as the screen would get it, film and all, as a PNG.</summary>
+
+        // DIAG: -diagLand A..F, one change at a time, for the night land's brightness (14 Dec 2026). A as is; B no ground
+        // photos (_OLD_GroundOn 0); C the Sun off; D ambient sky and ground black; E every light but the Sun off; F
+        // ComicPostFX off. With a frame name it also prints the lighting the frame is drawn with.
+        private static Light DiagSun()
+        {
+            if (RenderSettings.sun != null) return RenderSettings.sun;
+            Light best = null;
+            foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (l.type == LightType.Directional && (best == null || l.intensity > best.intensity)) best = l;
+            return best;
+        }
+
+        private void DiagLand(DriveSession session, Camera cam, ComicPostFX post, string frame)
+        {
+            string v = Arg("-diagLand");
+            if (v == null) return;
+            var sun = DiagSun();
+            if (v == "B") Shader.SetGlobalVector("_OLD_GroundOn", Vector4.zero);
+            if (v == "C" && sun != null) sun.enabled = false;
+            if (v == "D") { Shader.SetGlobalColor("_OLD_AmbientSky", Color.black); Shader.SetGlobalColor("_OLD_AmbientGround", Color.black); }
+            if (v == "E") foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l != sun && l.enabled) l.enabled = false;
+            if (v == "F" && post != null) post.enabled = false;
+            if (frame == null) return;
+            var ci = CultureInfo.InvariantCulture;
+            string V4(Vector4 x) => string.Format(ci, "({0:0.0000}, {1:0.0000}, {2:0.0000}, {3:0.0000})", x.x, x.y, x.z, x.w);
+            var sb = new StringBuilder();
+            sb.Append($"[LandDiag] {frame} variant {v}\n");
+            if (sun != null) sb.Append($"  Sun '{sun.name}' enabled {sun.enabled} color {V4(sun.color)} intensity {sun.intensity.ToString("0.0000", ci)} colour x intensity linear {V4(sun.color.linear * sun.intensity)}\n");
+            else sb.Append("  Sun: none found\n");
+            sb.Append($"  lightsUseLinearIntensity {UnityEngine.Rendering.GraphicsSettings.lightsUseLinearIntensity} colorSpace {QualitySettings.activeColorSpace} camera allowHDR {cam.allowHDR} post enabled {(post != null ? post.enabled.ToString() : "none")}\n");
+            foreach (var n in new[] { "_OLD_AmbientSky", "_OLD_AmbientGround", "_OLD_FogColor", "_OLD_FogParams", "_OLD_LandDetail", "_OLD_GroundOn", "_OLD_Wet" })
+                sb.Append($"  {n} {V4(Shader.GetGlobalVector(n))}\n");
+            sb.Append($"  _OLD_RimStrength {Shader.GetGlobalFloat("_OLD_RimStrength").ToString("0.0000", ci)}\n");
+            var crop = Shader.GetGlobalVectorArray("_OLD_CropBase");
+            if (crop == null) sb.Append("  _OLD_CropBase: not set\n");
+            else for (int i = 0; i < crop.Length; i++) sb.Append($"  _OLD_CropBase[{i}] {V4(crop[i])}\n");
+            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+                if (l.enabled && l.gameObject.activeInHierarchy)
+                    sb.Append($"  light '{l.name}' {l.type} intensity {l.intensity.ToString("0.0000", ci)} color {V4(l.color)} range {l.range.ToString("0.0", ci)} cullingMask {l.cullingMask}\n");
+            var land = GameObject.Find("Land");
+            if (land == null) sb.Append("  Land: not found\n");
+            else
+            {
+                var mrs = land.GetComponentsInChildren<MeshRenderer>(true);
+                sb.Append($"  Land MeshRenderers {mrs.Length}\n");
+                for (int i = 0; i < Mathf.Min(4, mrs.Length); i++)
+                {
+                    var m = mrs[i].sharedMaterial;
+                    sb.Append($"  land[{i}] '{mrs[i].name}' enabled {mrs[i].enabled} material '{(m != null ? m.name : "none")}' shader '{(m != null && m.shader != null ? m.shader.name : "none")}'\n");
+                }
+            }
+            Debug.Log(sb.ToString());
+        }
+
         private static byte[] Render(Camera cam, int w, int h)
         {
             var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB,
