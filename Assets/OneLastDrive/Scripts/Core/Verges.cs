@@ -54,6 +54,10 @@ namespace OneLastDrive.Core
                 var loc = def.Track.Locate(new Vector2(w.X, w.Z), default);
                 return !(loc.Valid && loc.Path != 0 && MathF.Abs(loc.D) < def.Track.Paths[loc.Path].HalfWidth + def.Track.Paths[loc.Path].Shoulder + 1f);
             }
+            // Nothing along a bridge: its deck runs on past the road's shoulder, and the grass there stood on it, in tufts
+            // between the lane and the railing of page 3's truss (Unity tour4, 14 Dec 2026). Each piece is still drawn
+            // from its sequence, so the grass past a bridge stays where it was.
+            bool Bridged(float s) => land.BridgeAt(s) != null;
             for (float s = 2f; s < main.Length - 2f; s += tallStep)
             {
                 var f = main.Sample(s);
@@ -65,7 +69,8 @@ namespace OneLastDrive.Core
                     var w = main.WorldAt(s, d);
                     if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;  // a town, a prop, a detour's own road, a bend
                     float yaw = f.Yaw * MathX.Rad2Deg + rng.Range(-12f, 12f) + (rng.Chance(0.5f) ? 180f : 0f);
-                    pieces.Add(new ScenePiece(tall, w.X, w.Z, yaw, scrub ? rng.Range(0.6f, 1.2f) : rng.Range(0.8f, 1.2f)));
+                    float scale = scrub ? rng.Range(0.6f, 1.2f) : rng.Range(0.8f, 1.2f);
+                    if (!Bridged(s)) pieces.Add(new ScenePiece(tall, w.X, w.Z, yaw, scale));
                 }
             }
             // The short grass: patches 2 m by 1.6 m, about one every 1.8 m along and 1.5 m out, from the shoulder's
@@ -81,7 +86,8 @@ namespace OneLastDrive.Core
                         float d = side * (edge + out_ + rt.Range(-0.4f, 0.4f));
                         var w = main.WorldAt(s + rt.Range(-0.7f, 0.7f), d);
                         if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;
-                        pieces.Add(new ScenePiece(low, w.X, w.Z, f.Yaw * MathX.Rad2Deg + rt.Range(0f, 360f), rt.Range(0.7f, 1.25f)));
+                        float yaw = f.Yaw * MathX.Rad2Deg + rt.Range(0f, 360f), scale = rt.Range(0.7f, 1.25f);
+                        if (!Bridged(s)) pieces.Add(new ScenePiece(low, w.X, w.Z, yaw, scale));
                     }
             }
             // At the fence line, every few hundred metres, from a sequence of its own (the grass stays where it was).
@@ -101,15 +107,15 @@ namespace OneLastDrive.Core
                     float yaw = rf.Range(0f, 360f), pick = rf.Value();
                     var tree = saguaro ? (SceneryPlan.SaguaroKind(Noise.Value2D(w.X * 0.37f, w.Z * 0.37f, 77) * 0.5f + 0.5f), 0.85f + 0.3f * pick)
                              : style == LandStyle.Coast ? SceneryPlan.OpenTree(style, pick) : ("tree_cedar", 0.6f + 0.55f * pick);
-                    pieces.Add(new ScenePiece(tree.Item1, w.X, w.Z, yaw, tree.Item2));
+                    if (!Bridged(s)) pieces.Add(new ScenePiece(tree.Item1, w.X, w.Z, yaw, tree.Item2));
                     continue;
                 }
                 int n = rf.Range(1, 4);
                 for (int i = 0; i < n; i++)
                 {
                     float a = rf.Range(0f, MathX.Pi * 2f), r = i == 0 ? 0f : rf.Range(1.1f, 2.6f);
-                    pieces.Add(new ScenePiece("rock_granite", w.X + MathF.Cos(a) * r, w.Z + MathF.Sin(a) * r, rf.Range(0f, 360f),
-                        i == 0 ? rf.Range(0.7f, 1.2f) : rf.Range(0.4f, 0.8f)));
+                    float yaw = rf.Range(0f, 360f), scale = i == 0 ? rf.Range(0.7f, 1.2f) : rf.Range(0.4f, 0.8f);
+                    if (!Bridged(s)) pieces.Add(new ScenePiece("rock_granite", w.X + MathF.Cos(a) * r, w.Z + MathF.Sin(a) * r, yaw, scale));
                 }
             }
             return pieces;
