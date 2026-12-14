@@ -2,12 +2,12 @@
   "name": "store_low",
   "kit": "route66",
   "display_name": "One-Storey Shop",
-  "size": [14.16, 5.54, 17.551],
+  "size": [14.44, 5.54, 17.551],
   "nodes": {
     "Body": [0.0, 0.0, 0.0],
     "Front": [0.0, 0.0, 9.7755]
   },
-  "triangles": 1316,
+  "triangles": 2172,
   "footprint": [14.0, 16.0],
   "category": "building",
   "solid": true,

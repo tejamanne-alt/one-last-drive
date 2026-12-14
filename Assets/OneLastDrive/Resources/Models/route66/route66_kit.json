@@ -368,28 +368,28 @@
     {
       "name": "store_brick",
       "display_name": "Brick Store",
-      "size": [8.16, 8.94, 19.551],
+      "size": [8.44, 8.94, 19.551],
       "footprint": [8.0, 18.0],
       "category": "building"
     },
     {
       "name": "store_buff",
       "display_name": "Buff Brick Store",
-      "size": [10.16, 8.94, 20.29],
+      "size": [10.44, 8.94, 20.29],
       "footprint": [10.0, 20.0],
       "category": "building"
     },
     {
       "name": "store_corner",
       "display_name": "Corner Block",
-      "size": [12.16, 12.34, 23.551],
+      "size": [12.44, 12.34, 23.551],
       "footprint": [12.0, 22.0],
       "category": "building"
     },
     {
       "name": "store_low",
       "display_name": "One-Storey Shop",
-      "size": [14.16, 5.54, 17.551],
+      "size": [14.44, 5.54, 17.551],
       "footprint": [14.0, 16.0],
       "category": "building"
     },
@@ -424,14 +424,14 @@
     {
       "name": "stucco_shop",
       "display_name": "Stucco Shop",
-      "size": [12.16, 5.54, 17.551],
+      "size": [12.44, 5.54, 17.551],
       "footprint": [12.0, 16.0],
       "category": "building"
     },
     {
       "name": "stucco_block",
       "display_name": "Stucco Block",
-      "size": [10.16, 8.94, 19.551],
+      "size": [10.44, 8.94, 19.551],
       "footprint": [10.0, 18.0],
       "category": "building"
     },

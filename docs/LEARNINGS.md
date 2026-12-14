@@ -590,6 +590,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* test a footprint by its shape, not a circle round it, wherever things are meant to stand close together.
 - *Covers:* every town (pages 1, 7 and 9, and Springfield). Page 1's South Side is not a downtown, so its gaps of 4 to 14 m stay, and the stores' side walls show there and at every block's end (see the store models). Seen in the preview. Not yet seen in Unity.
 
+**G27. Bare side walls on the stores (14 Dec 2026).**
+- *What:* in Unity's tour, page 1's stores showed the road side walls of plain brick or render, 16 to 22 m long with nothing on them, the biggest blank shapes in the town.
+- *Why:* `store()` in `tools/blender/r66_town.py` built the sides as party walls, as if a neighbour always stood against them. A small town has gaps between its shops, and every block ends at a cross street, so the sides show.
+- *Fix:* each side wall has the parapet stepping down toward the back in two steps over the roof's fall, a shop window round the front corner with its kick plate, a high storeroom window, a side door toward the back, the upper floors' windows (built the cheap way, since they are seen from further off), and a downspout with its leader head down the back corner. The six stores built by `store()` were rebuilt: store_brick, store_buff, store_corner, store_low, stucco_shop and stucco_block. Each has about 1.7 to 2 times the triangles it had (store_corner 2,206 to 3,826) and is 0.28 m wider over its downspouts, inside its lot's margin.
+- *Rule:* model every face of a building that a gap or a corner can show, and look at the town from the road, not only at the building's front.
+- *Covers:* the stores on pages 1 and 9 and in Springfield. The houses, the church and page 7's adobe were not changed. Seen in the preview (page 1 at 368 m). Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

@@ -2,12 +2,12 @@
   "name": "store_brick",
   "kit": "route66",
   "display_name": "Brick Store",
-  "size": [8.16, 8.94, 19.551],
+  "size": [8.44, 8.94, 19.551],
   "nodes": {
     "Body": [0.0, 0.0, 0.0],
     "Front": [0.0, 0.0, 10.7755]
   },
-  "triangles": 1542,
+  "triangles": 2798,
   "footprint": [8.0, 18.0],
   "category": "building",
   "solid": true,

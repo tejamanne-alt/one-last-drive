@@ -313,6 +313,8 @@ Props stand on `Track.PropGround`: the road's surface on the road, the simulatio
 Each `TownZone` (`Adobe`: built in adobe, as page 7's Old Town; `Coastal`: Los Angeles's stucco under red tile, shops with awnings and palms in the yards, since 14 Dec 2026): a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
 own businesses, detours and cross streets leave room; cross streets every 90 m and back streets parallel to the
 highway; rows of stores and frame houses on lawns behind, a yard tree here and there, one church, street lights.
+Each building's lot is its footprint, 0.25 m bigger all round, so a downtown's stores stand shoulder to shoulder, 0.5 to
+3 m apart, as a Main Street's do (LEARNINGS G26); a small town's shops and houses keep gaps of 4 to 14 m.
 Springfield is a downtown 800 m long; Oklahoma's Hollis Bend is a few blocks at the motel.
 
 ## The models
@@ -320,7 +322,9 @@ Springfield is a downtown 800 m long; Oklahoma's Hollis Bend is a few blocks at 
 Built from parts like the rest of the route66 kit: `tools/blender/r66_land.py` (grain bin, stave silo, machine
 shed, round hay bale, wind turbine, pumpjack, yard light) and `tools/blender/r66_town.py` (four stores, two houses,
 a church, Los Angeles's two stucco houses, stucco shop and two-storey stucco block, and Old Town's four Pueblo
-Revival buildings: a shop under its portal, a two-storey block over a terrace, two casitas). See [ASSET_CONTRACT.md](ASSET_CONTRACT.md) and `docs/previews/route66.png`.
+Revival buildings: a shop under its portal, a two-storey block over a terrace, two casitas). A store's side walls,
+seen at every gap and block's end, have their parapet stepping down toward the back, a shop window round the front
+corner, a storeroom window, a side door, the upper floors' windows and a downspout (LEARNINGS G27). See [ASSET_CONTRACT.md](ASSET_CONTRACT.md) and `docs/previews/route66.png`.
 
 ## Seeing it without Unity
 
