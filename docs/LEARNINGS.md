@@ -560,21 +560,28 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Why:* the bridges are two-sided quads in Core's winding, which is Unity's. The preview's GL front face is set for the baked models, which are wound the other way, so it culled the face toward the camera and drew its back twin, whose normal faces away: no sun, the wrong side's fill, and the full rim light. Mirroring z for GL doesn't change a triangle's turn on screen, so the setting that suits one source is wrong for the other. Unity was right: steel of sRGB 0.25 is near black under the rain's fill light.
 - *Fix:* the preview turns each bridge triangle before drawing (`render_look.py`), and the steel is repainted to frame 3's blue-grey, sRGB (0.6, 0.63, 0.66) (`BridgeFrame.Steel`).
 - *Rule:* when the preview and Unity disagree on one kind of mesh only, suspect how that mesh reaches the preview (its winding, normals or material) before the light. Check a two-sided mesh in the preview from the side that should be lit.
-- *Covers:* page 3's truss and rails; page 1's Skyway parapets, which the preview had drawn from behind as well. Seen in the preview (truss L* 3 before the repaint, matching Unity; then mid grey). Seen in Unity (truss check, 14 Dec 2026): the truss is L* 13 in the middle, from 0.6; page 1 is unchanged. The rails, then paler than the truss, now share its paint (not yet seen in Unity).
+- *Covers:* page 3's truss and rails; page 1's Skyway parapets, which the preview had drawn from behind as well. Seen in the preview (truss L* 3 before the repaint, matching Unity; then mid grey). Seen in Unity (truss check, 14 Dec 2026): the truss is L* 13 in the middle, from 0.6; page 1 is unchanged. The rails, then paler than the truss, now share its paint: seen in Unity (diag/g5, 14 Dec 2026), both railings blue-grey with the truss at 3240 and 3960 m.
 
 **G23. Grass laid over page 5's road (14 Dec 2026).**
 - *What:* in Unity's tour, page 5's trackside camera at 1144 m looked down on a road crossed by big grass triangles with straight edges, one under the car, the centre line running under them.
 - *Why:* the land's tiles leave a hole along the road, where the strip beside it is drawn, except past the road's ends. Earlier the same day, to close the sky seen through the hole at page 5's start (a963e65), "past an end" became "beyond the end's plane". Page 5's road is a loop that comes back east beside its way out, so the plane of its end took in 62% of the road: there the tiles were drawn whole, and the land showed through the road wherever it rose above it.
 - *Fix:* a point is past an end only where that end is the road's nearest stretch and the point lies beyond it (`LandTiles.PastEnds`, from the nearest road sample's `MainS`). The preview gained a `bend` view, SideRig's trackside camera, which showed the fault and its fix.
 - *Rule:* a test of "before the start" or "past the end" must ask which stretch of road is nearest, never a plane or a distance alone: roads loop, double back and run beside themselves. Check a change to the land's hole from a camera that looks down on the road.
-- *Covers:* page 5 (62% of its road); page 2 had 4 points of 1,098 taken; the other pages none. Seen in the preview. Not yet seen in Unity.
+- *Covers:* page 5 (62% of its road); page 2 had 4 points of 1,098 taken; the other pages none. Seen in the preview. Seen in Unity (diag/g5 on 4a2089d, 14 Dec 2026): at 1144 m the grass across the road is gone and the road is one band of asphalt.
 
 **G24. Grass growing on page 3's bridge (14 Dec 2026).**
 - *What:* in Unity's tour, tufts of dry grass stood on the Chain of Rocks deck, between the lane and the railing, where the bridge crosses dry land (page 3 at 3960 m).
 - *Why:* the verges are planted the length of the road, a few metres out from the shoulder, and kept off water, towns and props, but not off bridges. Out there the deck is still wider than the road, so the tufts stood on it.
 - *Fix:* `Verges.Plan` plants nothing where `Landscape.BridgeAt` finds a bridge. Each piece is still drawn from its random sequence, so the grass past a bridge stays where it was.
 - *Rule:* anything planted along the road asks whether that stretch is a bridge, as it asks about water and towns.
-- *Covers:* every page's verge grass, tufts, fence-line trees and stones along a bridge (page 3 had 9,588 tufts and 868 tall grasses along its bridge). Seen in the preview. Not yet seen in Unity.
+- *Covers:* every page's verge grass, tufts, fence-line trees and stones along a bridge (page 3 had 9,588 tufts and 868 tall grasses along its bridge). Seen in the preview. Seen in Unity (diag/g5 on d4682ae, 14 Dec 2026): page 3's deck at 3960 m has no tufts.
+
+**G25. Page 1's road nearly black in the golden hour (14 Dec 2026).**
+- *What:* in Unity's tour, page 1's road by the car was L* 0.3 to 1.2 under an L* 67 to 74 sky, at 368, 1012, 2530 and 3312 m. Frame 1's road is 37 and its car 22; the other pages' roads were 3 to 48.
+- *Why:* with the sun 4 degrees up and the corn's shadow across the road, the road is lit by the fill alone, and page 1's fill, #7E6E78, had been tuned before the globals went linear (G17). Pages 4 to 7 were retuned for that; page 1 was missed.
+- *Fix:* page 1's fill in `Palette` ("chicago") is #CAB0C0, the same lilac 1.6 times as bright. In the preview the near road went from 3 to 15, the road further on from 7 to 26, the car from 17 to 22 and the corn's shade from 15 to 32.
+- *Rule:* when a global changes how light is sent, re-measure every page's look, not only the ones that look wrong at the time, and compare each with its colour-script frame.
+- *Covers:* page 1. Seen in the preview. Not yet seen in Unity; Unity crushed this page's darks harder than the preview did, so the road may still read darker there.
 
 ## H. Audio
 
