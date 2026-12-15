@@ -608,6 +608,7 @@ namespace OneLastDrive.Game
             const float dt = 1f / 30f;
             foreach (var id in new[] { $"l{level}_intro", $"l{level}_outro" })
             {
+                if (Arg("-diagStoryIds") != null && Array.IndexOf(Arg("-diagStoryIds").Split(','), id) < 0) continue;   // DIAG: e.g. only the outro, shot at the level's end
                 var pages = Cutscenes.For(id, bond);
                 if (pages == null || pages.Count == 0) { Debug.Log($"[StoryDiag] {id}: no pages at bond {bond}"); continue; }
                 // Layout: panels inside the page and not overlapping.
