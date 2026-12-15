@@ -201,9 +201,10 @@ float OLD_HeapLump(float3 rn, float3 c, float R, float H, float h, float seed, f
     float D = length(p0);
     if (t0 <= 0.0 || D > 1.2 * R) return 0.0;
     // The outline's lumps: billowed noise over the way out from the middle, rounded crowns with sharp creases between,
-    // in two sizes; the sides and top bulge with them, the base hardly.
+    // in two sizes; the sides and top bulge with them, the base's edge less, scalloped. (Hardly at all, the base seen
+    // from under it was a smooth ellipse, a plate's: page 8 looking up, 15 Dec 2026.)
     float3 u = p0 / max(D, 1e-3);
-    float Rs = R * (0.86 + 0.3 * OLD_HeapBillow(u, seed) * saturate(u.y * 1.5 + 0.7));
+    float Rs = R * (0.86 + 0.3 * OLD_HeapBillow(u, seed) * lerp(0.45, 1.0, saturate(u.y * 1.5 + 0.7)));
     float w = max(pa * t0, 0.012 * R);      // the edge's softness: a pixel, or the heap's own fringe
     float cover = smoothstep(w, -w, D - Rs);
     if (cover <= 0.0) return 0.0;
@@ -214,12 +215,20 @@ float OLD_HeapLump(float3 rn, float3 c, float R, float H, float h, float seed, f
     cover *= smoothstep(-w, w, rn.y * tout - h);
     if (tin < tb)
     {
-        // Through the flat base: darkest in its middle, its edge rounding up into the sides (flat to the edge, each
-        // heap stood on a smooth grey plate like a hat's brim).
+        // Through the flat base, lump how light it is there: dark under the heap's thick middle, in soft blotches
+        // where the cloud over it is thicker, and seen from well under it paler toward its thin edge, where it rounds
+        // up into the sides. (Even all over to a crisp edge, a heap seen from under it stood on a smooth grey plate, a
+        // cake on a dish: page 8 looking up at 1,500 m, 15 Dec 2026. Its measure out from the middle is over R, the
+        // same every way: over the outline's lumped Rs, its shade fanned out in spokes. Blotched by the billows, their
+        // creases drew dark rings. Seen low, the view through the edge runs on into the whole heap: paler there, each
+        // grey base had a pale lip under it, a saucer's, from the chase camera.)
         t = tb;
         float3 e = rn * tb - c;
-        lump = smoothstep(0.5, 1.0, length(float3(e.x, e.y * k, e.z)) / Rs);
-        nrm = normalize(float3(e.x, 0.0, e.z) / max(length(e.xz), 1e-3) * lump * 0.8 - float3(0.0, 1.0 - lump * 0.6, 0.0));
+        float3 b = float3(e.x, seed * 9.0, e.z) / R;
+        float blot = OLD_SkyNoise3(b * 1.7) * 0.65 + OLD_SkyNoise3(b * 4.1 + 3.7) * 0.35;
+        float edge = smoothstep(0.4, 0.85, length(e.xz) / R + 0.3 * (blot - 0.5));   // (its blotches run out into it)
+        lump = lerp(0.1 + 0.6 * blot, 1.0, edge * smoothstep(0.3, 0.6, rn.y));
+        nrm = normalize(float3(e.x, 0.0, e.z) / max(length(e.xz), 1e-3) * edge * 0.8 - float3(0.0, 1.0 - edge * 0.6, 0.0));
     }
     else
     {
@@ -242,6 +251,8 @@ float3 OLD_HeapShade(float3 rn, float t, float3 n, float lump, float rim, float 
     // (The creases fade out low down: the bulge over the base, seen from under it, drew them as spokes.)
     float rise = saturate((rn.y * t - h) / top);
     float k = saturate(dot(n, sd) * 0.55 + 0.5) * lerp(0.45, 1.0, rise) * lerp(1.0, lerp(0.72, 1.0, lump), saturate(rise * 2.5));
+    // Met on its base (at h), lump is how light the base is there.
+    if (abs(rn.y * t - h) < 1.0) under *= lerp(0.72, 1.04, lump);
     return lerp(under, lit, k) + _DiscColor.rgb * pow(saturate(dot(rn, sd)), 8.0) * rim * 1.2 * sunSide;
 }
 
