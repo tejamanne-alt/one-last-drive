@@ -82,10 +82,18 @@ On tight bends:
     next over a few metres, its bushes thinning with it. (Unwarped and picked at a line, they were smooth ovals of flat
     colour from the high camera; LEARNINGS G41.) There are no field edges or gravel roads (`_OLD_LandDetail.w` in the
     shader).
-  - **Scrub.** The shader dots dark olive scrub over the ground, thick as the crop's mottle says. The further off and
-    the flatter the view, the more ground it covers, up to two thirds, as standing bushes hide the ground between them.
-    It measures by the pixel's footprint along the ground's longer axis: along one axis only, a road running with the
-    grid seen side-on measured near at every distance, and the scrub drew as streaks.
+  - **Scrub** (`OLD_Scrub` in `ComicGroundPaint.cginc`). One bush to a cell 2.6 m across (2.1 m on the coast), set
+    anywhere in it, 0.6 to 1.7 m round with a ragged edge, olive in the scrub cover's own colour (open country's first
+    cover is its scrub). A slow noise thins the bushes to clearings and thickens them to stands, as the cover's mottle
+    says. Each bush is a ball of leaves standing on the ground, traced along the view so it hides the ground behind
+    it, and along the sun so it casts its shadow (only on ground the sun reaches). Close by, the leaves are clusters,
+    darker low down. A bush under eight pixels across fades out, gone at four (the print inks anything that small and
+    dark as a solid speck), and from 7 to 20 cm a pixel the bushes hand over to their share of the ground: the
+    flatter the view, the more they cover, up to two thirds, as standing bushes hide the ground between them. Seen
+    lower than about 40 degrees, the bushes are their share at any distance. The footprint is taken along the
+    ground's longer axis: along one axis only, a road running with the grid seen side-on measured near at every
+    distance, and the scrub drew as streaks. Cleared on the highway's verge, in towns, on lawns and on bare rock.
+    (It was a value noise cut at its middle, and from the high camera page 8 read as leopard print; LEARNINGS G47.)
   - **Rock.** The red buttes' sides are cliffs, three times as steep as the plains'. `LandDef.ButteFrom` brings them
     nearer than the plains' 700 m (page 8's are 400 m off).
   - **Canyon** (`LandDef.CanyonFrom`, `CanyonTo`, `CanyonHeight`; page 8's Black Canyon). Along a stretch of the main
@@ -130,7 +138,8 @@ On tight bends:
     streak runs straight down whichever way a wall faces: the detail is worked out along x and along z and blended
     by the face's turn. Every detail fades to its average where it would be under a couple of pixels.
   - **No camouflage.** The land's large mottle patches are off in open desert; they drew as camouflage there. The scrub
-    is a metre across, not two, so it averages into a dark carpet with distance and doesn't run into blotches.
+    is single bushes, not a cut noise, so it averages into an even olive tone with distance and never runs into
+    blotches.
   - **Horizon.** Red cliffs in three rings, hazed blue far off, 250 to 320 m high with broken, craggy rims. At 120 to
     160 m they stood as a low flat band in the Unity check. `LandDef.RangeFrom`, `RangeTo` and `RangeHeight` add a
     mountain range behind them between two bearings, lit as slopes, not walls: page 7's Sandias, 650 m high on the

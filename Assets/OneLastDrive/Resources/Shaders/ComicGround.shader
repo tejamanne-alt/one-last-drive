@@ -66,11 +66,11 @@ Shader "OneLastDrive/ComicGround"
     float4 fragGround(v2f i) : SV_Target
     {
         float3 N = normalize(i.worldNormal);
-        float ink, water;
-        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, i.road, N, ink, water);
-        float fog = i.fog;
-        float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
+        float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
+        float ink, water;
+        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, i.road, L, V, N, ink, water);
+        float fog = i.fog;
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
         float3 col = OLD_ShadeSurface(albedo, N, V, L, _LightColor0.rgb, atten, OLD_GroundWater(OLD_Material(6.0), water), 6.0);
         // The fields' edges in ink, thinning into the haze.
@@ -82,10 +82,10 @@ Shader "OneLastDrive/ComicGround"
     float4 fragGroundAdd(v2f i) : SV_Target
     {
         float3 N = normalize(i.worldNormal);
-        float ink, water;
-        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, i.road, N, ink, water);
-        float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
+        float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
+        float ink, water;
+        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, i.road, L, V, N, ink, water);
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
         float3 col = OLD_ShadeAddSurface(albedo, N, V, L, _LightColor0.rgb, atten, OLD_GroundWater(OLD_Material(6.0), water));
         col *= 1.0 - i.fog;

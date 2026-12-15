@@ -9,9 +9,9 @@ float4 main(PSIn i) : SV_Target
 {
     float3 N = normalize(i.wn);
     float ink, water;
-    float3 albedo = OLD_PaintGround(i.wp, i.mask, i.road, N, ink, water);
-    float fog = OLD_FogAmountAt(i.wp, _CamPos.xyz);
     float3 V = normalize(_CamPos.xyz - i.wp);
+    float3 albedo = OLD_PaintGround(i.wp, i.mask, i.road, normalize(_LightDir.xyz), V, N, ink, water);
+    float fog = OLD_FogAmountAt(i.wp, _CamPos.xyz);
     float3 col = OLD_ShadeSurface(albedo, N, V, normalize(_LightDir.xyz), _LightCol.rgb, OLD_PreviewShadow(i.wp), OLD_GroundWater(OLD_Material(6.0), water), 6.0);
     col = lerp(col, _OLD_InkColor.rgb, ink * 0.5 * (1.0 - fog));
     col = lerp(col, _OLD_FogColor.rgb, fog);
