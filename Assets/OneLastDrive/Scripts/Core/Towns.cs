@@ -124,11 +124,12 @@ namespace OneLastDrive.Core
         /// now and then a block left a park. A tree in front of most rows within 900 m of the road, where they tell. Each
         /// model is a whole block side or a works, so a city 3 km across is a few thousand pieces. (Frame 1 has streets
         /// of brick from the Skyway to the towers, where page 1's panel showed green fields: review of 14 Dec 2026.)
-        /// On the coast (page 9's Los Angeles) the same grid in stucco: Spanish bungalows in most blocks, two-storey
-        /// apartments over their carports in some, a strip of shops down each side of the half-mile boulevards, no works
+        /// On the coast (page 9's Los Angeles) the same grid in stucco: Spanish bungalows in most blocks (two rows of them,
+        /// under tile, shingle and flat roofs), fifties ranch houses in some, two-storey apartments over their carports in
+        /// others, a pool in some back yards, a strip of shops down each side of the half-mile boulevards, no works
         /// (the sea is its "river"), and fan palms lining the boulevards and some streets out to 1100 m, in pairs within 600 m,
         /// and here and there one alone. (From the high camera page 9's town was 160 m of houses in golden grass, where the basin
-        /// is city to the hills; 15 Dec 2026.)
+        /// is city to the hills; 15 Dec 2026. Then one row of red tile roofs repeated to the hills, in bare yards.)
         /// </summary>
         private void LayCity()
         {
@@ -189,8 +190,13 @@ namespace OneLastDrive.Core
                                 along += RowStep * 0.5f;
                             }
                             else if (coast)
-                                model = boulevard ? "city_la_shops"
-                                      : hood + (r - 0.5f) * 0.6f < 0.12f ? "city_la_bungalows" : "city_la_apartments";
+                            {
+                                // Ranch tracts where the neighbourhood runs low, apartments where it runs high, the
+                                // bungalows' two rows between, mixed block side by block side.
+                                float v = hood + (r - 0.5f) * 0.6f;
+                                model = boulevard ? "city_la_shops" : v >= 0.12f ? "city_la_apartments" : v < -0.3f ? "city_la_ranch"
+                                      : Landscape.Hash12(cu * 0.83f + k + seed, cv * 3.7f - side) < 0.5f ? "city_la_bungalows" : "city_la_bungalows_b";
+                            }
                             else if ((((cv & 3) == 0 && k == 0) || ((cv & 3) == 3 && k == 3))
                                      && (((cu & 7) == 0 && side < 0) || ((cu & 7) == 7 && side > 0) || r < 0.12f))
                             {

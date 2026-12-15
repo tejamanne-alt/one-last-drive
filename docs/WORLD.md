@@ -289,10 +289,14 @@ On tight bends:
   whole city to its average, so no hairlines are ruled across it. Past CityTo the horizon's near layer is low roofs
   with gaps for the streets (`HorizonPlan.Roofs`), not trees; and no corn is planted along a city page's road.
   Page 1: 30 m to 1.5 km, about 6,850 blocks.
-  On the coast (page 9, 30 m to 1.5 km, 15 Dec 2026) the same grid lays Los Angeles: Spanish bungalows in stucco under
-  red tile with a drive down the side to the garage (`city_la_bungalows`), two-storey apartments over their carports
-  (`city_la_apartments`), and on every eighth street a boulevard of one-storey shops behind parapets, with awnings and
-  a pole sign (`city_la_shops`). No works; the parks and the street trees are fan palms, planted a street at a time as
+  On the coast (page 9, 30 m to 1.5 km, 15 Dec 2026) the same grid lays Los Angeles: Spanish bungalows in stucco with a
+  drive down the side to the garage, their roofs red tile, grey shingle or flat behind a parapet, in two rows that
+  order their houses differently (`city_la_bungalows`, `city_la_bungalows_b`); fifties ranch houses under shingle
+  gables with their garages to the street, where the neighbourhood noise runs low (`city_la_ranch`); two-storey
+  apartments over their carports where it runs high (`city_la_apartments`); a pool in some back yards; and on every
+  eighth street a boulevard of one-storey shops behind parapets, with awnings and a pole sign (`city_la_shops`). The
+  far version of each house row keeps its garages, drives and pools. The yards are watered lawns, worn only here and
+  there ([LEARNINGS G92](LEARNINGS.md)). No works; the parks and the street trees are fan palms, planted a street at a time as
   Los Angeles plants them: they line the boulevards and about one street in three, half a mile at a time, two to a
   house within 600 m of the road and one out to 1.1 km, and stand alone on one lot in seven of the rest, so the palms
   stand over the roofs to the horizon. About 2,000 are in reach at once, most of them in their distant version

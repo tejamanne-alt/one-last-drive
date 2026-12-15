@@ -1386,14 +1386,18 @@ def build_city_tanks():
 # Los Angeles' blocks (page 9): the basin is city to the hills, where the town along the road had stood in golden grass,
 # 160 m deep, from the high camera (15 Dec 2026; owner, 14 Dec: "Improve the landscape art for all the levels ... Don't
 # miss the details of each asset"). The same grid and lot as Chicago's (TownPlan.LayCity), each model a block side:
-# Spanish bungalows in stucco under red tile, two-storey apartments over their carports, and on the boulevards a strip of
-# one-storey shops behind parapets. Seen from 70 m to 1.5 km; under 1000 triangles whole and a far version of each.
+# Spanish bungalows in stucco under tile, shingle or a flat roof, in two orders; fifties ranch houses under shingle
+# gables; two-storey apartments over their carports; on the boulevards a strip of one-storey shops behind parapets; a
+# pool in some back yards. Seen from 70 m to 1.5 km; under 1000 triangles whole, and a far version of each that keeps
+# the garages, drives and pools (without them the rows stood in bare yards from the high camera, 15 Dec 2026).
 
 LA = {
     "white": "#E6E0D2", "cream": "#E4D3B0", "peach": "#E2B48E", "pink": "#DBA79C", "sand": "#CDB893", "mint": "#B4CBB4",
     "sky": "#B3C6CC", "lemon": "#E2CD8C", "tile": "#A9563A", "tile2": "#97472F", "gravel": "#8E8A82", "trim": "#5E4330",
     "door": "#4A3428", "shade": "#6B645C", "concrete": "#BEB7A7", "iron": "#2E2F30", "teal": "#2F5E58", "maroon": "#7E3328",
     "navy": "#34445E", "sign": "#D9CFB6", "ac": "#A9ABA6", "glass": "#7C878A", "bin": "#557F72",
+    "comp": "#8C8985", "comp2": "#8A6E5B", "comp3": "#7A827C", "flat": "#B9B4AA", "brick": "#8A5646", "pool": "#58BCC2",
+    "deck": "#D2CCBE",
 }
 
 
@@ -1416,42 +1420,45 @@ def _hip_roof(b, x0, x1, y0, y1, eave, rise, o, roof):
         b.quad((e1, f1, eave), (e0, f1, eave), r0, r1, expect=(0, 1, 1), color=roof, cell="grime")
 
 
-def _la_bungalow(b, x0, w, wall, roof, wing, drive, far):
-    """A Spanish bungalow of the twenties: one storey of stucco on its slab, a low hipped roof of red tile, the big front
-    window and the door on a stoop; now and then a front wing to the street under its own hip, a stuccoed chimney. A
-    concrete drive down one side (`drive` -1 its left, 1 its right) to the garage at the back of the lot, stucco under a
-    flat roof, its door to the drive. Far: walls, roofs and windows."""
+def _pool(b, cx, cy, l, w):
+    """A back yard's pool, long across the lot: its deck of pale concrete a step over the grass, the water in it. From
+    the high camera the turquoise oblongs among the yards are Los Angeles; the rows stood in bare yards (15 Dec 2026)."""
+    for hx, hy, z, col, cell in ((l / 2 + 0.9, w / 2 + 0.9, 0.08, LA["deck"], "grime"), (l / 2, w / 2, 0.1, LA["pool"], "flat")):
+        b.quad((cx - hx, cy - hy, z), (cx + hx, cy - hy, z), (cx + hx, cy + hy, z), (cx - hx, cy + hy, z),
+               expect=(0, 0, 1), color=col, cell=cell)
+
+
+def _la_bungalow(b, x0, w, wall, roof, wing, drive, pool, far):
+    """A Spanish bungalow of the twenties: one storey of stucco on its slab, the big front window and the door on a
+    stoop; its roof a low hip of red tile, or of grey shingle where it was roofed again, or flat behind a parapet with a
+    strip of tile pitched over the front (`roof` None); now and then a front wing to the street, a stuccoed chimney. A
+    concrete drive down one side (`drive` -1 its left, 1 its right) to the garage at the back of the lot, stucco under
+    a flat roof, its door to the drive; in some back yards a pool. Far: all but the stoop, door and chimney."""
     y0, d, eave = -LOT + 7.0, 12.0, 3.1
     x1 = x0 + w
-    b.box_minmax((x0, y0, 0), (x1, y0 + d, eave), color=wall, cell="grime", faces_attrs={"bottom": False, "top": False})
-    _hip_roof(b, x0, x1, y0, y0 + d, eave, 1.3, 0.35, roof)
+    top = eave if roof else eave + 0.5                                                   # a flat roof's parapet
+    lid = False if roof else {"color": LA["flat"]}
+    b.box_minmax((x0, y0, 0), (x1, y0 + d, top), color=wall, cell="grime", faces_attrs={"bottom": False, "top": lid})
+    if roof:
+        _hip_roof(b, x0, x1, y0, y0 + d, eave, 1.3, 0.35, roof)
     _windows_x(b, y0 + 1.5, y0 + d - 1.5, 3, [1.0], 1.4, x0, -1, w=1.1)
     _windows_x(b, y0 + 1.5, y0 + d - 1.5, 3, [1.0], 1.4, x1, 1, w=1.1)
     _windows_y(b, x0, x1, 2, [1.0], 1.3, y0 + d, 1, w=1.2)
+    fx0, fx1, fy = x0, x1, y0                                                            # the front the visor runs along
     if wing:
         # the wing: 4.2 m of the front brought 2.2 m forward, the big window in it
         wx0 = x0 + 0.6 if drive > 0 else x1 - 4.8
-        b.box_minmax((wx0, y0 - 2.2, 0), (wx0 + 4.2, y0, eave), color=wall, cell="grime",
-                     faces_attrs={"bottom": False, "top": False, "back": False})
-        _hip_roof(b, wx0, wx0 + 4.2, y0 - 2.2, y0 + 0.4, eave, 1.1, 0.3, roof)
+        b.box_minmax((wx0, y0 - 2.2, 0), (wx0 + 4.2, y0, top), color=wall, cell="grime",
+                     faces_attrs={"bottom": False, "top": lid, "back": False})
+        if roof:
+            _hip_roof(b, wx0, wx0 + 4.2, y0 - 2.2, y0 + 0.4, eave, 1.1, 0.3, roof)
         _pane(b, (wx0 + 0.8, y0 - 2.2, 0.9), (2.6, 0, 0), (0, 0, 1.7), (0, -1, 0))
         door_x = wx0 + 5.6 if drive > 0 else wx0 - 1.6
+        fx0, fx1, fy = wx0, wx0 + 4.2, y0 - 2.2
     else:
         _pane(b, (x0 + 1.2, y0, 0.9), (2.8, 0, 0), (0, 0, 1.7), (0, -1, 0))
         _windows_y(b, x0 + w * 0.62, x1, 1, [1.0], 1.4, y0, -1, w=1.1)
         door_x = x0 + w * 0.5
-    if far:
-        return
-    # the door on its stoop, under a little hood of tile
-    b.box_minmax((door_x - 0.8, y0 - 1.2, 0), (door_x + 0.8, y0, 0.3), color=LA["concrete"], cell="grime",
-                 faces_attrs={"back": False, "bottom": False})
-    _pane(b, (door_x - 0.48, y0, 0.3), (0.96, 0, 0), (0, 0, 2.15), (0, -1, 0), color=LA["door"], cell="wood", part=P)
-    b.box_minmax((door_x - 0.75, y0 - 0.6, 2.55), (door_x + 0.75, y0, 2.7), color=roof, cell="grime",
-                 faces_attrs={"back": False})
-    cx = x1 if drive < 0 else x0                                                         # the chimney, off the drive's side
-    cs = 1 if drive < 0 else -1
-    b.box_minmax((min(cx, cx + cs * 0.7), y0 + d * 0.45, 0), (max(cx, cx + cs * 0.7), y0 + d * 0.45 + 1.1, eave + 1.6),
-                 color=wall, cell="grime", faces_attrs={"bottom": False})
     # the drive, a hand's breadth over the ground, and the garage at its end
     dx0 = x1 - 0.1 if drive > 0 else x0 - 3.0
     b.quad((dx0, -LOT, 0.06), (dx0 + 3.1, -LOT, 0.06), (dx0 + 3.1, LOT - 7.5, 0.06), (dx0, LOT - 7.5, 0.06),
@@ -1460,28 +1467,116 @@ def _la_bungalow(b, x0, w, wall, roof, wing, drive, far):
     gx1, gy0, gy1, gh = gx0 + 6.0, LOT - 7.2, LOT - 0.8, 2.7
     b.box_minmax((gx0, gy0, 0), (gx1, gy1, gh), color=wall, cell="grime",
                  faces_attrs={"bottom": False, "top": {"color": LA["gravel"]}})
-    b.box_minmax((gx0, gy0, gh), (gx1, gy0 + 0.25, gh + 0.35), color=wall, cell="grime", faces_attrs={"bottom": False})
     _pane(b, (gx0 + 0.7, gy0, 0.02), (4.6, 0, 0), (0, 0, 2.1), (0, -1, 0), color=LA["sign"], cell="siding", part=P)
+    if pool:                                                                             # off the drive's side
+        _pool(b, (x0 + x1) / 2 - drive * 0.5, y0 + d + 4.0, 5.4, 3.0)
+    if far:
+        return
+    b.box_minmax((gx0, gy0, gh), (gx1, gy0 + 0.25, gh + 0.35), color=wall, cell="grime", faces_attrs={"bottom": False})
+    if not roof:                                                                         # the tile over the front
+        b.quad((fx0 - 0.15, fy - 0.55, top - 0.45), (fx1 + 0.15, fy - 0.55, top - 0.45), (fx1 + 0.15, fy, top - 0.05),
+               (fx0 - 0.15, fy, top - 0.05), expect=(0, -1, 1), color=LA["tile"], cell="grime")
+    # the door on its stoop, under a little hood of tile
+    b.box_minmax((door_x - 0.8, y0 - 1.2, 0), (door_x + 0.8, y0, 0.3), color=LA["concrete"], cell="grime",
+                 faces_attrs={"back": False, "bottom": False})
+    _pane(b, (door_x - 0.48, y0, 0.3), (0.96, 0, 0), (0, 0, 2.15), (0, -1, 0), color=LA["door"], cell="wood", part=P)
+    b.box_minmax((door_x - 0.75, y0 - 0.6, 2.55), (door_x + 0.75, y0, 2.7), color=roof or LA["tile"], cell="grime",
+                 faces_attrs={"back": False})
+    cx = x1 if drive < 0 else x0                                                         # the chimney, off the drive's side
+    cs = 1 if drive < 0 else -1
+    b.box_minmax((min(cx, cx + cs * 0.7), y0 + d * 0.45, 0), (max(cx, cx + cs * 0.7), y0 + d * 0.45 + 1.1, top + 1.6),
+                 color=wall, cell="grime", faces_attrs={"bottom": False})
 
 
-def _la_bungalow_row(far):
+def _la_ranch(b, x0, w, wall, roof, garage, pool, back, far):
+    """A ranch house of the fifties, as the flats past the bungalows filled with them: one long low storey of stucco
+    under a shallow gable of grey or brown shingle, the ridge along the street and the eaves wide; the garage under the
+    same roof at one end (`garage` -1 its left, 1 its right), its door to the street and the drive straight out to it;
+    the picture window, the door beside the garage, a brick chimney at the far end. Out the back a patio slab, or a
+    pool. `back`: metres it stands back past the others. Far: all but the door and chimney."""
+    y0, d, eave, rise, o, gw = -LOT + 7.5 + back, 9.5, 2.75, 1.3, 0.7, 5.4
+    x1, ym = x0 + w, y0 + d / 2
+    top = eave + rise
+    b.box_minmax((x0, y0, 0), (x1, y0 + d, eave), color=wall, cell="grime", faces_attrs={"bottom": False, "top": False})
+    for x, n in ((x0, -1), (x1, 1)):                                                     # the gable ends
+        b.tri((x, y0, eave), (x, y0 + d, eave), (x, ym, top), expect=(n, 0, 0), color=wall, cell="grime")
+    e0, e1, f0, f1, zf = x0 - 0.45, x1 + 0.45, y0 - o, y0 + d + o, eave - o * rise / (d / 2)
+    b.quad((e0, f0, zf), (e1, f0, zf), (e1, ym, top), (e0, ym, top), expect=(0, -1, 1), color=roof, cell="grime")
+    b.quad((e1, f1, zf), (e0, f1, zf), (e0, ym, top), (e1, ym, top), expect=(0, 1, 1), color=roof, cell="grime")
+    gx0 = x1 - gw if garage > 0 else x0
+    lx0, lx1 = (x0, x1 - gw) if garage > 0 else (x0 + gw, x1)                           # the house beside its garage
+    _pane(b, (gx0 + 0.5, y0, 0.02), (gw - 1.0, 0, 0), (0, 0, 2.1), (0, -1, 0), color=LA["sign"], cell="siding", part=P)
+    b.quad((gx0 + 0.3, -LOT, 0.06), (gx0 + gw - 0.3, -LOT, 0.06), (gx0 + gw - 0.3, y0, 0.06), (gx0 + 0.3, y0, 0.06),
+           expect=(0, 0, 1), color=LA["concrete"], cell="grime")
+    far_end = lx0 if garage > 0 else lx1 - 3.4                                          # the picture window there
+    _pane(b, (far_end + 0.4, y0, 0.75), (3.0, 0, 0), (0, 0, 1.5), (0, -1, 0))
+    door_x = lx1 - 1.1 if garage > 0 else lx0 + 1.1
+    _windows_y(b, x0, x1, 5, [1.0], 1.2, y0 + d, 1, w=1.3)
+    _windows_x(b, y0 + 1.0, y0 + d - 1.0, 2, [1.0], 1.2, x0 if garage > 0 else x1, -1 if garage > 0 else 1, w=1.2)
+    if pool:
+        _pool(b, (lx0 + lx1) / 2, y0 + d + 4.5, 6.0, 3.4)
+    else:
+        b.quad((lx0 + 0.6, y0 + d, 0.07), (lx1 - 0.6, y0 + d, 0.07), (lx1 - 0.6, y0 + d + 3.2, 0.07),
+               (lx0 + 0.6, y0 + d + 3.2, 0.07), expect=(0, 0, 1), color=LA["concrete"], cell="grime")
+    if far:
+        return
+    _pane(b, (door_x - 0.48, y0, 0.05), (0.96, 0, 0), (0, 0, 2.1), (0, -1, 0), color=LA["door"], cell="wood", part=P)
+    b.quad((door_x - 0.9, y0 - 1.6, 0.07), (door_x + 0.9, y0 - 1.6, 0.07), (door_x + 0.9, y0, 0.07),
+           (door_x - 0.9, y0, 0.07), expect=(0, 0, 1), color=LA["concrete"], cell="grime")     # the step to it
+    cx = lx0 + 1.6 if garage > 0 else lx1 - 1.6
+    b.box_minmax((cx - 0.55, ym + 0.6, 0.5 * eave), (cx + 0.55, ym + 1.5, top + 0.7), color=LA["brick"], cell="grime",
+                 faces_attrs={"bottom": False})
+
+
+# A row's houses, left to right from the street: wall, roof (LA's colour; None flat), front wing, drive side, a pool; a
+# ranch's wall, roof, garage side, a pool, how far it stands back. The end houses' drives turn in, so a row keeps to its
+# 44 m. Each block side of houses is one of three rows, so the city from above is roofs of tile, shingle and gravel, not
+# one row repeated.
+_LA_ROWS = {
+    "city_la_bungalows": [("white", "tile", True, 1, False), ("peach", "comp", False, -1, True),
+                          ("cream", None, False, 1, False), ("pink", "tile2", True, -1, False)],
+    "city_la_bungalows_b": [("sand", None, True, 1, False), ("white", "tile2", False, -1, True),
+                            ("sky", "comp2", True, 1, False), ("peach", "tile", False, -1, False)],
+    "city_la_ranch": [("cream", "comp", 1, True, 0.0), ("sky", "comp3", -1, False, 1.6), ("white", "comp2", 1, False, 0.6)],
+}
+
+
+def _la_house_row(name, far):
     b = MeshBuilder()
-    walls = [LA["white"], LA["peach"], LA["cream"], LA["pink"]]
-    roofs = [LA["tile"], LA["tile2"], LA["tile"], LA["tile2"]]
-    wings = [True, False, False, True]
-    drives = [1, -1, 1, -1]
+    houses = _LA_ROWS[name]
+    if name == "city_la_ranch":
+        for i, (wall, roof, garage, pool, back) in enumerate(houses):                  # three to the row, 14.7 m lots
+            _la_ranch(b, -20.6 + i * 14.67, 11.6, LA[wall], LA[roof], garage, pool, back, far)
+        return b
     w, gap = 7.6, 3.5                                                                    # the gap: a drive's width
-    for i in range(4):
-        _la_bungalow(b, -20.0 + i * (w + gap), w, walls[i], roofs[i], wings[i], drives[i], far)
+    for i, (wall, roof, wing, drive, pool) in enumerate(houses):
+        _la_bungalow(b, -20.0 + i * (w + gap), w, LA[wall], roof and LA[roof], wing, drive, pool, far)
     return b
 
 
 @model(KIT)
 def build_city_la_bungalows():
-    """A block side of Los Angeles' Spanish bungalows, stucco under red tile, a drive to each garage."""
-    _la_bungalow_row(False).to_object("Body")
-    _la_bungalow_row(True).to_object("Body.LOD2")
+    """A block side of Los Angeles' Spanish bungalows, stucco under tile, shingle or a flat roof, a drive to each garage."""
+    _la_house_row("city_la_bungalows", False).to_object("Body")
+    _la_house_row("city_la_bungalows", True).to_object("Body.LOD2")
     return finish("city_la_bungalows", "Los Angeles Bungalows", "building", footprint=(44.0, 2 * LOT), extra={"city": True})
+
+
+@model(KIT)
+def build_city_la_bungalows_b():
+    """The same street of Spanish bungalows, its houses in another order (Los Angeles)."""
+    _la_house_row("city_la_bungalows_b", False).to_object("Body")
+    _la_house_row("city_la_bungalows_b", True).to_object("Body.LOD2")
+    return finish("city_la_bungalows_b", "Los Angeles Bungalows B", "building", footprint=(44.0, 2 * LOT),
+                  extra={"city": True})
+
+
+@model(KIT)
+def build_city_la_ranch():
+    """A block side of fifties ranch houses under shingle gables, garages to the street (Los Angeles)."""
+    _la_house_row("city_la_ranch", False).to_object("Body")
+    _la_house_row("city_la_ranch", True).to_object("Body.LOD2")
+    return finish("city_la_ranch", "Los Angeles Ranch Houses", "building", footprint=(44.0, 2 * LOT), extra={"city": True})
 
 
 def _la_apartment(b, x0, w, wall, band, far):

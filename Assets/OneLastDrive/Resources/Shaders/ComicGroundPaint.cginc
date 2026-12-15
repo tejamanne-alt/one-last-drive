@@ -457,11 +457,14 @@ float3 OLD_PaintCity(float2 g, float sec, float foot, float mot, float near, flo
     float3 concrete = min(base * 1.28, 1.0) * (0.95 + 0.08 * mot) * (1.0 - 0.16 * joint);
     float drain = (1.0 - smoothstep(0.0, 0.6 + px, abs(frac(q.x) - 0.5) * block.x)) * saturate(1.5 - px);
     float3 alleyC = lum * float3(0.74, 0.74, 0.76) * (0.94 + 0.12 * mot) * (1.0 - 0.15 * drain);
-    // Grass, gone thin and brown in patches where it's walked and parked on; the yards' bare ground the lot's own.
+    // Grass, gone thin and brown in patches where it's walked and parked on; the yards' bare ground the lot's own. On
+    // the coast (page 9's Los Angeles) lawns watered all summer, worn only here and there: half the lot's tan, they
+    // were the golden grass the rows stood in from the high camera (15 Dec 2026).
+    float coast = step(1.5, _OLD_Frontage.z);
     float2 hgG = hg;
-    float3 grass = OLD_GrassDetail(lerp(_OLD_LandLawn.rgb, lot, 0.5) * (0.9 + 0.2 * mot), g, near, hgG);
+    float3 grass = OLD_GrassDetail(lerp(_OLD_LandLawn.rgb, lot, 0.5 - 0.35 * coast) * (0.9 + 0.2 * mot), g, near, hgG);
     float worn = smoothstep(0.35, 0.65, OLD_ValueNoise(g / 6.0 + 13.0) * 0.7 + OLD_ValueNoise(g / 1.7 + 5.0) * 0.3);
-    float3 yard = lerp(grass, lot, worn * 0.75);
+    float3 yard = lerp(grass, lot, worn * (0.75 - 0.5 * coast));
     float3 parkway = lerp(grass, concrete, 0.35 * fine);              // (the walk in it, under a pixel)
 
     float3 col = lerp(yard, parkway, zone);

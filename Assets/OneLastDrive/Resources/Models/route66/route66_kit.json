@@ -347,7 +347,21 @@
     {
       "name": "city_la_bungalows",
       "display_name": "Los Angeles Bungalows",
-      "size": [42.3, 4.7, 36.2],
+      "size": [42.3, 5.2, 36.2],
+      "footprint": [44.0, 37.0],
+      "category": "building"
+    },
+    {
+      "name": "city_la_bungalows_b",
+      "display_name": "Los Angeles Bungalows B",
+      "size": [42.3, 5.2, 36.2],
+      "footprint": [44.0, 37.0],
+      "category": "building"
+    },
+    {
+      "name": "city_la_ranch",
+      "display_name": "Los Angeles Ranch Houses",
+      "size": [42.19, 4.75, 24.1],
       "footprint": [44.0, 37.0],
       "category": "building"
     },
