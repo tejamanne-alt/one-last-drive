@@ -820,7 +820,11 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     // inks anything a few pixels across that is darker than round it, and smaller they printed as black specks on
     // page 8's butte foot (preview, 15 Dec 2026).
     float bushFine = smoothstep(0.07, 0.2, foot);
-    float aniso = clamp(max(length(gdx), length(gdy)) / max(min(length(gdx), length(gdy)), 1e-5), 1.0, 8.0);
+    // (The footprint on the ground itself, not on the map: on a slope turned to the camera the map's is squeezed
+    // up the slope, as if seen edge-on, and the cover ran solid; the canyon talus's foot was a band of olive, page 8's
+    // chase at 1,500 m, 15 Dec 2026. Flat ground has the same either way.)
+    float3 wdx = ddx(wp), wdy = ddy(wp);
+    float aniso = clamp(max(length(wdx), length(wdy)) / max(min(length(wdx), length(wdy)), 1e-5), 1.0, 8.0);
     float3 sunG = float3(L.x * c - L.z * s, L.x * s + L.z * c, L.y);
     float3 viewG = float3(V.x * c - V.z * s, V.x * s + V.z * c, V.y);
     float stand = OLD_ValueNoise(g / 26.0 + 3.3) * 0.7 + OLD_ValueNoise(g / 7.0 + 1.9) * 0.3;
