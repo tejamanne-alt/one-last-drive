@@ -1211,9 +1211,18 @@ def _bungalow(b, x0, w, wall, roof, far):
     _pane(b, (sx - 0.5, y0, 1.1), (1.0, 0, 0), (0, 0, 2.2), (0, -1, 0), color=CHI["door"], cell="wood", part=P)
     b.box_minmax((x0 + 0.6, y0 + d * 0.6, eave), (x0 + 1.3, y0 + d * 0.6 + 0.7, ridge + 0.6), color=wall, cell="grime",
                  faces_attrs={"bottom": False})
-    # the garage on the alley: clapboard, a gable roof, its door to the alley
+    # the garage on the alley: clapboard, a gable roof, its door to the alley. Each wall is the siding cell three times
+    # up, boards 17 cm: once up a wall it drew five boards half a metre high, and from page 1's road the garages stood
+    # as dark log boxes (preview, chase at 1,200 m, 15 Dec 2026). The boards run level, so one cell spans the width.
     gx0, gx1, gy0, gy1, gh = x0 + 0.5, x0 + 6.5, LOT - 7.0, LOT - 0.6, 2.7
-    b.box_minmax((gx0, gy0, 0), (gx1, gy1, gh), color=CHI["porch"], cell="siding", faces_attrs={"bottom": False, "top": False})
+    for o, u, n in (((gx0, gy0, 0), (gx1 - gx0, 0, 0), (0, -1, 0)), ((gx1, gy1, 0), (gx0 - gx1, 0, 0), (0, 1, 0)),
+                    ((gx1, gy0, 0), (0, gy1 - gy0, 0), (1, 0, 0)), ((gx0, gy1, 0), (0, gy0 - gy1, 0), (-1, 0, 0))):
+        b.grid(o, u, (0, 0, gh), 1, 3, expect=n, color=CHI["porch"], cell="siding")
+    # a window in each side wall and the service door to the yard, as Chicago's frame garages have: against the low sun
+    # their walls stood blank and dark (same review)
+    _windows_x(b, gy0, gy1, 1, [1.2], 0.8, gx0, -1)
+    _windows_x(b, gy0, gy1, 1, [1.2], 0.8, gx1, 1)
+    _pane(b, (gx1 - 1.6, gy0, 0.02), (0.9, 0, 0), (0, 0, 2.0), (0, -1, 0), color=CHI["door"], cell="wood", part=P)
     gc, gr = (gx0 + gx1) / 2, gh + 1.2
     b.quad((gx0 - 0.2, gy0, gh), (gc, gy0, gr), (gc, gy1, gr), (gx0 - 0.2, gy1, gh), expect=(-1, 0, 1), color=roof, cell="grime")
     b.quad((gc, gy0, gr), (gx1 + 0.2, gy0, gh), (gx1 + 0.2, gy1, gh), (gc, gy1, gr), expect=(1, 0, 1), color=roof, cell="grime")
