@@ -213,9 +213,16 @@ namespace OneLastDrive.Core.Levels
             pier.RailOut = 7.7f;
             const float Section = 47.9f;
             k.Sections("pier_deck_open", PierS, End + 40f, Section, 0f, -90f);
-            // The end platform ends behind the car, so to the right of it, under the sun, is open sea (frame 9).
-            foreach (float pd in new[] { -112f, -128f, -144f }) k.Sections("pier_deck", End - 160f, End - 10f, Section, pd);
+            // The end platform ends behind the car, so to the right of it, under the sun, is open sea (frame 9). Its middle
+            // row runs on, a pier of its own, level at the platform's height back to the bluff's foot: frame 9 has the
+            // amusement pier running off its left edge to the shore, and laid only to the platform it stood alone in the
+            // sea through the panel run. Level, not ramped up the bluff with the road's, it stays below the panel camera's
+            // eye over the beach, the sand and the sea still seen over it (at the road's height it walled them off; preview,
+            // 15 Dec 2026). Its sections are spaced from the platform's, so their joints meet.
+            const float Platform = End - 160f;
             float deck = main.Sample(End).Position.Y - 0.05f;
+            foreach (float pd in new[] { -112f, -144f }) k.Sections("pier_deck", Platform, End - 10f, Section, pd);
+            for (float s = Platform - 10.5f * Section; s < End - 10f + Section * 0.5f; s += Section) k.Prop("pier_deck", s, -128f, 90f, false).Y = deck;
             k.Prop("ferris_wheel", End - 37f, -128f, 90f, false).Y = deck;         // its face along the road, to the camera
             k.Prop("roller_coaster", End - 85f, -136f, 90f, false).Y = deck;
             k.Prop("pier_boat", End + 50f, -18f, 90f, false).Y = -0.9f;            // at the water line (the sea at 0)
