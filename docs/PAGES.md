@@ -526,6 +526,8 @@ tests, not played). The chase camera; the Stallion.
   - Until 1 Dec 2026 the camera was south of the road, so the car drove right to left (frame 8 mirrored). A saguaro
     5 m from the lens filled the frame's edge as a dark wall.
   - It ends 14 m from the car's lane, 1.5 m up, with a 70-degree lens.
+  - Behind the car, past the scrub, a mesa stands 700 m off across the frame, a second tier on it, as frame 8's do.
+    Until 15 Dec 2026 the land there rose as a smooth red bank (LEARNINGS G66).
 - **The land** is the Sonoran desert (`LandStyle.Desert`, `LandDef.Saguaros`; see WORLD.md, "The desert"): creosote
   scrub, saguaros, red rock, and red cliffs 400 m off the road. Until 1 Dec 2026 it was Oklahoma's, with hay bales,
   prairie grass and farmhouses. Then the owner's recording showed it under a milky white haze: "the look doesn't

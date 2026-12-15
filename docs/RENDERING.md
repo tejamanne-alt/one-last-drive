@@ -26,7 +26,7 @@ light, because each cut-out part worked its normals out alone. The car's normals
 | --- | --- |
 | `Resources/Shaders/ComicLight.cginc` | How light falls on everything: soft, realistic, materials that shine as they should |
 | `Resources/Shaders/ComicToon.shader` | Every model: colour, parts, light, its inside (back faces, dark) |
-| `Resources/Shaders/ComicFoliage.shader`, `ComicLeaf.cginc` | Leaves and corn: alpha-cut cards, both faces, light through the leaves; laid flat where the car has driven over them (`Game/Rendering/Trample.cs`); thinned along the chase camera's line to the car (`ComicLeaf.cginc`, which the preview shares) |
+| `Resources/Shaders/ComicFoliage.shader`, `ComicLeaf.cginc` | Leaves and corn: alpha-cut cards, both faces, light through the leaves; laid flat where the car has driven over them (`Game/Rendering/Trample.cs`); thinned along the chase camera's line to the car, and a card's lone strands cut once its texels are under a third of a pixel (`ComicLeaf.cginc`, which the preview shares; LEARNINGS G67) |
 | `Resources/Shaders/ComicGround.shader`, `ComicGroundPaint.cginc` | The land, painted per pixel from world position |
 | `Resources/Shaders/ComicRoad.shader`, `ComicRoadPaint.cginc` | The road in its own metres: blacktop, repairs, cracks, lines |
 | `Resources/Shaders/ComicGroundPhoto.cginc` | The owner's ground photographs laid over the land and road near the car |

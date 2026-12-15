@@ -871,6 +871,8 @@ def main():
         if m.get("leaf") is None or m.get("tex") is None:
             continue
         m["tex"].use(location=3)
+        w, h = m["tex"].size
+        setu(fprog, "_BaseMap_TexelSize", (1.0 / w, 1.0 / h, float(w), float(h)))
         fprog["spin"].value = m["spin"]
         model_vao(fprog, m, "leaf").render(instances=m["n"])
     ctx.enable(moderngl.CULL_FACE)

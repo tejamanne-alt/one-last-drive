@@ -97,8 +97,12 @@ On tight bends:
     distance, and the scrub drew as streaks. Cleared in towns, on lawns and on bare rock, and on the highway's verge but
     for the desert's, where it thins to about two thirds.
     (It was a value noise cut at its middle, and from the high camera page 8 read as leopard print; LEARNINGS G47.)
-  - **Rock.** The red buttes' sides are cliffs, three times as steep as the plains'. `LandDef.ButteFrom` brings them
-    nearer than the plains' 700 m (page 8's are 400 m off).
+  - **Rock.** The red buttes stand where a noise runs high, held down near the road so none stands within
+    `LandDef.ButteFrom` of it (the plains' 700 m; page 8's are 400 m off), and each stands whole wherever it does
+    (`Landscape.ButteNoise`). The desert's are mesas as frame 8's: a talus slope, a sheer cliff and a level top, and on
+    the highest a second tier the same, laid out in metres from their rims, so a top that only just rises is a small
+    flat butte, not a cone. Their heights differ by up to 15% either way. Until 15 Dec 2026 their height ramped up
+    over the 400 m past `ButteFrom`, and a butte across that band rose as one long smooth bank (LEARNINGS G66).
   - **Canyon** (`LandDef.CanyonFrom`, `CanyonTo`, `CanyonHeight`; page 8's Black Canyon). Along a stretch of the main
     road, red mesas stand either side as frame 8's do (`Landscape.Canyon`): a talus slope from 100 m off the road,
     ribbed with gullies about 30 m apart, a ledge part way up, then the cap rock, a sheer band a third of the height,

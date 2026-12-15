@@ -847,14 +847,24 @@ namespace OneLastDrive.Core
                 if (Def.ButteHeight > 0f)
                 {
                     // (Under an escarpment, out on the low plain only: the high plain is the caprock's level top.)
-                    float far = MathX.SmoothStep(Def.ButteFrom, Def.ButteFrom + 400f, OffRoad(x, z)) * (1f - Scarp(x, z));
-                    if (far > 0f)
+                    float low = 1f - Scarp(x, z);
+                    if (low > 0f)
                     {
-                        float m = Noise.Value2D(x / 520f, z / 520f, seed + 3) * 0.5f + 0.5f;
-                        // The desert's are cliffs (frame 8's canyon walls): the same rises, three times as steep.
-                        float w = Open ? 0.33f : 1f;
-                        float step = MathX.SmoothStep(0.58f, 0.58f + 0.06f * w, m) * 0.6f + MathX.SmoothStep(0.7f, 0.7f + 0.04f * w, m) * 0.4f;
-                        r += far * step * Def.ButteHeight;
+                        float m = ButteNoise(x, z), step = 0f;
+                        if (!Open) step = MathX.SmoothStep(0.58f, 0.64f, m) * 0.6f + MathX.SmoothStep(0.7f, 0.74f, m) * 0.4f;
+                        else if (m > 0.45f)
+                        {
+                            // The desert's are mesas as frame 8's: a talus slope, sheer cliffs and a level top, and on
+                            // the highest a second tier the same, laid out in metres from the rims (where the noise
+                            // crosses 0.585 and 0.7, over its slope): laid out in the noise, a top where it barely
+                            // crossed a rim rose as a cone (preview, page 8, 15 Dec 2026). The plains' are gentle rises.
+                            float gx = ButteNoise(x + 2f, z) - ButteNoise(x - 2f, z), gz = ButteNoise(x, z + 2f) - ButteNoise(x, z - 2f);
+                            float g = MathF.Max(1e-5f, 0.25f * MathF.Sqrt(gx * gx + gz * gz));
+                            float d1 = (m - 0.585f) / g, d2 = (m - 0.7f) / g;   // metres in from the lower and upper rim
+                            step = 0.2f * MathX.SmoothStep(-45f, -8f, d1) + 0.4f * MathX.SmoothStep(-8f, 0f, d1)
+                                 + 0.12f * MathX.SmoothStep(-28f, -5f, d2) + 0.28f * MathX.SmoothStep(-5f, 0f, d2);
+                        }
+                        r += low * step * Def.ButteHeight * (1f + 0.15f * Noise.Value2D(x / 1500f, z / 1500f, seed + 41));
                     }
                 }
             }
@@ -878,10 +888,22 @@ namespace OneLastDrive.Core
             wet = MathX.Max(wet, MathX.SmoothStep(0f, 0.06f, Canyon(x, z)));   // the canyon's talus and walls: red rock
             wet = MathX.Max(wet, ScarpFace(x, z));                                // an escarpment's face
             if (!RedRock || Def.ButteHeight <= 0f) return wet;
-            float far = MathX.SmoothStep(Def.ButteFrom - 50f, Def.ButteFrom + 250f, OffRoad(x, z)) * (1f - Scarp(x, z));
-            if (far <= 0f) return wet;
-            float m = Noise.Value2D(x / 520f, z / 520f, Def.Seed * 13 + 8) * 0.5f + 0.5f;
-            return MathX.Max(wet, far * MathX.SmoothStep(0.5f, 0.57f, m));
+            return MathX.Max(wet, (1f - Scarp(x, z)) * MathX.SmoothStep(0.5f, 0.57f, ButteNoise(x, z)));
+        }
+
+        /// <summary>
+        /// Where the red buttes stand (LandDef.ButteHeight): a noise that runs high under them (the desert's rims at
+        /// 0.585 and 0.7, the plains' rises from 0.58 and 0.7), held down by 0.6 within ButteFrom of the road and less
+        /// out to 400 m past it, so no butte stands nearer, and each stands whole and level-topped as far in as the noise
+        /// lets it. (Their height ramped up from ButteFrom over 400 m until 15 Dec 2026, and a butte across that band
+        /// rose as one long smooth bank: page 8's panel looked at a bare red ridge where frame 8 has mesas.)
+        /// </summary>
+        private float ButteNoise(float x, float z)
+        {
+            float near = 1f - MathX.SmoothStep(Def.ButteFrom, Def.ButteFrom + 400f, OffRoad(x, z));
+            int seed = Def.Seed * 13 + 8;
+            return Noise.Value2D(x / 520f, z / 520f, seed) * 0.5f + 0.5f + 0.05f * Noise.Value2D(x / 170f, z / 170f, seed + 40)
+                 - 0.6f * near;
         }
 
         /// <summary>

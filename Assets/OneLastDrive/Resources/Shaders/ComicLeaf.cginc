@@ -33,4 +33,18 @@ void OLD_CutLeaf(float alpha, float cutoff, float3 worldPos, float3 cam, float v
     clip(alpha - lerp(cut, 1.01, saturate(max(near, sight) * view)));
 }
 
+// A card's lone strands once its texels are under a pixel. Far off, a grass stalk a texel or two wide thins under the
+// cut while the seed head on its tip, several texels wide, holds, and the grass stood under rows of loose dots
+// (preview, page 8's panel, 15 Dec 2026; owner: "No single-pixel specks"). So from where a texel is drawn at a third
+// of a pixel, what stands alone on the card is cut: how much of the card round it is leaf, over a patch a few
+// pixels across (the alpha 2.5 mips coarser than the one drawn), must be more than a third. A crown, a tuft's body
+// and the blades fanning from it are crowded, and stay.
+void OLD_CutAlone(sampler2D map, float4 texelSize, float2 uv)
+{
+    float2 tx = ddx(uv * texelSize.zw), ty = ddy(uv * texelSize.zw);
+    float lod = 0.5 * log2(max(max(dot(tx, tx), dot(ty, ty)), 1e-8));
+    float crowd = tex2Dlod(map, float4(uv, 0.0, max(lod, 0.0) + 2.5)).a;
+    clip(crowd - 0.35 * saturate(lod - 2.0));
+}
+
 #endif
