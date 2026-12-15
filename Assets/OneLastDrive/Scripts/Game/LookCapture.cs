@@ -666,7 +666,7 @@ namespace OneLastDrive.Game
 
                 // Pass 2: the sound, nothing paused.
                 if (Array.IndexOf(rec.Split(','), id) >= 0) yield return StoryRecord(pages, session, outDir, id);
-                if (Arg("-diagSkipTest") != null && id == $"l{level}_intro") yield return SkipTest(pages, session, ad, id);
+                if (Arg("-diagSkipTest") != null && id == $"l{level}_intro") yield return SkipTest(pages, session, ad, id, outDir);
                 ad.StopVoice();
             }
             AudioDirector.DiagOnVoice = null;
@@ -721,26 +721,40 @@ namespace OneLastDrive.Game
             Debug.Log($"[AudioRec] wrote {path}");
         }
 
-        private IEnumerator SkipTest(List<ComicPage> pages, DriveSession session, AudioDirector ad, string id)
+        private IEnumerator SkipTest(List<ComicPage> pages, DriveSession session, AudioDirector ad, string id, string outDir)
         {
+            // PlayOneShot voices don't show in AudioSource.isPlaying, so listen instead: the mixer's output through
+            // AudioRenderer, its level just before Skip() and just after, and the queue of clips still to say.
             const float dt = 1f / 30f;
-            var src = Field<AudioSource>(ad, "_voiceSource");
+            var said = Field<Queue<AudioClip>>(ad, "_said");
             bool clipSeen = false;
+            var prevOnVoice = AudioDirector.DiagOnVoice;
             AudioDirector.DiagOnVoice = (who, text, key, clip) => { if (clip) clipSeen = true; Debug.Log($"[VoiceDiag] skiptest {who} {key} {(clip ? "CLIP" : "BLIPS")}"); };
+            bool started = AudioRenderer.Start();
+            int ch = AudioSettings.speakerMode == AudioSpeakerMode.Mono ? 1 : 2;
+            var samples = new List<float>();
+            void Grab() { if (!started) return; int n = AudioRenderer.GetSampleCountForCaptureFrame(); if (n <= 0) return; var buf = new Unity.Collections.NativeArray<float>(n * ch, Unity.Collections.Allocator.Temp); AudioRenderer.Render(buf); samples.AddRange(buf); buf.Dispose(); }
             var cp = new CutscenePlayer(pages, session, transform);
             float t = 0f, seenAt = -1f;
             while (!cp.Done && t < 60f)
             {
                 cp.Update(dt); session.Update(0f, true); t += dt;
-                yield return null;
+                yield return null; Grab();
                 if (clipSeen && seenAt < 0f) seenAt = t;
                 if (seenAt >= 0f && t - seenAt > 0.8f) break;
             }
-            bool before = src != null && src.isPlaying;
+            int queuedBefore = said != null ? said.Count : -1;
+            int skipAt = samples.Count;
             cp.Skip();
-            yield return null; yield return null;
-            bool after = src != null && src.isPlaying;
-            Debug.Log($"[SkipTest] {id}: clip started at {seenAt:F2} s; voice playing before Skip={before}, two frames after Skip={after}, Done={cp.Done}");
+            int queuedAfter = said != null ? said.Count : -1;
+            for (int f = 0; f < 20; f++) { yield return null; Grab(); }
+            if (started) AudioRenderer.Stop();
+            int rate = AudioSettings.outputSampleRate;
+            double Rms(int a, int b) { a = Mathf.Clamp(a, 0, samples.Count); b = Mathf.Clamp(b, 0, samples.Count); double q = 0; for (int i = a; i < b; i++) q += samples[i] * samples[i]; return b > a ? Math.Sqrt(q / (b - a)) : -1; }
+            double pre = Rms(skipAt - (int)(0.3f * rate) * ch, skipAt), post = Rms(skipAt + (int)(0.15f * rate) * ch, skipAt + (int)(0.6f * rate) * ch);
+            Debug.Log($"[SkipTest] {id}: clip started at {seenAt:F2} s, Skip at {t:F2} s; output rms 0.3 s before {pre:F4}, 0.15-0.6 s after {post:F4}; clips queued before {queuedBefore}, after {queuedAfter}; Done={cp.Done}");
+            if (samples.Count > 0) WriteWav(Path.Combine(outDir, id + "_skiptest.wav"), samples, ch, rate);
+            AudioDirector.DiagOnVoice = prevOnVoice;
             cp.Dispose();
         }
 
