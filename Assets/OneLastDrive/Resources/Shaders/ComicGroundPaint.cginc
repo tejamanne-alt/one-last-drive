@@ -754,7 +754,6 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float pnear = OLD_PhotoNear(max(abs(gdx.x) + abs(gdy.x), abs(gdx.y) + abs(gdy.y))) * _OLD_LandDetail.x;
     float photoOn = _OLD_GroundOn.x;
     float rowPhoto = (photoOn > 0.5 && fieldLayer > -0.5) ? _OLD_GroundTile[(int)max(fieldLayer, 0.0)].z : 0.0;
-    float seed = OLD_ValueNoise(g / 4.3);
 
     // Rows the long way of the strip, drawn 1.6 times their real spacing (true to scale they melt into one colour
     // from a car's roof height), fading to their average where they'd be finer than a pixel or two. They are ridges
@@ -880,7 +879,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     {
         float2 slopeF = float2(0.0, 0.0);
         bool turn = rowPhoto > 0.5 && stackV < 0.5;
-        col = OLD_GroundPhoto(col, fieldLayer, turn ? g.yx : g, turn ? gdx.yx : gdx, turn ? gdy.yx : gdy, pnear, seed, slopeF);
+        col = OLD_GroundPhoto(col, fieldLayer, turn ? g.yx : g, turn ? gdx.yx : gdx, turn ? gdy.yx : gdy, pnear, slopeF);
         hg += turn ? slopeF.yx : slopeF;
     }
 
@@ -889,7 +888,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float2 hgM = hg;
     float3 margin = OLD_GrassDetail(_OLD_LandMargin.rgb * (0.9 + 0.2 * mot), g, near, hgM);
     float inMargin = 1.0 - smoothstep(1.8, 2.6, edge);
-    if (inMargin > 0.01) margin = OLD_GroundPhoto(margin, _OLD_LandLayers.x, g, gdx, gdy, pnear, seed, hgM);
+    if (inMargin > 0.01) margin = OLD_GroundPhoto(margin, _OLD_LandLayers.x, g, gdx, gdy, pnear, hgM);
     col = lerp(col, margin, inMargin);
     hg = lerp(hg, hgM, inMargin);
     water *= 1.0 - inMargin;
@@ -904,7 +903,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float vergeBand = 1.0 - smoothstep(gh + 2.0, gh + 3.0, roadDist);
     float2 hgV = float2(0.0, 0.0);
     float3 roadVerge = OLD_GrassDetail(_OLD_LandVerge.rgb * (0.92 + 0.16 * mot), g, near, hgV);
-    if (vergeBand > 0.01) roadVerge = OLD_GroundPhoto(roadVerge, _OLD_LandLayers.x, g, gdx, gdy, pnear, seed, hgV);
+    if (vergeBand > 0.01) roadVerge = OLD_GroundPhoto(roadVerge, _OLD_LandLayers.x, g, gdx, gdy, pnear, hgV);
     col = lerp(col, roadVerge, vergeBand);
     hg = lerp(hg, hgV, vergeBand);
     water *= 1.0 - vergeBand;
@@ -912,7 +911,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float tracks = (1.0 - smoothstep(0.25, 0.45, abs(roadDist - 1.0))) * saturate(1.5 - rw * 2.0);
     float3 grav = _OLD_LandGravel.rgb * (0.94 + 0.12 * mot) * (1.0 - 0.16 * tracks) * (1.0 + (grit - 0.5) * 0.3 * near);
     float2 hgG = float2(0.0, 0.0);
-    if (gravel > 0.01) grav = OLD_GroundPhoto(grav, _OLD_LandLayers.w, g, gdx, gdy, pnear, seed, hgG);
+    if (gravel > 0.01) grav = OLD_GroundPhoto(grav, _OLD_LandLayers.w, g, gdx, gdy, pnear, hgG);
     col = lerp(col, grav, gravel);
     hg = lerp(hg, hg * 0.3 + hgG, gravel);
     // Puddles strung along a farm road's wheel tracks.
@@ -949,14 +948,14 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float3 tar = dot(_OLD_LandLot.rgb, float3(0.3, 0.55, 0.15)) * float3(0.5, 0.49, 0.5) * (0.92 + 0.16 * mot);
     if (town > 0.01)
     {
-        lot = OLD_GroundPhoto(lot, _OLD_LandLayers.z, g, gdx, gdy, pnear, seed, hgT);
-        tar = OLD_GroundPhoto(tar, _OLD_RoadLayers.x, g, gdx, gdy, pnear, seed, hgA);
+        lot = OLD_GroundPhoto(lot, _OLD_LandLayers.z, g, gdx, gdy, pnear, hgT);
+        tar = OLD_GroundPhoto(tar, _OLD_RoadLayers.x, g, gdx, gdy, pnear, hgA);
     }
     if (town > 0.01 && _OLD_LandLot.w > 0.5) lot = OLD_PaintCity(g, sec, foot, mot, near, lot, tar, hgA, hgT);
     col = lerp(col, lot, town);
     float2 hgL = float2(0.0, 0.0);
     float3 lawn = OLD_GrassDetail(_OLD_LandLawn.rgb * (0.9 + 0.2 * mot), g, near * 0.6, hgL);
-    if (mask.y > 0.01) lawn = OLD_GroundPhoto(lawn, _OLD_LandLayers.y, g, gdx, gdy, pnear, seed, hgL);
+    if (mask.y > 0.01) lawn = OLD_GroundPhoto(lawn, _OLD_LandLayers.y, g, gdx, gdy, pnear, hgL);
     // A town's houses' yards lot by lot (OLD_PaintYard), where the road's metres reach; not adobe's packed earth. Only
     // towns lay lawns (TownPlan), so no town-ground gate: its ragged edge cut the lots into blotches.
     if (mask.y > 0.01 && _OLD_Frontage.w > 0.5 && abs(_OLD_Frontage.z - 1.0) > 0.5 && abs(road.x) < 1000.0)
@@ -971,7 +970,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
         verge = lerp(verge, verge * float3(1.2, 1.06, 0.72), smoothstep(0.5, 0.72, OLD_ValueNoise(g / 9.0)) * 0.7);
         // Close by, the grass itself (L1's and L10's dry verges): blades, clumps, straw patches (OLD_GrassDetail).
         verge = OLD_GrassDetail(verge, g, near, hgH);
-        if (mask.x > 0.01) verge = OLD_GroundPhoto(verge, _OLD_LandLayers.x, g, gdx, gdy, pnear, seed, hgH);
+        if (mask.x > 0.01) verge = OLD_GroundPhoto(verge, _OLD_LandLayers.x, g, gdx, gdy, pnear, hgH);
     }
     else
     {

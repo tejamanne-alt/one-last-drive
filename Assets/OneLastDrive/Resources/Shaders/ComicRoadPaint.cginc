@@ -66,7 +66,6 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth, inout 
     float2 dx = ddx(uv), dy = ddy(uv);
     float px = 0.5 * (abs(dx.x) + abs(dy.x) + abs(dx.y) + abs(dy.y));  // metres a pixel covers here: detail fades with it
     float pnear = OLD_PhotoNear(px);
-    float seed = OLD_RoadNoise(uv / 4.3);
 
     if (kind < -0.5)
     {
@@ -80,7 +79,7 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth, inout 
         // water runs. (Page 9's were gravel strips between the lanes and the sidewalks; Unity tour4, 14 Dec 2026.)
         float toCurb = abs(across) - hw - (kind - 2.0);               // metres past the curb (negative: on the road)
         float3 col = base * (0.9 + 0.18 * smoothstep(0.42, 0.58, OLD_RoadNoise(float2(along / 47.0, across / 6.0 + 3.0))));
-        col = OLD_GroundPhoto(col, _OLD_RoadLayers.x, uv, dx, dy, pnear, seed, slope);
+        col = OLD_GroundPhoto(col, _OLD_RoadLayers.x, uv, dx, dy, pnear, slope);
         float aa = px * 0.75 + 0.005;
         float pan = smoothstep(-0.45 - aa, -0.45 + aa, toCurb);
         float fine = saturate(1.5 - px * 6.0);                        // lines under a pixel fade, not speckle
@@ -99,7 +98,7 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth, inout 
         float3 col = base * (0.82 + 0.32 * g);
         float rut = 1.0 - smoothstep(0.15, 0.45, abs(abs(across) - (hw + 1.1)));
         col *= 1.0 - 0.12 * rut;
-        return OLD_GroundPhoto(col, _OLD_RoadLayers.y, uv, dx, dy, pnear, seed, slope);
+        return OLD_GroundPhoto(col, _OLD_RoadLayers.y, uv, dx, dy, pnear, slope);
     }
 
     float3 col = base;
@@ -153,7 +152,7 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth, inout 
     float edge = smoothstep(hw - 0.35, hw, abs(across)) * OLD_RoadNoise(uv * 4.0);
     col = lerp(col, base * 1.25, edge * 0.6);
     // The stone in the asphalt, close to the camera: the photo's chips of aggregate, worn pale on top, in the binder.
-    col = OLD_GroundPhoto(col, _OLD_RoadLayers.x, uv, dx, dy, pnear, seed, slope);
+    col = OLD_GroundPhoto(col, _OLD_RoadLayers.x, uv, dx, dy, pnear, slope);
 
     // The lines: white at both edges, the yellow centre dashes, worn where the tyres cross them.
     float wear = smoothstep(0.25, 0.7, OLD_RoadNoise(uv * float2(3.0, 0.7))) * 0.55 + 0.3 * OLD_RoadNoise(uv * 11.0);
