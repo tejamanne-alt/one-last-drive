@@ -296,6 +296,20 @@ namespace OneLastDrive.Game
         }
 
         public bool HasProp => _prop != null;
+        public bool PropShown => _prop != null && _prop.gameObject.activeSelf;
+
+        /// <summary>
+        /// The middle of each palm, as Limb reaches them (the wrist carried on by Palm of the forearm), for what a shot
+        /// puts in the hands: the wheel in a cutscene's close-up of Cal. Skinned bodies only.
+        /// </summary>
+        public bool Palms(out Vector3 left, out Vector3 right)
+        {
+            left = right = Vector3.zero;
+            if (_handL == null || _handR == null || _foreL == null || _foreR == null) return false;
+            left = _handL.position + (_handL.position - _foreL.position) * Palm;
+            right = _handR.position + (_handR.position - _foreR.position) * Palm;
+            return true;
+        }
 
         public void ShowProp(bool on)
         {

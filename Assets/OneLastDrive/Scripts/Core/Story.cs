@@ -16,7 +16,8 @@ namespace OneLastDrive.Core
     /// <summary>One panel of an animated comic page. The view frames <see cref="Shot"/> with a live camera.</summary>
     public sealed class ComicPanel
     {
-        public string Shot;          // a live camera (road_ahead, cal_driving, june_seat, two_shot, car_wide, car_rear, sky_stars), or drawn:
+        public string Shot;          // a live camera round the car (road_ahead, skyline, car_wide, car_rear, sky_stars), a close-up of the
+                                     // people in their seats (cal_driving; june_seat in her page's pose, june_point, june_sketch; two_shot), or drawn:
                                      // sketchbook (the whole road), sketch:N (June's pencil of page N's frame), watch:N@HH:MM (Cal's watch at
                                      // that time, and June's tape under it reading N hours to sunset)
         public string Caption;
@@ -63,14 +64,14 @@ namespace OneLastDrive.Core
         {
             // Page 1, before: The Find and The Hire (GDD beats 1 and 2), Friday evening, Chicago burning.
             var p = Page("l1_intro", "The Find");
-            p.Panel("road_ahead", 0.02f, 0.03f, 0.96f, 0.4f, PanelMotion.Zoom, "Chicago. Friday, 9 October. Eight months since the outbreak, and the city is burning.", 3.6f);
+            p.Panel("skyline", 0.02f, 0.03f, 0.96f, 0.4f, PanelMotion.Zoom, "Chicago. Friday, 9 October. Eight months since the outbreak, and the city is burning.", 3.6f);
             p.Panel("june_seat", 0.02f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideRight, "In a quarantine ward on the South Side, Dr. Amara Kessler found a girl whose blood stops the virus.");
             p.Panel("car_wide", 0.52f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideLeft, "Every lab in the city has burned. The last one is at the end of Route 66.")
                 .Say(Speaker.Kessler, "Her name is June. She's ten.");
             p = Page("l1_intro", "The Hire");
             p.Panel("cal_driving", 0.02f, 0.03f, 0.58f, 0.45f, PanelMotion.SlideRight, "Kessler found the city's best driver in an underground garage.")
                 .Say(Speaker.Kessler, "Get her to the coast, Mr. Navarro. There's a boat.").Say(Speaker.Cal, "I don't do kids.");
-            p.Panel("june_seat", 0.63f, 0.03f, 0.35f, 0.45f, PanelMotion.SlideLeft, "Then he saw the kid. She wouldn't leave without her sketchbook.", 3.6f);
+            p.Panel("june_sketch", 0.63f, 0.03f, 0.35f, 0.45f, PanelMotion.SlideLeft, "Then he saw the kid. She wouldn't leave without her sketchbook.", 3.6f);
             p.Panel("two_shot", 0.02f, 0.51f, 0.46f, 0.46f, PanelMotion.SlideUp).Say(Speaker.Cal, "...Get in the car, kid.");
             p.Panel("car_rear", 0.52f, 0.51f, 0.46f, 0.46f, PanelMotion.SlideUp, "Friday, 18:20. The city was coming apart around them.").Sfx = "VRRRM";
 
@@ -104,18 +105,18 @@ namespace OneLastDrive.Core
             p.Panel("cal_driving", 0.02f, 0.46f, 0.58f, 0.51f, PanelMotion.SlideRight)
                 .Say(Speaker.Kessler, "Cal. Storm chasers' garage at Catoosa, past Tulsa. They left a car for you.", radio: true)
                 .Say(Speaker.Cal, "She'll get us there.");
-            p.Panel("june_seat", 0.63f, 0.46f, 0.35f, 0.51f, PanelMotion.SlideLeft, "Ahead, the sky over Oklahoma was turning green.", 3.6f);
+            p.Panel("june_point", 0.63f, 0.46f, 0.35f, 0.51f, PanelMotion.SlideLeft, "Ahead, the sky over Oklahoma was turning green.", 3.6f);
 
             // Page 4, before: Catoosa, Saturday 16:00, a supercell on the dryline.
             p = Page("l4_intro", "Lightning sight");
             p.Panel("road_ahead", 0.02f, 0.03f, 0.96f, 0.4f, PanelMotion.Zoom, "Catoosa, Oklahoma. Saturday, 16:00. A supercell on the dryline, and the only road west runs into it.", 3.8f);
-            p.Panel("june_seat", 0.02f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideRight).Say(Speaker.June, "The sky's the wrong colour.");
+            p.Panel("june_point", 0.02f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideRight).Say(Speaker.June, "The sky's the wrong colour.");
             p.Panel("cal_driving", 0.52f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideLeft).Say(Speaker.Cal, "That's hail. Or worse.");
 
             // Page 4, after (17:30 to 19:15): west on I-40, racing the sunset.
             p = Page("l4_outro", "After the storm");
             p.Panel("car_rear", 0.02f, 0.03f, 0.96f, 0.4f, PanelMotion.Fade, "Oklahoma City was behind them by half past five. West on I-40, racing the sunset.", 3.6f);
-            p.Panel("june_seat", 0.02f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideRight, "Neither of them mentioned it.");
+            p.Panel("june_sketch", 0.02f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideRight, "Neither of them mentioned it.");
             p.Panel("sketch:4", 0.52f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideLeft, "She drew the storm instead, and the lightning on the right.", 3.6f);
 
             // Page 5, before: Shamrock at last light, the tank on fumes.
@@ -139,7 +140,7 @@ namespace OneLastDrive.Core
             // Page 6, after (23:15 to 02:30 MDT): The Constellations; Kessler's signal breaking up.
             p = Page("l6_outro", "The Constellations");
             p.Panel("sky_stars", 0.02f, 0.03f, 0.6f, 0.4f, PanelMotion.Fade, "She taught him the names of the stars. He taught her to change gear.", 3.8f);
-            p.Panel("june_seat", 0.65f, 0.03f, 0.33f, 0.4f, PanelMotion.SlideLeft).Say(Speaker.June, "That's Vega. Your turn.");
+            p.Panel("june_point", 0.65f, 0.03f, 0.33f, 0.4f, PanelMotion.SlideLeft).Say(Speaker.June, "That's Vega. Your turn.");
             p.Panel("cal_driving", 0.02f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideRight)
                 .Say(Speaker.Kessler, "Cal... Bishop's people... they know what she is... Albuquerque...", radio: true);
             p.Panel("sketch:6", 0.52f, 0.46f, 0.46f, 0.51f, PanelMotion.SlideLeft, "From June's sketchbook: the whole sky, and the car under it.", 3.8f);
