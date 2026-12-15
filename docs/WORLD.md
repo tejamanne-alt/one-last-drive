@@ -374,6 +374,9 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
   their near versions' do. Until 14 Dec 2026 they bent out from each patch's middle, as a tree's crown does, so every
   patch was lit on one side and dark on the other, and a field's edge stood on the horizon as a row of light and dark
   blocks, read in the Unity tour as a wall of hay bales (`tools/blender/r66_trees.py`, `impostor(canopy=True)`).
+  Over the corn's crossed cards lies a level card at its tassels with the patch's top as seen from above
+  (`canopy_top`), its gaps shaded and closed, its outline the canopy's own: from above, the crossed cards alone stood
+  on the fields as rows of tan crosses (page 3, high camera, 15 Dec 2026).
   A corn patch's and a grass run's foot lies on the slope under it (`Core/PlantSlope`, sheared by `SceneryView` and
   the preview): stood level, each 6 m patch's flat foot hung over the ground downhill, and a field's edge on a slope
   stepped like stacked bales (page 2's hairpins, 14 Dec 2026). Sheared, the stalks stay upright.

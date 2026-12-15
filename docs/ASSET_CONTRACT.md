@@ -222,7 +222,10 @@ cottonwood's mid green (the look test found them pale yellow-olive under the low
 - **The corn** (`corn_patch`) is sown as a field is: eight rows 0.76 m apart, each card a rendered run of a row,
   four or five plants 2.4 to 2.8 m tall with broad leaves (the lowest yellowed), ears and golden tassels. (One plant
   a card, about one a square metre, left it see-through until 29 Nov 2026; a field has about seven.) Its cards'
-  normals lean up, each its own way, so patches side by side light alike.
+  normals lean up, each its own way, so patches side by side light alike. Its `Leaves.LOD2` adds a level card at
+  2.6 m, 7 m across, with the patch rendered looking down at 55 degrees (`render_impostor(down=...)`,
+  `canopy_top`): its gaps filled with the leaves' colour at 0.8 and closed, its edge the canopy's ragged outline, so
+  from above a field is one canopy, not crossed cards ([LEARNINGS G50](LEARNINGS.md)).
 - **Bark** is a braided network of dark furrows between long pale plates (until 29 Nov 2026, black diamonds).
 - **The colour map** is `<name>_color.png` (1024 px, with alpha). Its pictures keep Blender's unpremultiplied colour
   (a second division by alpha whitened every leaf's and blade's edge until 29 Nov 2026). Its clear pixels carry the leaves' own colour,

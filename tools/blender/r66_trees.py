@@ -303,10 +303,22 @@ def impostor(mesh, centre, width, height, uv, canopy=False):
         mesh.f.append(tuple(idx))
 
 
-def render_impostor(atlas, objects, width, height, size=256, at=(ATLAS // 4, 0)):
+def canopy_top(mesh, z, side, uv, down):
+    """A canopy's top card: a level square, `side` across, at the height its picture (render_impostor with `down`)
+    looked down on. That picture saw the patch's depth foreshortened to sin(down) of its height, so the card takes
+    that middle band of it."""
+    u0, v0, u1, v1 = uv
+    vm, vh = (v0 + v1) * 0.5, (v1 - v0) * 0.5 * math.sin(down)
+    mesh.f.append(tuple(mesh.add(np.array([cx * side * 0.5, cy * side * 0.5, z]), np.array([0.0, 0.0, 1.0]), (u, vm + cy * vh),
+                                 (1.0, 1.0, 1.0)) for cx, cy, u in ((-1, -1, u0), (1, -1, u1), (1, 1, u1), (-1, 1, u0))))
+
+
+def render_impostor(atlas, objects, width, height, size=256, at=(ATLAS // 4, 0), down=0.0):
     """Renders the built tree from the front (Cycles, orthographic) into the far picture's place in `atlas`, and returns
     the place's UVs. Flat colour, unshaded (each card's map times its vertex colour, as the game reads them): the
-    game lights the far cards itself, so a picture with its own shade in it would be shaded twice and go dark."""
+    game lights the far cards itself, so a picture with its own shade in it would be shaded twice and go dark.
+    With `down` (radians) the camera instead looks down at that angle onto the plant's top at `height`, `width`
+    across: the picture for a canopy's top card (canopy_top)."""
     sc = bpy.context.scene
     tmp = os.path.join(bpy.app.tempdir or "/tmp", "old_tree_atlas.png")
     Image.fromarray(atlas, "RGBA").save(tmp)
@@ -347,10 +359,11 @@ def render_impostor(atlas, objects, width, height, size=256, at=(ATLAS // 4, 0))
     cam = bpy.data.objects.new("ImpostorCam", bpy.data.cameras.new("ImpostorCam"))
     sc.collection.objects.link(cam)
     cam.data.type = "ORTHO"
-    side = max(width, height)
+    side = width if down else max(width, height)
     cam.data.ortho_scale = side
-    cam.location = (0, -60.0, side * 0.5)
-    cam.rotation_euler = (math.pi / 2, 0, 0)
+    aim, look = np.array([0.0, 0.0, height if down else side * 0.5]), np.array([0.0, math.cos(down), -math.sin(down)])
+    cam.location = tuple(aim - 60.0 * look)
+    cam.rotation_euler = (math.pi / 2 - down, 0, 0)
     sc.camera = cam
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
@@ -562,7 +575,7 @@ def build_corn_patch():
     (two crossed cards each, carrying a run of five of the owner's photographed plants, 21 cm apart, as one row of a
     field grows them; two runs to choose from, either way round), shaded darker toward the ground where the leaves
     close over. Its middle version is one card a run; its far
-    version three crossed cards with a picture of the whole patch."""
+    version three crossed cards with a picture of the whole patch, under a level card with its top as seen from above."""
     rng = np.random.default_rng(9)
     # The colour map: two runs of a row (384 x 1024 each) side by side, the patch's far picture to their right.
     atlas = np.zeros((ATLAS, ATLAS, 4), "u1")
@@ -600,8 +613,22 @@ def build_corn_patch():
                     mesh.f.append(tuple(idx))
     leaves = to_object(near, "Leaves")
     uv, side = render_impostor(atlas, [leaves], 6.4, 2.9, size=256, at=(768, 0))
+    # From above, the three crossed cards stood on the fields as rows of tan crosses (page 3 from the high camera,
+    # 15 Dec 2026). Over them goes a level card at the tassels with the patch's canopy as seen from above, its gaps
+    # filled with the shade between the plants, so patches side by side close into one field. The picture takes in a
+    # little more than the patch, and the card keeps the canopy's own ragged outline: cut square at the patch's edge,
+    # the yawed squares made a field's edge a row of saw teeth.
+    top, down, wide = 2.6, math.radians(55), 7.0
+    top_uv, _ = render_impostor(atlas, [leaves], wide, top, size=256, at=(768, 256), down=down)
+    cell = atlas[256:512, 768:1024]
+    a = cell[..., 3].astype("f4")
+    soft = lambda m, r: np.asarray(Image.fromarray(m.astype("u1")).filter(ImageFilter.GaussianBlur(r)), "f4") / 255.0
+    shut = soft(255.0 * (soft(a, 5) > 0.2), 5) > 0.8                  # the gaps between the plants closed, ~20 cm
+    cell[..., :3] = np.clip(bleed(cell)[..., :3] * (0.8 + 0.2 * a[..., None] / 255.0), 0, 255)
+    cell[..., 3] = np.where(shut, 255, a).astype("u1")
     far = Mesh()
     impostor(far, centre, side, side, uv, canopy=True)
+    canopy_top(far, top, wide, top_uv, down)
     to_object(mid, "Leaves.LOD1")
     to_object(far, "Leaves.LOD2")
     save_atlas("corn_patch", atlas)
