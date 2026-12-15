@@ -102,8 +102,8 @@ On tight bends:
   - **Rock.** The red buttes stand where a noise runs high, held down near the road so none stands within
     `LandDef.ButteFrom` of it (the plains' 700 m; page 8's are 400 m off), and each stands whole wherever it does
     (`Landscape.ButteNoise`). The desert's are mesas as frame 8's: a talus slope, a sheer cliff and a level top, and on
-    the highest a second tier the same, laid out in metres from their rims, so a top that only just rises is a small
-    flat butte, not a cone. Their heights differ by up to 15% either way. Until 15 Dec 2026 their height ramped up
+    the highest a second tier the same, laid out in metres from their rims (`Landscape.MesaTiers`), so a top that only
+    just rises is a small flat butte, not a cone. Their cliffs are drawn sheer by the canyon's snap (below). Their heights differ by up to 15% either way. Until 15 Dec 2026 their height ramped up
     over the 400 m past `ButteFrom`, and a butte across that band rose as one long smooth bank (LEARNINGS G66).
   - **Canyon** (`LandDef.CanyonFrom`, `CanyonTo`, `CanyonHeight`; page 8's Black Canyon). Along a stretch of the main
     road, red mesas stand either side as frame 8's do (`Landscape.Canyon`): a talus slope from 100 m off the road,
@@ -112,10 +112,10 @@ On tight bends:
     fall back to the desert behind them by 310 m. The land's tiles over them are cut finer than their distance asks
     (`Landscape.NearCanyon`: 4 m cells to 320 m, 8 m to 800 m), so the cap rock stays sheer. Even 4 m cells are
     coarser than the cap rock's 6 m face set slant to the grid, so on those tiles the land's points next to a step are
-    moved onto its foot and rim (`Landscape.SnapToCanyon`, called from `LandTiles.Build`) and take the face's own
+    moved onto its foot and rim (`Landscape.SnapToCliff`, called from `LandTiles.Build`) and take the face's own
     normal: the face draws as one flat wall with a clean rim, not a row of teeth. A move is held to a cell; one that
-    would fold a square is put back (`LandTiles.Unfold`). Points on a tile's edge follow the 4 m rule at every size,
-    so neighbours agree, and these tiles hang 12 m skirts. They count as rough
+    would fold a square is put back (`LandTiles.Unfold`). Points on a tile's edge move only along it, and these
+    tiles hang 12 m skirts. The desert's mesas use the same code ([LEARNINGS G83](LEARNINGS.md)). They count as rough
     country, so nothing is planted on them, and `TheLandNeverStandsInWalls` covers the land within 100 m of the road,
     short of them. The Unity check of 1 Dec 2026 found open, flat desert at 2,500 m: "nothing closes in". Until 14 Dec
     2026 the walls rose as one smooth bank with noise in their height, and read as rounded orange humps.

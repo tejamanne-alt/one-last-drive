@@ -623,20 +623,21 @@ public class CoreTests
     }
 
     [Fact]
-    public void CanyonTilesMeetTheirNeighboursWithNothingFolded()
+    public void CliffTilesMeetTheirNeighboursWithNothingFolded()
     {
-        // Landscape.SnapToCanyon moves the land grid's vertices onto the canyon's cliffs' feet and rims (page 8's cap
-        // rock drew as a row of teeth, 15 Dec 2026). A vertex on a tile's edge only moves along it, so tiles still meet
-        // their neighbours; and no square folds over another (LandTiles.Unfold).
+        // Landscape.SnapToCliff moves the land grid's vertices onto the cliffs' feet and rims: the canyon's (page 8's cap
+        // rock drew as a row of teeth, 15 Dec 2026) and the desert mesas', a kilometre and more off in tiles of 16 to 64 m
+        // cells (their faces zigzagged like an accordion, page 8 at 900 m). A vertex on a tile's edge only moves along
+        // it, so tiles still meet their neighbours of a size; and no square folds over another (LandTiles.Unfold).
         var def = LevelRegistry.Build(8);
         var land = new Landscape(def);
         var tiles = new LandTiles(land, def.Track.Main.BoundsHalfWidth + 44f);
         var built = new Dictionary<long, GroundData>();
         var keys = new List<long>();
-        foreach (float s in new[] { 2100f, 2450f, 2800f, 3150f, 3450f })
+        foreach (var (s, reach) in new[] { (2100f, 400f), (2450f, 400f), (2800f, 400f), (3150f, 400f), (3450f, 400f), (300f, 2000f), (900f, 2000f) })
         {
             var f = def.Track.Main.Sample(s);
-            tiles.Collect(f.Position.X, f.Position.Z, 400f, keys);
+            tiles.Collect(f.Position.X, f.Position.Z, reach, keys);
             foreach (long k in keys) if (!built.ContainsKey(k)) built[k] = tiles.Build(k);
         }
         const int row = LandTiles.Cells + 1;
@@ -672,7 +673,7 @@ public class CoreTests
                                 $"tile {level}/{ix}/{iz} and the one north of it part at column {i}");
             }
         }
-        Assert.True(moved > 100, $"the canyon's vertices moved onto its cliffs ({moved})");
+        Assert.True(moved > 100, $"the cliffs' vertices moved onto their feet and rims ({moved})");
         Assert.True(shared > 4, $"neighbours compared ({shared})");
     }
 
