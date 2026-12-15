@@ -25,6 +25,7 @@ namespace OneLastDrive.Game
         public Color Paper, Ink;         // the print's card and ink (sRGB), as L11_key_art_comic has them
         public Color GradeTint;          // multiplied over the frame
         public float GradeSaturation;
+        public float LeafGrey;           // how much of the plants' own colour the light loses (ComicFoliage): none, a half under the moon
         public Color Asphalt, LaneLine, Shoulder, Grass, Dirt;
         public Color NeonBoost;          // emissive multiplier at night
         public bool Headlights;
@@ -464,6 +465,7 @@ namespace OneLastDrive.Game
             p.Contrast = Mathf.Lerp(a.Contrast, b.Contrast, t);
             p.ShadowTint = Color.Lerp(a.ShadowTint, b.ShadowTint, t); p.GradeTint = Color.Lerp(a.GradeTint, b.GradeTint, t);
             p.GradeSaturation = Mathf.Lerp(a.GradeSaturation, b.GradeSaturation, t);
+            p.LeafGrey = Mathf.Lerp(a.LeafGrey, b.LeafGrey, t);
             p.Stars = Mathf.Lerp(a.Stars, b.Stars, t);
             // Two kinds of cloud can't blend either, but they mustn't swap in a frame: page 7's night wisps became its
             // dawn layer halfway between 2,300 and 3,300 m, a sky of stars filling with pale streaks in one second
@@ -608,6 +610,9 @@ namespace OneLastDrive.Game
                     // it round again for frame 5: "caprock_panel".)
                     p.SunDirection = new Vector3(-0.3f, -0.6f, 0.74f); p.FogColor = Hex("#1B1E24"); p.GradeTint = Hex("#F2EDEE");
                     p.Stars = 1f; p.Moon = true; p.Headlights = true;
+                    // The grass and leaves at half their colour, as the land is (Land, Moonlit): at their full colour page 6's
+                    // verges stood an orange-gold under the stars beside its grey-beige fields (preview, 15 Dec 2026).
+                    p.LeafGrey = 0.5f;
                     // The look test (owner, 29 Nov 2026: "Run a look test against the key art references and fix all the
                     // issues"): L7 and L2's night frame fill their skies with the Milky Way rising diagonally across the
                     // view; the game's ran up behind the car, and the chase camera sees only the lowest 12 degrees of sky

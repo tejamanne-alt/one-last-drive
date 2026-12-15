@@ -347,7 +347,21 @@
     {
       "name": "city_la_bungalows",
       "display_name": "Los Angeles Bungalows",
-      "size": [42.3, 4.7, 36.2],
+      "size": [42.3, 5.2, 36.2],
+      "footprint": [44.0, 37.0],
+      "category": "building"
+    },
+    {
+      "name": "city_la_bungalows_b",
+      "display_name": "Los Angeles Bungalows B",
+      "size": [42.3, 5.2, 36.2],
+      "footprint": [44.0, 37.0],
+      "category": "building"
+    },
+    {
+      "name": "city_la_ranch",
+      "display_name": "Los Angeles Ranch Houses",
+      "size": [42.19, 4.75, 24.1],
       "footprint": [44.0, 37.0],
       "category": "building"
     },
@@ -535,6 +549,20 @@
       "category": "building"
     },
     {
+      "name": "adobe_yard",
+      "display_name": "Adobe Yard Wall",
+      "size": [10.4, 2.16, 11.0],
+      "footprint": [10.4, 11.0],
+      "category": "building"
+    },
+    {
+      "name": "adobe_yard_b",
+      "display_name": "Rose Adobe Yard Wall",
+      "size": [10.4, 2.16, 11.0],
+      "footprint": [10.4, 11.0],
+      "category": "building"
+    },
+    {
       "name": "old_town_garage_back",
       "display_name": "Old Town Garage Workshop",
       "size": [10.2, 4.85, 9.534],
@@ -555,10 +583,9 @@
       "size": [4.041, 4.041, 3.5],
       "nodes": {
         "Leaves": [0.0, 0.0, 0.0],
-        "Leaves.LOD1": [0.0, 0.0, 0.0],
         "Leaves.LOD2": [0.0, 0.0, 0.0]
       },
-      "triangles": 54,
+      "triangles": 38,
       "footprint": [3.0, 1.2],
       "category": "vegetation",
       "solid": false,
@@ -569,13 +596,11 @@
       "name": "grass_tuft",
       "kit": "route66",
       "display_name": "Grass Tuft",
-      "size": [2.557, 2.557, 2.215],
+      "size": [2.448, 0.655, 2.003],
       "nodes": {
-        "Leaves": [0.0, 0.0, 0.0],
-        "Leaves.LOD1": [0.0, 0.0, 0.0],
-        "Leaves.LOD2": [0.0, 0.0, 0.0]
+        "Leaves": [0.0, 0.0, 0.0]
       },
-      "triangles": 90,
+      "triangles": 56,
       "footprint": [2.0, 1.6],
       "category": "vegetation",
       "solid": false,
@@ -589,10 +614,9 @@
       "size": [4.05, 4.05, 3.507],
       "nodes": {
         "Leaves": [0.0, 0.0, 0.0],
-        "Leaves.LOD1": [0.0, 0.0, 0.0],
         "Leaves.LOD2": [0.0, 0.0, 0.0]
       },
-      "triangles": 54,
+      "triangles": 38,
       "footprint": [3.0, 1.2],
       "category": "vegetation",
       "solid": false,
@@ -603,13 +627,11 @@
       "name": "grass_tuft_prairie",
       "kit": "route66",
       "display_name": "Prairie Tuft",
-      "size": [2.49, 2.49, 2.196],
+      "size": [2.425, 0.61, 2.188],
       "nodes": {
-        "Leaves": [0.0, 0.0, 0.0],
-        "Leaves.LOD1": [0.0, 0.0, 0.0],
-        "Leaves.LOD2": [0.0, 0.0, 0.0]
+        "Leaves": [0.0, 0.0, 0.0]
       },
-      "triangles": 90,
+      "triangles": 56,
       "footprint": [2.0, 1.6],
       "category": "vegetation",
       "solid": false,

@@ -1,0 +1,15 @@
+{
+  "name": "city_la_ranch",
+  "kit": "route66",
+  "display_name": "Los Angeles Ranch Houses",
+  "size": [42.19, 4.75, 24.1],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Body.LOD2": [0.0, 0.0, 0.0]
+  },
+  "triangles": 262,
+  "footprint": [44.0, 37.0],
+  "category": "building",
+  "solid": true,
+  "city": true
+}

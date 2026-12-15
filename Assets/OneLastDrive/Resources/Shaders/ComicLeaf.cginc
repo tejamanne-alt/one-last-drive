@@ -3,6 +3,20 @@
 #define OLD_COMIC_LEAF
 
 float4 _OLD_ViewFocus;   // the car the chase camera looks at (xyz), and 1 while it does (ChaseCamera)
+float _OLD_LeafGrey;      // how much of a plant's own colour the sun or moon loses (LookPreset.LeafGrey): none, or a half by night
+
+// A plant's colour as the sun or moon shows it. Under the moon the eye sees little colour, and the land is drawn at half
+// its colour, its lightness kept (Palette.Land, Moonlit); the grass and leaves on it at their full colour stood out
+// from it: page 6's verges an orange-gold under the stars beside grey-beige fields (preview at 1,200 m, 15 Dec 2026).
+// The headlights' pass keeps the full colour: a lamp's light shows it. Taken toward grey as Moonlit takes the land's
+// colours, in gamma (near enough a square root): in linear the half went greyer and paler than the land's half.
+float3 OLD_LeafAlbedo(float3 albedo)
+{
+    float3 g = sqrt(max(albedo, 0.0));
+    float l = dot(g, float3(0.3, 0.55, 0.15));
+    g = lerp(g, float3(l, l, l), _OLD_LeafGrey);
+    return g * g;
+}
 
 // Far off, mipmapping averages a card's leaves into its gaps and the alpha thins: the cut eases so a distant
 // crown stays as full as a near one. Where the camera looks (view > 0) the cut rises to all cut in two places,

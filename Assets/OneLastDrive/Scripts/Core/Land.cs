@@ -903,12 +903,11 @@ namespace OneLastDrive.Core
         /// </summary>
         public float Wild(float x, float z)
         {
-            float wet = 0f;   // a river's banks and bed: rough ground, nothing planted in it
+            float wet = SeaShore(x, z);   // the sea's shore and a river's banks and bed: rough ground, nothing planted in it
             foreach (var r in Def.Rivers)
             {
-                // (The sea's beach to its back, and its bluff behind fading to the land over 45 m: a smooth grass bank
-                // there read as a dam's.)
-                wet = MathX.Max(wet, 1f - MathX.SmoothStep(r.Half + r.Banks * (r.Sea ? 1f : 0.6f), r.Half + r.Banks + (r.Sea ? 45f : 8f), r.Distance(x, z)));
+                if (r.Sea) continue;
+                wet = MathX.Max(wet, 1f - MathX.SmoothStep(r.Half + r.Banks * 0.6f, r.Half + r.Banks + 8f, r.Distance(x, z)));
                 if (r.Bluffs > 0f) { r.Bluff(x, z, out float woods); wet = MathX.Max(wet, woods); }   // the bluffs' woods
             }
             wet = MathX.Max(wet, MathX.SmoothStep(0f, 0.06f, Canyon(x, z)));   // the canyon's talus and walls: red rock
@@ -1218,8 +1217,24 @@ namespace OneLastDrive.Core
             return Def.Towns.Count > 0 && StripAt(w.X, w.Z) > 0.9f && !InChannel(mainS);   // (no curb down a channel)
         }
 
-        /// <summary>How much a point is town ground, 0..1: a town's (StripAt) or the city's (CityAt).</summary>
-        public float TownAt(float x, float z) => MathX.Max(StripAt(x, z), CityAt(x, z));
+        /// <summary>
+        /// How much a point is town ground, 0..1: a town's (StripAt) or the city's (CityAt), never the sea's beach or its
+        /// bluff (SeaShore). (Page 9's city, laid to 1.5 km off the road, painted its lots and streets over Santa Monica's
+        /// beach to the water, the lifeguard towers standing on lawn: preview from the high camera, 15 Dec 2026.)
+        /// </summary>
+        public float TownAt(float x, float z) => MathX.Max(StripAt(x, z), CityAt(x, z)) * (1f - SeaShore(x, z));
+
+        /// <summary>
+        /// How much a point is the sea's shore, 0..1 (RiverDef.Sea): the water and the beach to its back, then its bluff,
+        /// fading to the land over 45 m. Rough ground (Wild), where no town is. (A smooth grass bank there read as a dam's.)
+        /// </summary>
+        public float SeaShore(float x, float z)
+        {
+            float shore = 0f;
+            foreach (var r in Def.Rivers)
+                if (r.Sea) shore = MathX.Max(shore, 1f - MathX.SmoothStep(r.Half + r.Banks, r.Half + r.Banks + 45f, r.Distance(x, z)));
+            return shore;
+        }
 
         /// <summary>
         /// How much a point is the city's ground (LandDef.CityFrom), 0..1: from 15 m off the road, so no field or verge

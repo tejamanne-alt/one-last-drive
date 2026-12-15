@@ -567,7 +567,7 @@ def build_corn_patch():
         atlas[0:1024, x0:x0 + 384] = P.to_u8(P.row(plants, 384, 1024, scale, [47, 120, 192, 264, 337], rng))
     K.reset_scene()
     cells = [(0.002, 0.002, 0.373, 0.998), (0.377, 0.002, 0.748, 0.998)]
-    near, mid = Mesh(), Mesh()
+    near = Mesh()
     centre = np.array([0.0, 0.0, 1.3])
     for i in range(8):
         y = -2.66 + i * 0.76 + rng.uniform(-0.05, 0.05)
@@ -623,11 +623,12 @@ def build_corn_patch():
 GRASS_CELLS = [((0, 0), 512), ((512, 0), 512), ((0, 512), 384), ((384, 512), 384)]
 
 
-def grass_run(name, display, seed, plants, weights, clumps, place, card, footprint):
+def grass_run(name, display, seed, plants, weights, clumps, place, card, footprint, far=True):
     """A run of grass: ``clumps`` plants placed by ``place(rng, i)`` -> (x, y), each two crossed cards ``card`` metres
     square (a quarter of its photo sheet), tipped a little out from upright, carrying one of ``plants`` ((sheet, folder, quarter) each, in GRASS_CELLS's
-    order) as ``weights`` choose, shaded darker toward the ground. Its middle version is one card a plant; its far
-    version three crossed cards with a picture of it all, every plant whole."""
+    order) as ``weights`` choose, shaded darker toward the ground. With ``far``, a far version: three crossed cards with
+    a picture of it all, every plant whole. No middle version: under a thousand triangles, the game draws the whole run
+    to 50 of its heights and then the far one (SceneryView.Kind), so a middle one was never drawn."""
     rng = np.random.default_rng(seed)
     atlas = np.zeros((ATLAS, ATLAS, 4), "u1")
     cells = []
@@ -654,30 +655,32 @@ def grass_run(name, display, seed, plants, weights, clumps, place, card, footpri
         # root: two upright crossed cards showed from the drone as thin crossed lines, a field of asterisks (diag/
         # frontage, 15 Dec 2026; owner, 14 Dec 2026: "Don't miss the details of each asset. It should look amazing.").
         tips = rng.uniform(0.28, 0.45, 2) * rng.choice([-1.0, 1.0], 2)
-        for mesh, crosses in ((near, 2), (mid, 1)):
-            for c in range(crosses):
-                a = yaw + c * math.pi / 2
-                d = np.array([math.cos(a), math.sin(a), 0.0])
-                up = np.array([-d[1] * math.sin(tips[c]), d[0] * math.sin(tips[c]), math.cos(tips[c])])
-                bent = np.array([leans[i, c, 0], leans[i, c, 1], 1.0])
-                bent /= np.linalg.norm(bent)
-                idx = []
-                for cx, cz, u, v in ((-1, 0, u0, v0), (1, 0, u1, v0), (1, 1, u1, v1), (-1, 1, u0, v1)):
-                    q = np.array([x, y, 0.0]) + d * cx * card * 0.5 * s + up * cz * card * s
-                    shade = 0.7 + 0.3 * cz
-                    idx.append(mesh.add(q, bent, (u, v), (shade, shade, shade)))
-                mesh.f.append(tuple(idx))
+        for c in range(2):
+            a = yaw + c * math.pi / 2
+            d = np.array([math.cos(a), math.sin(a), 0.0])
+            up = np.array([-d[1] * math.sin(tips[c]), d[0] * math.sin(tips[c]), math.cos(tips[c])])
+            bent = np.array([leans[i, c, 0], leans[i, c, 1], 1.0])
+            bent /= np.linalg.norm(bent)
+            idx = []
+            for cx, cz, u, v in ((-1, 0, u0, v0), (1, 0, u1, v0), (1, 1, u1, v1), (-1, 1, u0, v1)):
+                q = np.array([x, y, 0.0]) + d * cx * card * 0.5 * s + up * cz * card * s
+                shade = 0.7 + 0.3 * cz
+                idx.append(near.add(q, bent, (u, v), (shade, shade, shade)))
+            near.f.append(tuple(idx))
     leaves = to_object(near, "Leaves")
     # The far picture takes in every plant as it stands: framed to the run's nominal 3.2 m, its end plants were cut off
     # square, and from 75 m on each run stood as a block with flat ends, a step up or down from the next along a slope
     # (Unity batch82, page 2 across the hairpin at 2391 m, 15 Dec 2026).
-    v = np.array(near.v)
-    wide, tall = 2.0 * np.abs(v[:, 0]).max() + 0.05, v[:, 2].max() + 0.05
-    uv, side = render_impostor(atlas, [leaves], wide, tall, size=256, at=(768, 512))
-    far = Mesh()
-    impostor(far, (0.0, 0.0, tall * 0.46), side, side, uv, canopy=True)
-    to_object(mid, "Leaves.LOD1")
-    to_object(far, "Leaves.LOD2")
+    # The short tufts have none: drawn only from 50 m to their 70 m reach, its three crossed cards stood from the drone
+    # and any camera above the car as pale six-armed stars lying on the verge (preview, pages 2 and 4 from 30 m up,
+    # 15 Dec 2026), and whole they cost 50 triangles more a tuft across that 20 m.
+    if far:
+        v = np.array(near.v)
+        wide, tall = 2.0 * np.abs(v[:, 0]).max() + 0.05, v[:, 2].max() + 0.05
+        uv, side = render_impostor(atlas, [leaves], wide, tall, size=256, at=(768, 512))
+        pic = Mesh()
+        impostor(pic, (0.0, 0.0, tall * 0.46), side, side, uv, canopy=True)
+        to_object(pic, "Leaves.LOD2")
     save_atlas(name, atlas, bark=False)
     return K.export_model(name, KIT, display_name=display, footprint=footprint, smooth=True,
                           extra={"category": "vegetation", "solid": False, "texture": name + "_color", "method": "grown"})
@@ -706,7 +709,8 @@ def build_grass_tuft():
     about half a metre, some gone to dry straw (grass_verge_tufts, grass_dry_tufts, a quarter 0.6 m tall)."""
     tufts = [("grass_verge_tufts", GROUND, 0), ("grass_verge_tufts", GROUND, 1), ("grass_dry_tufts", GROUND, 0),
              ("grass_dry_tufts", GROUND, 3)]
-    return grass_run("grass_tuft", "Grass Tuft", 37, tufts, [0.34, 0.34, 0.16, 0.16], 14, _patch, 0.6, (2.0, 1.6))
+    return grass_run("grass_tuft", "Grass Tuft", 37, tufts, [0.34, 0.34, 0.16, 0.16], 14, _patch, 0.6, (2.0, 1.6),
+                     far=False)
 
 
 def build_prairie_grass():
@@ -721,7 +725,8 @@ def build_grass_tuft_prairie():
     """Oklahoma's short grass between the tall clumps: buffalo grass and blue grama, 2 m by 1.6 m
     (grass_shortgrass_tufts, a quarter 0.6 m tall)."""
     tufts = [("grass_shortgrass_tufts", GROUND, q) for q in range(4)]
-    return grass_run("grass_tuft_prairie", "Prairie Tuft", 41, tufts, [0.3, 0.3, 0.2, 0.2], 14, _patch, 0.6, (2.0, 1.6))
+    return grass_run("grass_tuft_prairie", "Prairie Tuft", 41, tufts, [0.3, 0.3, 0.2, 0.2], 14, _patch, 0.6, (2.0, 1.6),
+                     far=False)
 
 
 K.OVERRIDES[(KIT, "tree_cottonwood")] = build_cottonwood

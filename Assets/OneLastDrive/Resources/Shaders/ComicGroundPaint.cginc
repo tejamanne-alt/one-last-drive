@@ -457,11 +457,14 @@ float3 OLD_PaintCity(float2 g, float sec, float foot, float mot, float near, flo
     float3 concrete = min(base * 1.28, 1.0) * (0.95 + 0.08 * mot) * (1.0 - 0.16 * joint);
     float drain = (1.0 - smoothstep(0.0, 0.6 + px, abs(frac(q.x) - 0.5) * block.x)) * saturate(1.5 - px);
     float3 alleyC = lum * float3(0.74, 0.74, 0.76) * (0.94 + 0.12 * mot) * (1.0 - 0.15 * drain);
-    // Grass, gone thin and brown in patches where it's walked and parked on; the yards' bare ground the lot's own.
+    // Grass, gone thin and brown in patches where it's walked and parked on; the yards' bare ground the lot's own. On
+    // the coast (page 9's Los Angeles) lawns watered all summer, worn only here and there: half the lot's tan, they
+    // were the golden grass the rows stood in from the high camera (15 Dec 2026).
+    float coast = step(1.5, _OLD_Frontage.z);
     float2 hgG = hg;
-    float3 grass = OLD_GrassDetail(lerp(_OLD_LandLawn.rgb, lot, 0.5) * (0.9 + 0.2 * mot), g, near, hgG);
+    float3 grass = OLD_GrassDetail(lerp(_OLD_LandLawn.rgb, lot, 0.5 - 0.35 * coast) * (0.9 + 0.2 * mot), g, near, hgG);
     float worn = smoothstep(0.35, 0.65, OLD_ValueNoise(g / 6.0 + 13.0) * 0.7 + OLD_ValueNoise(g / 1.7 + 5.0) * 0.3);
-    float3 yard = lerp(grass, lot, worn * 0.75);
+    float3 yard = lerp(grass, lot, worn * (0.75 - 0.5 * coast));
     float3 parkway = lerp(grass, concrete, 0.35 * fine);              // (the walk in it, under a pixel)
 
     float3 col = lerp(yard, parkway, zone);
@@ -760,9 +763,17 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     // as much as colour: the low sun lights one side of each and shades the other.
     float spacing = max(baseC.w, 0.05) * 1.6;
     // A plough's rows aren't ruled lines (29 Nov 2026, "even the soil ... real and cinematic"): they wander a little
-    // and rise and fall along their length.
-    float wander = (OLD_ValueNoise(g / 9.0) - 0.5) * 0.45 + (OLD_ValueNoise(g / 2.6 + 4.1) - 0.5) * 0.12;
-    float phase = lerp(g.x, g.y, stackV) / spacing + wander;
+    // and rise and fall along their length. But they wander as a planter is driven: the whole field's rows bend
+    // together over tens of metres, each pass of twelve rows a little off its neighbour, each row its own small
+    // wobble. Wandering in 9 m waves across the rows as well as along them, from 30 m up the stubble lay in sand
+    // ripples, a fingerprint over the field (preview, page 2 at 2,600 m, 15 Dec 2026).
+    float alongRow = lerp(g.y, g.x, stackV);
+    float acrossRow = lerp(g.x, g.y, stackV);
+    float pass = floor(acrossRow / (spacing * 12.0));
+    float wander = (OLD_ValueNoise(float2(alongRow / 60.0, acrossRow / 400.0)) - 0.5) * 1.2
+                 + (OLD_ValueNoise(float2(alongRow / 25.0, pass * 7.3)) - 0.5) * 0.25
+                 + (OLD_ValueNoise(float2(alongRow / 3.0, acrossRow / spacing + 4.1)) - 0.5) * 0.08;
+    float phase = acrossRow / spacing + wander;
     float fw = fwidth(phase);
     float stripe = abs(frac(phase) - 0.5) * 2.0;
     float rowMask = smoothstep(0.2, 0.8, stripe);
@@ -792,7 +803,6 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float rowSharp = saturate(1.2 - fw * 2.5);
     float edgeW = 0.08 + fw * 2.0;
     // Pools a few metres long down each furrow, not unbroken lines (those read as a zebra crossing).
-    float alongRow = lerp(g.y, g.x, stackV);
     float pool = smoothstep(0.35, 0.65, OLD_ValueNoise(float2(alongRow / 3.5, floor(phase) * 0.37)));
     float fillHere = fill * pool;
     float inFurrow = lerp(fill * 0.4, smoothstep(1.0 - fillHere - edgeW, 1.0 - fillHere + edgeW, trough) * step(0.01, fillHere), rowSharp);
@@ -820,7 +830,11 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     // inks anything a few pixels across that is darker than round it, and smaller they printed as black specks on
     // page 8's butte foot (preview, 15 Dec 2026).
     float bushFine = smoothstep(0.07, 0.2, foot);
-    float aniso = clamp(max(length(gdx), length(gdy)) / max(min(length(gdx), length(gdy)), 1e-5), 1.0, 8.0);
+    // (The footprint on the ground itself, not on the map: on a slope turned to the camera the map's is squeezed
+    // up the slope, as if seen edge-on, and the cover ran solid; the canyon talus's foot was a band of olive, page 8's
+    // chase at 1,500 m, 15 Dec 2026. Flat ground has the same either way.)
+    float3 wdx = ddx(wp), wdy = ddy(wp);
+    float aniso = clamp(max(length(wdx), length(wdy)) / max(min(length(wdx), length(wdy)), 1e-5), 1.0, 8.0);
     float3 sunG = float3(L.x * c - L.z * s, L.x * s + L.z * c, L.y);
     float3 viewG = float3(V.x * c - V.z * s, V.x * s + V.z * c, V.y);
     float stand = OLD_ValueNoise(g / 26.0 + 3.3) * 0.7 + OLD_ValueNoise(g / 7.0 + 1.9) * 0.3;

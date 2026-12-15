@@ -190,7 +190,14 @@ float3 OLD_HorizonColor(float3 base, float3 haze, float hazeAmt, float az01, flo
         float fire = smoothstep(0.5, 0.8, OLD_HNoise(float2(s * 0.012, 2.0))) * exp(-abs(h) / 40.0);
         col += float3(1.0, 0.42, 0.12) * fire * inside * 0.8;
     }
-    // Aerial perspective: the ring's distance, and a little more down low where the air is thickest.
+    // Aerial perspective: the ring's distance, and a little more down low where the air is thickest. A ring that is
+    // the plain going on, a tree line (kind 1) or the low swell at the land's own edge (kind 0 within its 3 km), stands
+    // in the land's air, so it is never clearer than the land at its distance, as far out as the land is drawn
+    // (LandTiles' 3 km). Under page 3's overcast (haze 30 m to 1.1 km) the tree lines at their fixed 0.42 drew as a
+    // clear olive slab over land already gone to haze, and pages 4 and 5's swell as a flat olive stripe under their
+    // hills (preview from 1,500 m up, 15 Dec 2026). Hills, mesas and towers keep their own haze, standing above it.
+    if ((kind > 0.5 && kind < 1.5) || (kind < 0.5 && dist <= 3000.0))
+        hazeAmt = max(hazeAmt, OLD_FogAmountAtDist(min(dist, 3000.0)));
     float hz = saturate(hazeAmt + (1.0 - hazeAmt) * 0.12 * (1.0 - u));
     return lerp(col, haze, hz);
 }

@@ -28,14 +28,15 @@ float4 _OLD_SkyBelowC;
 float _OLD_RimStrength;
 float _OLD_SunSoft;         // how far the sun is lost in cloud (LookPreset.SunSoft): its highlights at least this rough
 
-float OLD_FogAmountAt(float3 worldPos, float3 camPos)
+// The haze at a distance (metres): rises quickly past the start, then eases toward the haze colour; never total.
+float OLD_FogAmountAtDist(float dist)
 {
-    float dist = distance(worldPos, camPos);
     float range = max(_OLD_FogParams.y - _OLD_FogParams.x, 0.001);
     float f = saturate((dist - _OLD_FogParams.x) / range);
-    // Aerial perspective: rises quickly past the start, then eases toward the haze; never total.
     return (1.0 - (1.0 - f) * (1.0 - f)) * 0.9 * _OLD_FogParams.z;
 }
+
+float OLD_FogAmountAt(float3 worldPos, float3 camPos) { return OLD_FogAmountAtDist(distance(worldPos, camPos)); }
 
 // What a reflection sees: the sky overhead, its haze at the horizon, the land below.
 float3 OLD_SkyIn(float3 R)

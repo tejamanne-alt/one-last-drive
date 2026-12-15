@@ -403,8 +403,10 @@ tests, not played). The chase camera; the Stallion.
   plain to the mesas, with the Milky Way rising from the right (RENDERING.md, the night sky).
 - **The face, 15 Dec 2026**: the switchbacks come down the face itself, not past green banks: a pale caliche cap
   along the rim, red beds with gullies down them and dry grass between, and junipers in stands (LEARNINGS G72).
-- **Still open:** the Unity tour measured the night land at L* 25 to 32, where the night look was tuned to 15 or 16
-  on 30 Nov 2026. The cloud preview can't show it (it lights the night land a third as bright as the game).
+- **The night's tone:** the Unity tour of 14 Dec 2026 measured the night land at L* 25 to 32 while the game still sent
+  its global colours unconverted. Sent right the same day (LEARNINGS G17), the game and the preview agree, and the
+  night was tuned again in the preview (RENDERING.md). By night the grass and leaves lose half their colour, as the land
+  does (LEARNINGS G95).
 - **The overlook** (stop there to start it): Cal teaches June to change gear in the empty car park. Then he sleeps
   an hour, the first time since Pontiac, and June keeps watch under the whole sky, the dead moving far off on the plain
   below. The overlook's camera drifts up to the sky while they talk.
@@ -482,6 +484,8 @@ tests, not played). The chase camera; the Stallion.
     and lanterns, a stepped parapet over vigas, and canales.
   - `adobe_block`: two storeys stepped back over a terrace, with a pole ladder up to the top floor.
   - `adobe_casita` and `adobe_casita_rose`: small houses, one with a little portal and a beehive horno in its yard.
+  - `adobe_yard` and `adobe_yard_b`: walled yards behind the desert towns' houses, in plain and rose plaster, with a
+    timber gate, swept earth and a flagstone path (LEARNINGS G94).
   - Their walls are mud plaster (bk_atlas's `adobe` style): earthy mottling, bleached high, and the foot eroded back
     to the bricks. They have rounded parapets with knobs at the corners, as Old Town's are.
   - The panel's houses with yards between are still the owner's house alone, as frame 7 has them.
@@ -646,7 +650,8 @@ tests, not played). The chase camera; the Stallion.
   160 m of golden grass. Page 9 now lays Los Angeles's grid as page 1 lays Chicago's (`CityFrom` 30, `CityTo` 1,500;
   [WORLD.md](WORLD.md#the-land-corelandcs-corelandmeshcs), a city's streets): bungalows, apartments over carports and
   boulevards of shops, with fan palms over them, and low roofs on the horizon past it. The horizon is left open over
-  the sea (`HorizonPlan.Open`; LEARNINGS G43).
+  the sea (`HorizonPlan.Open`; LEARNINGS G43). The city's ground stops at the bluff (`Land.SeaShore`): it had painted
+  its lots and streets over the beach to the water ([LEARNINGS G98](LEARNINGS.md)).
   The pier's sections had a lamp at both ends of each railing, so the lamps stood in pairs at every joint; one end's
   are cut on import now (`meshy_import.py`, `_pier_lamp`), a lamp every 48 m.
 - **The end:** "18:29. The boat is still there." With a high Bond, a last line: years later, June drives Cal down the

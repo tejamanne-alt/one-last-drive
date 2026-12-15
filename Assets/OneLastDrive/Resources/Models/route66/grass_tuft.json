@@ -2,13 +2,11 @@
   "name": "grass_tuft",
   "kit": "route66",
   "display_name": "Grass Tuft",
-  "size": [2.557, 2.557, 2.215],
+  "size": [2.448, 0.655, 2.003],
   "nodes": {
-    "Leaves": [0.0, 0.0, 0.0],
-    "Leaves.LOD1": [0.0, 0.0, 0.0],
-    "Leaves.LOD2": [0.0, 0.0, 0.0]
+    "Leaves": [0.0, 0.0, 0.0]
   },
-  "triangles": 90,
+  "triangles": 56,
   "footprint": [2.0, 1.6],
   "category": "vegetation",
   "solid": false,

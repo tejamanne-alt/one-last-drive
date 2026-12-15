@@ -1,0 +1,18 @@
+{
+  "name": "adobe_yard",
+  "kit": "route66",
+  "display_name": "Adobe Yard Wall",
+  "size": [10.4, 2.16, 11.0],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Body.LOD2": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 6.5]
+  },
+  "triangles": 502,
+  "footprint": [10.4, 11.0],
+  "category": "building",
+  "solid": true,
+  "texture": "adobe_yard_color",
+  "method": "parts",
+  "town": true
+}

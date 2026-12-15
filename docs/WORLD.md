@@ -277,10 +277,11 @@ On tight bends:
   (`city_bungalows`). Six-storey blocks with roof water tanks stand on the corners where the half-mile streets cross,
   and now and then along them (`city_block_tall`). Within 450 m of a river, works with sawtooth roofs and brick stacks
   and tank farms (`city_hall`, `city_tanks`). Street trees, and a park of cottonwoods on one block in 25. The
-  highway's right of way, between the verge's weeds and the first rows, is grown over in clumps along about half its
-  length: cottonwoods, a dead one now and then, and scrub, from 24 m out, off the streets, the lots and the bridges
-  (`TownPlan.RightOfWay`; until 15 Dec 2026 it was bare mown ground, 100 m wide where the block sides don't fit a
-  bend). Not on the coast. The city's
+  highway's right of way, between the verge's weeds and the first rows, is grown over in clumps along about a third
+  of its length: half scrub, half cottonwoods with a dead one now and then, from 24 m out, off the streets, the lots
+  and the bridges (`TownPlan.RightOfWay`; until 15 Dec 2026 it was bare mown ground, 100 m wide where the block sides
+  don't fit a bend; over half its length, four pieces in five trees, it cost page 1's drive 15% more render time).
+  Not on the coast. The city's
   ground is town ground (`Landscape.CityAt`), which keeps fields, verges and scenery out of it, and the ground shader
   lays the streets on it along the same block lines (`OLD_PaintCity`, on when `_OLD_LandLot.w` is 1): asphalt 9.6 m
   between the curbs, patched, with a dark gutter; a grass parkway, where the street trees stand, and a concrete walk
@@ -289,10 +290,14 @@ On tight bends:
   whole city to its average, so no hairlines are ruled across it. Past CityTo the horizon's near layer is low roofs
   with gaps for the streets (`HorizonPlan.Roofs`), not trees; and no corn is planted along a city page's road.
   Page 1: 30 m to 1.5 km, about 6,850 blocks.
-  On the coast (page 9, 30 m to 1.5 km, 15 Dec 2026) the same grid lays Los Angeles: Spanish bungalows in stucco under
-  red tile with a drive down the side to the garage (`city_la_bungalows`), two-storey apartments over their carports
-  (`city_la_apartments`), and on every eighth street a boulevard of one-storey shops behind parapets, with awnings and
-  a pole sign (`city_la_shops`). No works; the parks and the street trees are fan palms, planted a street at a time as
+  On the coast (page 9, 30 m to 1.5 km, 15 Dec 2026) the same grid lays Los Angeles: Spanish bungalows in stucco with a
+  drive down the side to the garage, their roofs red tile, grey shingle or flat behind a parapet, in two rows that
+  order their houses differently (`city_la_bungalows`, `city_la_bungalows_b`); fifties ranch houses under shingle
+  gables with their garages to the street, where the neighbourhood noise runs low (`city_la_ranch`); two-storey
+  apartments over their carports where it runs high (`city_la_apartments`); a pool in some back yards; and on every
+  eighth street a boulevard of one-storey shops behind parapets, with awnings and a pole sign (`city_la_shops`). The
+  far version of each house row keeps its garages, drives and pools. The yards are watered lawns, worn only here and
+  there ([LEARNINGS G92](LEARNINGS.md)). No works; the parks and the street trees are fan palms, planted a street at a time as
   Los Angeles plants them: they line the boulevards and about one street in three, half a mile at a time, two to a
   house within 600 m of the road and one out to 1.1 km, and stand alone on one lot in seven of the rest, so the palms
   stand over the roofs to the horizon. About 2,000 are in reach at once, most of them in their distant version
@@ -331,7 +336,9 @@ On tight bends:
   stands for (`ComicHorizon.shader`, `ComicHorizonPaint.cginc`, since 29 Nov 2026; they were flat cut-outs): the
   buttes' talus pale, their walls banded with strata and cut by gullies under a dark caprock, tree lines in lumpy
   crowns lit on top, swells in patchy fields, a range's mountains in spurs and ravines; lit or shaded by the way each
-  faces the sun, rimmed when it's behind them, then hazed by distance. A ring's colour is its material's
+  faces the sun, rimmed when it's behind them, then hazed by distance. A ring that is the plain going on (a tree line, or
+  the red plains' low swell at 3 km) is never clearer than the land at its distance, out to the land's 3 km, so under
+  page 3's overcast and pages 4 and 5's short haze it fades with the fields and the hills rise out of it (LEARNINGS G93). A ring's colour is its material's
   (`_HorizonColor`), so it changes with the page's light (`Horizon.Recolour`). Each layer of detail (strata, gullies, talus, crowns, windows) fades out as it gets
   finer than about three pixels (`OLD_HKeep`, by `fwidth`). Through the side camera's long lens the strata were
   finer than a pixel and drew as hard stripes across the mesas (14 Dec 2026).
@@ -339,7 +346,9 @@ On tight bends:
 The ground has relief for the light to rake across (since 29 Nov 2026; flat colour under a low sun read as paint):
 rows and furrows are ridges as well as colour, the soil has clods and grit close by, grass (pasture, margins, verges,
 lawns) has blades and clumps, all fading out by their size on screen; the mottle is gentler, at more sizes. Rows
-and furrows wander and rise and fall along their length as a plough leaves them, dust lies pale on their crests,
+and furrows wander and rise and fall along their length as a planter leaves them: the whole field's rows bend
+together over tens of metres, each pass of twelve a little off the next, each row with its own small wobble, never in
+ripples across the field (LEARNINGS G96); dust lies pale on their crests,
 and close by the soil has clods and pebbles.
 
 On the steep sides of rough country the rock shows its strata: beds of uneven thickness, 2 to 8 m, a little paler or
@@ -451,7 +460,7 @@ Props stand on `Track.PropGround`: the road's surface on the road, the simulatio
 
 ## The towns (Core/Towns.cs)
 
-Each `TownZone` (`Adobe`: built in adobe, as page 7's Old Town; `Coastal`: Los Angeles's stucco under red tile, shops with awnings and palms in the yards, since 14 Dec 2026): a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
+Each `TownZone` (`Adobe`: built in adobe, as page 7's Old Town, each house in a walled yard behind it since 15 Dec 2026, LEARNINGS G94; `Coastal`: Los Angeles's stucco under red tile, shops with awnings and palms in the yards, since 14 Dec 2026): a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
 own businesses, detours and cross streets leave room; cross streets every 90 m and back streets parallel to the
 highway; rows of stores and frame houses on lawns behind, a yard tree here and there, one church, street lights.
 Everything is laid only where it is truly as far from the highway as it is meant to be, so at a corner the back
@@ -498,7 +507,7 @@ a cross street marks each end of the channel, where the walks end at a corner an
 Built from parts like the rest of the route66 kit: `tools/blender/r66_land.py` (grain bin, stave silo, machine
 shed, round hay bale, wind turbine, pumpjack, yard light) and `tools/blender/r66_town.py` (four stores, two houses,
 a church, Los Angeles's two stucco houses, stucco shop and two-storey stucco block, and Old Town's four Pueblo
-Revival buildings: a shop under its portal, a two-storey block over a terrace, two casitas; and the workshop behind the
+Revival buildings: a shop under its portal, a two-storey block over a terrace, two casitas, and two walled yards; and the workshop behind the
 locked garage's Meshy front, `old_town_garage_back`, 9 m deep under parapets lower than the front, so the two read as
 one building). The pumpjack's horsehead is a plate whose face is an arc about the beam's bearing, so its bridle (two
 wire ropes over the face to a carrier bar, the polished rod under it) leaves it plumb over the well; a crank and a

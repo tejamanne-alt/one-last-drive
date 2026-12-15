@@ -213,7 +213,9 @@ creosote's dark olive (page 8's sun lit them as mustard pompoms; [LEARNINGS G86]
   `Leaves.LOD2` is three crossed cards with a picture of the whole model, rendered in Cycles through as many
   see-through cards as a ray meets (at Cycles' default of 8 they came out as black blobs; [LEARNINGS G18](LEARNINGS.md)). `SceneryView` picks by distance (the
   whole model nearer than 14 of its heights, LOD1 to 45, LOD2 beyond; models under a thousand triangles whole,
-  the grass, corn and bush, skip LOD1 and stay whole to 50 heights), and nothing swaps outright: across a band 20%
+  the grass, corn and bush, skip LOD1 and stay whole to 50 heights, so the grass runs are built without one). The
+  short tufts (`grass_tuft`, `grass_tuft_prairie`) have no LOD2 either: drawn only to 70 m, they stay whole to it
+  ([LEARNINGS G97](LEARNINGS.md)). Nothing swaps outright: across a band 20%
   of the distance wide both versions draw and `ComicFoliage` dissolves the leaves of one into the other, pixel for
   pixel, shadows too; at its reach each plant fades out over the last fifth. The wood (`ComicToon`) changes at a
   band's middle, or stays to its far end where only the picture follows (until 30 Nov 2026 every swap was outright,
