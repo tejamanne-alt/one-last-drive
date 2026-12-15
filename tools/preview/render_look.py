@@ -756,6 +756,7 @@ def main():
     sun_col = lin(lk["sun"])
     sun_col = [c / max(max(sun_col), 1e-3) for c in sun_col]
     setu(hprog_h, "_OLD_FogColor", tuple(fog + [1.0]))
+    setu(hprog_h, "_OLD_FogParams", (lk["fogStart"], lk["fogEnd"], 1.0, 0.0))   # (a tree line's floor of haze)
     setu(hprog_h, "_OLD_SunTowardC", tuple(list(toward) + [min(1.0, lk["sunIntensity"] / 1.2)]))
     setu(hprog_h, "_OLD_SunColC", tuple(sun_col + [1.0]))
     base = view["baseY"]
