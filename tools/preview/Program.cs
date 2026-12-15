@@ -331,6 +331,8 @@ static class LandPreview
         var cb = land.ChannelBank();
         sb.Append("\"channel\":[").Append(F(ch.X)).Append(',').Append(F(ch.Y)).Append(',').Append(F(ch.Z)).Append(',').Append(F(ch.W)).Append("],");
         sb.Append("\"channelBank\":[").Append(F(cb.X)).Append(',').Append(F(cb.Y)).Append(',').Append(F(cb.Z)).Append(',').Append(F(cb.W)).Append("],");
+        var cap = land.Cap();         // an escarpment's cap rock (_OLD_LandCap)
+        sb.Append("\"cap\":[").Append(F(cap.X)).Append(',').Append(F(cap.Y)).Append(',').Append(F(cap.Z)).Append(',').Append(F(cap.W)).Append("],");
         var mn = NightSky.MilkyNormal(look);
         var mc = NightSky.MilkyCore(look);
         sb.Append("\"look\":{\"milkyNormal\":[").Append(F(mn.x)).Append(',').Append(F(mn.y)).Append(',').Append(F(mn.z))

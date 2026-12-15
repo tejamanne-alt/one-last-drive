@@ -816,7 +816,7 @@ namespace OneLastDrive.Core
             float t = dx * _scarpDown.X + dz * _scarpDown.Y                   // metres out past the line, downhill
                     + 130f * Noise.Value2D(x / 900f, z / 900f, seed) + 45f * Noise.Value2D(x / 260f, z / 260f, seed + 1);
             t += 6f * Noise.Value2D(along / 28f, t / 90f, seed + 2) * MathX.SmoothStep(8f, 20f, t);   // the gullies
-            float fall = 0.25f * MathX.SmoothStep(0f, 12f, t)
+            float fall = CapBand * MathX.SmoothStep(0f, 12f, t)
                        + 0.35f * MathX.SmoothStep(12f, 52f, t)
                        + 0.05f * MathX.SmoothStep(52f, 82f, t)
                        + 0.25f * MathX.SmoothStep(82f, 142f, t)
@@ -824,11 +824,33 @@ namespace OneLastDrive.Core
             return 1f - fall;
         }
 
-        /// <summary>An escarpment's face, 0..1: from its rim to the foot of its lower slopes, rough ground and rock.</summary>
-        private float ScarpFace(float x, float z)
+        /// <summary>The cap rock's share of an escarpment's height: the sheer band at its rim (Scarp).</summary>
+        private const float CapBand = 0.25f;
+
+        /// <summary>
+        /// An escarpment's cap rock for the ground shader (_OLD_LandCap, OLD_PaintRock): x the high plain's level, the
+        /// bed's top; y its depth (0: no escarpment); z the low plain's level; w the way the face looks, radians from
+        /// north (LandDef.ScarpFacing), which its gullies run down. A bed, it lies at the one height wherever the face
+        /// is, the profile's own or the banks between the switchbacks, which face the same way.
+        /// </summary>
+        public Vector4 Cap() => _scarp
+            ? new Vector4(_scarpHi, CapBand * (_scarpHi - _scarpLo), _scarpLo, Def.ScarpFacing * MathX.Pi / 180f) : Vector4.Zero;
+
+        /// <summary>
+        /// An escarpment's face, 0..1: from its rim to the foot of its lower slopes, rough ground and rock. It is wherever
+        /// the land lies between the two plains (Lie): out from the road that is the face's own profile (Scarp), and where
+        /// the switchbacks come down it, the slopes between their legs and up to the rim. (Until 15 Dec 2026 it was the
+        /// profile alone, whose line passes 100 m from the switchbacks: the banks the road cuts down through the face
+        /// were the high plain's pasture, and page 6's descent ran between smooth green hills; preview, 6:3800.)
+        /// </summary>
+        public float ScarpFace(float x, float z)
         {
             if (!_scarp) return 0f;
-            float h = Scarp(x, z);
+            // Only within reach of the line (it wanders 175 m either way, and the face runs 292 m out from it): the high
+            // plain's road dips a few metres here and there, and its banks are not the escarpment's.
+            float t = (x - _scarpMid.X) * _scarpDown.X + (z - _scarpMid.Y) * _scarpDown.Y;
+            if (t < -195f || t > 490f) return 0f;
+            float h = (Lie(x, z) - _scarpLo) / (_scarpHi - _scarpLo);
             return MathX.SmoothStep(0.995f, 0.97f, h) * MathX.SmoothStep(0.04f, 0.12f, h);
         }
 

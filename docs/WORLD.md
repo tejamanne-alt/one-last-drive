@@ -126,6 +126,10 @@ On tight bends:
     (`Lie`) keeps how open each point is, and only there does the escarpment's own height replace the grid's rounded
     copy of it. Until then the land far from page 6's road rose to the road's mean height, 32 m, and the panel looked
     at a dark red bank where frame 5 has the plain and its mesas.
+    The face is wherever the land lies between the two plains (`Landscape.ScarpFace`, from `Lie`), so the banks
+    between the switchbacks are face too, not the high plain's farmland (15 Dec 2026). The ground shader paints its
+    cap bed, red beds, gullies and grass from `Landscape.Cap` (`_OLD_LandCap`), and junipers stand on it in stands
+    (`SceneryPlan.ScarpJunipers`).
   - **River channel** (`LandDef.ChannelFrom`, `ChannelTo`, `ChannelTop`; page 9's Los Angeles River, 1,700 to 2,280 m,
     since 14 Dec 2026). The road runs down the river's concrete bed. Wherever the road is below the banks' height
     (`Landscape.ChannelDepth`) the land is a level bed 10 m out past the shoulder, past the drivable corridor, then a

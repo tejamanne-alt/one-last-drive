@@ -102,6 +102,7 @@ namespace OneLastDrive.Core
             if (_land.RedRock) Outcrops(cells);
             if (_def.Style == LandStyle.Cornbelt) Landmarks(cells);
             if (_def.Style == LandStyle.RedPlains) Cedars(cells);
+            if (_def.ScarpTo > _def.ScarpFrom) ScarpJunipers(cells);
             if (_def.Style == LandStyle.Cornbelt) Fieldstones(cells);
             if (_land.Open) DesertPlants(cells);
             RiverTrees();
@@ -524,6 +525,33 @@ namespace OneLastDrive.Core
                     if (crop != Crop.Pasture && crop != Crop.Scrub && crop != Crop.Fallow) continue;
                     if (!Free(p.X, p.Y, 80f) || _land.Cleared(p.X, p.Y) || NearFarm(p.X, p.Y, 100f)) continue;
                     Pieces.Add(new ScenePiece("tree_cedar", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.6f, 1.25f)));
+                }
+        }
+
+        /// <summary>
+        /// An escarpment's junipers (Landscape.ScarpFace; page 6's caprock): one-seed junipers 2.5 to 4.5 m tall dotted
+        /// down its red slopes in stands, few on the cap rock, as they stand on the caprock's breaks in eastern New
+        /// Mexico. (The face was bare until 15 Dec 2026: the rough ground keeps the farm's cedars off it, and the
+        /// switchbacks came down past smooth red banks with nothing on them; preview, 6:3800. Scattered evenly they
+        /// stood like a ski run's firs, and in a row along the skyline at the rim.) One try to 400 m2, out to 700 m
+        /// from the road: beyond, the ground's own paint carries the face.
+        /// </summary>
+        private void ScarpJunipers(List<(int cu, int cv)> cells)
+        {
+            float sec = Landscape.Section;
+            var cap = _land.Cap();
+            foreach (var (cu, cv) in cells)
+                for (int k = 0; k < 400; k++)
+                {
+                    var p = _land.FromGrid((cu + H(cu, cv, 7000 + k)) * sec, (cv + H(cu, cv, 7500 + k)) * sec);
+                    float face = _land.ScarpFace(p.X, p.Y);
+                    if (face < 0.3f) continue;
+                    float stand = 0.5f + 0.5f * Noise.Value2D(p.X / 55f, p.Y / 55f, _def.Seed * 13 + 61);   // stands 50 m or so across
+                    float onCap = MathX.SmoothStep(cap.X - cap.Y, cap.X - 0.4f * cap.Y, _land.Lie(p.X, p.Y));
+                    if (H(cu, cv, 8000 + k) > face * MathX.SmoothStep(0.42f, 0.7f, stand) * (1f - 0.85f * onCap)) continue;
+                    float off = _land.OffRoad(p.X, p.Y);
+                    if (off < 16f || off > 700f || _land.Cleared(p.X, p.Y)) continue;
+                    Pieces.Add(new ScenePiece("tree_cedar", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.3f, 0.52f)));
                 }
         }
 

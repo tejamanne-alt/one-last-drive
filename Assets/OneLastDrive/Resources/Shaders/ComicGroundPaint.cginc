@@ -30,6 +30,8 @@
 //                     to along the main road (x = y: none), z its walls' toe, metres from the centre line, w its banks' height
 //   _OLD_ChannelBank  its banks (Landscape.ChannelBank), metres from the centre line: x the rim where deepest, y and z
 //                     the river path's edges, w where the town begins
+//   _OLD_LandCap      an escarpment's cap rock (Landscape.Cap, OLD_PaintRock): x the high plain's level, the bed's top;
+//                     y its depth (0: none); z the low plain's level; w the way its face looks, radians from north
 
 #ifndef OLD_GROUND_PAINT_INCLUDED
 #define OLD_GROUND_PAINT_INCLUDED
@@ -51,6 +53,7 @@ float4 _OLD_LandLayers;
 float4 _OLD_Frontage;
 float4 _OLD_Channel;
 float4 _OLD_ChannelBank;
+float4 _OLD_LandCap;
 
 #include "ComicGroundPhoto.cginc"
 #include "ComicChannelPaint.cginc"
@@ -281,6 +284,20 @@ float3 OLD_PaintRock(float3 wp, float2 g, float3 N, float mot, float foot, float
     float3 base = _OLD_LandWild.rgb * (0.85 + 0.3 * mot);
     float cliff = 1.0 - smoothstep(0.42, 0.62, up);
     float talus = (1.0 - smoothstep(0.72, 0.9, up)) * (1.0 - cliff);
+    // An escarpment (_OLD_LandCap; page 6's caprock, the Llano Estacado's edge over the plain below): its cap a bed of
+    // caliche, chalk white beside the red, its top quarter; under it the red slopes rilled straight down however gently
+    // they fall, the banks between the switchbacks too. A bed lies at the one height wherever the face is, wavering a
+    // metre or two (a metre left its foot ruled straight along the rim). (Until 15 Dec 2026 the face was the buttes' red ground and scrub, one flat red from the road at night;
+    // preview, 6:3800.) Not on the level: a rill along x or z across flat ground is a stripe.
+    float cap = 0.0, capFoot = 0.0, scarp = 0.0;
+    if (_OLD_LandCap.y > 0.0)
+    {
+        capFoot = _OLD_LandCap.x - _OLD_LandCap.y + 2.4 * (OLD_ValueNoise(g / 45.0) - 0.5) + 0.9 * (OLD_ValueNoise(g / 9.0 + 2.6) - 0.5);
+        float soft = 0.3 + fw.y;
+        cap = smoothstep(capFoot - soft, capFoot + soft, wp.y) * (1.0 - smoothstep(_OLD_LandCap.x + 0.5, _OLD_LandCap.x + 3.0, wp.y));
+        scarp = smoothstep(_OLD_LandCap.z + 1.0, _OLD_LandCap.z + 5.0, wp.y) * (1.0 - cap);
+        talus = max(talus, scarp * (1.0 - smoothstep(0.95, 0.995, up)) * (1.0 - cliff));
+    }
 
     // Scrub in loose clusters (dark olive, as frame 8's), most bushes small and a few a metre and a half across, each
     // its own depth of shade; where a bush would be under a few pixels, its share of the ground. (All one size and
@@ -297,7 +314,7 @@ float3 OLD_PaintRock(float3 wp, float2 g, float3 N, float mot, float foot, float
                * (0.5 + 0.5 * OLD_LandH(cell.x, cell.y, 9.0));
     bush = lerp(bush, 0.06 * thick, saturate(foot / 0.3 - 0.5));
     float3 ground = lerp(base, base * float3(0.5, 0.56, 0.42), bush * 0.85 * (1.0 - cliff));
-    if (cliff + talus < 0.01) return ground;
+    if (cliff + talus + cap + scarp < 0.01) return ground;
 
     // The beds, dipping gently across the country.
     float bedY = wp.y + 5.0 * OLD_ValueNoise(g / 70.0);
@@ -332,8 +349,34 @@ float3 OLD_PaintRock(float3 wp, float2 g, float3 N, float mot, float foot, float
     rock = lerp(rock, base * float3(0.42, 0.36, 0.36), face.x * 0.75);
     // Talus: the red slope under it, darker and redder, rilled straight down.
     float3 slope = ground * float3(0.97, 0.84, 0.82) * (1.0 + 0.45 * face.z) * (1.0 + 0.18 * bed * _OLD_LandDetail.z);
+    float3 col = lerp(lerp(ground, slope, talus), rock, cliff);
+    if (cap + scarp < 0.01) return col;
 
-    return lerp(lerp(ground, slope, talus), rock, cliff);
+    // The red beds under the cap (the Dockum's mudstones): brick red and maroon by turns with paler sandy beds between,
+    // a metre to five thick and wavering, soft-edged (hard ones rule contour lines across a slope); gullies 8 m or so
+    // apart running down the face the way it looks (x/z streaks ran slantwise across the banks), dark in their own
+    // shadow between paler ribs; and dry grass in patches 30 m across on the ground between, so the slopes don't read
+    // as one sheet of red sand (preview by day, 6:3800, 15 Dec 2026).
+    float2 dn = float2(sin(_OLD_LandCap.w), cos(_OLD_LandCap.w));
+    float gn = OLD_ValueNoise(float2(dot(wp.xz, float2(-dn.y, dn.x)) / 8.0, dot(wp.xz, dn) / 70.0 + 5.3));
+    float steep = 1.0 - smoothstep(0.95, 0.995, up);
+    float gully = smoothstep(0.52, 0.74, gn) * steep, rib = smoothstep(0.42, 0.24, gn) * steep;
+    float sandy = smoothstep(0.08, 0.3, bed), mud = smoothstep(-0.06, -0.28, bed);
+    float patch = smoothstep(0.48, 0.74, OLD_ValueNoise(g / 28.0 + 9.7)) * (1.0 - cliff);
+    float3 beds = lerp(float3(1.0, 1.0, 1.0), float3(1.35, 1.25, 1.12), sandy * 0.9) * lerp(float3(1.0, 1.0, 1.0), float3(0.72, 0.6, 0.62), mud * 0.8);
+    float3 worn = col * beds * (1.0 - 0.55 * gully) * (1.0 + 0.12 * rib);
+    col = lerp(col, lerp(worn, worn * float3(0.6, 0.7, 0.42), patch * 0.85), scarp);
+
+    // The cap: caliche in nodular beds with darker seams between, pitted, split by the joints where sheer; a shadow
+    // under its lip; and the slope's top few metres under it streaked pale with the rubble washed down the rills.
+    float3 caliche = lum * float3(2.05, 1.95, 1.72) * (0.92 + 0.16 * OLD_ValueNoise(g / 3.0)) * (1.0 + 0.35 * bed * _OLD_LandDetail.z);
+    caliche *= (1.0 + 0.16 * (face.w - 0.5)) * (1.0 - 0.38 * face.y * cliff);
+    float below = capFoot - wp.y;
+    float lip = (1.0 - smoothstep(0.0, 0.7 + 2.0 * fw.y, below)) * step(0.0, below);
+    float wash = (1.0 - smoothstep(0.0, 7.0, below)) * step(0.0, below) * saturate(0.45 + 1.2 * face.z);
+    col *= 1.0 - 0.3 * lip;
+    col = lerp(col, caliche * 0.7, wash * 0.45);
+    return lerp(col, caliche, cap);
 }
 
 // The sea's beach (RiverDef.ShoreRise: 3 m over the water at its back, BeachRise; page 9's Santa Monica, where grass and
