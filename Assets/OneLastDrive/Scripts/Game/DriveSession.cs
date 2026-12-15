@@ -105,9 +105,23 @@ namespace OneLastDrive.Game
             if (def.LookTo != null) _lookTo = Palette.For(def.LookTo, def.LookToTime);
             Bind();
             Trample.Begin(Conv.V(Sim.Player.Position));
+            Begin();
+        }
+
+        /// <summary>
+        /// The first frame of a drive or a restart: the world built round the car, the camera put behind it, then the frame
+        /// drawn. The camera outlives the drive (GameFlow keeps one), and it was put behind the car only after that first
+        /// frame, whose world streamed round where the camera still stood, the last page's end: the land's tiles just
+        /// built round the car were hidden as out of its reach, and until the next frame only the strip along the road
+        /// stood, with the scrub on the slopes behind floating in the sky (checker's story run of page 8's outro, shot
+        /// on the first frame, 15 Dec 2026).
+        /// </summary>
+        private void Begin()
+        {
             _world.BuildAround(Sim.Player.Loc.MainS);
-            Render(1f, 0f);
+            PlayerView.Pose(_prev, Sim.Player, 1f, 0f);
             _cam.Snap();
+            Render(1f, 0f);
         }
 
         private void Bind()
@@ -438,9 +452,7 @@ namespace OneLastDrive.Game
             Time.timeScale = 1f;
             Sim = Sim.RestartFromCheckpoint();
             Bind();
-            _world.BuildAround(Sim.Player.Loc.MainS);
-            Render(1f, 0f);
-            _cam.Snap();
+            Begin();
         }
 
         public void DrawHud()
