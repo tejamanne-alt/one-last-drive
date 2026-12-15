@@ -1,0 +1,42 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/story86/l2/frames
+[StoryDiag] audio ready=True after 26.7 s; output 48000 Hz, Stereo, driver caps Stereo
+[StoryLayout] l2_intro page 0 'Silence' panel 0 car_wide (0.02,0.03,0.96,0.40) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l2_intro page 0 'Silence' panel 1 cal_driving (0.02,0.46,0.46,0.51) inside=True caption=False balloons=1 radio=0
+[StoryLayout] l2_intro page 0 'Silence' panel 2 june_seat (0.52,0.46,0.46,0.51) inside=True caption=True balloons=1 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_926d8176 CLIP len=9.29 "Pontiac, Illinois. Saturday, 06:45. The tank is nearly dry. The diner's pump still works, and the dead are still in its car park."
+[StoryDiag] shot l2_intro_p0_n0_in.png
+[StoryDiag] shot l2_intro_p0_n0_full.png
+[StoryTime] l2_intro page 0 panel 0: 10.37 s (ends 10.37; last line ends 9.75; +0.6 rule OK)
+[VoiceDiag] t=10.80 Cal cal_dd0b2cf7 CLIP len=0.91 "Morning."
+[StoryDiag] shot l2_intro_p0_n1_in.png
+[StoryDiag] shot l2_intro_p0_n1_full.png
+[StoryTime] l2_intro page 0 panel 1: 3.23 s (ends 13.60; last line ends 11.75; +0.6 rule OK)
+[VoiceDiag] t=14.03 Narrator narrator_20e4cd8c CLIP len=0.98 "Not a word."
+[StoryDiag] shot l2_intro_p0_n2_in.png
+[VoiceDiag] t=15.27 Cal cal_55e52b15 CLIP len=1.09 "Suit yourself."
+[StoryDiag] shot l2_intro_p0_n2_full.png
+[StoryTime] l2_intro page 0 panel 2: 3.40 s (ends 17.00; last line ends 16.39; +0.6 rule OK)
+[StoryTime] l2_intro page 0 'Silence': 17.00 s
+[StoryTime] l2_intro: whole cutscene 17.00 s
+[StoryLayout] l2_outro page 0 'First Words' panel 0 two_shot (0.02,0.03,0.96,0.45) inside=True caption=True balloons=2 radio=0
+[StoryLayout] l2_outro page 0 'First Words' panel 1 road_ahead (0.02,0.51,0.96,0.46) inside=True caption=True balloons=0 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_dab02963 CLIP len=3.20 "I-55 south. Now she'd started, she didn't stop."
+[StoryDiag] shot l2_outro_p0_n0_in.png
+[VoiceDiag] t=3.90 June june_7e1fe36d CLIP len=2.00 "And you hold the wheel like it owes you money."
+[VoiceDiag] t=6.17 Cal cal_20fac6bd CLIP len=0.99 "It does."
+[StoryDiag] shot l2_outro_p0_n0_full.png
+[StoryTime] l2_outro page 0 panel 0: 7.80 s (ends 7.80; last line ends 7.19; +0.6 rule OK)
+[VoiceDiag] t=8.23 Narrator narrator_de9c3563 CLIP len=4.13 "Past St. Louis the rain came in, and the interstate bridges were down."
+[StoryDiag] shot l2_outro_p0_n1_in.png
+[StoryDiag] shot l2_outro_p0_n1_full.png
+[StoryTime] l2_outro page 0 panel 1: 5.20 s (ends 13.00; last line ends 12.39; +0.6 rule OK)
+[StoryTime] l2_outro page 0 'First Words': 13.00 s
+[StoryTime] l2_outro: whole cutscene 13.00 s
+[AudioRec] l2_outro: AudioRenderer.Start() = True
+[VoiceDiag] t=0.43 Narrator narrator_dab02963 CLIP len=3.20 "I-55 south. Now she'd started, she didn't stop."
+[VoiceDiag] t=3.90 June june_7e1fe36d CLIP len=2.00 "And you hold the wheel like it owes you money."
+[VoiceDiag] t=6.17 Cal cal_20fac6bd CLIP len=0.99 "It does."
+[VoiceDiag] t=8.23 Narrator narrator_de9c3563 CLIP len=4.13 "Past St. Louis the rain came in, and the interstate bridges were down."
+[AudioRec] l2_outro: 695296 frames of 48000 Hz x2 over 13.00 s; peak 0.527, rms 0.0632
+[AudioRec] wrote /home/user/one-last-drive/Builds/LookTest/story86/l2/frames/l2_outro.wav
+[LookCapture] done: 0 frames, 0 failed

@@ -1,0 +1,13 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/story86/vr1/frames
+[VoiceRun] L1_0 t=0.00 s=6 Kessler kessler_3d80674c CLIP "Cal. Do you have her?"
+[VoiceRun] L1_0 t=2.53 s=72 Cal cal_d705433f CLIP "She's in the back. She hasn't said a word."
+[VoiceRun] L1_0 t=6.27 s=194 Kessler kessler_208af20e CLIP "Santa Monica pier. Dr. Park's boat waits until sunset on Sunday. Fifty hours, Cal."
+[VoiceRun] L1_0 t=12.57 s=377 Cal cal_e73013c3 CLIP "West is jammed solid."
+[VoiceRun] L1_0 t=15.13 s=461 Kessler kessler_854be772 CLIP "Then go east first."
+[VoiceRun] L1_0 t=17.57 s=536 Cal cal_d6dfe25b CLIP ""Go west." Working on it."
+[VoiceRun] L1_0 t=28.00 s=861 Cal cal_ac8335fd CLIP ""Brake." Somebody's been here before."
+[VoiceRun] L1_0 t=50.13 s=1526 Cal cal_a8d0c0c5 CLIP ""Floor it." Now you're talking."
+[VoiceRun] L1_0 t=61.50 s=1891 Cal cal_7a009fea CLIP "Hitchhiker. Hold on."
+[VoiceRun] L1_0 t=73.80 s=2216 Cal cal_6eeea4e7 CLIP ""Handbrake." Hold on, kid."
+[VoiceRun] L1_0: 2400 frames, ended at s=2377
+[LookCapture] done: 0 frames, 0 failed
