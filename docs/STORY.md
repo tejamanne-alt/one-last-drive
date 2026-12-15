@@ -60,7 +60,7 @@ A run with a Bond under a page's `MinBond` doesn't see that page (`Cutscenes.For
   none covers another: at the foot of a close-up of Cal or June, at the head of a shot of the car. Each stands over its
   speaker where the shot shows them, and its tail is short (38 px at most) and points at their mouth, found from the
   panel's camera; a speaker out of the shot gets a short tail down toward the car (`CutscenePlayer.Balloons`). June holds her
-  sketchbook only in `june_sketch`.
+  sketchbook only in `june_sketch`, open in her hands with the cover tipped up to her (`CharacterPuppet.LapBook`).
 - **Radio.** A voice heard over the radio (`Say(..., radio: true)`) has a pale-blue balloon with a short ink zigzag up
   and out toward the panel's nearer side, and its clip is made through the radio.
 

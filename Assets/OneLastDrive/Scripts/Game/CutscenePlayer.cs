@@ -249,6 +249,10 @@ namespace OneLastDrive.Game
                     pos = t.position + up * 2.2f; look = pos + fwd * 10f + up * 3.5f; fov = 60f; break;
             }
 
+            // The camera first: the dash glow rides on it, so placed before it moved, the glow moved with it, away from
+            // the face by however far the last panel's camera stood (June's close-up after a road shot stayed a silhouette,
+            // L* 0.4 to 1, while Cal's after hers was lit: checker's comic run, 15 Dec 2026).
+            _panelCam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(look - pos, Vector3.up));
             if (close)
             {
                 if (cal != null && (shot == "cal_driving" || shot == "two_shot")) { Lift(cal.gameObject, PeopleLayer); HoldWheel(cal, fwd); }
@@ -258,7 +262,6 @@ namespace OneLastDrive.Game
                 Dash(look, pos, fwd);
             }
             else _stage.HoldWorld(pos);
-            _panelCam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(look - pos, Vector3.up));
             _panelCam.fieldOfView = fov;
             _panelCam.aspect = w / h;
             _mouths[p] = new[] { Mouth(cal), Mouth(june) };

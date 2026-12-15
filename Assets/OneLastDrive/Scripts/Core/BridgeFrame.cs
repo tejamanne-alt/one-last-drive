@@ -409,13 +409,15 @@ namespace OneLastDrive.Core
                     var (pa, pb) = up ? (W(s, d, foot), W(e, d, high - 0.25f)) : (W(s, d, high - 0.25f), W(e, d, foot));
                     var diag = Vector3.Normalize(pb - pa);
                     Member(pa, pb, right * side, Vector3.Normalize(Vector3.Cross(right * side, diag)), steel * 0.96f);
-                    // Gusset plates on both faces at the panel point, top and bottom.
+                    // Gusset plates on both faces at the panel point, top and bottom: wide on the chord, tapering up the
+                    // vertical, in the paint of what they join (the bottom ones in the chord's rust). Square, 1.5 m by
+                    // 1.5 m and paler than the steel, the bottom ones read as grey boxes standing on the deck (checker's
+                    // story run of page 3's outro, 15 Dec 2026: "a flat grey box sits at the right of the top panel").
                     foreach (float face in new[] { -1f, 1f })
                     {
                         float g = d + face * (depth * 0.5f + 0.03f);
-                        var plate = steel * 1.08f;
-                        Add(W(s - 0.75f, g, 0.1f), W(s + 0.75f, g, 0.1f), W(s + 0.6f, g, 1.6f), W(s - 0.6f, g, 1.6f), plate);
-                        Add(W(s - 0.6f, g, high - 1.3f), W(s + 0.6f, g, high - 1.3f), W(s + 0.75f, g, high + 0.2f), W(s - 0.75f, g, high + 0.2f), plate);
+                        Add(W(s - 0.7f, g, 0.06f), W(s + 0.7f, g, 0.06f), W(s + 0.3f, g, 1.3f), W(s - 0.3f, g, 1.3f), Vector3.Lerp(steel, Rust, 0.3f));
+                        Add(W(s - 0.3f, g, high - 1.1f), W(s + 0.3f, g, high - 1.1f), W(s + 0.7f, g, high + 0.2f), W(s - 0.7f, g, high + 0.2f), steel);
                     }
                 }
                 // Overhead: the strut, its knee braces, and the bay's cross bracing.
