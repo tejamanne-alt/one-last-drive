@@ -53,7 +53,9 @@ static class LandPreview
         // places it. The other views set their own eye.
         var main = def.Track.Main;
         var f = main.Sample(mainS);
-        var car = main.WorldAt(mainS, main.HalfWidth * 0.5f);
+        bool panel = a.Length > 3 && a[3] == "panel" && def.Panel != null;
+        float carD = panel ? def.Panel.Lane(main) : main.HalfWidth * 0.5f;    // the Panel Run's wheel holds its own lane
+        var car = main.WorldAt(mainS, carD);
         var fwd = new Vector3(f.Tangent.X, 0f, f.Tangent.Y);
         var eye = car - fwd * 9f + new Vector3(0f, 2f, 0f);
         var at = car + fwd * 6f + new Vector3(0f, 1.1f, 0f);
@@ -106,23 +108,24 @@ static class LandPreview
             }
         }
         float hfov = 64f;
-        if (a.Length > 3 && a[3] == "panel" && def.Panel != null)
+        if (panel)
         {
-            // The Panel Run's camera at the end of the page, as SideRig.Rail places it, with the car where the frame has
-            // it (CarX across, CarLow up) and at the frame's lens.
+            // The Panel Run's camera at the end of the page, as PanelRig and SideRig.Rail place it (within the frame's
+            // reach), with the car where the frame has it (CarX across, CarLow up) and at the frame's lens.
             var pr = def.Panel;
             float aspect = 2868f / 1320f;
             float lead = pr.Side * (1f - 2f * pr.CarX);
-            float sa = Math.Clamp(mainS + lead * pr.Distance * MathF.Tan(pr.HFov * 0.5f * MathF.PI / 180f), 0f, main.Length);
+            float dist = pr.Reach > 0f ? Math.Clamp(pr.Reach - pr.Side * carD, 2f, pr.Distance) : pr.Distance;
+            float sa = Math.Clamp(mainS + lead * dist * MathF.Tan(pr.HFov * 0.5f * MathF.PI / 180f), 0f, main.Length);
             var fr = main.Sample(sa);
             var right = new Vector3(fr.Right.X, 0f, fr.Right.Y) * pr.Side;
-            var mid = main.WorldAt(sa, main.HalfWidth * 0.5f);
-            eye = mid + right * pr.Distance;
+            var mid = main.WorldAt(sa, carD);
+            eye = mid + right * dist;
             eye.Y = MathF.Max(mid.Y + pr.Height, def.Track.PropGround(new Vector2(eye.X, eye.Z), land.Height) + 1.2f);
             float vfov = 2f * MathF.Atan(MathF.Tan(pr.HFov * 0.5f * MathF.PI / 180f) / aspect);
-            float down = MathF.Atan2(eye.Y - car.Y, pr.Distance);
+            float down = MathF.Atan2(eye.Y - car.Y, dist);
             float aim = MathF.Atan((1f - 2f * pr.CarLow) * MathF.Tan(vfov * 0.5f));
-            at = eye - right * pr.Distance + Vector3.UnitY * (-MathF.Tan(down - aim) * pr.Distance);
+            at = eye - right * dist + Vector3.UnitY * (-MathF.Tan(down - aim) * dist);
             hfov = pr.HFov;
         }
         if (a.Length > 3 && a[3] == "side")

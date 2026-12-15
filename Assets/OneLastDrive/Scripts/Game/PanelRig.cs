@@ -57,7 +57,10 @@ namespace OneLastDrive.Game
             // The car's place across the frame as how far the camera stands ahead of it: behind the middle on the side
             // it comes from (the left with the camera on the right of the road, as the L2 frames have it).
             float lead = _def.Side * (1f - 2f * carX);
-            SideRig.Rail(road, s, d, _def.Side, _def.Distance, _def.Height, _def.HFov, lead, _def.CarLow,
+            // No further out than the frame's reach (page 3: inside the near truss), nearer the car while the wheel is still
+            // taking it across to the far lane.
+            float dist = _def.Reach > 0f ? Mathf.Clamp(_def.Reach - _def.Side * d, 2f, _def.Distance) : _def.Distance;
+            SideRig.Rail(road, s, d, _def.Side, dist, _def.Height, _def.HFov, lead, _def.CarLow,
                          aspect > 0.1f ? aspect : 16f / 9f, car.position, _land, out pos, out look);
             return true;
         }

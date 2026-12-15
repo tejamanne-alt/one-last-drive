@@ -12,7 +12,9 @@ A page's last stretch, from `PanelRunDef.StartS` to the end of the road (`LevelD
 - **The camera eases into the frame** (`Game/PanelRig.cs`). Over 3 s it moves from whatever camera the page has, chase
   or side-on, to the colour-script frame's composition, and holds it:
   - square to the road beside the car, on `Side` (1 the right, -1 the left);
-  - `Distance` metres off the car's lane and `Height` up, with `HFov` degrees across the screen;
+  - `Distance` metres off the car's lane and `Height` up, with `HFov` degrees across the screen. With a `Reach` it
+    stands no further than that from the road's middle, and the wheel holds the car in the far lane
+    (`PanelRunDef.Lane`), so the camera stands on the road (page 3: inside the bridge's truss);
   - the car's wheels `CarLow` of the screen up from the bottom.
 
   The car's place across the frame moves from `StartX` to `CarX` by the end of the road, so it drives into its place
@@ -244,8 +246,12 @@ tests, not played). The chase camera; the Stallion.
 - **The Panel Run** runs from 4,000 m to the end at 4,500 m. The collapse closes right up behind the car, never
   catching it there, so the last span drops away just behind the rear wheels as the panel freezes, as frame 3 has
   it.
-  - The camera stands just outside the near truss, 8 m from the road's middle and 1.6 m up, looking through its
-    girders at the car (`CoreTests.Page3EndsLookingThroughTheTrussOverTheRiver`). The lens is 70 degrees.
+  - The camera stands on the deck inside the near truss, 4.6 m from the road's middle (`Reach` 4.7, 0.7 m inside the
+    railing) and 1.6 m up. The wheel holds the car in the far lane, 6.6 m off, with the far truss's girders behind it
+    and the river through them, as frame 3 has it (`CoreTests.Page3EndsLookingThroughTheTrussOverTheRiver`). The lens
+    is 72 degrees.
+  - Until 15 Dec 2026 it stood 2 m outside the near truss. As the car drove, the truss's verticals, diagonals and
+    gusset plates swept across the lens and hid up to half the frame (Unity check at c6e03df; LEARNINGS G73).
   - The car is at 0.45 across, its wheels 0.22 up.
 - **The truss, 14 Dec 2026** (frame 3's riveted steel): laced verticals and diagonals, gusset plates at every
   joint, overhead struts and bracing, a rusted bottom chord and a pipe railing (WORLD.md, "Bridges").

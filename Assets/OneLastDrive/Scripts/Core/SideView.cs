@@ -30,7 +30,7 @@ namespace OneLastDrive.Core
             if (sim.Circling) return Circle(sim);
             var path = sim.Track.Paths[p.Loc.Path];
             float s = p.Loc.S, d = p.Loc.D, v = MathX.Max(0f, p.ForwardSpeed);
-            float lane = path.HalfWidth * 0.45f;
+            float lane = sim.InPanelRun ? sim.Def.Panel.Lane(path) : path.HalfWidth * 0.45f;
             float targetD = lane;
 
             // Fuel and scrap a swerve away.
