@@ -81,7 +81,9 @@ namespace OneLastDrive.Core.Levels
                 // 1 Dec 2026).
                 RangeFrom = 35f, RangeTo = 125f, RangeHeight = 1150f,
             };
-            def.Land.Towns.Add(new TownZone { Name = "Old Town", S0 = 0f, S1 = 2600f, Depth = 110f, Adobe = true });
+            // 160 m deep, as the other towns, for a back street 96 m out (TownPlan.FirstBack): at 110 m there was none, and
+            // past the lanes' rows lay empty lots to the desert (preview, 15 Dec 2026).
+            def.Land.Towns.Add(new TownZone { Name = "Old Town", S0 = 0f, S1 = 2600f, Depth = 160f, Adobe = true });
 
             var k = new LevelKit(def, 7707);
 

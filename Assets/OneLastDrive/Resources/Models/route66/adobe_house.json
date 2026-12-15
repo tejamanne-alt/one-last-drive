@@ -4,9 +4,10 @@
   "display_name": "Adobe House",
   "size": [10.5, 5.66, 6.285],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Body.LOD2": [0.0, 0.0, 0.0]
   },
-  "triangles": 3874,
+  "triangles": 4872,
   "footprint": [9.93, 4.71],
   "category": "building",
   "solid": true,

@@ -4,9 +4,10 @@
   "display_name": "Adobe Wall",
   "size": [10.0, 2.571, 1.165],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Body.LOD2": [0.0, 0.0, 0.0]
   },
-  "triangles": 2094,
+  "triangles": 2294,
   "footprint": [10.0, 0.79],
   "category": "building",
   "solid": true,

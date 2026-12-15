@@ -2315,7 +2315,7 @@ def import_character(name, height, display, extra, texture_px=2048, max_tris=Non
 # ------------------------------------------------------------------ static props
 
 def import_static(name, display, category, fit, max_tris, texture_px=2048, extra=None, rotor=None, kit="route66",
-                  turn=0.0, front=False, deck=False, src_name=None, cut=None):
+                  turn=0.0, front=False, deck=False, src_name=None, cut=None, far=0):
     """A textured Meshy model that stands still (a building, a tower, a statue): one mesh scaled so its ``fit``
     ("width", metres) or ("height", metres) is right, its base on the ground and its footing (the lowest tenth of it)
     centred on the origin, facing -Y as Meshy builds it, decimated to ``max_tris``; its colour map is saved beside
@@ -2329,7 +2329,10 @@ def import_static(name, display, category, fit, max_tris, texture_px=2048, extra
     origin at the top of its deck (the height where most of its upward faces lie, above its lowest fifth), not its base,
     so a pier section laid under a road has its deck at the road and its piles going down (page 9's pier);
     ``src_name``: another model's source (a variant of it); ``cut``: faces to leave out, as test(centre, normal) in
-    Meshy's own units, like ``rotor``."""
+    Meshy's own units, like ``rotor``; ``far``: the triangles of a far version, "Body.LOD2", the body decimated over the
+    same map, drawn past 50 of its heights as the part-built buildings' are (SceneryView, ModelLibrary.AddLods): for a
+    model laid many times down a town (page 7's adobe house and wall drew whole to 2.2 km, 0.27 M triangles in view
+    once Old Town had its back streets; 15 Dec 2026)."""
     def build():
         src = source(kit, src_name or name)
         K.reset_scene()
@@ -2377,6 +2380,23 @@ def import_static(name, display, category, fit, max_tris, texture_px=2048, extra
         mesh.name = mesh.data.name = "Body"
         textured(mesh)
         smooth(mesh, 50.0)
+        if far:
+            lod = mesh.copy()
+            lod.data = mesh.data.copy()
+            bpy.context.scene.collection.objects.link(lod)
+            # welded first: Meshy's mesh comes in pieces split along its map's seams, and each piece collapsed on its
+            # own opened cracks down the house's corners (the map stays: it is kept per corner, not per vertex)
+            bm = bmesh.new()
+            bm.from_mesh(lod.data)
+            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002)
+            bm.to_mesh(lod.data)
+            bm.free()
+            print(name, "far version", decimate(lod, far), "triangles")
+            # within the body's bounds: collapsing edges pushed the house's far roof 17 cm higher than its own
+            lo, hi = K.scene_bounds([mesh])
+            for v in lod.data.vertices:
+                v.co = Vector([min(max(v.co[i], lo[i]), hi[i]) for i in range(3)])
+            lod.name = lod.data.name = "Body.LOD2"
         if wheel:
             rot = split(mesh, wheel, "Rotor")
             vs = [v.co for v in rot.data.vertices]
@@ -2538,8 +2558,10 @@ OVERRIDES = {
                                                   texture_px=1024),
     ("route66", "chaser_garage"): import_static("chaser_garage", "Storm Chasers' Garage", "building", ("width", 10.0), 12000),
     # Page 7: Old Town's adobe: a house with two doors, a wall with a blue door, and the locked garage (a front).
-    ("route66", "adobe_house"): import_static("adobe_house", "Adobe House", "building", ("width", 10.5), 8000),
-    ("route66", "adobe_wall"): import_static("adobe_wall", "Adobe Wall", "building", ("width", 10.0), 6000),
+    ("route66", "adobe_house"): import_static("adobe_house", "Adobe House", "building", ("width", 10.5), 8000,
+                                              far=1000),
+    ("route66", "adobe_wall"): import_static("adobe_wall", "Adobe Wall", "building", ("width", 10.0), 6000,
+                                             far=200),
     ("route66", "old_town_garage"): import_static("old_town_garage", "Old Town Garage", "building", ("width", 9.0), 6000),
     # Page 9: the dead dealership in San Bernardino, a palm, the pier's deck (laid under the road), Ferris wheel and
     # roller coaster, and the boat at the end of it. The wheel stands still: rusted, it doesn't turn.

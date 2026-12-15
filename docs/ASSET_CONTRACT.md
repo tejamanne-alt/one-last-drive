@@ -343,7 +343,9 @@ cars kit's `Front` marker. They all come from Meshy
   windows and flush boards for the doors, roofs with their tile rows but no ridge or barges, nothing thinner than
   25 cm, no small fittings. It is drawn past 50 of the model's heights (`SceneryView`, `ModelLibrary.AddLods`), the
   whole model nearer, and it uses the same maps. A far version more than half the size of the whole one is dropped.
-  [LEARNINGS G59](LEARNINGS.md).
+  [LEARNINGS G59](LEARNINGS.md). A Meshy model laid down a town gets one too (`import_static(..., far=)`,
+  `tools/blender/meshy_import.py`): its body welded and decimated over the same map, kept inside the body's bounds.
+  Page 7's adobe house has 1,000 triangles far (3,874 whole) and its adobe wall 200 (2,094) ([LEARNINGS G63](LEARNINGS.md)).
 - **Cleaned paint and redrawn stripes** (since 3 Dec 2026; owner, of the Kestrel on the phone: "The stripes on the
   car are of very low quality. Even the car look like having low quality texture"). Meshy paints each car's map at
   about 285 texels a metre, close to what the phone shows behind the car, so its flaws show: fine scratches, speckle,
