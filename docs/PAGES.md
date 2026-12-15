@@ -403,8 +403,10 @@ tests, not played). The chase camera; the Stallion.
   plain to the mesas, with the Milky Way rising from the right (RENDERING.md, the night sky).
 - **The face, 15 Dec 2026**: the switchbacks come down the face itself, not past green banks: a pale caliche cap
   along the rim, red beds with gullies down them and dry grass between, and junipers in stands (LEARNINGS G72).
-- **Still open:** the Unity tour measured the night land at L* 25 to 32, where the night look was tuned to 15 or 16
-  on 30 Nov 2026. The cloud preview can't show it (it lights the night land a third as bright as the game).
+- **The night's tone:** the Unity tour of 14 Dec 2026 measured the night land at L* 25 to 32 while the game still sent
+  its global colours unconverted. Sent right the same day (LEARNINGS G17), the game and the preview agree, and the
+  night was tuned again in the preview (RENDERING.md). By night the grass and leaves lose half their colour, as the land
+  does (LEARNINGS G95).
 - **The overlook** (stop there to start it): Cal teaches June to change gear in the empty car park. Then he sleeps
   an hour, the first time since Pontiac, and June keeps watch under the whole sky, the dead moving far off on the plain
   below. The overlook's camera drifts up to the sky while they talk.

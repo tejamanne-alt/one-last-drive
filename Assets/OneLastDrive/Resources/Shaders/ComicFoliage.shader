@@ -175,7 +175,7 @@ Shader "OneLastDrive/ComicFoliage"
         OLD_LodDither(fade, i.pos.xy);
         OLD_CutLeaf(tex.a, _Cutoff, i.worldPos, _WorldSpaceCameraPos.xyz, 1.0, i.lodFade.z);
         OLD_CutAlone(_BaseMap, _BaseMap_TexelSize, i.uvFog.xy);
-        float3 albedo = tex.rgb * i.color;
+        float3 albedo = OLD_LeafAlbedo(tex.rgb * i.color);
         float3 N = normalize(i.worldNormal);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));

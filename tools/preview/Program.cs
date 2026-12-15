@@ -362,7 +362,7 @@ static class LandPreview
           .Append(",\"sunIntensity\":").Append(F(look.SunIntensity)).Append(",\"sunSoft\":").Append(F(look.SunSoft)).Append(",\"sunDir\":[").Append(F(look.SunDirection.x)).Append(',').Append(F(look.SunDirection.y)).Append(',').Append(F(look.SunDirection.z))
           .Append("],\"ambient\":").Append(C(look.AmbientColor)).Append(",\"shadowTint\":").Append(C(look.ShadowTint)).Append(",\"ink\":").Append(C(look.Ink))
           .Append(",\"skyGround\":").Append(C(look.SkyGround)).Append(",\"grass\":").Append(C(look.Grass)).Append(",\"asphalt\":").Append(C(look.Asphalt)).Append(",\"laneLine\":").Append(C(look.LaneLine))
-          .Append(",\"paper\":").Append(C(look.Paper)).Append(",\"grade\":").Append(C(look.GradeTint)).Append(",\"saturation\":").Append(F(look.GradeSaturation))
+          .Append(",\"paper\":").Append(C(look.Paper)).Append(",\"grade\":").Append(C(look.GradeTint)).Append(",\"saturation\":").Append(F(look.GradeSaturation)).Append(",\"leafGrey\":").Append(F(look.LeafGrey))
           .Append(",\"neon\":").Append(F(look.NeonBoost.maxColorComponent)).Append(",\"stars\":").Append(F(look.Stars)).Append(",\"moon\":").Append(look.Moon ? "true" : "false")
           .Append(",\"exposure\":").Append(F(look.Exposure)).Append(",\"contrast\":").Append(F(look.Contrast))
           .Append(",\"clouds\":[").Append(F(look.Clouds.x)).Append(',').Append(F(look.Clouds.y)).Append(',').Append(F(look.Clouds.z)).Append(',').Append(F(look.Clouds.w)).Append(']')

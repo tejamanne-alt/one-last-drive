@@ -28,6 +28,7 @@ namespace OneLastDrive.Game.Rendering
         private static readonly int AmbientGroundId = Shader.PropertyToID("_OLD_AmbientGround");
         private static readonly int FogColorId = Shader.PropertyToID("_OLD_FogColor");
         private static readonly int FogParamsId = Shader.PropertyToID("_OLD_FogParams");
+        private static readonly int LeafGreyId = Shader.PropertyToID("_OLD_LeafGrey");
         private static readonly int NeonId = Shader.PropertyToID("_OLD_NeonBoost");
         private static readonly int RimId = Shader.PropertyToID("_OLD_RimStrength");
         private static readonly int SunSoftId = Shader.PropertyToID("_OLD_SunSoft");
@@ -539,6 +540,7 @@ namespace OneLastDrive.Game.Rendering
             Shader.SetGlobalFloat(NeonId, Mathf.Max(1f, p.NeonBoost.maxColorComponent));
             Shader.SetGlobalFloat(RimId, p.Stars > 0.5f ? 0.45f : 0.18f);
             Shader.SetGlobalFloat(SunSoftId, p.SunSoft);
+            Shader.SetGlobalFloat(LeafGreyId, p.LeafGrey);
             Shader.SetGlobalFloat(HalftoneDensityId, HalftoneDensity);
             Shader.SetGlobalFloat(PrintScaleId, _printScale);
         }
