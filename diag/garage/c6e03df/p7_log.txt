@@ -1,0 +1,3 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/garage87/p7/frames
+[LookCapture] L7_1825: /home/user/one-last-drive/Builds/LookTest/garage87/p7/frames/L7_1825.png
+[LookCapture] done: 1 frames, 0 failed

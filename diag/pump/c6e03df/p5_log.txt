@@ -1,0 +1,5 @@
+[LookCapture] 3 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/pump87/p5/frames
+[LookCapture] L5_620: /home/user/one-last-drive/Builds/LookTest/pump87/p5/frames/L5_620.png
+[LookCapture] L5_780: /home/user/one-last-drive/Builds/LookTest/pump87/p5/frames/L5_780.png
+[LookCapture] L5_940: /home/user/one-last-drive/Builds/LookTest/pump87/p5/frames/L5_940.png
+[LookCapture] done: 3 frames, 0 failed
