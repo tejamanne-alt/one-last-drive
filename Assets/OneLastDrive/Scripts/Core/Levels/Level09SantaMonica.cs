@@ -87,6 +87,10 @@ namespace OneLastDrive.Core.Levels
                 // side of the road's heading left red cliffs across the water there; Unity check, 2 Dec 2026).
                 SeaFrom = 160f, SeaTo = 330f,
                 RangeFrom = 15f, RangeTo = 95f, RangeHeight = 420f,
+                // The Los Angeles River: the road down its concrete bed from 1700 to 2280, the city on its banks at the
+                // road's height either end (Landscape.ChannelDepth). It was a town street lined with jersey barriers, its
+                // sidewalks and shops along the bed (Unity tour4 and the preview, 14 Dec 2026).
+                ChannelFrom = 1700f, ChannelTo = 2280f, ChannelTop = 30f,
             };
             // Stucco under red tile, palms in the yards (TownZone.Coastal; 14 Dec 2026, for the Midwest's brick and clapboard).
             def.Land.Towns.Add(new TownZone { Name = "Los Angeles", S0 = 700f, S1 = 3500f, Depth = 160f, Coastal = true });
@@ -134,12 +138,6 @@ namespace OneLastDrive.Core.Levels
                 RollAt = DriftS + 40f,       // and over he goes, on the drift itself
                 FallWord = "KRA-KOOM!",
             };
-            // The river channel: the freeway down in the concrete, walls each side.
-            for (float s = 1820f; s < 2150f; s += 4.2f)
-            {
-                k.Prop("jersey_barrier", s, main.HalfWidth + main.Shoulder + 0.7f, 0f);
-                k.Prop("jersey_barrier", s, -(main.HalfWidth + main.Shoulder + 0.7f), 0f);
-            }
             def.Shots.Add(new ShotDef { MainS = 1210f, Kind = ShotKind.LookBack, Seconds = 3.5f });
             // On the inside of the last bend, up over the raider riding beside the car: the car drifting by in front, the
             // Prelate rolling beyond it. (From the outside, 7 m up, the Prelate rolled between the camera and the car and

@@ -40,7 +40,8 @@ namespace OneLastDrive.Game.Rendering
             Shader.SetGlobalTexture(NormalId, _normal);
             var tiles = new Vector4[16];
             for (int i = 0; i < GroundPlan.Layers.Length; i++)
-                tiles[i] = new Vector4(GroundPlan.Layers[i].Size, GroundPlan.Layers[i].Pull, GroundPlan.Layers[i].Rows ? 1f : 0f, 0f);
+                tiles[i] = new Vector4(GroundPlan.Layers[i].Size, GroundPlan.Layers[i].Pull, GroundPlan.Layers[i].Rows ? 1f : 0f,
+                                       GroundPlan.Layers[i].Stained ? 1f : 0f);
             Shader.SetGlobalVectorArray(TileId, tiles);
             Shader.SetGlobalVectorArray(CropLayerId, cropLayers);
             Shader.SetGlobalVector(LandLayersId, new Vector4(GroundPlan.Verge(style), GroundPlan.Lawn, GroundPlan.TownLot, GroundPlan.Gravel));

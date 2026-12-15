@@ -25,6 +25,8 @@ namespace OneLastDrive.Game
         private static readonly int DetailId = Shader.PropertyToID("_OLD_LandDetail");
         private static readonly int SandId = Shader.PropertyToID("_OLD_LandSand");
         private static readonly int FrontageId = Shader.PropertyToID("_OLD_Frontage");
+        private static readonly int ChannelId = Shader.PropertyToID("_OLD_Channel");
+        private static readonly int ChannelBankId = Shader.PropertyToID("_OLD_ChannelBank");
 
         public static void Bind(Landscape land, LandColors c, int tier, bool night)
         {
@@ -66,6 +68,10 @@ namespace OneLastDrive.Game
             Shader.SetGlobalVector(DetailId, new Vector4(1f, night ? 0.45f : 1f, 1f, land.OpenKind));
             var f = land.Frontage();
             Shader.SetGlobalVector(FrontageId, new Vector4(f.X, f.Y, f.Z, f.W));
+            var ch = land.Channel();     // a concrete channel the road runs down (page 9's river), and its banks
+            var cb = land.ChannelBank();
+            Shader.SetGlobalVector(ChannelId, new Vector4(ch.X, ch.Y, ch.Z, ch.W));
+            Shader.SetGlobalVector(ChannelBankId, new Vector4(cb.X, cb.Y, cb.Z, cb.W));
         }
 
         private static Color WithA(Color c, float a) => new Color(c.r, c.g, c.b, a);

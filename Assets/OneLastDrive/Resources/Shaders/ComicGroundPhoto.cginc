@@ -2,8 +2,10 @@
 // "added images for all items under Ground: soil, gravel and grass ... use them effectively in the demo levels").
 // Plain HLSL with no Unity includes (shared with the cloud preview). Bound by GroundPhotos.cs:
 //   _OLD_GroundTex, _OLD_GroundNrm  the photo tiles and their relief, one array layer each (tools/textures/ground_tiles.py)
-//   _OLD_GroundTile[16]             per layer: x its size in metres, y how much of its own colour shows, z rows follow the field's
+//   _OLD_GroundTile[16]             per layer: x its size in metres, y how much of its own colour shows, z rows follow the field's,
+//                                   w stained (its blotches taken out close by too: GroundPlan.Tile)
 //   _OLD_GroundOn                   x 1 when they're bound (else the ground stays painted)
+//   _OLD_RoadLayers                 the layers of x the asphalt (the road's, and a town's car parks), y the shoulder
 // and, by DriveSession, _OLD_Wet: x how wet the ground and road are after rain, 0 dry to 1 (LevelDef.Wet: pages 3 and 4).
 
 #ifndef OLD_GROUND_PHOTO_INCLUDED
@@ -14,6 +16,7 @@ Texture2DArray _OLD_GroundNrm;
 SamplerState sampler_OLD_GroundTex;
 float4 _OLD_GroundTile[16];
 float4 _OLD_GroundOn;
+float4 _OLD_RoadLayers;
 float4 _OLD_Wet;
 
 // How much of a photo's close-up shows at a pixel covering px metres: all of it under 3 cm, none past 9 cm. (Its texture
@@ -49,6 +52,16 @@ float3 OLD_GroundPhoto(float3 col, float layer, float2 p, float2 dpx, float2 dpy
     float3 c = lerp(_OLD_GroundTex.SampleGrad(sampler_OLD_GroundTex, float3(uv1, layer), dx1, dy1).rgb,
                     _OLD_GroundTex.SampleGrad(sampler_OLD_GroundTex, float3(uv2, layer), dx2, dy2).rgb, w);
     float3 mean = _OLD_GroundTex.SampleLevel(sampler_OLD_GroundTex, float3(0.5, 0.5, layer), 10.0).rgb;   // its 1x1 mip
+    // Its blotches (a stain, a patch of grit, a tuft, over a tenth of a metre) divided out past arm's reach, and on a
+    // stained photo (tile.w: the town lot's oil) by half close by too: they repeat with the tile, every metre or two,
+    // and from a height read as a grid of dots (the drone saw them over page 7's lots, 14 Dec 2026). Its grain stays;
+    // the painted ground's own mottle varies it from there on. A row layer keeps them: its furrows are its blotches.
+    if (tile.z < 0.5)
+    {
+        float3 coarse = lerp(_OLD_GroundTex.SampleLevel(sampler_OLD_GroundTex, float3(uv1, layer), 5.0).rgb,
+                             _OLD_GroundTex.SampleLevel(sampler_OLD_GroundTex, float3(uv2, layer), 5.0).rgb, w);
+        c *= lerp(float3(1.0, 1.0, 1.0), mean / max(coarse, 0.02), 1.0 - near * (1.0 - 0.5 * tile.w));
+    }
     float3 detail = col * c / max(mean, 0.02);
     float lumPaint = dot(col, float3(0.3, 0.55, 0.15));
     float lumMean = dot(mean, float3(0.3, 0.55, 0.15));

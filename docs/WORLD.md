@@ -103,6 +103,21 @@ On tight bends:
     (`Lie`) keeps how open each point is, and only there does the escarpment's own height replace the grid's rounded
     copy of it. Until then the land far from page 6's road rose to the road's mean height, 32 m, and the panel looked
     at a dark red bank where frame 5 has the plain and its mesas.
+  - **River channel** (`LandDef.ChannelFrom`, `ChannelTo`, `ChannelTop`; page 9's Los Angeles River, 1,700 to 2,280 m,
+    since 14 Dec 2026). The road runs down the river's concrete bed. Wherever the road is below the banks' height
+    (`Landscape.ChannelDepth`) the land is a level bed 10 m out past the shoulder, past the drivable corridor, then a
+    wall at 1 in 2 up to the banks (`ChannelBed`, `ChannelSlope`). The walls' toe and the deepest rim fall on two of the
+    roadside strip's columns, so both are crisp lines. Round the channel the land takes the banks' height, not the
+    road's (`BankY`, in the lie and in `BlendY`), so the city stands level round it, and along the rim it is never
+    lower than the banks. The road over the bed is the bed's concrete, lanes and shoulders alike, with no lines
+    (`RoadSurface`: kind -1). The ground paints the bed, a low-flow stream at the foot of the left wall, the walls and
+    the banks (`OLD_PaintChannel` and `ComicChannelPaint.cginc`, set by `_OLD_Channel` and `_OLD_ChannelBank`):
+    - the bed is slabs 4.5 by 6 m with sealed joints, and silt in patches and in streaks down the flow;
+    - the walls are cast in 6 m panels, with a weep hole in each and a rust stain running down from it, a dark band
+      of algae at the foot, and patches where tags were painted out, each a different grey;
+    - along the rim there is a coping, then bare dirt, the river path with its yellow centre dashes, and dry weeds
+      out to the town.
+    Until then the stretch was a town street with sidewalks, shops and two rows of jersey barriers (LEARNINGS G38).
   - **Rock paint** (`OLD_PaintRock` in `ComicGroundPaint.cginc`, every butte, mesa and canyon wall): the cliffs are
     buff sandstone in beds 2 to 8 m thick, cream and rust by turns, cut by vertical joints, with desert varnish
     hanging in dark streaks from the beds' tops. The talus under them is darker and redder, rilled straight down.
@@ -363,6 +378,10 @@ road carries (`GroundData.Road`, the ground mesh's UV3; `OLD_PaintFrontage`, set
 - a downtown (Springfield, not played): brick along the curb and the walk in 1.5 m squares out to the shop fronts.
 The cross streets run in to the curb, across the walk. It was a bare pale apron of slabs on the land's own grid, at an
 angle to the road on page 7, with gravel shoulders between it and the lanes (LEARNINGS G37).
+
+Down a river channel (the land, above) there is no curb or frontage. The town stands back on the banks past the path
+along the rim (`Landscape.ChannelTownFrom`, from the rim where it is deepest), its cross streets start at the path, and
+a cross street marks each end of the channel, where the walks end at a corner and the ramp down begins.
 
 ## The models
 

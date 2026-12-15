@@ -563,6 +563,8 @@ def main():
         "_OLD_LandSand": tuple(lin(view["sand"]) + [view["seaLevel"]]),
         "_OLD_LandDetail": (1.0, 0.45 if night else 1.0, 1.0, float(view.get("open", 0))),
         "_OLD_Frontage": tuple(float(x) for x in view.get("frontage", [0.0, 0.0, 0.0, 0.0])),
+        "_OLD_Channel": tuple(float(x) for x in view.get("channel", [0.0, 0.0, 0.0, 0.0])),
+        "_OLD_ChannelBank": tuple(float(x) for x in view.get("channelBank", [0.0, 0.0, 0.0, 0.0])),
     }
     # The ground photos, as GroundPhotos.Bind sets them.
     plan = view.get("photos")
@@ -571,7 +573,7 @@ def main():
     if photos:
         photo_globals += [("_OLD_LandLayers", tuple(float(x) for x in plan["land"])),
                           ("_OLD_RoadLayers", (float(plan["road"][0]), float(plan["road"][1]), 0.0, 0.0))]
-    photo_tiles = [(t["size"], t["pull"], float(t["rows"]), 0.0) for t in plan["layers"]] if plan else []
+    photo_tiles = [(t["size"], t["pull"], float(t["rows"]), float(t.get("stained", 0))) for t in plan["layers"]] if plan else []
     photo_tiles += [(1.0, 0.0, 0.0, 0.0)] * (16 - len(photo_tiles))
     photo_crops = [(float(crops[min(i, len(crops) - 1)].get("photo", -1)), 0.0, 0.0, 0.0) for i in range(8)]
 

@@ -26,6 +26,10 @@
 //   _OLD_Frontage     a town's frontage on the highway (Landscape.Frontage, OLD_PaintFrontage): x the curb and y the
 //                     front row, metres from the centre line; z the style, 0 the Midwest's, 1 adobe, 2 the coast's;
 //                     w 0 no towns, 1 towns, 2 a downtown
+//   _OLD_Channel      a concrete channel the main road runs down (Landscape.Channel, OLD_PaintChannel): x and y from and
+//                     to along the main road (x = y: none), z its walls' toe, metres from the centre line, w its banks' height
+//   _OLD_ChannelBank  its banks (Landscape.ChannelBank), metres from the centre line: x the rim where deepest, y and z
+//                     the river path's edges, w where the town begins
 
 #ifndef OLD_GROUND_PAINT_INCLUDED
 #define OLD_GROUND_PAINT_INCLUDED
@@ -45,8 +49,11 @@ float4 _OLD_LandDetail;
 float4 _OLD_CropLayer[8];
 float4 _OLD_LandLayers;
 float4 _OLD_Frontage;
+float4 _OLD_Channel;
+float4 _OLD_ChannelBank;
 
 #include "ComicGroundPhoto.cginc"
+#include "ComicChannelPaint.cginc"
 
 // Dave Hoskins' hash without sine (Landscape.Hash12).
 float OLD_LandHash(float2 p)
@@ -242,8 +249,11 @@ float3 OLD_PaintSand(float2 g, float h, float mot, float near, inout float2 hg, 
 // to south, its alley; between, the yards, worn grass round the houses. Where the walks and parkways are under a pixel
 // or two they give way to their mix, and far off the whole to its average, so no ruled hairlines run across the city.
 // (Owner, 14 Dec 2026: "Don't miss the details of each asset". Between the rows the ground was one bare grey plain.)
-// foot: a pixel's footprint on the ground in metres; lot: the town ground's own colour; hg: its relief, flat on paving.
-float3 OLD_PaintCity(float2 g, float sec, float foot, float mot, float near, float3 lot, inout float2 hg)
+// foot: a pixel's footprint on the ground in metres; lot: the town ground's own colour, its photo on it (the yards'
+// bare ground); tar, hgTar: the streets' blacktop (the road's asphalt photo) and its relief; hg: its relief, flat on
+// the walks.
+float3 OLD_PaintCity(float2 g, float sec, float foot, float mot, float near, float3 lot, float3 tar, float2 hgTar,
+                     inout float2 hg)
 {
     float2 block = float2(sec * 0.25, sec * 0.5);
     float2 q = g / block;
@@ -261,13 +271,15 @@ float3 OLD_PaintCity(float2 g, float sec, float foot, float mot, float near, flo
     float fine = smoothstep(0.6, 1.6, px);                             // walks and parkways under a pixel or two
     float walk = max(walk2.x, walk2.y) * (1.0 - fine);
 
-    float lum = dot(lot, float3(0.3, 0.55, 0.15));
+    // The paving's tones from the town ground's own colour, not its photo (the dirt's pits and grit on a walk).
+    float3 base = _OLD_LandLot.rgb * (0.85 + 0.3 * mot);
+    float lum = dot(base, float3(0.3, 0.55, 0.15));
     // Asphalt, patched where it was dug up; concrete walks in their slabs; the alley's concrete, darker down its middle.
     float patchA = smoothstep(0.6, 0.64, OLD_ValueNoise(g / float2(9.0, 4.0) + 17.0));
-    float3 asphalt = lum * float3(0.5, 0.49, 0.5) * (0.92 + 0.16 * mot) * (1.0 - 0.14 * patchA);
+    float3 asphalt = tar * (1.0 - 0.14 * patchA);
     float2 slab = abs(frac(g / 1.5) - 0.5) * 1.5;
     float joint = (1.0 - smoothstep(0.0, px + 0.03, min(slab.x, slab.y))) * saturate(1.5 - px * 3.0);
-    float3 concrete = min(lot * 1.28, 1.0) * (0.95 + 0.08 * mot) * (1.0 - 0.16 * joint);
+    float3 concrete = min(base * 1.28, 1.0) * (0.95 + 0.08 * mot) * (1.0 - 0.16 * joint);
     float drain = (1.0 - smoothstep(0.0, 0.6 + px, abs(frac(q.x) - 0.5) * block.x)) * saturate(1.5 - px);
     float3 alleyC = lum * float3(0.74, 0.74, 0.76) * (0.94 + 0.12 * mot) * (1.0 - 0.15 * drain);
     // Grass, gone thin and brown in patches where it's walked and parked on; the yards' bare ground the lot's own.
@@ -287,6 +299,7 @@ float3 OLD_PaintCity(float2 g, float sec, float foot, float mot, float near, flo
     col = lerp(col, avg, smoothstep(3.0, 9.0, px));
     float paved = max(max(street, walk), alley * (1.0 - zone));
     hg = lerp(lerp(hg, hgG, 1.0 - worn * 0.75), float2(0.0, 0.0), paved);
+    hg = lerp(hg, hgTar, street * (1.0 - smoothstep(3.0, 9.0, px)));
     return col;
 }
 
@@ -301,9 +314,11 @@ float OLD_Past(float e, float edge, float aa) { return smoothstep(edge - aa, edg
 // (Owner, 14 Dec 2026: "Don't miss the details of each asset"; it was a bare pale apron of slabs on the survey grid,
 // at an angle to the road on page 7, with gravel shoulders between it and the lanes.)
 // rw: fwidth of (e, along), taken outside any branch; foot: a pixel's footprint in metres; lot, lawn: the town's
-// ground and lawn colours; yard: how much lawn (mask.y), hgLawn its relief; hg: the frontage's relief out.
+// ground and lawn colours; yard: how much lawn (mask.y), hgLawn its relief; tar, hgTar: the car parks' blacktop (the
+// road's asphalt photo, not the lot's dirt: over the dirt they read as pitted rock from above) and its relief; hg: the
+// frontage's relief out.
 float3 OLD_PaintFrontage(float e, float along, float2 rw, float2 g, float foot, float mot, float near, float3 lot,
-                         float3 lawn, float yard, float2 hgLawn, out float2 hg)
+                         float3 lawn, float yard, float2 hgLawn, float3 tar, float2 hgTar, out float2 hg)
 {
     float front = _OLD_Frontage.y - _OLD_Frontage.x;
     float adobe = step(0.5, _OLD_Frontage.z) * step(_OLD_Frontage.z, 1.5);
@@ -339,8 +354,6 @@ float3 OLD_PaintFrontage(float e, float along, float2 rw, float2 g, float foot, 
     float3 ice = lerp(_OLD_LandLawn.rgb, lot, 0.3) * float3(0.62, 0.78, 0.6) * (0.7 + 0.5 * clumps);
     ice = lerp(ice, lot * float3(0.75, 0.42, 0.38), 0.4 * smoothstep(0.55, 0.8, OLD_ValueNoise(g / 1.1 + 2.0)));
     // The car park: asphalt, its stall lines across every 2.75 m, worn, and a stain where each car's engine stands.
-    float lum = dot(lot, float3(0.3, 0.55, 0.15));
-    float3 tar = lum * float3(0.5, 0.49, 0.5) * (0.92 + 0.16 * mot);
     float u = frac(along / 2.75);
     float stall = floor(along / 2.75);
     float toLine = min(u, 1.0 - u) * 2.75;
@@ -366,7 +379,68 @@ float3 OLD_PaintFrontage(float e, float along, float2 rw, float2 g, float foot, 
     col *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.035 + ae, abs(e))) * fine;
     float grassK = (coast + (1.0 - adobe) * (1.0 - downtown) > 0.5 ? OLD_Past(e, 0.15, ae) * (1.0 - OLD_Past(e, plant, ae)) : 0.0);
     grassK = max(grassK, coast * OLD_Past(e, walkTo, ae) * (1.0 - OLD_Past(e, stalls, ae)) * 0.6);
-    hg = lerp(hgG * grassK, hgLawn, lawnK);
+    float parkK = (1.0 - adobe) * (1.0 - downtown) * OLD_Past(e, coast > 0.5 ? stalls : walkTo, ae)
+                * (1.0 - smoothstep(front + 1.0, front + 8.0, e)) * (1.0 - lawnK);
+    hg = lerp(lerp(hgG * grassK, hgTar * (1.0 - lineC * fine), parkK), hgLawn, lawnK);
+    return col;
+}
+
+// A concrete channel the road runs down (Landscape.ChannelDepth: page 9's Los Angeles River), out to where the town
+// begins on its banks. across, along: the road's metres; y: the ground's height. The bed (OLD_ChannelBed, as the road
+// lays it) out to the walls' toe, a low-flow stream along the foot of the left wall, its edges green with algae; the
+// walls (OLD_ChannelWall) up to their coping at the banks' height; on the banks a strip of bare dirt along the rim, the
+// river path's asphalt with its faded yellow centre dashes, dry weeds out to the town. rw: fwidth of (across, along),
+// taken outside any branch; verge, lot: the weeds' and the town ground's colours; water: the stream (OLD_GroundWater);
+// hg: the relief, flat on concrete.
+float3 OLD_PaintChannel(float across, float along, float y, float2 rw, float2 g, float foot, float mot, float near,
+                        float3 verge, float3 lot, out float water, out float2 hg)
+{
+    float a = abs(across), side = across < 0.0 ? -1.0 : 1.0;
+    float e = a - _OLD_Channel.z, top = _OLD_Channel.w;
+    float px = max(rw.x, 0.002), ae = rw.x * 0.75 + 0.003;
+    float fine = saturate(1.5 - px * 4.0);
+    water = 0.0;
+    hg = float2(0.0, 0.0);
+
+    // The bed, and the stream along the left wall's foot, wandering a little, a fringe of algae either side of it.
+    float3 col = OLD_ChannelBed(across, along, px);
+    float bank = -0.2 - 1.3 - 0.4 * (OLD_ValueNoise(float2(along / 13.0, 3.0)) - 0.5) - 0.15 * OLD_ValueNoise(float2(along / 2.3, 5.0));
+    float stream = OLD_Past(e, bank, ae) * (1.0 - OLD_Past(e, -0.15, ae)) * step(side, 0.0);
+    float algae = (1.0 - smoothstep(0.0, 0.35 + ae, abs(e - bank))) * step(side, 0.0) * (0.6 + 0.4 * OLD_ValueNoise(float2(along / 0.9, 1.0)));
+    col = lerp(col, col * float3(0.6, 0.68, 0.5), saturate(algae + (1.0 - smoothstep(-0.8, -0.1, e)) * 0.4));   // (damp at either foot)
+    col = lerp(col, float3(0.12, 0.14, 0.09), stream);
+    water = stream;
+
+    // The walls, below the banks' height.
+    float wall = OLD_Past(e, 0.0, ae) * (1.0 - smoothstep(top - 0.06, top - 0.01, y));
+    if (wall > 0.001)
+    {
+        float3 w = OLD_ChannelWall(e, along, side, px);
+        // The coping along the top, smoother and paler, a shadowed lip under it.
+        float cope = smoothstep(top - 0.42, top - 0.36, y);
+        float lip = (1.0 - smoothstep(0.0, 0.05 + ae, abs(y - (top - 0.39)) * 2.0)) * fine;
+        w = lerp(w, OLD_CHANNEL_CONCRETE * 1.08, cope) * (1.0 - 0.35 * lip);
+        col = lerp(col, w, wall);
+    }
+
+    // On the banks: bare dirt along the rim, the path, the weeds.
+    float onBank = OLD_Past(e, 0.0, ae) * smoothstep(top - 0.06, top - 0.01, y);
+    if (onBank > 0.001)
+    {
+        float lum = dot(lot, float3(0.3, 0.55, 0.15));
+        float3 dirt = lot * float3(0.86, 0.8, 0.72) * (0.9 + 0.2 * OLD_ValueNoise(g / 0.7));
+        float3 tar = lum * float3(0.47, 0.46, 0.47) * (0.92 + 0.16 * mot);
+        float dash = step(frac(along / 6.0), 0.5);
+        float mid = 0.5 * (_OLD_ChannelBank.y + _OLD_ChannelBank.z);
+        float lineC = OLD_ChanLine(a - mid, 0.05, px) * dash * (1.0 - 0.4 * OLD_ValueNoise(float2(along / 0.5, 2.0)));
+        tar = lerp(tar, float3(0.5, 0.37, 0.1), lineC);
+        float3 b = lerp(dirt, verge, OLD_Past(a, _OLD_ChannelBank.x + 0.6, ae) * 0.4);
+        b = lerp(b, tar, OLD_Past(a, _OLD_ChannelBank.y, ae) * (1.0 - OLD_Past(a, _OLD_ChannelBank.z, ae)));
+        float weeds = OLD_Past(a, _OLD_ChannelBank.z + 0.4, ae);
+        b = lerp(b, lerp(verge, dirt, 0.3 * smoothstep(0.5, 0.8, OLD_ValueNoise(g / 3.0))), weeds);
+        col = lerp(col, b, onBank);
+        hg = float2(0.0, 0.0);
+    }
     return col;
 }
 
@@ -577,9 +651,16 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, inout float3 N, out 
     // verge: mown grass gone to straw in patches out in the country, a concrete pavement in its slabs in a town.
     float town = saturate(mask.z);
     float3 lot = _OLD_LandLot.rgb * (0.85 + 0.3 * mot);
-    float2 hgT = float2(0.0, 0.0);
-    if (town > 0.01) lot = OLD_GroundPhoto(lot, _OLD_LandLayers.z, g, gdx, gdy, pnear, seed, hgT);
-    if (town > 0.01 && _OLD_LandLot.w > 0.5) lot = OLD_PaintCity(g, sec, foot, mot, near, lot, hgT);
+    float2 hgT = float2(0.0, 0.0), hgA = float2(0.0, 0.0);
+    // A town's blacktop (a city's streets, the car parks: OLD_PaintFrontage): the road's asphalt photo at the town
+    // ground's own brightness.
+    float3 tar = dot(_OLD_LandLot.rgb, float3(0.3, 0.55, 0.15)) * float3(0.5, 0.49, 0.5) * (0.92 + 0.16 * mot);
+    if (town > 0.01)
+    {
+        lot = OLD_GroundPhoto(lot, _OLD_LandLayers.z, g, gdx, gdy, pnear, seed, hgT);
+        tar = OLD_GroundPhoto(tar, _OLD_RoadLayers.x, g, gdx, gdy, pnear, seed, hgA);
+    }
+    if (town > 0.01 && _OLD_LandLot.w > 0.5) lot = OLD_PaintCity(g, sec, foot, mot, near, lot, tar, hgA, hgT);
     col = lerp(col, lot, town);
     float2 hgL = float2(0.0, 0.0);
     float3 lawn = OLD_GrassDetail(_OLD_LandLawn.rgb * (0.9 + 0.2 * mot), g, near * 0.6, hgL);
@@ -604,7 +685,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, inout float3 N, out 
         float e = abs(road.x) - _OLD_Frontage.x;
         float front = smoothstep(0.86, 0.94, town);
         float2 hgF;
-        pave = lerp(pave, OLD_PaintFrontage(e, road.y, roadW, g, foot, mot, near, lot, lawn, saturate(mask.y), hgL, hgF), front);
+        pave = lerp(pave, OLD_PaintFrontage(e, road.y, roadW, g, foot, mot, near, lot, lawn, saturate(mask.y), hgL, tar, hgA, hgF), front);
         hgP = hgF * front;
         band = max(band, front * (1.0 - smoothstep(_OLD_Frontage.y + 0.5, _OLD_Frontage.y + 8.0, abs(road.x))));
     }
@@ -619,6 +700,20 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, inout float3 N, out 
     hg *= 1.0 - water;
     // The beach's wet sand mirrors the sky too (already dark and smooth: OLD_PaintSand).
     water = max(water, sand * sandWet * 0.85);
+
+    // A concrete channel the road runs down, out to where the town begins on its banks (OLD_PaintChannel).
+    float chan = 0.0;
+    if (_OLD_Channel.y > _OLD_Channel.x && abs(road.x) < 1000.0 && road.y >= _OLD_Channel.x && road.y <= _OLD_Channel.y)
+        chan = 1.0 - smoothstep(_OLD_ChannelBank.w - 1.0, _OLD_ChannelBank.w + 2.0, abs(road.x));
+    if (chan > 0.001)
+    {
+        float waterC;
+        float2 hgC;
+        col = lerp(col, OLD_PaintChannel(road.x, road.y, wp.y, roadW, g, foot, mot, near, verge, lot, waterC, hgC), chan);
+        hg = lerp(hg, hgC, chan);
+        water = lerp(water, waterC, chan);
+        ink *= 1.0 - chan;
+    }
 
     // The relief's slope, from the survey grid's axes back to the world's, bends the normal.
     float2 hw = float2(hg.x * c + hg.y * s, -hg.x * s + hg.y * c);

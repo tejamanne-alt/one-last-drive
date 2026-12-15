@@ -12,14 +12,19 @@ namespace OneLastDrive.Core
     {
         /// <summary>A photo tile: its size on the ground in metres (as its prompt asked: 2 m; the gravels and asphalt
         /// 1 m; the corn stubble three rows of 0.76 m), how much of its own colour shows over the painted colour (at the
-        /// paint's brightness, so the level's palette and grade hold), and whether its rows (along its x) follow the
-        /// field's rows.</summary>
+        /// paint's brightness, so the level's palette and grade hold), whether its rows (along its x) follow the
+        /// field's rows, and whether it's stained: blotches half a metre across (the town lot's oil) that repeat with
+        /// the tile in a grid of dots seen from a height even close by, so the ground shader takes them out there too
+        /// (other photos lose theirs only far off: OLD_GroundPhoto).</summary>
         public readonly struct Tile
         {
             public readonly string Name;
             public readonly float Size, Pull;
-            public readonly bool Rows;
-            public Tile(string name, float size, float pull, bool rows = false) { Name = name; Size = size; Pull = pull; Rows = rows; }
+            public readonly bool Rows, Stained;
+            public Tile(string name, float size, float pull, bool rows = false, bool stained = false)
+            {
+                Name = name; Size = size; Pull = pull; Rows = rows; Stained = stained;
+            }
         }
 
         /// <summary>The layers of the game's texture array, in its order (16 at most: the shaders' table).</summary>
@@ -29,7 +34,7 @@ namespace OneLastDrive.Core
             new Tile("ground_corn_stubble", 2.28f, 0.6f, true), new Tile("ground_verge_mown", 2f, 0.5f),
             new Tile("ground_lawn_farmyard", 2f, 0.5f), new Tile("ground_gravel_county", 1f, 0.6f),
             new Tile("ground_shoulder_gravel", 1f, 0.55f), new Tile("ground_asphalt_old", 1f, 0.35f),
-            new Tile("ground_town_lot", 2f, 0.55f), new Tile("ground_red_dirt", 2f, 0.45f),
+            new Tile("ground_town_lot", 2f, 0.55f, stained: true), new Tile("ground_red_dirt", 2f, 0.45f),
             new Tile("ground_red_plowed", 2f, 0.5f, true), new Tile("ground_wheat_stubble", 2f, 0.55f, true),
             new Tile("ground_shortgrass", 2f, 0.5f),
         };
