@@ -299,7 +299,8 @@ On tight bends:
   isn't realistic").
 - **The horizon.** Three layers of silhouettes drawn with the sky (`HorizonPlan`): tree lines, woodlots and a
   town's elevator or water tower in Illinois; swells, then buttes and mesas in Oklahoma (flat caprock over cliffs
-  and talus, rims notched by erosion). Day fog ends at 2.2 km, night at 1.2 km. Each ring is lit as the land it
+  and talus). Their rims break back in benches and steep risers, as cap rock does, a little in Oklahoma and boldly
+  in the desert (`HorizonPlan.Mesas`' `jag`; LEARNINGS G65). Day fog ends at 2.2 km, night at 1.2 km. Each ring is lit as the land it
   stands for (`ComicHorizon.shader`, `ComicHorizonPaint.cginc`, since 29 Nov 2026; they were flat cut-outs): the
   buttes' talus pale, their walls banded with strata and cut by gullies under a dark caprock, tree lines in lumpy
   crowns lit on top, swells in patchy fields; lit or shaded by the way each faces the sun, rimmed when it's behind

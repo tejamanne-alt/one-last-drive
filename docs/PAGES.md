@@ -529,8 +529,9 @@ tests, not played). The chase camera; the Stallion.
 - **The land** is the Sonoran desert (`LandStyle.Desert`, `LandDef.Saguaros`; see WORLD.md, "The desert"): creosote
   scrub, saguaros, red rock, and red cliffs 400 m off the road. Until 1 Dec 2026 it was Oklahoma's, with hay bales,
   prairie grass and farmhouses. Then the owner's recording showed it under a milky white haze: "the look doesn't
-  match with the look art references". The arizona palette's haze is now a thin blue from 500 m to 9 km, not white
-  from 200 m. The shade is deeper (ambient #7E8494, not #A9A6A2) and the contrast 1.22.
+  match with the look art references". The arizona palette's haze is now a thin blue from 500 m to 20 km, not white
+  from 200 m. The shade is deeper (ambient #7E8494, not #A9A6A2) and the contrast 1.22. (At 9 km, until 15 Dec
+  2026, the plateaus at the canyon's mouth hazed paler than the cliffs on the horizon behind them; LEARNINGS G65.)
 - **The canyon** (2,050 to 3,450 m): red mesas 70 m high either side, as frame 8's: a talus slope from 100 m off the
   road, a ledge, then the sheer cap rock and a level rim (`LandDef.CanyonFrom`, `Landscape.Canyon`; WORLD.md,
   "Canyon"). Until 14 Dec 2026 they were smooth orange humps.

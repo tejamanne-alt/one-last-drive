@@ -685,7 +685,14 @@ namespace OneLastDrive.Core
             // The talus: a gentle ramp up to the cliff's foot; then the cliff, steep.
             float talus = MathX.SmoothStep(0.5f, 0.58f, m) * 0.35f;
             float cliff = MathX.SmoothStep(0.575f, 0.59f, m) * 0.4f + MathX.SmoothStep(0.69f, 0.70f, m) * 0.25f;
-            float rough = ((Wave(az, seed + 7, lobes * 40f) - 0.5f) * 0.06f + (Wave(az, seed + 8, lobes * 140f) - 0.5f) * 0.03f) * jag;
+            // The rims: benches stepping up and down by steep risers, as cap rock breaks back in blocks (frame 8's buttes),
+            // each bench tilted a little, and a fine grain along them. (Smooth noise at 40 and 140 times the lobes, as
+            // until 15 Dec 2026, drew every rim as a row of even teeth: preview, pages 7 and 8. Sheer risers 14 times
+            // the lobes apart drew battlements.)
+            float b = Wave(az, seed + 7, lobes * 8f);
+            float blocks = MathX.SmoothStep(0.4f, 0.44f, b) + MathX.SmoothStep(0.52f, 0.56f, b) + MathX.SmoothStep(0.63f, 0.67f, b);
+            float rough = ((blocks - 1.5f) * 0.022f + (Wave(az, seed + 9, lobes * 24f) - 0.5f) * 0.01f
+                         + (Wave(az, seed + 8, lobes * 140f) - 0.5f) * 0.004f) * jag;
             float step = talus + cliff + (talus + cliff) * rough;
             return low * (0.4f + 0.6f * Wave(az, seed + 4, lobes * 3f)) + step * high;
         }
