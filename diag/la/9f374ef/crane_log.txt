@@ -1,0 +1,6 @@
+[LookCapture] 2 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/la86/crane/frames
+[LookCapture] L9_2600_a60: /home/user/one-last-drive/Builds/LookTest/la86/crane/frames/L9_2600_a60.png
+[LookCapture] L9_2600_a300: /home/user/one-last-drive/Builds/LookTest/la86/crane/frames/L9_2600_a300.png
+[LookCapture] L9_1200_a60: /home/user/one-last-drive/Builds/LookTest/la86/crane/frames/L9_1200_a60.png
+[LookCapture] L9_1200_a300: /home/user/one-last-drive/Builds/LookTest/la86/crane/frames/L9_1200_a300.png
+[LookCapture] done: 4 frames, 0 failed

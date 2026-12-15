@@ -1,0 +1,4 @@
+[LookCapture] 2 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/oil86/o9low/frames
+[LookCapture] L9_1976_a150: /home/user/one-last-drive/Builds/LookTest/oil86/o9low/frames/L9_1976_a150.png
+[LookCapture] L9_3000_a150: /home/user/one-last-drive/Builds/LookTest/oil86/o9low/frames/L9_3000_a150.png
+[LookCapture] done: 2 frames, 0 failed
