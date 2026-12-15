@@ -24,7 +24,8 @@ A run with a Bond under a page's `MinBond` doesn't see that page (`Cutscenes.For
     burning"), at the bearings of the land's skyline and the look's smoke;
   - `car_wide`: the car from the side;
   - `car_rear`: the car from behind, the road running on ahead;
-  - `sky_stars`: the sky.
+  - `sky_stars`: the night sky over the land ahead, the horizon a fifth up the frame and what stands on it (page 6's
+    barn) black against the stars.
 - **The close-ups.** `cal_driving`, `june_seat` (in her page's pose), `june_point`, `june_sketch` (drawing, her
   sketchbook out) and `two_shot` show the people in their seats, a little from below, against the page's own sky,
   with no car round them and Cal's hands on a wheel. The cars are Meshy shells with their glass painted on, so no
@@ -33,6 +34,9 @@ A run with a Bond under a page's `MinBond` doesn't see that page (`Cutscenes.For
   15 Dec 2026). The panel camera draws only the people and the sky, each moved for the moment onto a layer of its
   own (30 and 31), and the drive's scenery is queued from the camera for every other shot, since it is drawn afresh
   each frame and the drive is stopped (without it the panels had bare land: no city on page 1).
+  When the page's light doesn't reach the faces (at night the moon stands behind the car), a warm glow from the
+  dashboard lights them from in front and below, the people alone (`CutscenePlayer.Dash`): on pages 6 and 7 the
+  faces were silhouettes against the Milky Way.
 - **Drawn panels.** Some panels are drawn, not filmed:
   - `sketch:N`: June's pencil of page N's frame, taken from the colour script's pencil sheet, on a sketchbook leaf set
     a little crooked;

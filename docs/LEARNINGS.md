@@ -905,6 +905,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* lay out text boxes from their measured sizes, never from one box's size times its index. Point a tail at what speaks, and keep it short and inside the panel.
 - *Covers:* every comic page's panels. Compiled; not yet seen in Unity: check l3_outro panel 2 and a two_shot.
 
+**E15. At night the comic pages' faces were silhouettes, and "A barn near Adrian" showed only stars (15 Dec 2026).**
+- *What:* the checker's story run of pages 6 and 7 (at 9f374ef): June's face in l7_intro panel 2 measured L* 2 to 5, and Cal's close-ups and the l7_outro two_shot showed only outlines against the Milky Way. l6_intro's first panel, captioned "A barn near Adrian, Texas", was stars with no barn and no ground.
+- *Why:* the night pages' moon stands behind the car, so the chase camera sees the car's tail lit (`Palette`, night). The close-ups look back at the faces from in front, so they saw only the moon's rim and the fill. `sky_stars` looked 59 degrees up, past the horizon.
+- *Fix:* `CutscenePlayer.Dash` puts a warm point light 0.6 m in front of the faces and 0.3 m below, as a dashboard glows, lighting the people's layer alone, as strong as the moon would be face on. It fades out as the light reaching the faces from the camera's side, the sun's or moon's plus the fill, rises to 0.5, so it is off by day. `sky_stars` now looks 19 degrees up from 2.2 m over the car, so the horizon sits a fifth up the frame with the barn on it.
+- *Rule:* a light set for one camera (here the chase camera's view of the car) can leave every other camera in the dark. Check each shot against where the light comes from, and give close-ups a key of their own. A caption that names a thing needs a shot that shows it.
+- *Covers:* the close-ups on every dark page (6, 7 and any dusk or storm panel where the sun is behind the faces), and both `sky_stars` panels. Compiled; not yet seen in Unity: check l7_intro panel 2, l6_outro panels 2 and 3, the l7_outro two_shot and l6_intro panel 1.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

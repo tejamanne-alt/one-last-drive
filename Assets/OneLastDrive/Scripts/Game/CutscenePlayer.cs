@@ -136,7 +136,7 @@ namespace OneLastDrive.Game
             foreach (var kv in _shots) if (kv.Value != null) { kv.Value.Release(); Object.Destroy(kv.Value); }
             _shots.Clear();
             _mouths.Clear();
-            if (_panelCam != null) Object.Destroy(_panelCam.gameObject);
+            if (_panelCam != null) Object.Destroy(_panelCam.gameObject);   // (the dash light is its child)
             if (_route != null) Object.Destroy(_route);
             if (_wheel != null) { Object.Destroy(_wheel.GetComponent<MeshFilter>().sharedMesh); Object.Destroy(_wheel); }
         }
@@ -148,6 +148,7 @@ namespace OneLastDrive.Game
         private const int PeopleLayer = 30, SkyLayer = 31;
         private readonly List<(GameObject go, int layer)> _lifted = new List<(GameObject, int)>();
         private GameObject _wheel;
+        private Light _dash;
 
         /// <summary>
         /// Snaps a live panel: the camera set up for its shot, the scenery queued from there (it is drawn afresh each
@@ -238,7 +239,10 @@ namespace OneLastDrive.Game
                     // From behind and a little above, the road running on ahead of the car.
                     pos = t.position - t.forward * 9f + t.right * 2.5f + up * 2.2f; look = t.position + t.forward * 6f + up * 0.8f; fov = 44f; break;
                 case "sky_stars":
-                    pos = t.position + up * 1.5f; look = pos + up * 10f + t.forward * 6f; fov = 70f; break;
+                    // The night sky over the land ahead: the horizon a fifth up the frame, what stands on it (page 6's
+                    // barn by the road) black against the stars. It looked 59 degrees up, and "A barn near Adrian" was
+                    // stars alone (checker's story run, 15 Dec 2026).
+                    pos = t.position + up * 2.2f; look = pos + fwd * 10f + up * 3.5f; fov = 60f; break;
             }
 
             if (close)
@@ -247,6 +251,7 @@ namespace OneLastDrive.Game
                 if (june != null && shot != "cal_driving") Lift(june.gameObject, PeopleLayer);
                 if (SkyRig.Instance != null) Lift(SkyRig.Instance.gameObject, SkyLayer);
                 _panelCam.cullingMask = (1 << PeopleLayer) | (1 << SkyLayer);
+                Dash(look, pos, fwd);
             }
             else _stage.HoldWorld(pos);
             _panelCam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(look - pos, Vector3.up));
@@ -260,8 +265,47 @@ namespace OneLastDrive.Game
             foreach (var (go, layer) in _lifted) if (go != null) go.layer = layer;
             _lifted.Clear();
             if (_wheel != null) _wheel.SetActive(false);
+            if (_dash != null) _dash.enabled = false;
             if (june != null) { june.Pose = junePose; june.ShowProp(juneProp); }
         }
+
+        /// <summary>
+        /// The dashboard's glow on the faces in a close-up, when the page's light doesn't reach them: warm, from in front
+        /// and below, on the people alone. On the night pages the moon stands behind the car (Palette: so the chase
+        /// camera sees its tail lit), and the close-ups, which look back at the faces, saw silhouettes against the
+        /// Milky Way: June's face at L* 2 to 5 (checker's story run of pages 6 and 7, 15 Dec 2026). By day, or with
+        /// the sun on the faces, it is off.
+        /// </summary>
+        private void Dash(Vector3 face, Vector3 cam, Vector3 fwd)
+        {
+            var p = ComicMaterials.CurrentLook;
+            var toCam = (cam - face).normalized;
+            Color amb = p.AmbientColor.linear;
+            float front = p.SunIntensity * Mathf.Max(0f, Vector3.Dot(-p.SunDirection.normalized, toCam))
+                          + 0.2126f * amb.r + 0.7152f * amb.g + 0.0722f * amb.b;
+            float k = Mathf.Clamp01(1f - front / DashFull);
+            if (k <= 0f) return;
+            if (_dash == null)
+            {
+                var go = new GameObject("DashGlow");
+                go.transform.SetParent(_panelCam.transform, false);
+                _dash = go.AddComponent<Light>();
+                _dash.type = LightType.Point;
+                _dash.color = new Color(1f, 0.78f, 0.55f);
+                _dash.range = 2.5f;
+                _dash.shadows = LightShadows.None;
+                _dash.renderMode = LightRenderMode.ForcePixel;
+                _dash.cullingMask = 1 << PeopleLayer;
+            }
+            _dash.transform.position = face + fwd * 0.6f - Vector3.up * 0.3f;
+            _dash.intensity = DashIntensity * k;
+            _dash.enabled = true;
+        }
+
+        // DashFull: the light on the faces (the sun's or moon's from the camera's side, plus the fill; linear) at which
+        // the glow is off, growing as it falls to DashIntensity in the dark. That, from 0.6 m in front and 0.3 m below,
+        // gives the faces about what the night's moon (0.36) would face on.
+        private const float DashFull = 0.5f, DashIntensity = 1.4f;
 
         /// <summary>About eye height: the head bone (the top of the neck) and a little.</summary>
         private static Vector3 Face(CharacterPuppet c)
