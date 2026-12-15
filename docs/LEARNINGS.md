@@ -806,6 +806,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* set a model's lightness for the light it stands in, as the page's ground is set. Measure it against the ground and cliffs round it in the page's own frame, not against its reference sheet on grey.
 - *Covers:* pages 4 to 8 (the outcrops on red-rock land, `Scenery.Outcrops`) and page 8's own rocks. Seen in the preview only (page 8, chase and high, 1500 m). Not yet seen in Unity.
 
+**G52. Page 8's road ran between two orange bands (15 Dec 2026).**
+- *What:* from the preview's high camera (page 8, 1500 m) the highway's verge was a vivid orange strip either side of the road, (185,106,39) beside the open desert's (142,89,48). Close by, in the chase view, it was an orange-red dirt with no bushes. Frame 8 has dusty grey-brown ground and shrubs to the asphalt's edge.
+- *Why:* the ground shader painted every land's verge as mown grass: its straw patches (x1.2 red, x0.72 blue) and the grass detail's dry patches (x1.16, x0.8) both tinted it, and on the desert's red-brown they made orange. The scrub was cleared on the verge, so nothing broke the colour up.
+- *Fix:* on the desert's bare ground the verge is that ground itself (`OLD_PaintGround`, `bare`): its colour greyed a third of the way by the road's dust, its photo, stones and relief kept, and the scrub thinned on it to about two thirds rather than cleared. Other lands keep the grass verge. In the preview the verge at the same spot is (154,104,69) beside the open ground's (151,95,53).
+- *Rule:* a paint written for one land is written for its ground: before it runs on another land, check what its tints do to that land's colour.
+- *Covers:* pages 7 and 8 (the Desert land); pages 7's towns keep their frontage. Seen in the preview only (page 8, chase and high, 1500 m; page 7, chase, 800 m, unchanged). Not yet seen in Unity.
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

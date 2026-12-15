@@ -92,7 +92,8 @@ On tight bends:
     flatter the view, the more they cover, up to two thirds, as standing bushes hide the ground between them. Seen
     lower than about 40 degrees, the bushes are their share at any distance. The footprint is taken along the
     ground's longer axis: along one axis only, a road running with the grid seen side-on measured near at every
-    distance, and the scrub drew as streaks. Cleared on the highway's verge, in towns, on lawns and on bare rock.
+    distance, and the scrub drew as streaks. Cleared in towns, on lawns and on bare rock, and on the highway's verge but
+    for the desert's, where it thins to about two thirds.
     (It was a value noise cut at its middle, and from the high camera page 8 read as leopard print; LEARNINGS G47.)
   - **Rock.** The red buttes' sides are cliffs, three times as steep as the plains'. `LandDef.ButteFrom` brings them
     nearer than the plains' 700 m (page 8's are 400 m off).
@@ -145,8 +146,9 @@ On tight bends:
     mountain range behind them between two bearings, lit as slopes, not walls: page 7's Sandias, 650 m high on the
     7.6 km ring, east of Old Town.
   ![Pages 7 and 8 in the cloud preview beside frames 7 and 8](previews/desert_pages.jpg)
-- **Masks** over the fields: the highway's mown verge (in a town, its frontage: see the towns below), farmyard and
-  house lawns, town ground and gravel pads, rough country on the buttes and along rivers' banks.
+- **Masks** over the fields: the highway's mown verge (in a town, its frontage: see the towns below; in the desert,
+  the bare ground itself, greyed by the road's dust: LEARNINGS G52), farmyard and house lawns, town ground and gravel
+  pads, rough country on the buttes and along rivers' banks.
 - **Rivers** (`LandDef.Rivers`, `RiverDef`; since 30 Nov 2026, page 2's Vermilion and page 3's Mississippi).
   - The land is carved down to each river's line: a shallow bed under the water, and banks rising from just under the
     water's edge at 0.45 m a metre. They reach as far out as the land's height needs, meeting it in a soft crest.

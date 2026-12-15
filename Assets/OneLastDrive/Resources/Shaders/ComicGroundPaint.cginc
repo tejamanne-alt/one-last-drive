@@ -640,6 +640,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     // Open country (Landscape.FieldAt): patches a few hundred metres across with frayed edges, no field edges.
     float open = step(0.5, _OLD_LandDetail.w);
     float grassy = step(1.5, _OLD_LandDetail.w);     // the coast's hills: grass between the chaparral, not bare ground
+    float bare = open * (1.0 - grassy);              // the desert's bare ground
     if (open > 0.5) id = OLD_OpenPatch(g, _OLD_LandGrid.w);
     edge = lerp(edge, 1000.0, open);
 
@@ -760,8 +761,9 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float upright = 1.0 - saturate((aniso - 2.4) / 1.2);
     float avgW = max(bushFine, (1.0 - upright) * (1.0 - pnear));
     // None on the highway's verge, a town's ground, its lawns or bare rock: they thin out at their edges, laid over the
-    // finished ground (fading under the verge's paint they drew as ghosts of discs).
-    thr *= 1.0 - smoothstep(0.2, 0.7, saturate(mask.x) + saturate(mask.y) + saturate(mask.z) + saturate(max(mask.w, (1.0 - smoothstep(0.6, 0.85, up)) * mask.w * 2.0)));
+    // finished ground (fading under the verge's paint they drew as ghosts of discs). The desert's verge keeps some: it
+    // is its own ground, the right of way thinned, not mown.
+    thr *= 1.0 - smoothstep(0.2, 0.7, saturate(mask.x) * (1.0 - 0.6 * bare) + saturate(mask.y) + saturate(mask.z) + saturate(max(mask.w, (1.0 - smoothstep(0.6, 0.85, up)) * mask.w * 2.0)));
     float3 scrub = float3(0.0, 0.0, 1.0);
     float2 slopeB = float2(0.0, 0.0);
     if (open > 0.5 && bushFine < 0.99) scrub = OLD_Scrub(g, grassy, thr * upright, viewG, sunG, foot, slopeB);
@@ -793,12 +795,13 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float pebLight = smoothstep(0.86, 0.93, OLD_ValueNoise(g / 0.07 + 2.3));
     float pebDark = smoothstep(0.88, 0.95, OLD_ValueNoise(g / 0.06 + 8.9));
     float lumP = dot(col, float3(0.3, 0.55, 0.15));
-    float stony = max(rows, open * (1.0 - grassy));     // ploughed soil, and the desert's bare ground
+    float stony = max(rows, bare);     // ploughed soil, and the desert's bare ground
     col = lerp(col, float3(lumP, lumP, lumP) * 1.45, pebLight * 0.6 * near * stony);
     col = lerp(col, col * 0.55, pebDark * 0.5 * near * stony);
     if (baseC.w <= 0.01 && (open < 0.5 || grassy > 0.5)) col = OLD_GrassDetail(col, g, near, hg);
-    // The field's own ground in the photo, its rows along the field's (x along them, y across).
-    if (saturate(mask.x) + saturate(mask.z) < 0.99)
+    // The field's own ground in the photo, its rows along the field's (x along them, y across); the desert's verge too,
+    // which is its own ground.
+    if (saturate(mask.x) * (1.0 - bare) + saturate(mask.z) < 0.99)
     {
         float2 slopeF = float2(0.0, 0.0);
         bool turn = rowPhoto > 0.5 && stackV < 0.5;
@@ -885,12 +888,26 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
         lawn = OLD_PaintYard(abs(road.x), road.y, sign(road.x), roadW, foot, mot, step(1.5, _OLD_Frontage.z), lawn, lot, hgL);
     col = lerp(col, lawn, saturate(mask.y));
     hg = lerp(hg, hgL, saturate(mask.y));
-    float3 verge = _OLD_LandVerge.rgb * (1.0 + (mot - 0.5) * _OLD_LandVerge.w);
-    verge = lerp(verge, verge * float3(1.2, 1.06, 0.72), smoothstep(0.5, 0.72, OLD_ValueNoise(g / 9.0)) * 0.7);
-    // Close by, the grass itself (L1's and L10's dry verges): blades, clumps, straw patches (OLD_GrassDetail).
+    float3 verge;
     float2 hgH = float2(0.0, 0.0);
-    verge = OLD_GrassDetail(verge, g, near, hgH);
-    if (mask.x > 0.01) verge = OLD_GroundPhoto(verge, _OLD_LandLayers.x, g, gdx, gdy, pnear, seed, hgH);
+    if (bare < 0.5)
+    {
+        verge = _OLD_LandVerge.rgb * (1.0 + (mot - 0.5) * _OLD_LandVerge.w);
+        verge = lerp(verge, verge * float3(1.2, 1.06, 0.72), smoothstep(0.5, 0.72, OLD_ValueNoise(g / 9.0)) * 0.7);
+        // Close by, the grass itself (L1's and L10's dry verges): blades, clumps, straw patches (OLD_GrassDetail).
+        verge = OLD_GrassDetail(verge, g, near, hgH);
+        if (mask.x > 0.01) verge = OLD_GroundPhoto(verge, _OLD_LandLayers.x, g, gdx, gdy, pnear, seed, hgH);
+    }
+    else
+    {
+        // The desert grows no verge: the highway's right of way is its own ground, greyed a little by the road's
+        // dust, its stones and relief kept, the scrub thinned on it but not cleared (frame 8: dusty ground, bushes to
+        // the asphalt's edge). Painted as a grass verge, its straw tints turned it a vivid orange band along page 8's
+        // road from the high camera, (185,106,39) beside the open ground's (142,89,48) (preview, 15 Dec 2026).
+        float lumD = dot(col, float3(0.3, 0.55, 0.15));
+        verge = lerp(col, lumD * float3(1.06, 0.98, 0.88), 0.3) * 1.05;
+        hgH = hg;
+    }
     float2 slab = abs(frac(g / 1.6) - 0.5) * 1.6;
     float joint = 1.0 - smoothstep(0.0, fwidth(g.x / 1.6) * 1.6 + 0.03, min(slab.x, slab.y));
     float3 pave = min(_OLD_LandLot.rgb * 1.3, 1.0) * (0.95 + 0.08 * mot) * (1.0 - 0.18 * joint);
