@@ -186,8 +186,20 @@ static class LandPreview
             float vfov = a[4] == "car_rear" ? 44f : a[4] == "car_wide" ? 42f : 50f;
             if (a[4] == "car_rear") { eye = car - fwd * 9f + right * 2.5f + Vector3.UnitY * 2.2f; at = car + fwd * 6f + Vector3.UnitY * 0.8f; }
             else if (a[4] == "car_wide") { eye = car + right * 9f + fwd * 4f + Vector3.UnitY * 1.6f; at = car + Vector3.UnitY * 0.8f; }
+            else if (a[4] == "skyline" && def.Land.SkylineTo > def.Land.SkylineFrom)
+            {
+                // The city and its smoke across the frame (page 1's first panel), as CutscenePlayer poses it; drawn
+                // here at the phone's shape, so the panel is the middle band of it.
+                float from = def.Land.SkylineFrom, to = def.Land.SkylineTo;
+                if (look.Smoke.z > 0.5f) { from = MathF.Min(from, look.Smoke.x); to = MathF.Max(to, look.Smoke.y); }
+                float b = (from + to) * 0.5f * MathF.PI / 180f;
+                var dir = new Vector3(MathF.Sin(b), 0f, MathF.Cos(b));
+                eye = car - dir * 4f + Vector3.UnitY * 12f;
+                at = eye + dir * 100f + Vector3.UnitY * 12f;
+                hfov = Math.Clamp(to - from + 12f, 50f, 90f);
+            }
             else { eye = car - fwd * 3f + Vector3.UnitY * 6f; at = car + fwd * 60f + Vector3.UnitY; }
-            hfov = 2f * MathF.Atan(MathF.Tan(vfov * 0.5f * MathF.PI / 180f) * 2868f / 1320f) * 180f / MathF.PI;
+            if (a[4] != "skyline") hfov = 2f * MathF.Atan(MathF.Tan(vfov * 0.5f * MathF.PI / 180f) * 2868f / 1320f) * 180f / MathF.PI;
         }
         if (a.Length > 3 && (a[3] == "drone" || a[3] == "crane"))
         {

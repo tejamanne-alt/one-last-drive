@@ -214,9 +214,15 @@ namespace OneLastDrive.Game
         /// A still frame (the panel's freeze, the pause menu, a failed run, the salvage check): the instanced scenery
         /// queued again as it stands, nothing built, dropped or moved. It is queued afresh every frame, so a frame
         /// without Tick draws no corn, grass or trees (in the Unity check of 30 Nov 2026 the frozen panel stood the
-        /// diner on a bare field).
+        /// diner on a bare field). The horizon's rings are centred on the eye, as they are each frame of the drive: a
+        /// comic panel's camera 12 m over the roofs, with the rings 50 m round the chase camera below it, saw them sunk
+        /// 11 degrees, and page 1's towers stood below the houses (checker's story run, 15 Dec 2026).
         /// </summary>
-        public void Hold(Vector3 cameraPos) => _scenery.Render(cameraPos, Time.time);
+        public void Hold(Vector3 cameraPos)
+        {
+            _horizon.Follow(cameraPos);
+            _scenery.Render(cameraPos, Time.time);
+        }
 
         /// <summary>How far the camera is from a chunk's road and roadside, metres (0 inside).</summary>
         private float Gap(int c, Vector3 cam) =>

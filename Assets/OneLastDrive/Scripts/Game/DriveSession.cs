@@ -158,16 +158,17 @@ namespace OneLastDrive.Game
         /// <summary>
         /// Queues the instanced scenery for this frame as seen from <paramref name="eye"/>: a cutscene's panel camera,
         /// which renders while the drive is stopped. Without it the panels had bare land, no city (checker's comic run,
-        /// 15 Dec 2026: "the city is burning" over an empty prairie road).
+        /// 15 Dec 2026: "the city is burning" over an empty prairie road). The sky and the horizon's rings are centred
+        /// on it too (WorldView.Hold).
         /// </summary>
-        public void HoldWorld(Vector3 eye) => _world.Hold(eye);
+        public void HoldWorld(Vector3 eye) { _world.Hold(eye); if (_sky != null) _sky.Follow(eye); }
 
         /// <summary>A frame of the drive; paused, nothing moves, but the scenery is still drawn (WorldView.Hold).</summary>
         public void Update(float dt, bool paused)
         {
             // The clock: a comic moment's brief slow motion, else the drift cue's while it waits for a tap (DriftCue).
             if (!paused) Time.timeScale = Time.unscaledTime < _slowMoUntil ? 0.18f : Attract ? 1f : Sim.DriftCue.TimeScale;
-            if (paused) { _world.Hold(_cam.transform.position); return; }
+            if (paused) { HoldWorld(_cam.transform.position); return; }
 
             _acc += dt;
             int steps = 0;

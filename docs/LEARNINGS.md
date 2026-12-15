@@ -926,6 +926,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* when a page's light changes, everything coloured for the light must change with it, the land as well as the sky. A far mountain needs faces, not just an outline: shade it by where its crest runs above each point, not by noise.
 - *Covers:* page 7's range and every kind 0 ring over 60 m (page 9's coast range, the Breaks); the swells are as before. Seen in the preview: page 7 at 1,000, 2,600 and 3,200 m and its panel at 4,400 m, looking east from 4,400 m and 1,500 m; pages 5, 6, 8 and 9 the same (page 9's coast range looking north-east). Not yet seen in Unity.
 
+**G69. Page 1's "the city is burning" panel had no towers (15 Dec 2026).**
+- *What:* the checker's story run at 9f374ef, page 1's first panel: the smoke rose over low roofs and a water tower, but Chicago's towers didn't show at all.
+- *Why:* the horizon's rings are drawn 50 m round an eye (on the far plane) and follow the chase camera each frame of the drive (`WorldView.Tick`). A comic panel's camera draws while the drive is stopped, and `WorldView.Hold` queued the scenery for it but left the rings where they were. From `skyline`'s camera, 12 m over the roofs and about 10 m above the chase camera, the rings sank by atan(10/50), 11 degrees, more than the towers stand, so they were drawn below the near houses. The preview centres the rings on its eye, so it never showed this.
+- *Fix:* `WorldView.Hold` centres the rings on the eye it is given, and `DriveSession.HoldWorld` the sky as well. The paused drive calls it with the chase camera every frame, so the rings come back for the next frame.
+- *Rule:* anything drawn round an eye (the sky, the horizon's rings) must follow every camera that draws it, not only the main one. A second camera's shots need the same set-up step as the main camera's frame.
+- *Covers:* every comic panel shot round the car (`road_ahead`, `skyline`, `car_wide`, `car_rear`, `sky_stars`) on every page; the drive is as before. The preview's `shot skyline` shows the panel as it should be. Not yet seen in Unity.
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.
