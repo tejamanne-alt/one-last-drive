@@ -99,6 +99,11 @@ On tight bends:
     distance, and the scrub drew as streaks. Cleared in towns, on lawns and on bare rock, and on the highway's verge but
     for the desert's, where it thins to about two thirds.
     (It was a value noise cut at its middle, and from the high camera page 8 read as leopard print; LEARNINGS G47.)
+  - **Stones** (`Verges.Stones`, 15 Dec 2026). Loose cobbles a third of a metre to three-quarters across
+    (`rock_cobble`), most within a few metres of the shoulder and fewer out to 25 m, in stony patches tens of metres
+    across with barer ground between; none on the panel camera's side of the road past the panel's start, and none in
+    town. Drawn to 100 m (less on the lower tiers), about 200 to 400 round the camera, 240 triangles each. Without them
+    the floor beside the road was a smooth brown sheet ([LEARNINGS G100](LEARNINGS.md)).
   - **Rock.** The red buttes stand where a noise runs high, held down near the road so none stands within
     `LandDef.ButteFrom` of it (the plains' 700 m; page 8's are 400 m off), and each stands whole wherever it does
     (`Landscape.ButteNoise`). The desert's are mesas as frame 8's: a talus slope, a sheer cliff and a level top, and on

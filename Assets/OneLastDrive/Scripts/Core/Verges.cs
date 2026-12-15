@@ -26,6 +26,10 @@ namespace OneLastDrive.Core
         public static string Tall(LandStyle style) => style == LandStyle.RedPlains ? "prairie_grass" : style == LandStyle.Desert || style == LandStyle.Coast ? "bush" : "verge_grass";
         public static string Short(LandStyle style) => style == LandStyle.Cornbelt ? "grass_tuft" : "grass_tuft_prairie";
         public static bool IsShort(string model) => model == "grass_tuft" || model == "grass_tuft_prairie";
+        /// <summary>The desert's cobble (a third of a metre to three-quarters across), drawn only near the camera.</summary>
+        public const string Stone = "rock_cobble";
+        /// <summary>How far off the verge's near-only pieces are drawn (SceneryView, High tier): the short grass, the cobbles.</summary>
+        public static float NearReach(string model) => IsShort(model) ? 70f : model == Stone ? 100f : 0f;
 
         public static List<ScenePiece> Plan(LevelDef def, Landscape land)
         {
@@ -108,6 +112,7 @@ namespace OneLastDrive.Core
                         if (!Bridged(s)) pieces.Add(new ScenePiece(low, w.X, w.Z, yaw, scale));
                     }
             }
+            if (desert) pieces.AddRange(Stones(def, main, edge, Clear, across, Bridged));
             // At the fence line, every few hundred metres, from a sequence of its own (the grass stays where it was).
             var rf = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 131);
             bool corn = style == LandStyle.Cornbelt;
@@ -137,6 +142,32 @@ namespace OneLastDrive.Core
                 }
             }
             return pieces;
+        }
+
+        /// <summary>
+        /// The desert's loose stones beside the road: knee-low cobbles, most within a few metres of the shoulder and
+        /// fewer out to 25 m, in stony patches tens of metres across with barer ground between. The floor by page 8's
+        /// road was a smooth brown sheet, and stones drawn in the ground's paint read as dark buttons (15 Dec 2026). From a
+        /// sequence of their own, and none on the panel camera's side past its start.
+        /// </summary>
+        private static IEnumerable<ScenePiece> Stones(LevelDef def, RoadPath main, float edge, Func<Vector3, bool> clear,
+                                                       RoadIndex across, Func<float, bool> bridged)
+        {
+            var rs = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 173);
+            for (float s = 1f; s < main.Length - 1f; s += 2f)
+                for (int side = -1; side <= 1; side += 2)
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float u = rs.Value(), out_ = 1.2f + 24f * u * u, ds = rs.Range(-1f, 1f), keep = rs.Value();
+                        float yaw = rs.Range(0f, 360f), scale = rs.Range(0.6f, 1.5f);
+                        if (def.Panel != null && s > def.Panel.StartS && side == def.Panel.Side) continue;
+                        float d = side * (edge + out_);
+                        var w = main.WorldAt(s + ds, d);
+                        float patch = Noise.Value2D(w.X * 0.045f, w.Z * 0.045f, 91) * 0.5f + 0.5f;
+                        if (keep > 0.1f + 0.75f * MathX.SmoothStep(0.3f, 0.75f, patch)) continue;
+                        if (!clear(w) || across.Across(w.X, w.Z, d) || bridged(s)) continue;
+                        yield return new ScenePiece(Stone, w.X, w.Z, yaw, scale);
+                    }
         }
     }
 }

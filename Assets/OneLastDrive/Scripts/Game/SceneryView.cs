@@ -346,7 +346,8 @@ namespace OneLastDrive.Game
             {
                 case "bush": case "hay_bale": return 520f;
                 case "verge_grass": case "prairie_grass": return 380f;
-                case "grass_tuft": case "grass_tuft_prairie": return 70f;     // the verge's short grass: only near the car matters
+                case "grass_tuft": case "grass_tuft_prairie": case Verges.Stone:
+                    return Verges.NearReach(model);     // the verge's short grass and the desert's cobbles: only near the car matters
                 case "street_light": return 700f;
                 case "telephone_pole": return 950f;
                 case "tree_cottonwood": case "tree_dead": case "tree_cedar": return 1300f;

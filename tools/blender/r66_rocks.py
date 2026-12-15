@@ -158,8 +158,9 @@ def sculpt(size, seed, granite=False):
     return obj
 
 
-def stone_colours(obj, seed, granite=False):
-    """Each vertex's stone colour (linear), as the sheet paints it, on the sculpt's colour attribute "Col"."""
+def stone_colours(obj, seed, granite=False, varnish_k=0.6, dull=0.4):
+    """Each vertex's stone colour (linear), as the sheet paints it, on the sculpt's colour attribute "Col".
+    ``varnish_k``: how dark the desert varnish is over its weathered faces; ``dull``: how far toward a warm grey."""
     me = obj.data
     n = len(me.vertices)
     p = np.zeros(n * 3, "f4")
@@ -208,7 +209,7 @@ def stone_colours(obj, seed, granite=False):
     streak = np.clip((_fractal(q, 1.0, 3, seed + 13) - 0.1) * 2.5, 0.0, 1.0) * np.clip(1.0 - np.abs(vn[:, 2]) * 1.4, 0.0, 1.0)
     coat = np.clip(0.55 + 1.5 * _fractal(p, 0.8 / scale, 3, seed + 22), 0.0, 1.0)
     varnish = np.maximum(0.75 * coat, streak) * (1.0 - 0.85 * fresh)
-    col = col * (1.0 - 0.6 * varnish[:, None]) + _hex("#4A372C") * 0.6 * varnish[:, None]
+    col = col * (1.0 - varnish_k * varnish[:, None]) + _hex("#4A372C") * varnish_k * varnish[:, None]
     # Fine sand settled on the top faces, the ground's own (Palette's desert soil, #60453A, before the fifth off below);
     # lichen on them, rust-orange and grey-green, in spots as the sheet has it.
     up = np.clip((vn[:, 2] - 0.55) * 3.0, 0.0, 1.0)
@@ -226,7 +227,7 @@ def stone_colours(obj, seed, granite=False):
     # from the high camera the stones stood out of the dusty brown soil as orange candy, #CF6E3B beside #81573A
     # (preview, 15 Dec 2026).
     lum = col @ np.array([0.2126, 0.7152, 0.0722], "f4")
-    col += (lum[:, None] * np.array([1.04, 1.0, 0.95], "f4") - col) * 0.4
+    col += (lum[:, None] * np.array([1.04, 1.0, 0.95], "f4") - col) * dull
     col = _srgb_to_lin(np.clip(col * 0.8, 0.0, 1.0))
     attr = me.color_attributes.new(name="Col", type="FLOAT_COLOR", domain="POINT")
     attr.data.foreach_set("color", np.concatenate([col, np.ones((n, 1), "f4")], 1).ravel())
@@ -358,11 +359,11 @@ def save_jpeg(arr01, path, quality=92):
     Image.fromarray((np.clip(arr01, 0.0, 1.0) * 255.0 + 0.5).astype("u1"), "RGB").save(path, quality=quality)
 
 
-def build_rock(name, display, size, seed, tris, px, granite=False):
+def build_rock(name, display, size, seed, tris, px, granite=False, varnish_k=0.6, dull=0.4):
     def build():
         K.reset_scene()
         high = sculpt(size, seed, granite)
-        stone_colours(high, seed, granite)
+        stone_colours(high, seed, granite, varnish_k, dull)
         high.data.materials.append(stone_material(seed, granite))
         # The game mesh: the sculpt decimated, smooth, unwrapped for the bake.
         low = high.copy()
@@ -411,11 +412,17 @@ ROCKS = {
     "rock_large": build_rock("rock_large", "Large Rock", (4.2, 3.8, 2.9), 7, 2400, 1024),
     "rock_small": build_rock("rock_small", "Small Rock", (1.5, 1.3, 1.0), 11, 900, 512),
     "rock_granite": build_rock("rock_granite", "Granite Fieldstone", (1.5, 1.35, 1.35), 23, 1000, 512, granite=True),
+    # A cobble of the desert floor, laid by the hundred beside page 8's road (Verges.Stones): the small rock's sandstone at
+    # a third of its size and a quarter of its triangles, its weathered faces darker with varnish, as stones lying out
+    # on the desert are, and duller. The small rock scaled down stood out of the dusty brown floor as orange beads, and
+    # at the small rock's colours this one still did, #85513A beside the floor's #7E5E4F (preview, 15 Dec 2026).
+    "rock_cobble": build_rock("rock_cobble", "Desert Cobble", (0.55, 0.46, 0.3), 41, 240, 256, varnish_k=0.95, dull=0.7),
 }
 for _name, _fn in ROCKS.items():
     if MI.source(KIT, _name):          # a Meshy model of it would replace the sculpt
         continue
     K.OVERRIDES[(KIT, _name)] = _fn
-# New with the photos: the fieldstone (no scripted stand-in to replace, so it joins the kit).
-if not any(md.name == "rock_granite" for md in K.REGISTRY.get(KIT, [])):
-    K.REGISTRY.setdefault(KIT, []).append(K.ModelDef("rock_granite", KIT, ROCKS["rock_granite"], "Granite Fieldstone"))
+# New with the photos: the fieldstone, and the desert cobble (no scripted stand-ins to replace, so they join the kit).
+for _name, _display in (("rock_granite", "Granite Fieldstone"), ("rock_cobble", "Desert Cobble")):
+    if not any(md.name == _name for md in K.REGISTRY.get(KIT, [])):
+        K.REGISTRY.setdefault(KIT, []).append(K.ModelDef(_name, KIT, ROCKS[_name], _display))

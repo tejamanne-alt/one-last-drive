@@ -1,0 +1,15 @@
+{
+  "name": "rock_cobble",
+  "kit": "route66",
+  "display_name": "Desert Cobble",
+  "size": [0.51, 0.241, 0.448],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0]
+  },
+  "triangles": 240,
+  "footprint": [0.51, 0.45],
+  "category": "rock",
+  "solid": true,
+  "texture": "rock_cobble_color",
+  "method": "sculpted"
+}

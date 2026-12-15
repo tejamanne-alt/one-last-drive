@@ -265,8 +265,12 @@ static class LandPreview
         var models = new List<string>();
         using (var w = new BinaryWriter(File.Create(Path.Combine(outDir, "scenery.bin"))))
         {
-            // (The verge's short grass only within its reach, 70 m, as SceneryView draws it.)
-            var near = scenery.Pieces.FindAll(p => (p.X - eye.X) * (p.X - eye.X) + (p.Z - eye.Z) * (p.Z - eye.Z) < (Verges.IsShort(p.Model) ? 70f * 70f : 2600f * 2600f));
+            // (The verge's short grass and the desert's cobbles only within their reach, as SceneryView draws them.)
+            var near = scenery.Pieces.FindAll(p =>
+            {
+                float r = Verges.NearReach(p.Model) > 0f ? Verges.NearReach(p.Model) : 2600f;
+                return (p.X - eye.X) * (p.X - eye.X) + (p.Z - eye.Z) * (p.Z - eye.Z) < r * r;
+            });
             var fixedY = new Dictionary<int, float>();   // the level's props that stand at a height of their own (PropPlacement.Y)
             var lean = new Dictionary<int, (float, float)>();   // ... and those leant along the road: degrees, the road's yaw
             // The level's own props beside the road, stood as WorldView stands them.

@@ -256,6 +256,12 @@ triangles as a textured model's three maps (`_color` darkened by the sculpt's ow
 2026, and smooth orange lumps until 15 Dec 2026 ([LEARNINGS G51 and G85](LEARNINGS.md)); the picture below is of the 29 Nov
 sculpt. A Meshy model of any of them would replace its sculpt.
 
+`rock_cobble` is the desert's loose stone, laid by the hundred beside pages 7's and 8's roads (`Verges.Stones`): the
+same sandstone sculpt half a metre across, 240 triangles and 256-pixel maps, its varnish darker (`varnish_k` 0.95)
+and its colour duller (`dull` 0.7, seven-tenths of the way to the warm grey) than the boulders', so it lies on the dusty
+brown floor as a varnished stone and not an orange bead ([LEARNINGS G100](LEARNINGS.md)). Drawn only within 100 m of
+the camera (`Verges.NearReach`).
+
 ![The sheet, the large rock and the small one](previews/rocks.jpg)
 
 ### The round hay bale (`tools/blender/r66_bale.py`)
