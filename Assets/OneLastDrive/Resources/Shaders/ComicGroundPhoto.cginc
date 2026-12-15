@@ -56,11 +56,16 @@ float3 OLD_GroundPhoto(float3 col, float layer, float2 p, float2 dpx, float2 dpy
     // stained photo (tile.w: the town lot's oil) by half close by too: they repeat with the tile, every metre or two,
     // and from a height read as a grid of dots (the drone saw them over page 7's lots, 14 Dec 2026). Its grain stays;
     // the painted ground's own mottle varies it from there on. A row layer keeps them: its furrows are its blotches.
+    // A stained photo's few big stains go too wherever its tile covers less than about 130 pixels square, however
+    // fine the pixel: the drone over page 2's diner lot at 150 m, a pixel 3 cm across, still saw a cluster of oil
+    // spots every 2 m (15 Dec 2026). (By its area on screen: seen low along the road a tile is short but wide.)
     if (tile.z < 0.5)
     {
+        float tilePx = rsqrt(max(abs(dx1.x * dy1.y - dx1.y * dy1.x), 1e-12));
+        float keep = near * lerp(1.0, smoothstep(80.0, 180.0, tilePx), tile.w);
         float3 coarse = lerp(_OLD_GroundTex.SampleLevel(sampler_OLD_GroundTex, float3(uv1, layer), 5.0).rgb,
                              _OLD_GroundTex.SampleLevel(sampler_OLD_GroundTex, float3(uv2, layer), 5.0).rgb, w);
-        c *= lerp(float3(1.0, 1.0, 1.0), mean / max(coarse, 0.02), 1.0 - near * (1.0 - 0.5 * tile.w));
+        c *= lerp(float3(1.0, 1.0, 1.0), mean / max(coarse, 0.02), 1.0 - keep * (1.0 - 0.5 * tile.w));
     }
     float3 detail = col * c / max(mean, 0.02);
     float lumPaint = dot(col, float3(0.3, 0.55, 0.15));

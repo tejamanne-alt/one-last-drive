@@ -686,10 +686,16 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
   road's asphalt photo at the lot's brightness (`OLD_PaintFrontage`, `OLD_PaintCity`). `OLD_GroundPhoto` divides a
   photo's blotches out by its 32x32 mip past arm's reach, and by half close by for a stained photo
   (`GroundPlan.Tile.Stained`).
+- Then (15 Dec 2026): page 2's drone shot at 150 m still saw a cluster of oil spots every 2 m over the diner's lot.
+  "Past arm's reach" was judged by the pixel's size, and the drone flies low enough that a pixel is 3 cm, so the
+  stains were kept by half. A stained photo's stains now also go wherever its tile covers less than about 130 pixels
+  square (by its area on screen), whatever the pixel's size. Other photos are unchanged; the chase views of pages 1,
+  2, 5 and 9 barely move.
 - Rule: judge every ground from the drone and crane as well as the chase camera: repeats, blots and wrong materials
   that a low eye hides show from above. A photo tile's features larger than a tenth of its size will tile visibly.
+  Whether a repeat shows depends on how many tiles are in view, not on how fine the pixel is.
 - Covers: page 3 drone and chase at 1,500 m; page 7 drone at 1,400 m; page 9 drone and chase at 3,000 m; page 2 chase
-  and drone at 1,200 m; page 1 high at 2,600 m. Not yet seen in Unity.
+  and drone at 1,200 m; page 1 high at 2,600 m; page 2 drone at 150 m. Not yet seen in Unity.
 
 **G40. From the drone, a town's side streets were pale slabs beside a painted highway (15 Dec 2026).**
 - What: page 7's drone view showed the cross and back streets between the adobe as flat light-grey strips, without a
