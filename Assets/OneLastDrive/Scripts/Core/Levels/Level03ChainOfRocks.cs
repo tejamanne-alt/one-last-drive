@@ -136,11 +136,14 @@ namespace OneLastDrive.Core.Levels
                 Frame = "frame3",
                 Caption = "Chain of Rocks Bridge. Saturday, 10:00",
                 Side = 1,
-                // Frame 3's camera: just outside the near truss, low, looking through its girders at the car, the river
-                // and the wooded far bank behind it.
-                Distance = 5.8f,
+                // Frame 3's camera: on the deck inside the near truss, low, the car in the far lane with the far truss's
+                // girders behind it, the river and the wooded far bank through them. (Frame 3 has no near girder before
+                // the car. Standing outside the truss, the camera had them sweep across the lens: Unity, 15 Dec 2026.)
+                // Its reach: 0.7 m inside the railing (BridgeFrame.Truss, at the road's edge, 5.4 m out).
+                Distance = 6.6f,
+                Reach = 4.7f,
                 Height = 1.6f,
-                HFov = 70f,
+                HFov = 72f,
                 CarX = 0.45f,
                 CarLow = 0.22f,
                 StartX = 0.3f,

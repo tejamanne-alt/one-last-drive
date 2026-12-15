@@ -126,6 +126,10 @@ On tight bends:
     (`Lie`) keeps how open each point is, and only there does the escarpment's own height replace the grid's rounded
     copy of it. Until then the land far from page 6's road rose to the road's mean height, 32 m, and the panel looked
     at a dark red bank where frame 5 has the plain and its mesas.
+    The face is wherever the land lies between the two plains (`Landscape.ScarpFace`, from `Lie`), so the banks
+    between the switchbacks are face too, not the high plain's farmland (15 Dec 2026). The ground shader paints its
+    cap bed, red beds, gullies and grass from `Landscape.Cap` (`_OLD_LandCap`), and junipers stand on it in stands
+    (`SceneryPlan.ScarpJunipers`).
   - **River channel** (`LandDef.ChannelFrom`, `ChannelTo`, `ChannelTop`; page 9's Los Angeles River, 1,700 to 2,280 m,
     since 14 Dec 2026). The road runs down the river's concrete bed. Wherever the road is below the banks' height
     (`Landscape.ChannelDepth`) the land is a level bed 10 m out past the shoulder, past the drivable corridor, then a
@@ -383,8 +387,13 @@ distance. Each is drawn in three versions: whole to 14 heights (3,280 triangles 
 sides and fingers (1,200) to 45 heights, then distant (244): a four-sided trunk, a one-band skirt and two-fingered fans
 without stalks.
 `SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier, each plant fading in and out and
-handing over between its versions smoothly (with the level's own trees, bushes and corn); rotors turn, pumpjacks nod and
-the wind farm's lights blink at night. The trees, shrubs and corn are grown models with leaf cards and three
+handing over between its versions smoothly (with the level's own trees, bushes and corn). Between versions the leaves
+dissolve pixel by pixel, the next version filling the pixels left; at its reach a plant thins by clumps into the haze
+instead, as nothing follows it there (LEARNINGS G76). Rotors turn, pumpjacks nod and
+the wind farm's lights blink at night. A level's own windmills, turbines and pumpjacks (`WorldView`'s props) move by the
+same rule (`SceneryView.MotionOf`, `Turn`): blades spin about their hub, a pumpjack's beam nods 16 degrees about its
+bearing. Until 15 Dec 2026 the props spun every moving part like a windmill's, so page 5's pumpjacks rolled their
+beams over (LEARNINGS G74). The trees, shrubs and corn are grown models with leaf cards and three
 levels of detail (see ASSET_CONTRACT.md, "Trees, shrubs and corn"); they were balls on sticks until 29 Nov 2026, and
 carry the owner's photographed leaves, bark and corn plants since.
 

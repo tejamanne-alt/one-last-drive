@@ -20,6 +20,16 @@ namespace OneLastDrive.Core
         public int Side = 1;
         public float Distance = 16f, Height = 1.4f, HFov = 44f;
         public float CarX = 0.42f, CarLow = 0.3f, StartX = 0.25f;
+        // How far from the road's centre line the camera may stand on its side (0: as far as Distance takes it). With one,
+        // the wheel holds the car in the far lane, so the camera stands on the road between the car and the near edge:
+        // page 3's, inside the near truss as frame 3 has it. (Standing 2 m outside the truss, its girders and gusset
+        // plates swept across the lens as the car drove, hiding half the frame: Unity check of 15 Dec 2026.)
+        public float Reach;
+
+        /// <summary>The lane the wheel holds the car to through the run (SideSteer): the right, or the far one from the
+        /// camera with a <see cref="Reach"/>.</summary>
+        public float Lane(RoadPath road) => (Reach > 0f ? -Side : 1) * road.HalfWidth * 0.45f;
+
         // A line spoken on the frozen panel, in a balloon over the car (page 2: June's first words), and its other
         // reading when the page earned Ink (she says it with a grin). Null: the panel is silent.
         public Speaker Who = Speaker.June;

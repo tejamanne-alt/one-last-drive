@@ -284,13 +284,16 @@ void main() {
 VS_STARS = """
 #version 330
 uniform mat4 vp;
-in vec3 in_dir; in float in_b; out float v_b;
-void main() { v_b = in_b; vec4 p = vp * vec4(in_dir.xy, -in_dir.z, 0.0); gl_Position = vec4(p.xy, p.w * 0.99998, p.w); gl_PointSize = 2.0 + in_b * 3.0; }
+in vec3 in_dir; in float in_b; out float v_b; out float v_size;
+void main() { v_b = in_b; vec4 p = vp * vec4(in_dir.xy, -in_dir.z, 0.0); gl_Position = vec4(p.xy, p.w * 0.99998, p.w);
+              v_size = 7.0 + in_b * 3.0; gl_PointSize = v_size; }
 """
 FS_STARS = """
 #version 330
-uniform float stars; in float v_b; out vec4 o;
-void main() { float r = length(gl_PointCoord - 0.5) * 2.0; o = vec4(vec3(0.85, 0.9, 1.0) * v_b * 3.0 * stars * max(0.0, 1.0 - r), 1.0); }
+uniform float stars; in float v_b; in float v_size; out vec4 o;
+// A soft core two pixels across at half its peak at the least, as ComicSky's star quads draw it (no one-pixel specks).
+void main() { float r = length(gl_PointCoord - 0.5) * v_size; float sig = max(1.2, 0.11 * v_size);
+              o = vec4(vec3(0.85, 0.9, 1.0) * v_b * 3.0 * stars * exp(-r * r / (sig * sig)) * (1.2 / sig), 1.0); }
 """
 
 
@@ -565,6 +568,7 @@ def main():
         "_OLD_Frontage": tuple(float(x) for x in view.get("frontage", [0.0, 0.0, 0.0, 0.0])),
         "_OLD_Channel": tuple(float(x) for x in view.get("channel", [0.0, 0.0, 0.0, 0.0])),
         "_OLD_ChannelBank": tuple(float(x) for x in view.get("channelBank", [0.0, 0.0, 0.0, 0.0])),
+        "_OLD_LandCap": tuple(float(x) for x in view.get("cap", [0.0, 0.0, 0.0, 0.0])),
     }
     # The ground photos, as GroundPhotos.Bind sets them.
     plan = view.get("photos")

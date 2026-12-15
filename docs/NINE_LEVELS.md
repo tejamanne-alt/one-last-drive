@@ -262,7 +262,7 @@ The order is calm then chaos. The approach through the floodplain is quiet: rain
 | 0-1,600 | The floodplain | Calm. Rain on a wet road; drifts start earlier. |
 | 1,600-2,400 | The toll | The Rust Saints' barricade of buses (Springfield's built roadblock and gang). Ram through the weak one; their bikes chase onto the bridge. |
 | 2,400-4,000 | The bridge | Side-on through the truss, the collapse in the left of the frame. The 22-degree bend is the big drift. |
-| 4,000-4,500 | **Panel Run** | The last span, side-on through the girders as in frame 3; it drops away just behind the rear wheels. |
+| 4,000-4,500 | **Panel Run** | The last span, side-on from the deck with the far truss's girders behind the car, as in frame 3; it drops away just behind the rear wheels. |
 
 **Camera.**
 - Chase on the floodplain.

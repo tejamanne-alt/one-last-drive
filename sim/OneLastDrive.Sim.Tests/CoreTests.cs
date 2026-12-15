@@ -1141,15 +1141,18 @@ public class CoreTests
     [Fact]
     public void Page3EndsLookingThroughTheTrussOverTheRiver()
     {
-        // docs/NINE_LEVELS.md, frame 3: the camera just outside the bridge's near truss, looking through its girders at the
-        // car; the bridge's deck over the river and its floodplain far below.
+        // docs/NINE_LEVELS.md, frame 3: the camera on the deck inside the bridge's near truss, the car in the far lane
+        // with the far truss's girders behind it; the bridge's deck over the river and its floodplain far below. (Until
+        // 15 Dec 2026 it stood 2 m outside the near truss, whose girders and plates swept across the lens: Unity check.)
         var def = Level03ChainOfRocks.Build();
         var main = def.Track.Main;
         var panel = def.Panel;
-        float lane = main.HalfWidth * 0.5f, edge = main.HalfWidth + main.Shoulder;
-        float eye = lane + panel.Distance;
-        _out.WriteLine($"the camera {eye:0.0} m from the road's middle, the truss at {edge + 0.35f:0.0}");
-        Assert.InRange(eye, edge + 1f, edge + 4f);
+        float lane = panel.Lane(main), edge = main.HalfWidth + main.Shoulder;
+        float eye = lane + panel.Side * MathF.Min(panel.Distance, panel.Reach - panel.Side * lane);   // as PanelRig stands it
+        _out.WriteLine($"the car {lane:0.0} m from the road's middle, the camera {eye:0.0}, the railing {edge - 0.12f:0.0}");
+        Assert.True(panel.Side * lane < 0f, "the car in the far lane");
+        Assert.InRange(panel.Side * eye, 0f, edge - 0.6f);
+        Assert.True(MathF.Abs(eye - lane) > 6f, "the camera far enough off to frame the car");
         Assert.Contains(def.Bridges, b => b.Truss && b.S0 <= panel.StartS && b.S1 >= def.EndMainS);
         var land = new Landscape(def);
         var end = main.Sample(def.EndMainS).Position;

@@ -214,7 +214,10 @@ namespace OneLastDrive.Game
                           : p.Lod == 0 ? new Vector4(0f, 0f, near, wN)
                           : p.Lod == 1 ? (k.SkipMid ? new Vector4(1f, 0f, 0f, 0f) : new Vector4(near, wN, mid, wM))
                           : new Vector4(mid, wM, reach - wR * 0.5f, wR);
-                p.Block.SetVector(FadeId, r);
+                // The last version out at the kind's reach, with none after it: its band negative, so its leaves thin
+                // by clumps into the haze rather than dissolve by pixels (ComicFoliage, OLD_LodThin).
+                bool last = !k.Lods || p.Lod == 2;
+                p.Block.SetVector(FadeId, last ? new Vector4(r.x, r.y, r.z, -r.w) : r);
                 if (p.Leaves)
                     p.Window = new Vector4(r.x - r.y * 0.5f, r.z + r.w * 0.5f, r.x + r.y * 0.5f, r.z - r.w * 0.5f);
                 else
@@ -226,6 +229,30 @@ namespace OneLastDrive.Game
             }
         }
 
+        /// <summary>
+        /// How a model's Rotor moves, here and on the level's props (WorldView): 1 spins about its hub (z) at the rate in
+        /// degrees a second (the turbines' and windmills' blades), 2 nods about its bearing (x) at the rate in nods a
+        /// second (a pumpjack's walking beam), 0 not at all. One rule for both: WorldView spun every prop's Rotor like a
+        /// windmill's, so page 5's pumpjacks rolled their beams over, the horsehead lying flat and the pitman arms
+        /// sticking out sideways (Unity check, 15 Dec 2026).
+        /// </summary>
+        public static (int motion, float rate) MotionOf(string model) => model switch
+        {
+            "wind_turbine" => (1, 50f),
+            "windmill" => (1, 70f),
+            "pumpjack" => (2, 0.22f),
+            _ => (0, 0f),
+        };
+
+        /// <summary>A Rotor's turn from its rest at <paramref name="time"/>, starting <paramref name="phase"/> (0 to 1)
+        /// of the way round (MotionOf): a nod is 16 degrees either way.</summary>
+        public static Quaternion Turn(int motion, float rate, float phase, float time) => motion switch
+        {
+            1 => Quaternion.Euler(0f, 0f, phase * 360f + time * rate),
+            2 => Quaternion.Euler(Mathf.Sin((phase + time * rate) * Mathf.PI * 2f) * 16f, 0f, 0f),
+            _ => Quaternion.identity,
+        };
+
         private Kind KindOf(string model)
         {
             if (_kinds.TryGetValue(model, out var k)) return k;
@@ -235,12 +262,8 @@ namespace OneLastDrive.Game
             var prefab = ModelLibrary.Prefab(kit, model);
             if (prefab == null) { _kinds[model] = null; return null; }
             k = new Kind { Name = model, Reach = ReachOf(model), Casts = CastsShadow(model) };
-            switch (model)
-            {
-                case "wind_turbine": k.Motion = 1; k.Rate = 50f; k.Beacon = true; break;
-                case "windmill": k.Motion = 1; k.Rate = 70f; break;
-                case "pumpjack": k.Motion = 2; k.Rate = 0.22f; break;
-            }
+            (k.Motion, k.Rate) = MotionOf(model);
+            k.Beacon = model == "wind_turbine";
             var maps = ModelLibrary.MapsOf(kit, model);
             var root = prefab.transform;
             // As ModelLibrary.Spawn turns a model built facing backwards (its Front marker behind it).
@@ -379,11 +402,7 @@ namespace OneLastDrive.Game
                             arr = b.Scratch;
                             for (int i = 0; i < b.Instances.Length; i++)
                             {
-                                float ph = b.Phase[i];
-                                Quaternion q = k.Motion == 1
-                                    ? Quaternion.Euler(0f, 0f, ph * 360f + time * k.Rate)
-                                    : Quaternion.Euler(Mathf.Sin((ph + time * k.Rate) * Mathf.PI * 2f) * 16f, 0f, 0f);
-                                arr[i] = b.Instances[i] * part.Local * Matrix4x4.Rotate(q);
+                                arr[i] = b.Instances[i] * part.Local * Matrix4x4.Rotate(Turn(k.Motion, k.Rate, b.Phase[i], time));
                             }
                         }
                         int count = arr.Length;
