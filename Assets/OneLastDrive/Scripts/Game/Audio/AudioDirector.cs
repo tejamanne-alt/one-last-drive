@@ -671,6 +671,7 @@ namespace OneLastDrive.Game.Audio
             StopVoice();
             if (!Voicing.Speakable(text)) return;
             var clips = Clips(who, text);
+            DiagOnVoice?.Invoke(who, text, Voicing.Key(who, text), clips != null);   // DIAG
             if (clips != null)
             {
                 foreach (var c in clips) _said.Enqueue(c);
@@ -686,6 +687,8 @@ namespace OneLastDrive.Game.Audio
             float len = _blips.Count > 0 ? _blips[_blips.Count - 1].Time + 0.3f : 0.5f;
             Duck(0.25f, len);
         }
+
+        public static System.Action<Speaker, string, string, bool> DiagOnVoice;   // DIAG (diag-grass-capture only)
 
         public void StopVoice()
         {

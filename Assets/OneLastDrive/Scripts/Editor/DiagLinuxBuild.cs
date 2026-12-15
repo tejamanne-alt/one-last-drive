@@ -16,6 +16,21 @@ namespace OneLastDrive.EditorTools
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             var gs = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset")[0]);
             Debug.Log("[DiagBuild] scenes: " + string.Join(", ", scenes) + "; m_InstancingStripping=" + gs.FindProperty("m_InstancingStripping")?.intValue);
+            if (AssetDatabase.IsValidFolder("Assets/OneLastDrive/Resources/Voices"))   // DIAG: the voices' import settings
+            {
+                var guids = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/OneLastDrive/Resources/Voices" });
+                int vorbis = 0, cim = 0, mono = 0;
+                foreach (var g in guids)
+                {
+                    var ai = AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(g)) as AudioImporter;
+                    if (ai == null) continue;
+                    var st = ai.defaultSampleSettings;
+                    if (st.compressionFormat == AudioCompressionFormat.Vorbis) vorbis++;
+                    if (st.loadType == AudioClipLoadType.CompressedInMemory) cim++;
+                    if (ai.forceToMono) mono++;
+                }
+                Debug.Log($"[VoiceImport] {guids.Length} clips: Vorbis {vorbis}, CompressedInMemory {cim}, forceToMono {mono}");
+            }
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes,

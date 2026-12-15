@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using OneLastDrive.Core;
+using OneLastDrive.Game.Audio;
 using OneLastDrive.Game.Rendering;
 using UnityEngine;
 
@@ -126,6 +127,7 @@ namespace OneLastDrive.Game
 
             var manifest = new StringBuilder("[\n");
             int done = 0, failed = 0;
+            if (Arg("-diagVoices") != null) VoiceCheck();   // DIAG
             foreach (var (level, metres) in shots)
             {
                 DriveSession session = null;
@@ -156,6 +158,15 @@ namespace OneLastDrive.Game
                     session.Sim.Hazards.Add(new Hazard { Kind = HazardKind.Caltrops, Position = At(2.2f, 9f), Radius = 2.8f, Life = 999f });
                     session.Sim.Pickups.Add(new Pickup { Id = 9901, Kind = PickupKind.Scrap, Position = At(0f, 12f), Amount = 10f });
                     Debug.Log("[GearDiag] slick, caltrops and scrap placed ahead of the car");
+                }
+                if (Arg("-diagStory") != null || Arg("-diagVoiceRun") != null)   // DIAG: the comic pages and the voices
+                {
+                    for (int f = 0; f < Mathf.RoundToInt(settle * 30f); f++) { session.Update(1f / 30f, false); yield return null; }
+                    if (Arg("-diagStory") != null) yield return StoryCapture(session, outDir, level, w, h);
+                    else yield return VoiceRun(session, name, (int)FloatArg("-diagVoiceRun", 1800f));
+                    session.Dispose();
+                    yield return null;
+                    continue;
                 }
                 if (Arg("-allCars") != null)   // DIAG: every vehicle's lamps and wheels in the air
                 {
@@ -379,6 +390,7 @@ namespace OneLastDrive.Game
         private RenderTexture _hudShot; private DriveSession _hudSession; private string _hudFile;   // DIAG
         private void OnGUI()
         {
+            StoryGui();   // DIAG
             if (_hudShot != null && Event.current.type == EventType.Repaint)   // DIAG: the HUD over a held frame
             {
                 var active = RenderTexture.active;
@@ -541,6 +553,234 @@ namespace OneLastDrive.Game
                 }
             }
             Debug.Log(sb.ToString());
+        }
+
+
+        // ================================================================ DIAG: the comic pages and the voices (f552ae7)
+        // -diagStory: every page of this level's intro and outro (Cutscenes.For, bond -diagBond, 100 by default), played
+        // at fixed 1/30 s steps; a screenshot of the page as each panel has slid in (_in) and once its last line is said
+        // (_full; the last panel's is the page's end); a log of every voice cue and each panel's timing. -diagRecord
+        // "l1_intro,l2_outro": a second pass of those pages with nothing paused, the mixer's output recorded through
+        // AudioRenderer to a WAV. -diagSkipTest: on the first page, a tap (Skip) once a clip is playing.
+        private CutscenePlayer _story; private RenderTexture _storyRt; private string _storyFile; private float _storyClock;
+        private static readonly System.Reflection.BindingFlags NP = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        private static T Field<T>(object o, string f) => (T)o.GetType().GetField(f, NP).GetValue(o);
+
+        private IEnumerator StoryShot(int w, int h, string file)
+        {
+            _storyRt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            _storyFile = file;
+            var rt = _storyRt;
+            for (int f = 0; f < 30 && _storyRt != null; f++) yield return null;
+            if (_storyRt != null) { _storyRt = null; Debug.LogWarning($"[StoryDiag] OnGUI drew nothing for {file}"); }
+            RenderTexture.ReleaseTemporary(rt);
+        }
+
+        private void StoryGui()
+        {
+            if (_storyRt == null || _story == null || Event.current.type != EventType.Repaint) return;
+            var active = RenderTexture.active;
+            RenderTexture.active = _storyRt;
+            GL.Clear(true, true, Color.black);
+            ComicGui.Canvas = new Vector2(_storyRt.width, _storyRt.height);
+            try { _story.Draw(); } catch (Exception e) { Debug.LogError("[StoryDiag] Draw: " + e); }
+            ComicGui.Canvas = null;
+            File.WriteAllBytes(_storyFile, Read(_storyRt));
+            RenderTexture.active = active;
+            Debug.Log($"[StoryDiag] shot {Path.GetFileName(_storyFile)}");
+            _storyRt = null;
+        }
+
+        private IEnumerator StoryCapture(DriveSession session, string outDir, int level, int w, int h)
+        {
+            var ad = AudioDirector.Create(transform);
+            float t0 = Time.realtimeSinceStartup;
+            while (!ad.Ready && Time.realtimeSinceStartup - t0 < 180f) yield return null;
+            Debug.Log($"[StoryDiag] audio ready={ad.Ready} after {Time.realtimeSinceStartup - t0:F1} s; output {AudioSettings.outputSampleRate} Hz, {AudioSettings.speakerMode}, driver caps {AudioSettings.driverCapabilities}");
+            AudioListener.volume = 1f;
+            ad.MasterVolume = 1f;
+            AudioDirector.DiagOnVoice = (who, text, key, clip) =>
+                Debug.Log($"[VoiceDiag] t={_storyClock:F2} {who} {key} {(clip ? "CLIP" : "BLIPS")} len={Voicing.Length(who, text):F2} \"{text}\"");
+            float bond = FloatArg("-diagBond", 100f);
+            string rec = Arg("-diagRecord") ?? "";
+            const float dt = 1f / 30f;
+            foreach (var id in new[] { $"l{level}_intro", $"l{level}_outro" })
+            {
+                var pages = Cutscenes.For(id, bond);
+                if (pages == null || pages.Count == 0) { Debug.Log($"[StoryDiag] {id}: no pages at bond {bond}"); continue; }
+                // Layout: panels inside the page and not overlapping.
+                for (int pg = 0; pg < pages.Count; pg++)
+                {
+                    var ps = pages[pg].Panels;
+                    for (int i = 0; i < ps.Count; i++)
+                    {
+                        var a = ps[i];
+                        bool inside = a.X >= -0.001f && a.Y >= -0.001f && a.X + a.W <= 1.001f && a.Y + a.H <= 1.001f;
+                        string ov = "";
+                        for (int j = i + 1; j < ps.Count; j++)
+                        {
+                            var b = ps[j];
+                            float ox = Mathf.Min(a.X + a.W, b.X + b.W) - Mathf.Max(a.X, b.X), oy = Mathf.Min(a.Y + a.H, b.Y + b.H) - Mathf.Max(a.Y, b.Y);
+                            if (ox > 0.001f && oy > 0.001f) ov += $" overlaps panel {j} by {ox:F3}x{oy:F3}";
+                        }
+                        Debug.Log($"[StoryLayout] {id} page {pg} '{pages[pg].Title}' panel {i} {a.Shot} ({a.X:F2},{a.Y:F2},{a.W:F2},{a.H:F2}) inside={inside}{ov} caption={(a.Caption != null)} balloons={a.Balloons.Count} radio={a.Balloons.FindAll(x => x.Radio).Count}");
+                    }
+                }
+                ad.SetMusic(MusicMode.Cutscene, 0.1f);
+                // Pass 1: screenshots and timing.
+                _story = new CutscenePlayer(pages, session, transform);
+                _storyClock = 0f;
+                int lp = 0, ln = 0; float panelStart = 0f, pageStart = 0f, lastCueEnd = 0f; bool tookIn = false, tookFull = false;
+                while (!_story.Done && _storyClock < 600f)
+                {
+                    int pBefore = Field<int>(_story, "_page"), nBefore = Field<int>(_story, "_panel");
+                    int cueBefore = Field<int>(_story, "_cue");
+                    _story.Update(dt);
+                    session.Update(0f, true);
+                    _storyClock += dt;
+                    int cueAfter = Field<int>(_story, "_cue");
+                    if (cueAfter > cueBefore && Field<int>(_story, "_panel") == nBefore && Field<int>(_story, "_page") == pBefore)
+                        lastCueEnd = Field<float>(_story, "_cueAt") - 0.25f - Field<float>(_story, "_panelTime") + _storyClock;   // when the cue just started ends
+                    int pNow = Field<int>(_story, "_page"), nNow = Field<int>(_story, "_panel");
+                    if (pNow != lp || nNow != ln || _story.Done)
+                    {
+                        float end = _storyClock;
+                        bool ok = end + 1e-3f >= lastCueEnd + 0.6f - dt;
+                        Debug.Log($"[StoryTime] {id} page {lp} panel {ln}: {end - panelStart:F2} s (ends {end:F2}; last line ends {lastCueEnd:F2}; +0.6 rule {(ok ? "OK" : "SHORT")})");
+                        if (pNow != lp || _story.Done) { Debug.Log($"[StoryTime] {id} page {lp} '{pages[lp].Title}': {end - pageStart:F2} s"); pageStart = end; }
+                        lp = pNow; ln = nNow; panelStart = end; tookIn = tookFull = false; lastCueEnd = end;
+                        if (_story.Done) break;
+                    }
+                    float pt = Field<float>(_story, "_panelTime");
+                    var panel = pages[lp].Panels[ln];
+                    int cues = (string.IsNullOrEmpty(panel.Caption) ? 0 : 1) + panel.Balloons.Count;
+                    if (!tookIn && pt >= 0.5f) { tookIn = true; yield return StoryShot(w, h, Path.Combine(outDir, $"{id}_p{lp}_n{ln}_in.png")); }
+                    if (!tookFull && Field<int>(_story, "_cue") >= cues && _storyClock >= lastCueEnd) { tookFull = true; yield return StoryShot(w, h, Path.Combine(outDir, $"{id}_p{lp}_n{ln}_full.png")); }
+                    yield return null;
+                }
+                _story.Dispose(); _story = null;
+                Debug.Log($"[StoryTime] {id}: whole cutscene {_storyClock:F2} s");
+
+                // Pass 2: the sound, nothing paused.
+                if (Array.IndexOf(rec.Split(','), id) >= 0) yield return StoryRecord(pages, session, outDir, id);
+                if (Arg("-diagSkipTest") != null && id == $"l{level}_intro") yield return SkipTest(pages, session, ad, id);
+                ad.StopVoice();
+            }
+            AudioDirector.DiagOnVoice = null;
+            AudioListener.volume = 0f;
+        }
+
+        private IEnumerator StoryRecord(List<ComicPage> pages, DriveSession session, string outDir, string id)
+        {
+            const float dt = 1f / 30f;
+            bool started = AudioRenderer.Start();
+            Debug.Log($"[AudioRec] {id}: AudioRenderer.Start() = {started}");
+            var samples = new List<float>();
+            int ch = AudioSettings.speakerMode == AudioSpeakerMode.Mono ? 1 : 2;
+            var cp = new CutscenePlayer(pages, session, transform);
+            _storyClock = 0f;
+            while (!cp.Done && _storyClock < 600f)
+            {
+                cp.Update(dt);
+                session.Update(0f, true);
+                _storyClock += dt;
+                yield return null;
+                if (started)
+                {
+                    int n = AudioRenderer.GetSampleCountForCaptureFrame();
+                    if (n > 0)
+                    {
+                        var buf = new Unity.Collections.NativeArray<float>(n * ch, Unity.Collections.Allocator.Temp);
+                        AudioRenderer.Render(buf);
+                        samples.AddRange(buf);
+                        buf.Dispose();
+                    }
+                }
+            }
+            for (int f = 0; f < 45; f++) { yield return null; if (started) { int n = AudioRenderer.GetSampleCountForCaptureFrame(); if (n > 0) { var buf = new Unity.Collections.NativeArray<float>(n * ch, Unity.Collections.Allocator.Temp); AudioRenderer.Render(buf); samples.AddRange(buf); buf.Dispose(); } } }
+            cp.Dispose();
+            if (started) AudioRenderer.Stop();
+            float peak = 0f; double sq = 0; foreach (var s in samples) { peak = Mathf.Max(peak, Mathf.Abs(s)); sq += s * s; }
+            Debug.Log($"[AudioRec] {id}: {samples.Count / ch} frames of {AudioSettings.outputSampleRate} Hz x{ch} over {_storyClock:F2} s; peak {peak:F3}, rms {Math.Sqrt(sq / Mathf.Max(1, samples.Count)):F4}");
+            if (samples.Count > 0) WriteWav(Path.Combine(outDir, id + ".wav"), samples, ch, AudioSettings.outputSampleRate);
+        }
+
+        private static void WriteWav(string path, List<float> s, int ch, int rate)
+        {
+            using (var bw = new BinaryWriter(File.Create(path)))
+            {
+                int bytes = s.Count * 2;
+                bw.Write(Encoding.ASCII.GetBytes("RIFF")); bw.Write(36 + bytes); bw.Write(Encoding.ASCII.GetBytes("WAVEfmt "));
+                bw.Write(16); bw.Write((short)1); bw.Write((short)ch); bw.Write(rate); bw.Write(rate * ch * 2); bw.Write((short)(ch * 2)); bw.Write((short)16);
+                bw.Write(Encoding.ASCII.GetBytes("data")); bw.Write(bytes);
+                foreach (var v in s) bw.Write((short)Mathf.Clamp(Mathf.RoundToInt(v * 32767f), -32768, 32767));
+            }
+            Debug.Log($"[AudioRec] wrote {path}");
+        }
+
+        private IEnumerator SkipTest(List<ComicPage> pages, DriveSession session, AudioDirector ad, string id)
+        {
+            const float dt = 1f / 30f;
+            var src = Field<AudioSource>(ad, "_voiceSource");
+            bool clipSeen = false;
+            AudioDirector.DiagOnVoice = (who, text, key, clip) => { if (clip) clipSeen = true; Debug.Log($"[VoiceDiag] skiptest {who} {key} {(clip ? "CLIP" : "BLIPS")}"); };
+            var cp = new CutscenePlayer(pages, session, transform);
+            float t = 0f, seenAt = -1f;
+            while (!cp.Done && t < 60f)
+            {
+                cp.Update(dt); session.Update(0f, true); t += dt;
+                yield return null;
+                if (clipSeen && seenAt < 0f) seenAt = t;
+                if (seenAt >= 0f && t - seenAt > 0.8f) break;
+            }
+            bool before = src != null && src.isPlaying;
+            cp.Skip();
+            yield return null; yield return null;
+            bool after = src != null && src.isPlaying;
+            Debug.Log($"[SkipTest] {id}: clip started at {seenAt:F2} s; voice playing before Skip={before}, two frames after Skip={after}, Done={cp.Done}");
+            cp.Dispose();
+        }
+
+        // -diagVoices: every key in Resources/Voices/lengths.txt loads as a mono clip of that length, compressed in memory.
+        private static void VoiceCheck()
+        {
+            var table = Resources.Load<TextAsset>("Voices/lengths");
+            if (table == null) { Debug.LogError("[VoiceCheck] Voices/lengths not found"); return; }
+            int n = 0, missing = 0, stereo = 0, badLen = 0, badLoad = 0; float worst = 0f;
+            foreach (var raw in table.text.Split('\n'))
+            {
+                var p = raw.Trim().Split(' ');
+                if (p.Length != 2 || !float.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float len)) continue;
+                n++;
+                var c = Resources.Load<AudioClip>("Voices/" + p[0]);
+                if (c == null) { missing++; Debug.LogWarning($"[VoiceCheck] missing {p[0]}"); continue; }
+                if (c.channels != 1) { stereo++; Debug.LogWarning($"[VoiceCheck] {p[0]} has {c.channels} channels"); }
+                float d = Mathf.Abs(c.length - len); worst = Mathf.Max(worst, d);
+                if (d > 0.05f) { badLen++; Debug.LogWarning($"[VoiceCheck] {p[0]} length {c.length:F3} vs {len:F3}"); }
+                if (c.loadType != AudioClipLoadType.CompressedInMemory) { badLoad++; Debug.LogWarning($"[VoiceCheck] {p[0]} loadType {c.loadType}"); }
+                Resources.UnloadAsset(c);
+            }
+            Debug.Log($"[VoiceCheck] {n} keys: {missing} missing, {stereo} not mono, {badLen} off by > 0.05 s (worst {worst:F3} s), {badLoad} not CompressedInMemory");
+        }
+
+        // -diagVoiceRun N: N frames of the level from where it starts, not drawn, logging every voice line it says.
+        private IEnumerator VoiceRun(DriveSession session, string name, int frames)
+        {
+            var ad = AudioDirector.Create(transform);
+            float t0 = Time.realtimeSinceStartup;
+            while (!ad.Ready && Time.realtimeSinceStartup - t0 < 180f) yield return null;
+            if (Arg("-diagOverlook") != null && session.Bot != null) session.Bot.StopAtOverlooks = true;
+            AudioDirector.DiagOnVoice = (who, text, key, clip) =>
+                Debug.Log($"[VoiceRun] {name} t={_storyClock:F2} s={session.Sim.Player.Loc.MainS:F0} {who} {key} {(clip ? "CLIP" : "BLIPS")} \"{text}\"");
+            _storyClock = 0f;
+            for (int f = 0; f < frames; f++)
+            {
+                session.Update(1f / 30f, false);
+                _storyClock += 1f / 30f;
+                if (f % 30 == 0) yield return null;
+            }
+            AudioDirector.DiagOnVoice = null;
+            Debug.Log($"[VoiceRun] {name}: {frames} frames, ended at s={session.Sim.Player.Loc.MainS:F0}");
         }
 
         private static byte[] Render(Camera cam, int w, int h)
