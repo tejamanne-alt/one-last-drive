@@ -86,6 +86,6 @@ restyles them: when the owner's Meshy models come, `tools/blender/meshy_import.p
 | 8, The watch | The Verde Valley's red cliffs | The land's own red buttes (`ButteHeight = 120`) and red rock boulders | `Level08BlackCanyon.cs`: `def.Land` |
 | 8, The watch | Heat shimmer over the road | None yet | |
 | 8, The watch | Steam from the Stratos's engine after the ram | The car's own damage smoke | `VehicleView` |
-| 9, Hand-off | Los Angeles: freeway interchanges, the concrete river channel | Town buildings and wrecks; the channel is the land's own: bed, walls and banks painted in concrete (`LandDef.ChannelFrom`; a chain-link fence along the rim and the bridges over it need models) | `Level09SantaMonica.cs` |
+| 9, Hand-off | Los Angeles: freeway interchanges, the concrete river channel | Town buildings and wrecks; the channel is the land's own: bed, walls and banks painted in concrete (`LandDef.ChannelFrom`); a street bridge over it drawn by the game (`BridgeFrame.Crossing`); a chain-link fence along the rim needs a model | `Level09SantaMonica.cs` |
 | 9, Hand-off | Bishop's Prelate rolling over | The boss's spin-out | `Gangs.cs`: `Defeat` |
 

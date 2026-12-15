@@ -9,7 +9,19 @@ namespace OneLastDrive.Core
     {
         public Vector2 A, B;
         public float Half;
-        public TownStreet(Vector2 a, Vector2 b, float half) { A = a; B = b; Half = half; }
+        /// <summary>Over a bridge (LevelDef.Crossings): its deck's height at A and at B, the street straight between; NaN
+        /// where it lies on the land.</summary>
+        public float DeckA, DeckB;
+        public TownStreet(Vector2 a, Vector2 b, float half) { A = a; B = b; Half = half; DeckA = DeckB = float.NaN; }
+
+        /// <summary>What it lies on at (x, z): the land (<paramref name="land"/>), or its bridge's deck.</summary>
+        public Func<float, float, float> Ground(Func<float, float, float> land)
+        {
+            if (float.IsNaN(DeckA)) return land;
+            Vector2 a = A, ab = B - A;
+            float ya = DeckA, yb = DeckB, len2 = MathX.Max(1e-4f, ab.LengthSquared());
+            return (x, z) => ya + (yb - ya) * MathX.Clamp01(Vector2.Dot(new Vector2(x, z) - a, ab) / len2);
+        }
     }
 
     /// <summary>
@@ -338,6 +350,14 @@ namespace OneLastDrive.Core
                     cross.RemoveAll(c => MathX.Abs(c - e) < 40f);
                     cross.Add(e);
                 }
+            // A street bridged over the road (LevelDef.Crossings) is one of the cross streets, and those within 40 m of
+            // it give way.
+            foreach (var x in _def.Crossings)
+                if (x.S > t.S0 && x.S < t.S1)
+                {
+                    cross.RemoveAll(c => MathX.Abs(c - x.S) < 40f);
+                    cross.Add(x.S);
+                }
             bool NearCross(float s, float half)
             {
                 foreach (float c in cross) if (MathX.Abs(s - c) < half + 6f) return true;
@@ -363,14 +383,20 @@ namespace OneLastDrive.Core
                 ? MathX.Max(bounds + FrontSetback, _land.ChannelRim + Landscape.ChannelTownFrom) : bounds + FrontSetback;
 
             // The cross streets run in to the highway's curb, across the walk (they stopped a corridor's width short,
-            // and the sidewalk ran on across their mouths; 14 Dec 2026); by a channel, to the path along its rim.
+            // and the sidewalk ran on across their mouths; 14 Dec 2026); by a channel, to the path along its rim, or on
+            // over its bridge (BridgeFrame.Deck), bank to bank at the land's height either end.
             foreach (float c in cross)
+            {
+                var bridge = _def.Crossings.Find(x => x.S == c);
+                var (reach, left, right) = bridge != null ? BridgeFrame.Deck(_def.Track, _land, c) : (0f, 0f, 0f);
+                if (reach > 0f) Streets.Add(new TownStreet(At(c, -reach), At(c, reach), bridge.Half) { DeckA = left, DeckB = right });
                 for (int side = -1; side <= 1; side += 2)
                 {
                     float far = backs.Count > 0 ? backs[backs.Count - 1] + 30f : t.Depth;
-                    float near = Channel(c - 4f, c + 4f) ? _land.ChannelBank().Z : main.HalfWidth + main.Shoulder;
-                    Streets.Add(new TownStreet(At(c, side * near), At(c, side * far), 4f));
+                    float near = reach > 0f ? reach : Channel(c - 4f, c + 4f) ? _land.ChannelBank().Z : main.HalfWidth + main.Shoulder;
+                    Streets.Add(new TownStreet(At(c, side * near), At(c, side * far), bridge?.Half ?? 4f));
                 }
+            }
             foreach (float d in backs)
                 for (int side = -1; side <= 1; side += 2)
                     for (float s = t.S0 + 10f; s < t.S1 - 10f; s += 20f)

@@ -556,7 +556,8 @@ tests, not played). The chase camera; the Stallion.
   - The last chase across Los Angeles (600 to 3,560 m): freeways with an interchange's ramps, wrecks, and the river
     channel (1,820 to 2,150 m), 7 m down between concrete walls. Ramps lead down to it from a crossing at 1,700 m and
     back up to one at 2,280 m. Its bed, walls and banks are the land's own, with the city standing back on the banks
-    ([WORLD.md](WORLD.md#the-land-corelandcs-corelandmeshcs), the river channel).
+    ([WORLD.md](WORLD.md#the-land-corelandcs-corelandmeshcs), the river channel). A town street crosses over it at
+    1,985 m on a 1930s-style concrete bridge, its haunched span reading as an arch from the bed (`BridgeFrame.Crossing`).
   - The last drift at 3,560 m: an 80-degree bend onto the boulevard.
   - The boulevard (3,600 to 4,400 m), straight to the sea.
   - The pier: it leaves the bluff top at 4,520 m (a bridge over the beach) and runs out over the Pacific to the end.

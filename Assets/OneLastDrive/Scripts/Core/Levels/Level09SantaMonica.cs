@@ -147,6 +147,9 @@ namespace OneLastDrive.Core.Levels
             // hid it: Unity check of 12 Dec 2026.)
             def.Shots.Add(new ShotDef { MainS = DriftS - 30f, Kind = ShotKind.Trackside, Seconds = 5f, AtS = DriftS + 30f, AtD = -24f, Height = 12f, Fov = 55f, Frame = 14f });
             k.Checkpoint(1780, "The river");
+            // A town street over the channel on a bridge, as the river's of the 1920s and 30s are (LevelKit.StreetBridge):
+            // the streets on both banks stopped dead at the rim, and 580 m of channel had nothing over it (15 Dec 2026).
+            k.StreetBridge(1985f, "Riverside bridge");
             k.Checkpoint(3000, "Santa Monica");
             k.Prompt(DriftS - 140f, "The last bend. {HANDBRAKE} and hold it.", 4f);
 

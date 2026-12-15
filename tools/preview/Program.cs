@@ -363,7 +363,7 @@ static class LandPreview
                 if (a >= 0f) road.Add(det, Math.Max(0f, a - 2f), Math.Min(det.Length, b + 2f), false);
             }
         }
-        foreach (var st in towns.Streets) road.AddStreet(st.A, st.B, st.Half, land.Height);
+        foreach (var st in towns.Streets) road.AddStreet(st.A, st.B, st.Half, st.Ground(land.Height));
         using var w = new BinaryWriter(File.Create(file));
         w.Write(road.V.Count); w.Write(road.T.Count);
         for (int i = 0; i < road.V.Count; i++)
@@ -387,10 +387,17 @@ static class LandPreview
                 float c = ci * 100f;
                 float a = MathF.Max(br.S0, c), e = MathF.Min(br.S1, MathF.Min(c + 100f, def.Track.Main.Length));
                 if (e <= a) continue;
-                foreach (var q in BridgeFrame.Build(def.Track, br, a, e, land.Height).Quads)
-                    foreach (var p in new[] { q.A, q.C, q.B, q.A, q.D, q.C, q.D, q.B, q.C, q.D, q.A, q.B })
-                        Put(p, q.Colour);
+                Frame(BridgeFrame.Build(def.Track, br, a, e, land.Height));
             }
+        // The street bridges (LevelDef.Crossings), in the chunk WorldView builds them with.
+        foreach (var cr in def.Crossings)
+            if (chunks.Contains((int)(cr.S / 100f))) Frame(BridgeFrame.Crossing(def.Track, cr, land));
+        void Frame(BridgeFrame f)
+        {
+            foreach (var q in f.Quads)
+                foreach (var p in new[] { q.A, q.C, q.B, q.A, q.D, q.C, q.D, q.B, q.C, q.D, q.A, q.B })
+                    Put(p, q.Colour);
+        }
         using var w = new BinaryWriter(File.Create(file));
         w.Write(v.Count / 6);
         foreach (float x in v) w.Write(x);

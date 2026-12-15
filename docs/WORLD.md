@@ -121,6 +121,8 @@ On tight bends:
     - along the rim there is a coping, then bare dirt, the river path with its yellow centre dashes, and dry weeds
       out to the town.
     Until then the stretch was a town street with sidewalks, shops and two rows of jersey barriers (LEARNINGS G38).
+    One of the town's cross streets crosses the channel on a bridge, at 1,985 m (`LevelKit.StreetBridge`; see the
+    bridges below). Until 15 Dec 2026 every street on both banks stopped dead at the rim.
   - **Rock paint** (`OLD_PaintRock` in `ComicGroundPaint.cginc`, every butte, mesa and canyon wall): the cliffs are
     buff sandstone in beds 2 to 8 m thick, cream and rust by turns, cut by vertical joints, with desert varnish
     hanging in dark streaks from the beds' tops. The talus under them is darker and redder, rilled straight down.
@@ -178,7 +180,19 @@ On tight bends:
       are two flats with zigzag lacing between, as riveted bridges of 1929 were built, with gusset plates at every
       joint, a boxed top chord, an I-beam bottom chord gone to rust, overhead struts with knee braces and cross
       bracing, and a pipe railing along each side.
-  - Tested by `CoreTests.ABridgeStandsOverTheRiverAndHoldsTheCarToItsDeck`.
+    - A street bridge over a channel (`LevelDef.Crossings`, `BridgeFrame.Crossing`; page 9's Los Angeles River, as
+      the river's bridges of the 1920s and 30s are). It crosses square to the road, and it is one of the town's cross
+      streets (`TownPlan.Lay`): the street's own blacktop runs over the deck from rim to rim, straight between the
+      banks' heights at its ends (`TownStreet.DeckA`, `BridgeFrame.Deck`), and on into the town either side. Under it
+      a slab on five haunched girders, deepest over the piers and curving up to mid-span, so from the bed its fascia
+      reads as an arch, with a proud ring along the soffit. Two pier walls stand along the walls' toes, past the
+      drivable corridor, with cap beams and pilasters up the fascia. On the deck, raised walks and a balustrade (a
+      plinth, a cap rail, posts about 2.6 m apart and four balusters between), pylons over the piers and at the
+      ends, and an iron lamp standard on each pier's pylons. The girders run on into the walls' slopes, as a bridge
+      seat does. Over everywhere the car can go it is 4.5 m up or more. It is drawn only: nothing of it is in the
+      simulation, and the road under it isn't narrowed.
+  - Tested by `CoreTests.ABridgeStandsOverTheRiverAndHoldsTheCarToItsDeck` and
+    `CoreTests.Page9CarriesAStreetOverTheChannelClearOfTheCar`.
 - **The sea** (page 9's Pacific): a river 6 km wide past the shore (`LandDef.Rivers`), marked `RiverDef.Sea`, so the
   water shader draws it deep blue-green with waves the same size every way, in metres across the world, and no banks
   (`ComicMaterials.Sea`). As a river its ripples ran 3 m one way and 860 m the other, and the sea came out an olive

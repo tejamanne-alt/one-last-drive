@@ -241,6 +241,18 @@ namespace OneLastDrive.Core.Levels
         }
 
         /// <summary>
+        /// A town's cross street carried over the main road at s on a bridge, square to it (LevelDef.Crossings): over a
+        /// channel (page 9's Los Angeles River) its deck level with the banks, the street running on into the town
+        /// either side (TownPlan.Lay).
+        /// </summary>
+        public CrossingDef StreetBridge(float s, string name = null)
+        {
+            var c = new CrossingDef { S = s, Name = name };
+            _def.Crossings.Add(c);
+            return c;
+        }
+
+        /// <summary>
         /// Words painted on the road, big enough to read from the car ("words"; docs/NINE_LEVELS.md page 1: the survivors'
         /// own instructions, "BRAKE", "HANDBRAKE", "GO WEST"), reading along the road, size metres tall.
         /// </summary>
