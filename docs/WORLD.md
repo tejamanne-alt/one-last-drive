@@ -94,11 +94,13 @@ On tight bends:
     flatter the view, the more they cover, up to two thirds, as standing bushes hide the ground between them. Seen
     lower than the cells can draw a bush standing (40 degrees up in the desert, 53 on the coast), the bushes are their
     share, and close by, where the ground's photo shows, the scenery's own bushes stand instead; a small one, a few
-    dozen pixels across, holds down to about 25 degrees, where its squash doesn't show (LEARNINGS G80). The footprint is taken along the
-    ground's longer axis: along one axis only, a road running with the grid seen side-on measured near at every
+    dozen pixels across (a pixel 1.5 to 3 cm wide across the view), holds down to about 25 degrees, where its squash
+    doesn't show (LEARNINGS G80, G104). Otherwise the footprint is taken along the ground's longer axis: along one axis only, a road running with the grid seen side-on measured near at every
     distance, and the scrub drew as streaks. Cleared in towns, on lawns and on bare rock, and on the highway's verge but
     for the desert's, where it thins to about two thirds.
     (It was a value noise cut at its middle, and from the high camera page 8 read as leopard print; LEARNINGS G47.)
+
+    ![Page 8's outcrop at 470 m from 7 m off, the painted bushes lying flat as pads before G104, and after](previews/scrub_pads.jpg)
   - **Stones** (`Verges.Stones`, 15 Dec 2026). Loose cobbles a third of a metre to three-quarters across
     (`rock_cobble`), most within a few metres of the shoulder and fewer out to 25 m, in stony patches tens of metres
     across with barer ground between; none on the panel camera's side of the road past the panel's start, and none in
