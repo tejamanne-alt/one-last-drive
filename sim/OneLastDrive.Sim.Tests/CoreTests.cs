@@ -1878,8 +1878,9 @@ public class CoreTests
         // Every crop a level grows has the ground under it, and the verges, lawns, lots, gravel and road theirs.
         foreach (LandStyle style in Enum.GetValues(typeof(LandStyle)))
         {
-            foreach (var entry in Landscape.CropTable(style))
-                Assert.True(GroundPlan.ForCrop(entry.crop, style) >= 0, style + " " + entry.crop);
+            foreach (var city in new[] { 0f, 1500f })
+                foreach (var entry in Landscape.CropTable(new LandDef { Style = style, CityFrom = 30f, CityTo = city }))
+                    Assert.True(GroundPlan.ForCrop(entry.crop, style) >= 0, style + " " + entry.crop);
             Assert.True(GroundPlan.Verge(style) >= 0, style.ToString());
         }
         foreach (int layer in new[] { GroundPlan.Lawn, GroundPlan.TownLot, GroundPlan.Gravel, GroundPlan.Asphalt, GroundPlan.Shoulder })

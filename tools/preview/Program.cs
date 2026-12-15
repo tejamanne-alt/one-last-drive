@@ -258,7 +258,7 @@ static class LandPreview
         sb.Append("\"at\":[").Append(F(at.X)).Append(',').Append(F(at.Y)).Append(',').Append(F(at.Z)).Append("],");
         sb.Append("\"tiles\":").Append(keys.Count).Append(',');
         sb.Append("\"grid\":[").Append(F(land.Cos)).Append(',').Append(F(land.Sin)).Append(',').Append(F(Landscape.Section)).Append(',').Append(land.Def.Seed).Append("],");
-        var table = Landscape.CropTable(land.Def.Style);
+        var table = Landscape.CropTable(land.Def);
         sb.Append("\"crops\":[");
         for (int i = 0; i < table.Length; i++)
         {

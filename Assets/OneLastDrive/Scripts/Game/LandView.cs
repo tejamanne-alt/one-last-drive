@@ -31,7 +31,7 @@ namespace OneLastDrive.Game
         public static void Bind(Landscape land, LandColors c, int tier, bool night)
         {
             Shader.SetGlobalVector(GridId, new Vector4(land.Cos, land.Sin, Landscape.Section, land.Def.Seed));
-            var table = Landscape.CropTable(land.Def.Style);
+            var table = Landscape.CropTable(land.Def);
             var upTo = new Vector4[8];
             var bases = new Vector4[8];
             var rows = new Vector4[8];
