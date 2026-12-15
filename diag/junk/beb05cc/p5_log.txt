@@ -1,0 +1,4 @@
+[LookCapture] 2 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/junk88/p5/frames
+[LookCapture] L5_3690: /home/user/one-last-drive/Builds/LookTest/junk88/p5/frames/L5_3690.png
+[LookCapture] L5_3720: /home/user/one-last-drive/Builds/LookTest/junk88/p5/frames/L5_3720.png
+[LookCapture] done: 2 frames, 0 failed

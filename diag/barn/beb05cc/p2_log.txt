@@ -1,0 +1,5 @@
+[LookCapture] 3 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/barn88/p2/frames
+[LookCapture] L2_600: /home/user/one-last-drive/Builds/LookTest/barn88/p2/frames/L2_600.png
+[LookCapture] L2_750: /home/user/one-last-drive/Builds/LookTest/barn88/p2/frames/L2_750.png
+[LookCapture] L2_850: /home/user/one-last-drive/Builds/LookTest/barn88/p2/frames/L2_850.png
+[LookCapture] done: 3 frames, 0 failed
