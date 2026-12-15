@@ -395,6 +395,66 @@ float3 OLD_PaintFrontage(float e, float along, float2 rw, float2 g, float foot, 
     return col;
 }
 
+// A town's yards (Towns.Build lays each house's lawn round it and on back to the block's middle), in the road's metres:
+// d out from the centre line, along it, side its sign. The lots of a tract are one width, 15 to 19 m, the next tract's
+// another, and each lawn its own, watered or gone to straw (now and then on the coast a bed of gravel). Behind the
+// houses, a fence down each side and one across the back where the front row's yards meet those of the row facing the
+// first back street (TownPlan.FirstBack, 96 m out); a concrete patio behind most houses; on the coast a swimming pool
+// in a third of the yards. The front yards stay open to the street. (From the high camera a town's blocks were the lot's
+// bare dirt, then one green carpet; 15 Dec 2026.) rw: fwidth of (d, along), outside any branch; coast: 1 on the coast
+// (block walls, not wood, and the pools); lawn, lot: the lawn's and the town ground's colours; hg: the relief, flat on
+// concrete and water.
+float3 OLD_PaintYard(float d, float along, float side, float2 rw, float foot, float mot, float coast, float3 lawn,
+                     float3 lot, inout float2 hg)
+{
+    const float firstBack = 96.0;
+    const float depth = 14.0;                                   // a house's depth, porch and all
+    float front = _OLD_Frontage.y;
+    float mid = 0.5 * (front + firstBack - 4.0);                // the back street's curb is at 92 m
+    float row = step(mid, d);                                   // 0 the front row's yards, 1 the back row's
+    float wall = lerp(front + depth, firstBack - 7.5 - depth, row);    // the house's back wall
+    float behind = abs(d - wall);                               // metres behind it, in the yard
+    float inYard = lerp(step(wall, d), step(d, wall), row);
+    float tract = floor(along / 300.0);
+    float w = 15.0 + 4.0 * OLD_LandHash(float2(tract, side * 3.0 + row));
+    float k = floor(along / w);
+    float u = along - k * w;
+    float2 id = float2(k + tract * 0.37, side * 7.0 + row * 3.0);
+    float h1 = OLD_LandHash(id + 1.0), h2 = OLD_LandHash(id + 2.0), h3 = OLD_LandHash(id + 3.0);
+    float px = max(rw.x, rw.y) * 0.75 + 0.003;                  // half a pixel, metres
+
+    // The lawn, the lot's own.
+    float3 straw = lerp(lawn, lot * float3(1.12, 1.02, 0.8), 0.5);
+    float3 gravel = lot * float3(1.08, 1.05, 1.0) * (0.92 + 0.16 * mot);
+    float3 col = lerp(lawn * (0.9 + 0.2 * h2), lerp(lawn, straw, 0.4 + 0.6 * h2), step(0.64, h1));
+    col = lerp(col, lerp(straw, gravel, coast), step(0.9, h1));
+    float3 conc = min(_OLD_LandLot.rgb * 1.22, 1.0) * (0.95 + 0.08 * mot);
+
+    // A patio behind the house, most of the lot's width.
+    float2 pq = abs(float2(u - w * 0.47, behind - 1.9)) - float2(w * 0.27, 1.9);
+    float patio = (1.0 - smoothstep(-px, px, max(pq.x, pq.y))) * step(0.3, h2) * inYard;
+    col = lerp(col, conc, patio);
+    // The pool, 7.6 by 4 m with rounded corners, beyond the patio: pale coping and a deck round it, the water turquoise,
+    // paler at the edges where it's shallow and the plaster shows.
+    float2 qq = abs(float2(u - w * 0.5 - (h1 - 0.5) * 3.0, behind - 8.5)) - float2(3.1, 1.3);
+    float sdf = length(max(qq, 0.0)) + min(max(qq.x, qq.y), 0.0) - 0.7;
+    float has = coast * step(h3, 0.36) * inYard;
+    float deck = (1.0 - smoothstep(1.1 - px, 1.1 + px, sdf)) * has;
+    float pool = (1.0 - smoothstep(-px, px, sdf)) * has;
+    float3 water = lerp(float3(0.42, 0.78, 0.8), float3(0.14, 0.5, 0.6), smoothstep(-0.2, -1.4, sdf));
+    col = lerp(col, conc * 1.06, deck);
+    col = lerp(col, water, pool);
+    // The fences: down each side and across the back, block walls on the coast, wood elsewhere; far off, their share of
+    // the pixel.
+    float fw = lerp(0.1, 0.2, coast);
+    float lw = max(fw, px * 2.0);
+    float toFence = min(min(u, w - u), abs(d - mid) + (1.0 - inYard) * 100.0);
+    float fence = (1.0 - smoothstep(lw * 0.5, lw * 0.5 + px, toFence)) * (fw / lw) * inYard;
+    col = lerp(col, lerp(float3(0.36, 0.28, 0.2), conc * 0.96, coast), fence);
+    hg *= 1.0 - max(max(patio, deck), fence);
+    return col;
+}
+
 // A concrete channel the road runs down (Landscape.ChannelDepth: page 9's Los Angeles River), out to where the town
 // begins on its banks. across, along: the road's metres; y: the ground's height. The bed (OLD_ChannelBed, as the road
 // lays it) out to the walls' toe, a low-flow stream along the foot of the left wall, its edges green with algae; the
@@ -695,6 +755,10 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, inout float3 N, out 
     float2 hgL = float2(0.0, 0.0);
     float3 lawn = OLD_GrassDetail(_OLD_LandLawn.rgb * (0.9 + 0.2 * mot), g, near * 0.6, hgL);
     if (mask.y > 0.01) lawn = OLD_GroundPhoto(lawn, _OLD_LandLayers.y, g, gdx, gdy, pnear, seed, hgL);
+    // A town's houses' yards lot by lot (OLD_PaintYard), where the road's metres reach; not adobe's packed earth. Only
+    // towns lay lawns (TownPlan), so no town-ground gate: its ragged edge cut the lots into blotches.
+    if (mask.y > 0.01 && _OLD_Frontage.w > 0.5 && abs(_OLD_Frontage.z - 1.0) > 0.5 && abs(road.x) < 1000.0)
+        lawn = OLD_PaintYard(abs(road.x), road.y, sign(road.x), roadW, foot, mot, step(1.5, _OLD_Frontage.z), lawn, lot, hgL);
     col = lerp(col, lawn, saturate(mask.y));
     hg = lerp(hg, hgL, saturate(mask.y));
     float3 verge = _OLD_LandVerge.rgb * (1.0 + (mot - 0.5) * _OLD_LandVerge.w);

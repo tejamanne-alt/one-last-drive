@@ -371,7 +371,7 @@ Springfield is a downtown 800 m long; Oklahoma's Hollis Bend is a few blocks at 
 **The frontage** (since 14 Dec 2026). Where the highway's edge is a town's ground (`Landscape.KerbAt`), its shoulders
 are blacktop to a concrete gutter at a curb (`RoadSurface`: kind 2 plus the shoulder's width), not gravel. Past the
 curb the ground shader lays the frontage out to the front row, in the road's own metres, which the strip beside the
-road carries (`GroundData.Road`, the ground mesh's UV3; `OLD_PaintFrontage`, set by `_OLD_Frontage` from
+road and the land's tiles near it carry (`GroundData.Road`, the ground mesh's UV3; `OLD_PaintFrontage`, set by `_OLD_Frontage` from
 `Landscape.Frontage`, the page's first town):
 - a small town in the Midwest (page 1): the curb, a strip of worn grass 1 m wide, a 1.6 m walk scored every 1.5 m,
   then a house's lawn or a shop's car park, its stalls 2.75 m apart nosing in to the building, a stain under each
@@ -386,6 +386,14 @@ The town's own streets, cross and back (`TownPlan.Streets`), are laid as roads t
 hand's breadth over the land): blacktop to a 0.45 m concrete gutter pan at each side and a 0.6 m curb top, painted
 by the road shader as a town's shoulder is, with the asphalt photo and no lines. They were flat quads of one tone,
 pale slabs from the drone (LEARNINGS G40).
+**The yards** (since 15 Dec 2026). Each house stands on a lawn (`Landscape.Yards`), and one more lawn lies behind it,
+2 to 22 m past its back wall, so the ground between the front row and the row facing the first back street
+(`TownPlan.FirstBack`, 96 m out) is all yards; shops, the church and adobe keep their lots' ground. The ground shader
+(`OLD_PaintYard`) cuts the lawns into lots 15 to 19 m wide along the road, each its own: watered, gone to straw, now
+and then on the coast a bed of gravel. Behind most houses a concrete patio; a fence down each side of a back yard and
+one across where the two rows' yards meet, wood in the Midwest and block walls on the coast; on the coast a swimming
+pool in a third of the back yards, its deck round it. The front yards stay open to the street. From the high camera a
+town's blocks had been the lot's bare dirt (LEARNINGS G42).
 
 Down a river channel (the land, above) there is no curb or frontage. The town stands back on the banks past the path
 along the rim (`Landscape.ChannelTownFrom`, from the rim where it is deepest), its cross streets start at the path, and

@@ -30,6 +30,10 @@ namespace OneLastDrive.Core
         public readonly List<TownStreet> Streets = new List<TownStreet>();
         /// <summary>How far past the drivable corridor the front row along the highway stands, metres.</summary>
         public const float FrontSetback = 5f;
+
+        /// <summary>The first back street's middle, metres from the highway's centre line (the ground shader's
+        /// OLD_PaintYard lays the yards' lots and fences by it).</summary>
+        public const float FirstBack = 96f;
         private readonly LevelDef _def;
         private readonly Landscape _land;
         private readonly Rng _rng;
@@ -225,8 +229,13 @@ namespace OneLastDrive.Core
 
         private static float Yaw(Vector2 dir) => MathX.Atan2(dir.X, dir.Y) * 180f / MathX.Pi;
 
-        /// <summary>A building on its lot, facing <paramref name="face"/>, if the lot is clear.</summary>
-        private bool Build(string model, Vector2 c, Vector2 face, bool lawn, bool coastal = false)
+        /// <summary>
+        /// A building on its lot, facing <paramref name="face"/>, if the lot is clear. A house's lawn rounds it; with
+        /// <paramref name="backYard"/> its back yard runs on behind it toward the block's middle, where the yards of the
+        /// row behind meet it. (Behind every row lay the town lot's bare dirt, 40 m of it to the next row: from the
+        /// high camera page 9's Los Angeles stood in a dirt field; 15 Dec 2026.)
+        /// </summary>
+        private bool Build(string model, Vector2 c, Vector2 face, bool lawn, bool coastal = false, bool backYard = false)
         {
             var sz = Size[model];
             face = Vector2.Normalize(face);
@@ -238,6 +247,13 @@ namespace OneLastDrive.Core
             if (lawn)
             {
                 _land.Yards.Add(new Vector3(c.X, c.Y, 16f));
+                if (backYard)
+                {
+                    // Lawn all the way 2 to 22 m behind the back wall, fading out by 30 m: the rows' yards overlap at
+                    // the block's middle, and the next house's along the row.
+                    var back = c - face * (sz.Y * 0.5f + 12f);
+                    _land.Yards.Add(new Vector3(back.X, back.Y, 18f));
+                }
                 if (_rng.Chance(0.65f))
                 {
                     var side = new Vector2(face.Y, -face.X) * (sz.X * 0.5f + 3f) * (_rng.Chance(0.5f) ? 1f : -1f);
@@ -314,7 +330,7 @@ namespace OneLastDrive.Core
 
             // The back streets' offsets from the highway: one block deep each, as deep as the town reaches.
             var backs = new List<float>();
-            for (float d = 96f; d < t.Depth - 30f; d += 92f) backs.Add(d);
+            for (float d = FirstBack; d < t.Depth - 30f; d += 92f) backs.Add(d);
 
             // Where the road runs down a channel (LandDef.ChannelFrom) the town stands back on its banks, past the path
             // along the rim (Landscape.ChannelTownFrom), so nothing is built down the walls (page 9's Los Angeles was laid along the Los Angeles River
@@ -346,7 +362,7 @@ namespace OneLastDrive.Core
                     var sz = Size[m];
                     if (NearCross(s, sz.X * 0.5f)) { s += 8f; continue; }
                     float d = side * (Front(s, s + sz.X) + sz.Y * 0.5f);
-                    bool ok = Build(m, At(s + sz.X * 0.5f, d), -side * RightAt(s), !IsShop(m), t.Coastal);
+                    bool ok = Build(m, At(s + sz.X * 0.5f, d), -side * RightAt(s), !IsShop(m), t.Coastal, !IsShop(m) && !t.Adobe);
                     s += sz.X + (ok ? (t.Downtown ? _rng.Range(0.5f, 3f) : _rng.Range(4f, 14f)) : 6f);
                 }
                 // The rows behind, each side of every back street, facing it.
@@ -365,7 +381,7 @@ namespace OneLastDrive.Core
                             float d = side * (bd + face * (4.5f + 3f + sz.Y * 0.5f));
                             if (MathX.Abs(d) > t.Depth) break;
                             var faceDir = side * face * -RightAt(s);
-                            bool ok = Build(m, At(s + sz.X * 0.5f, d), faceDir, !shop, t.Coastal);
+                            bool ok = Build(m, At(s + sz.X * 0.5f, d), faceDir, !shop, t.Coastal, !shop && !t.Adobe && m != "church");
                             if (ok && m == "church") church = true;
                             s += sz.X + (ok ? (shop ? _rng.Range(0.5f, 2.5f) : _rng.Range(5f, 10f)) : 6f);
                         }
