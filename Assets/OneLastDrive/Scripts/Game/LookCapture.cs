@@ -274,6 +274,7 @@ namespace OneLastDrive.Game
                                 var back = Quaternion.Euler(0f, car.eulerAngles.y + orbit[v], 0f) * Vector3.back;
                                 cam.transform.position = car.position + back * orbitDist + Vector3.up * orbitHeight;
                                 cam.transform.LookAt(car.position + Vector3.up * 0.8f);
+                                if (Arg("-lookPitchUp") != null) cam.transform.rotation = Quaternion.Euler(-FloatArg("-lookPitchUp", 35f), cam.transform.eulerAngles.y, 0f);   // DIAG: look up at the sky
                                 string pick = Arg("-diagPick");   // DIAG: "x,y" in -lookSize pixels from the top left: the renderer at that pixel
                                 if (pick != null) DiagPick(session, cam.Cam, pick, w, h, frame);
                             }
