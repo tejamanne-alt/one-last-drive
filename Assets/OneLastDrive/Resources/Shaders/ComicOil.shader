@@ -7,7 +7,7 @@
 // Mesh: the route66 kit's oil_slick_decal (its ragged pool and the flecks thrown round it), with its own maps bound per
 // renderer as ComicToon's are (ModelTexture): _BaseMap the oil's colour, _SurfaceMap red how much of the road it
 // hides and green its roughness (tools/blender/r66_gear.py, _slick). Lit as ComicLight lights everything, as a liquid
-// (the whole sky in it by Fresnel), and laid over the road premultiplied, so the road keeps its own light and shadow.
+// mirroring what's over it, and laid over the road premultiplied, so the road keeps its own light and shadow.
 // Queued after the land and its plants and before the sky, under 2500 so it still takes the sun's shadow (read off the
 // road beneath: it writes no depth). No outline either way: the print's edges come from the depth it doesn't write.
 
@@ -82,11 +82,22 @@ Shader "OneLastDrive/ComicOil"
                 float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
                 float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
                 UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
-                // A liquid: as smooth as painted, water's reflectance face on, all of the sky in it (as a puddle's).
-                float4 mat = float4(max(surface.g, 0.04), 0.04, 1.0, 0.0);
-                // The light is linear in the colour: the oil's own, times how much it hides, and the whole reflection
-                // come out of one call, premultiplied over the road.
+                // A liquid: as smooth as painted, water's reflectance face on, its sun glint from OLD_ShadeSurface.
+                // Its mirror is added here: a pool on a street sees the open sky only high up; low down it mirrors the
+                // street (the houses and trees over it, the cars, the land), what shiny things see below the horizon,
+                // half lit. With all of the sky in it by Fresnel, a low eye and the chase camera saw the pale horizon
+                // sky over the whole pool and its flecks: a grey-white puddle, "like spilled paint" (checker, batch85
+                // at 6f62b4e, 15 Dec 2026). From above it was right, and stays so: there the sky is open and the
+                // Fresnel small.
+                float4 mat = float4(max(surface.g, 0.04), 0.04, 0.0, 0.0);
+                // The light is linear in the colour: the oil's own, times how much it hides, and its mirror, also by
+                // how much it hides, premultiplied over the road.
                 float3 col = OLD_ShadeSurface(oil * hide, N, V, L, _LightColor0.rgb, atten, mat, 0.0);
+                float3 R = reflect(-V, N);
+                float fresnel = 0.04 + 0.96 * pow(1.0 - saturate(dot(N, V)), 5.0);
+                float3 street = _OLD_SkyBelowC.rgb * 0.5;
+                float3 seen = lerp(street, lerp(_OLD_AmbientSky.rgb, OLD_SkyIn(R), 1.0 - mat.x), smoothstep(0.15, 0.6, R.y));
+                col += seen * fresnel * hide;
                 // The road under it is already fogged; the oil fogs only what it adds.
                 float fog = i.uvFog.z;
                 col = col * (1.0 - fog) + _OLD_FogColor.rgb * hide * fog;
