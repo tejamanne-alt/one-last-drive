@@ -1005,6 +1005,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* a texture laid over a palette should bring its detail, not its average colour, or the palette holds only far from the camera.
 - *Covers:* the ground and road shaders on every page (`ComicGroundPhoto.cginc`, shared with the preview). Seen in the preview: 2:1250, 4:2500, 7:1500, 8:1500, 9:2800 chase. HLSL not compiled here. Not yet seen in Unity: check 8:1500 chase for the verge beside the car matching the desert past it.
 
+**G78. From page 2's drone, dark crosses sat among the grass like crows (15 Dec 2026).**
+- *What:* in the preview's drone shot of page 2 at 150 m (the story's Drone shot), the tufts beside the road were half pale clumps and half near-black crosses, which read as birds on the verge. Hiding models one by one (`PREVIEW_HIDE`) found them all in `grass_tuft`.
+- *Why:* `grass_run` gave each card a normal bent out from the run's middle, a dome over the patch. Page 2's dawn sun is low, so the plants on the run's far side from it had normals facing away and went near black, and from above two dark crossed cards are a cross.
+- *Fix:* each card's normal is mostly up with a small lean of its own (as the corn's in `build_corn_patch`), drawn from a sequence of its own so every plant stands where it stood. The four grass models were rebuilt with `--only`; their sizes are unchanged. `verify_exports.py --kit route66`: 74 models, 0 failed.
+- *Rule:* don't light a scatter of plants as one dome: under a low sun its far half turns black. Give each card its own normal, mostly up.
+- *Covers:* every page's verge grass and tufts. Seen in the preview: page 2's drone at 150 m (the crosses gone, a few half-dark tufts left) and chase at 900 m (the tufts lit more evenly, a little darker at the foot). Not yet seen in Unity: check page 2's Drone shot.
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

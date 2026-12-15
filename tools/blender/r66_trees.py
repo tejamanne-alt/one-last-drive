@@ -656,6 +656,11 @@ def grass_run(name, display, seed, plants, weights, clumps, place, card, footpri
         cells.append((x0 / ATLAS + 0.002, 1 - (y0 + size) / ATLAS + 0.002, (x0 + size) / ATLAS - 0.002, 1 - y0 / ATLAS - 0.002))
     K.reset_scene()
     near, mid = Mesh(), Mesh()
+    # The cards' normals mostly up, each card leaning its own way a little, as the corn's (build_corn_patch), drawn from
+    # a sequence of their own so every plant stands where it stood. Bent out from the run's middle, the plants on its far
+    # side from a low sun faced away from it: with page 2's dawn behind them they went near black, and from the drone
+    # stood among the lit ones as dark crosses, like crows on the verge (preview, page 2's drone at 150 m, 15 Dec 2026).
+    leans = np.random.default_rng(seed + 1).normal(0.0, 0.3, (clumps, 2, 2))
     for i in range(clumps):
         x, y = place(rng, i)
         s = rng.uniform(0.8, 1.15)
@@ -672,12 +677,11 @@ def grass_run(name, display, seed, plants, weights, clumps, place, card, footpri
                 a = yaw + c * math.pi / 2
                 d = np.array([math.cos(a), math.sin(a), 0.0])
                 up = np.array([-d[1] * math.sin(tips[c]), d[0] * math.sin(tips[c]), math.cos(tips[c])])
+                bent = np.array([leans[i, c, 0], leans[i, c, 1], 1.0])
+                bent /= np.linalg.norm(bent)
                 idx = []
                 for cx, cz, u, v in ((-1, 0, u0, v0), (1, 0, u1, v0), (1, 1, u1, v1), (-1, 1, u0, v1)):
                     q = np.array([x, y, 0.0]) + d * cx * card * 0.5 * s + up * cz * card * s
-                    out = np.array([q[0], q[1], 0.0])
-                    bent = out / (np.linalg.norm(out) + 1e-9) * 0.45 + np.array([0, 0, 0.9])
-                    bent /= np.linalg.norm(bent)
                     shade = 0.7 + 0.3 * cz
                     idx.append(mesh.add(q, bent, (u, v), (shade, shade, shade)))
                 mesh.f.append(tuple(idx))
