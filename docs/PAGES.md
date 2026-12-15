@@ -554,7 +554,8 @@ tests, not played). The chase camera; the Stallion.
   2026, the plateaus at the canyon's mouth hazed paler than the cliffs on the horizon behind them; LEARNINGS G65.)
 - **The canyon** (2,050 to 3,450 m): red mesas 70 m high either side, as frame 8's: a talus slope from 100 m off the
   road, a ledge, then the sheer cap rock and a level rim (`LandDef.CanyonFrom`, `Landscape.Canyon`; WORLD.md,
-  "Canyon"). Until 14 Dec 2026 they were smooth orange humps.
+  "Canyon"). Until 14 Dec 2026 they were smooth orange humps. Each end turns the corner in a cliff; until 15 Dec it
+  ran down to the plain as a long smooth ramp (LEARNINGS G89).
 - **The Choice's low side shot** is 1.3 m up, behind the rear wheel, looking up the road past both cars. At 0.6 m,
   level with the front wheel, the flank filled half the frame (Unity check, 1 Dec 2026).
 - **Bishop's boss bar** says "TOO HEAVY TO RAM: STAY AHEAD OF HIM" (`BossDef.Heavy`). The recording showed the tow

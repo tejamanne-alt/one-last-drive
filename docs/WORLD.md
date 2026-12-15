@@ -108,7 +108,9 @@ On tight bends:
   - **Canyon** (`LandDef.CanyonFrom`, `CanyonTo`, `CanyonHeight`; page 8's Black Canyon). Along a stretch of the main
     road, red mesas stand either side as frame 8's do (`Landscape.Canyon`): a talus slope from 100 m off the road,
     ribbed with gullies about 30 m apart, a ledge part way up, then the cap rock, a sheer band a third of the height,
-    and a level rim. The foot wanders in and out by up to 27 m, buttresses standing forward and bays cut back. They
+    and a level rim. The foot wanders in and out by up to 27 m, buttresses standing forward and bays cut back. At the
+    stretch's ends the wall turns the corner as a mesa's end does: the same talus, ledge and cap rock run across the
+    road's way, the foot 90 m outside the stretch and the corner rounded over 40 m (`CanyonP`, LEARNINGS G89). They
     fall back to the desert behind them by 310 m. The land's tiles over them are cut finer than their distance asks
     (`Landscape.NearCanyon`: 4 m cells to 320 m, 8 m to 800 m), so the cap rock stays sheer. Even 4 m cells are
     coarser than the cap rock's 6 m face set slant to the grid, so on those tiles the land's points next to a step are

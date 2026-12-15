@@ -950,14 +950,14 @@ namespace OneLastDrive.Core
         /// How high a canyon's wall (LandDef.CanyonFrom) stands at a point, 0..1 of its height, as frame 8's mesas
         /// stand: a talus slope from 100 m off the road, ribbed with gullies, a ledge part way up, then the cap rock,
         /// a sheer band a third of the height, and a level rim; the foot wanders in and out by up to 27 m, buttresses
-        /// standing forward and bays cut back. It eases in and out over 150 m of road at its ends, and falls away
-        /// again from 250 m off. Until 14 Dec 2026 the wall rose as one smooth bank with its height in noise, and the
-        /// walls read as rounded orange humps (owner: "Improve the landscape art for all the levels ... Don't miss the
-        /// details of each asset").
+        /// standing forward and bays cut back. At its ends it turns the corner as a mesa's end does, the same talus,
+        /// ledge and cap rock across the road's way (CanyonP), and it falls away again from 250 m off. Until 14 Dec
+        /// 2026 the wall rose as one smooth bank with its height in noise, and the walls read as rounded orange humps
+        /// (owner: "Improve the landscape art for all the levels ... Don't miss the details of each asset").
         /// </summary>
         public float Canyon(float x, float z)
         {
-            float p = CanyonP(x, z, out var n, out float along);
+            float p = CanyonP(x, z, out var n);
             if (float.IsNaN(p)) return 0f;
             int seed = Def.Seed * 13 + 11;
             // Gullies straight down the talus, 30 m or so apart along the wall (the far side's differ by the offset).
@@ -968,23 +968,50 @@ namespace OneLastDrive.Core
                     + 0.12f * MathX.SmoothStep(144f, 150f, p)
                     + 0.13f * MathX.Clamp01((p - 156f) / 16f)
                     + 0.33f * MathX.SmoothStep(171f, 177f, p);
-            return along * h * (1f - MathX.SmoothStep(250f, 310f, n.Dist));
+            return h * (1f - MathX.SmoothStep(250f, 310f, n.Dist));
         }
 
         /// <summary>
-        /// Where a canyon's wall stands across the road (Canyon), as its p: metres off the main road less the foot's
-        /// wander. NaN where there is no wall (off the canyon's stretch, or nearer another road).
+        /// Where a canyon's wall stands across the road (Canyon), as its p: metres in from its foot plus 100, the foot
+        /// 100 m off the main road along the canyon and across the road's way at its ends (CanyonEnd), the corner
+        /// rounded, less the foot's wander. NaN where there is no wall (well past its ends, or nearer another road).
+        /// Until 15 Dec 2026 the wall's height eased in over 150 m of road instead, and from page 8's chase at 1,500 m
+        /// its end ran down to the plain as one smooth orange ramp, a dune's, half the length of the cliff.
         /// </summary>
-        private float CanyonP(float x, float z, out RoadNear n, out float along)
+        private float CanyonP(float x, float z, out RoadNear n)
         {
-            along = 0f;
             n = default;
             if (Def.CanyonTo <= Def.CanyonFrom) return float.NaN;
             n = _roads.Nearest(x, z, 300f);
             if (!n.Found || n.Path != 0) return float.NaN;
-            along = MathX.SmoothStep(Def.CanyonFrom - 150f, Def.CanyonFrom, n.MainS) * (1f - MathX.SmoothStep(Def.CanyonTo, Def.CanyonTo + 150f, n.MainS));
-            if (along <= 0f) return float.NaN;
-            return n.Dist - CanyonWander(x, z);
+            float e = CanyonEnd(n.MainS);
+            if (e <= -40f) return float.NaN;   // (out there p is under 87 whatever the wander: the plain)
+            return SoftMin(n.Dist, 100f + e, CanyonCorner) - CanyonWander(x, z);
+        }
+
+        /// <summary>Metres along the main road in from the foot of the canyon's nearer end, 90 m outside its stretch, so
+        /// its cap rock's rim stands about where the stretch begins.</summary>
+        private float CanyonEnd(float mainS) => MathF.Min(mainS - (Def.CanyonFrom - 90f), Def.CanyonTo + 90f - mainS);
+
+        private const float CanyonCorner = 40f;   // metres over which the end's foot rounds into the wall's
+
+        /// <summary>
+        /// Which way a canyon's p rises at a point (CanyonP), near a unit length: away from the road where the wall runs
+        /// along it, along the road into the canyon across its ends, between the two round the corner, less the foot's
+        /// wander. (Taken across a few metres, it fell to nothing where two stretches of a bend lie equally near, and a
+        /// vertex there was left on the face lit as flat ground, a pale spike up the cap rock: page 8 at 3100 m.)
+        /// </summary>
+        private Vector2 CanyonUp(float x, float z, RoadNear n)
+        {
+            var f = Track.Main.Sample(n.MainS);
+            var away = Vector2.Normalize(new Vector2(x - f.Position.X, z - f.Position.Z));
+            float e = CanyonEnd(n.MainS), a = n.Dist, b = 100f + e;
+            // SoftMin's slope: the nearer measure's weight 1 - w/2, the other's w/2.
+            float w = MathX.Max(CanyonCorner - MathX.Abs(a - b), 0f) / CanyonCorner, wa = a < b ? 1f - w * 0.5f : w * 0.5f;
+            var into = f.Tangent * (n.MainS - Def.CanyonFrom < Def.CanyonTo - n.MainS ? 1f : -1f);
+            const float d = 0.5f;
+            return away * wa + into * (1f - wa)
+                 - new Vector2(CanyonWander(x + d, z) - CanyonWander(x - d, z), CanyonWander(x, z + d) - CanyonWander(x, z - d)) / (2f * d);
         }
 
         /// <summary>How far a canyon's wall's foot stands out from its line, metres (CanyonP).</summary>
@@ -994,7 +1021,7 @@ namespace OneLastDrive.Core
             return 20f * Noise.Value2D(x / 170f, z / 170f, seed) + 7f * Noise.Value2D(x / 52f, z / 52f, seed + 1);
         }
 
-        private float CanyonP(float x, float z) => CanyonP(x, z, out _, out _);
+        private float CanyonP(float x, float z) => CanyonP(x, z, out _);
 
         /// <summary>The canyon's sheer steps (Canyon), metres of its p: the ledge, and the cap rock's foot to its rim.</summary>
         private static readonly (float Lo, float Hi)[] CanyonSteps = { (144f, 150f), (171f, 177f) };
@@ -1017,7 +1044,7 @@ namespace OneLastDrive.Core
             face = Vector3.Zero;
             // (Only near the canyon: the nearest road is costly to find, and the mesas' tiles are many.)
             var near = default(RoadNear);
-            float p = NearCanyon(x - cell, z - cell, 2f * cell) ? CanyonP(x, z, out near, out _) : float.NaN;
+            float p = NearCanyon(x - cell, z - cell, 2f * cell) ? CanyonP(x, z, out near) : float.NaN;
             if (!float.IsNaN(p))
             {
                 float lo = 0f, hi = 0f;
@@ -1025,14 +1052,7 @@ namespace OneLastDrive.Core
                 foreach (var st in CanyonSteps)
                     if (p > st.Lo - cell * 0.5f && p < st.Hi + cell * 0.5f) { lo = st.Lo; hi = st.Hi; on = true; }
                 if (!on) return false;
-                // Which way p rises: away from the road's nearest point, less the foot's wander. (Taken across a few
-                // metres, it fell to nothing where two stretches of a bend lie equally near, and a vertex there was left
-                // on the face lit as flat ground, a pale spike up the cap rock: page 8 at 3100 m.)
-                const float d = 0.5f;
-                var c = Track.Main.Sample(near.MainS).Position;
-                var away = Vector2.Normalize(new Vector2(x - c.X, z - c.Z));
-                var g = away - new Vector2(CanyonWander(x + d, z) - CanyonWander(x - d, z), CanyonWander(x, z + d) - CanyonWander(x, z - d)) / (2f * d);
-                return SnapOnto(-1, p, g, lo, hi, ref x, ref z, cell, lockX, lockZ, out face);
+                return SnapOnto(-1, p, CanyonUp(x, z, near), lo, hi, ref x, ref z, cell, lockX, lockZ, out face);
             }
             if (!Mesas || Scarp(x, z) > 0.5f) return false;
             // A mesa's tiers, metres in from each rim (Relief): the nearer cliff whose foot or rim lies within half a cell.
@@ -1097,7 +1117,7 @@ namespace OneLastDrive.Core
 
         /// <summary>
         /// Whether a square of ground may hold a canyon's wall, so the land's tiles there are cut fine enough to keep
-        /// its cliffs sheer (LandTiles): from 90 to 210 m off the main road, along the canyon and 150 m past its ends,
+        /// its cliffs sheer (LandTiles): from 90 to 210 m off the main road along the canyon, to 310 m across its ends,
         /// in 32 m cells.
         /// </summary>
         public bool NearCanyon(float x0, float z0, float size)
@@ -1124,8 +1144,9 @@ namespace OneLastDrive.Core
             for (float s = MathX.Max(0f, Def.CanyonFrom - 150f); s <= MathX.Min(main.Length, Def.CanyonTo + 150f); s += 8f)
             {
                 RoadFrame f = main.Sample(s);
+                float far = CanyonEnd(s) < 130f ? 310f : 210f;   // (across its ends, the cliffs run back to where it falls away)
                 for (int side = -1; side <= 1; side += 2)
-                    for (float d = 90f; d <= 210f; d += 8f)
+                    for (float d = 90f; d <= far; d += 8f)
                     {
                         float x = f.Position.X + f.Right.X * side * d, z = f.Position.Z + f.Right.Y * side * d;
                         cells.Add(CellKey((int)Math.Floor(x / 32f), (int)Math.Floor(z / 32f)));
