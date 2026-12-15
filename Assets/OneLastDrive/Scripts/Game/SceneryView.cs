@@ -330,6 +330,10 @@ namespace OneLastDrive.Game
                 case "telephone_pole": return 950f;
                 case "tree_cottonwood": case "tree_dead": case "tree_cedar": return 1300f;
                 case "rock_granite": return 600f;     // a fieldstone, waist high
+                // A rock cluster's stones (Scenery, 40 m to 1.4 km out) were drawn whole to the default 2.2 km: a knee-high
+                // stone a pixel tall at 900 triangles, a sixth of page 7's scenery (preview tally, 15 Dec 2026).
+                case "rock_small": return 700f;
+                case "rock_large": return 1400f;
                 case "yard_light": case "pumpjack": return 1200f;
                 case "wind_turbine": return 2700f;
                 default: return 2200f;       // the farm buildings, bins, silos and windmills

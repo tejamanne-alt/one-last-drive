@@ -229,7 +229,8 @@ tests, not played). The chase camera; the Stallion.
   with the grey sky ahead, water standing in the tyre tracks and along the edges, the gravel and land darkened, and
   pools in the floodplain's furrows and hollows (RENDERING.md, "The land and the road").
 - **The toll:** the Rust Saints' barricade, four rusted vans across the road for the buses
-  ([MODELS_NEEDED.md](MODELS_NEEDED.md)). The weak one in the middle is a junk roadblock: BOOST through it. Their bikes
+  ([MODELS_NEEDED.md](MODELS_NEEDED.md)). The weak one in the middle is a junk roadblock (two hazard-striped jersey
+  barriers, drums in the gap, planks crossed on posts, pallets behind, stacked tyres; LEARNINGS G70): BOOST through it. Their bikes
   chase onto the bridge. A long lens holds on the barricade as you come.
 - **The road eats itself** (`LevelDef.Collapse`, `CollapseDef`, `LevelSim.Collapse`):
   - Once the car is 80 m onto the bridge, the collapse runs along the deck behind it at 21 m/s (75 km/h), starting
@@ -444,6 +445,11 @@ tests, not played). The chase camera; the Stallion.
 - **The land** is high desert (`LandStyle.Desert`, since 1 Dec 2026): junipers and scrub, no fields. The Sandias stand
   on the horizon east of Old Town, 1,150 m high on the 7.6 km ring (`LandDef.RangeFrom`, `RangeTo`), about a quarter
   of the panel's height as frame 7 paints them. At 650 m they stood a twentieth of it in the Unity check.
+  - Since 15 Dec 2026 they are one ragged massif over low foothills, with no mesa in front of them. Against the dawn
+    their faces are slate and their left-hand flanks lit pink by the sky, as frame 7 has them (LEARNINGS G68).
+  - The land's colours, ground and horizon, follow the light from night to dawn with the rest of the look
+    (`WorldView.ShiftLand`). Kept at the night's, the range stood near black and flat at dawn.
+  - Not run in Unity.
 - **The garage stop** keeps the chase camera (`Overlook.Sky` false). The camera used to drift up to the sky there, as at
   page 6's stargazing stops, and, the stop being forced, stayed up.
 - **The dawn** takes the dawn's moon (none) and print table from halfway through the shift (`Palette.Lerp`). The night's
@@ -456,8 +462,10 @@ tests, not played). The chase camera; the Stallion.
 - **Old Town is adobe** (the owner's models, 2 Dec 2026): the lanes lined with adobe houses and walls with blue doors by turns, the panel's houses with yards between, the town behind in adobe (`Towns.cs`, for any desert town), and the locked garage's front with its blue double doors (`old_town_garage`), a workshop running 9 m back behind it
   (`old_town_garage_back`, 15 Dec 2026: alone, the front was a wall on an empty lot).
 - **The town behind the lanes** is 160 m deep, as the other towns are, so a back street runs 96 m out each side with a
-  row of adobe houses and yard cottonwoods facing it from both sides. At 110 m it had no back street, and the lanes'
-  gaps and the high shots looked out over empty lots (preview, 15 Dec 2026). Not run in Unity.
+  row of adobe houses facing it from both sides, a juniper in one yard in three and now and then a cottonwood. At 110 m
+  it had no back street, and the lanes' gaps and the high shots looked out over empty lots (preview, 15 Dec 2026).
+  Where the highway turns a corner the back street bends round its outside and meets its other leg inside it
+  (LEARNINGS G71). Not run in Unity.
 - **Old Town's buildings, 14 Dec 2026.** The Unity tour found the owner's adobe house repeated the length of the
   lanes. Four Pueblo Revival buildings from the kit (`tools/blender/r66_town.py`) now stand between the owner's house
   and wall, each side of the lane in its own order (`Level07OldTown.Row`), and in the town behind:
@@ -492,7 +500,8 @@ tests, not played). The chase camera; the Stallion.
   - The descent (0 to 2,000 m): 60 m down a long 3% grade past red rock, in three sweeping bends. (The land falls
     away from a road at 0.8 m a metre at most, so the plateau is a modest one.)
   - The canyon (2,000 to 3,600 m): five tighter bends over crests, with saguaros.
-  - The Choice (3,600 to 4,400 m): a long straight with a barrier on the right.
+  - The Choice (3,600 to 4,400 m): a long straight with a barrier on the right: precast concrete jersey barriers laid
+    end to end along the shoulder's edge, each a hair off line (LEARNINGS G70).
   - The Panel Run (4,400 to 5,000 m): the road runs west into frame 8.
 - **The car** is the Stratos R9. **The light** is late morning: hard sun high in the south-east, the sky going white
   at the horizon (the "arizona" palette's Morning).

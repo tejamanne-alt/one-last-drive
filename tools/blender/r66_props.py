@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 import bk_geo as G
 import r66_common as C
@@ -27,6 +27,7 @@ PROPS_MAT = {
     "drumb": (0, (0.36, 0.48, 0.60), "piece", 0.0), "canred": (0, (0.60, 0.13, 0.11), "piece", 0.0),
     "batblk": (0, (0.14, 0.14, 0.14), "piece", 0.0), "batred": (0, (0.66, 0.14, 0.12), "white", 0.0),
     "batcap": (0, (0.10, 0.10, 0.10), "white", 0.0),
+    "jbsteel": (0, (0.32, 0.22, 0.16), "piece", 0.0),
 }
 for _k, _v in PROPS_MAT.items():
     if _k not in G.MAT:
@@ -124,14 +125,21 @@ def drips(spots, length_px, keep=0.94, cols=None):
     return out
 
 
-def _drum_skin(U, V, w, h):
+def _drum_wrap(tint, band=None, rust=0.3):
+    """A drum's wrap painter: tint the paint's colour, band a colour painted round its middle between the hoops."""
+    return lambda U, V, w, h: _drum_skin(U, V, w, h, tint, band, rust)
+
+
+def _drum_skin(U, V, w, h, tint=DRUM_BLUE, band=None, rust=0.3):
     """The drum's wrap: dull blue paint gone chalky in places, the chimes rusted through, rust round the hoops,
     a scatter of rust pits each with its run of rust below it, a few blooms, light scratches."""
     H_, W_ = U.shape
     # the Meshy water tower's blue paint (meshy_swatches.py) in the drum's own blue, three repeats round
-    sub = C.swatch_fill("blue_tank", (1.98, 0.98), tint=DRUM_BLUE)(U, V, w, h)
+    sub = C.swatch_fill("blue_tank", (1.98, 0.98), tint=tint)(U, V, w, h)
     n = C.fbm(H_, W_, 24, 8, 401, 4, True)
     zs = V * 0.98
+    if band is not None:
+        sub = C._blend(sub, C._ss(0.335, 0.345, zs) * C._ss(0.645, 0.635, zs), band, 1.0)
     ragged = C.pnoise(H_, W_, 90, 20, 407, True)
     # the chimes, and the hoops
     rim = C._ss(0.075 + 0.04 * ragged, 0.04, zs) + C._ss(0.905 - 0.04 * ragged, 0.94, zs)
@@ -147,13 +155,13 @@ def _drum_skin(U, V, w, h):
     sub = C._blend(sub, pits, C.RUST_D, 0.8)
     rim_run = drips(np.clip(rim, 0, 1) * (zs > 0.5), 0, 0.97, cols)
     sub = C._mul(sub, np.clip(rim_run, 0, 1), (0.72, 0.52, 0.38), 0.75)
-    sub = C.weather(sub, U, V, (1.95, 0.98), 403, rust=0.3, chip=0.2, dirt=0.25, scratch=0.18, streak=0.35,
+    sub = C.weather(sub, U, V, (1.95, 0.98), 403, rust=rust, chip=0.2, dirt=0.25, scratch=0.18, streak=0.35,
                     periodic=True, edge=0.3)
     return sub
 
 
-def _drum_lid(U, V, w, h):
-    sub = C.swatch_fill("blue_tank", (0.62, 0.62), tint=DRUM_BLUE)(U, V, w, h)
+def _drum_lid(U, V, w, h, tint=DRUM_BLUE):
+    sub = C.swatch_fill("blue_tank", (0.62, 0.62), tint=tint)(U, V, w, h)
     r = np.hypot(U - 0.5, V - 0.5) * 2
     sub = C.weather(sub, U, V, (0.62, 0.62), 404, rust=0.55, chip=0.3, dirt=0.0, scratch=0.4, streak=0.0)
     sub = C._blend(sub, C._ss(0.8, 0.98, r) * (0.6 + 0.4 * C.pnoise(U.shape[0], U.shape[1], 30, 30, 405)), C.RUST, 0.85)
@@ -272,19 +280,19 @@ def _galv(base, seed, rust=0.3, edge=1.0):
 
 
 # ---------------------------------------------------------------- the oil drum
-def m_oil_drum(B):
+def m_oil_drum(B, skin="drum_skin", lid="drum_lid", n=28):
     """A 55-gallon drum: rolled chimes top and bottom, two rolling hoops, recessed lids with two bungs, blue paint
-    gone to rust at the rims and in blooms, a couple of dents."""
+    gone to rust at the rims and in blooms, a couple of dents. skin, lid: its tiles; n: sides round it."""
     prof = [(0.0, 0.012), (0.27, 0.012), (0.283, 0.004), (0.30, 0.0), (0.311, 0.012), (0.311, 0.028), (0.302, 0.04),
             (0.293, 0.05), (0.293, 0.31), (0.304, 0.322), (0.307, 0.33), (0.304, 0.338), (0.293, 0.35), (0.293, 0.63),
             (0.304, 0.642), (0.307, 0.65), (0.304, 0.658), (0.293, 0.67), (0.293, 0.93), (0.302, 0.94), (0.311, 0.952),
             (0.311, 0.972), (0.30, 0.98), (0.287, 0.976), (0.279, 0.962), (0.0, 0.962)]
-    bm, tags = lathe(prof, 28, "tex", phase=0.0)
+    bm, tags = lathe(prof, n, "tex", phase=0.0)
     nseg = len(prof) - 1
     lids = [f for f, s, i in tags if s in (0, nseg - 1)]
     sides = [f for f, s, i in tags if s not in (0, nseg - 1)]
-    cyl_uv(bm, "drum_skin", 0, 0, 0.0, 0.98, faces=sides)
-    plane_uv(bm, "drum_lid", 0, 1, (-0.3, -0.3), (0.3, 0.3), faces=lids)
+    cyl_uv(bm, skin, 0, 0, 0.0, 0.98, faces=sides)
+    plane_uv(bm, lid, 0, 1, (-0.3, -0.3), (0.3, 0.3), faces=lids)
     # dents: soft pushes into the side
     for ang, zc, depth, rad in ((0.6, 0.8, 0.03, 0.11), (2.9, 0.5, 0.022, 0.1), (4.4, 0.2, 0.018, 0.09), (5.4, 0.55, 0.015, 0.12)):
         c = Vector((math.cos(ang) * 0.293, math.sin(ang) * 0.293, zc))
@@ -605,6 +613,256 @@ def m_windmill(B):
     return RB, (0.0, hy, hz)
 
 
+# ---------------------------------------------------------------- the jersey barrier
+# Precast, 3.05 m long (ten feet), the New Jersey shape as half-widths up the section: a 75 mm upright curb, a slope
+# at 55 degrees to 330 mm, then a near-upright face to a 150 mm top, 810 mm up. A slot through the foot near each end
+# takes a forklift's tines and lets water through. (Until 15 Dec 2026 page 8's barrier was the first kit's stand-in:
+# a pale wood-grained block, the pieces 1.2 m apart.)
+JB = {"L": 3.05, "H": 0.81}
+JB_SEC = [(0.305, 0.0), (0.305, 0.075), (0.18, 0.33), (0.075, 0.81)]
+JB_SLOTS = ((-1.1, -0.75), (0.75, 1.1))
+JB_SLOT_H = 0.1
+JB_LIFT = (-0.8, 0.8)
+CONCRETE = np.array((0.6, 0.595, 0.57), np.float32)
+
+
+def _jb_ring(z0):
+    """The section round its outside, (y, z), from z0 up: the foot cut level at z0 under a slot."""
+    w0 = JB_SEC[0][0]
+    for (wa, za), (wb, zb) in zip(JB_SEC, JB_SEC[1:]):
+        if za <= z0 <= zb and zb > za:
+            w0 = wa + (wb - wa) * (z0 - za) / (zb - za)
+    up = [(w, z) for w, z in JB_SEC if z > z0 + 1e-4]
+    return [(-w0, z0), (w0, z0)] + up + [(-w, z) for w, z in reversed(up)]
+
+
+def _jb_piece(x0, x1, z0):
+    """The section run from x0 to x1, its ends closed in two convex parts (the section bends in at the slope's top)."""
+    ring = _jb_ring(z0)
+    m = len(ring)
+    V = [(x, y, z) for x in (x0, x1) for y, z in ring]
+    F = [[k, (k + 1) % m, m + (k + 1) % m, m + k] for k in range(m)]
+    lo = [k for k, (_, z) in enumerate(ring) if z <= 0.331]
+    hi = [k for k, (_, z) in enumerate(ring) if z >= 0.329]
+    for cap in (lo, hi):
+        F.append(list(reversed(cap)))
+        F.append([m + k for k in cap])
+    bm, _ = G.bm_from(V, F, "tex")
+    return G.fix_normals(bm)
+
+
+def m_jersey_barrier(B, road=None):
+    """A precast concrete New Jersey barrier: the section, the slot through the foot near each end, two lifting loops
+    cast into the top, and a steel loop or two at each end to pin it to the next. road: another tile for its +y face,
+    the one an oncoming car sees once exported (Unity's z is Blender's -y), laid to read from outside."""
+    Lh, H = JB["L"] / 2, JB["H"]
+    xs = [-Lh, JB_SLOTS[0][0], JB_SLOTS[0][1], JB_SLOTS[1][0], JB_SLOTS[1][1], Lh]
+    for k in range(5):
+        bm = _jb_piece(xs[k], xs[k + 1], JB_SLOT_H if k in (1, 3) else 0.0)
+        bm.normal_update()
+        ends = [f for f in bm.faces if abs(f.normal.x) > 0.9 or f.normal.z < -0.9]
+        top = [f for f in bm.faces if f.normal.z > 0.9]
+        sides = [f for f in bm.faces if f not in ends and f not in top]
+        plane_uv(bm, "jb_side", 0, 2, (-Lh, 0.0), (Lh, H), faces=[f for f in sides if road is None or f.normal.y < 0])
+        if road:
+            plane_uv(bm, road, -1, 2, (-Lh, 0.0), (Lh, H), faces=[f for f in sides if f.normal.y >= 0])
+        plane_uv(bm, "jb_side", 0, 1, (-Lh, -1.2), (Lh, 0.4), faces=top)
+        plane_uv(bm, "jb_end", 1, 2, (-0.305, 0.0), (0.305, H), faces=ends)
+        B.add(bm)
+    for xc in JB_LIFT:
+        path = [(xc + 0.055 * math.cos(a), 0.0, H - 0.02 + 0.07 * math.sin(a)) for a in np.linspace(0, PI, 7)]
+        B.add(tube(path, 0.009, "jbsteel", 6, caps=False))
+    for sx, zs in ((-1, (0.22, 0.58)), (1, (0.14, 0.5))):
+        for z in zs:
+            x = sx * Lh
+            path = [(x, -0.045, z), (x + sx * 0.05, -0.045, z), (x + sx * 0.065, 0.0, z), (x + sx * 0.05, 0.045, z),
+                    (x, 0.045, z)]
+            B.add(tube(path, 0.011, "jbsteel", 6, caps=False))
+
+
+def _jb_side(U, V, w, h):
+    """A barrier's long face, 3.05 m by its 0.81 m height (V up): grey concrete mottled by the pour, fine aggregate,
+    a darker line where each slope meets the next, the arrises chipped, the foot dirtied by the road's spray, black
+    scuffs where tyres have ridden up the slope, rain runs from the top and rust run down from the lifting loops."""
+    H_, W_ = U.shape
+    wm, hm = JB["L"], JB["H"]
+    x, z = U * wm, V * hm
+    sub = np.ones(U.shape + (3,), np.float32) * CONCRETE
+    pour = C.fbm(H_, W_, wm / 0.5, hm / 0.5, 731, 4)
+    grain = C.pnoise(H_, W_, wm / 0.03, hm / 0.03, 732)
+    sub *= (0.86 + 0.2 * pour + 0.03 * (grain - 0.5))[..., None]
+    # the breaks in the section, and the arrises chipped to the paler, rougher stuff inside
+    px = hm / max(h, 1)
+    for zb in (0.075, 0.33):
+        sub = C._mul(sub, C._ss(px * 3.0, px * 0.6, np.abs(z - zb)), (0.82, 0.81, 0.78), 0.5)
+    chips = C._ss(0.7, 0.78, C.pnoise(H_, W_, wm / 0.06, hm / 0.06, 733)) * C._ss(0.05, 0.0, np.abs(z - hm + 0.01))
+    chips = chips + C._ss(0.72, 0.8, C.pnoise(H_, W_, wm / 0.05, hm / 0.05, 734)) * C._ss(0.04, 0.0, np.minimum(x, wm - x))
+    sub = C._blend(sub, np.clip(chips, 0, 1), (0.74, 0.72, 0.68), 0.8)
+    # road spray up the foot, its edge ragged, thickest at the bottom
+    ragged = C.fbm(H_, W_, wm / 0.15, 4, 735, 3)
+    spray = C._ss(0.3 + 0.12 * ragged, 0.02, z) * (0.75 + 0.25 * C.pnoise(H_, W_, wm / 0.02, hm / 0.02, 736))
+    sub = C._blend(sub, spray, (0.42, 0.37, 0.32), 0.85)
+    # tyre scuffs: short rubbed smudges on the slope here and there, longer than tall, never one ruled line
+    smear = C.pnoise(H_, W_, wm / 0.35, hm / 0.06, 737) * C._ss(0.45, 0.65, C.pnoise(H_, W_, wm / 1.2, 2, 738))
+    sub = C._mul(sub, C._ss(0.55, 0.8, smear) * C._ss(0.08, 0.14, z) * C._ss(0.34, 0.24, z), (0.55, 0.54, 0.52), 0.5)
+    # rust run from the loops, down the face below each
+    run = np.zeros(U.shape, np.float32)
+    for xc in JB_LIFT:
+        xr = xc + wm / 2
+        run = np.maximum(run, C._ss(0.05, 0.015, np.abs(x - xr)) * C._ss(0.25, 0.8, z))
+    run = run * (0.5 + 0.5 * C.pnoise(H_, W_, wm / 0.03, hm / 0.3, 739))
+    sub = C._mul(sub, run, (0.8, 0.66, 0.54), 0.55)
+    # rain stains, grey and broad, run from the top a little way down; weather()'s streaks are rust's, thin and many
+    # (they and the normal map drawn from them read as corrugated board, preview of 15 Dec 2026)
+    # (narrow ones, seen along the row, closed up into stripes)
+    reach = 0.12 + 0.4 * C.pnoise(H_, W_, wm / 0.6, 1, 743)
+    stain = C._ss(0.5, 0.8, C.pnoise(H_, W_, wm / 0.5, 1.5, 742)) * C._ss(hm - reach, hm - 0.01, z)
+    sub = C._mul(sub, stain, (0.84, 0.84, 0.83), 0.4)
+    return C.weather(sub, U, V, (wm, hm), 740, rust=0.0, chip=0.0, dirt=0.0, scratch=0.0, streak=0.0)
+
+
+def _jb_end(U, V, w, h):
+    """Its ends, top and the slots' roofs: the same concrete, the foot dirtied."""
+    H_, W_ = U.shape
+    sub = np.ones(U.shape + (3,), np.float32) * CONCRETE
+    sub *= (0.88 + 0.18 * C.fbm(H_, W_, 3, 4, 741, 3))[..., None]
+    sub = C._blend(sub, C._ss(0.35, 0.02, V), (0.42, 0.37, 0.32), 0.8)
+    return sub
+
+
+# ---------------------------------------------------------------- the junk roadblock
+# A barricade thrown across a road (pages 3 and 5, rammed through), after its sheet (art/references/
+# roadblock_junk_views.png): two jersey barriers in faded hazard stripes, the gap between them filled with drums, planks
+# crossed on posts across its road side, two pallets stood up behind, tyres stacked at the barriers' ends and dropped
+# on the drums. (Until 15 Dec 2026 it was the first kit's stand-in: two pale blocks under flat-lit timbers.)
+class _At:
+    """Another model's parts laid into this one, moved by M."""
+    def __init__(self, B, M):
+        self.B, self.M = B, M
+
+    def add(self, bm, *a, **k):
+        return self.B.add(xform(bm, self.M), *a, **k)
+
+
+def _board(L, w, t, seed):
+    """A sawn board along y, centred on the origin, its bottom at z 0: one 0.1 m strip of the wood tile across its
+    width (which strip by seed), the tile's length along it (stretched on a board longer than the tile)."""
+    bm = box((-w / 2, -L / 2, 0.0), (w / 2, L / 2, t), "tex")
+    lu = G.L(bm)[3]
+    bm.normal_update()
+    off = (seed % 3) * 0.1
+    for f in bm.faces:
+        ax = max(range(3), key=lambda i: abs(f.normal[i]))
+        for lp in f.loops:
+            co = lp.vert.co
+            across = off + (co.x + w / 2) / w * 0.1 if ax != 0 else off + 0.05
+            along = (co.y + L / 2) / max(L, 1.25) if ax != 1 else co.z / 1.25
+            lp[lu].uv = G.reg_uv("rb_wood", across / 0.3, along)
+    return bm
+
+
+def _plank(p0, p1, w, t, seed, face=(0, 1, 0)):
+    """A board from p0 to p1 (the centre line of its back face), its broad face turned to face."""
+    p0, p1 = Vector(p0), Vector(p1)
+    d = (p1 - p0).normalized()
+    n = Vector(face)
+    n = (n - n.dot(d) * d).normalized()
+    w_ = d.cross(n)
+    M = Matrix.Translation((p0 + p1) / 2) @ Matrix((w_, d, n)).transposed().to_4x4()
+    return xform(_board((p1 - p0).length, w, t, seed), M)
+
+
+def _pallet(B):
+    """A stringer pallet, 1.2 by 1.0 m: seven top boards, three stringers, three bottom boards."""
+    for k, x in enumerate(np.linspace(-0.55, 0.55, 7)):
+        B.add(xform(_board(1.0, 0.1, 0.022, k), T(x, 0, 0.122)))
+    for k, y in enumerate((-0.45, 0.0, 0.45)):
+        B.add(xform(_board(1.2, 0.09, 0.1, k + 1), T(0, y, 0.022) @ R(PI / 2, "Z")))
+        B.add(xform(_board(1.0, 0.14, 0.022, k + 2), T((k - 1) * 0.53, 0, 0)))
+
+
+def _tyre(B, M):
+    """A car tyre lying flat, its axis up z: tread round the outside, sidewalls, the bead's hole."""
+    prof = [(0.215, 0.012), (0.26, 0.0), (0.31, 0.0), (0.336, 0.025), (0.345, 0.07), (0.345, 0.15), (0.336, 0.195),
+            (0.31, 0.22), (0.26, 0.22), (0.215, 0.208), (0.205, 0.11), (0.215, 0.012)]
+    bm, tags = lathe(prof, 16, "tex", phase=0.0)
+    tread = [f for f, sg, i in tags if sg in (3, 4, 5)]
+    cyl_uv(bm, "rb_tread", 0, 0, 0.025, 0.195, faces=tread)
+    plane_uv(bm, "rb_wall", 0, 1, (-0.35, -0.35), (0.35, 0.35), faces=[f for f, sg, i in tags if sg not in (3, 4, 5)])
+    B.add(xform(fix_normals(bm), M))
+
+
+def _stack(B, x, y, n, seed):
+    rng = np.random.default_rng(seed)
+    for k in range(n):
+        _tyre(B, T(x + rng.normal(0, 0.03), y + rng.normal(0, 0.03), 0.22 * k) @ R(rng.uniform(0, 2 * PI), "Z"))
+
+
+def m_roadblock_junk(B):
+    """The road (the side a car comes from) is +y; see m_jersey_barrier."""
+    m_jersey_barrier(_At(B, T(-2.5, 0.0, 0) @ R(0.03, "Z")), road="rb_face")
+    m_jersey_barrier(_At(B, T(2.5, 0.05, 0) @ R(-0.04, "Z")), road="rb_face")
+    # the gap: three drums, a tyre dropped on the middle one
+    for (x, y, yaw), (skin, lid) in zip(((-0.62, 0.05, 0.4), (0.02, -0.1, 2.0), (0.64, 0.08, 4.1)),
+                                        (("drum_redw", "drum_lidr"), ("drum_skin", "drum_lid"), ("drum_red", "drum_lidr"))):
+        m_oil_drum(_At(B, T(x, y, 0) @ R(yaw, "Z")), skin, lid, 18)
+    _tyre(B, T(0.04, -0.12, 0.985) @ R(0.3, "Y"))
+    # across its road side: two posts against the barriers' ends and two planks crossed on them
+    for x in (-0.98, 0.99):
+        B.add(_plank((x, 0.46, 0.0), (x, 0.46, 1.2), 0.1, 0.08, 1))
+    B.add(_plank((-1.1, 0.54, 0.22), (1.1, 0.54, 1.08), 0.18, 0.04, 2))
+    B.add(_plank((-1.1, 0.58, 1.12), (1.1, 0.58, 0.2), 0.18, 0.04, 0))
+    # behind: two pallets stood up against the drums, a loose board leant on them
+    for x, y, yaw in ((-0.5, -0.5, 0.04), (0.58, -0.56, -0.05)):
+        _pallet(_At(B, T(x, y, 0) @ R(PI + yaw, "Z") @ R(PI / 2 + 0.14, "X") @ T(0, 0.5, -0.144)))
+    B.add(_plank((0.95, -0.95, 0.0), (0.75, -0.62, 1.35), 0.12, 0.03, 2, face=(0, -1, 0)))
+    # tyres stacked at the barriers' ends, behind and in front
+    _stack(B, -1.32, -0.66, 3, 760)
+    _stack(B, 1.36, -0.64, 2, 761)
+    _stack(B, -1.5, 0.72, 2, 762)
+    _tyre(B, T(1.65, 0.72, 0.345) @ R(math.radians(14), "X") @ R(PI / 2, "X") @ T(0, 0, -0.11))
+
+
+def _rb_face(U, V, w, h):
+    """A roadblock barrier's road face: its concrete under red and white hazard stripes painted on the diagonal,
+    sun-faded, chipped back to the concrete, the road's dust over their foot."""
+    sub = _jb_side(U, V, w, h)
+    H_, W_ = U.shape
+    wm, hm = JB["L"], JB["H"]
+    x, z = U * wm, V * hm
+    q = (x + z) / 0.3
+    f = q - np.floor(q)
+    red = (np.floor(q) % 2 == 0)[..., None]
+    col = np.where(red, np.array((0.62, 0.24, 0.17), np.float32), np.array((0.72, 0.7, 0.64), np.float32))
+    keep = C._ss(0.4, 0.44, C.fbm(H_, W_, wm / 0.6, hm / 0.6, 752, 5)) * (0.55 + 0.45 * C.pnoise(H_, W_, wm / 1.2, 1, 753))
+    edge = C._ss(0.0, 0.03, np.minimum(f, 1 - f) * 0.3)
+    area = C._ss(0.06, 0.1, z) * C._ss(0.79, 0.76, z)
+    sub = C._blend(sub, area * keep, col * (0.85 + 0.15 * edge[..., None]), 0.6)
+    return C._blend(sub, C._ss(0.32, 0.05, z) * C._ss(0.4, 0.7, C.fbm(H_, W_, wm / 0.15, 4, 754, 3)), (0.45, 0.4, 0.34), 0.6)
+
+
+def _rb_tread(U, V, w, h):
+    """A tyre's tread, once round (2.17 m) by across it (0.17 m): blocks between zigzag lateral grooves and two round
+    it, the rubber greyed by road dust."""
+    H_, W_ = U.shape
+    x, y = U * 2.17, V * 0.17
+    lat = np.abs(((x + 0.012 * np.abs(y / 0.17 - 0.5) * 4) / 0.035) % 1.0 - 0.5)
+    circ = np.minimum(np.abs(y - 0.057), np.abs(y - 0.113))
+    groove = np.maximum(C._ss(0.36, 0.44, lat), C._ss(0.007, 0.004, circ))
+    sub = np.ones(U.shape + (3,), np.float32) * np.array((0.1, 0.1, 0.105), np.float32)
+    sub = C._blend(sub, C._ss(0.4, 0.7, C.fbm(H_, W_, 30, 3, 748, 3)), (0.3, 0.27, 0.24), 0.35)
+    return C._mul(sub, groove, (0.4, 0.4, 0.4), 0.9)
+
+
+def _rb_wall(U, V, w, h):
+    """Its sidewall, seen flat (0.7 m across): dark rubber, a moulded ring, dust settled on the upper face."""
+    H_, W_ = U.shape
+    r = np.hypot(U - 0.5, V - 0.5) * 0.7
+    sub = np.ones(U.shape + (3,), np.float32) * np.array((0.095, 0.095, 0.1), np.float32)
+    sub = C._mul(sub, C._ss(0.004, 0.0015, np.abs(r - 0.3)), (1.6, 1.6, 1.6), 0.5)
+    return C._blend(sub, C._ss(0.45, 0.75, C.fbm(H_, W_, 8, 8, 749, 3)), (0.33, 0.3, 0.27), 0.45)
+
+
 # ---------------------------------------------------------------- specs
 SPECS = {
     "oil_drum": Spec("oil_drum", "Oil Drum", "prop", m_oil_drum, (0.62, 0.62, 0.98, 0.0), atlas=1024,
@@ -621,4 +879,17 @@ SPECS = {
                      tiles=[("wm_blade", 256, 96, _galv((0.64, 0.64, 0.62), 441, 0.42)),
                             ("wm_vane", 256, 224, _galv((0.64, 0.64, 0.62), 443, 0.35, 0.8))],
                      footprint=(3.0, 3.0), centre=(0.0, 0.0)),      # the tower's feet on the origin, not the tail
+    "jersey_barrier": Spec("jersey_barrier", "Jersey Barrier", "barrier", m_jersey_barrier, (JB["L"], 0.61, JB["H"], 0.0),
+                           atlas=1024, tiles=[("jb_side", 768, 204, _jb_side), ("jb_end", 96, 128, _jb_end)],
+                           footprint=(JB["L"], 0.61)),
+    "roadblock_junk": Spec("roadblock_junk", "Roadblock", "barrier", m_roadblock_junk, (8.0, 2.0, 1.4, 0.0), atlas=2048,
+                           tiles=[("jb_side", 768, 204, _jb_side), ("rb_face", 768, 204, _rb_face), ("jb_end", 96, 128, _jb_end),
+                                  ("drum_skin", 512, 256, _drum_skin), ("drum_lid", 128, 128, _drum_lid),
+                                  ("drum_red", 512, 256, _drum_wrap((0.5, 0.17, 0.13), rust=0.5)),
+                                  ("drum_redw", 512, 256, _drum_wrap((0.55, 0.16, 0.12), band=(0.8, 0.78, 0.72), rust=0.4)),
+                                  ("drum_lidr", 128, 128, lambda U, V, w, h: _drum_lid(U, V, w, h, (0.5, 0.17, 0.13))),
+                                  ("rb_tread", 512, 48, _rb_tread), ("rb_wall", 192, 192, _rb_wall),
+                                  ("rb_wood", 96, 400, C.planks((0.56, 0.46, 0.34), (0.3, 1.25), 750, board=0.1,
+                                                                grey=0.5, gaps=0.2, nails=False))],
+                           footprint=(8.0, 2.0)),
 }

@@ -2,12 +2,15 @@
   "name": "jersey_barrier",
   "kit": "route66",
   "display_name": "Jersey Barrier",
-  "size": [3.0, 0.8, 0.6],
+  "size": [3.202, 0.868, 0.61],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.305]
   },
-  "triangles": 252,
-  "footprint": [3.0, 0.6],
+  "triangles": 460,
+  "footprint": [3.05, 0.61],
   "category": "barrier",
-  "solid": true
+  "solid": true,
+  "texture": "jersey_barrier_color",
+  "method": "parts"
 }

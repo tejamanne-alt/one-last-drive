@@ -281,31 +281,43 @@ namespace OneLastDrive.Game
     public sealed class Horizon
     {
         private const float Radius = 50f;
+        private static readonly int ColorId = Shader.PropertyToID("_HorizonColor");
         private readonly GameObject _go;
         private readonly float _baseY;
+        private readonly HorizonPlan.Layer[] _layers;
+        private readonly Material[] _mats;
 
         public Horizon(Landscape land, LandColors colors, LookPreset look, Transform parent)
         {
             _baseY = land.BaseY;
             _go = new GameObject("Horizon");
             _go.transform.SetParent(parent, false);
-            var layers = HorizonPlan.For(land.Def);
-            for (int li = 0; li < layers.Length; li++)
+            _layers = HorizonPlan.For(land.Def);
+            _mats = new Material[_layers.Length];
+            for (int li = 0; li < _layers.Length; li++)
             {
-                var L = layers[li];
-                // The silhouette's own colour: ComicHorizon lights it as the land it stands for, then hazes it.
-                Color target = colors.Silhouettes[Mathf.Min(L.Shade, colors.Silhouettes.Length - 1)];
-                target.a = 1f;
+                var L = _layers[li];
                 var go = new GameObject("Horizon " + Mathf.RoundToInt(L.Dist) + " m");
                 go.transform.SetParent(_go.transform, false);
-                go.AddComponent<MeshFilter>().sharedMesh = Ring(L, target);
+                go.AddComponent<MeshFilter>().sharedMesh = Ring(L);
                 var mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = ComicMaterials.HorizonLayer(li, L.Kind, L.Haze, L.Dist, L.Cell);
+                mr.sharedMaterial = _mats[li] = ComicMaterials.HorizonLayer(li, L.Kind, L.Haze, L.Dist, L.Cell);
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
                 mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
                 mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             }
+            Recolour(colors);
+        }
+
+        /// <summary>
+        /// Each silhouette's own colour (ComicHorizon lights it as the land it stands for, then hazes it), set again as
+        /// the page's light changes (WorldView.ShiftLand).
+        /// </summary>
+        public void Recolour(LandColors colors)
+        {
+            for (int li = 0; li < _layers.Length; li++)
+                _mats[li].SetVector(ColorId, ComicMaterials.Linear(colors.Silhouettes[Mathf.Min(_layers[li].Shade, colors.Silhouettes.Length - 1)]));
         }
 
         public void Follow(Vector3 cam)
@@ -314,15 +326,16 @@ namespace OneLastDrive.Game
             _go.transform.position = new Vector3(cam.x, cam.y + (_baseY - cam.y) * (Radius / 3500f), cam.z);
         }
 
-        private static Mesh Ring(HorizonPlan.Layer L, Color c)
+        private static Mesh Ring(HorizonPlan.Layer L)
         {
             int seg = HorizonPlan.Segments;
             float k = Radius / L.Dist;
             float step = Mathf.PI * 2f / seg * L.Dist;      // metres along the ring at its true distance, per segment
             var v = new List<Vector3>(seg * 4 + 2);
-            var colors = new List<Color>(seg * 4 + 2);
             var uv0 = new List<Vector2>(seg * 4 + 2);
             var uv1 = new List<Vector2>(seg * 4 + 2);
+            var uv2 = new List<Vector4>(seg * 4 + 2);
+            var faces = HorizonPlan.Faces(L);
             var t = new List<int>(seg * 12);
             // A city's buildings stand square: each sample's height held to the next, so the profile steps there.
             // (Joined sample to sample, every setback sloped and the towers drew as rounded bullets; preview, 14 Dec 2026.)
@@ -341,12 +354,13 @@ namespace OneLastDrive.Game
                 float slope = square ? 0f : (H(Mathf.Min(seg, i + 1)) - H(Mathf.Max(0, i - 1))) / (step * ((i > 0 && i < seg) ? 2f : 1f));
                 v.Add(dir * Radius + Vector3.up * (top * k));
                 v.Add(dir * Radius + Vector3.down * (60f * k));
-                colors.Add(c);
-                colors.Add(c);
                 uv0.Add(new Vector2(i / (float)seg, top));
                 uv0.Add(new Vector2(i / (float)seg, -60f));
                 uv1.Add(new Vector2(top, slope));
                 uv1.Add(new Vector2(top, slope));
+                var f = faces[i];
+                uv2.Add(new Vector4(f.X, f.Y, f.Z, f.W));
+                uv2.Add(new Vector4(f.X, f.Y, f.Z, f.W));
             }
             for (int i = 0; i < cols - 1; i++)
             {
@@ -357,9 +371,9 @@ namespace OneLastDrive.Game
             }
             var m = new Mesh { name = "OLD_Horizon" };
             m.SetVertices(v);
-            m.SetColors(colors);
             m.SetUVs(0, uv0);
             m.SetUVs(1, uv1);
+            m.SetUVs(2, uv2);
             m.SetTriangles(t, 0);
             m.bounds = new Bounds(Vector3.zero, Vector3.one * (Radius * 2f + 10f));
             return m;

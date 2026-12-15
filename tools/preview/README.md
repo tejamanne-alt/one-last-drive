@@ -11,14 +11,15 @@ shader code, compiled HLSL to SPIR-V with glslang and to GLSL with SPIRV-Cross, 
   code (the saguaros and the fan palms) in the same format, the palm's three versions tagged as LODs so
   `render_look.py` draws each at the distance the game does.
 - Any page, 1 to 9 (0: the old Springfield), at a main-road distance. The views: `chase` (the default), `high`, `farm`,
-  `tree`, `near <model>`, `prop <model>`, and `panel`: the Panel Run's camera as `SideRig.Rail` places it, the car where
+  `tree`, `near <model>`, `prop <model> [metres back]`, and `panel`: the Panel Run's camera as `SideRig.Rail` places it, the car where
   the frame has it, at the frame's lens (render at the page's end to compare with its colour-script frame); and
   `side`: a side-on page's camera as `SideRig.Rail` places it while driving (21 m out, its standing lens), for the
   background behind the car; and `bend`: a side-on page's trackside camera through the bend round that spot, as
   SideRig stands it, looking down on the car and the road (how page 5's land over its road was found); and `drone`
   and `crane`: those shots' cameras as `ShotCamera.Pose` places them (the crane half way up), to judge the land and
-  the road from above; and `shot <road_ahead|car_rear|car_wide>`: a comic page's shot as `CutscenePlayer` poses it
-  round the car, at its lens (at End − 2, the page after the road; docs/STORY.md).
+  the road from above; and `shot <road_ahead|car_rear|car_wide|skyline>`: a comic page's shot as `CutscenePlayer` poses it
+  round the car, at its lens (at End − 2, the page after the road; docs/STORY.md); and `look <bearing>`: the horizon
+  at that bearing (degrees clockwise from north) from 30 m over the car, for a far ring the road never faces.
   `PREVIEW_TIME=Dawn` draws it at another hour (a page that shifts its look, as page 7 to dawn).
 - `render_look.py` draws the view as the game does, at the phone's resolution (2868 x 1320): the sky
   (`ComicSkyPaint.cginc`), the land (`ComicGroundPaint.cginc`), the road (`ComicRoadPaint.cginc`) and the models (as

@@ -44,6 +44,10 @@ static class LandPreview
             look = Palette.Lerp(look, Palette.For(def.LookTo, def.LookToTime),
                 Math.Clamp((mainS - def.LookFromS) / Math.Max(1f, def.LookToS - def.LookFromS), 0f, 1f));
         var colors = Palette.Land(def);
+        // ... and the land's colours with it, as WorldView.ShiftLand eases them.
+        if (def.LookTo != null)
+            colors = Palette.Lerp(colors, Palette.Land(def, def.LookToTime),
+                Math.Clamp((mainS - def.LookFromS) / Math.Max(1f, def.LookToS - def.LookFromS), 0f, 1f));
 
         // Cal's car in the right-hand lane; the chase camera is placed behind it by render_look.py, as ChaseCamera
         // places it. The other views set their own eye.
@@ -88,16 +92,17 @@ static class LandPreview
         }
         if (a.Length > 4 && a[3] == "prop")
         {
-            // The level's own prop of that model (the diner, the gas station), from part way to it off the road: to
-            // judge the building itself.
+            // The level's own prop of that model (the diner, the gas station), from part way to it off the road (16 m
+            // back along it, or the metres given): to judge the building itself.
             var pp = def.Props.Find(q => q.Model == a[4]);
+            float pback = a.Length > 5 ? float.Parse(a[5], CultureInfo.InvariantCulture) : 16f;
             if (pp != null)
             {
                 var path = def.Track.Paths[pp.Path];
                 var pc = path.WorldAt(pp.S, pp.D);
-                var from = path.WorldAt(pp.S - 16f, pp.D * 0.45f);
+                var from = path.WorldAt(pp.S - pback, pp.D * 0.45f);
                 eye = new Vector3(from.X, def.Track.PropGround(new Vector2(from.X, from.Z), land.Height) + 1.7f, from.Z);
-                at = new Vector3(pc.X, def.Track.PropGround(new Vector2(pc.X, pc.Z), land.Height) + 3.5f, pc.Z);
+                at = new Vector3(pc.X, def.Track.PropGround(new Vector2(pc.X, pc.Z), land.Height) + MathF.Min(3.5f, pback * 0.2f), pc.Z);
             }
         }
         float hfov = 64f;
@@ -166,6 +171,14 @@ static class LandPreview
             eye = car - fwd * 160f + side * 60f + new Vector3(0f, 95f, 0f);
             at = car + fwd * 420f;
         }
+        if (a.Length > 4 && a[3] == "look")
+        {
+            // The horizon at one bearing (degrees clockwise from north, as HorizonPlan counts them), from 30 m over the car:
+            // to judge a far ring the road never faces (page 9's coast range, 15 Dec 2026).
+            float b = float.Parse(a[4], CultureInfo.InvariantCulture) * MathF.PI / 180f;
+            eye = car + new Vector3(0f, 30f, 0f);
+            at = eye + new Vector3(MathF.Sin(b), -0.02f, MathF.Cos(b)) * 1000f;
+        }
         if (a.Length > 4 && a[3] == "shot")
         {
             // A comic page's outside shot as CutscenePlayer.Shot poses it round the car (road_ahead, car_rear, car_wide), at
@@ -174,8 +187,20 @@ static class LandPreview
             float vfov = a[4] == "car_rear" ? 44f : a[4] == "car_wide" ? 42f : 50f;
             if (a[4] == "car_rear") { eye = car - fwd * 9f + right * 2.5f + Vector3.UnitY * 2.2f; at = car + fwd * 6f + Vector3.UnitY * 0.8f; }
             else if (a[4] == "car_wide") { eye = car + right * 9f + fwd * 4f + Vector3.UnitY * 1.6f; at = car + Vector3.UnitY * 0.8f; }
+            else if (a[4] == "skyline" && def.Land.SkylineTo > def.Land.SkylineFrom)
+            {
+                // The city and its smoke across the frame (page 1's first panel), as CutscenePlayer poses it; drawn
+                // here at the phone's shape, so the panel is the middle band of it.
+                float from = def.Land.SkylineFrom, to = def.Land.SkylineTo;
+                if (look.Smoke.z > 0.5f) { from = MathF.Min(from, look.Smoke.x); to = MathF.Max(to, look.Smoke.y); }
+                float b = (from + to) * 0.5f * MathF.PI / 180f;
+                var dir = new Vector3(MathF.Sin(b), 0f, MathF.Cos(b));
+                eye = car - dir * 4f + Vector3.UnitY * 12f;
+                at = eye + dir * 100f + Vector3.UnitY * 12f;
+                hfov = Math.Clamp(to - from + 12f, 50f, 90f);
+            }
             else { eye = car - fwd * 3f + Vector3.UnitY * 6f; at = car + fwd * 60f + Vector3.UnitY; }
-            hfov = 2f * MathF.Atan(MathF.Tan(vfov * 0.5f * MathF.PI / 180f) * 2868f / 1320f) * 180f / MathF.PI;
+            if (a[4] != "skyline") hfov = 2f * MathF.Atan(MathF.Tan(vfov * 0.5f * MathF.PI / 180f) * 2868f / 1320f) * 180f / MathF.PI;
         }
         if (a.Length > 3 && (a[3] == "drone" || a[3] == "crane"))
         {
@@ -327,6 +352,10 @@ static class LandPreview
             if (i > 0) sb.Append(',');
             sb.Append("{\"dist\":").Append(F(L.Dist)).Append(",\"kind\":").Append(L.Kind).Append(",\"haze\":").Append(F(L.Haze)).Append(",\"cell\":").Append(F(L.Cell)).Append(",\"color\":").Append(C(colors.Silhouettes[Math.Min(L.Shade, colors.Silhouettes.Length - 1)])).Append(",\"h\":[");
             for (int j = 0; j < L.Height.Length; j++) { if (j > 0) sb.Append(','); sb.Append(F(L.Height[j])); }
+            sb.Append("],\"faces\":[");
+            var fc = HorizonPlan.Faces(L);
+            for (int j = 0; j < fc.Length; j++)
+                sb.Append(j > 0 ? ",[" : "[").Append(F(fc[j].X)).Append(',').Append(F(fc[j].Y)).Append(',').Append(F(fc[j].Z)).Append(',').Append(F(fc[j].W)).Append(']');
             sb.Append("]}");
         }
         sb.Append("],\"models\":[");

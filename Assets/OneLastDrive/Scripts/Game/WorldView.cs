@@ -41,7 +41,7 @@ namespace OneLastDrive.Game
 
         // The land past the road (LandView.cs): its plan, colours, tiles to the horizon and the horizon itself.
         private Landscape _land;
-        private LandColors _landColors;
+        private LandColors _landColors, _landFrom, _landTo;   // now; the page's own light; the light it turns to (LevelDef.LookTo)
         private LandTerrain _terrain;
         private Horizon _horizon;
         private SceneryView _scenery;
@@ -74,7 +74,8 @@ namespace OneLastDrive.Game
             System.Func<float, float, float> ground = (x, z) => def.Track.PropGround(new N.Vector2(x, z), _land.Height);
             _scenery = new SceneryView(plan, ground, def.Time == TimeOfDay.Night, PlantProps(ground));
             BuildStreets(towns);
-            _landColors = Palette.Land(def);
+            _landColors = _landFrom = Palette.Land(def);
+            _landTo = def.LookTo != null ? Palette.Land(def, def.LookToTime) : null;
             BindLand();
             // The land's tiles leave a hole along the highway where the strip beside the road is drawn finely.
             _terrain = new LandTerrain(_land, _landColors, _root, ComicMaterials.Ground(0f), def.Track.Main.BoundsHalfWidth + 44f);
@@ -126,6 +127,18 @@ namespace OneLastDrive.Game
             // The land's reach by tier: the far tiles are cheap, but there's no use drawing past the haze.
             if (_terrain != null) _terrain.MaxDistance = _landTier <= GraphicsTier.Low ? 1500f : (_landTier == GraphicsTier.Medium ? 2200f : 2600f);
             _scenery?.SetTier(_landTier);
+        }
+
+        /// <summary>
+        /// The land's colours a share t of the way into the light the page turns to (DriveSession.ShiftLook; page 7's night
+        /// into first light): the ground's own and the horizon's.
+        /// </summary>
+        public void ShiftLand(float t)
+        {
+            if (_landTo == null) return;
+            _landColors = Palette.Lerp(_landFrom, _landTo, t);
+            LandPainter.Bind(_land, _landColors, Mathf.Max(0, _landTier), _def.Time == TimeOfDay.Night);
+            _horizon?.Recolour(_landColors);
         }
 
         public void Bind(LevelSim sim)
@@ -201,9 +214,15 @@ namespace OneLastDrive.Game
         /// A still frame (the panel's freeze, the pause menu, a failed run, the salvage check): the instanced scenery
         /// queued again as it stands, nothing built, dropped or moved. It is queued afresh every frame, so a frame
         /// without Tick draws no corn, grass or trees (in the Unity check of 30 Nov 2026 the frozen panel stood the
-        /// diner on a bare field).
+        /// diner on a bare field). The horizon's rings are centred on the eye, as they are each frame of the drive: a
+        /// comic panel's camera 12 m over the roofs, with the rings 50 m round the chase camera below it, saw them sunk
+        /// 11 degrees, and page 1's towers stood below the houses (checker's story run, 15 Dec 2026).
         /// </summary>
-        public void Hold(Vector3 cameraPos) => _scenery.Render(cameraPos, Time.time);
+        public void Hold(Vector3 cameraPos)
+        {
+            _horizon.Follow(cameraPos);
+            _scenery.Render(cameraPos, Time.time);
+        }
 
         /// <summary>How far the camera is from a chunk's road and roadside, metres (0 inside).</summary>
         private float Gap(int c, Vector3 cam) =>
