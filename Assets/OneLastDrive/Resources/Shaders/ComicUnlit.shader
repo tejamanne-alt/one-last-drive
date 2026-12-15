@@ -1,6 +1,6 @@
 // One Last Drive: unlit vertex-colour shader for decals, particles and glows.
 // One shader, configured per material by ComicMaterials:
-//   Unlit(c)      opaque, polygon offset for ground decals (oil slicks, paint)
+//   Unlit(c)      opaque, polygon offset for ground decals (the oil slick has its own, ComicOil)
 //   FX            alpha blend, a soft smoke texture (smoke, dust); FXChip the same with a radial falloff (debris)
 //   FXRain        FXChip faded out nearer than 2 m (the rain's streaks)
 //   FXAdditive    additive, a soft flame texture (fire, the boost flame, fireballs); writes alpha so the post glow

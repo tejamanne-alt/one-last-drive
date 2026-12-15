@@ -322,6 +322,29 @@ namespace OneLastDrive.Game.Rendering
 
         private static Material _wire;
 
+        /// <summary>
+        /// An oil slick's meshes drawn with ComicOil: a lit film over the road, glossy, hiding it only where the oil
+        /// pools (drawn opaque, the drone and crane saw a black mound: diag/channel, 15 Dec 2026). Their own maps stay
+        /// in the renderer's block, set when the model was spawned. Left as ComicToon if the shader can't run here.
+        /// </summary>
+        public static void UseOil(GameObject root)
+        {
+            EnsureGlobals();
+            if (_oil == null)
+            {
+                var shader = LoadShader("ComicOil", "OneLastDrive/ComicOil");
+                if (shader == null || shader.name != "OneLastDrive/ComicOil") return;
+                _oil = new Material(shader) { name = "ComicOil" };
+            }
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                r.sharedMaterial = _oil;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+        }
+
+        private static Material _oil;
+
         /// <summary>The material a model's part draws with: its leaves ("Leaves", "Leaves.LOD1"...) with Foliage, the rest Toon.</summary>
         public static Material For(string partName) => partName != null && partName.StartsWith("Leaves") ? Foliage : Toon;
 

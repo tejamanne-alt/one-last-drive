@@ -1008,7 +1008,10 @@ def _slick_r(a, seed=41):
 
 def _slick(U, V, w, h):
     """The oil: near black where it's deep, browner as it thins to the rim, a thin film's colours where it's thinnest,
-    a darker soaked edge, wet gloss over the pool, duller where it has soaked into the road."""
+    a darker soaked edge, wet gloss over the pool, duller where it has soaked into the road. Its fourth map is how much
+    of the road it hides (the surface map's red; ComicOil lays the oil over the road by it): nearly all of it in the
+    pool at the heart, three-fifths where it has spread thin, a darker tide line along the soaked edge. Drawn opaque, the
+    whole spread printed as one solid black mound from the drone and the crane (diag/channel, 15 Dec 2026)."""
     X, Y = (U - 0.5) * 3.0, (V - 0.5) * 3.0
     a = np.arctan2(Y, X)
     rho = np.hypot(X, Y) / _slick_r(a)
@@ -1029,7 +1032,8 @@ def _slick(U, V, w, h):
     col = col * (1 - fm[..., None] * 0.5) + film * (fm[..., None] * 0.5)
     col = C._mul(col, C._ss(0.94, 1.0, rho), (0.5, 0.46, 0.42), 0.8)
     rough = 0.07 + 0.05 * n + 0.25 * C._ss(0.85, 1.0, rho)
-    return col, rough, np.zeros(U.shape, np.float32)
+    hide = 0.93 - 0.33 * C._ss(0.3, 0.85, rho + 0.25 * (n - 0.5)) + 0.24 * C._ss(0.9, 1.0, rho)
+    return col, rough, np.zeros(U.shape, np.float32), hide
 
 
 def m_oil_slick_decal(B):
