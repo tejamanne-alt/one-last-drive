@@ -97,6 +97,8 @@ namespace OneLastDrive.Game
         // DIAG: instances submitted to RenderMeshInstanced since the last read, every frame (the performance comparison).
         public static long DiagDrawn;
         public static long DiagDrawnRead() { long n = DiagDrawn; DiagDrawn = 0; return n; }
+        public static long DiagTris;   // DIAG: triangles submitted by the instanced scenery since the last read
+        public static long DiagTrisRead() { long n = DiagTris; DiagTris = 0; return n; }
 
         /// <summary>DIAG (look captures only): the plan's pieces per kind, and each kind's parts, materials and LODs.</summary>
         private void LogKinds(SceneryPlan plan)
@@ -402,6 +404,7 @@ namespace OneLastDrive.Game
                             for (int i = 0; i < count; i++) if (Vector3.Distance(cam, new Vector3(arr[i].m03, arr[i].m13, arr[i].m23)) < 40f) st[1]++;
                         }
                         DiagDrawn += count;   // DIAG
+                        DiagTris += count * (long)(part.Mesh.GetIndexCount(part.Submesh) / 3);   // DIAG
                         for (int start = 0; start < count; start += Batch)
                             Graphics.RenderMeshInstanced(rp, part.Mesh, part.Submesh, arr, Mathf.Min(Batch, count - start), start);
                     }

@@ -468,6 +468,7 @@ namespace OneLastDrive.Game
                 else session.Update(Time.captureDeltaTime, false);
                 float t1 = Time.realtimeSinceStartup;
                 long drawn = SceneryView.DiagDrawnRead();
+                long sceneryTris = SceneryView.DiagTrisRead();
                 float sNow = session.Sim.Player.Loc.MainS;
                 bool want = everyM <= 0f && allFrom.Count < 2;
                 if (FloatArg("-driveEveryF", 0f) > 0f) want = f % (int)FloatArg("-driveEveryF", 30f) == 0;
@@ -496,6 +497,7 @@ namespace OneLastDrive.Game
                 var b = session.Sim.Player;
                 var vpo = cam.WorldToViewportPoint(session.PlayerView.transform.position + Vector3.up * 0.6f);
                 Debug.Log($"[DriveDiag] {name} f={f} t={f / 30f:F2} s={b.Loc.MainS:F1} d={b.Loc.D:F1} kmh={b.ForwardSpeed * 3.6f:F0} holding={session.Sim.HoldingAtOverlook} stargazing={session.Sim.Stargazing} camPitch={Mathf.DeltaAngle(0f, cam.transform.eulerAngles.x):F2} camYaw={cam.transform.eulerAngles.y:F1} carY={vpo.y:F4} carX={vpo.x:F4} carZ={vpo.z:F1} drawn={drawn} updateMs={(t1 - t0) * 1000f:F1} renderMs={(t2 - t1) * 1000f:F0}");
+                if (f % 30 == 0) TriDiag(name, f, drawn, sceneryTris);   // DIAG: after the timing
             }
         }
 
@@ -761,6 +763,33 @@ namespace OneLastDrive.Game
                 Resources.UnloadAsset(c);
             }
             Debug.Log($"[VoiceCheck] {n} keys: {missing} missing, {stereo} not mono, {badLen} off by > 0.05 s (worst {worst:F3} s), {badLoad} not CompressedInMemory");
+        }
+
+        // DIAG: triangles this frame. Instanced scenery: what SceneryView submitted (before the GPU's culling). Renderers:
+        // those Unity drew for any camera this frame (isVisible, so shadow casters count too).
+        private static readonly Dictionary<Mesh, long> _triCache = new Dictionary<Mesh, long>();
+        private static long MeshTris(Mesh m)
+        {
+            if (m == null) return 0;
+            if (_triCache.TryGetValue(m, out var t)) return t;
+            t = 0; for (int i = 0; i < m.subMeshCount; i++) t += m.GetIndexCount(i) / 3;
+            return _triCache[m] = t;
+        }
+        private void TriDiag(string name, int f, long drawn, long sceneryTris)
+        {
+            long rTris = 0, rVerts = 0; int rCount = 0;
+            foreach (var mr in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {
+                if (!mr.enabled || !mr.isVisible) continue;
+                var mf = mr.GetComponent<MeshFilter>(); var m = mf != null ? mf.sharedMesh : null; if (m == null) continue;
+                rTris += MeshTris(m); rVerts += m.vertexCount; rCount++;
+            }
+            foreach (var sr in FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None))
+            {
+                if (!sr.enabled || !sr.isVisible || sr.sharedMesh == null) continue;
+                rTris += MeshTris(sr.sharedMesh); rVerts += sr.sharedMesh.vertexCount; rCount++;
+            }
+            Debug.Log($"[TriDiag] {name} f={f} sceneryInstances={drawn} sceneryTris={sceneryTris} renderers={rCount} rendererTris={rTris} rendererVerts={rVerts} total={sceneryTris + rTris}");
         }
 
         // -diagVoiceRun N: N frames of the level from where it starts, not drawn, logging every voice line it says.
