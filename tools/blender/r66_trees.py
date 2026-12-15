@@ -68,7 +68,7 @@ def bark(name, across=2):
 def clusters(name, rng, card, n, spray=0.6, grow=1.0, tone=None, **kw):
     """The two cluster pictures (512 px) for a `card`-metre card: n sprays from the sheet (each quarter `spray` metres
     across, as its prompt asked; `grow` scales them, for twigs, which have no size of their own) fanned from a twig;
-    `tone` (gain, saturation) takes their colour to a leaf's (photo_lib.tone)."""
+    `tone` (gain, saturation[, tint]) takes their colour to a leaf's (photo_lib.tone)."""
     pieces, px = sheet(name)
     scale = 512 * spray / card / (px / 2) * grow
     out = [P.cluster(pieces, 512, scale, rng, n, **kw) for _ in range(2)]
@@ -529,8 +529,12 @@ def build_sagebrush():
     (bush_leaves: small oval leaves on wiry grey-brown stems)."""
     global SAGE_ATLAS
     rng = np.random.default_rng(7)
+    # The leaves toned down and turned a little green, to the dark olive of frame 8's creosote: at the sheet's own khaki
+    # (#7A6940, hue 43) page 8's sun and grade lit them to mustard pompoms, (137,95,52) from the high camera at 1500 m
+    # (preview, 15 Dec 2026). The cottonwood's leaves had the same fall (above).
     SAGE_ATLAS = paint_atlas(rng, bark("tree_dead_bark", across=1),
-                             clusters("bush_leaves", rng, 0.5, 3, grow=0.62, fan=45, root=(0.5, 0.93), spread=0.06))
+                             clusters("bush_leaves", rng, 0.5, 3, grow=0.62, tone=(0.6, 0.62, (0.8, 1.0, 0.9)), fan=45,
+                                      root=(0.5, 0.93), spread=0.06))
     K.reset_scene()
     crown_c, crown_r = (0.0, 0.0, 0.75), (0.95, 0.9, 0.55)
     start = [(0.0, 0.0, 0.0), (0.0, 0.0, 0.12)]

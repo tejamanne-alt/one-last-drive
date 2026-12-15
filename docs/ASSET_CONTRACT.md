@@ -198,7 +198,8 @@ alpha-cut cards. Their leaves, twigs, bark, corn plants and grasses are the owne
 `art/references/nature/` and the ground group's tufts): keyed off their magenta, the part-magenta edges pulled to the
 plant's own colour and the image tool's pink cast taken back to straw and copper, the sprays fanned into clusters at
 their real size, the barks made seamless (`tools/textures/photo_lib.py`); the cottonwood's leaves toned to a summer
-cottonwood's mid green (the look test found them pale yellow-olive under the low sun). The rules they add:
+cottonwood's mid green (the look test found them pale yellow-olive under the low sun), and the bush's to a
+creosote's dark olive (page 8's sun lit them as mustard pompoms; [LEARNINGS G86](LEARNINGS.md)). The rules they add:
 
 - **Parts.** `Body` is the wood (ComicToon, textured). `Leaves` are the cards (ComicFoliage: alpha cut at 0.5,
   rising to all cut within 0.6 m of the camera and along the line from the camera to the car (1.6 m either side,

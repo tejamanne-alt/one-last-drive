@@ -10,7 +10,8 @@ Texture tools that work from the owner's reference photographs.
   the plant round it, its cover from where it lies between that and the magenta, pinks taken back to straw and
   copper), `quarters` and `columns` (a sheet's four pieces and their feet), `stand`, `cluster` and `row` (a piece in
   a card's cell; sprays fanned from a twig at their real size; a run of a corn row), `tone` (a cut-out's light and
-  colour strength scaled in linear light, for leaves lit brighter and yellower than a leaf is). A model's colour map:
+  colour strength scaled in linear light, and its channels by a tint to turn its hue, for leaves lit brighter and
+  yellower than a leaf is). A model's colour map:
   `finish_atlas` (the clear pixels' colour filled from the leaves round them, the bark strip made clear so it can't
   bleed into the far picture beside it). `tools/blender/r66_trees.py` builds the trees', shrub's, corn's and grasses'
   cards with it.

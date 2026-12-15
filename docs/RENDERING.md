@@ -178,7 +178,8 @@ preview again. What was off, and what changed:
   own length (`ComicSkyPaint.cginc`). The preview draws the game's river of stars along it too (it drew none).
 - **The cottonwoods were pale yellow-olive** (Level 3 at 700 m, b* off): their leaf photos are lit brighter and
   yellower (L* 54, b* 40) than L2's trees (L* 40, b* 14). They are toned to a summer cottonwood's mid green at the
-  source (`photo_lib.tone`, `r66_trees.py`). A sun's glow spread up the sky is kept close to the horizon too.
+  source (`photo_lib.tone`, `r66_trees.py`). The bush's leaves had the same fall on page 8, khaki to mustard; they are
+  toned darker and turned a little green, to frame 8's dark olive creosote (LEARNINGS G86). A sun's glow spread up the sky is kept close to the horizon too.
 
 | Frame | Match | Close | Off |
 | --- | --- | --- | --- |

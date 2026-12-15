@@ -292,13 +292,13 @@ def _srgb(c):
     return np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
 
 
-def tone(rgba, gain, sat):
+def tone(rgba, gain, sat, tint=(1.0, 1.0, 1.0)):
     """The cut-out's colour with its light scaled by `gain` and its colour's strength by `sat` about its own grey, in
-    linear light (so a leaf's shading keeps its proportions). Its clear pixels' colour goes the same way, so the mips
-    stay in step."""
+    linear light (so a leaf's shading keeps its proportions), then each channel by `tint` (to turn a hue). Its clear
+    pixels' colour goes the same way, so the mips stay in step."""
     lin = _lin(rgba[..., :3])
     y = (lin @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
-    out = (y + (lin - y) * sat) * gain
+    out = (y + (lin - y) * sat) * gain * np.asarray(tint, np.float32)
     return np.concatenate([_srgb(out), rgba[..., 3:]], -1).astype(np.float32)
 
 
