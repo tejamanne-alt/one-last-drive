@@ -826,10 +826,14 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float3 viewG = float3(V.x * c - V.z * s, V.x * s + V.z * c, V.y);
     float stand = OLD_ValueNoise(g / 26.0 + 3.3) * 0.7 + OLD_ValueNoise(g / 7.0 + 1.9) * 0.3;
     float thr = lerp(lerp(0.5, 1.15, stand), lerp(0.8, 1.1, stand), grassy) * rowC.w;
-    // Seen low, a bush is drawn as its share of the ground (a ball seen from 40 degrees up is the lowest the cells
-    // allow: lower still it would draw as a squashed stain), the single bushes thinning out rather than fading to
-    // ghosts; close by, where the ground's photo shows, the scenery's own bushes stand instead.
-    float upright = 1.0 - saturate((aniso - 2.4) / 1.2);
+    // Seen lower than the cells let a bush be drawn standing (OLD_ScrubCell's longest slant: 40 degrees up in the
+    // desert, 53 on the coast), a bush is drawn as its share of the ground, the single bushes thinning out rather than
+    // fading to ghosts; close by, where the ground's photo shows, the scenery's own bushes stand instead. A small one,
+    // a few dozen pixels across, may be seen lower: squashed, it doesn't show. (Cut at 25 degrees up whatever their
+    // size, the big bushes seen from between were drawn as from 40 and squashed flat: green lily pads round page 8's
+    // trackside camera, 8 m up; preview, 15 Dec 2026.)
+    float slantK = length(viewG.xy) / max(viewG.z, 0.05) / OLD_ScrubCell(grassy).w;
+    float upright = 1.0 - smoothstep(1.0, 1.25, slantK / lerp(1.0, 1.8, smoothstep(0.015, 0.03, foot)));
     float avgW = max(bushFine, (1.0 - upright) * (1.0 - pnear));
     // None on the highway's verge, a town's ground, its lawns or bare rock: they thin out at their edges, laid over the
     // finished ground (fading under the verge's paint they drew as ghosts of discs). The desert's verge keeps some: it

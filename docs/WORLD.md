@@ -92,7 +92,9 @@ On tight bends:
     darker low down. A bush under eight pixels across fades out, gone at four (the print inks anything that small and
     dark as a solid speck), and from 7 to 20 cm a pixel the bushes hand over to their share of the ground: the
     flatter the view, the more they cover, up to two thirds, as standing bushes hide the ground between them. Seen
-    lower than about 40 degrees, the bushes are their share at any distance. The footprint is taken along the
+    lower than the cells can draw a bush standing (40 degrees up in the desert, 53 on the coast), the bushes are their
+    share, and close by, where the ground's photo shows, the scenery's own bushes stand instead; a small one, a few
+    dozen pixels across, holds down to about 25 degrees, where its squash doesn't show (LEARNINGS G80). The footprint is taken along the
     ground's longer axis: along one axis only, a road running with the grid seen side-on measured near at every
     distance, and the scrub drew as streaks. Cleared in towns, on lawns and on bare rock, and on the highway's verge but
     for the desert's, where it thins to about two thirds.
