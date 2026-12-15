@@ -891,6 +891,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* find a page's parts the same way everywhere, and when pages are renumbered, search for every id made from the old numbers.
 - *Covers:* all nine pages, headless. Not seen in Unity.
 
+**E14. A short balloon hid the first word of the one under it, and the tails ran out of the frame (15 Dec 2026).**
+- *What:* the checker's story run at 9f374ef, page 3's outro, panel 2: Cal's "She'll get us there." covered "Cal." at the start of the radio's balloon, and the radio's tail was a thin spike from the balloon to the panel's top-right corner and past it. Every other tail pointed down out of the panel's foot, although the speaker was in the shot. In June's close-ups her sketchbook, held edge-on at her side, was a red bar cut by the frame.
+- *Why:* the balloons were stacked up from the panel's foot, each raised by its own height times its place, so a short balloon over a tall one came down on it. The first said was the lowest, against reading order. The tails were aimed at fixed points: 20 px under the panel for a speaker, outside its top corner for the radio.
+- *Fix:* `CutscenePlayer.Balloons` sizes every balloon first and stacks them by their real heights, the first said highest. Each balloon stands over its speaker's mouth, found from the panel's camera when the shot is taken (`Mouth`), and its tail points at it, 38 px at most. A speaker out of the shot gets a short tail down toward the car, and the radio a short zigzag kept inside the frame. Close-ups show June's sketchbook only when she draws.
+- *Rule:* lay out text boxes from their measured sizes, never from one box's size times its index. Point a tail at what speaks, and keep it short and inside the panel.
+- *Covers:* every comic page's panels. Compiled; not yet seen in Unity: check l3_outro panel 2 and a two_shot.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

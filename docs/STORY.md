@@ -43,8 +43,13 @@ A run with a Bond under a page's `MinBond` doesn't see that page (`Cutscenes.For
 - **The voices.** Each panel slides in, then its caption is read by the narrator and its balloons are said by their
   speakers, one after another. Each balloon appears as it's said, so the words are never read ahead of the voice. A
   panel holds until its last word, or for its `Hold` time if that is longer. A tap moves on and cuts the voice.
-- **Radio.** A voice heard over the radio (`Say(..., radio: true)`) has a pale-blue balloon with its tail pointing up
-  and out to the set, and its clip is made through the radio.
+- **Balloons.** A panel's balloons stand in the order they're said, the first highest, each spaced by its own height so
+  none covers another: at the foot of a close-up of Cal or June, at the head of a shot of the car. Each stands over its
+  speaker where the shot shows them, and its tail is short (38 px at most) and points at their mouth, found from the
+  panel's camera; a speaker out of the shot gets a short tail down toward the car (`CutscenePlayer.Balloons`). June holds her
+  sketchbook only in `june_sketch`.
+- **Radio.** A voice heard over the radio (`Say(..., radio: true)`) has a pale-blue balloon with a short ink zigzag up
+  and out toward the panel's nearer side, and its clip is made through the radio.
 
 ## The rules the pages keep
 
