@@ -389,7 +389,9 @@ static class LandPreview
         for (int i = 0; i < models.Count; i++) { if (i > 0) sb.Append(','); sb.Append('"').Append(models[i]).Append('"'); }
         sb.Append("],\"baseY\":").Append(F(land.BaseY)).Append('}');
         File.WriteAllText(Path.Combine(outDir, "view.json"), sb.ToString());
-        Console.WriteLine($"{def.Title} at {mainS} m: {keys.Count} tiles");
+        int landTris = 0;
+        for (int i = 0; i < keys.Count; i++) landTris += ground[i].T.Count / 3;
+        Console.WriteLine($"{def.Title} at {mainS} m: {keys.Count} tiles, {landTris} land triangles");
     }
 
     static void WriteGround(string path, List<GroundData> parts)

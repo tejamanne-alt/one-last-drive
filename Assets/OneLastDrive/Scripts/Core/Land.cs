@@ -1134,6 +1134,51 @@ namespace OneLastDrive.Core
 
         private HashSet<long> _canyonCells;
 
+        /// <summary>
+        /// Whether a square of ground may hold a desert mesa's cliff (MesaTiers), so the land's tiles there are cut fine
+        /// enough to keep it sheer (LandTiles), judged in 32 m cells as they are first asked for. A cliff rises up to 52 m
+        /// over 8 m; in the 32 and 64 m cells the land had from 800 m out, at most one vertex lay on its foot or rim, and
+        /// page 8's buttes stood as pointed tents and its mesas' ledges as smudges (preview, page 8 at 700 m, 15 Dec
+        /// 2026; owner, 14 Dec 2026: "Don't miss the details of each asset").
+        /// </summary>
+        public bool NearMesaCliff(float x0, float z0, float size)
+        {
+            if (!Mesas) return false;
+            int i0 = (int)Math.Floor(x0 / MesaCell), i1 = (int)Math.Floor((x0 + size - 0.01f) / MesaCell);
+            int j0 = (int)Math.Floor(z0 / MesaCell), j1 = (int)Math.Floor((z0 + size - 0.01f) / MesaCell);
+            for (int j = j0; j <= j1; j++)
+                for (int i = i0; i <= i1; i++)
+                    if (MesaCliffCell(i, j)) return true;
+            return false;
+        }
+
+        private const float MesaCell = 32f;
+        private readonly Dictionary<long, bool> _mesaCells = new Dictionary<long, bool>();
+        private readonly Dictionary<long, float> _butteCorners = new Dictionary<long, float>();
+
+        /// <summary>A 32 m cell on or near a mesa tier's cliff: ButteNoise at its corners, widened by their spread (a
+        /// cell's breadth of rise each way, for the cliff's band and the noise bending inside), brackets a tier's rim;
+        /// out on the low plain (SnapToCliff's own rule). (Its corners are shared with its neighbours: the noise costs a
+        /// search for the nearest road.)</summary>
+        private bool MesaCliffCell(int i, int j)
+        {
+            long key = CellKey(i, j);
+            if (_mesaCells.TryGetValue(key, out bool cliff)) return cliff;
+            float a = ButteCorner(i, j), b = ButteCorner(i + 1, j), c = ButteCorner(i, j + 1), d = ButteCorner(i + 1, j + 1);
+            float lo = MathX.Min(MathX.Min(a, b), MathX.Min(c, d)), hi = MathX.Max(MathX.Max(a, b), MathX.Max(c, d));
+            float w = MathX.Max(hi - lo, 0.002f);
+            if (Scarp((i + 0.5f) * MesaCell, (j + 0.5f) * MesaCell) <= 0.5f)
+                foreach (var t in MesaTiers) cliff |= lo - w <= t.Rim && hi + w >= t.Rim;
+            return _mesaCells[key] = cliff;
+        }
+
+        private float ButteCorner(int i, int j)
+        {
+            long key = CellKey(i, j);
+            if (!_butteCorners.TryGetValue(key, out float m)) _butteCorners[key] = m = ButteNoise(i * MesaCell, j * MesaCell);
+            return m;
+        }
+
         private static long CellKey(int i, int j) => ((long)i << 32) ^ (uint)j;
 
         private HashSet<long> CanyonCells()

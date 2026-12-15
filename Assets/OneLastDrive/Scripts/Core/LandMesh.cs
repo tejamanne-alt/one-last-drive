@@ -61,6 +61,7 @@ namespace OneLastDrive.Core
         public readonly int MaxLevel;
         private readonly Landscape _land;
         private readonly float _holeReach;
+        private readonly Dictionary<long, bool> _steps = new Dictionary<long, bool>();   // a tile holds a cliff (Collect)
 
         public LandTiles(Landscape land, float holeReach, float maxReach = 3000f)
         {
@@ -110,10 +111,21 @@ namespace OneLastDrive.Core
             float dz = MathX.Max(0f, MathX.Max(z0 - c.Y, c.Y - (z0 + size)));
             float dist = MathX.Sqrt(dx * dx + dz * dz);
             if (dist > reach) return;
-            // A canyon's walls are cut finer than their distance asks (Landscape.NearCanyon): 4 m cells out to 320 m, 8 m
-            // out to 800 m, so the cap rock stands sheer; at 16 m cells its cliffs melted into humps (14 Dec 2026).
-            bool canyon = size > MinLeaf && dist < (size > MinLeaf * 2f ? 800f : 320f) && _land.NearCanyon(x0, z0, size);
-            if (level < MaxLevel && (dist < size * SplitK || canyon))
+            // A canyon's walls and a desert mesa's cliffs are cut finer than their distance asks (Landscape.NearCanyon,
+            // NearMesaCliff), so a vertex lies on each step's foot and on its rim (SnapToCliff): 4 m cells out to 320 m
+            // (the canyon's), 8 m out to 800 m, 16 m out to 1.8 km. At 16 m cells the canyon's cliffs melted into humps
+            // (14 Dec 2026); past 800 m, in 32 and 64 m cells, its walls and the buttes stood as striped tents (preview,
+            // page 8 at 470 and 700 m, 15 Dec 2026). Asked once a tile, and only of one its distance leaves whole: asked
+            // of every tile, the root's thousands of cells included, it took a millisecond each time the camera moved 8 m.
+            bool split = dist < size * SplitK;
+            float want = dist < 320f ? MinLeaf : dist < 800f ? 2f * MinLeaf : dist < 1800f ? 4f * MinLeaf : float.MaxValue;
+            if (!split && level < MaxLevel && size > want)
+            {
+                long k = Key(level, ix, iz);
+                if (!_steps.TryGetValue(k, out split))
+                    _steps[k] = split = _land.NearCanyon(x0, z0, size) || (size > 2f * MinLeaf && _land.NearMesaCliff(x0, z0, size));
+            }
+            if (level < MaxLevel && split)
             {
                 for (int b = 0; b < 2; b++)
                     for (int a = 0; a < 2; a++)
