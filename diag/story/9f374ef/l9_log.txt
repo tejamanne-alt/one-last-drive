@@ -1,0 +1,56 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/story86/l9/frames
+[StoryDiag] audio ready=True after 27.3 s; output 48000 Hz, Stereo, driver caps Stereo
+[StoryLayout] l9_intro page 0 'Hand-off' panel 0 road_ahead (0.02,0.03,0.96,0.40) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l9_intro page 0 'Hand-off' panel 1 car_wide (0.02,0.46,0.46,0.51) inside=True caption=True balloons=1 radio=0
+[StoryLayout] l9_intro page 0 'Hand-off' panel 2 watch:2@16:45 (0.52,0.46,0.46,0.51) inside=True caption=True balloons=0 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_969893df CLIP len=7.41 "San Bernardino. Sunday, 16:45. The Stratos's engine dies for good in front of a dead dealership."
+[StoryDiag] shot l9_intro_p0_n0_in.png
+[StoryDiag] shot l9_intro_p0_n0_full.png
+[StoryTime] l9_intro page 0 panel 0: 8.50 s (ends 8.50; last line ends 7.87; +0.6 rule OK)
+[VoiceDiag] t=8.93 Narrator narrator_767f2e2d CLIP len=3.83 "On the lot: a Vance Thoroughbred. Cal's first car was a Vance."
+[StoryDiag] shot l9_intro_p0_n1_in.png
+[VoiceDiag] t=13.03 Cal cal_24c83f1a CLIP len=1.61 "Then I'll finish in one."
+[StoryDiag] shot l9_intro_p0_n1_full.png
+[StoryTime] l9_intro page 0 panel 1: 6.80 s (ends 15.30; last line ends 14.67; +0.6 rule OK)
+[VoiceDiag] t=15.73 Narrator narrator_a9a826f7 CLIP len=2.40 "June crosses out the 7 and writes 2."
+[StoryDiag] shot l9_intro_p0_n2_in.png
+[StoryDiag] shot l9_intro_p0_n2_full.png
+[StoryTime] l9_intro page 0 panel 2: 3.47 s (ends 18.77; last line ends 18.16; +0.6 rule OK)
+[StoryTime] l9_intro page 0 'Hand-off': 18.77 s
+[StoryTime] l9_intro: whole cutscene 18.77 s
+[StoryLayout] l9_outro page 0 'The Pier' panel 0 car_wide (0.02,0.03,0.96,0.40) inside=True caption=True balloons=1 radio=1
+[StoryLayout] l9_outro page 0 'The Pier' panel 1 two_shot (0.02,0.46,0.38,0.51) inside=True caption=False balloons=2 radio=0
+[StoryLayout] l9_outro page 0 'The Pier' panel 2 sketchbook (0.43,0.46,0.55,0.51) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l9_outro page 1 'Years later' panel 0 road_ahead (0.02,0.03,0.96,0.45) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l9_outro page 1 'Years later' panel 1 cal_driving (0.02,0.51,0.46,0.46) inside=True caption=False balloons=1 radio=0
+[StoryLayout] l9_outro page 1 'Years later' panel 2 car_rear (0.52,0.51,0.46,0.46) inside=True caption=True balloons=0 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_f1ffcfa5 CLIP len=3.57 "At the end of the pier, Dr. Ellis Park's crew had kept the boat."
+[StoryDiag] shot l9_outro_p0_n0_in.png
+[VoiceDiag] t=4.27 Park park_c68c80c3 CLIP len=3.71 "June Okafor? We've been waiting a long time for you."
+[StoryDiag] shot l9_outro_p0_n0_full.png
+[StoryTime] l9_outro page 0 panel 0: 8.63 s (ends 8.63; last line ends 8.01; +0.6 rule OK)
+[VoiceDiag] t=9.07 June june_63e161dc CLIP len=0.89 "Are you coming?"
+[StoryDiag] shot l9_outro_p0_n1_in.png
+[VoiceDiag] t=10.23 Cal cal_fcff1e34 CLIP len=2.44 "Somebody has to drive you home after."
+[StoryDiag] shot l9_outro_p0_n1_full.png
+[StoryTime] l9_outro page 0 panel 1: 4.70 s (ends 13.33; last line ends 12.70; +0.6 rule OK)
+[VoiceDiag] t=13.77 Narrator narrator_ed490446 CLIP len=6.79 "June's last drawing: the whole road, Chicago to the sea. In the corner, the watch, and its strip of tape: 0."
+[StoryDiag] shot l9_outro_p0_n2_in.png
+[StoryDiag] shot l9_outro_p0_n2_full.png
+[StoryTime] l9_outro page 0 panel 2: 7.87 s (ends 21.20; last line ends 20.59; +0.6 rule OK)
+[StoryTime] l9_outro page 0 'The Pier': 21.20 s
+[VoiceDiag] t=21.63 Narrator narrator_9f5386ec CLIP len=2.60 "Years later, June drives Cal down the coast."
+[StoryDiag] shot l9_outro_p1_n0_in.png
+[StoryDiag] shot l9_outro_p1_n0_full.png
+[StoryTime] l9_outro page 1 panel 0: 3.70 s (ends 24.90; last line ends 24.27; +0.6 rule OK)
+[VoiceDiag] t=25.33 Cal cal_c96f9812 CLIP len=1.65 "You drive like a grandma."
+[StoryDiag] shot l9_outro_p1_n1_in.png
+[StoryDiag] shot l9_outro_p1_n1_full.png
+[StoryTime] l9_outro page 1 panel 1: 3.23 s (ends 28.13; last line ends 27.02; +0.6 rule OK)
+[VoiceDiag] t=28.57 Narrator narrator_5b4321f4 CLIP len=1.60 "She grins. "A fast one.""
+[StoryDiag] shot l9_outro_p1_n2_in.png
+[StoryDiag] shot l9_outro_p1_n2_full.png
+[StoryTime] l9_outro page 1 panel 2: 3.63 s (ends 31.77; last line ends 30.20; +0.6 rule OK)
+[StoryTime] l9_outro page 1 'Years later': 10.57 s
+[StoryTime] l9_outro: whole cutscene 31.77 s
+[LookCapture] done: 0 frames, 0 failed

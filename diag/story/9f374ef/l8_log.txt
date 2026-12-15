@@ -1,0 +1,38 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/story86/l8/frames
+[StoryDiag] audio ready=True after 26.7 s; output 48000 Hz, Stereo, driver caps Stereo
+[StoryLayout] l8_intro page 0 'The watch' panel 0 road_ahead (0.02,0.03,0.96,0.40) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l8_intro page 0 'The watch' panel 1 watch:7@11:15 (0.02,0.46,0.46,0.51) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l8_intro page 0 'The watch' panel 2 cal_driving (0.52,0.46,0.46,0.51) inside=True caption=False balloons=1 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_b56cda65 CLIP len=8.11 "I-17, down off the plateau. Sunday, 11:15. The Syndicate holds I-40, so it's south, into the desert."
+[StoryDiag] shot l8_intro_p0_n0_in.png
+[StoryDiag] shot l8_intro_p0_n0_full.png
+[StoryTime] l8_intro page 0 panel 0: 9.20 s (ends 9.20; last line ends 8.57; +0.6 rule OK)
+[VoiceDiag] t=9.63 Narrator narrator_dcc19f6b CLIP len=2.17 "Cal's watch, and June's tape under it."
+[StoryDiag] shot l8_intro_p0_n1_in.png
+[StoryDiag] shot l8_intro_p0_n1_full.png
+[StoryTime] l8_intro page 0 panel 1: 3.43 s (ends 12.63; last line ends 11.84; +0.6 rule OK)
+[VoiceDiag] t=13.07 Cal cal_e5be749a CLIP len=2.86 "Hold on to something. It's downhill from here."
+[StoryDiag] shot l8_intro_p0_n2_in.png
+[StoryDiag] shot l8_intro_p0_n2_full.png
+[StoryTime] l8_intro page 0 panel 2: 3.93 s (ends 16.57; last line ends 15.96; +0.6 rule OK)
+[StoryTime] l8_intro page 0 'The watch': 16.57 s
+[StoryTime] l8_intro: whole cutscene 16.57 s
+[StoryLayout] l8_outro page 0 'The desert' panel 0 car_wide (0.02,0.03,0.96,0.40) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l8_outro page 0 'The desert' panel 1 cal_driving (0.02,0.46,0.46,0.51) inside=True caption=True balloons=1 radio=0
+[StoryLayout] l8_outro page 0 'The desert' panel 2 sketch:8 (0.52,0.46,0.46,0.51) inside=True caption=True balloons=0 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_c23360e0 CLIP len=4.28 "Phoenix by two. Then I-10 west, six hundred kilometres of desert."
+[StoryDiag] shot l8_outro_p0_n0_in.png
+[StoryDiag] shot l8_outro_p0_n0_full.png
+[StoryTime] l8_outro page 0 panel 0: 5.37 s (ends 5.37; last line ends 4.75; +0.6 rule OK)
+[VoiceDiag] t=5.80 Narrator narrator_63413ef4 CLIP len=4.98 "Bishop's people held the Colorado River bridge. Cal took the old road through Blythe."
+[StoryDiag] shot l8_outro_p0_n1_in.png
+[VoiceDiag] t=11.03 Cal cal_a504ef33 CLIP len=3.12 "Hold on. Nobody's driven this road in a year."
+[StoryDiag] shot l8_outro_p0_n1_full.png
+[StoryTime] l8_outro page 0 panel 1: 9.43 s (ends 14.80; last line ends 14.18; +0.6 rule OK)
+[VoiceDiag] t=15.23 Narrator narrator_a0280a46 CLIP len=3.54 "June drew the saguaros, and the long scrape down the car's side."
+[StoryDiag] shot l8_outro_p0_n2_in.png
+[StoryDiag] shot l8_outro_p0_n2_full.png
+[StoryTime] l8_outro page 0 panel 2: 4.63 s (ends 19.43; last line ends 18.80; +0.6 rule OK)
+[StoryTime] l8_outro page 0 'The desert': 19.43 s
+[StoryTime] l8_outro: whole cutscene 19.43 s
+[LookCapture] done: 0 frames, 0 failed
