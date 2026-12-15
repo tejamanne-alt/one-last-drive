@@ -1,0 +1,20 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/story88/l5o/frames
+[StoryDiag] audio ready=True after 73.8 s; output 48000 Hz, Stereo, driver caps Stereo
+[StoryLayout] l5_outro page 0 'The Photograph' panel 0 car_wide (0.02,0.03,0.96,0.40) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l5_outro page 0 'The Photograph' panel 1 cal_driving (0.02,0.46,0.46,0.51) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l5_outro page 0 'The Photograph' panel 2 sketch:5 (0.52,0.46,0.46,0.51) inside=True caption=True balloons=0 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_c0e25557 CLIP len=2.75 "Past Amarillo, the Kestrel ran on its rims."
+[StoryDiag] shot l5_outro_p0_n0_in.png
+[StoryDiag] shot l5_outro_p0_n0_full.png
+[StoryTime] l5_outro page 0 panel 0: 3.83 s (ends 3.83; last line ends 3.22; +0.6 rule OK)
+[VoiceDiag] t=4.27 Narrator narrator_445ca886 CLIP len=3.44 "He put the photo back in the visor. He didn't hide it this time."
+[StoryDiag] shot l5_outro_p0_n1_in.png
+[StoryDiag] shot l5_outro_p0_n1_full.png
+[StoryTime] l5_outro page 0 panel 1: 4.53 s (ends 8.37; last line ends 7.74; +0.6 rule OK)
+[VoiceDiag] t=8.80 Narrator narrator_63d8d694 CLIP len=3.48 "June drew the station. In the corner, a girl with a frown."
+[StoryDiag] shot l5_outro_p0_n2_in.png
+[StoryDiag] shot l5_outro_p0_n2_full.png
+[StoryTime] l5_outro page 0 panel 2: 4.57 s (ends 12.93; last line ends 12.31; +0.6 rule OK)
+[StoryTime] l5_outro page 0 'The Photograph': 12.93 s
+[StoryTime] l5_outro: whole cutscene 12.93 s
+[LookCapture] done: 0 frames, 0 failed

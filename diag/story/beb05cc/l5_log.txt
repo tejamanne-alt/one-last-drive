@@ -1,0 +1,20 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/story88/l5/frames
+[StoryDiag] audio ready=True after 38.0 s; output 48000 Hz, Stereo, driver caps Stereo
+[StoryLayout] l5_intro page 0 'Tail-whip' panel 0 road_ahead (0.02,0.03,0.96,0.40) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l5_intro page 0 'Tail-whip' panel 1 cal_driving (0.02,0.46,0.46,0.51) inside=True caption=False balloons=1 radio=0
+[StoryLayout] l5_intro page 0 'Tail-whip' panel 2 june_seat (0.52,0.46,0.46,0.51) inside=True caption=False balloons=1 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_0485ba3e CLIP len=5.76 "Shamrock, Texas. Saturday, 19:20. The tank's on fumes, and the light is going."
+[StoryDiag] shot l5_intro_p0_n0_in.png
+[StoryDiag] shot l5_intro_p0_n0_full.png
+[StoryTime] l5_intro page 0 panel 0: 6.83 s (ends 6.83; last line ends 6.23; +0.6 rule OK)
+[VoiceDiag] t=7.27 Cal cal_3139d017 CLIP len=3.28 "There's a station in Shamrock. If it's still standing."
+[StoryDiag] shot l5_intro_p0_n1_in.png
+[StoryDiag] shot l5_intro_p0_n1_full.png
+[StoryTime] l5_intro page 0 panel 1: 4.37 s (ends 11.20; last line ends 10.58; +0.6 rule OK)
+[VoiceDiag] t=11.63 June june_fe81ad2f CLIP len=1.06 "I'll watch the mirrors."
+[StoryDiag] shot l5_intro_p0_n2_in.png
+[StoryDiag] shot l5_intro_p0_n2_full.png
+[StoryTime] l5_intro page 0 panel 2: 3.23 s (ends 14.43; last line ends 12.72; +0.6 rule OK)
+[StoryTime] l5_intro page 0 'Tail-whip': 14.43 s
+[StoryTime] l5_intro: whole cutscene 14.43 s
+[LookCapture] done: 0 frames, 0 failed

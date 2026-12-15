@@ -1,0 +1,20 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/story88/l1o/frames
+[StoryDiag] audio ready=True after 32.9 s; output 48000 Hz, Stereo, driver caps Stereo
+[StoryLayout] l1_outro page 0 'Pontiac' panel 0 car_rear (0.02,0.03,0.96,0.40) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l1_outro page 0 'Pontiac' panel 1 cal_driving (0.02,0.46,0.46,0.51) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l1_outro page 0 'Pontiac' panel 2 sketch:1 (0.52,0.46,0.46,0.51) inside=True caption=True balloons=0 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_abfc1c77 CLIP len=5.58 "The long way round the city, in the dark. They reached the Pontiac diner after half past ten."
+[StoryDiag] shot l1_outro_p0_n0_in.png
+[StoryDiag] shot l1_outro_p0_n0_full.png
+[StoryTime] l1_outro page 0 panel 0: 6.67 s (ends 6.67; last line ends 6.04; +0.6 rule OK)
+[VoiceDiag] t=7.10 Narrator narrator_e76932c1 CLIP len=4.36 "Cal slept six hours in the front seat. The longest he would sleep all trip."
+[StoryDiag] shot l1_outro_p0_n1_in.png
+[StoryDiag] shot l1_outro_p0_n1_full.png
+[StoryTime] l1_outro page 0 panel 1: 5.43 s (ends 12.10; last line ends 11.49; +0.6 rule OK)
+[VoiceDiag] t=12.53 Narrator narrator_e0e3a72f CLIP len=1.68 "June didn't sleep. She drew."
+[StoryDiag] shot l1_outro_p0_n2_in.png
+[StoryDiag] shot l1_outro_p0_n2_full.png
+[StoryTime] l1_outro page 0 panel 2: 3.63 s (ends 15.73; last line ends 14.24; +0.6 rule OK)
+[StoryTime] l1_outro page 0 'Pontiac': 15.73 s
+[StoryTime] l1_outro: whole cutscene 15.73 s
+[LookCapture] done: 0 frames, 0 failed

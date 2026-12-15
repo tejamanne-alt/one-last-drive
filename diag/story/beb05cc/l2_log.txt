@@ -1,0 +1,21 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/story88/l2/frames
+[StoryDiag] audio ready=True after 30.0 s; output 48000 Hz, Stereo, driver caps Stereo
+[StoryLayout] l2_intro page 0 'Silence' panel 0 car_wide (0.02,0.03,0.96,0.40) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l2_intro page 0 'Silence' panel 1 cal_driving (0.02,0.46,0.46,0.51) inside=True caption=False balloons=1 radio=0
+[StoryLayout] l2_intro page 0 'Silence' panel 2 june_seat (0.52,0.46,0.46,0.51) inside=True caption=True balloons=1 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_926d8176 CLIP len=9.29 "Pontiac, Illinois. Saturday, 06:45. The tank is nearly dry. The diner's pump still works, and the dead are still in its car park."
+[StoryDiag] shot l2_intro_p0_n0_in.png
+[StoryDiag] shot l2_intro_p0_n0_full.png
+[StoryTime] l2_intro page 0 panel 0: 10.37 s (ends 10.37; last line ends 9.75; +0.6 rule OK)
+[VoiceDiag] t=10.80 Cal cal_dd0b2cf7 CLIP len=0.91 "Morning."
+[StoryDiag] shot l2_intro_p0_n1_in.png
+[StoryDiag] shot l2_intro_p0_n1_full.png
+[StoryTime] l2_intro page 0 panel 1: 3.23 s (ends 13.60; last line ends 11.75; +0.6 rule OK)
+[VoiceDiag] t=14.03 Narrator narrator_20e4cd8c CLIP len=0.98 "Not a word."
+[StoryDiag] shot l2_intro_p0_n2_in.png
+[VoiceDiag] t=15.27 Cal cal_55e52b15 CLIP len=1.09 "Suit yourself."
+[StoryDiag] shot l2_intro_p0_n2_full.png
+[StoryTime] l2_intro page 0 panel 2: 3.40 s (ends 17.00; last line ends 16.39; +0.6 rule OK)
+[StoryTime] l2_intro page 0 'Silence': 17.00 s
+[StoryTime] l2_intro: whole cutscene 17.00 s
+[LookCapture] done: 0 frames, 0 failed

@@ -1,0 +1,17 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/story88/l2o/frames
+[StoryDiag] audio ready=True after 43.7 s; output 48000 Hz, Stereo, driver caps Stereo
+[StoryLayout] l2_outro page 0 'First Words' panel 0 two_shot (0.02,0.03,0.96,0.45) inside=True caption=True balloons=2 radio=0
+[StoryLayout] l2_outro page 0 'First Words' panel 1 road_ahead (0.02,0.51,0.96,0.46) inside=True caption=True balloons=0 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_dab02963 CLIP len=3.20 "I-55 south. Now she'd started, she didn't stop."
+[StoryDiag] shot l2_outro_p0_n0_in.png
+[VoiceDiag] t=3.90 June june_7e1fe36d CLIP len=2.00 "And you hold the wheel like it owes you money."
+[VoiceDiag] t=6.17 Cal cal_20fac6bd CLIP len=0.99 "It does."
+[StoryDiag] shot l2_outro_p0_n0_full.png
+[StoryTime] l2_outro page 0 panel 0: 7.80 s (ends 7.80; last line ends 7.19; +0.6 rule OK)
+[VoiceDiag] t=8.23 Narrator narrator_de9c3563 CLIP len=4.13 "Past St. Louis the rain came in, and the interstate bridges were down."
+[StoryDiag] shot l2_outro_p0_n1_in.png
+[StoryDiag] shot l2_outro_p0_n1_full.png
+[StoryTime] l2_outro page 0 panel 1: 5.20 s (ends 13.00; last line ends 12.39; +0.6 rule OK)
+[StoryTime] l2_outro page 0 'First Words': 13.00 s
+[StoryTime] l2_outro: whole cutscene 13.00 s
+[LookCapture] done: 0 frames, 0 failed

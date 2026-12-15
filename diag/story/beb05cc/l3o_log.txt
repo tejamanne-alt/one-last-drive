@@ -1,0 +1,21 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/story88/l3o/frames
+[StoryDiag] audio ready=True after 45.6 s; output 48000 Hz, Stereo, driver caps Stereo
+[StoryLayout] l3_outro page 0 'Missouri' panel 0 car_wide (0.02,0.03,0.96,0.40) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l3_outro page 0 'Missouri' panel 1 cal_driving (0.02,0.46,0.58,0.51) inside=True caption=False balloons=2 radio=1
+[StoryLayout] l3_outro page 0 'Missouri' panel 2 june_point (0.63,0.46,0.35,0.51) inside=True caption=True balloons=0 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_bf380024 CLIP len=2.43 "The Stallion limped across Missouri, steaming."
+[StoryDiag] shot l3_outro_p0_n0_in.png
+[StoryDiag] shot l3_outro_p0_n0_full.png
+[StoryTime] l3_outro page 0 panel 0: 3.53 s (ends 3.53; last line ends 2.90; +0.6 rule OK)
+[VoiceDiag] t=3.97 Kessler kessler_3e5c582a CLIP len=4.74 "Cal. Storm chasers' garage at Catoosa, past Tulsa. They left a car for you."
+[StoryDiag] shot l3_outro_p0_n1_in.png
+[VoiceDiag] t=8.97 Cal cal_39f5416a CLIP len=1.12 "She'll get us there."
+[StoryDiag] shot l3_outro_p0_n1_full.png
+[StoryTime] l3_outro page 0 panel 1: 7.20 s (ends 10.73; last line ends 10.12; +0.6 rule OK)
+[VoiceDiag] t=11.17 Narrator narrator_9083b658 CLIP len=2.90 "Ahead, the sky over Oklahoma was turning green."
+[StoryDiag] shot l3_outro_p0_n2_in.png
+[StoryDiag] shot l3_outro_p0_n2_full.png
+[StoryTime] l3_outro page 0 panel 2: 4.00 s (ends 14.73; last line ends 14.10; +0.6 rule OK)
+[StoryTime] l3_outro page 0 'Missouri': 14.73 s
+[StoryTime] l3_outro: whole cutscene 14.73 s
+[LookCapture] done: 0 frames, 0 failed

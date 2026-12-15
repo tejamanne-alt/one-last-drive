@@ -1,0 +1,21 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/story88/l8o/frames
+[StoryDiag] audio ready=True after 35.7 s; output 48000 Hz, Stereo, driver caps Stereo
+[StoryLayout] l8_outro page 0 'The desert' panel 0 car_wide (0.02,0.03,0.96,0.40) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l8_outro page 0 'The desert' panel 1 cal_driving (0.02,0.46,0.46,0.51) inside=True caption=True balloons=1 radio=0
+[StoryLayout] l8_outro page 0 'The desert' panel 2 sketch:8 (0.52,0.46,0.46,0.51) inside=True caption=True balloons=0 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_c23360e0 CLIP len=4.28 "Phoenix by two. Then I-10 west, six hundred kilometres of desert."
+[StoryDiag] shot l8_outro_p0_n0_in.png
+[StoryDiag] shot l8_outro_p0_n0_full.png
+[StoryTime] l8_outro page 0 panel 0: 5.37 s (ends 5.37; last line ends 4.75; +0.6 rule OK)
+[VoiceDiag] t=5.80 Narrator narrator_63413ef4 CLIP len=4.98 "Bishop's people held the Colorado River bridge. Cal took the old road through Blythe."
+[StoryDiag] shot l8_outro_p0_n1_in.png
+[VoiceDiag] t=11.03 Cal cal_a504ef33 CLIP len=3.12 "Hold on. Nobody's driven this road in a year."
+[StoryDiag] shot l8_outro_p0_n1_full.png
+[StoryTime] l8_outro page 0 panel 1: 9.43 s (ends 14.80; last line ends 14.18; +0.6 rule OK)
+[VoiceDiag] t=15.23 Narrator narrator_a0280a46 CLIP len=3.54 "June drew the saguaros, and the long scrape down the car's side."
+[StoryDiag] shot l8_outro_p0_n2_in.png
+[StoryDiag] shot l8_outro_p0_n2_full.png
+[StoryTime] l8_outro page 0 panel 2: 4.63 s (ends 19.43; last line ends 18.80; +0.6 rule OK)
+[StoryTime] l8_outro page 0 'The desert': 19.43 s
+[StoryTime] l8_outro: whole cutscene 19.43 s
+[LookCapture] done: 0 frames, 0 failed
