@@ -98,11 +98,16 @@ Shader "OneLastDrive/ComicSky"
                 }
                 else if (_Mode < 1.5)
                 {
-                    // Stars: soft core plus a 4-point sparkle on the bright ones; alpha feeds the glow.
+                    // Stars: soft core plus a 4-point sparkle on the bright ones; alpha feeds the glow. The core is two
+                    // pixels across at half its peak at the least, whatever the quad's size on screen (px: the quad's
+                    // uv a pixel), a little dimmer the more it is widened: a faint star's quad is under six pixels
+                    // across, and its core drew one pixel (Unity check of page 6 at 1,500 m, 15 Dec 2026: no
+                    // one-pixel specks). On a quad big enough it is the core it was, half its peak 0.18 out.
                     float2 uv = i.uv.xy;
                     float r = length(uv);
-                    float core = saturate(1.0 - r * 1.6);
-                    core *= core;
+                    float px = max(fwidth(uv.x), fwidth(uv.y));
+                    float sig = max(0.22, 1.2 * px);
+                    float core = exp(-r * r / (sig * sig)) * (0.22 / sig);
                     float sparkle = max(saturate(1.0 - abs(uv.x) * 7.0) * saturate(1.0 - abs(uv.y)),
                                         saturate(1.0 - abs(uv.y) * 7.0) * saturate(1.0 - abs(uv.x)));
                     float phase = i.uv.z;

@@ -85,23 +85,24 @@ float OLD_SkyFbm3(float3 p, float px, int octaves, float ridge, float gain)
 // The Milky Way's own stars, as a long exposure resolves the band into them: at most one star in each 3D cell of the
 // sky (cell, in radians), there by chance as the band is crowded (crowd 0 to 1), most of them faint. Without them the
 // band was a starless grey glow rising from the horizon and read as smoke (page 6, preview, 15 Dec 2026): the star
-// quads fade out over the lowest 10 degrees, which is most of the sky the chase camera sees. A star sits a fifth of a
-// cell inside its cell's faces and its dot fades out before it reaches them, so a pixel only ever needs its own cell.
-// The dots are two to three pixels across at the least (pxd, a pixel's angle), and a cell too small to hold one that
-// size fades its stars out: no one-pixel specks.
+// quads fade out over the lowest 10 degrees, which is most of the sky the chase camera sees. A star sits three tenths of
+// a cell inside its cell's faces and its dot fades out before it reaches them, so a pixel only ever needs its own cell.
+// The dots are two pixels across at half their peak at the least (pxd, a pixel's angle: sigma 1.2 px), and a cell too
+// small to hold one that size fades its stars out: no one-pixel specks. (At sigma 0.75 px, clipped a fifth of a cell
+// out, the faint ones drew a single pixel: Unity check of page 6 at 1,500 m, 15 Dec 2026.)
 float OLD_SkyBandStars(float3 d, float pxd, float crowd, float cell, float seed)
 {
     float3 c = floor(d / cell);
     float pick = OLD_SkyHash(c + seed);
     if (pick > crowd) return 0.0;
     float3 h = float3(OLD_SkyHash(c + seed + 17.1), OLD_SkyHash(c + seed + 41.7), OLD_SkyHash(c + seed + 73.3));
-    float3 s = normalize((c + 0.2 + 0.6 * h) * cell);
+    float3 s = normalize((c + 0.35 + 0.3 * h) * cell);
     float3 at = s / cell - c;
-    if (min(at.x, min(at.y, at.z)) < 0.2 || max(at.x, max(at.y, at.z)) > 0.8) return 0.0;
+    if (min(at.x, min(at.y, at.z)) < 0.3 || max(at.x, max(at.y, at.z)) > 0.7) return 0.0;
     float b = pow(frac(pick * 7.13 + h.x * 3.7), 3.0);
-    float sigma = pxd * (0.75 + 0.6 * b);
+    float sigma = pxd * (1.2 + 0.5 * b);
     float a = length(d - s);
-    return (0.25 + b) * exp(-a * a / (sigma * sigma)) * smoothstep(0.2 * cell, 0.12 * cell, a) * saturate(0.2 * cell / pxd - 1.5);
+    return (0.2 + b) * exp(-a * a / (sigma * sigma)) * smoothstep(0.3 * cell, 0.2 * cell, a) * saturate(cell / (6.0 * pxd) - 1.0);
 }
 
 // Fractal noise over the cloud layer, each finer octave faded out as its cells get under about two pixels (px: the
