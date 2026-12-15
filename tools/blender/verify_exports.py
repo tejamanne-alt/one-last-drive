@@ -56,10 +56,10 @@ REQUIRED = {
     "june": CHAR_NODES + ["Prop.Sketchbook"],
     "windmill": ["Body", "Rotor"],
     "corn_patch": ["Leaves", "Leaves.LOD1", "Leaves.LOD2"],          # all leaf cards, no wood (r66_trees.py)
-    "verge_grass": ["Leaves", "Leaves.LOD1", "Leaves.LOD2"],
-    "grass_tuft": ["Leaves", "Leaves.LOD1", "Leaves.LOD2"],
-    "prairie_grass": ["Leaves", "Leaves.LOD1", "Leaves.LOD2"],
-    "grass_tuft_prairie": ["Leaves", "Leaves.LOD1", "Leaves.LOD2"],
+    "verge_grass": ["Leaves", "Leaves.LOD2"],                         # no middle version: the game never drew it
+    "grass_tuft": ["Leaves"],                                          # whole to its 70 m reach (r66_trees.grass_run)
+    "prairie_grass": ["Leaves", "Leaves.LOD2"],
+    "grass_tuft_prairie": ["Leaves"],
     "tree_cottonwood": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],
     "tree_dead": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],
     "tree_cedar": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],
