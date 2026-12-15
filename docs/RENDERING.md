@@ -63,7 +63,8 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    the edges in stretches, and across every 8 m or so. In a town the shoulders run to a concrete gutter, and past the
    curb the ground lays out the frontage in the road's own metres: grass strip, walk, lawns and car parks
    (`OLD_PaintFrontage`; [WORLD.md](WORLD.md#the-towns-coretownscs)); the car parks and a city's streets are the road's
-   asphalt photo, not the lot's dirt. Close to the car, the owner's ground photographs
+   asphalt photo, not the lot's dirt, and a town's own streets are laid as roads (`RoadSurface.AddStreet`) and
+   painted as its shoulders are. Close to the car, the owner's ground photographs
    lie over the paint at their real size (below). After rain (`LevelDef.Wet`, pages 3 and 4; the global `_OLD_Wet`,
    set by `ComicMaterials.SetWet` with each page) the blacktop is darker and glossy, drying unevenly, and mirrors the
    sky toward the horizon; long narrow pools stand in the tyre tracks and along the edges, flat mirrors (from above

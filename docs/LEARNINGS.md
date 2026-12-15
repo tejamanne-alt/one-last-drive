@@ -690,6 +690,17 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - Covers: page 3 drone and chase at 1,500 m; page 7 drone at 1,400 m; page 9 drone and chase at 3,000 m; page 2 chase
   and drone at 1,200 m; page 1 high at 2,600 m. Not yet seen in Unity.
 
+**G40. From the drone, a town's side streets were pale slabs beside a painted highway (15 Dec 2026).**
+- What: page 7's drone view showed the cross and back streets between the adobe as flat light-grey strips, without a
+  gutter, a curb, a patch or a crack, a different material from the highway they joined.
+- Why: they were quads of one tone of their own (WorldView's BuildStreets and the preview's streets.bin), built apart
+  from the road and outside its shader, so nothing the road learned reached them.
+- Fix: `RoadSurface.AddStreet` lays each street as road: kind 2 plus its half width, as a town's shoulder, so the road
+  shader paints blacktop from the middle to a concrete gutter pan and a curb top at each side, with the asphalt photo,
+  patches and cracks, and no lines. The game and the preview both build them through it.
+- Rule: anything a player reads as road is drawn by the road's own mesh and shader, never by a stand-in of its own.
+- Covers: page 7 drone and chase at 1,400 m; page 9 high and drone at 3,000 m. Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

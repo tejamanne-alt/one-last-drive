@@ -378,6 +378,10 @@ road carries (`GroundData.Road`, the ground mesh's UV3; `OLD_PaintFrontage`, set
 - a downtown (Springfield, not played): brick along the curb and the walk in 1.5 m squares out to the shop fronts.
 The cross streets run in to the curb, across the walk. It was a bare pale apron of slabs on the land's own grid, at an
 angle to the road on page 7, with gravel shoulders between it and the lanes (LEARNINGS G37).
+The town's own streets, cross and back (`TownPlan.Streets`), are laid as roads too (`RoadSurface.AddStreet`, a
+hand's breadth over the land): blacktop to a 0.45 m concrete gutter pan at each side and a 0.6 m curb top, painted
+by the road shader as a town's shoulder is, with the asphalt photo and no lines. They were flat quads of one tone,
+pale slabs from the drone (LEARNINGS G40).
 
 Down a river channel (the land, above) there is no curb or frontage. The town stands back on the banks past the path
 along the rim (`Landscape.ChannelTownFrom`, from the rim where it is deepest), its cross streets start at the path, and

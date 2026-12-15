@@ -196,8 +196,7 @@ static class LandPreview
         WriteGround(Path.Combine(outDir, "ground.bin"), ground);
 
         // The road, as WorldView lays it (RoadSurface), and the towns' streets as WorldView.BuildStreets lays them.
-        WriteRoad(Path.Combine(outDir, "road.bin"), def, look, land, chunks);
-        WriteStreets(Path.Combine(outDir, "streets.bin"), look, towns, land);
+        WriteRoad(Path.Combine(outDir, "road.bin"), def, look, land, chunks, towns);
         // The bridges over the same stretch, as WorldView builds them chunk by chunk (Core's BridgeFrame).
         WriteBridges(Path.Combine(outDir, "bridges.bin"), def, land, chunks);
         // The rivers' water, as WaterView lays it (RiverDef.Surface).
@@ -343,7 +342,7 @@ static class LandPreview
         foreach (var g in parts) { foreach (int t in g.T) w.Write(t + b); b += g.V.Count; }
     }
 
-    static void WriteRoad(string file, LevelDef def, LookPreset look, Landscape land, List<int> chunks)
+    static void WriteRoad(string file, LevelDef def, LookPreset look, Landscape land, List<int> chunks, TownPlan towns)
     {
         // As WorldView.BuildChunk, chunk by chunk: the main road, and the detours whose stretch falls in it.
         var road = new RoadSurface();
@@ -363,6 +362,7 @@ static class LandPreview
                 if (a >= 0f) road.Add(det, Math.Max(0f, a - 2f), Math.Min(det.Length, b + 2f), false);
             }
         }
+        foreach (var st in towns.Streets) road.AddStreet(st.A, st.B, st.Half, land.Height);
         using var w = new BinaryWriter(File.Create(file));
         w.Write(road.V.Count); w.Write(road.T.Count);
         for (int i = 0; i < road.V.Count; i++)
@@ -417,40 +417,6 @@ static class LandPreview
         }
         using var w = new BinaryWriter(File.Create(file));
         w.Write(v.Count / 7);
-        foreach (float x in v) w.Write(x);
-    }
-
-    static void WriteStreets(string file, LookPreset look, TownPlan towns, Landscape land)
-    {
-        // As WorldView.BuildStreets: tar laid on the land, a hand's breadth up.
-        var v = new List<float>();
-        var tar = look.Asphalt * 1.12f;
-        void Quad(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3)
-        {
-            // Two triangles, wound as the road's (clockwise from above), corner by corner.
-            foreach (var p in new[] { p0, p2, p1, p0, p3, p2 }) { v.Add(p.X); v.Add(p.Y); v.Add(p.Z); v.Add(tar.r); v.Add(tar.g); v.Add(tar.b); }
-        }
-        foreach (var st in towns.Streets)
-        {
-            var dir = st.B - st.A;
-            float len = dir.Length();
-            if (len < 0.5f) continue;
-            dir /= len;
-            var side = new Vector2(dir.Y, -dir.X);
-            int n = Math.Max(1, (int)Math.Ceiling(len / 8f));
-            Vector3 P(float tt, float d)
-            {
-                var q = st.A + dir * (len * tt) + side * d;
-                return new Vector3(q.X, land.Height(q.X, q.Y) + 0.12f, q.Y);
-            }
-            for (int i = 0; i < n; i++)
-            {
-                float t0 = i / (float)n, t1 = (i + 1) / (float)n;
-                Quad(P(t0, -st.Half), P(t0, st.Half), P(t1, st.Half), P(t1, -st.Half));
-            }
-        }
-        using var w = new BinaryWriter(File.Create(file));
-        w.Write(v.Count / 6);
         foreach (float x in v) w.Write(x);
     }
 }
