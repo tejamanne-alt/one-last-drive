@@ -432,9 +432,12 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
   off (page 2, 14 Dec 2026). None in a town, on a detour or cross street, or against the level's own props. Under and
   round them, patches of short grass from a metre past the shoulder out to 11 m, thinning outward, drawn only within
   70 m of the camera: from a car the ground beside
-  the road is grass standing up, which no painting on flat ground can show. Both draw from their own random
-  sequences.
+  the road is grass standing up, which no painting on flat ground can show. The short grass grows in drifts about a
+  dozen metres across, close set, with mown verge and a tuft here and there between: strewn evenly, from page 2's
+  crane every patch stood apart as a pale clump, popcorn on the verge, and the Corn Belt's verge under it was painted
+  the brown of dirt; it is mown grass now (LEARNINGS G101). Both draw from their own random sequences.
   ![The verges before and with the short grass](previews/verge_grass.jpg)
+  ![Page 2's crane before and with the drifts on a grass verge](previews/verge_drifts.jpg)
   ![The trees, corn and verges before and with the owner's photographs](previews/vegetation_photos.jpg)
 - **The cornfields** (`Core/Crops.cs`): in L1 and L10 the corn stands in walls taller than a man; the land's own
   fields are painted on the ground, so along both sides of the main road the first cornfield out (to 600 m) is

@@ -96,7 +96,10 @@ namespace OneLastDrive.Core
             // The short grass: patches 2 m by 1.6 m, about one every 1.8 m along and 1.5 m out, the first a metre past the
             // shoulder's edge (from 0.3 m a patch reached a metre onto the gravel, in front of the side-on camera's lane:
             // page 2, 14 Dec 2026), out to 11 m, thinning outward, from a sequence of its own (so the tall grass above
-            // stays where it was).
+            // stays where it was). In drifts a dozen metres across, close set, the patches overlapping into one cover,
+            // with mown ground between: left out evenly at random, the patches stood apart all along the verge, and
+            // from page 2's crane each was a pale clump with a dark foot, popcorn strewn on the verge (preview, 15 Dec
+            // 2026; owner, 14 Dec 2026: "Don't miss the details of each asset"). A little under the old count in all.
             var rt = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 97);
             for (float s = 1f; s < main.Length - 1f; s += 1.8f)
             {
@@ -104,12 +107,14 @@ namespace OneLastDrive.Core
                 for (int side = -1; side <= 1; side += 2)
                     for (float out_ = 1f; out_ < 11f; out_ += 1.5f)
                     {
-                        if (rt.Chance(0.12f + out_ * 0.03f + shortGap)) continue;      // gaps, more of them further out
-                        float d = side * (edge + out_ + rt.Range(-0.4f, 0.4f));
-                        var w = main.WorldAt(s + rt.Range(-0.7f, 0.7f), d);
-                        if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;
+                        float keep = rt.Value(), dd = rt.Range(-0.4f, 0.4f), ds = rt.Range(-0.7f, 0.7f);
                         float yaw = f.Yaw * MathX.Rad2Deg + rt.Range(0f, 360f), scale = rt.Range(0.7f, 1.25f);
-                        if (!Bridged(s)) pieces.Add(new ScenePiece(low, w.X, w.Z, yaw, scale));
+                        float d = side * (edge + out_ + dd);
+                        var w = main.WorldAt(s + ds, d);
+                        float drift = MathX.SmoothStep(0.32f, 0.68f, Noise.Value2D(w.X * 0.085f, w.Z * 0.085f, 53) * 0.5f + 0.5f);
+                        if (keep > (0.88f - out_ * 0.03f - shortGap) * MathX.Lerp(0.2f, 2.2f, drift)) continue;   // fewer further out
+                        if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;
+                        if (!Bridged(s)) pieces.Add(new ScenePiece(low, w.X, w.Z, yaw, scale * MathX.Lerp(0.8f, 1.1f, drift)));
                     }
             }
             if (desert) pieces.AddRange(Stones(def, main, edge, Clear, across, Bridged));

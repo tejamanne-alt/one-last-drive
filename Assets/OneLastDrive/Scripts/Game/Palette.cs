@@ -126,7 +126,10 @@ namespace OneLastDrive.Game
                 Crop(OneLastDrive.Core.Crop.Plowed, "#7B5B41", "#5C4231", 0.9f, 0.5f);
                 Crop(OneLastDrive.Core.Crop.Pasture, "#A2AA5E", "#849448", 0f, 0.8f);
                 Crop(OneLastDrive.Core.Crop.Fallow, "#A6A266", "#7E8A4C", 0f, 0.9f);
-                c.Verge = Hex("#8C7646"); c.Gravel = Hex("#A89678"); c.Margin = Hex("#7C7E40");   // dry, dark verges (L10 #66472D)
+                // The verge mown grass, a dry olive-tan beside the pasture. Picked from L10's dark sunset verge (#66472D, dense dry
+                // grass in shade) as #8C7646, it tinted the mown-grass photo to the brown of dirt, and from page 2's crane the
+                // short grass stood on it as clumps on bare soil (preview, 15 Dec 2026; LEARNINGS G101).
+                c.Verge = Hex("#8A8450"); c.Gravel = Hex("#A89678"); c.Margin = Hex("#7C7E40");
                 c.Lawn = Hex("#84A04C"); c.Lot = Hex("#9A9282"); c.Wild = Hex("#8A7A58");
                 // The far tree lines lost in the golden haze, as L1's horizon (#B88238 amber), not flat green.
                 c.Silhouettes = new[] { Hex("#6B6A3E"), Hex("#8E7F58"), Hex("#A88E68") };
