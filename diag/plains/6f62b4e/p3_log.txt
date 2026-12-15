@@ -1,0 +1,3 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/plains/p3/frames
+[LookCapture] L3_1500: /home/user/one-last-drive/Builds/LookTest/plains/p3/frames/L3_1500.png
+[LookCapture] done: 1 frames, 0 failed

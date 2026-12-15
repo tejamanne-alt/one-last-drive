@@ -1,0 +1,3 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/plains/p5chase/frames
+[LookCapture] L5_600_a0: /home/user/one-last-drive/Builds/LookTest/plains/p5chase/frames/L5_600_a0.png
+[LookCapture] done: 1 frames, 0 failed

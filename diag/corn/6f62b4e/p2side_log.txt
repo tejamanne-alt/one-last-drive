@@ -1,0 +1,3 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/corn/p2side/frames
+[LookCapture] L2_2391: /home/user/one-last-drive/Builds/LookTest/corn/p2side/frames/L2_2391.png
+[LookCapture] done: 1 frames, 0 failed

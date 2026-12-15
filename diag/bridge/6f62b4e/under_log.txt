@@ -1,0 +1,6 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/bridge/under/frames
+[LookCapture] L9_2010_0: /home/user/one-last-drive/Builds/LookTest/bridge/under/frames/L9_2010_0.png
+[LookCapture] L9_2010_1: /home/user/one-last-drive/Builds/LookTest/bridge/under/frames/L9_2010_1.png
+[LookCapture] L9_2010_2: /home/user/one-last-drive/Builds/LookTest/bridge/under/frames/L9_2010_2.png
+[LookCapture] L9_2010_3: /home/user/one-last-drive/Builds/LookTest/bridge/under/frames/L9_2010_3.png
+[LookCapture] done: 4 frames, 0 failed
