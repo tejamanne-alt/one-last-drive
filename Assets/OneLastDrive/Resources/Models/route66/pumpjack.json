@@ -2,13 +2,13 @@
   "name": "pumpjack",
   "kit": "route66",
   "display_name": "Oil Pumpjack",
-  "size": [1.66, 5.447, 8.77],
+  "size": [1.84, 5.22, 8.77],
   "nodes": {
     "Body": [0.0, 0.0, 0.0],
-    "Front": [0.0, 0.0, 5.314],
-    "Rotor": [0.0, 4.2775, 0.0]
+    "Front": [0.0, 0.0, 5.3505],
+    "Rotor": [0.0, 4.2, 0.0]
   },
-  "triangles": 266,
+  "triangles": 514,
   "footprint": [1.6, 7.2],
   "category": "prop",
   "solid": true,

@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 import bk_geo as G
 import r66_common as C
@@ -304,41 +304,72 @@ def _nacelle(hz, hy):
 
 
 # ---------------------------------------------------------------- the pumpjack
-PJ = {"pivot_z": 4.2, "beam": 7.6}
+PJ = {"pivot_z": 4.2, "beam": 7.6, "shaft": (2.7, 1.25)}
+
+
+def _side(pts, hw, mat):
+    """A plate of outline pts in the side view (y, z), hw either side of x = 0, its edge faces smooth where the
+    outline curves (a horsehead's face)."""
+    bm = prism(pts, -hw, hw, mat, caps=(True, True))
+    xform(bm, Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))))   # (y, z, x) to (x, y, z)
+    bm.normal_update()
+    return bm
 
 
 def m_pumpjack(B):
-    """An oil pumpjack (a nodding donkey): a skid, the samson post's A-frame, the gearbox with its cranks and
-    counterweights at the back, and the walking beam (the Rotor) with its horsehead and bridle over the wellhead."""
+    """An oil pumpjack (a nodding donkey): a skid, the samson post's A-frame, the gearbox on its pedestal with a crank
+    and a counterweight either side, and the walking beam (the Rotor) with the pitman arms down to the cranks and the
+    horsehead over the well, its bridle's two wire ropes over its face to the carrier bar and the polished rod.
+    The horsehead's face is an arc about the beam's bearing, so the ropes leave it plumb over the well at any nod; it
+    was a yellow box (preview close-up, 15 Dec 2026)."""
     pz, bl = PJ["pivot_z"], PJ["beam"]
+    sy, sz = PJ["shaft"]
+    R = bl * 0.5 + 0.95                                        # the bearing to the polished rod
     B.add(box((-0.55, -3.6, 0.0), (0.55, 3.4, 0.35), "lgreen"))
     for sx in (-1, 1):
         B.add(beam((sx * 0.55, -0.9, 0.35), (sx * 0.12, 0.0, pz - 0.2), 0.16, 0.16, "lgreen"))
         B.add(beam((sx * 0.55, 0.9, 0.35), (sx * 0.12, 0.0, pz - 0.2), 0.16, 0.16, "lgreen"))
     B.add(box((-0.3, -0.25, pz - 0.35), (0.3, 0.25, pz - 0.1), "lgalvd"))
-    # the gearbox, its cranks and counterweights
-    B.add(box((-0.6, 2.2, 0.35), (0.6, 3.2, 1.5), "lgreen"))
+    # the gearbox on its pedestal, the crankshaft through it, and a crank either side: an arm and a counterweight
+    # (a ring's sector, as cast) pointing down and back
+    B.add(box((-0.45, sy - 0.45, 0.35), (0.45, sy + 0.45, 0.62), "lgreen"))
+    B.add(cbox2((-0.55, sy - 0.5, 0.62), (0.55, sy + 0.5, sz + 0.42), 0.14, "lgreen"))
+    B.add(tube([(-0.86, sy, sz), (0.86, sy, sz)], 0.09, "lgalvd", 8))
+    ca = math.radians(55.0)                                    # the crank from straight down toward the back
     for sx in (-1, 1):
-        cw = box((-0.08, -0.6, -0.9), (0.08, 0.6, 0.3), "lgalvd")
-        B.add(xform(cw, T(sx * 0.75, 2.7, 1.0) @ R(0.5, "X")))
+        arm = [(sy - 0.14 * math.cos(ca), sz - 0.14 * math.sin(ca)), (sy + 0.14 * math.cos(ca), sz + 0.14 * math.sin(ca)),
+               (sy + 0.62 * math.sin(ca) + 0.1 * math.cos(ca), sz - 0.62 * math.cos(ca) + 0.1 * math.sin(ca)),
+               (sy + 0.62 * math.sin(ca) - 0.1 * math.cos(ca), sz - 0.62 * math.cos(ca) - 0.1 * math.sin(ca))]
+        B.add(xform(_side(arm, 0.05, "lgalvd"), T(sx * 0.70, 0, 0)))
+        seg = [(sy + r * math.sin(ca + w), sz - r * math.cos(ca + w))
+               for r, ws in ((1.05, (-0.42, -0.21, 0.0, 0.21, 0.42)), (0.5, (0.42, -0.42))) for w in ws]
+        B.add(xform(_side(seg, 0.08, "lgreen"), T(sx * 0.70, 0, 0)))
     # the wellhead and its stuffing box
-    B.add(xform(cap_lathe([(0.22, 0.0), (0.22, 0.7), (0.1, 0.8), (0.1, 1.5), (0.0, 1.5)], 10, "lgalvd"), T(0, -bl * 0.5 - 0.95, 0)))
+    B.add(xform(cap_lathe([(0.22, 0.0), (0.22, 0.7), (0.1, 0.8), (0.1, 1.5), (0.0, 1.5)], 10, "lgalvd"), T(0, -R, 0)))
     RB = C.part(B, "Rotor")
-    RB.add(box((-0.18, -bl * 0.5, pz), (0.18, bl * 0.5, pz + 0.45), "lgreen"))
-    # the horsehead: a curved plate over the well end
-    arc = []
-    for k in range(9):
-        a = -0.7 + 1.4 * k / 8
-        arc.append((-bl * 0.5 - 0.1 - 1.3 * math.sin(a + 0.7) * 0.55, pz + 0.2 + 1.3 * math.cos(a) * 0.9 - 0.2))
-    for i in range(len(arc) - 1):
-        (y0, z0), (y1, z1) = arc[i], arc[i + 1]
-        RB.add(bm_from([(-0.3, y0, z0), (0.3, y0, z0), (0.3, y1, z1), (-0.3, y1, z1)], [[0, 1, 2, 3], [3, 2, 1, 0]], "lyellow")[0])
-    RB.add(box((-0.3, -bl * 0.5 - 0.7, pz - 0.6), (0.3, -bl * 0.5 + 0.2, pz + 1.0), "lyellow"))
-    # the bridle down to the polished rod, and the equaliser and pitman arms down to the cranks
-    RB.add(tube([(0, -bl * 0.5 - 0.95, pz - 0.6), (0, -bl * 0.5 - 0.95, 1.6)], 0.03, "lgalvd", 4))
-    RB.add(box((-0.7, bl * 0.5 - 0.6, pz - 0.2), (0.7, bl * 0.5, pz + 0.1), "lgreen"))
+    RB.add(box((-0.18, -bl * 0.5 + 0.3, pz), (0.18, bl * 0.5, pz + 0.45), "lgreen"))
+    # the horsehead: its face an arc of R about the bearing from 12 degrees over the beam to 22 under it, its back
+    # running in to the beam's end
+    arc = [(-R * math.cos(math.radians(a)), pz + R * math.sin(math.radians(a))) for a in range(12, -23, -4)]
+    head = [(-R * math.cos(math.radians(12)) + 0.45, pz + 1.02)] + arc + [(-R + 0.55, pz - 1.6), (-bl * 0.5 + 0.35, pz - 0.05),
+                                                                         (-bl * 0.5 + 0.35, pz + 0.5)]
+    hb = _side(head, 0.3, "lyellow")
+    ls = L(hb)[1]
+    for f in hb.faces:
+        f[ls] = 1 if f.normal.y < -0.85 else 0
+    RB.add(hb)
+    # the bridle: two wire ropes from the head's top over its face, then plumb to the carrier bar; the polished rod
+    # below it to the stuffing box
+    for x in (-0.13, 0.13):
+        rope = [(x, -(R + 0.04) * math.cos(math.radians(a)), pz + (R + 0.04) * math.sin(math.radians(a))) for a in (11, 8, 5, 2, 0)]
+        RB.add(tube(rope + [(x, -R - 0.04, 2.15)], 0.035, "lgalvd", 4))
+    RB.add(box((-0.2, -R - 0.1, 2.05), (0.2, -R + 0.02, 2.17), "lgalvd"))
+    RB.add(tube([(0, -R, 2.05), (0, -R, 1.55)], 0.04, "lgalv", 6))
+    # the equaliser at the beam's back end and the pitman arms down to the cranks' pins
+    RB.add(box((-0.92, bl * 0.5 - 0.6, pz - 0.2), (0.92, bl * 0.5, pz + 0.1), "lgreen"))
+    pin = (sy + 0.55 * math.sin(ca), sz - 0.55 * math.cos(ca))
     for sx in (-1, 1):
-        RB.add(beam((sx * 0.65, bl * 0.5 - 0.3, pz - 0.1), (sx * 0.65, 2.7, 1.2), 0.12, 0.1, "lgalvd"))
+        RB.add(beam((sx * 0.84, bl * 0.5 - 0.3, pz - 0.1), (sx * 0.84, pin[0], pin[1]), 0.12, 0.1, "lgalvd"))
     return RB, (0.0, 0.0, pz)
 
 

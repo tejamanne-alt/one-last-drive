@@ -108,6 +108,9 @@ namespace OneLastDrive.Core.Levels
 
             // ---------------- the garage (1800 - 2400): the Stratos
             k.Building("old_town_garage", GarageS, -9.5f);   // its big blue double doors (2 Dec 2026)
+            // and the workshop behind them, flush with the facade's back: alone, the facade read as a wall standing on an
+            // empty lot (preview close-up, 15 Dec 2026)
+            k.Building("old_town_garage_back", GarageS, -14.7f);
             def.Overlooks.Add(new Overlook { Id = "garage", Name = "The locked garage", S = GarageS, D = -4f, Radius = 30f, Forced = true,
                                              SwapTo = VehicleCatalog.Stratos, Conversation = "l7_garage", Sky = false });
             k.Checkpoint(GarageS + 60f, "The garage");

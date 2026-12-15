@@ -451,7 +451,8 @@ tests, not played). The chase camera; the Stallion.
     behind them (`CoreTests.Page7EndsBesideTheAdobeWallsWithNothingInFront`).
   - It ends 18 m from the car's lane, 1.6 m up, with a 60-degree lens, so the car is small beside the walls. The car
     is at 0.6 across, its wheels 0.18 up.
-- **Old Town is adobe** (the owner's models, 2 Dec 2026): the lanes lined with adobe houses and walls with blue doors by turns, the panel's houses with yards between, the town behind in adobe (`Towns.cs`, for any desert town), and the locked garage's front with its blue double doors (`old_town_garage`).
+- **Old Town is adobe** (the owner's models, 2 Dec 2026): the lanes lined with adobe houses and walls with blue doors by turns, the panel's houses with yards between, the town behind in adobe (`Towns.cs`, for any desert town), and the locked garage's front with its blue double doors (`old_town_garage`), a workshop running 9 m back behind it
+  (`old_town_garage_back`, 15 Dec 2026: alone, the front was a wall on an empty lot).
 - **Old Town's buildings, 14 Dec 2026.** The Unity tour found the owner's adobe house repeated the length of the
   lanes. Four Pueblo Revival buildings from the kit (`tools/blender/r66_town.py`) now stand between the owner's house
   and wall, each side of the lane in its own order (`Level07OldTown.Row`), and in the town behind:

@@ -631,6 +631,33 @@ def adobe_house(W, D, H, flip=False, horno=True, portal=True):
     return fn
 
 
+def m_garage_back(B):
+    """The workshop behind Old Town's garage front (the owner's Meshy facade, old_town_garage): the facade stood alone,
+    a wall 1.5 m deep on an empty lot (preview close-up, 15 Dec 2026). Its walls run back 9 m under parapets lower than
+    the facade's top (4.2 m), so from the road it is all one building: a small high window either side, a back door and
+    window under vigas, canales off the sides, a swamp cooler and a stovepipe on the roof."""
+    W, D, H = 8.5, 9.0, 3.55
+    x0, x1 = -W / 2, W / 2
+    F, Rt, Bk, Lf = _frames(W, D)
+    _pb_wall(B, F, x0, x1, H, [(x0 - 0.03, x1 + 0.03, H + 0.4)])
+    sw = [(D * 0.55, D * 0.55 + 1.0, 1.6, 2.5)]
+    _pb_wall(B, Rt, 0.0, D, H, [(0.0, D - 0.37, H + 0.4)], sw, patches=2)
+    _pb_wall(B, Lf, -D, 0.0, H, [(-D + 0.37, 0.0, H + 0.4)], [(-b, -a, v0, v1) for a, b, v0, v1 in sw], patches=1)
+    bd, bw = (1.2, 2.2, 0.12, 2.2), (-2.6, -1.5, 1.0, 2.2)
+    _pb_wall(B, Bk, x0, x1, H, [(x0 - 0.03, x1 + 0.03, H + 0.45)], [bd, bw], vigas=H - 0.2, patches=1)
+    for o in sw:
+        _pb_window(B, Rt, *o, rows=2, bars=3)
+        _pb_window(B, Lf, -o[1], -o[0], o[2], o[3], rows=2, bars=3)
+    _pb_window(B, Bk, *bw, rows=2)
+    _pb_door(B, Bk, *bd, name="BackDoor")
+    _pb_corners(B, [(x1, D, H + 0.45), (x0, D, H + 0.45)])
+    _pb_canal(B, Rt, D * 0.3, H + 0.08)
+    _pb_canal(B, Lf, -D * 0.7, H + 0.08)
+    _pb_roof(B, x0 + 0.3, x1 - 0.3, 0.3, D - 0.3, H + 0.1)
+    _pb_cooler(B, -1.6, D * 0.6, H + 0.1)
+    B.add(tube([(2.4, D - 1.4, H + 0.1), (2.4, D - 1.4, H + 1.3)], 0.09, "metald", 8))
+
+
 # ---------------------------------------------------------------- specs
 def _recolour(spec, shop_col, sign_col):
     """The store's own shop-front and sign colours: the builder runs with tw_shop and tw_sign set to them."""
@@ -732,6 +759,8 @@ SPECS = {
                             (0.67, 0.45, 0.36), (0.17, 0.29, 0.50)),
     "adobe_casita": _pb_spec("adobe_casita", "Adobe Casita", adobe_house(10.0, 8.5, 3.6), 10.0, 8.5, 3.6, 0.8, 2.0,
                              (0.75, 0.57, 0.40), (0.20, 0.50, 0.49), side=2.6),
+    "old_town_garage_back": _pb_spec("old_town_garage_back", "Old Town Garage Workshop", m_garage_back, 8.5, 9.0, 3.55, 0.45,
+                                     0.0, (0.72, 0.50, 0.38), (0.15, 0.40, 0.45)),
     "adobe_casita_rose": _pb_spec("adobe_casita_rose", "Rose Adobe Casita", adobe_house(9.0, 8.0, 3.4, flip=True, portal=False),
                                   9.0, 8.0, 3.4, 0.8, 0.6, (0.66, 0.43, 0.35), (0.40, 0.27, 0.17), side=2.6),
 }

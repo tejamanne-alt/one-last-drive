@@ -36,7 +36,7 @@ fitted by `tools/blender/meshy_import.py` (sources in `art/meshy/`, see its READ
 | 4 | `power_pole_down`: a fallen pole and its wires | Five, fallen off the verge toward the shoulder, the lanes clear (`Level04Storm.cs`) |
 | 5 | `dust_kings_grader`: the Dust Kings' road grader | The boss's own model (`Vehicles.cs`, `KingsGrader`); its six wheels, blade and ripper cut out so they move |
 | 7 | `adobe_house`, `adobe_wall`: Old Town's adobe | The lanes, by turns (`Walls`), the panel's houses with yards between, and the desert's towns (`Towns.cs`) |
-| 7 | `old_town_garage`: the locked garage's front, its blue double doors | The garage stop (`Level07OldTown.cs`) |
+| 7 | `old_town_garage`: the locked garage's front, its blue double doors | The garage stop (`Level07OldTown.cs`), with the workshop built from parts behind it (`old_town_garage_back`, `tools/blender/r66_town.py`) |
 | 9 | `dealership`: the dead dealership, canopy and pole sign | San Bernardino (`Level09SantaMonica.cs`) |
 | 9 | `palm_tree` | Kept but not placed: at the boulevard's distance it drew as shards. Since 14 Dec 2026 the game draws its own fan palms (`Game/Palm.cs`) |
 | 9 | `pier_deck`, `pier_deck_open`: the timber pier, piles and lamps | Under the road from the bluff (`LevelKit.Sections`; the open variant has the camera side's railing cut away), and the end platform |

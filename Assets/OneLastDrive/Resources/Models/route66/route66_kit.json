@@ -425,7 +425,7 @@
     {
       "name": "pumpjack",
       "display_name": "Oil Pumpjack",
-      "size": [1.66, 5.447, 8.77],
+      "size": [1.84, 5.22, 8.77],
       "footprint": [1.6, 7.2],
       "category": "prop"
     },
@@ -532,6 +532,13 @@
       "display_name": "Rose Adobe Casita",
       "size": [12.3, 4.405, 8.989],
       "footprint": [11.6, 8.6],
+      "category": "building"
+    },
+    {
+      "name": "old_town_garage_back",
+      "display_name": "Old Town Garage Workshop",
+      "size": [10.2, 4.85, 9.534],
+      "footprint": [8.5, 9.0],
       "category": "building"
     },
     {

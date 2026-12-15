@@ -877,6 +877,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* anything natural drawn at one spacing and one size reads as made by hand. Spread it unevenly, vary its size and shade, and draw a feature only on the surfaces where it really shows.
 - *Covers:* every butte, mesa and canyon wall (`OLD_PaintRock`). Seen in the preview at page 8, 2,600 m, from the chase and high cameras. Not yet seen in Unity.
 
+**G62. Page 7's garage was a wall on an empty lot, and page 5's pumpjacks had a box for a head (15 Dec 2026).**
+- *What:* close-ups of the roadside props in the preview. Old Town's locked garage, the owner's Meshy model, stood as a slab 1.5 m deep with open ground behind it. The pumpjack's horsehead was a yellow box, and its skid floated 8 cm off the ground.
+- *Why:* the garage model is only the front: its doors and parapet. It stood alone in the gap left for it in the lane's wall, so its back and sides showed. The pumpjack's builder put a box over its curved plate, and its counterweights, two boxes tipped at the cranks, reached below the skid; the build sets the ground at the lowest point, so it lifted the rest.
+- *Fix:* a workshop built from parts (`old_town_garage_back`, `tools/blender/r66_town.py`) stands flush behind the front, in the same plaster, its parapets under the front's top, with a barred window each side, a back door, canales and a swamp cooler. The pumpjack was rebuilt (`m_pumpjack`, `tools/blender/r66_land.py`): the horsehead's face is an arc about the bearing, the bridle's two ropes run over it to a carrier bar and the polished rod, and the cranks carry cast counterweights clear of the ground. 514 triangles (was 266).
+- *Rule:* a model that is only a front needs the rest of the building behind it wherever it can be seen from the side. And look at the lowest point of every part: the build stands the whole model on it.
+- *Covers:* the garage stop on page 7 and every pumpjack (page 5's oil field and the Oklahoma scenery). Seen in the preview: page 7 at 1,825 m (chase), from beside the garage and from the drone; page 5's pumpjack from the road. Not yet seen in Unity.
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

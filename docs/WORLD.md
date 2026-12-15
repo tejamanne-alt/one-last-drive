@@ -458,7 +458,11 @@ a cross street marks each end of the channel, where the walks end at a corner an
 Built from parts like the rest of the route66 kit: `tools/blender/r66_land.py` (grain bin, stave silo, machine
 shed, round hay bale, wind turbine, pumpjack, yard light) and `tools/blender/r66_town.py` (four stores, two houses,
 a church, Los Angeles's two stucco houses, stucco shop and two-storey stucco block, and Old Town's four Pueblo
-Revival buildings: a shop under its portal, a two-storey block over a terrace, two casitas). A store's side walls,
+Revival buildings: a shop under its portal, a two-storey block over a terrace, two casitas; and the workshop behind the
+locked garage's Meshy front, `old_town_garage_back`, 9 m deep under parapets lower than the front, so the two read as
+one building). The pumpjack's horsehead is a plate whose face is an arc about the beam's bearing, so its bridle (two
+wire ropes over the face to a carrier bar, the polished rod under it) leaves it plumb over the well; a crank and a
+cast counterweight stand either side of the gearbox, and the pitman arms come down to the cranks' pins. A store's side walls,
 seen at every gap and block's end, have their parapet stepping down toward the back, a shop window round the front
 corner, a storeroom window, a side door, the upper floors' windows and a downspout (LEARNINGS G27). See [ASSET_CONTRACT.md](ASSET_CONTRACT.md) and `docs/previews/route66.png`.
 
