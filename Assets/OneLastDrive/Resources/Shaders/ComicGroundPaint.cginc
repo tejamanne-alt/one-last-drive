@@ -987,20 +987,20 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float joint = 1.0 - smoothstep(0.0, fwidth(g.x / 1.6) * 1.6 + 0.03, min(slab.x, slab.y));
     float3 pave = min(_OLD_LandLot.rgb * 1.3, 1.0) * (0.95 + 0.08 * mot) * (1.0 - 0.18 * joint);
     // Beside the highway in a town, its frontage (OLD_PaintFrontage) out to the front row and a little past it, where
-    // the road's shoulders run to a curb (Landscape.KerbAt: the same test of town ground).
+    // the road's shoulders run to a curb (Landscape.KerbAt: the same test of town ground). The pavement ends where the
+    // town does, across the band: faded out with the town's ground over the 80 m past its end, its slabs lay over the
+    // verge's grass as a ghost (page 9's last drift, between Los Angeles and Santa Monica; preview, 15 Dec 2026).
     float band = saturate(mask.x);
+    float paved = smoothstep(0.86, 0.94, town);
     float2 hgP = float2(0.0, 0.0);
-    if (_OLD_Frontage.w > 0.5 && abs(road.x) < 1000.0 && town > 0.5)
+    if (_OLD_Frontage.w > 0.5 && abs(road.x) < 1000.0 && paved > 0.0)
     {
         float e = abs(road.x) - _OLD_Frontage.x;
-        float front = smoothstep(0.86, 0.94, town);
-        float2 hgF;
-        pave = lerp(pave, OLD_PaintFrontage(e, road.y, roadW, g, foot, mot, near, lot, lawn, saturate(mask.y), hgL, tar, hgA, hgF), front);
-        hgP = hgF * front;
-        band = max(band, front * (1.0 - smoothstep(_OLD_Frontage.y + 0.5, _OLD_Frontage.y + 8.0, abs(road.x))));
+        pave = OLD_PaintFrontage(e, road.y, roadW, g, foot, mot, near, lot, lawn, saturate(mask.y), hgL, tar, hgA, hgP);
+        band = max(band, paved * (1.0 - smoothstep(_OLD_Frontage.y + 0.5, _OLD_Frontage.y + 8.0, abs(road.x))));
     }
-    col = lerp(col, lerp(verge, pave, town), band);
-    hg = lerp(hg, lerp(hgH, hgP, town), band);
+    col = lerp(col, lerp(verge, pave, paved), band);
+    hg = lerp(hg, lerp(hgH, hgP, paved), band);
     hg = lerp(hg, hgT, town * (1.0 - saturate(mask.y)) * (1.0 - band));     // the lot's own relief, not the pavement's
     // The scrub over all of it, and its shadows.
     col = lerp(lerp(col * (1.0 - 0.5 * shadeOne), bushOne, scrub.x * open), lerp(col * (1.0 - 0.5 * shadeAll), bushAll, coverAll), avgW);

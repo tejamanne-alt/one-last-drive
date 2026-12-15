@@ -471,7 +471,9 @@ road and the land's tiles near it carry (`GroundData.Road`, the ground mesh's UV
 - adobe (page 7): a brick walk in running bond 2.4 m wide, then packed earth;
 - a downtown (Springfield, not played): brick along the curb and the walk in 1.5 m squares out to the shop fronts.
 The cross streets run in to the curb, across the walk. It was a bare pale apron of slabs on the land's own grid, at an
-angle to the road on page 7, with gravel shoulders between it and the lanes (LEARNINGS G37).
+angle to the road on page 7, with gravel shoulders between it and the lanes (LEARNINGS G37). The frontage ends
+with the town, straight across the verge, where its ground falls below nine tenths: until 15 Dec 2026 plain slabs
+faded out with the town's ground over the 80 m past its end, a ghost of pavement over the grass (LEARNINGS G81).
 The town's own streets, cross and back (`TownPlan.Streets`), are laid as roads too (`RoadSurface.AddStreet`, a
 hand's breadth over the land): blacktop to a 0.45 m concrete gutter pan at each side and a 0.6 m curb top, painted
 by the road shader as a town's shoulder is, with the asphalt photo and no lines. They were flat quads of one tone,
