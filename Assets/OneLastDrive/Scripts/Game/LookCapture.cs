@@ -248,6 +248,7 @@ namespace OneLastDrive.Game
                         DiagPin(session);   // DIAG
                         session.Update(Time.captureDeltaTime, false);
                         SeatDiag(session, frame0);   // DIAG
+                        if (Arg("-diagHeadlightsOff") != null && session.PlayerView != null) session.PlayerView.SetHeadlights(false);   // DIAG: shoot the night with the car dark
                         if (Arg("-diagLights") != null) LightsLog(session, frame0);   // DIAG
                         GraderDiag(session, frame0);   // DIAG
                         int views = orbit.Count > 0 ? orbit.Count : 1;
