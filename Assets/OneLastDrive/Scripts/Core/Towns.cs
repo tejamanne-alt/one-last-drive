@@ -246,7 +246,9 @@ namespace OneLastDrive.Core
         /// a dead one among them now and then, with scrub under them, as along Chicago's expressways; off the streets,
         /// the lots and the bridges, from 24 m out so none stands over the road on a bend. (Beside the whole jam bare
         /// mown ground lay between the verge's weeds and the first rows, 100 m wide where the grid's block sides don't
-        /// fit the curving road: preview, 15 Dec 2026.) Clumps over about half the way, so the rows still show between.
+        /// fit the curving road: preview, 15 Dec 2026.) Clumps over about a third of the way, so the rows still show
+        /// between, half their pieces scrub: over half the way, four in five of them trees, they cost page 1's drive 15%
+        /// more render time (checker, 53d0c9b, 15 Dec 2026).
         /// </summary>
         private void RightOfWay(LandDef def, List<Lot> laid, int seed)
         {
@@ -262,7 +264,7 @@ namespace OneLastDrive.Core
                     float r = Landscape.Hash12(s * 0.173f + side * 5.1f + seed, s * 0.071f - seed);
                     var w = main.WorldAt(s + (r - 0.5f) * 4f, side * (24f + 80f * r));
                     var p = new Vector2(w.X, w.Z);
-                    if (Noise.Value2D(p.X / 90f, p.Y / 90f, seed + 17) < 0.05f) continue;
+                    if (Noise.Value2D(p.X / 90f, p.Y / 90f, seed + 17) < 0.3f) continue;
                     var g = _land.ToGrid(p.X, p.Y);
                     float fu = g.X - BlockU * (float)Math.Floor(g.X / BlockU), fv = g.Y - BlockV * (float)Math.Floor(g.Y / BlockV);
                     if (MathX.Min(fu, BlockU - fu) < StreetHalf + 3f || MathX.Min(fv, BlockV - fv) < StreetHalf + 3f) continue;
@@ -273,8 +275,8 @@ namespace OneLastDrive.Core
                         laid.Exists(l => Vector2.DistanceSquared(l.C, p) < 3600f && l.Overlaps(lot))) continue;
                     grown.Add(p);
                     float u = Landscape.Hash12(r * 13.7f, s * 0.37f + side);
-                    Pieces.Add(u < 0.22f ? new ScenePiece("bush", p.X, p.Y, u * 1600f, 0.9f + 2f * u)
-                             : new ScenePiece(u < 0.3f ? "tree_dead" : "tree_cottonwood", p.X, p.Y, u * 1600f, 0.75f + 0.6f * u));
+                    Pieces.Add(u < 0.5f ? new ScenePiece("bush", p.X, p.Y, u * 1600f, 0.9f + 1.6f * u)
+                             : new ScenePiece(u < 0.56f ? "tree_dead" : "tree_cottonwood", p.X, p.Y, u * 1600f, 0.45f + 0.6f * u));
                 }
             }
         }

@@ -277,10 +277,11 @@ On tight bends:
   (`city_bungalows`). Six-storey blocks with roof water tanks stand on the corners where the half-mile streets cross,
   and now and then along them (`city_block_tall`). Within 450 m of a river, works with sawtooth roofs and brick stacks
   and tank farms (`city_hall`, `city_tanks`). Street trees, and a park of cottonwoods on one block in 25. The
-  highway's right of way, between the verge's weeds and the first rows, is grown over in clumps along about half its
-  length: cottonwoods, a dead one now and then, and scrub, from 24 m out, off the streets, the lots and the bridges
-  (`TownPlan.RightOfWay`; until 15 Dec 2026 it was bare mown ground, 100 m wide where the block sides don't fit a
-  bend). Not on the coast. The city's
+  highway's right of way, between the verge's weeds and the first rows, is grown over in clumps along about a third
+  of its length: half scrub, half cottonwoods with a dead one now and then, from 24 m out, off the streets, the lots
+  and the bridges (`TownPlan.RightOfWay`; until 15 Dec 2026 it was bare mown ground, 100 m wide where the block sides
+  don't fit a bend; over half its length, four pieces in five trees, it cost page 1's drive 15% more render time).
+  Not on the coast. The city's
   ground is town ground (`Landscape.CityAt`), which keeps fields, verges and scenery out of it, and the ground shader
   lays the streets on it along the same block lines (`OLD_PaintCity`, on when `_OLD_LandLot.w` is 1): asphalt 9.6 m
   between the curbs, patched, with a dark gutter; a grass parkway, where the street trees stand, and a concrete walk
