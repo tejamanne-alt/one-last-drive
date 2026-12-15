@@ -17,7 +17,7 @@ namespace OneLastDrive.Core.Levels
              .Add("brute_stopped", Speaker.June, "That one is HUGE!")
              .Add("brute_stopped", Speaker.June, "Back up! Back up!", 20f);
 
-            b.Add("bloater_hit", Speaker.June, "Ew. Ew ew ew.")
+            b.Add("bloater_hit", Speaker.June, "Yuck! That's so gross.")
              .Add("bloater_hit", Speaker.Cal, "Note to self: not the swollen ones.")
              .Add("bloater_hit", Speaker.June, "I told you not the fat one!", 15f);
 
@@ -27,7 +27,7 @@ namespace OneLastDrive.Core.Levels
              .Add("gang_wrecked", Speaker.June, "...Is he okay?", -1f, 20f);
 
             b.Add("pit", Speaker.Cal, "Textbook.")
-             .Add("pit", Speaker.June, "Whoa.")
+             .Add("pit", Speaker.June, "Wow.")
              .Add("pit", Speaker.June, "Do that again!", 25f);
 
             b.Add("heavy_damage", Speaker.June, "Is the car supposed to sound like that?")
@@ -54,9 +54,9 @@ namespace OneLastDrive.Core.Levels
             b.Add("bloater_ahead", Speaker.June, "Don't hit the fat one!")
              .Add("bloater_ahead", Speaker.June, "Swollen one on the road! Push a car into it!", 30f);
 
-            b.Add("fuel_left", Speaker.June, "Gas can on the left!")
+            b.Add("fuel_left", Speaker.June, "Gas can, on the left!")
              .Add("fuel_left", Speaker.June, "Fuel! Left side!");
-            b.Add("fuel_right", Speaker.June, "Gas can on the right!")
+            b.Add("fuel_right", Speaker.June, "Gas can, on the right!")
              .Add("fuel_right", Speaker.June, "Fuel! Right side!");
             b.Add("detour", Speaker.June, "There's a sign. That way could have fuel.")
              .Add("detour", Speaker.June, "Detour sign! Riskier, but I bet there's gas.");

@@ -2,7 +2,7 @@
   "name": "prairie_grass",
   "kit": "route66",
   "display_name": "Prairie Grass",
-  "size": [3.898, 3.2, 2.771],
+  "size": [4.05, 4.05, 3.507],
   "nodes": {
     "Leaves": [0.0, 0.0, 0.0],
     "Leaves.LOD1": [0.0, 0.0, 0.0],

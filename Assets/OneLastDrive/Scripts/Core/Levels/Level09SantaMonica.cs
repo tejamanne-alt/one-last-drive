@@ -49,7 +49,6 @@ namespace OneLastDrive.Core.Levels
                 // The sun goes down as they come to the sea: touching the water by the pier.
                 LookTo = "california", LookToTime = TimeOfDay.Dusk, LookFromS = DriftS, LookToS = HandOffS,
                 GangBike = VehicleCatalog.SaintsBike, GangRaider = VehicleCatalog.SaintsRaider,
-                OutroCutscene = "l9_outro",
             };
 
             // ---------------- the road: the dealership, the freeways, the last drift, the boulevard, the ramp, the pier
@@ -91,6 +90,10 @@ namespace OneLastDrive.Core.Levels
                 // road's height either end (Landscape.ChannelDepth). It was a town street lined with jersey barriers, its
                 // sidewalks and shops along the bed (Unity tour4 and the preview, 14 Dec 2026).
                 ChannelFrom = 1700f, ChannelTo = 2280f, ChannelTop = 30f,
+                // The basin is city to the hills: past the towns along the road, Los Angeles' blocks of bungalows,
+                // apartments and boulevard shops under palms (TownPlan.LayCity). From the high camera the town had been
+                // 160 m of houses in golden grass (15 Dec 2026).
+                CityFrom = 30f, CityTo = 1500f,
             };
             // Stucco under red tile, palms in the yards (TownZone.Coastal; 14 Dec 2026, for the Midwest's brick and clapboard).
             def.Land.Towns.Add(new TownZone { Name = "Los Angeles", S0 = 700f, S1 = 3500f, Depth = 160f, Coastal = true });
@@ -144,6 +147,9 @@ namespace OneLastDrive.Core.Levels
             // hid it: Unity check of 12 Dec 2026.)
             def.Shots.Add(new ShotDef { MainS = DriftS - 30f, Kind = ShotKind.Trackside, Seconds = 5f, AtS = DriftS + 30f, AtD = -24f, Height = 12f, Fov = 55f, Frame = 14f });
             k.Checkpoint(1780, "The river");
+            // A town street over the channel on a bridge, as the river's of the 1920s and 30s are (LevelKit.StreetBridge):
+            // the streets on both banks stopped dead at the rim, and 580 m of channel had nothing over it (15 Dec 2026).
+            k.StreetBridge(1985f, "Riverside bridge");
             k.Checkpoint(3000, "Santa Monica");
             k.Prompt(DriftS - 140f, "The last bend. {HANDBRAKE} and hold it.", 4f);
 
@@ -257,8 +263,7 @@ namespace OneLastDrive.Core.Levels
             k.Talk("l9_end")
                 .Line(new DialogueLine { Who = Speaker.Narrator, Text = "18:29. The boat is still there.", Duration = 3f })
                 .Say(Speaker.June, "We made it.")
-                .Say(Speaker.Cal, "You made it.")
-                .Line(new DialogueLine { Who = Speaker.Narrator, Text = "Years later, June drives Cal down the coast.", Duration = 4f, MinBond = 75f });
+                .Say(Speaker.Cal, "You made it.");   // "Years later" is the comic page after it (Cutscenes, l9_outro)
             k.On(TriggerKind.LevelEnd, "l9_end");
         }
     }

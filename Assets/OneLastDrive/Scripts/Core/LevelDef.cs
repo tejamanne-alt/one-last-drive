@@ -108,6 +108,21 @@ namespace OneLastDrive.Core
     }
 
     /// <summary>
+    /// A town's cross street carried over the main road on a bridge at S, square to it (LevelKit.StreetBridge): the
+    /// street's blacktop over the deck (TownPlan, RoadSurface.AddStreet), Half either side of its middle as the town's
+    /// streets are, a raised walk Walk wide each side, and under it the bridge BridgeFrame.Crossing builds, its piers out
+    /// of the drivable corridor. Page 9's Los Angeles River, where every street on both banks stopped dead at the rim
+    /// (15 Dec 2026).
+    /// </summary>
+    public sealed class CrossingDef
+    {
+        public float S;
+        public float Half = 4f;
+        public float Walk = 1.8f;
+        public string Name;
+    }
+
+    /// <summary>
     /// A bridge that falls in behind the car, span by span (docs/NINE_LEVELS.md page 3, "The road eats itself"): from
     /// when the car passes TriggerS the collapse runs along the main road from S0 toward S1 at Speed m/s, starting Lead
     /// metres behind the car, each Span metres of deck going down as it passes. On a fallen span the car goes with it.
@@ -304,6 +319,7 @@ namespace OneLastDrive.Core
         public bool LightsRule;
         public List<string> StarTalk = new List<string>();
         public List<BridgeDef> Bridges = new List<BridgeDef>();
+        public List<CrossingDef> Crossings = new List<CrossingDef>();
         public List<PickupDef> Pickups = new List<PickupDef>();
         public List<CheckpointDef> Checkpoints = new List<CheckpointDef>();
         public List<Landmark> Landmarks = new List<Landmark>();
@@ -338,7 +354,6 @@ namespace OneLastDrive.Core
         public List<ShotDef> Shots = new List<ShotDef>();
         public string SafeStopName;
         public string IntroCaption;
-        public string OutroCutscene;
         public List<string> RadioStations = new List<string>();
 
         public bool IsLeisure => Type == LevelType.Leisure;

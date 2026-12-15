@@ -29,7 +29,7 @@ tools/
 | File | What it owns |
 | --- | --- |
 | `Track.cs` | Roads as dense centreline polylines. `RoadBuilder` lays the main road with turtle steps (straight, curve, meander, elevation keys). Detours are authored in the main road's (s, d) frame. `TrackNetwork` answers "where am I" (`Locate`), ground height (including jump ramps), terrain height for scenery, and the drivable corridor. |
-| `BridgeFrame.cs` | A bridge's steel and concrete as quads (deck, piers, barriers and lamps, or a laced truss), built from the road so the game and the look preview draw the same bridge ([WORLD.md](WORLD.md)). |
+| `BridgeFrame.cs` | A bridge's steel and concrete as quads (deck, piers, barriers and lamps, or a laced truss; or a street bridge over a channel), built from the road so the game and the look preview draw the same bridge ([WORLD.md](WORLD.md)). |
 | `VehicleBody.cs` | Arcade car physics: a bicycle model with weight, grip that breaks into a handbrake drift, boost, hills that pull on the car, airtime off ramps and crests, and landings. Integrated by the simulation, not Unity physics. |
 | `Pages.cs` | A page's end and score ([PAGES.md](PAGES.md)): `PanelRunDef` (the last stretch into the colour-script frame), `PageScore` (drifts for Ink, June hurt or heard for Kept), `PageGrade` (the three ticks). |
 | `ShotCamera.cs` | Where each authored shot's camera stands and looks ([PAGES.md](PAGES.md#camera-shots)): which shots cut, a long lens's or trackside camera's spot raised to see the car over the land and props, and its zoom. |
@@ -42,10 +42,11 @@ tools/
 | `Zombies.cs` | Shamblers, runners (latch on, shake them off), bloaters (burst; push a wreck into them), brutes (stop small cars dead), night speed, headlight slowdown; places round a slow car, blows timed for the view, the speed each body hit costs ([ZOMBIES.md](ZOMBIES.md)). |
 | `Gangs.cs` | Rust Saints AI (approach, flank, side-swipe, ram, brake-check, retreat) and the boss war-rig with its hook, barrels, side rams and weak points. |
 | `LevelSim.cs` | One level being played: fixed 60 Hz `Tick`, collisions between everything, fuel, Rush, gear, June's abilities, photos, overlooks, radio, salvage, checkpoints, fail and finish. Emits `SimEvent`s. |
-| `Dialogue.cs` | Conversations with timed choices that never stop the car, and Bond-tiered barks. |
+| `Dialogue.cs` | Conversations with timed choices that never stop the car (Cal says the answer picked), and Bond-tiered barks. |
+| `Voicing.cs` | The voiced lines: a clip's name from its speaker and words, the clips' lengths, and which choices are said ([AUDIO.md](AUDIO.md#voiced-lines)). |
 | `Salvage.cs` | The Salvage Check: Ready, Needs a part, Needs fuel, Dead. |
 | `RunState.cs` | Everything that carries between levels (car, damage, fuel, scrap, parts, upgrades, Bond, flags). JsonUtility-friendly. |
-| `Story.cs` | Cutscene pages, safe stops, the level registry. |
+| `Story.cs` | The comic pages before and after every page ([STORY.md](STORY.md)), safe stops, the level registry. |
 | `Levels/` | Page 1 The long way out: the Skyway (`Level01Skyway`), page 3 The road eats itself: the Chain of Rocks (`Level03ChainOfRocks`), page 4 Lightning sight (`Level04Storm`), page 2 Silence: Pontiac (side-on, `Level02Pontiac`), page 5 Tail-whip: Shamrock (side-on, `Level05Shamrock`), page 6 Lights off: the caprock (`Level06Caprock`), page 7 Hunted: Old Town Albuquerque (`Level07OldTown`), page 8 The watch: Black Canyon (`Level08BlackCanyon`), page 9 Hand-off: the pier (`Level09SantaMonica`) and Level 3 Springfield, authored in code, plus shared barks. |
 | `AutoDriver.cs` | A robot driver for the tests and the title screen's attract mode. |
 
@@ -76,7 +77,7 @@ so a camera on it shook the car across the screen, and a thing drawn at it stutt
   limb bent to its point by two-bone IK (`OnBike`).
 - `EntityViews` pools zombie puppets and shows gangs, the boss, pickups and hazards.
 - `ChaseCamera` (on side-on levels it takes its pose from `SideRig`; on every page's Panel Run it eases into `PanelRig`; the page freezes into `PanelFreeze`, [PAGES.md](PAGES.md); one camera serves every drive, and each new drive's `Snap()` clears any shot, shake or zoom kick left by the last), `Hud` (IMGUI with generated textures, see `ComicGui`), `InputRouter`,
-  `CutscenePlayer` (comic pages built from live 3D shots), `SafeStopScreen`.
+  `CutscenePlayer` (comic pages built from live 3D shots and drawn panels, every word voiced), `SafeStopScreen`.
 
 ## Adding a level
 
@@ -85,6 +86,7 @@ so a camera on it shook the car across the screen, and a thing drawn at it stutt
    `TrackNetwork.AddDetour`, dress it with `LevelKit` (props, hordes, pickups, gang waves, prompts, checkpoints),
    write conversations and triggers, and call `LevelKit.ClearBends()` last. For a side-on level set
    `View = ViewStyle.Side` and `LandDef.OpenSide`, and put everything to look at across the road ([SIDE_ON.md](SIDE_ON.md)).
-2. Register it in `LevelRegistry` (with its name and blurb) and add a cutscene in `Cutscenes` if it has one.
+2. Register it in `LevelRegistry` (with its name and blurb), add its comic pages `l{n}_intro` and `l{n}_outro` in
+   `Cutscenes` ([STORY.md](STORY.md)), and voice its lines ([tools/voices](../tools/voices/README.md)).
 3. Add a playthrough test in `PlaythroughTests.cs`. If the robot can't finish it, a player
    will struggle too.

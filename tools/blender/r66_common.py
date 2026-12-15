@@ -490,7 +490,8 @@ SHARED_FN = {"glass0": ATL.glass(0), "glass1": ATL.glass(1), "glass2": ATL.glass
 # A tile painter may return (colour, roughness, metal) instead of the colour alone: then the model also gets a surface
 # map, <name>_surface.jpg (glTF's packing, as the Meshy models': green the roughness, blue the metal), so its bare
 # steel shines, its rust stays dull and its paint sits between (ComicToon's _SurfaceMap). Other tiles read as the base
-# part's material there: roughness 0.72, no metal.
+# part's material there: roughness 0.72, no metal. A fourth map goes in the surface map's red: the oil slick's, how much
+# of the road it hides (r66_gear._slick, read by ComicOil). ComicToon reads red only as a Meshy vehicle's lamp lenses.
 SURF_DEFAULT = (0.0, 0.72, 0.0)
 
 
@@ -519,11 +520,13 @@ def build(spec):
             sl, U, V, w, h = ATL.grid(n)
             out = fn(U, V, w, h)
             if isinstance(out, tuple):
-                out, rough, metal = out
+                out, rough, metal, *red = out
                 if surf is None:
                     surf = np.ones((G.ATH, G.ATW, 3), np.float32) * np.array(SURF_DEFAULT, np.float32)
                 surf[sl + (1,)] = np.clip(rough, 0, 1)
                 surf[sl + (2,)] = np.clip(metal, 0, 1)
+                if red:
+                    surf[sl + (0,)] = np.clip(red[0], 0, 1)
             img[sl] = np.clip(out, 0, 1)
         else:
             fn[0](img, n, *fn[1:])          # (painter(img, region, ...), args...): a PIL-drawn tile

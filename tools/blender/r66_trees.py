@@ -303,10 +303,22 @@ def impostor(mesh, centre, width, height, uv, canopy=False):
         mesh.f.append(tuple(idx))
 
 
-def render_impostor(atlas, objects, width, height, size=256, at=(ATLAS // 4, 0)):
+def canopy_top(mesh, z, side, uv, down):
+    """A canopy's top card: a level square, `side` across, at the height its picture (render_impostor with `down`)
+    looked down on. That picture saw the patch's depth foreshortened to sin(down) of its height, so the card takes
+    that middle band of it."""
+    u0, v0, u1, v1 = uv
+    vm, vh = (v0 + v1) * 0.5, (v1 - v0) * 0.5 * math.sin(down)
+    mesh.f.append(tuple(mesh.add(np.array([cx * side * 0.5, cy * side * 0.5, z]), np.array([0.0, 0.0, 1.0]), (u, vm + cy * vh),
+                                 (1.0, 1.0, 1.0)) for cx, cy, u in ((-1, -1, u0), (1, -1, u1), (1, 1, u1), (-1, 1, u0))))
+
+
+def render_impostor(atlas, objects, width, height, size=256, at=(ATLAS // 4, 0), down=0.0):
     """Renders the built tree from the front (Cycles, orthographic) into the far picture's place in `atlas`, and returns
     the place's UVs. Flat colour, unshaded (each card's map times its vertex colour, as the game reads them): the
-    game lights the far cards itself, so a picture with its own shade in it would be shaded twice and go dark."""
+    game lights the far cards itself, so a picture with its own shade in it would be shaded twice and go dark.
+    With `down` (radians) the camera instead looks down at that angle onto the plant's top at `height`, `width`
+    across: the picture for a canopy's top card (canopy_top)."""
     sc = bpy.context.scene
     tmp = os.path.join(bpy.app.tempdir or "/tmp", "old_tree_atlas.png")
     Image.fromarray(atlas, "RGBA").save(tmp)
@@ -347,10 +359,11 @@ def render_impostor(atlas, objects, width, height, size=256, at=(ATLAS // 4, 0))
     cam = bpy.data.objects.new("ImpostorCam", bpy.data.cameras.new("ImpostorCam"))
     sc.collection.objects.link(cam)
     cam.data.type = "ORTHO"
-    side = max(width, height)
+    side = width if down else max(width, height)
     cam.data.ortho_scale = side
-    cam.location = (0, -60.0, side * 0.5)
-    cam.rotation_euler = (math.pi / 2, 0, 0)
+    aim, look = np.array([0.0, 0.0, height if down else side * 0.5]), np.array([0.0, math.cos(down), -math.sin(down)])
+    cam.location = tuple(aim - 60.0 * look)
+    cam.rotation_euler = (math.pi / 2 - down, 0, 0)
     sc.camera = cam
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
@@ -562,7 +575,7 @@ def build_corn_patch():
     (two crossed cards each, carrying a run of five of the owner's photographed plants, 21 cm apart, as one row of a
     field grows them; two runs to choose from, either way round), shaded darker toward the ground where the leaves
     close over. Its middle version is one card a run; its far
-    version three crossed cards with a picture of the whole patch."""
+    version three crossed cards with a picture of the whole patch, under a level card with its top as seen from above."""
     rng = np.random.default_rng(9)
     # The colour map: two runs of a row (384 x 1024 each) side by side, the patch's far picture to their right.
     atlas = np.zeros((ATLAS, ATLAS, 4), "u1")
@@ -600,8 +613,22 @@ def build_corn_patch():
                     mesh.f.append(tuple(idx))
     leaves = to_object(near, "Leaves")
     uv, side = render_impostor(atlas, [leaves], 6.4, 2.9, size=256, at=(768, 0))
+    # From above, the three crossed cards stood on the fields as rows of tan crosses (page 3 from the high camera,
+    # 15 Dec 2026). Over them goes a level card at the tassels with the patch's canopy as seen from above, its gaps
+    # filled with the shade between the plants, so patches side by side close into one field. The picture takes in a
+    # little more than the patch, and the card keeps the canopy's own ragged outline: cut square at the patch's edge,
+    # the yawed squares made a field's edge a row of saw teeth.
+    top, down, wide = 2.6, math.radians(55), 7.0
+    top_uv, _ = render_impostor(atlas, [leaves], wide, top, size=256, at=(768, 256), down=down)
+    cell = atlas[256:512, 768:1024]
+    a = cell[..., 3].astype("f4")
+    soft = lambda m, r: np.asarray(Image.fromarray(m.astype("u1")).filter(ImageFilter.GaussianBlur(r)), "f4") / 255.0
+    shut = soft(255.0 * (soft(a, 5) > 0.2), 5) > 0.8                  # the gaps between the plants closed, ~20 cm
+    cell[..., :3] = np.clip(bleed(cell)[..., :3] * (0.8 + 0.2 * a[..., None] / 255.0), 0, 255)
+    cell[..., 3] = np.where(shut, 255, a).astype("u1")
     far = Mesh()
     impostor(far, centre, side, side, uv, canopy=True)
+    canopy_top(far, top, wide, top_uv, down)
     to_object(mid, "Leaves.LOD1")
     to_object(far, "Leaves.LOD2")
     save_atlas("corn_patch", atlas)
@@ -614,11 +641,11 @@ def build_corn_patch():
 GRASS_CELLS = [((0, 0), 512), ((512, 0), 512), ((0, 512), 384), ((384, 512), 384)]
 
 
-def grass_run(name, display, seed, plants, weights, clumps, place, card, impostor_wh, footprint):
+def grass_run(name, display, seed, plants, weights, clumps, place, card, footprint):
     """A run of grass: ``clumps`` plants placed by ``place(rng, i)`` -> (x, y), each two crossed cards ``card`` metres
-    square (a quarter of its photo sheet) carrying one of ``plants`` ((sheet, folder, quarter) each, in GRASS_CELLS's
+    square (a quarter of its photo sheet), tipped a little out from upright, carrying one of ``plants`` ((sheet, folder, quarter) each, in GRASS_CELLS's
     order) as ``weights`` choose, shaded darker toward the ground. Its middle version is one card a plant; its far
-    version three crossed cards with a picture of it all."""
+    version three crossed cards with a picture of it all, every plant whole."""
     rng = np.random.default_rng(seed)
     atlas = np.zeros((ATLAS, ATLAS, 4), "u1")
     cells = []
@@ -636,13 +663,18 @@ def grass_run(name, display, seed, plants, weights, clumps, place, card, imposto
         if rng.random() < 0.5:
             u0, u1 = u1, u0
         yaw = rng.uniform(0, math.pi)
+        # Each card's top tipped 16 to 26 degrees along its facing, either way, as a clump's blades fan out from the
+        # root: two upright crossed cards showed from the drone as thin crossed lines, a field of asterisks (diag/
+        # frontage, 15 Dec 2026; owner, 14 Dec 2026: "Don't miss the details of each asset. It should look amazing.").
+        tips = rng.uniform(0.28, 0.45, 2) * rng.choice([-1.0, 1.0], 2)
         for mesh, crosses in ((near, 2), (mid, 1)):
             for c in range(crosses):
                 a = yaw + c * math.pi / 2
                 d = np.array([math.cos(a), math.sin(a), 0.0])
+                up = np.array([-d[1] * math.sin(tips[c]), d[0] * math.sin(tips[c]), math.cos(tips[c])])
                 idx = []
                 for cx, cz, u, v in ((-1, 0, u0, v0), (1, 0, u1, v0), (1, 1, u1, v1), (-1, 1, u0, v1)):
-                    q = np.array([x, y, 0.0]) + d * cx * card * 0.5 * s + np.array([0, 0, cz * card * s])
+                    q = np.array([x, y, 0.0]) + d * cx * card * 0.5 * s + up * cz * card * s
                     out = np.array([q[0], q[1], 0.0])
                     bent = out / (np.linalg.norm(out) + 1e-9) * 0.45 + np.array([0, 0, 0.9])
                     bent /= np.linalg.norm(bent)
@@ -650,9 +682,14 @@ def grass_run(name, display, seed, plants, weights, clumps, place, card, imposto
                     idx.append(mesh.add(q, bent, (u, v), (shade, shade, shade)))
                 mesh.f.append(tuple(idx))
     leaves = to_object(near, "Leaves")
-    uv, side = render_impostor(atlas, [leaves], impostor_wh[0], impostor_wh[1], size=256, at=(768, 512))
+    # The far picture takes in every plant as it stands: framed to the run's nominal 3.2 m, its end plants were cut off
+    # square, and from 75 m on each run stood as a block with flat ends, a step up or down from the next along a slope
+    # (Unity batch82, page 2 across the hairpin at 2391 m, 15 Dec 2026).
+    v = np.array(near.v)
+    wide, tall = 2.0 * np.abs(v[:, 0]).max() + 0.05, v[:, 2].max() + 0.05
+    uv, side = render_impostor(atlas, [leaves], wide, tall, size=256, at=(768, 512))
     far = Mesh()
-    impostor(far, (0.0, 0.0, impostor_wh[1] * 0.46), side, side, uv, canopy=True)
+    impostor(far, (0.0, 0.0, tall * 0.46), side, side, uv, canopy=True)
     to_object(mid, "Leaves.LOD1")
     to_object(far, "Leaves.LOD2")
     save_atlas(name, atlas)
@@ -673,7 +710,7 @@ def build_verge_grass():
     brome and fescue gone to seed and giant foxtail, now and then Queen Anne's lace or chicory and ragweed
     (verge_weeds_illinois, a quarter 1.4 m tall)."""
     weeds = [("verge_weeds_illinois", NATURE, q) for q in range(4)]
-    return grass_run("verge_grass", "Verge Grass", 21, weeds, [0.34, 0.34, 0.16, 0.16], 8, _run, 1.4, (3.2, 1.5), (3.0, 1.2))
+    return grass_run("verge_grass", "Verge Grass", 21, weeds, [0.34, 0.34, 0.16, 0.16], 8, _run, 1.4, (3.0, 1.2))
 
 
 def build_grass_tuft():
@@ -683,7 +720,7 @@ def build_grass_tuft():
     about half a metre, some gone to dry straw (grass_verge_tufts, grass_dry_tufts, a quarter 0.6 m tall)."""
     tufts = [("grass_verge_tufts", GROUND, 0), ("grass_verge_tufts", GROUND, 1), ("grass_dry_tufts", GROUND, 0),
              ("grass_dry_tufts", GROUND, 3)]
-    return grass_run("grass_tuft", "Grass Tuft", 37, tufts, [0.34, 0.34, 0.16, 0.16], 14, _patch, 0.6, (2.4, 0.7), (2.0, 1.6))
+    return grass_run("grass_tuft", "Grass Tuft", 37, tufts, [0.34, 0.34, 0.16, 0.16], 14, _patch, 0.6, (2.0, 1.6))
 
 
 def build_prairie_grass():
@@ -691,14 +728,14 @@ def build_prairie_grass():
     little bluestem gone copper and sideoats grama, here and there a soapweed yucca or a mound of broom snakeweed
     (prairie_grass_oklahoma, a quarter 1.4 m tall)."""
     plants = [("prairie_grass_oklahoma", NATURE, q) for q in range(4)]
-    return grass_run("prairie_grass", "Prairie Grass", 23, plants, [0.38, 0.34, 0.1, 0.18], 8, _run, 1.4, (3.2, 1.5), (3.0, 1.2))
+    return grass_run("prairie_grass", "Prairie Grass", 23, plants, [0.38, 0.34, 0.1, 0.18], 8, _run, 1.4, (3.0, 1.2))
 
 
 def build_grass_tuft_prairie():
     """Oklahoma's short grass between the tall clumps: buffalo grass and blue grama, 2 m by 1.6 m
     (grass_shortgrass_tufts, a quarter 0.6 m tall)."""
     tufts = [("grass_shortgrass_tufts", GROUND, q) for q in range(4)]
-    return grass_run("grass_tuft_prairie", "Prairie Tuft", 41, tufts, [0.3, 0.3, 0.2, 0.2], 14, _patch, 0.6, (2.4, 0.7), (2.0, 1.6))
+    return grass_run("grass_tuft_prairie", "Prairie Tuft", 41, tufts, [0.3, 0.3, 0.2, 0.2], 14, _patch, 0.6, (2.0, 1.6))
 
 
 K.OVERRIDES[(KIT, "tree_cottonwood")] = build_cottonwood

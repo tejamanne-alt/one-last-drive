@@ -31,7 +31,6 @@ namespace OneLastDrive.Core.Levels
                 EndMainS = End,
                 SafeStopName = "Mother Road Garage",
                 IntroCaption = "Springfield, Illinois. Day two out of Chicago.",
-                OutroCutscene = "l3_outro",
                 JuneFrontSeat = false,
             };
 

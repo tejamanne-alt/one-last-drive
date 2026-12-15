@@ -62,3 +62,8 @@ tools/review/out/
 tools/preview/bin/
 tools/preview/obj/
 tools/preview/out/
+
+# The voice tools (tools/voices): the script dumper's build output
+tools/voices/script/bin/
+tools/voices/script/obj/
+tools/voices/__pycache__/

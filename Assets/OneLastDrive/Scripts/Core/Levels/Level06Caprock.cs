@@ -52,7 +52,6 @@ namespace OneLastDrive.Core.Levels
                 MinStartFuel = 60f,
                 EndMainS = End,
                 IntroCaption = "Adrian, Texas. Saturday, 22:15.",
-                OutroCutscene = "l8_outro",
                 LightsRule = true,
                 // The moon eased round over the switchbacks, after the long lens at 3,700, from behind the car on the
                 // drive north to behind the panel camera for frame 5 (Palette's "caprock_panel"; Unity tour4, 14 Dec 2026).
@@ -259,7 +258,7 @@ namespace OneLastDrive.Core.Levels
                 Conversation.Choice("Not a chance.", 0f, "ge_c"))
              .Line(new DialogueLine { Id = "ge_a", Who = Speaker.June, Text = "...It didn't crunch. Cal, it didn't crunch!", Next = "ge_sleep", SetFlag = "june_gears" })
              .Line(new DialogueLine { Id = "ge_b", Who = Speaker.June, Text = "You always say tomorrow.", Next = "ge_sleep" })
-             .Line(new DialogueLine { Id = "ge_c", Who = Speaker.June, Text = "Hmph.", Next = "ge_sleep" })
+             .Line(new DialogueLine { Id = "ge_c", Who = Speaker.June, Text = "Fine. Be like that.", Next = "ge_sleep" })
              .Line(new DialogueLine { Id = "ge_sleep", Who = Speaker.Cal, Text = "Five minutes. Wake me if anything moves." })
              .Line(new DialogueLine { Who = Speaker.Narrator, Text = "It's an hour. June keeps watch. The whole sky, and the dead moving far off on the plain.", Duration = 5f, Action = "look_up" })
              .Line(new DialogueLine { Who = Speaker.Cal, Text = "...How long was I out?" })

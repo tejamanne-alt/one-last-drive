@@ -1,0 +1,15 @@
+{
+  "name": "city_la_bungalows",
+  "kit": "route66",
+  "display_name": "Los Angeles Bungalows",
+  "size": [42.3, 4.7, 36.2],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Body.LOD2": [0.0, 0.0, 0.0]
+  },
+  "triangles": 528,
+  "footprint": [44.0, 37.0],
+  "category": "building",
+  "solid": true,
+  "city": true
+}

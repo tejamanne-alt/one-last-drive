@@ -90,9 +90,11 @@ the loop point seamlessly.
 fade to silence. `SetRadio` plays a burst of static and retunes 0.28 s later. Each station keeps
 "broadcasting" while you're tuned away: it resumes at the right point in its loop.
 
-**Voices.** Each speaker has 8 pre-rendered syllables. `Voice(who, text)` schedules a blip per
-syllable: words, pauses at punctuation, a rise on questions, louder and higher when shouting. A new
-line cuts the previous one off. Lines duck the music a little.
+**Voices.** Every line is spoken in a recorded voice ([Voiced lines](#voiced-lines)). `Voice(who, text)` plays the
+line's clip, or a line made up at run time from its sentences' clips. A line with neither falls back to the speaker's
+syllable blips: each speaker has 8 pre-rendered syllables, and a blip is scheduled per syllable, with pauses at
+punctuation, a rise on questions, and louder and higher when shouting. A new line cuts the previous one off
+(`StopVoice`). A voiced line ducks the music by 45 percent, the blips by 25.
 
 ## Cues and voices
 
@@ -115,12 +117,16 @@ line cuts the previous one off. Lines duck the music a little.
 
 Every station is run through a car-speaker chain: band-pass, presence peak, saturation and hiss.
 
-| Speaker | Voice |
+The syllable blips, the fallback for a line with no clip:
+
+| Speaker | Blips |
 | --- | --- |
 | Cal | About 98 Hz, slow syllables, dry |
 | June | About 255 Hz, child formants, quick |
 | Kessler | About 178 Hz, radio band-pass with crackle |
 | Saint | About 86 Hz, jittery, driven through a CB band |
+| Bishop | About 98 Hz, unhurried, radio band |
+| Park | About 140 Hz, radio band |
 | Radio | About 120 Hz, radio band |
 | Narrator | About 132 Hz, soft and low-passed |
 
@@ -184,6 +190,48 @@ car (within 34 m) a voice:
 Both are synthesized by `SfxLibrary.Throat`: a buzz with a growl an octave down, unsteady pitch and breath, through vowel
 formants. Brutes and bloaters play lower, runners higher. One new voice starts every 0.3 s at most, so a crowd is a
 murmur. Every blow on the car is a dull `PanelBang`; a brute's is deeper and comes with a snarl.
+
+## Voiced lines
+
+The owner asked on 15 Dec 2026: "Complete the whole game, with all sub scenes and voices". Every spoken line has a
+recorded clip: the conversations in the car, the barks, June calling the thunder and reading the watch, the panel's
+line, Cal's answers to the choices, and every caption and balloon on the comic pages ([STORY.md](STORY.md)).
+
+**Where the clips come from.** They are made by `tools/voices` ([README](../tools/voices/README.md)) with Kokoro-82M
+(Apache-2.0), run in the cloud from its stock voices. No online service is used and no real person's voice is copied
+(CLAUDE.md: "never clone a real voice"). Kokoro has no child's voice, so June's is a young woman's voice made younger:
+its pitch is raised by a third and its formants by 15 percent, resynthesised with the WORLD vocoder.
+
+| Speaker | Kokoro voice | Heard |
+| --- | --- | --- |
+| Cal, 41 | `am_michael`, a little slow | In the car |
+| June, 10 | `af_bella`, pitch ×1.33 and formants ×1.15 (about 280 Hz) | In the car |
+| The narrator | `af_heart` | The comic pages' captions and the narrator's lines in the car |
+| Dr. Kessler | `af_sarah`, a little quick | Over the radio, except in person on the first comic page |
+| Bishop | `am_onyx`, slow | Over the radio |
+| Dr. Park | `bm_george` | Over the radio, at the pier |
+| The Saints | `am_fenrir` | Over a CB (they have no lines yet) |
+
+The radio is a speaker's band (320 to 3,300 Hz) driven a little hard under a hiss, with a squelch either side. The CB
+is narrower (500 to 2,700 Hz) and dirtier. A line ending in "--" is cut off mid-word, as Kessler's last call is.
+
+**What there is.** 501 clips, 15 minutes of speech, 8.5 MB: June 316, Cal 102, the narrator 68, Kessler 9, Bishop 5
+and Dr. Park 1. June has most because she reads the watch at every minute a page can end on. Each clip was heard back
+by Whisper and its words compared with the line's: a mean word error of 0.5 percent, and none over 25 percent
+(`tools/voices/check.tsv`, 15 Dec 2026). None has been heard in Unity yet.
+
+**How a clip is found.** A clip is named by its speaker and a hash of its words (`Core/Voicing.cs`, `Voicing.Key`:
+FNV-1a over "Speaker|words"), so no line needs an id, and changing a line's words simply needs a new clip. The clips
+are in `Resources/Voices/<key>.ogg`, mono Vorbis at 24 kHz, kept compressed in memory (`ProjectSetup`'s import rule).
+`lengths.txt` lists each clip's length, and `AudioDirector` loads it at start, so a line stays on screen as long as it
+takes to say (`DialogueLine.AutoDuration`), and a comic panel holds until its last word.
+
+**Lines made at run time.** June reads the watch as two sentences, the time and how they stand ("11:42. Right on
+it."). Each sentence has a clip, and the line plays them one after another (`Voicing.Sentences`). June calls the
+thunder from a fixed set of counts (`LevelSim.Counts`).
+
+**Choices.** The answer you pick for Cal is said in his voice before the talk goes on (`DialogueRunner.Choose`). An
+action in capitals ("BRAKE: look at June", "FLOOR IT") isn't said, and neither is "(Say nothing.)" (`Voicing.Said`).
 
 ## Wiring notes
 

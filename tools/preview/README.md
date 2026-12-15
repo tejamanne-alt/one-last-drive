@@ -39,6 +39,9 @@ python3 tools/preview/comic_still.py art/references/look/L1_key_art.png out.png 
 python3 tools/preview/look_test.py --day <Level 3 frames> --night <Level 8 frames> --out <dir>
 ```
 
+Nothing rebakes a model when Blender rebuilds it: run `bake_models.py` for it again, or the preview draws its old
+mesh under its new colour map ([LEARNINGS G50](../../docs/LEARNINGS.md)).
+
 `look_test.py` is the look test: how near the game's frames come to the look references (palette, tone, colour,
 sky, horizon and ground bands, detail), against how near the references come to each other (docs/RENDERING.md). To run it
 on the game's own frames, ad hoc or at set times: [tools/look](../look/README.md).

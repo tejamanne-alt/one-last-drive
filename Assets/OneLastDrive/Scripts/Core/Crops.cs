@@ -50,19 +50,34 @@ namespace OneLastDrive.Core
                 for (int side = -1; side <= 1; side += 2)
                 {
                     if (side == open) continue;
-                    for (float d = start; d < Reach; d += 3f)
+                    bool Plantable(float d)
                     {
                         var w = main.WorldAt(s, side * d);
-                        if (land.TownAt(w.X, w.Z) > 0.05f) break;
                         var f = land.FieldAt(w.X, w.Z);
-                        if (f.Crop != Crop.Corn || f.EdgeDist < 2.8f || f.RoadDist < 8f || land.Wild(w.X, w.Z) > 0.3f || land.LotAt(w.X, w.Z) > 0.05f || land.YardAt(w.X, w.Z) > 0.05f)
-                            continue;
-                        if (Planted(w.X, w.Z) || across.Across(w.X, w.Z, d)) break;
+                        return f.Crop == Crop.Corn && f.EdgeDist >= 2.8f && f.RoadDist >= 8f && land.Wild(w.X, w.Z) <= 0.3f &&
+                               land.LotAt(w.X, w.Z) <= 0.05f && land.YardAt(w.X, w.Z) <= 0.05f;
+                    }
+                    for (float d0 = start; d0 < Reach; d0 += 3f)
+                    {
+                        var w = main.WorldAt(s, side * d0);
+                        if (land.TownAt(w.X, w.Z) > 0.05f) break;
+                        if (!Plantable(d0)) continue;
+                        if (Planted(w.X, w.Z) || across.Across(w.X, w.Z, d0)) break;
+                        // Where the field starts, to 10 cm: found in 3 m steps, the wall's front came forward and back
+                        // by whole steps along a field edge slanting from the road, and from across a hairpin it stood
+                        // in blocks a step up or down from the next (Unity batch82, page 2 at 2391 m, 15 Dec 2026).
+                        float d = d0;
+                        for (float lo = MathF.Max(start, d0 - 3f), i = 0; i < 5 && d0 > start; i++)
+                        {
+                            float mid = (lo + d) * 0.5f;
+                            if (Plantable(mid)) d = mid; else lo = mid;
+                        }
                         // The field's first rows, and a second patch behind them.
-                        float yaw = gridYaw + (f.RowsAlongU ? 0f : 90f);
+                        var e = main.WorldAt(s, side * d);
+                        float yaw = gridYaw + (land.FieldAt(e.X, e.Z).RowsAlongU ? 0f : 90f);
                         for (int k = 0; k < 2; k++)
                         {
-                            float pd = d + 3f + k * 6f + rng.Range(-0.6f, 0.6f);
+                            float pd = d + 3.3f + k * 6f + rng.Range(0f, 0.5f);
                             var p = main.WorldAt(s + rng.Range(-1f, 1f), side * pd);
                             if (land.FieldAt(p.X, p.Z).Crop != Crop.Corn || across.Across(p.X, p.Z, pd)) break;
                             pieces.Add(new ScenePiece("corn_patch", p.X, p.Z, yaw + (rng.Chance(0.5f) ? 180f : 0f), rng.Range(0.95f, 1.05f)));

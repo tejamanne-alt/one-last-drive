@@ -115,7 +115,7 @@ namespace OneLastDrive.Game
         {
             if (towns.Streets.Count == 0) return;
             var streets = new RoadSurface();
-            foreach (var st in towns.Streets) streets.AddStreet(st.A, st.B, st.Half, _land.Height);
+            foreach (var st in towns.Streets) streets.AddStreet(st.A, st.B, st.Half, st.Ground(_land.Height));
             AttachRoad(streets, _root, "Town streets");
         }
 
@@ -284,6 +284,8 @@ namespace OneLastDrive.Game
                 if (fall != null && a >= fall.S0 && e <= fall.S1) BuildBridge(br, a, e, bridges, piersOnly: true);
                 else BuildBridge(br, a, e, bridges);
             }
+            foreach (var cr in _def.Crossings)
+                if (cr.S >= s0 && cr.S < s1) AddFrame(BridgeFrame.Crossing(_def.Track, cr, _land), bridges);
             AddMesh(go, "Bridges", bridges);
 
             for (int i = 1; i < _def.Track.Paths.Count; i++)
@@ -415,9 +417,12 @@ namespace OneLastDrive.Game
 
         /// <summary>A bridge's structure along [s0, s1] of it (LevelDef.Bridges), as Core's BridgeFrame builds it: the deck,
         /// its piers, and the barriers or the truss along its edges.</summary>
-        private void BuildBridge(BridgeDef br, float s0, float s1, MeshBuilder b, bool piersOnly = false, bool deckOnly = false)
+        private void BuildBridge(BridgeDef br, float s0, float s1, MeshBuilder b, bool piersOnly = false, bool deckOnly = false) =>
+            AddFrame(BridgeFrame.Build(_def.Track, br, s0, s1, _land.Height, piersOnly, deckOnly), b);
+
+        /// <summary>A bridge's quads (Core's BridgeFrame, a bridge's or a street bridge's: LevelDef.Crossings), seen from both sides.</summary>
+        private static void AddFrame(BridgeFrame frame, MeshBuilder b)
         {
-            var frame = BridgeFrame.Build(_def.Track, br, s0, s1, _land.Height, piersOnly, deckOnly);
             foreach (var q in frame.Quads)
             {
                 var c = new Color(q.Colour.X, q.Colour.Y, q.Colour.Z);

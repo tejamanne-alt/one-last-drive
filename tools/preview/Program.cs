@@ -82,7 +82,8 @@ static class LandPreview
             }
             var tc = new Vector3(best.X, land.Height(best.X, best.Z), best.Z);
             var dir = Vector3.Normalize(new Vector3(car.X - tc.X, 0f, car.Z - tc.Z));
-            eye = tc + dir * back + new Vector3(0f, 1.7f, 0f);
+            eye = tc + dir * back;
+            eye.Y = MathF.Max(tc.Y, land.Height(eye.X, eye.Z)) + 1.7f; // above the land where it stands, on a slope too
             at = tc + new Vector3(0f, back * 0.25f, 0f);
         }
         if (a.Length > 4 && a[3] == "prop")
@@ -257,7 +258,7 @@ static class LandPreview
         sb.Append("\"at\":[").Append(F(at.X)).Append(',').Append(F(at.Y)).Append(',').Append(F(at.Z)).Append("],");
         sb.Append("\"tiles\":").Append(keys.Count).Append(',');
         sb.Append("\"grid\":[").Append(F(land.Cos)).Append(',').Append(F(land.Sin)).Append(',').Append(F(Landscape.Section)).Append(',').Append(land.Def.Seed).Append("],");
-        var table = Landscape.CropTable(land.Def.Style);
+        var table = Landscape.CropTable(land.Def);
         sb.Append("\"crops\":[");
         for (int i = 0; i < table.Length; i++)
         {
@@ -362,7 +363,7 @@ static class LandPreview
                 if (a >= 0f) road.Add(det, Math.Max(0f, a - 2f), Math.Min(det.Length, b + 2f), false);
             }
         }
-        foreach (var st in towns.Streets) road.AddStreet(st.A, st.B, st.Half, land.Height);
+        foreach (var st in towns.Streets) road.AddStreet(st.A, st.B, st.Half, st.Ground(land.Height));
         using var w = new BinaryWriter(File.Create(file));
         w.Write(road.V.Count); w.Write(road.T.Count);
         for (int i = 0; i < road.V.Count; i++)
@@ -386,10 +387,17 @@ static class LandPreview
                 float c = ci * 100f;
                 float a = MathF.Max(br.S0, c), e = MathF.Min(br.S1, MathF.Min(c + 100f, def.Track.Main.Length));
                 if (e <= a) continue;
-                foreach (var q in BridgeFrame.Build(def.Track, br, a, e, land.Height).Quads)
-                    foreach (var p in new[] { q.A, q.C, q.B, q.A, q.D, q.C, q.D, q.B, q.C, q.D, q.A, q.B })
-                        Put(p, q.Colour);
+                Frame(BridgeFrame.Build(def.Track, br, a, e, land.Height));
             }
+        // The street bridges (LevelDef.Crossings), in the chunk WorldView builds them with.
+        foreach (var cr in def.Crossings)
+            if (chunks.Contains((int)(cr.S / 100f))) Frame(BridgeFrame.Crossing(def.Track, cr, land));
+        void Frame(BridgeFrame f)
+        {
+            foreach (var q in f.Quads)
+                foreach (var p in new[] { q.A, q.C, q.B, q.A, q.D, q.C, q.D, q.B, q.C, q.D, q.A, q.B })
+                    Put(p, q.Colour);
+        }
         using var w = new BinaryWriter(File.Create(file));
         w.Write(v.Count / 6);
         foreach (float x in v) w.Write(x);

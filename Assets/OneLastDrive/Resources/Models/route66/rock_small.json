@@ -2,12 +2,12 @@
   "name": "rock_small",
   "kit": "route66",
   "display_name": "Small Rock",
-  "size": [1.559, 0.91, 1.236],
+  "size": [1.526, 0.84, 1.189],
   "nodes": {
     "Body": [0.0, 0.0, 0.0]
   },
   "triangles": 900,
-  "footprint": [1.56, 1.24],
+  "footprint": [1.53, 1.19],
   "category": "rock",
   "solid": true,
   "texture": "rock_small_color",

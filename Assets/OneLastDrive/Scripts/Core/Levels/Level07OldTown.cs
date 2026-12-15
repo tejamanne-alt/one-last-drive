@@ -190,7 +190,7 @@ namespace OneLastDrive.Core.Levels
         {
             k.Talk("l7_intro")
                 .Say(Speaker.Cal, "Searchlights. They know we're coming.")
-                .Say(Speaker.June, "How?")
+                .Say(Speaker.June, "How do they know?")
                 .Say(Speaker.Cal, "Somebody told them what you are.");
             k.On(TriggerKind.LevelStart, "l7_intro");
 

@@ -481,10 +481,10 @@ namespace OneLastDrive.Core
             };
         }
 
-        /// <summary>The crops of the style and how common each is, as (crop, running total) pairs ending at 1.</summary>
-        public static (Crop crop, float upTo)[] CropTable(LandStyle style)
+        /// <summary>The crops of the land and how common each is, as (crop, running total) pairs ending at 1.</summary>
+        public static (Crop crop, float upTo)[] CropTable(LandDef def)
         {
-            switch (style)
+            switch (def.Style)
             {
                 case LandStyle.RedPlains:
                     return new[]
@@ -500,6 +500,10 @@ namespace OneLastDrive.Core
                     // Chaparral on the slopes, golden grass between, now and then a bare brown patch.
                     return new[] { (Crop.Scrub, 0.42f), (Crop.Fallow, 0.9f), (Crop.RedDirt, 1f) };
                 default:
+                    // A city on the Corn Belt's land (page 1's Chicago) grows nothing: the ground between the highway
+                    // and its streets is mown embankment and weedy lots. Its corn, soy and ploughed rows striped the
+                    // strip beside the Skyway from the drone (diag/frontage, 15 Dec 2026).
+                    if (def.CityTo > def.CityFrom) return new[] { (Crop.Pasture, 0.55f), (Crop.Fallow, 1f) };
                     return new[]
                     {
                         (Crop.Corn, 0.36f), (Crop.Soy, 0.66f), (Crop.Stubble, 0.77f), (Crop.Plowed, 0.85f),
@@ -510,7 +514,7 @@ namespace OneLastDrive.Core
 
         private Crop CropFor(float id)
         {
-            var table = CropTable(Def.Style);
+            var table = CropTable(Def);
             for (int i = 0; i < table.Length; i++) if (id < table[i].upTo) return table[i].crop;
             return table[table.Length - 1].crop;
         }

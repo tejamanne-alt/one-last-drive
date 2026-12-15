@@ -68,6 +68,7 @@ restyles them: when the owner's Meshy models come, `tools/blender/meshy_import.p
 | 1, The long way out | Chicago's skyline: the Loop's towers, seen 2 to 3 km off at sunset | Tower silhouettes on the horizon at the city's bearing (`LandDef.SkylineFrom`/`SkylineTo`, `HorizonPlan.Towers`) | `Level01Skyway.cs`: `SkylineFrom = 285f` |
 | 1, The long way out | Smoke rising from the city's stacks, and fires burning behind on the South Side | Smoke columns in the sky and fires along the skyline's foot (`LookPreset.Smoke`, `OLD_SkySmoke`); the mills on the horizon (`LandDef.MillsFrom`) | `Palette.cs` (`chicago`), `Level01Skyway.cs` |
 | 1, The long way out | The South Side's streets between the Skyway and the towers | Built in Blender (14 Dec 2026): `city_flats`, `city_flats_buff`, `city_bungalows`, `city_block_tall`, `city_hall`, `city_tanks` (`route66_kit.py`), laid on the city's grid by `TownPlan.LayCity` | `Level01Skyway.cs`: `CityFrom = 30f, CityTo = 1500f` |
+| 9, Hand-off | Los Angeles's streets out to the hills | Built in Blender (15 Dec 2026): `city_la_bungalows`, `city_la_apartments`, `city_la_shops` (`route66_kit.py`), laid on the city's grid by `TownPlan.LayCity` with fan palms | `Level09SantaMonica.cs`: `CityFrom = 30f, CityTo = 1500f` |
 | 1, The long way out | A city bus with words spray-painted on its roof | The words are painted on the road (`LevelKit.Words`) | `Level01Skyway.cs`: `k.Words(...)` |
 | 1, The long way out | A jackknifed truck across the ramp | The Halvorsen semi and its trailer | `Level01Skyway.cs`: `halvorsen_titan18` |
 | 6, Lights off | Nothing new: the barn, the overlook sign and the land's own caprock do it | (none) | |
@@ -85,6 +86,6 @@ restyles them: when the owner's Meshy models come, `tools/blender/meshy_import.p
 | 8, The watch | The Verde Valley's red cliffs | The land's own red buttes (`ButteHeight = 120`) and red rock boulders | `Level08BlackCanyon.cs`: `def.Land` |
 | 8, The watch | Heat shimmer over the road | None yet | |
 | 8, The watch | Steam from the Stratos's engine after the ram | The car's own damage smoke | `VehicleView` |
-| 9, Hand-off | Los Angeles: freeway interchanges, the concrete river channel | Town buildings and wrecks; the channel is the land's own: bed, walls and banks painted in concrete (`LandDef.ChannelFrom`; a chain-link fence along the rim and the bridges over it need models) | `Level09SantaMonica.cs` |
+| 9, Hand-off | Los Angeles: freeway interchanges, the concrete river channel | Town buildings and wrecks; the channel is the land's own: bed, walls and banks painted in concrete (`LandDef.ChannelFrom`); a street bridge over it drawn by the game (`BridgeFrame.Crossing`); a chain-link fence along the rim needs a model | `Level09SantaMonica.cs` |
 | 9, Hand-off | Bishop's Prelate rolling over | The boss's spin-out | `Gangs.cs`: `Defeat` |
 

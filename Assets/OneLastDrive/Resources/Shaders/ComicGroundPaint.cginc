@@ -108,6 +108,100 @@ float OLD_OpenPatch(float2 g, float landSeed)
     return OLD_ValueNoise(float2(g.x / 230.0 + landSeed * 1.7, g.y / 230.0 - landSeed * 2.3) + w);
 }
 
+// Open country's scrub close by (the desert's creosote and bursage; on the coast, chaparral): one bush to a cell,
+// anywhere in the middle of it, its own size, a ragged edge; thick in stands and thin in clearings, as a slow noise
+// says how many cells have one. Each a ball of leaves standing on the ground, seen and lit as one: it hides the ground
+// behind it, it is lit on the sun's side, and it casts its shadow. (It was a value noise cut at its middle, whose
+// islands join into a maze: from the high camera page 8's desert was leopard print, dark blotches metres across with
+// hard edges; Unity batch82, 15 Dec 2026. Flat dark discs in the middle of every cell then read as polka dots, and
+// with a shadow beside them as pits: nothing said they stood up off the ground.)
+
+// The scrub's cell (metres), how far a bush may stand from its cell's middle (a share of the cell), its size, and the
+// longest slant (metres along g per metre up) a bush can be seen or lit along. A bush's edge is at most 0.85 m * size
+// * 1.21 (its rag) from its foot; seen along a slant p from g its foot is within that * sqrt(1 + p^2) of g plus p times
+// its middle's height, which is 0.575 m * size give or take 0.275; so the four cells nearest that place hold every
+// bush that can cover or shade g as long as the slant is no longer than this (its foot at least (1 - jitter) * cell
+// short of the next cell but one).
+float4 OLD_ScrubCell(float grassy)
+{
+    return float4(lerp(2.6, 2.1, grassy), lerp(0.25, 0.2, grassy), lerp(1.0, 1.1, grassy), lerp(1.2, 0.75, grassy));
+}
+
+// One bush, in cell c, seen from g along slant p (toward the camera or the sun, metres along g per metre up): x how
+// much the ray from g passes through it (its edge softened over a pixel), yzw where it first meets it (from the
+// bush's middle, in its radii: the leaves' normal there; xy along g, z up). thr: the share of cells with a bush;
+// rag: its edge pushed in and out; px: a pixel's footprint on the ground.
+float4 OLD_ScrubBush(float2 g, float2 c, float4 k, float thr, float2 p, float rag, float px)
+{
+    float h1 = OLD_LandHash(c + 11.1), h2 = OLD_LandHash(c * 1.7 - 5.3);
+    float h3 = frac((h1 + h2) * 43.7), u = frac(h1 * 17.9 + h2 * 5.3);
+    float2 at = (c + 0.5 + (float2(h1, h2) - 0.5) * 2.0 * k.y) * k.x;
+    // Many small, a few big: 0.3 to 0.85 m round. (Near the share's cut a bush grows smaller rather than being cut in
+    // two by it.)
+    float r = max((0.3 + 0.55 * u * u) * k.z * smoothstep(h3, h3 + 0.12, thr), 0.01);
+    // The ray (g + p z, z) nearest the bush's middle (at, r), and how far off it passes, in radii.
+    float3 v = float3(p, 1.0);
+    float z = dot(float3(at - g, r), v) / dot(v, v);
+    float3 off = float3(g + p * z - at, z - r) / r;
+    off.xy /= rag;
+    float e = length(off);
+    float soft = min(px / r, 0.4) * 0.75 + 0.03;
+    // (A ray that would meet it only below the ground, z < 0, passes it by. One under eight pixels across fades out, gone
+    // at four: the print inks a dark speck that small solid.)
+    return float4((1.0 - smoothstep(1.0 - 2.0 * soft, 1.0, e)) * step(0.0, z) * saturate(r / px * 0.5 - 1.0),
+                  off + normalize(v) * sqrt(max(1.0 - e * e, 0.0)));
+}
+
+// A slant toward the camera or the sun (dir: xy along g, z up), cut to the longest the cells allow (OLD_ScrubCell).
+float2 OLD_ScrubSlant(float4 k, float3 dir)
+{
+    float2 p = dir.xy / max(dir.z, 0.05);
+    return p * min(1.0, k.w / max(length(p), 1e-4));
+}
+
+// The scrub at g: x how much bush covers it, y how much of their shadow, z how far up the bush it sees (0 at its
+// foot, 1 its top); slope: the leaves' slope where it does (metres per metre along g, for the light). grassy: the coast's
+// chaparral, shoulder to shoulder, not the desert's creosote metres apart. thr: the share of cells with a bush.
+// view, sun: toward the camera and the sun (xy along g, z up). px: a pixel's footprint on the ground.
+float3 OLD_Scrub(float2 g, float grassy, float thr, float3 view, float3 sun, float px, out float2 slope)
+{
+    float4 k = OLD_ScrubCell(grassy);
+    float mid = 0.575 * k.z;
+    float rag = 0.85 + 0.3 * OLD_ValueNoise(g / 0.35 + 6.1) + 0.12 * (OLD_ValueNoise(g / 0.09 + 2.7) - 0.5) * saturate(1.5 - px / 0.06);
+    // What the camera sees at g: the bush it meets first (the most of it), else the ground.
+    float2 p = OLD_ScrubSlant(k, view);
+    float2 c = floor((g + p * mid) / k.x - 0.5);
+    float4 best = OLD_ScrubBush(g, c, k, thr, p, rag, px);
+    float4 b = OLD_ScrubBush(g, c + float2(1.0, 0.0), k, thr, p, rag, px);
+    best = b.x > best.x ? b : best;
+    b = OLD_ScrubBush(g, c + float2(0.0, 1.0), k, thr, p, rag, px);
+    best = b.x > best.x ? b : best;
+    b = OLD_ScrubBush(g, c + float2(1.0, 1.0), k, thr, p, rag, px);
+    best = b.x > best.x ? b : best;
+    slope = -best.yz / max(best.w, 0.25);
+    // Whether a bush stands between g and the sun.
+    float shade = 0.0;
+    if (sun.z > 0.0)
+    {
+        float2 q = OLD_ScrubSlant(k, sun);
+        float2 cs = floor((g + q * mid) / k.x - 0.5);
+        shade = max(max(OLD_ScrubBush(g, cs, k, thr, q, rag, px).x, OLD_ScrubBush(g, cs + float2(1.0, 0.0), k, thr, q, rag, px).x),
+                    max(OLD_ScrubBush(g, cs + float2(0.0, 1.0), k, thr, q, rag, px).x, OLD_ScrubBush(g, cs + float2(1.0, 1.0), k, thr, q, rag, px).x));
+        shade *= saturate(sun.z * 8.0);
+    }
+    return float3(best.x, shade, saturate(best.w * 0.5 + 0.5));
+}
+
+// The share of the ground under the scrub's bushes (x) and their shadows (y), seen from straight above (a bush
+// 0.82 m^2 on average, its shadow 0.92 m wide by its slant beyond it): what the bushes fade to where they would be
+// a few pixels across.
+float2 OLD_ScrubShare(float grassy, float thr, float3 sun)
+{
+    float4 k = OLD_ScrubCell(grassy);
+    float n = saturate(thr) * 0.95 * k.z / (k.x * k.x);
+    return n * float2(0.82 * k.z, 0.92 * 0.575 * k.z * length(OLD_ScrubSlant(k, sun)) * saturate(sun.z * 8.0));
+}
+
 // Grass as it is close by (owner, 29 Nov 2026: "Each and every ... grass ... should be cinematic and realistic"):
 // blades in clumps, each clump leaning its own way, dark gaps between them and paler, drier tips; gone where a
 // blade would be under a pixel or so. near: 1 close by, 0 far. Returns the colour; adds the clumps' relief to hg
@@ -519,8 +613,9 @@ float3 OLD_PaintChannel(float across, float along, float y, float2 rw, float2 g,
 // mask: x the highway verge, y a lawn (farmyard), z town ground, w rough country. road: metres across from the main
 // road's centre line and along it (beside the road only: RoadStrip; elsewhere across is 10000). N: the surface's normal
 // in, bent out (its y also says how steep: steep ground shows rock). ink: how much field-edge ink to lay over it.
-// water: where water stands after rain (_OLD_Wet), 0..1, for the caller's material (OLD_GroundWater).
-float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, inout float3 N, out float ink, out float water)
+// water: where water stands after rain (_OLD_Wet), 0..1, for the caller's material (OLD_GroundWater). L: toward the
+// light, V toward the camera (the scrub's bushes stand up between them).
+float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, inout float3 N, out float ink, out float water)
 {
     float up = N.y;
     float2 roadW = fwidth(road);            // (out here, not in a branch)
@@ -545,6 +640,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, inout float3 N, out 
     // Open country (Landscape.FieldAt): patches a few hundred metres across with frayed edges, no field edges.
     float open = step(0.5, _OLD_LandDetail.w);
     float grassy = step(1.5, _OLD_LandDetail.w);     // the coast's hills: grass between the chaparral, not bare ground
+    float bare = open * (1.0 - grassy);              // the desert's bare ground
     if (open > 0.5) id = OLD_OpenPatch(g, _OLD_LandGrid.w);
     edge = lerp(edge, 1000.0, open);
 
@@ -640,23 +736,53 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, inout float3 N, out 
     // scrub below does the desert's patterning.)
     if (baseC.w <= 0.01) col = lerp(col, rowC.rgb, smoothstep(0.6, 0.8, mot) * rowC.w * 0.8 * (1.0 - open));
     col *= (0.95 + 0.08 * id) * (0.95 + 0.1 * OLD_ValueNoise(g / 190.0));
-    // The desert's scrub: creosote and bursage a metre or so across every few metres, dark olive on the red ground
-    // (frame 8's dense dark scrub). Seen low and far, standing bushes hide the ground between them, so the further
-    // (and the flatter the view, which fwidth also grows with) the more of the ground they cover: two thirds where a
-    // bush is under a pixel. Flat dots at a third all the way read as camouflage in the side-on panel (1 Dec 2026).
-    // A crop's mottle says how thick it grows.
-    // (A bush a metre across, not two: at 1.7 m the spots ran together into blotches seen side-on, 1 Dec 2026.)
-    float bushes = OLD_ValueNoise(g / 1.0 + 3.1) * 0.7 + OLD_ValueNoise(g / 0.4 + 8.3) * 0.3;
+    // The desert's scrub: creosote and bursage a metre or so across every few metres, olive on the red ground, each
+    // with its shadow (OLD_Scrub). Far off, where a bush would be a few pixels across, their share of the ground; seen
+    // low, standing bushes hide the ground between them and their shadows behind them, so the flatter the view (the
+    // longer a pixel's footprint against its width) the more they cover: up to two thirds. (Flat dots at a third all
+    // the way read as camouflage in the side-on panel, 1 Dec 2026.) A cover's mottle says how thick it grows, and a
+    // slow noise thins it to clearings and thickens it to stands. The coast's chaparral grows shoulder to shoulder
+    // (from the high camera page 9's read as bare brown ground with a few bushes on it, 15 Dec 2026).
     // (A pixel's footprint along the ground's longer axis: along g.x alone, a road running with the grid seen side-on
     // measured near at every distance, and the scrub drew as streaks.)
     float foot = max(abs(gdx.x) + abs(gdy.x), abs(gdx.y) + abs(gdy.y));
-    float bushFine = saturate(foot * 1.6);
-    float bushFar = saturate(foot * 0.6);
-    // The coast's chaparral grows shoulder to shoulder, the desert's creosote metres apart: from the high camera page 9's
-    // chaparral read as bare brown ground with a few bushes on it (15 Dec 2026).
-    float cover = lerp(0.56, 0.42, bushFar) - 0.12 * grassy;    // the noise's threshold: lower, more ground covered
-    float bushAmt = lerp(smoothstep(cover - 0.07, cover + 0.07, bushes), lerp(0.48, 0.72, bushFar) + 0.18 * grassy, bushFine);
-    col = lerp(col, rowC.rgb * 0.7, bushAmt * rowC.w * 0.9 * open);       // (darker: a bush's own shade and its shadow)
+    // Single bushes only while they are a dozen pixels across or more (14 at 7 cm a pixel), gone by five: the print
+    // inks anything a few pixels across that is darker than round it, and smaller they printed as black specks on
+    // page 8's butte foot (preview, 15 Dec 2026).
+    float bushFine = smoothstep(0.07, 0.2, foot);
+    float aniso = clamp(max(length(gdx), length(gdy)) / max(min(length(gdx), length(gdy)), 1e-5), 1.0, 8.0);
+    float3 sunG = float3(L.x * c - L.z * s, L.x * s + L.z * c, L.y);
+    float3 viewG = float3(V.x * c - V.z * s, V.x * s + V.z * c, V.y);
+    float stand = OLD_ValueNoise(g / 26.0 + 3.3) * 0.7 + OLD_ValueNoise(g / 7.0 + 1.9) * 0.3;
+    float thr = lerp(lerp(0.5, 1.15, stand), lerp(0.8, 1.1, stand), grassy) * rowC.w;
+    // Seen low, a bush is drawn as its share of the ground (a ball seen from 40 degrees up is the lowest the cells
+    // allow: lower still it would draw as a squashed stain), the single bushes thinning out rather than fading to
+    // ghosts; close by, where the ground's photo shows, the scenery's own bushes stand instead.
+    float upright = 1.0 - saturate((aniso - 2.4) / 1.2);
+    float avgW = max(bushFine, (1.0 - upright) * (1.0 - pnear));
+    // None on the highway's verge, a town's ground, its lawns or bare rock: they thin out at their edges, laid over the
+    // finished ground (fading under the verge's paint they drew as ghosts of discs). The desert's verge keeps some: it
+    // is its own ground, the right of way thinned, not mown.
+    thr *= 1.0 - smoothstep(0.2, 0.7, saturate(mask.x) * (1.0 - 0.6 * bare) + saturate(mask.y) + saturate(mask.z) + saturate(max(mask.w, (1.0 - smoothstep(0.6, 0.85, up)) * mask.w * 2.0)));
+    float3 scrub = float3(0.0, 0.0, 1.0);
+    float2 slopeB = float2(0.0, 0.0);
+    if (open > 0.5 && bushFine < 0.99) scrub = OLD_Scrub(g, grassy, thr * upright, viewG, sunG, foot, slopeB);
+    float2 share = OLD_ScrubShare(grassy, thr, sunG);
+    // (Shadows only where the sun reaches the ground: on a slope turned from it they doubled its shade.)
+    float sunlit = saturate(dot(N, L) * 3.0) * open;
+    float shadeOne = scrub.y * (1.0 - scrub.x) * sunlit, shadeAll = share.y / aniso * sunlit;
+    float coverAll = (1.0 - pow(1.0 - share.x, aniso)) * open;
+    // Each crown is clusters of leaves, lit on top and dark in the gaps between, gone where they'd be under a pixel or
+    // so, and dark low down where the light doesn't reach in; far off, its own shade in its colour. One bush greener,
+    // the next greyer. (Laid over the ground below, photo and all: under the photo close by they drew as ghosts.) The
+    // scrub's own colour whatever the cover: open country's first is its scrub (Landscape.CropTable); in the red
+    // dirt's colour a bush was the ground's, a ghost of a disc.
+    float3 leaf = OLD_ValueNoiseD(g / 0.2 + 4.7);
+    float leafOn = saturate(2.0 - foot / 0.08);
+    float3 bushC = _OLD_CropRow[0].rgb * 2.8 * lerp(float3(0.9, 1.08, 0.9), float3(1.1, 1.0, 1.08), OLD_ValueNoise(g / 1.1 + 8.3))
+                 * lerp(1.0, 0.65 + 0.7 * leaf.x, leafOn);
+    float3 bushOne = bushC * lerp(0.65, 1.0, sqrt(scrub.z)), bushAll = bushC * 0.32;
+    float2 hgB = slopeB + leaf.yz / 0.2 * 0.25 * leafOn;
 
     // Close by, the soil itself: clods and grit, in colour and in relief; grass where the field has no rows. (Painted
     // where the photos don't reach: they take over close by.)
@@ -669,12 +795,13 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, inout float3 N, out 
     float pebLight = smoothstep(0.86, 0.93, OLD_ValueNoise(g / 0.07 + 2.3));
     float pebDark = smoothstep(0.88, 0.95, OLD_ValueNoise(g / 0.06 + 8.9));
     float lumP = dot(col, float3(0.3, 0.55, 0.15));
-    float stony = max(rows, open * (1.0 - grassy));     // ploughed soil, and the desert's bare ground
+    float stony = max(rows, bare);     // ploughed soil, and the desert's bare ground
     col = lerp(col, float3(lumP, lumP, lumP) * 1.45, pebLight * 0.6 * near * stony);
     col = lerp(col, col * 0.55, pebDark * 0.5 * near * stony);
     if (baseC.w <= 0.01 && (open < 0.5 || grassy > 0.5)) col = OLD_GrassDetail(col, g, near, hg);
-    // The field's own ground in the photo, its rows along the field's (x along them, y across).
-    if (saturate(mask.x) + saturate(mask.z) < 0.99)
+    // The field's own ground in the photo, its rows along the field's (x along them, y across); the desert's verge too,
+    // which is its own ground.
+    if (saturate(mask.x) * (1.0 - bare) + saturate(mask.z) < 0.99)
     {
         float2 slopeF = float2(0.0, 0.0);
         bool turn = rowPhoto > 0.5 && stackV < 0.5;
@@ -761,12 +888,26 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, inout float3 N, out 
         lawn = OLD_PaintYard(abs(road.x), road.y, sign(road.x), roadW, foot, mot, step(1.5, _OLD_Frontage.z), lawn, lot, hgL);
     col = lerp(col, lawn, saturate(mask.y));
     hg = lerp(hg, hgL, saturate(mask.y));
-    float3 verge = _OLD_LandVerge.rgb * (1.0 + (mot - 0.5) * _OLD_LandVerge.w);
-    verge = lerp(verge, verge * float3(1.2, 1.06, 0.72), smoothstep(0.5, 0.72, OLD_ValueNoise(g / 9.0)) * 0.7);
-    // Close by, the grass itself (L1's and L10's dry verges): blades, clumps, straw patches (OLD_GrassDetail).
+    float3 verge;
     float2 hgH = float2(0.0, 0.0);
-    verge = OLD_GrassDetail(verge, g, near, hgH);
-    if (mask.x > 0.01) verge = OLD_GroundPhoto(verge, _OLD_LandLayers.x, g, gdx, gdy, pnear, seed, hgH);
+    if (bare < 0.5)
+    {
+        verge = _OLD_LandVerge.rgb * (1.0 + (mot - 0.5) * _OLD_LandVerge.w);
+        verge = lerp(verge, verge * float3(1.2, 1.06, 0.72), smoothstep(0.5, 0.72, OLD_ValueNoise(g / 9.0)) * 0.7);
+        // Close by, the grass itself (L1's and L10's dry verges): blades, clumps, straw patches (OLD_GrassDetail).
+        verge = OLD_GrassDetail(verge, g, near, hgH);
+        if (mask.x > 0.01) verge = OLD_GroundPhoto(verge, _OLD_LandLayers.x, g, gdx, gdy, pnear, seed, hgH);
+    }
+    else
+    {
+        // The desert grows no verge: the highway's right of way is its own ground, greyed a little by the road's
+        // dust, its stones and relief kept, the scrub thinned on it but not cleared (frame 8: dusty ground, bushes to
+        // the asphalt's edge). Painted as a grass verge, its straw tints turned it a vivid orange band along page 8's
+        // road from the high camera, (185,106,39) beside the open ground's (142,89,48) (preview, 15 Dec 2026).
+        float lumD = dot(col, float3(0.3, 0.55, 0.15));
+        verge = lerp(col, lumD * float3(1.06, 0.98, 0.88), 0.3) * 1.05;
+        hgH = hg;
+    }
     float2 slab = abs(frac(g / 1.6) - 0.5) * 1.6;
     float joint = 1.0 - smoothstep(0.0, fwidth(g.x / 1.6) * 1.6 + 0.03, min(slab.x, slab.y));
     float3 pave = min(_OLD_LandLot.rgb * 1.3, 1.0) * (0.95 + 0.08 * mot) * (1.0 - 0.18 * joint);
@@ -786,6 +927,9 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, inout float3 N, out 
     col = lerp(col, lerp(verge, pave, town), band);
     hg = lerp(hg, lerp(hgH, hgP, town), band);
     hg = lerp(hg, hgT, town * (1.0 - saturate(mask.y)) * (1.0 - band));     // the lot's own relief, not the pavement's
+    // The scrub over all of it, and its shadows.
+    col = lerp(lerp(col * (1.0 - 0.5 * shadeOne), bushOne, scrub.x * open), lerp(col * (1.0 - 0.5 * shadeAll), bushAll, coverAll), avgW);
+    hg = lerp(hg, hgB, scrub.x * open * (1.0 - avgW));
     ink *= 1.0 - saturate(mask.x + mask.y + mask.z);
 
     // Standing water: dark over the soil, and flat; the caller makes it a mirror (OLD_GroundWater).

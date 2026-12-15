@@ -9,7 +9,19 @@ namespace OneLastDrive.Core
     {
         public Vector2 A, B;
         public float Half;
-        public TownStreet(Vector2 a, Vector2 b, float half) { A = a; B = b; Half = half; }
+        /// <summary>Over a bridge (LevelDef.Crossings): its deck's height at A and at B, the street straight between; NaN
+        /// where it lies on the land.</summary>
+        public float DeckA, DeckB;
+        public TownStreet(Vector2 a, Vector2 b, float half) { A = a; B = b; Half = half; DeckA = DeckB = float.NaN; }
+
+        /// <summary>What it lies on at (x, z): the land (<paramref name="land"/>), or its bridge's deck.</summary>
+        public Func<float, float, float> Ground(Func<float, float, float> land)
+        {
+            if (float.IsNaN(DeckA)) return land;
+            Vector2 a = A, ab = B - A;
+            float ya = DeckA, yb = DeckB, len2 = MathX.Max(1e-4f, ab.LengthSquared());
+            return (x, z) => ya + (yb - ya) * MathX.Clamp01(Vector2.Dot(new Vector2(x, z) - a, ab) / len2);
+        }
     }
 
     /// <summary>
@@ -112,6 +124,10 @@ namespace OneLastDrive.Core
         /// now and then a block left a park. A tree in front of most rows within 900 m of the road, where they tell. Each
         /// model is a whole block side or a works, so a city 3 km across is a few thousand pieces. (Frame 1 has streets
         /// of brick from the Skyway to the towers, where page 1's panel showed green fields: review of 14 Dec 2026.)
+        /// On the coast (page 9's Los Angeles) the same grid in stucco: Spanish bungalows in most blocks, two-storey
+        /// apartments over their carports in some, a strip of shops down each side of the half-mile boulevards, no works
+        /// (the sea is its "river"), and fan palms along the parkways out to 1100 m, in pairs within 600 m. (From the high camera page 9's town was 160 m of houses in golden grass, where the basin
+        /// is city to the hills; 15 Dec 2026.)
         /// </summary>
         private void LayCity()
         {
@@ -127,6 +143,7 @@ namespace OneLastDrive.Core
             }
             Vector2 east = _land.FromGrid(1f, 0f), north = _land.FromGrid(0f, 1f);
             int seed = def.Seed * 59 + 5;
+            bool coast = def.Style == LandStyle.Coast;
             for (int cu = (int)Math.Floor(u0 / BlockU); cu <= (int)Math.Ceiling(u1 / BlockU); cu++)
                 for (int cv = (int)Math.Floor(v0 / BlockV); cv <= (int)Math.Ceiling(v1 / BlockV); cv++)
                 {
@@ -134,14 +151,16 @@ namespace OneLastDrive.Core
                     var mid = _land.FromGrid(bu + BlockU * 0.5f, bv + BlockV * 0.5f);
                     if (_land.OffRoad(mid.X, mid.Y) > def.CityTo + 120f) continue;
                     float h = Landscape.Hash12(cu * 1.37f + seed, cv * 2.11f - seed);
-                    bool works = RiverEdge(mid) < 450f;
+                    bool works = !coast && RiverEdge(mid) < 450f;
                     if (!works && h < 0.04f)
                     {
                         for (int k = 0; k < 8; k++)                                       // a park: trees on its lawn
                         {
                             var p = mid + east * (Landscape.Hash12(cu + k * 3.1f + seed, cv * 1.3f) - 0.5f) * 70f
                                         + north * (Landscape.Hash12(cu * 1.7f - seed, cv + k * 2.7f) - 0.5f) * 170f;
-                            if (CityLot(p, east, 2f, 2f, def)) Pieces.Add(new ScenePiece("tree_cottonwood", p.X, p.Y, k * 47f, 0.9f + 0.05f * k));
+                            if (CityLot(p, east, 2f, 2f, def))
+                                Pieces.Add(coast ? new ScenePiece(SceneryPlan.PalmKind(Landscape.Hash12(k, cu + cv)), p.X, p.Y, k * 47f)
+                                                 : new ScenePiece("tree_cottonwood", p.X, p.Y, k * 47f, 0.9f + 0.05f * k));
                         }
                         continue;
                     }
@@ -150,6 +169,7 @@ namespace OneLastDrive.Core
                     for (int side = -1; side <= 1; side += 2)
                     {
                         var face = east * side;
+                        bool boulevard = ((cu & 7) == 0 && side < 0) || ((cu & 7) == 7 && side > 0);
                         float street = side < 0 ? bu + StreetHalf : bu + BlockU - StreetHalf;   // the lot line on its street
                         for (int k = 0; k < 4; k++)
                         {
@@ -166,6 +186,9 @@ namespace OneLastDrive.Core
                                 frontage = 32f;
                                 along += RowStep * 0.5f;
                             }
+                            else if (coast)
+                                model = boulevard ? "city_la_shops"
+                                      : hood + (r - 0.5f) * 0.6f < 0.12f ? "city_la_bungalows" : "city_la_apartments";
                             else if ((((cv & 3) == 0 && k == 0) || ((cv & 3) == 3 && k == 3))
                                      && (((cu & 7) == 0 && side < 0) || ((cu & 7) == 7 && side > 0) || r < 0.12f))
                             {
@@ -182,8 +205,20 @@ namespace OneLastDrive.Core
                             var p = _land.FromGrid(g.X, g.Y);
                             if (!CityLot(p, face, frontage, depth, def)) continue;
                             Pieces.Add(new ScenePiece(model, p.X, p.Y, Yaw(face)));
-                            // its street tree, in the parkway between the walk and the curb
-                            if (works || r > 0.6f || _land.OffRoad(p.X, p.Y) > 900f) continue;
+                            // its street tree, in the parkway between the walk and the curb: on the coast a palm, two within
+                            // 600 m (a palm is 19 to 24 m tall: far off its crown still tells against the sky)
+                            float off = _land.OffRoad(p.X, p.Y);
+                            if (works || r > (coast ? 0.8f : 0.6f) || off > (coast ? 1100f : 900f)) continue;
+                            if (coast)
+                            {
+                                for (int j = -1; j <= 1; j += 2)
+                                {
+                                    if (j > 0 && off > 600f) break;
+                                    var q = _land.FromGrid(street - side * -2.5f, along + j * 11f + (r - 0.5f) * 3f);
+                                    Pieces.Add(new ScenePiece(SceneryPlan.PalmKind(Landscape.Hash12(r * 7f + j, k)), q.X, q.Y, r * 360f + j * 90f));
+                                }
+                                continue;
+                            }
                             var t = _land.FromGrid(street - side * -3f, along + (r - 0.3f) * 40f);
                             Pieces.Add(new ScenePiece("tree_cottonwood", t.X, t.Y, r * 360f, 0.8f + 0.4f * r));
                         }
@@ -315,6 +350,14 @@ namespace OneLastDrive.Core
                     cross.RemoveAll(c => MathX.Abs(c - e) < 40f);
                     cross.Add(e);
                 }
+            // A street bridged over the road (LevelDef.Crossings) is one of the cross streets, and those within 40 m of
+            // it give way.
+            foreach (var x in _def.Crossings)
+                if (x.S > t.S0 && x.S < t.S1)
+                {
+                    cross.RemoveAll(c => MathX.Abs(c - x.S) < 40f);
+                    cross.Add(x.S);
+                }
             bool NearCross(float s, float half)
             {
                 foreach (float c in cross) if (MathX.Abs(s - c) < half + 6f) return true;
@@ -340,14 +383,20 @@ namespace OneLastDrive.Core
                 ? MathX.Max(bounds + FrontSetback, _land.ChannelRim + Landscape.ChannelTownFrom) : bounds + FrontSetback;
 
             // The cross streets run in to the highway's curb, across the walk (they stopped a corridor's width short,
-            // and the sidewalk ran on across their mouths; 14 Dec 2026); by a channel, to the path along its rim.
+            // and the sidewalk ran on across their mouths; 14 Dec 2026); by a channel, to the path along its rim, or on
+            // over its bridge (BridgeFrame.Deck), bank to bank at the land's height either end.
             foreach (float c in cross)
+            {
+                var bridge = _def.Crossings.Find(x => x.S == c);
+                var (reach, left, right) = bridge != null ? BridgeFrame.Deck(_def.Track, _land, c) : (0f, 0f, 0f);
+                if (reach > 0f) Streets.Add(new TownStreet(At(c, -reach), At(c, reach), bridge.Half) { DeckA = left, DeckB = right });
                 for (int side = -1; side <= 1; side += 2)
                 {
                     float far = backs.Count > 0 ? backs[backs.Count - 1] + 30f : t.Depth;
-                    float near = Channel(c - 4f, c + 4f) ? _land.ChannelBank().Z : main.HalfWidth + main.Shoulder;
-                    Streets.Add(new TownStreet(At(c, side * near), At(c, side * far), 4f));
+                    float near = reach > 0f ? reach : Channel(c - 4f, c + 4f) ? _land.ChannelBank().Z : main.HalfWidth + main.Shoulder;
+                    Streets.Add(new TownStreet(At(c, side * near), At(c, side * far), bridge?.Half ?? 4f));
                 }
+            }
             foreach (float d in backs)
                 for (int side = -1; side <= 1; side += 2)
                     for (float s = t.S0 + 10f; s < t.S1 - 10f; s += 20f)

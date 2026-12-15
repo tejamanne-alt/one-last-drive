@@ -65,6 +65,31 @@ namespace OneLastDrive.Core
             return f;
         }
 
+        /// <summary>
+        /// Where a street bridge over the main road at <paramref name="s"/> (LevelDef.Crossings) lands: how far either side
+        /// of the road's centre line its deck reaches, to the path along a channel's rim (Landscape.ChannelBank), and the
+        /// land's height at its left and right ends, which its street runs straight between (TownStreet.DeckA). Reach 0
+        /// where the road isn't down a channel deep enough to pass under one.
+        /// </summary>
+        public static (float reach, float left, float right) Deck(TrackNetwork track, Landscape land, float s)
+        {
+            var main = track.Main;
+            if (land.ChannelDepth(s, main.Sample(MathX.Clamp(s, 0f, main.Length)).Position.Y) < 6f) return (0f, 0f, 0f);
+            float reach = land.ChannelBank().Y;
+            Vector3 l = main.WorldAt(s, -reach), r = main.WorldAt(s, reach);
+            return (reach, land.Height(l.X, l.Z), land.Height(r.X, r.Z));
+        }
+
+        /// <summary>The structure of street bridge <paramref name="cr"/> (LevelDef.Crossings): its street's blacktop is the
+        /// town's (TownPlan), the rest is here.</summary>
+        public static BridgeFrame Crossing(TrackNetwork track, CrossingDef cr, Landscape land)
+        {
+            var f = new BridgeFrame(track.Main);
+            var (reach, left, right) = Deck(track, land, cr.S);
+            if (reach > 0f) f.Street(cr, reach, left, right, land.Height);
+            return f;
+        }
+
         // ------------------------------------------------------------------ primitives
 
         private Vector3 W(float s, float d, float y) => _main.WorldAt(MathX.Clamp(s, 0f, _main.Length), d, y);
@@ -145,6 +170,108 @@ namespace OneLastDrive.Core
                     if (top.Y - g > 0.5f) Beam(top, new Vector3(top.X, g, top.Z), 1.6f, 1.6f, Concrete * 0.9f);
                 }
                 Beam(W(s, -e, -br.Deck - 0.9f), W(s, e, -br.Deck - 0.9f), 1.4f, 1f, Concrete * 0.85f);
+            }
+        }
+
+        // ------------------------------------------------------------------ a street over a channel (page 9)
+
+        /// <summary>
+        /// A town street's bridge square across a channel, as the Los Angeles River's bridges of the 1920s and 30s are:
+        /// a slab on five girders, haunched (deepest over the piers, rising in a long curve to mid-span and to the banks,
+        /// so from the bed its fascia reads as an arch), on two pier walls along the walls' toes, out of the drivable
+        /// corridor; raised walks either side of the street, a balustrade along each edge with pylons over the piers and
+        /// at the ends, and an iron lamp standard on each pier's pylons. The girders run on into the walls' slopes, as a
+        /// bridge seat does. Over the road and every metre the car can reach, the soffit stays 4 m up.
+        /// </summary>
+        private void Street(CrossingDef cr, float reach, float left, float right, Func<float, float, float> ground)
+        {
+            float s = cr.S, w0 = cr.Half + RoadSurface.StreetCurb, w1 = w0 + cr.Walk, w2 = w1 + 0.36f;
+            float pier = _edge + Landscape.ChannelBed - 0.3f;
+            var (along, _) = Frame(s);
+            float Y(float d) => left + (right - left) * (d + reach) / (2f * reach);     // the land's either end, straight between
+            float Soffit(float d)
+            {
+                float a = MathF.Abs(d);
+                float haunch = a <= pier ? MathF.Pow(a / pier, 2.5f) : MathF.Pow(MathF.Max(0f, 1f - (a - pier) / (reach - 4f - pier)), 2f);
+                return Y(d) - 0.45f - 1.2f - 1.3f * haunch;
+            }
+            // A point at d along the street (the road's right), x along the road, y metres up in the world.
+            Vector3 P(float x, float d, float y) { var p = W(x, d, 0f); p.Y = y; return p; }
+
+            // The slab and its girders, its fascia either side, and the walks on it, in 2 m lengths along the haunch.
+            float[] girders = { -(w2 - 0.25f), -w2 * 0.5f, 0f, w2 * 0.5f, w2 - 0.25f };
+            for (float d0 = -reach; d0 < reach - 0.01f; d0 += 2f)
+            {
+                float d1 = MathF.Min(d0 + 2f, reach);
+                float b0 = Y(d0) - 0.45f, b1 = Y(d1) - 0.45f, f0 = Soffit(d0), f1 = Soffit(d1);
+                Add(P(s - w2, d0, b0), P(s + w2, d0, b0), P(s + w2, d1, b1), P(s - w2, d1, b1), Concrete * 0.5f);
+                foreach (float o in girders)
+                {
+                    float x0 = s + o - 0.25f, x1 = s + o + 0.25f;
+                    if (o > -w2 * 0.75f) Add(P(x0, d0, b0), P(x0, d1, b1), P(x0, d1, f1), P(x0, d0, f0), Concrete * 0.62f);
+                    if (o < w2 * 0.75f) Add(P(x1, d0, b0), P(x1, d1, b1), P(x1, d1, f1), P(x1, d0, f0), Concrete * 0.66f);
+                    Add(P(x0, d0, f0), P(x1, d0, f0), P(x1, d1, f1), P(x0, d1, f1), Concrete * 0.5f);
+                }
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    float x = s + side * w2, a = s + side * w0, b = s + side * w1, top0 = Y(d0) + 0.28f, top1 = Y(d1) + 0.28f;
+                    // The fascia, and a ring a hand proud of it along the soffit, so the haunch reads as an arch.
+                    Add(P(x, d0, top0), P(x, d1, top1), P(x, d1, f1), P(x, d0, f0), Concrete * 0.86f);
+                    float ring = x + side * 0.08f;
+                    Add(P(ring, d0, f0), P(ring, d1, f1), P(ring, d1, f1 + 0.55f), P(ring, d0, f0 + 0.55f), Concrete * 0.95f);
+                    Add(P(a, d0, top0), P(b, d0, top0), P(b, d1, top1), P(a, d1, top1), Concrete * (0.94f + 0.1f * Hash(d0, side)));
+                    Add(P(a, d0, Y(d0) + 0.12f), P(a, d1, Y(d1) + 0.12f), P(a, d1, top1), P(a, d0, top0), Concrete * 0.85f);
+                }
+            }
+
+            // The piers: walls along the toes, a cap beam across under the girders.
+            foreach (float side in new[] { -1f, 1f })
+            {
+                float d = side * pier, top = Soffit(d) - 0.5f;
+                var foot = P(s, d, 0f);
+                foot.Y = ground(foot.X, foot.Z) - 0.6f;
+                Beam(foot, P(s, d, top), 2f * w2 - 0.6f, 1.1f, Concrete * 0.82f, along);
+                Beam(P(s - w2 - 0.05f, d, top + 0.25f), P(s + w2 + 0.05f, d, top + 0.25f), 1.5f, 0.5f, Concrete * 0.78f);
+                // Over it on each fascia a pilaster, from the cap up to the pylon on the walk.
+                foreach (float face in new[] { -1f, 1f })
+                    Beam(P(s + face * (w2 + 0.1f), d, top), P(s + face * (w2 + 0.1f), d, Y(d) + 0.28f), 0.24f, 1f, Concrete * 0.92f, along);
+            }
+
+            // Along each edge: a moulding down the fascia, and the balustrade on the walk, a plinth and a cap rail, posts
+            // dividing it into bays of 2.6 m or so, four balusters to a bay; pylons over the piers and at the ends, each
+            // pier's with its lamp standard.
+            float[] pylons = { -reach + 0.5f, -pier, pier, reach - 0.5f };
+            foreach (float side in new[] { -1f, 1f })
+            {
+                float x = s + side * (w1 + 0.18f), m = s + side * (w2 + 0.09f);
+                Beam(P(m, -reach, Y(-reach) + 0.1f), P(m, reach, Y(reach) + 0.1f), 0.2f, 0.32f, Concrete * 0.95f);
+                Beam(P(x, -reach, Y(-reach) + 0.39f), P(x, reach, Y(reach) + 0.39f), 0.36f, 0.22f, Concrete * 0.92f);
+                Beam(P(x, -reach, Y(-reach) + 1.3f), P(x, reach, Y(reach) + 1.3f), 0.44f, 0.16f, Concrete * 1.05f);
+                for (int i = 0; i + 1 < pylons.Length; i++)
+                {
+                    int n = Math.Max(1, (int)MathF.Round((pylons[i + 1] - pylons[i]) / 2.6f));
+                    float bay = (pylons[i + 1] - pylons[i]) / n;
+                    for (int k = 0; k < n; k++)
+                    {
+                        float p0 = pylons[i] + k * bay;
+                        if (k > 0) Beam(P(x, p0, Y(p0) + 0.28f), P(x, p0, Y(p0) + 1.22f), 0.36f, 0.36f, Concrete * 0.98f, along);
+                        for (int j = 1; j <= 4; j++)
+                        {
+                            float q = p0 + bay * j / 5f;
+                            Beam(P(x, q, Y(q) + 0.5f), P(x, q, Y(q) + 1.22f), 0.17f, 0.17f, Concrete * 0.9f, along);
+                        }
+                    }
+                }
+                foreach (float p in pylons)
+                {
+                    float y = Y(p) + 0.28f;
+                    Beam(P(x, p, y), P(x, p, y + 1.5f), 0.7f, 0.9f, Concrete * 0.96f, along);
+                    Beam(P(x, p, y + 1.5f), P(x, p, y + 1.62f), 0.86f, 1.06f, Concrete * 1.05f, along);
+                    if (MathF.Abs(p) > pier + 0.1f) continue;
+                    Beam(P(x, p, y + 1.62f), P(x, p, y + 6.4f), 0.16f, 0.16f, Iron, along);
+                    Beam(P(x, p, y + 6.4f), P(x, p, y + 7.05f), 0.42f, 0.42f, Iron * 1.4f, along);
+                    Beam(P(x, p, y + 7.05f), P(x, p, y + 7.15f), 0.56f, 0.56f, Iron, along);
+                }
             }
         }
 

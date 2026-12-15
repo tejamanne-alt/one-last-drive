@@ -71,7 +71,9 @@ On tight bends:
 - **Fields.** The survey's section-line grid, turned to the level (36 degrees across Route 66 in Illinois, with it
   in Oklahoma): quarter-mile cells cut into one to three strips, each a crop from the style's table (corn, soy,
   stubble, plowed, pasture, fallow; wheat, red dirt, scrub), rows the long way of the strip, a grass margin and an
-  ink line round each, gravel section roads with their wheel tracks on every mile line.
+  ink line round each, gravel section roads with their wheel tracks on every mile line. The crops are October's: the
+  red plains' grass (pasture, verges, margins) cured tan and gold, as frames 4 and 6 have it, and the Corn Belt's
+  corn ripe tan and its soybeans tawny, as frame 2 and the corn walls have them, not summer's green (LEARNINGS G53).
 - **The desert** (`LandStyle.Desert`, since 1 Dec 2026: pages 7 and 8, and page 9 until 14 Dec 2026). The owner's
   recording of page 8 showed
   Arizona planted as Oklahoma, with hay bales, prairie grass and farmhouses: "the look doesn't match with the look art
@@ -82,10 +84,19 @@ On tight bends:
     next over a few metres, its bushes thinning with it. (Unwarped and picked at a line, they were smooth ovals of flat
     colour from the high camera; LEARNINGS G41.) There are no field edges or gravel roads (`_OLD_LandDetail.w` in the
     shader).
-  - **Scrub.** The shader dots dark olive scrub over the ground, thick as the crop's mottle says. The further off and
-    the flatter the view, the more ground it covers, up to two thirds, as standing bushes hide the ground between them.
-    It measures by the pixel's footprint along the ground's longer axis: along one axis only, a road running with the
-    grid seen side-on measured near at every distance, and the scrub drew as streaks.
+  - **Scrub** (`OLD_Scrub` in `ComicGroundPaint.cginc`). One bush to a cell 2.6 m across (2.1 m on the coast), set
+    anywhere in it, 0.6 to 1.7 m round with a ragged edge, olive in the scrub cover's own colour (open country's first
+    cover is its scrub). A slow noise thins the bushes to clearings and thickens them to stands, as the cover's mottle
+    says. Each bush is a ball of leaves standing on the ground, traced along the view so it hides the ground behind
+    it, and along the sun so it casts its shadow (only on ground the sun reaches). Close by, the leaves are clusters,
+    darker low down. A bush under eight pixels across fades out, gone at four (the print inks anything that small and
+    dark as a solid speck), and from 7 to 20 cm a pixel the bushes hand over to their share of the ground: the
+    flatter the view, the more they cover, up to two thirds, as standing bushes hide the ground between them. Seen
+    lower than about 40 degrees, the bushes are their share at any distance. The footprint is taken along the
+    ground's longer axis: along one axis only, a road running with the grid seen side-on measured near at every
+    distance, and the scrub drew as streaks. Cleared in towns, on lawns and on bare rock, and on the highway's verge but
+    for the desert's, where it thins to about two thirds.
+    (It was a value noise cut at its middle, and from the high camera page 8 read as leopard print; LEARNINGS G47.)
   - **Rock.** The red buttes' sides are cliffs, three times as steep as the plains'. `LandDef.ButteFrom` brings them
     nearer than the plains' 700 m (page 8's are 400 m off).
   - **Canyon** (`LandDef.CanyonFrom`, `CanyonTo`, `CanyonHeight`; page 8's Black Canyon). Along a stretch of the main
@@ -121,6 +132,8 @@ On tight bends:
     - along the rim there is a coping, then bare dirt, the river path with its yellow centre dashes, and dry weeds
       out to the town.
     Until then the stretch was a town street with sidewalks, shops and two rows of jersey barriers (LEARNINGS G38).
+    One of the town's cross streets crosses the channel on a bridge, at 1,985 m (`LevelKit.StreetBridge`; see the
+    bridges below). Until 15 Dec 2026 every street on both banks stopped dead at the rim.
   - **Rock paint** (`OLD_PaintRock` in `ComicGroundPaint.cginc`, every butte, mesa and canyon wall): the cliffs are
     buff sandstone in beds 2 to 8 m thick, cream and rust by turns, cut by vertical joints, with desert varnish
     hanging in dark streaks from the beds' tops. The talus under them is darker and redder, rilled straight down.
@@ -128,14 +141,16 @@ On tight bends:
     streak runs straight down whichever way a wall faces: the detail is worked out along x and along z and blended
     by the face's turn. Every detail fades to its average where it would be under a couple of pixels.
   - **No camouflage.** The land's large mottle patches are off in open desert; they drew as camouflage there. The scrub
-    is a metre across, not two, so it averages into a dark carpet with distance and doesn't run into blotches.
+    is single bushes, not a cut noise, so it averages into an even olive tone with distance and never runs into
+    blotches.
   - **Horizon.** Red cliffs in three rings, hazed blue far off, 250 to 320 m high with broken, craggy rims. At 120 to
     160 m they stood as a low flat band in the Unity check. `LandDef.RangeFrom`, `RangeTo` and `RangeHeight` add a
     mountain range behind them between two bearings, lit as slopes, not walls: page 7's Sandias, 650 m high on the
     7.6 km ring, east of Old Town.
   ![Pages 7 and 8 in the cloud preview beside frames 7 and 8](previews/desert_pages.jpg)
-- **Masks** over the fields: the highway's mown verge (in a town, its frontage: see the towns below), farmyard and
-  house lawns, town ground and gravel pads, rough country on the buttes and along rivers' banks.
+- **Masks** over the fields: the highway's mown verge (in a town, its frontage: see the towns below; in the desert,
+  the bare ground itself, greyed by the road's dust: LEARNINGS G52), farmyard and house lawns, town ground and gravel
+  pads, rough country on the buttes and along rivers' banks.
 - **Rivers** (`LandDef.Rivers`, `RiverDef`; since 30 Nov 2026, page 2's Vermilion and page 3's Mississippi).
   - The land is carved down to each river's line: a shallow bed under the water, and banks rising from just under the
     water's edge at 0.45 m a metre. They reach as far out as the land's height needs, meeting it in a soft crest.
@@ -178,13 +193,28 @@ On tight bends:
       are two flats with zigzag lacing between, as riveted bridges of 1929 were built, with gusset plates at every
       joint, a boxed top chord, an I-beam bottom chord gone to rust, overhead struts with knee braces and cross
       bracing, and a pipe railing along each side.
-  - Tested by `CoreTests.ABridgeStandsOverTheRiverAndHoldsTheCarToItsDeck`.
+    - A street bridge over a channel (`LevelDef.Crossings`, `BridgeFrame.Crossing`; page 9's Los Angeles River, as
+      the river's bridges of the 1920s and 30s are). It crosses square to the road, and it is one of the town's cross
+      streets (`TownPlan.Lay`): the street's own blacktop runs over the deck from rim to rim, straight between the
+      banks' heights at its ends (`TownStreet.DeckA`, `BridgeFrame.Deck`), and on into the town either side. Under it
+      a slab on five haunched girders, deepest over the piers and curving up to mid-span, so from the bed its fascia
+      reads as an arch, with a proud ring along the soffit. Two pier walls stand along the walls' toes, past the
+      drivable corridor, with cap beams and pilasters up the fascia. On the deck, raised walks and a balustrade (a
+      plinth, a cap rail, posts about 2.6 m apart and four balusters between), pylons over the piers and at the
+      ends, and an iron lamp standard on each pier's pylons. The girders run on into the walls' slopes, as a bridge
+      seat does. Over everywhere the car can go it is 4.5 m up or more. It is drawn only: nothing of it is in the
+      simulation, and the road under it isn't narrowed. Seen in the preview (chase at 1,900 and 1,960 m, high at
+      1,900 m, drone at 1,985 m); not yet seen in Unity. There's no chain-link fence along the rim: its posts and
+      mesh would be under a pixel from a few tens of metres, the specks the comic print must not have.
+  - Tested by `CoreTests.ABridgeStandsOverTheRiverAndHoldsTheCarToItsDeck` and
+    `CoreTests.Page9CarriesAStreetOverTheChannelClearOfTheCar`.
 - **The sea** (page 9's Pacific): a river 6 km wide past the shore (`LandDef.Rivers`), marked `RiverDef.Sea`, so the
   water shader draws it deep blue-green with waves the same size every way, in metres across the world, and no banks
   (`ComicMaterials.Sea`). As a river its ripples ran 3 m one way and 860 m the other, and the sea came out an olive
   mudflat streaked across (Unity check, 2 Dec 2026). Between `LandDef.SeaFrom` and `SeaTo` (bearings, degrees) the
-  horizon's hills sink to the water's line, easing back up over 12 degrees either side (`HorizonPlan.For`), so the sea
-  runs flat to the sky. The coast's land (page 9) has low brown hills on its horizon and its mountains, not the
+  horizon's rings are left out (`HorizonPlan.Open`), rising back up over 12 degrees either side (`HorizonPlan.For`),
+  so the sea runs flat to the sky. Rings sunk to the water's line still stood 20 m over it as a dark wall from the high
+  camera (LEARNINGS G43). The coast's land (page 9) has low brown hills on its horizon and its mountains, not the
   desert's red cliffs.
 - **Southern California** (`LandStyle.Coast`, page 9, since 14 Dec 2026: "Improve the landscape art for all the
   levels. Game should be an artful escape"). Open like the desert, no fields or farms (`Landscape.Open`), but its own
@@ -219,6 +249,11 @@ On tight bends:
   whole city to its average, so no hairlines are ruled across it. Past CityTo the horizon's near layer is low roofs
   with gaps for the streets (`HorizonPlan.Roofs`), not trees; and no corn is planted along a city page's road.
   Page 1: 30 m to 1.5 km, about 6,850 blocks.
+  On the coast (page 9, 30 m to 1.5 km, 15 Dec 2026) the same grid lays Los Angeles: Spanish bungalows in stucco under
+  red tile with a drive down the side to the garage (`city_la_bungalows`), two-storey apartments over their carports
+  (`city_la_apartments`), and on every eighth street a boulevard of one-storey shops behind parapets, with awnings and
+  a pole sign (`city_la_shops`). No works; the parks and the street trees are fan palms, two to a house within 600 m
+  of the road and one out to 1.1 km, so the palms stand over the roofs to the horizon.
 - **The city is painted as a city** (kind 3 in `ComicHorizonPaint.cginc`), in two depths: a denser block of lower
   towers 3 km out, paler in the haze, and downtown 2.4 km out in front (`HorizonPlan.Towers`). Each building stands in
   its own slot (1.2 degrees downtown, 0.8 behind; `Layer.Cell`). Most step back as they rise, once or twice, some
@@ -343,6 +378,9 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
   their near versions' do. Until 14 Dec 2026 they bent out from each patch's middle, as a tree's crown does, so every
   patch was lit on one side and dark on the other, and a field's edge stood on the horizon as a row of light and dark
   blocks, read in the Unity tour as a wall of hay bales (`tools/blender/r66_trees.py`, `impostor(canopy=True)`).
+  Over the corn's crossed cards lies a level card at its tassels with the patch's top as seen from above
+  (`canopy_top`), its gaps shaded and closed, its outline the canopy's own: from above, the crossed cards alone stood
+  on the fields as rows of tan crosses (page 3, high camera, 15 Dec 2026).
   A corn patch's and a grass run's foot lies on the slope under it (`Core/PlantSlope`, sheared by `SceneryView` and
   the preview): stood level, each 6 m patch's flat foot hung over the ground downhill, and a field's edge on a slope
   stepped like stacked bales (page 2's hairpins, 14 Dec 2026). Sheared, the stalks stay upright.

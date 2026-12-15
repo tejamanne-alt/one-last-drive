@@ -50,7 +50,7 @@ python tools/review/fit_upgrades.py -- <out_dir> [car ...]   # each car with its
 | `meshy_fbx_to_glb.py` | Converts a textured Meshy FBX to the GLB the prompt sheets ask for, textures inside |
 | `route66_kit.py` | 35 props: motel, diner, gas station, garage, signs, farm, landmarks, trees, rocks, barriers, pickups, hazards |
 | `upgrades_kit.py` | 13 bolt-on parts for the Ram, Armor, Engine and Gear trees, and the cage's windscreen guard, each built by `r66_gear.py`. The door armour, window bars and guard carry `"spans"`, which the game scales to each car's `"fit"` |
-| `r66_gear.py` | The upgrades and what the car drops on the road (caltrops, oil slick) and the scrap pickup, built from real parts in worn, rusted steel (owner, 3 Dec 2026: "Take care of other props"): plough, spiked bumper, grille, cage, door armour, spotlight, harpoon gun, oil and caltrop droppers, smoke launchers, nitrous bottles, bonnet scoop. Each material is a tile painted at its real size in metres (`metal()`: dark steel or chipped paint, rust in blooms toward the bottom, streaks, scratches, road dust; also chrome, rubber, a lit Fresnel lens, oil) and laid on by a box projection, with a surface map (roughness, metal) beside its colour and normal maps. The scrap heap is thrown together a piece at a time (`Heap`): each falls until it rests on the ground or the heap, plates lean in on a dented drum, so nothing hangs in the air |
+| `r66_gear.py` | The upgrades and what the car drops on the road (caltrops, oil slick) and the scrap pickup, built from real parts in worn, rusted steel (owner, 3 Dec 2026: "Take care of other props"): plough, spiked bumper, grille, cage, door armour, spotlight, harpoon gun, oil and caltrop droppers, smoke launchers, nitrous bottles, bonnet scoop. Each material is a tile painted at its real size in metres (`metal()`: dark steel or chipped paint, rust in blooms toward the bottom, streaks, scratches, road dust; also chrome, rubber, a lit Fresnel lens, oil) and laid on by a box projection, with a surface map (roughness, metal; for the oil slick also, in red, how much of the road it hides, which `ComicOil` reads) beside its colour and normal maps. The scrap heap is thrown together a piece at a time (`Heap`): each falls until it rests on the ground or the heap, plates lean in on a dented drum, so nothing hangs in the air |
 | `build_all.py` | Runs everything and prints a size/triangle table |
 | `verify_exports.py` | Contract checks on the exported FBX files |
 | `render_previews.py` | Contact sheets in `docs/previews/` (re-imports the FBX, so they show what Unity gets; a vehicle's lamp lenses glow from its surface map as in the game) |
@@ -80,8 +80,9 @@ Every face carries:
 
 To add a model: write a `build_<name>` function in the right kit file, decorate
 it with `@model(KIT)`, name the meshes and empties exactly as the contract says,
-then run `build_all.py --kit <kit>` and `verify_exports.py --kit <kit>`, and
-look at the preview sheet.
+then run `build_all.py --kit <kit> --only <name>` and `verify_exports.py --kit <kit>`, and
+look at the preview sheet. `--only` leaves the kit's manifest alone, so add the model's entry to it in the same
+format. Don't rebuild a whole kit to do that: it rewrites every model and texture in it (docs/LEARNINGS.md, G44).
 
 Cars come out of `cars.build_car(cfg)`: you draw the side profile of the lower
 body (with `outline(...)`, which cuts the wheel arches) and of the cabin, give

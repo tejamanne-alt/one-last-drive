@@ -534,6 +534,7 @@ namespace OneLastDrive.Game
                     case HazardKind.OilSlick:
                         go = ModelLibrary.Spawn("route66", "oil_slick_decal", _root, new Vector3(3f, 0.02f, 3f));
                         go.transform.localScale = Vector3.one * (h.Radius / 1.5f);
+                        ComicMaterials.UseOil(go);
                         break;
                     case HazardKind.Caltrops:
                         go = ModelLibrary.Spawn("route66", "caltrops", _root, new Vector3(2f, 0.1f, 2f));

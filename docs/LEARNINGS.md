@@ -7,7 +7,7 @@ Read this before changing anything. Each entry is something that went wrong, or 
 - **The rule** to follow from now on;
 - **Covers**, when the fix reached only some cars, characters or pages: what it reached and what it didn't, so it can be carried to the rest.
 
-Add a new entry whenever something has to be fixed, reverted or redone, in the same commit as the fix. The rules at the top are the ones broken most often or at the highest cost. The sources are the commits of 27 Nov to 14 Dec 2026 and the Unity checks written up in the docs.
+Add a new entry whenever something has to be fixed, reverted or redone, in the same commit as the fix. The rules at the top are the ones broken most often or at the highest cost. The sources are the commits of 27 Nov to 15 Dec 2026 and the Unity checks written up in the docs.
 
 How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](SIDE_ON.md), [PAGES.md](PAGES.md).
 
@@ -644,7 +644,7 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Why:* page 1's land was the Corn Belt's, with no farms. Only the town strips along the road (the South Side's, 160 m deep) and the horizon's towers said "city"; nothing filled the 0.4 to 3 km in between, and the land's cornfields grew right up to the road.
 - *Fix:* `LandDef.CityFrom`/`CityTo` lays a city on the land's own grid (`TownPlan.LayCity`): blocks of a quarter by a half of a section (100 by 200 m), so the section roads fall on its streets, each side a row by neighbourhood (a value noise 800 m across): two- and three-flats in red or buff brick, or bungalows; six-storey blocks with water tanks on the half-mile streets' corners; works and tank farms within 450 m of a river; a park now and then. Six models built in `route66_kit.py`, each under 1,000 triangles whole, so the game draws it whole to 50 heights and then its far version (no gap at the middle distance). `Landscape.CityAt` paints the city's ground as lots and keeps the fields, verges and scenery out; `HorizonPlan.Roofs` puts low roofs, not trees, on the horizon; `Crops` plants no corn on a city page. From above, the ground between the rows was still a bare grey plain, so the ground shader now paints the streets, parkways, walks, alleys and yards on the same block lines (`OLD_PaintCity`), fading the walks to their mix under a pixel or two and the whole to its average far off.
 - *Rule:* compare what stands behind the car in the panel with the colour-script frame, band by band: the near ground, the middle ground and the horizon. A city needs its middle ground built, not just its skyline, and the ground between its buildings painted, not left as one colour. One building of a kind on every corner reads as a wall; keep the tall ones to the main streets' crossings.
-- *Covers:* page 1 (the only city page). About 6,850 blocks and 2,300 street trees; 0.2 million city triangles in view at the Medium tier. Seen in the preview: the panel at 4,599 m, the chase camera at 300, 1,500 and 3,700 m, and from above. Seen in Unity (Medium tier, 14 Dec 2026, diag/city): the panel's freeze and run have brick flats, water tanks and street trees between the parapet and the towers, with nothing in front of the car. Chase at 1,500 and 2,600 m shows brick rows, porches and tanks that read as buildings, not blocks. 0 exceptions, no missing models. Cost on the cloud's software GPU: 74% more instances drawn (median 4,601) and 26% more render time at the median; not yet timed on a phone. The painted streets cost nothing measurable, but at chase height they're hidden by the verge and the first row, so they haven't been seen in Unity yet.
+- *Covers:* page 1 (the only city page). About 6,850 blocks and 2,300 street trees; 0.2 million city triangles in view at the Medium tier. Seen in the preview: the panel at 4,599 m, the chase camera at 300, 1,500 and 3,700 m, and from above. Seen in Unity (Medium tier, 14 Dec 2026, diag/city): the panel's freeze and run have brick flats, water tanks and street trees between the parapet and the towers, with nothing in front of the car. Chase at 1,500 and 2,600 m shows brick rows, porches and tanks that read as buildings, not blocks. 0 exceptions, no missing models. Cost on the cloud's software GPU: 74% more instances drawn (median 4,601) and 26% more render time at the median; not yet timed on a phone. The painted streets cost nothing measurable, but at chase height they're hidden by the verge and the first row, so they haven't been seen in Unity yet. From the drone (diag/frontage, 15 Dec 2026) the strip between the highway and the first streets still carried the Corn Belt's ploughed rows, ruled stripes from above: `Landscape.CropTable` now gives a city on Corn Belt land only mown grass and weedy lots (seen in the preview from the drone at 1,500 m; not yet in Unity).
 
 **G35. Page 2's verge in shards, its field edges in blocks (14 Dec 2026).**
 - *What:* the page 2 check found leaf-card shards and hay-bale cut-outs; the Unity tour (tour4) still showed both. Side-on, the grass in front of the car was cut into dark, square-edged pieces. At the hairpins, the far corn stood as rectangles stepped up and down the slope, and the weed runs along the other legs were a planted hedge near by and a row of bales far off.
@@ -732,6 +732,102 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - Covers: page 9 high at 3,000 m; page 1 high at 400 m; page 7 chase at 1,400 m; page 9 chase at 1,500 m. Not yet
   seen in Unity.
 
+**G43. From the high camera, Los Angeles was one town in golden grass, and a flat wall stood on the sea (15 Dec 2026).**
+- What: page 9's town along the road was 160 m deep; past it the basin was empty grass to the hills. Once the city
+  filled it, a dark band with a flat top lay across the sea's horizon from 3 km up.
+- Why: only page 1 laid a city (`TownPlan.LayCity`), with Chicago's brick rows. The horizon's rings sank to 0.5 m over
+  the sea's arc but were still drawn there, down to 60 m below the land; seen from above past the 2.8 km far clip, the
+  ring stood about 20 m over the water as a wall.
+- Fix: three Los Angeles block sides built in Blender (bungalows, apartments over carports, a strip of shops), laid
+  by the same grid on the coast with palms for street trees; the horizon gets a layer of low roofs on a city page.
+  Over the sea the ring's columns are `HorizonPlan.Open` and the game and the preview leave those faces out.
+- Rule: a ring sunk to nothing is not the same as no ring. Where there should be nothing, draw nothing.
+- Covers: page 9 high at 3,000 m, chase at 350 and 1,200 m, drone at 1,200 m, crane at 2,600 m; the three models
+  from 34 to 40 m. Not yet seen in Unity.
+
+**G44. A whole-kit Blender build rewrote models it had no reason to touch (15 Dec 2026).**
+- What: `build_all.py --kit route66`, run in the cloud to list three new models in the kit's manifest, changed every
+  model's FBX, many of their textures, the manifest's format, and added normal maps that were never committed.
+- Why: the committed models carry later steps (the Meshy swatch retexture, hand fixes) and were built by another
+  Blender; a rebuild here does not give them back byte for byte.
+- Fix: all of it was put back; the three new models were built with `--only` and their manifest entries added in the
+  manifest's own format, then `verify_exports.py --kit route66` (73 models, 0 failed).
+- Rule: build only the models you changed (`--only`). Rebuild a whole kit only to change them all, and look at every
+  file it changed before you commit it.
+
+**G45. From the drone, the verge grass was a field of asterisks (15 Dec 2026).**
+- *What:* in the checker's high shots of page 1 (diag/frontage), every weed and tuft beside the road showed as a small "+" or star.
+- *Why:* each plant is two crossed cards standing upright. From straight above, an upright card is a line, so two of them are a cross.
+- *Fix:* `r66_trees.grass_run` tips each card's top 16 to 26 degrees along its facing, either way, as a clump's blades fan out from the root. From above, part of each card's face shows, and the plants read as clumps. From the chase camera they look as before, a little fuller. The four grass models (verge_grass, grass_tuft, prairie_grass, grass_tuft_prairie) were rebuilt with `--only`, and their manifest sizes updated in place; `verify_exports.py --kit route66`: 73 models, 0 failed.
+- *Rule:* look at a card-built plant from straight above as well as from the side; no card should stand exactly upright.
+- *Covers:* every page's verge grass and tufts. Seen in the preview (page 1 from the drone at 1,500 m, page 2 from the chase at 900 m). Not yet seen in Unity.
+
+**G46. From the drone, the oil slick was a black mound with chunks round it (15 Dec 2026).**
+- *What:* in the checker's high, crane and drone shots of page 9 (diag/channel on 1ce176d), a flat black shape about 6 m across lay behind the car, with black bits round it, on the channel floor and on the road. It was taken for a mesh with a missing material.
+- *Why:* it was the oil slick the test drive dropped. The kit model was drawn opaque and near black (0.018), and reflected little of the sky, so from above nothing showed in it. The print inks anything that much darker than what is round it as solid black, so the whole spread became one flat shape. Seen from above, real oil is nearly black too. What says "oil" is the road showing through where it has spread thin, the darker tide line at its edge, and the sky in it.
+- *Fix:* the slick draws with its own shader, `ComicOil`. It is a lit film laid over the road (premultiplied, writing no depth), lit by `ComicLight` as a liquid, with all of the sky in it by Fresnel. Its surface map's red says how much of the road it hides: 0.93 in the pool at its heart, about 0.6 where it has spread, more along the tide line (`r66_gear._slick`; the kit's build driver now writes a fourth map into red). `ComicMaterials.UseOil` swaps the material when the slick is spawned. Only the oil model was rebuilt (`--only`). The shader check (`tools/shaders/check_unity_shaders.py`) passes; its stand-in AutoLight now defines the neutral shadow macros that Unity's own defines in every ForwardBase pass.
+- *Rule:* a liquid is not a dark solid: draw it over what it lies on. Anything far darker than what is round it prints as solid ink, so check dark props from above (G39).
+- *Covers:* the oil slick on every page. Checked offline by laying the tile over asphalt and concrete. Not yet seen in Unity.
+
+**G47. From the high camera, page 8's desert was leopard print (15 Dec 2026).**
+- *What:* in the checker's Unity shots (batch82, p8_1500_high45), the open desert either side of the road was covered in dark blotches metres across with hard edges, like a leopard's coat.
+- *Why:* the scrub was a value noise cut at its middle. Above a share of about half, a cut noise's islands join into a maze, and the cut's hard edge made each blotch a flat shape. The first rewrite, a flat dark disc in every cell, read as polka dots from above, and with a shadow beside it as pits: nothing said the discs stood up. Then three things made ghosts of discs near the road: the ground photo painted over them, their colour came from the blended cover (so in red dirt a bush was the ground's colour), and the verge's paint faded them half out. Last, in the side view, bushes a few pixels across on a butte's foot printed as black specks: the print inks anything that small and darker than round it solid.
+- *Fix:* `OLD_Scrub` in `ComicGroundPaint.cginc` draws one bush to a cell, jittered, sized from many small to a few big, thinned by a slow noise into stands and clearings. Each bush is a sphere on the ground, ray-cast along the view (four cells) so it stands up and hides the ground and its own shadow, and along the sun (four more) for its cast shadow. Its colour is `_OLD_CropRow[0]`, the scrub cover's, whatever cover it stands in. It is laid over the finished ground (photo, margin, rock, verge and town), thinned where the verge, town, lawn and rock masks are. A bush under eight pixels across fades out; from 7 to 20 cm a pixel the bushes hand over to their share of the ground (`OLD_ScrubShare`), drawn in a darker olive. `OLD_PaintGround` now takes the directions to the light and the camera (`ComicGround.shader`, the preview's `ground.hlsl`, `check_ground.hlsl`).
+- *Rule:* never cut a noise at its middle for scattered things: draw the things, one to a cell. Anything that should stand up must be drawn standing (traced along the view), or from above it reads as a hole or a dot. Take a scattered thing's colour from its own cover, not the blended one, and lay it over everything it stands on. Fade a small dark thing out before it is a few pixels across.
+- *Cost:* up to eight bush tests a pixel on open ground close by, none beyond 20 cm a pixel. There is no phone switch for it yet: `_OLD_LandDetail.x` is always 1.
+- *Covers:* pages 7, 8 and 9 (open desert and the coast). Seen in the preview: page 8 at 1,500 m from the drone, high, chase and side; page 9 at 400 m from the drone and high; page 7 at 3,000 m from the drone. Not yet seen in Unity.
+
+**G48. Across a hairpin, the far verge grass stood as blocks with flat ends, stepping along the slope (15 Dec 2026).**
+- *What:* in the checker's Unity shot of page 2 at 2391 m (batch82, side camera), the verge grass on the road's other leg, about 100 m off, was a row of blocks with square ends, each a step up or down from the next.
+- *Why:* from 75 m on, a grass run is drawn as its far picture (three crossed cards). `grass_run` framed that picture to the run's nominal 3.2 m, but its end plants reach 2 m either side of its middle, so the picture cut them off in a straight vertical line at both ends. Each run's picture was a block, and neighbours at slightly different heights on a slope showed as steps.
+- *Fix:* `r66_trees.grass_run` frames the far picture to the plants as they stand (their widest reach and their height, measured from the near version), so every plant is whole and each run's ends are ragged grass that runs into the next. The four grass models (verge_grass, prairie_grass, grass_tuft, grass_tuft_prairie) were rebuilt with `--only` and their sizes updated in the kit's manifest; `verify_exports.py --kit route66`: 73 models, 0 failed.
+- *Rule:* a far picture must take in the whole model. Frame it from the model's own extent, not from a size typed in.
+- *Covers:* every page's verge grass and tufts. Seen in the preview (page 2 from the side at 2,391 m). Not yet seen in Unity.
+
+**G49. From across page 2's hairpin, the corn's foot stood in blocks a row up or down from the next (15 Dec 2026).**
+- *What:* in the same batch82 shot (page 2, side, 2391 m), the far cornfield's foot ran in flat blocks, each a step higher or lower than the next, like stacked bales.
+- *Why:* two ways of placing corn left its front edge stepped. `LevelKit.Crop` sowed 90 to 95% of its grid at random, edges included, so a missing patch in the first row showed the row 6 m behind it, a block up the slope. `Crops.Plan` found where a field starts in 3 m steps out from the road, so along a field edge slanting away from the road its wall stood still for a few patches and then jumped back a whole step.
+- *Fix:* `LevelKit.Crop` sows every patch round a field's edges, with only a fifth of the jitter there, and leaves its gaps to the inside, where nothing shows them. `Crops.Plan` finds a field's start to 10 cm (five halvings of the 3 m step), so the wall's front follows the field's edge. Each still draws from its own random sequence, so nothing outside the corn moves; the sims pass (145).
+- *Rule:* a field's edge is straight and full. Leave gaps only where something stands in front of them, and find an edge to its own precision, not to the scan's step.
+- *Covers:* every page with corn (pages 2 and 3, and the old Springfield). Seen in the preview (page 2, side, 2391 m; page 3, high, 1200 m). Not yet seen in Unity.
+
+**G50. From the high camera, the far corn stood on the fields as rows of tan crosses (15 Dec 2026).**
+- *What:* on page 3 from above (preview, high, 1200 m), every corn wall past 140 m was a lattice of tan X shapes over the ground, and page 2's walls looked the same.
+- *Why:* past 50 of its heights a corn patch draws its far version, three crossed upright cards with a picture of the patch from the side. From above an upright card is a line, so each patch was a six-armed star with the ground showing between its arms. This is G45 again, for the corn's far version.
+- *Fix:* the corn's far version has a level card at 2.6 m over its crossed cards (`canopy_top` in `tools/blender/r66_trees.py`). Its picture is the near patch rendered looking down at 55 degrees (`render_impostor(down=...)`), which sees the cards' faces where straight down would see only their edges; the card takes the band of it that the patch's depth fills. The gaps between the plants are filled with their own colour at 0.8 and closed to about 20 cm, so patches side by side close into one canopy. The picture takes in 7 m, a little more than the patch, so the card keeps the canopy's ragged outline: cut square at 6.4 m, the yawed squares turned a wall's back edge into saw teeth. `corn_patch` rebuilt with `--only`, manifest size updated to 7 x 6.4 x 7; `verify_exports.py --kit route66`: 73 models, 0 failed.
+- *Rule:* a far version is seen from every camera, the drone and crane included. Give a plant that grows as a canopy a top as well as sides, and check its far picture from above as well as from the road.
+- *Also:* the preview draws the models `tools/preview/bake_models.py` baked, and nothing rebakes them when a model is rebuilt. Rebake after every Blender build (the grass of G48 had been checked against its old cards until it was rebaked).
+- *Covers:* pages 2 and 3, and the old Springfield. Seen in the preview (page 3, high, 1200 m: one canopy, no crosses; page 2, high, 1200 m; page 2, side, 2391 m: the walls' tops a level band, otherwise unchanged). The back edge of a wall along a road that crosses the land's grid still steps a little, as the patches turn to the field's rows. Not yet seen in Unity.
+
+**G51. Page 8's boulders stood by the road as orange gems (15 Dec 2026).**
+- *What:* in the preview's chase view of page 8 (1500 m), the big boulder beside the road was a smooth orange block of a few flat faces, its sunlit face #EC873F against the ground's #CB7D3D. From the high camera the boulders and stones were bright orange dots over the desert.
+- *Why:* the sculpt (`tools/blender/r66_rocks.py`) did not have the sheet's stone. Its colours ran #7C472E to #A26041 at 45% saturation, one smooth orange, where the sheet's run from a dark brick red to a pale pink-buff (#693B27 to #C2906F, 35%). It was also as light as the sheet, but the desert's sun is hard, so the page's ground had been darkened for it and the rocks had not. Its relief was shallow: 14 chips from 0.9 deep and steps of 2% between its cells lit as smooth planes.
+- *Fix:* the sandstone is cut by 24 chips from 0.84 deep, with steps of 4% and 1.2% between its cells and one or two joints splitting it top to bottom. Its colours have finer cross-bedding, pale seams, fresh lighter chips beside varnished weathered faces, and spots of lichen on top, all at the sheet's saturation and a fifth darker than the sheet. `rock_large` and `rock_small` were rebuilt with `--only` and the manifest updated; `verify_exports.py --kit route66`: 73 models, 0 failed. In the preview the sunlit face is #C85C21, beside the cliffs' #9B4012, with cracks and seams showing. From above, the stones are red-brown, not orange.
+- *Rule:* set a model's lightness for the light it stands in, as the page's ground is set. Measure it against the ground and cliffs round it in the page's own frame, not against its reference sheet on grey.
+- *Covers:* pages 4 to 8 (the outcrops on red-rock land, `Scenery.Outcrops`) and page 8's own rocks. Seen in the preview only (page 8, chase and high, 1500 m). Not yet seen in Unity.
+
+**G52. Page 8's road ran between two orange bands (15 Dec 2026).**
+- *What:* from the preview's high camera (page 8, 1500 m) the highway's verge was a vivid orange strip either side of the road, (185,106,39) beside the open desert's (142,89,48). Close by, in the chase view, it was an orange-red dirt with no bushes. Frame 8 has dusty grey-brown ground and shrubs to the asphalt's edge.
+- *Why:* the ground shader painted every land's verge as mown grass: its straw patches (x1.2 red, x0.72 blue) and the grass detail's dry patches (x1.16, x0.8) both tinted it, and on the desert's red-brown they made orange. The scrub was cleared on the verge, so nothing broke the colour up.
+- *Fix:* on the desert's bare ground the verge is that ground itself (`OLD_PaintGround`, `bare`): its colour greyed a third of the way by the road's dust, its photo, stones and relief kept, and the scrub thinned on it to about two thirds rather than cleared. Other lands keep the grass verge. In the preview the verge at the same spot is (154,104,69) beside the open ground's (151,95,53).
+- *Rule:* a paint written for one land is written for its ground: before it runs on another land, check what its tints do to that land's colour.
+- *Covers:* pages 7 and 8 (the Desert land); pages 7's towns keep their frontage. Seen in the preview only (page 8, chase and high, 1500 m; page 7, chase, 800 m, unchanged). Not yet seen in Unity.
+
+**G53. Pages 2 to 5 grew summer's green crops in October (15 Dec 2026).**
+- *What:* in the preview, page 4's fields under the storm were a bright teal-green (hue 88 at 1200 m, chase), and the field behind page 5's road was a flat green-blue. Frames 4 and 6 of the colour script have cured golden prairie on both: hue 26 to 44, a third saturated.
+- *Why:* the red plains' pasture, verge and margin colours (`Palette.Land`, `LandStyle.RedPlains`) were a summer green, #8E9E58, though the trip is in October, when the southern plains' grass has cured. Nothing in the docs asked for green.
+- *Fix:* pasture #A88A5C (rows #806A44), verge #A08A5A, margin #9A8856. Wheat, red dirt, plough, scrub and the town lawns keep theirs. In the preview, page 4's fields are now hue 52 at 1200 m, golden-olive under the teal storm light as frame 4 has them, and page 5's land at last light is a dusk mauve. Page 6 takes the same colours at half strength under the moon.
+- *Rule:* check a land's colours against the date the story sets, not only against the light: a season changes the grass more than the hour.
+- *Covers:* pages 4, 5 and 6 (the red plains). Seen in the preview only (page 4, chase, 1200 m; page 5, side, 2000 m). Not yet seen in Unity.
+- *Also, the Corn Belt:* its painted corn (#7A8E36) and soy (#6A8838) were July's green too: greener than the corn walls standing on them (#837544 from above), and page 3's grey morning had a bright green field beside the road. Corn is now #8A7A46 (rows #5E5230), soy a tawny #9E8650 (rows #6E5A36); pasture and fallow keep their colours, as Illinois grass greens again in the autumn. Seen in the preview (page 3, chase, 1500 m; page 2, high, 1200 m: a patchwork of tan, brown, gold and yellow-green). Pages 2 and 3 and the old Springfield.
+
+**E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
+- *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
+- *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.
+- *Fix:* both are found by number (`Cutscenes.For`, with `MinBond` for the post-credits page), the field is gone, the old pages are rewritten, and every page has both ([STORY.md](STORY.md)). `CoreTests.EveryPageHasItsComicPages` checks all nine.
+- *Rule:* find a page's parts the same way everywhere, and when pages are renumbered, search for every id made from the old numbers.
+- *Covers:* all nine pages, headless. Not seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**
@@ -739,6 +835,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Why:* each car's loudness was set by its raw level, not by how loud it sounds to the ear, and the start was a single canned one-shot.
 - *Fix:* each of 17 cars has its real engine, gearbox and firing order (`EngineModel`, `EngineSynth`), loudness set as heard (A-weighted), pops in a short burst after a lift, a soft limiter, and its own starter. `EngineTests` drive every car in the real physics.
 - *Rule:* set loudness as the ear hears it, and listen in Unity before calling a sound done: these engines haven't been heard in Unity yet.
+
+**H2. Voiced lines that Whisper heard as other words (15 Dec 2026).**
+- *What:* the first check of the 501 voiced clips had 21 over 25 percent word error. June's "Ew." was heard as "you", "Gas can" as "Gaskin", "Eat flare!" as "Neat flare", "Cal started in a Vance" as "in advance", June's "How?" as "Cal", and every time ("14:00") as a number.
+- *Why:* three causes. The checker spelt out Whisper's "1400" as a number before reading it as a time. Kokoro blurs a line of a word or two, and at some speeds puts a sound before it. And some words sound like other words ("a Vance").
+- *Fix:* the checker reads "1400", "O340" and "12.02" back as times. `check.py --retake` makes a failing clip again at other speeds and keeps the first take heard right, in `takes.tsv`. Lines no take fixed were reworded: "Yuck! That's so gross.", "Wow.", "Gas can, on the left!", "Fine. Be like that.", "Cal's first car was a Vance.", "How do they know?". All 501 now pass, with a mean word error of 0.005.
+- *Rule:* hear every generated line back before calling it done, and change the words rather than keep a line a listener could mishear.
+- *Covers:* every voiced line, headless. Not heard in Unity.
 
 ## I. UI and input
 
@@ -807,6 +910,7 @@ Never re-propose what is rejected here.
 - **Roads for drifting, and some pages side-on** (30 Nov: "The roads should be great for drifting. Also make some levels 2.5D with same controls but without steering."), with the drift assisted on every curve (10 Dec: "Whenever there is a curve assist the drift.").
 - **The dead attack the car, are heard, and cost it speed by how many are hit** (29 and 30 Nov). **Corn and grass are crushed** by the car (30 Nov).
 - **Every car sounds like its real engine** (3 Dec).
+- **Every word is spoken, and every page has its comic pages** (15 Dec: "Complete the whole game, with all sub scenes and voices"), made with local stock voices, never a copied one.
 - **Fix every car, not one** (2 Dec: "Not just for this car, analyze each and every car and fix them."; 12 Dec: "fix all the cars and all the levels").
 - **Motion is smooth and realistic** (11 Dec: "When the car is in motion, it is juggling to left and right. Even when the car is jumping from the up hill. It should be smooth and realistic."): nothing on screen steps or shakes with the frame rate (C3, C8).
 - **Placeholders for missing models** (30 Nov: "use placeholders for whatever we require from the new models"). The owner will supply the Bulwark M7 and Hoshi Kite models (3 Dec).

@@ -202,13 +202,13 @@
       "name": "corn_patch",
       "kit": "route66",
       "display_name": "Corn Patch",
-      "size": [6.619, 6.4, 6.402],
+      "size": [7.0, 6.4, 7.0],
       "nodes": {
         "Leaves": [0.0, 0.0, 0.0],
         "Leaves.LOD1": [0.0, 0.0, 0.0],
         "Leaves.LOD2": [0.0, 0.0, 0.0]
       },
-      "triangles": 294,
+      "triangles": 296,
       "footprint": [6.0, 6.0],
       "category": "vegetation",
       "solid": false,
@@ -219,7 +219,7 @@
       "name": "rock_large",
       "kit": "route66",
       "display_name": "Large Rock",
-      "size": [4.051, 2.364, 4.003],
+      "size": [4.015, 2.286, 3.776],
       "nodes": {
         "Body": [0.0, 0.0, 0.0]
       },
@@ -234,7 +234,7 @@
       "name": "rock_small",
       "kit": "route66",
       "display_name": "Small Rock",
-      "size": [1.559, 0.91, 1.236],
+      "size": [1.526, 0.84, 1.189],
       "nodes": {
         "Body": [0.0, 0.0, 0.0]
       },
@@ -343,6 +343,27 @@
       "size": [45.4, 14.325, 37.4],
       "footprint": [46.0, 38.0],
       "category": "landmark"
+    },
+    {
+      "name": "city_la_bungalows",
+      "display_name": "Los Angeles Bungalows",
+      "size": [42.3, 4.7, 36.2],
+      "footprint": [44.0, 37.0],
+      "category": "building"
+    },
+    {
+      "name": "city_la_apartments",
+      "display_name": "Los Angeles Apartments",
+      "size": [44.05, 6.545, 17.38],
+      "footprint": [44.0, 37.0],
+      "category": "building"
+    },
+    {
+      "name": "city_la_shops",
+      "display_name": "Los Angeles Shops",
+      "size": [44.03, 9.55, 18.0],
+      "footprint": [44.0, 37.0],
+      "category": "building"
     },
     {
       "name": "oil_slick_decal",
@@ -524,7 +545,7 @@
       "name": "verge_grass",
       "kit": "route66",
       "display_name": "Verge Grass",
-      "size": [3.873, 3.2, 2.771],
+      "size": [4.041, 4.041, 3.5],
       "nodes": {
         "Leaves": [0.0, 0.0, 0.0],
         "Leaves.LOD1": [0.0, 0.0, 0.0],
@@ -541,7 +562,7 @@
       "name": "grass_tuft",
       "kit": "route66",
       "display_name": "Grass Tuft",
-      "size": [2.4, 2.4, 2.089],
+      "size": [2.557, 2.557, 2.215],
       "nodes": {
         "Leaves": [0.0, 0.0, 0.0],
         "Leaves.LOD1": [0.0, 0.0, 0.0],
@@ -558,7 +579,7 @@
       "name": "prairie_grass",
       "kit": "route66",
       "display_name": "Prairie Grass",
-      "size": [3.898, 3.2, 2.771],
+      "size": [4.05, 4.05, 3.507],
       "nodes": {
         "Leaves": [0.0, 0.0, 0.0],
         "Leaves.LOD1": [0.0, 0.0, 0.0],
@@ -575,7 +596,7 @@
       "name": "grass_tuft_prairie",
       "kit": "route66",
       "display_name": "Prairie Tuft",
-      "size": [2.4, 2.4, 2.078],
+      "size": [2.49, 2.49, 2.196],
       "nodes": {
         "Leaves": [0.0, 0.0, 0.0],
         "Leaves.LOD1": [0.0, 0.0, 0.0],

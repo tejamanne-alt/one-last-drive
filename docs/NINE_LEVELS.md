@@ -209,7 +209,8 @@ teaches the game:
 
 **Drift moment.** The toll-plaza ramp: a 270-degree drift under the painted arrow.
 
-**Story.** It opens on a comic page of The Find and The Hire (GDD beats 1 and 2), and Kessler's deadline. At the
+**Story.** It opens on a comic page of The Find and The Hire (GDD beats 1 and 2; every comic page is in
+[STORY.md](STORY.md)), and Kessler's deadline. At the
 panel, June draws her first page without a word.
 
 **After the page (off screen, 18:40 to 06:30).** Indiana, I-80 west, I-55 south. They reach the Pontiac diner after

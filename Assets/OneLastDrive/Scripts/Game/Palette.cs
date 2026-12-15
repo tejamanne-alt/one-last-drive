@@ -69,13 +69,16 @@ namespace OneLastDrive.Game
             if (style == LandStyle.RedPlains)
             {
                 Crop(OneLastDrive.Core.Crop.Wheat, "#C9A85A", "#A8853F", 0.19f, 0.6f);
-                Crop(OneLastDrive.Core.Crop.Pasture, "#8E9E58", "#6E7E44", 0f, 0.8f);
+                // October's grass on the southern plains is cured: shortgrass gone tan and gold, a little grey-green at
+                // its foot (frames 4 and 6: hue 26 to 44, a third saturated). Green as June's, page 4's fields stood teal
+                // under the storm and page 5's green behind the station (owner, 14 Dec 2026: "Analyze each and every level").
+                Crop(OneLastDrive.Core.Crop.Pasture, "#A88A5C", "#806A44", 0f, 0.8f);
                 // (A touch dustier, 29 Nov 2026: Oklahoma's red dirt as the references light it, dry and dusty.)
                 Crop(OneLastDrive.Core.Crop.RedDirt, "#A3654A", "#875140", 1.0f, 0.5f);
                 Crop(OneLastDrive.Core.Crop.Plowed, "#8A563F", "#6E4332", 0.9f, 0.5f);
                 Crop(OneLastDrive.Core.Crop.Scrub, "#8C8A5A", "#5E6A3E", 0f, 1f);
                 Crop(OneLastDrive.Core.Crop.Stubble, "#C8AE72", "#A58C58", 0.25f, 0.6f);
-                c.Verge = Hex("#8E9A5A"); c.Gravel = Hex("#B78B6A"); c.Margin = Hex("#8E9658");
+                c.Verge = Hex("#A08A5A"); c.Gravel = Hex("#B78B6A"); c.Margin = Hex("#9A8856");
                 c.Lawn = Hex("#7E9A50"); c.Lot = Hex("#A58E78"); c.Wild = Hex("#A0563A");
                 c.Silhouettes = new[] { Hex("#7D6A4E"), Hex("#9A6A58"), Hex("#A88A86") };
             }
@@ -109,8 +112,11 @@ namespace OneLastDrive.Game
             }
             else
             {
-                Crop(OneLastDrive.Core.Crop.Corn, "#7A8E36", "#4B5E25", 0.76f, 0.5f);
-                Crop(OneLastDrive.Core.Crop.Soy, "#6A8838", "#44602A", 0.76f, 0.45f);
+                // October's corn and soy are ripe: the corn gone to its dry tan and gold, as frame 2's and the corn walls'
+                // (#837544 from above), the soybeans a tawny brown, leaves dropped. Green as July's, the painted fields
+                // stood greener than the corn walls on them and lit page 3's grey morning a bright green (15 Dec 2026).
+                Crop(OneLastDrive.Core.Crop.Corn, "#8A7A46", "#5E5230", 0.76f, 0.5f);
+                Crop(OneLastDrive.Core.Crop.Soy, "#9E8650", "#6E5A36", 0.76f, 0.45f);
                 Crop(OneLastDrive.Core.Crop.Stubble, "#B89A5A", "#977A44", 0.38f, 0.6f);
                 Crop(OneLastDrive.Core.Crop.Plowed, "#7B5B41", "#5C4231", 0.9f, 0.5f);
                 Crop(OneLastDrive.Core.Crop.Pasture, "#A2AA5E", "#849448", 0f, 0.8f);

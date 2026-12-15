@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Numerics;
 using OneLastDrive.Core;
 using OneLastDrive.Core.Levels;
@@ -968,6 +969,52 @@ public class CoreTests
     }
 
     [Fact]
+    public void Page9CarriesAStreetOverTheChannelClearOfTheCar()
+    {
+        // Page 9's Los Angeles River (LevelDef.Crossings, BridgeFrame.Crossing): a town street crosses the channel on a
+        // bridge, its deck level with the banks and the town's street running on from both its ends with nothing built
+        // across it; nothing of the bridge stands where the car can go, and over it the bridge is 4 m up or more.
+        var def = Level09SantaMonica.Build();
+        var land = new Landscape(def);
+        var main = def.Track.Main;
+        var cr = Assert.Single(def.Crossings);
+        Assert.True(land.InChannel(cr.S - 20f) && land.InChannel(cr.S + 20f), "the bridge is over the channel");
+        var (reach, left, right) = BridgeFrame.Deck(def.Track, land, cr.S);
+        float roadY = main.Sample(cr.S).Position.Y;
+        _out.WriteLine($"deck at {cr.S}: {reach:0.0} m either side, {left:0.00} and {right:0.00} up over the road at {roadY:0.00}");
+        Assert.True(reach > main.BoundsHalfWidth + 10f, "the deck reaches the banks");
+        Assert.True(left - roadY > 6f && right - roadY > 6f, "the deck level with the banks, high over the road");
+        int hint = 0;
+        float low = float.MaxValue;
+        foreach (var q in BridgeFrame.Crossing(def.Track, cr, land).Quads)
+            foreach (var v in new[] { q.A, q.B, q.C, q.D })
+            {
+                main.Project(new Vector2(v.X, v.Z), ref hint, out _, out float d);
+                if (MathF.Abs(d) <= main.BoundsHalfWidth + 1f) low = MathF.Min(low, v.Y - roadY);
+            }
+        _out.WriteLine($"lowest of it over the corridor: {low:0.00} m up");
+        Assert.True(low >= 4f, $"the bridge is {low:0.00} m over where the car can go");
+
+        var towns = new TownPlan(def, land);
+        var c = main.WorldAt(cr.S, 0f);
+        var deck = Assert.Single(towns.Streets, st => !float.IsNaN(st.DeckA));
+        Assert.True(Vector2.Distance((deck.A + deck.B) * 0.5f, new Vector2(c.X, c.Z)) < 0.5f, "the street's on the deck");
+        foreach (float side in new[] { -1f, 1f })
+        {
+            var end = main.WorldAt(cr.S, side * reach);
+            Assert.Contains(towns.Streets, st => float.IsNaN(st.DeckA) && Vector2.Distance(st.A, new Vector2(end.X, end.Z)) < 0.5f);
+            var dir = Vector2.Normalize(new Vector2(end.X - c.X, end.Z - c.Z));
+            foreach (var pc in towns.Pieces)
+            {
+                if (pc.Model.StartsWith("palm") || pc.Model.StartsWith("tree") || pc.Model == "street_light") continue;   // (beside it)
+                var o = new Vector2(pc.X - end.X, pc.Z - end.Z);
+                float along = Vector2.Dot(o, dir), across = MathF.Abs(o.X * dir.Y - o.Y * dir.X);
+                Assert.False(along > -2f && along < 60f && across < cr.Half + 2f, $"{pc.Model} stands in the street off the bridge");
+            }
+        }
+    }
+
+    [Fact]
     public void Page1EndsOnTheBridgeWithTheSkylineAcrossTheFrame()
     {
         // docs/NINE_LEVELS.md, frame 1: from the top of the bridge, the city's towers across the middle and right of the
@@ -1694,8 +1741,40 @@ public class CoreTests
         var r = new DialogueRunner { GetBond = () => bond, AddBond = (a, _) => bond += a, Emit = e => { if (e.Type == SimEventType.Line) seen.Add(e.Text); } };
         r.Play(conv);
         for (int i = 0; i < 60 * 30 && r.Current != null; i++) r.Tick(1f / 60f);
-        Assert.Equal(new[] { "Question?", "picked a", "done" }, seen);
+        Assert.Equal(new[] { "Question?", "A", "picked a", "done" }, seen);   // Cal says the answer picked for him
         Assert.Equal(3f, bond);
+    }
+
+    [Fact]
+    public void ActionChoicesAreNotSaid()
+    {
+        // The pedal on page 8 is an action, and "(Say nothing.)" says nothing: neither becomes a line of Cal's.
+        Assert.True(Voicing.Said("I don't know any."));
+        Assert.True(Voicing.Said("A person. Always a person."));
+        Assert.False(Voicing.Said("BRAKE: look at June"));
+        Assert.False(Voicing.Said("FLOOR IT"));
+        Assert.False(Voicing.Said("(Say nothing.)"));
+        Assert.Equal(new[] { "11:42.", "Right on it." }, Voicing.Sentences("11:42. Right on it."));
+    }
+
+    [Fact]
+    public void EveryPageHasItsComicPages()
+    {
+        // Owner, 15 Dec 2026: "Complete the whole game, with all sub scenes and voices". A page before and a page after
+        // every page of the road, and the post-credits page only for a high Bond.
+        foreach (int n in LevelRegistry.Slice)
+        {
+            Assert.NotNull(Cutscenes.For("l" + n + "_intro", 0f));
+            Assert.NotNull(Cutscenes.For("l" + n + "_outro", 0f));
+        }
+        Assert.Equal(Cutscenes.Get("l9_outro").Count - 1, Cutscenes.For("l9_outro", 10f).Count);
+        Assert.Equal(Cutscenes.Get("l9_outro").Count, Cutscenes.For("l9_outro", 80f).Count);
+        // June says nothing until page 2's panel: not on the comic pages before it, and not on page 1's road.
+        foreach (var p in Cutscenes.Get("l1_intro").Concat(Cutscenes.Get("l1_outro")).Concat(Cutscenes.Get("l2_intro")))
+            foreach (var panel in p.Panels) Assert.DoesNotContain(panel.Balloons, b => b.Who == Speaker.June);
+        var page1 = LevelRegistry.Build(1);
+        Assert.DoesNotContain(page1.Barks.All, l => l.Who == Speaker.June);
+        foreach (var c in page1.Conversations.Values) Assert.DoesNotContain(c.Lines, l => l.Who == Speaker.June);
     }
 
     [Fact]
@@ -1845,8 +1924,9 @@ public class CoreTests
         // Every crop a level grows has the ground under it, and the verges, lawns, lots, gravel and road theirs.
         foreach (LandStyle style in Enum.GetValues(typeof(LandStyle)))
         {
-            foreach (var entry in Landscape.CropTable(style))
-                Assert.True(GroundPlan.ForCrop(entry.crop, style) >= 0, style + " " + entry.crop);
+            foreach (var city in new[] { 0f, 1500f })
+                foreach (var entry in Landscape.CropTable(new LandDef { Style = style, CityFrom = 30f, CityTo = city }))
+                    Assert.True(GroundPlan.ForCrop(entry.crop, style) >= 0, style + " " + entry.crop);
             Assert.True(GroundPlan.Verge(style) >= 0, style.ToString());
         }
         foreach (int layer in new[] { GroundPlan.Lawn, GroundPlan.TownLot, GroundPlan.Gravel, GroundPlan.Asphalt, GroundPlan.Shoulder })
