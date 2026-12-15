@@ -12,8 +12,10 @@
 #ifndef OLD_CHANNEL_PAINT_INCLUDED
 #define OLD_CHANNEL_PAINT_INCLUDED
 
-// The concrete, linear: a pale warm grey, bleached by the sun (a town's gutter pans are a shade darker and greyer).
-static const float3 OLD_CHANNEL_CONCRETE = float3(0.44, 0.42, 0.38);
+// The concrete, linear: a pale warm grey, bleached by the sun but old (a town's gutter pans are as light and greyer).
+// At 0.44, new concrete's, the channel burned near white in page 9's low sun from the high camera (diag/channel on
+// 1ce176d, 15 Dec 2026); poured in the 1930s and weathered, it reflects about a third.
+static const float3 OLD_CHANNEL_CONCRETE = float3(0.37, 0.355, 0.32);
 
 float OLD_ChanHash(float2 p)
 {
