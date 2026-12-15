@@ -1,0 +1,15 @@
+{
+  "name": "city_la_apartments",
+  "kit": "route66",
+  "display_name": "Los Angeles Apartments",
+  "size": [44.05, 6.545, 17.38],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Body.LOD2": [0.0, 0.0, 0.0]
+  },
+  "triangles": 702,
+  "footprint": [44.0, 37.0],
+  "category": "building",
+  "solid": true,
+  "city": true
+}

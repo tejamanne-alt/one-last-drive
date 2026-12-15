@@ -351,20 +351,27 @@ namespace OneLastDrive.Core
         // 1 Dec 2026) each was one or two samples, drawn as a spike, not a tower (the owner's recording of page 1).
         public const int Segments = 2880;
 
+        /// <summary>A height meaning no land at that azimuth (the sea's arc): the ring isn't drawn there.</summary>
+        public const float Open = -1e4f;
+
         /// <summary>The layers, far first (the order they're drawn in).</summary>
         public static Layer[] For(LandDef def)
         {
             var layers = Plan(def);
             if (def.SeaTo > def.SeaFrom)
             {
-                // The sea's arc: the hills sink to the water's line, easing back up over 12 degrees either side.
+                // The sea's arc: the hills sink to the water's line over 12 degrees either side, and across it there is
+                // no ring at all (Open). The rings stand on the land's base, 20 m over page 9's sea, so sunk to half a
+                // metre they still stood a flat wall out of the water past the sea's last 2.8 km, the camera's reach
+                // (from the high camera, 15 Dec 2026). With none, the sky's own colour below the horizon shows there,
+                // its haze and the low sun's glow: a far sea going into the haze.
                 foreach (var l in layers)
                     for (int i = 0; i <= Segments; i++)
                     {
                         float az = i / (float)Segments * 360f;
                         float d = ((az - def.SeaFrom) % 360f + 360f) % 360f, span = def.SeaTo - def.SeaFrom;
                         float past = d <= span ? 0f : MathX.Min(d - span, 360f - d);   // degrees outside the arc
-                        l.Height[i] = MathX.Max(0.5f, l.Height[i] * MathX.Clamp01(past / 12f));
+                        l.Height[i] = past <= 0f ? Open : MathX.Max(0.5f, l.Height[i] * MathX.Clamp01(past / 12f));
                     }
             }
             return layers;
@@ -407,6 +414,10 @@ namespace OneLastDrive.Core
                     float c0 = def.RangeFrom * MathX.Deg2Rad, c1 = def.RangeTo * MathX.Deg2Rad;
                     coast.Insert(0, Make(7600f, 0.5f, 2, 0, az => Range(az, c0, c1, def.RangeHeight, seed + 6)));
                 }
+                // In front, the city going on past its last blocks (LandDef.CityTo): Los Angeles' low roofs, lower than
+                // Chicago's, stucco and palms under the hills.
+                if (def.CityTo > def.CityFrom)
+                    coast.Add(Cells(Make(2000f, 0.42f, 0, 3, az => 0.55f * Roofs(az, seed + 1)), 0.4f));
                 return coast.ToArray();
             }
             if (def.Style == LandStyle.Desert)

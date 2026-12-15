@@ -91,6 +91,10 @@ namespace OneLastDrive.Core.Levels
                 // road's height either end (Landscape.ChannelDepth). It was a town street lined with jersey barriers, its
                 // sidewalks and shops along the bed (Unity tour4 and the preview, 14 Dec 2026).
                 ChannelFrom = 1700f, ChannelTo = 2280f, ChannelTop = 30f,
+                // The basin is city to the hills: past the towns along the road, Los Angeles' blocks of bungalows,
+                // apartments and boulevard shops under palms (TownPlan.LayCity). From the high camera the town had been
+                // 160 m of houses in golden grass (15 Dec 2026).
+                CityFrom = 30f, CityTo = 1500f,
             };
             // Stucco under red tile, palms in the yards (TownZone.Coastal; 14 Dec 2026, for the Midwest's brick and clapboard).
             def.Land.Towns.Add(new TownZone { Name = "Los Angeles", S0 = 700f, S1 = 3500f, Depth = 160f, Coastal = true });

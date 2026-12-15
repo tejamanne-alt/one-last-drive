@@ -732,6 +732,29 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - Covers: page 9 high at 3,000 m; page 1 high at 400 m; page 7 chase at 1,400 m; page 9 chase at 1,500 m. Not yet
   seen in Unity.
 
+**G43. From the high camera, Los Angeles was one town in golden grass, and a flat wall stood on the sea (15 Dec 2026).**
+- What: page 9's town along the road was 160 m deep; past it the basin was empty grass to the hills. Once the city
+  filled it, a dark band with a flat top lay across the sea's horizon from 3 km up.
+- Why: only page 1 laid a city (`TownPlan.LayCity`), with Chicago's brick rows. The horizon's rings sank to 0.5 m over
+  the sea's arc but were still drawn there, down to 60 m below the land; seen from above past the 2.8 km far clip, the
+  ring stood about 20 m over the water as a wall.
+- Fix: three Los Angeles block sides built in Blender (bungalows, apartments over carports, a strip of shops), laid
+  by the same grid on the coast with palms for street trees; the horizon gets a layer of low roofs on a city page.
+  Over the sea the ring's columns are `HorizonPlan.Open` and the game and the preview leave those faces out.
+- Rule: a ring sunk to nothing is not the same as no ring. Where there should be nothing, draw nothing.
+- Covers: page 9 high at 3,000 m, chase at 350 and 1,200 m, drone at 1,200 m, crane at 2,600 m; the three models
+  from 34 to 40 m. Not yet seen in Unity.
+
+**G44. A whole-kit Blender build rewrote models it had no reason to touch (15 Dec 2026).**
+- What: `build_all.py --kit route66`, run in the cloud to list three new models in the kit's manifest, changed every
+  model's FBX, many of their textures, the manifest's format, and added normal maps that were never committed.
+- Why: the committed models carry later steps (the Meshy swatch retexture, hand fixes) and were built by another
+  Blender; a rebuild here does not give them back byte for byte.
+- Fix: all of it was put back; the three new models were built with `--only` and their manifest entries added in the
+  manifest's own format, then `verify_exports.py --kit route66` (73 models, 0 failed).
+- Rule: build only the models you changed (`--only`). Rebuild a whole kit only to change them all, and look at every
+  file it changed before you commit it.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

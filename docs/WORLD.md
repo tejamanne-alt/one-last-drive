@@ -183,8 +183,9 @@ On tight bends:
   water shader draws it deep blue-green with waves the same size every way, in metres across the world, and no banks
   (`ComicMaterials.Sea`). As a river its ripples ran 3 m one way and 860 m the other, and the sea came out an olive
   mudflat streaked across (Unity check, 2 Dec 2026). Between `LandDef.SeaFrom` and `SeaTo` (bearings, degrees) the
-  horizon's hills sink to the water's line, easing back up over 12 degrees either side (`HorizonPlan.For`), so the sea
-  runs flat to the sky. The coast's land (page 9) has low brown hills on its horizon and its mountains, not the
+  horizon's rings are left out (`HorizonPlan.Open`), rising back up over 12 degrees either side (`HorizonPlan.For`),
+  so the sea runs flat to the sky. Rings sunk to the water's line still stood 20 m over it as a dark wall from the high
+  camera (LEARNINGS G43). The coast's land (page 9) has low brown hills on its horizon and its mountains, not the
   desert's red cliffs.
 - **Southern California** (`LandStyle.Coast`, page 9, since 14 Dec 2026: "Improve the landscape art for all the
   levels. Game should be an artful escape"). Open like the desert, no fields or farms (`Landscape.Open`), but its own
@@ -219,6 +220,11 @@ On tight bends:
   whole city to its average, so no hairlines are ruled across it. Past CityTo the horizon's near layer is low roofs
   with gaps for the streets (`HorizonPlan.Roofs`), not trees; and no corn is planted along a city page's road.
   Page 1: 30 m to 1.5 km, about 6,850 blocks.
+  On the coast (page 9, 30 m to 1.5 km, 15 Dec 2026) the same grid lays Los Angeles: Spanish bungalows in stucco under
+  red tile with a drive down the side to the garage (`city_la_bungalows`), two-storey apartments over their carports
+  (`city_la_apartments`), and on every eighth street a boulevard of one-storey shops behind parapets, with awnings and
+  a pole sign (`city_la_shops`). No works; the parks and the street trees are fan palms, two to a house within 600 m
+  of the road and one out to 1.1 km, so the palms stand over the roofs to the horizon.
 - **The city is painted as a city** (kind 3 in `ComicHorizonPaint.cginc`), in two depths: a denser block of lower
   towers 3 km out, paler in the haze, and downtown 2.4 km out in front (`HorizonPlan.Towers`). Each building stands in
   its own slot (1.2 degrees downtown, 0.8 behind; `Layer.Cell`). Most step back as they rise, once or twice, some

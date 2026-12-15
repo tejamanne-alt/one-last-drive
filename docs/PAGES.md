@@ -609,6 +609,11 @@ tests, not played). The chase camera; the Stallion.
   Mexican fan palms (`Game/Palm.cs`; the owner's `palm_tree` drew as shards), three heights mixed along the street.
   The land is Southern California's own (`LandStyle.Coast`, not the desert's red dirt): golden grass, chaparral and
   live oaks out of town, pale concrete and green lawns in it.
+  On 15 Dec 2026 the basin became a city out to the hills: from the high camera the town along the road had stood in
+  160 m of golden grass. Page 9 now lays Los Angeles's grid as page 1 lays Chicago's (`CityFrom` 30, `CityTo` 1,500;
+  [WORLD.md](WORLD.md#the-land-corelandcs-corelandmeshcs), a city's streets): bungalows, apartments over carports and
+  boulevards of shops, with fan palms over them, and low roofs on the horizon past it. The horizon is left open over
+  the sea (`HorizonPlan.Open`; LEARNINGS G43).
   The pier's sections had a lamp at both ends of each railing, so the lamps stood in pairs at every joint; one end's
   are cut on import now (`meshy_import.py`, `_pier_lamp`), a lamp every 48 m.
 - **The end:** "18:29. The boat is still there." With a high Bond, a last line: years later, June drives Cal down the

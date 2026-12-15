@@ -82,7 +82,8 @@ static class LandPreview
             }
             var tc = new Vector3(best.X, land.Height(best.X, best.Z), best.Z);
             var dir = Vector3.Normalize(new Vector3(car.X - tc.X, 0f, car.Z - tc.Z));
-            eye = tc + dir * back + new Vector3(0f, 1.7f, 0f);
+            eye = tc + dir * back;
+            eye.Y = MathF.Max(tc.Y, land.Height(eye.X, eye.Z)) + 1.7f; // above the land where it stands, on a slope too
             at = tc + new Vector3(0f, back * 0.25f, 0f);
         }
         if (a.Length > 4 && a[3] == "prop")

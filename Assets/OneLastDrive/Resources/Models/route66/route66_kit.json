@@ -345,6 +345,27 @@
       "category": "landmark"
     },
     {
+      "name": "city_la_bungalows",
+      "display_name": "Los Angeles Bungalows",
+      "size": [42.3, 4.7, 36.2],
+      "footprint": [44.0, 37.0],
+      "category": "building"
+    },
+    {
+      "name": "city_la_apartments",
+      "display_name": "Los Angeles Apartments",
+      "size": [44.05, 6.545, 17.38],
+      "footprint": [44.0, 37.0],
+      "category": "building"
+    },
+    {
+      "name": "city_la_shops",
+      "display_name": "Los Angeles Shops",
+      "size": [44.03, 9.55, 18.0],
+      "footprint": [44.0, 37.0],
+      "category": "building"
+    },
+    {
       "name": "oil_slick_decal",
       "display_name": "Oil Slick",
       "size": [2.736, 0.02, 2.513],

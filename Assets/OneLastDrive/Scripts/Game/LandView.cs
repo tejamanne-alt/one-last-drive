@@ -328,13 +328,17 @@ namespace OneLastDrive.Game
             // (Joined sample to sample, every setback sloped and the towers drew as rounded bullets; preview, 14 Dec 2026.)
             bool square = L.Kind == 3;
             int cols = square ? seg * 2 : seg + 1;
+            var open = new List<bool>(cols);                // no land in that column (HorizonPlan.Open: the sea)
+            float H(int j) => Mathf.Max(L.Height[j], 0.5f);
             for (int c2 = 0; c2 < cols; c2++)
             {
                 int i = square ? (c2 + 1) / 2 : c2;
                 float az = i / (float)seg * Mathf.PI * 2f;
                 var dir = new Vector3(Mathf.Sin(az), 0f, Mathf.Cos(az));
                 float top = square ? L.Height[c2 / 2] : L.Height[i];
-                float slope = square ? 0f : (L.Height[Mathf.Min(seg, i + 1)] - L.Height[Mathf.Max(0, i - 1)]) / (step * ((i > 0 && i < seg) ? 2f : 1f));
+                open.Add(top <= HorizonPlan.Open * 0.5f);
+                top = Mathf.Max(top, 0.5f);
+                float slope = square ? 0f : (H(Mathf.Min(seg, i + 1)) - H(Mathf.Max(0, i - 1))) / (step * ((i > 0 && i < seg) ? 2f : 1f));
                 v.Add(dir * Radius + Vector3.up * (top * k));
                 v.Add(dir * Radius + Vector3.down * (60f * k));
                 colors.Add(c);
@@ -346,6 +350,7 @@ namespace OneLastDrive.Game
             }
             for (int i = 0; i < cols - 1; i++)
             {
+                if (open[i] || open[i + 1]) continue;
                 int a = i * 2, b = a + 1, cc = a + 2, d = a + 3;
                 t.Add(a); t.Add(cc); t.Add(b);
                 t.Add(b); t.Add(cc); t.Add(d);

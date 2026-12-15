@@ -1,0 +1,15 @@
+{
+  "name": "city_la_shops",
+  "kit": "route66",
+  "display_name": "Los Angeles Shops",
+  "size": [44.03, 9.55, 18.0],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Body.LOD2": [0.0, 0.0, 0.0]
+  },
+  "triangles": 534,
+  "footprint": [44.0, 37.0],
+  "category": "building",
+  "solid": true,
+  "city": true
+}

@@ -80,8 +80,9 @@ Every face carries:
 
 To add a model: write a `build_<name>` function in the right kit file, decorate
 it with `@model(KIT)`, name the meshes and empties exactly as the contract says,
-then run `build_all.py --kit <kit>` and `verify_exports.py --kit <kit>`, and
-look at the preview sheet.
+then run `build_all.py --kit <kit> --only <name>` and `verify_exports.py --kit <kit>`, and
+look at the preview sheet. `--only` leaves the kit's manifest alone, so add the model's entry to it in the same
+format. Don't rebuild a whole kit to do that: it rewrites every model and texture in it (docs/LEARNINGS.md, G44).
 
 Cars come out of `cars.build_car(cfg)`: you draw the side profile of the lower
 body (with `outline(...)`, which cuts the wheel arches) and of the cabin, give

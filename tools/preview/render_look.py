@@ -763,11 +763,14 @@ def main():
         step = 2 * math.pi / n * layer["dist"]
         cy = eye[1] + (base - eye[1]) * (50.0 / 3500.0)
         ring = []
+        hc = [max(h, 0.5) for h in hs]                      # (HorizonPlan.Open, the sea's arc: no ring there)
         for i in range(n):
+            if hs[i] < -5000 or (layer.get("kind") != 3 and hs[i + 1] < -5000):
+                continue
             for j in (i, i + 1):
                 a0 = j / n * 2 * math.pi
-                top = hs[i] if layer.get("kind") == 3 else hs[j]   # a city's buildings stand square (Horizon.Ring)
-                slope = 0.0 if layer.get("kind") == 3 else (hs[min(n, j + 1)] - hs[max(0, j - 1)]) / (step * (2 if 0 < j < n else 1))
+                top = hc[i] if layer.get("kind") == 3 else hc[j]   # a city's buildings stand square (Horizon.Ring)
+                slope = 0.0 if layer.get("kind") == 3 else (hc[min(n, j + 1)] - hc[max(0, j - 1)]) / (step * (2 if 0 < j < n else 1))
                 px, pz = eye[0] + math.sin(a0) * 50, eye[2] + math.cos(a0) * 50
                 ring.append(((px, cy + top * k, pz), (j / n, top, top, slope)))
                 ring.append(((px, cy - 60 * k, pz), (j / n, -60.0, top, slope)))
