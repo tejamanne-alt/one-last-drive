@@ -614,11 +614,11 @@ def build_corn_patch():
 GRASS_CELLS = [((0, 0), 512), ((512, 0), 512), ((0, 512), 384), ((384, 512), 384)]
 
 
-def grass_run(name, display, seed, plants, weights, clumps, place, card, impostor_wh, footprint):
+def grass_run(name, display, seed, plants, weights, clumps, place, card, footprint):
     """A run of grass: ``clumps`` plants placed by ``place(rng, i)`` -> (x, y), each two crossed cards ``card`` metres
     square (a quarter of its photo sheet), tipped a little out from upright, carrying one of ``plants`` ((sheet, folder, quarter) each, in GRASS_CELLS's
     order) as ``weights`` choose, shaded darker toward the ground. Its middle version is one card a plant; its far
-    version three crossed cards with a picture of it all."""
+    version three crossed cards with a picture of it all, every plant whole."""
     rng = np.random.default_rng(seed)
     atlas = np.zeros((ATLAS, ATLAS, 4), "u1")
     cells = []
@@ -655,9 +655,14 @@ def grass_run(name, display, seed, plants, weights, clumps, place, card, imposto
                     idx.append(mesh.add(q, bent, (u, v), (shade, shade, shade)))
                 mesh.f.append(tuple(idx))
     leaves = to_object(near, "Leaves")
-    uv, side = render_impostor(atlas, [leaves], impostor_wh[0], impostor_wh[1], size=256, at=(768, 512))
+    # The far picture takes in every plant as it stands: framed to the run's nominal 3.2 m, its end plants were cut off
+    # square, and from 75 m on each run stood as a block with flat ends, a step up or down from the next along a slope
+    # (Unity batch82, page 2 across the hairpin at 2391 m, 15 Dec 2026).
+    v = np.array(near.v)
+    wide, tall = 2.0 * np.abs(v[:, 0]).max() + 0.05, v[:, 2].max() + 0.05
+    uv, side = render_impostor(atlas, [leaves], wide, tall, size=256, at=(768, 512))
     far = Mesh()
-    impostor(far, (0.0, 0.0, impostor_wh[1] * 0.46), side, side, uv, canopy=True)
+    impostor(far, (0.0, 0.0, tall * 0.46), side, side, uv, canopy=True)
     to_object(mid, "Leaves.LOD1")
     to_object(far, "Leaves.LOD2")
     save_atlas(name, atlas)
@@ -678,7 +683,7 @@ def build_verge_grass():
     brome and fescue gone to seed and giant foxtail, now and then Queen Anne's lace or chicory and ragweed
     (verge_weeds_illinois, a quarter 1.4 m tall)."""
     weeds = [("verge_weeds_illinois", NATURE, q) for q in range(4)]
-    return grass_run("verge_grass", "Verge Grass", 21, weeds, [0.34, 0.34, 0.16, 0.16], 8, _run, 1.4, (3.2, 1.5), (3.0, 1.2))
+    return grass_run("verge_grass", "Verge Grass", 21, weeds, [0.34, 0.34, 0.16, 0.16], 8, _run, 1.4, (3.0, 1.2))
 
 
 def build_grass_tuft():
@@ -688,7 +693,7 @@ def build_grass_tuft():
     about half a metre, some gone to dry straw (grass_verge_tufts, grass_dry_tufts, a quarter 0.6 m tall)."""
     tufts = [("grass_verge_tufts", GROUND, 0), ("grass_verge_tufts", GROUND, 1), ("grass_dry_tufts", GROUND, 0),
              ("grass_dry_tufts", GROUND, 3)]
-    return grass_run("grass_tuft", "Grass Tuft", 37, tufts, [0.34, 0.34, 0.16, 0.16], 14, _patch, 0.6, (2.4, 0.7), (2.0, 1.6))
+    return grass_run("grass_tuft", "Grass Tuft", 37, tufts, [0.34, 0.34, 0.16, 0.16], 14, _patch, 0.6, (2.0, 1.6))
 
 
 def build_prairie_grass():
@@ -696,14 +701,14 @@ def build_prairie_grass():
     little bluestem gone copper and sideoats grama, here and there a soapweed yucca or a mound of broom snakeweed
     (prairie_grass_oklahoma, a quarter 1.4 m tall)."""
     plants = [("prairie_grass_oklahoma", NATURE, q) for q in range(4)]
-    return grass_run("prairie_grass", "Prairie Grass", 23, plants, [0.38, 0.34, 0.1, 0.18], 8, _run, 1.4, (3.2, 1.5), (3.0, 1.2))
+    return grass_run("prairie_grass", "Prairie Grass", 23, plants, [0.38, 0.34, 0.1, 0.18], 8, _run, 1.4, (3.0, 1.2))
 
 
 def build_grass_tuft_prairie():
     """Oklahoma's short grass between the tall clumps: buffalo grass and blue grama, 2 m by 1.6 m
     (grass_shortgrass_tufts, a quarter 0.6 m tall)."""
     tufts = [("grass_shortgrass_tufts", GROUND, q) for q in range(4)]
-    return grass_run("grass_tuft_prairie", "Prairie Tuft", 41, tufts, [0.3, 0.3, 0.2, 0.2], 14, _patch, 0.6, (2.4, 0.7), (2.0, 1.6))
+    return grass_run("grass_tuft_prairie", "Prairie Tuft", 41, tufts, [0.3, 0.3, 0.2, 0.2], 14, _patch, 0.6, (2.0, 1.6))
 
 
 K.OVERRIDES[(KIT, "tree_cottonwood")] = build_cottonwood

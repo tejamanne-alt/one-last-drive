@@ -777,6 +777,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Cost:* up to eight bush tests a pixel on open ground close by, none beyond 20 cm a pixel. There is no phone switch for it yet: `_OLD_LandDetail.x` is always 1.
 - *Covers:* pages 7, 8 and 9 (open desert and the coast). Seen in the preview: page 8 at 1,500 m from the drone, high, chase and side; page 9 at 400 m from the drone and high; page 7 at 3,000 m from the drone. Not yet seen in Unity.
 
+**G48. Across a hairpin, the far verge grass stood as blocks with flat ends, stepping along the slope (15 Dec 2026).**
+- *What:* in the checker's Unity shot of page 2 at 2391 m (batch82, side camera), the verge grass on the road's other leg, about 100 m off, was a row of blocks with square ends, each a step up or down from the next.
+- *Why:* from 75 m on, a grass run is drawn as its far picture (three crossed cards). `grass_run` framed that picture to the run's nominal 3.2 m, but its end plants reach 2 m either side of its middle, so the picture cut them off in a straight vertical line at both ends. Each run's picture was a block, and neighbours at slightly different heights on a slope showed as steps.
+- *Fix:* `r66_trees.grass_run` frames the far picture to the plants as they stand (their widest reach and their height, measured from the near version), so every plant is whole and each run's ends are ragged grass that runs into the next. The four grass models (verge_grass, prairie_grass, grass_tuft, grass_tuft_prairie) were rebuilt with `--only` and their sizes updated in the kit's manifest; `verify_exports.py --kit route66`: 73 models, 0 failed.
+- *Rule:* a far picture must take in the whole model. Frame it from the model's own extent, not from a size typed in.
+- *Covers:* every page's verge grass and tufts. Seen in the preview (page 2 from the side at 2,391 m). Not yet seen in Unity.
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.
