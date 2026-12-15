@@ -912,6 +912,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* a light set for one camera (here the chase camera's view of the car) can leave every other camera in the dark. Check each shot against where the light comes from, and give close-ups a key of their own. A caption that names a thing needs a shot that shows it.
 - *Covers:* the close-ups on every dark page (6, 7 and any dusk or storm panel where the sun is behind the faces), and both `sky_stars` panels. Compiled; not yet seen in Unity: check l7_intro panel 2, l6_outro panels 2 and 3, the l7_outro two_shot and l6_intro panel 1.
 
+**E16. The comic page after each level saw the road stop (15 Dec 2026).**
+- *What:* the outros are shot where the page ends. In the preview of their shots at End − 2, the asphalt stopped in the desert on page 7 and in the field on page 4. Page 3's truss deck ended in the air over the trees, and page 1's Skyway was cut off with its lamps.
+- *Why:* every road was built to 40 m past End, enough for the play camera, which looks back at the car. The outros look on down the road: `road_ahead` aims 60 m out from 6 m up, and `car_rear` and `car_wide` see past the car to the horizon.
+- *Fix:* every page's main road runs on `LevelDef.RunOut` (500 m) past End, its end lying in the haze a few pixels under the horizon, and the fences and trees along it run on too. Page 5's road can't run further: at 600 m its return leg crossed its own outbound road. Page 3's bridge now lands at End + 50, and the road runs 40 m straight off it, then turns left along the bench under the bluffs. Straight on, it cut a notch through them; with the bend at the bridge's end, the land inside the bend stood in a step, because the ground under a bridge isn't blended to the road. The bluffs are 60 m (were 70): along the new road their ravine sides stood at 0.86 m a metre, over the 0.8 that `TheLandNeverStandsInWalls` allows near a road. Page 9 is unchanged, because the boat waits off the pier's end. The preview's `shot` mode poses `road_ahead`, `car_rear` and `car_wide` as `CutscenePlayer` does.
+- *Rule:* check every camera from where it really stands, including the ones that only run after the page ends. A road that a shot can see must run out of sight.
+- *Covers:* all nine pages' outros, headless, and pages 1–8 in the preview at End − 2. Not yet seen in Unity: check the outros' road_ahead, car_rear and car_wide panels on pages 1, 2, 3, 4, 7 and 8, and page 3's panel freeze, now that the bridge lands 50 m past End.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

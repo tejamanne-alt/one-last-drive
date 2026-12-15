@@ -54,8 +54,8 @@ namespace OneLastDrive.Core.Levels
              .Bend(50f, 60f).Straight(320).Bend(-30f, 140f).Straight(220).Bend(45f, 70f)
              .Straight(3000f - 1996.70f)                                           // (3000)
              .Straight(1200)                                                       // (4200) the funnel
-             .Bend(-30f, 200f).Straight(End + 40f - 4304.7f);                       // into frame 4
-            b.ElevationAt(0, 0f).ElevationAt(1200, 3f).ElevationAt(2000, -1f).ElevationAt(2800, 2f).ElevationAt(End + 40f, 0f);
+             .Bend(-30f, 200f).Straight(End + LevelDef.RunOut - 4304.7f);                       // into frame 4
+            b.ElevationAt(0, 0f).ElevationAt(1200, 3f).ElevationAt(2000, -1f).ElevationAt(2800, 2f).ElevationAt(End + LevelDef.RunOut, 0f);
             var main = b.Build();
             main.HalfWidth = 5.6f;
             main.Shoulder = 2f;
@@ -90,8 +90,8 @@ namespace OneLastDrive.Core.Levels
             // The pole line turns off before the Panel Run: frame 4 has open plain behind the car, and the freeze had a
             // pole standing at its back with the wires across the storm (Unity check, 14 Dec 2026).
             k.Poles(20, PanelStart - 120f, 48f, -12f);
-            k.Fences(100, End + 40f, -14f, 0.4f);
-            k.Fences(100, End + 40f, 14f, 0.45f);
+            k.Fences(100, End + LevelDef.RunOut, -14f, 0.4f);
+            k.Fences(100, End + LevelDef.RunOut, 14f, 0.45f);
 
             // ---------------- the dark (600 - 3000): what the storm threw down, the stampede
             k.Wrecks(800, 2900, 9, 0.6f, 0.4f);

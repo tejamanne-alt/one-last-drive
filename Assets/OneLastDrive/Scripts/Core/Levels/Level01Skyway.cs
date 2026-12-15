@@ -56,9 +56,9 @@ namespace OneLastDrive.Core.Levels
              .Straight(500).Bend(25f, 300f).Straight(400).Bend(-15f, 300f).Straight(321)   // (2270) the jam
              .Bend(-70f, 45f).Straight(120).Bend(60f, 60f)                                  // (2510) the ramp round the truck
              .Straight(140).Bend(-35f, 60f).Straight(60).Bend(35f, 60f)                     // (2783) an S down to the toll plaza
-             .Straight(End + 40f - 2783f);                                                  // the toll plaza, the high bridge
+             .Straight(End + LevelDef.RunOut - 2783f);                                                  // the toll plaza, the high bridge
             b.ElevationAt(0, 0f).ElevationAt(800, 0f).ElevationAt(1200, 3f).ElevationAt(2270, 3f).ElevationAt(2600, 2f)
-             .ElevationAt(BridgeS0, 2f).ElevationAt(3600, 14f).ElevationAt(BridgeTop, 24f).ElevationAt(End + 40f, 24f);
+             .ElevationAt(BridgeS0, 2f).ElevationAt(3600, 14f).ElevationAt(BridgeTop, 24f).ElevationAt(End + LevelDef.RunOut, 24f);
             var main = b.Build();
             main.HalfWidth = 7.4f;            // four lanes each way
             main.Shoulder = 1.6f;
@@ -144,7 +144,7 @@ namespace OneLastDrive.Core.Levels
             k.Prop("toll_booth", 2900f, 6.2f, -90f);
             k.BarrierRow(2900f, -9f, -9f);
             k.BarrierRow(2900f, 9f, 9f);
-            k.Bridge(BridgeS0, End + 40f, false, "Skyway").Ground = -1f;
+            k.Bridge(BridgeS0, End + LevelDef.RunOut, false, "Skyway").Ground = -1f;
             k.Checkpoint(3000, "The Skyway");
             def.Shots.Add(new ShotDef { MainS = 3600f, Kind = ShotKind.LookBack, Seconds = 3.5f });
 

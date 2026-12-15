@@ -68,11 +68,11 @@ namespace OneLastDrive.Core.Levels
              .Straight(80)                                                   // the overlook
              .Bend(-150f, 32f).Straight(90).Bend(150f, 30f).Straight(90).Bend(-150f, 32f)   // the switchbacks down
              .Straight(150).Bend(60f, 90f)
-             .Straight(End + 40f - 4149f);                                   // (4149) the run south-west, into frame 5
+             .Straight(End + LevelDef.RunOut - 4149f);                                   // (4149) the run south-west, into frame 5
             b.ElevationAt(0, 40f).ElevationAt(700, 42f).ElevationAt(1300, 47f).ElevationAt(1900, 43f).ElevationAt(2500, 48f)
              .ElevationAt(3100, 44f).ElevationAt(3479, 44f)
              .ElevationAt(3563, 36f).ElevationAt(3653, 29f).ElevationAt(3732, 21f).ElevationAt(3822, 13f).ElevationAt(3905, 6f)
-             .ElevationAt(4149, 1f).ElevationAt(End + 40f, 0f);
+             .ElevationAt(4149, 1f).ElevationAt(End + LevelDef.RunOut, 0f);
             var main = b.Build();
             main.HalfWidth = 4.2f;
             main.Shoulder = 3f;
@@ -152,7 +152,7 @@ namespace OneLastDrive.Core.Levels
             def.Shots.Add(new ShotDef { MainS = 3700f, Kind = ShotKind.LongLens, Seconds = 4f });
 
             // ---------------- the end: frame 5
-            k.Trees(4150, End + 40f, -25f, -70f, 6, true);
+            k.Trees(4150, End + LevelDef.RunOut, -25f, -70f, 6, true);
             def.Panel = new PanelRunDef
             {
                 StartS = PanelStart,

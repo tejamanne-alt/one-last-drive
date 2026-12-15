@@ -26,6 +26,10 @@ A run with a Bond under a page's `MinBond` doesn't see that page (`Cutscenes.For
   - `car_rear`: the car from behind, the road running on ahead;
   - `sky_stars`: the night sky over the land ahead, the horizon a fifth up the frame and what stands on it (page 6's
     barn) black against the stars.
+
+  The page after the road is shot where the page ends, so every road runs on 500 m past its end
+  (`LevelDef.RunOut`) and the shots see it carry on to the horizon (LEARNINGS E16). The preview poses these three
+  shots with `shot <road_ahead|car_rear|car_wide>` ([tools/preview](../tools/preview/README.md)).
 - **The close-ups.** `cal_driving`, `june_seat` (in her page's pose), `june_point`, `june_sketch` (drawing, her
   sketchbook out) and `two_shot` show the people in their seats, a little from below, against the page's own sky,
   with no car round them and Cal's hands on a wheel. The cars are Meshy shells with their glass painted on, so no

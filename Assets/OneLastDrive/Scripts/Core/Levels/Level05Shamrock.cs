@@ -67,11 +67,11 @@ namespace OneLastDrive.Core.Levels
              .Straight(380).Bend(30f, 150f).Straight(160).Bend(-30f, 150f)
              .Straight(StationS - 2896f + Leg)                         // past the station to the hairpin
              .Bend(-180f, 40f)                                        // the hairpin, round to the south
-             .Straight(Leg + 18f + 40f);                               // back east past the station, into frame 6
+             .Straight(Leg + 18f + LevelDef.RunOut);               // back east past the station, into frame 6
             b.ElevationAt(0, 0f).ElevationAt(280, 1f).ElevationAt(700, 2f).ElevationAt(900, -2f).ElevationAt(1000, 0f)
              .ElevationAt(1120, 6f).ElevationAt(1170, -1f).ElevationAt(1300, 0f).ElevationAt(1700, 3f).ElevationAt(1950, -1f)
              .ElevationAt(2200, 2f).ElevationAt(2400, 5f).ElevationAt(2445, -1f).ElevationAt(2600, 0f).ElevationAt(2950, 0f)
-             .ElevationAt(End + 40f, 0f);
+             .ElevationAt(End + LevelDef.RunOut, 0f);
             var main = b.Build();
             main.HalfWidth = 4.4f;
             main.Shoulder = 2.6f;

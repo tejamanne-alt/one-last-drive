@@ -57,8 +57,8 @@ namespace OneLastDrive.Core.Levels
              .Straight(200).Bend(-90f, 14f).Straight(GarageS + 140f - 1335.08f)            // (2000) past the plaza and the garage
              .Bend(-55f, 45f).Straight(260).Bend(70f, 40f).Straight(240)                   // the break: out of the old town
              .Bend(-60f, 45f).Straight(300).Bend(70f, 50f).Straight(200).Bend(-25f, 90f)   // by its corners, the trucks behind
-             .Straight(End + 40f - 3239.55f);                                              // into frame 7, heading north
-            b.ElevationAt(0, 0f).ElevationAt(2400, 0f).ElevationAt(3200, 4f).ElevationAt(End + 40f, 6f);
+             .Straight(End + LevelDef.RunOut - 3239.55f);                                              // into frame 7, heading north
+            b.ElevationAt(0, 0f).ElevationAt(2400, 0f).ElevationAt(3200, 4f).ElevationAt(End + LevelDef.RunOut, 6f);
             var main = b.Build();
             main.HalfWidth = 3.6f;
             main.Shoulder = 1f;

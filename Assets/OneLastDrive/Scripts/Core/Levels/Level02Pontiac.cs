@@ -70,11 +70,11 @@ namespace OneLastDrive.Core.Levels
              .Bend(-170f, 26f)                                         // the third, over the Vermilion
              .Straight(160).Bend(-15f, 200f).Straight(300)             // the climb out of the valley
              .Bend(-18f, 160f).Straight(40).Bend(18f, 160f)
-             .Straight(1378);                                          // back west past the diner, into frame 2
+             .Straight(End + LevelDef.RunOut - 3010f);                // back west past the diner, into frame 2
             b.ElevationAt(0, 0f).ElevationAt(700, 0.5f).ElevationAt(1100, 2f).ElevationAt(1330, 7.5f).ElevationAt(1375, 1.5f)
              .ElevationAt(1700, 2f).ElevationAt(1990, 1.5f)
              .ElevationAt(2066, -2f).ElevationAt(2136, -4f).ElevationAt(2210, -7f).ElevationAt(2280, -9f).ElevationAt(2357, -10.5f)
-             .ElevationAt(2520, -6f).ElevationAt(2870, -1f).ElevationAt(3010, 0f).ElevationAt(3400, 0.5f).ElevationAt(4388, 0f);
+             .ElevationAt(2520, -6f).ElevationAt(2870, -1f).ElevationAt(3010, 0f).ElevationAt(3400, 0.5f).ElevationAt(End + LevelDef.RunOut, 0f);
             var main = b.Build();
             main.HalfWidth = 4.4f;
             main.Shoulder = 2.4f;

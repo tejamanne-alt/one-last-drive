@@ -825,7 +825,7 @@ public class CoreTests
         var def = Level07OldTown.Build();
         Assert.True(def.LookToS <= def.Panel.StartS, "first light before the panel");
         var road = def.Track.Main;
-        Assert.InRange(road.Length, def.EndMainS + 39f, def.EndMainS + 41f);
+        Assert.InRange(road.Length, def.EndMainS + LevelDef.RunOut - 1f, def.EndMainS + LevelDef.RunOut + 1f);
         var end = road.Sample(def.EndMainS);
         var look = -new Vector2(end.Right.X, end.Right.Y) * def.Panel.Side;
         _out.WriteLine($"the panel's camera looks along ({look.X:0.00}, {look.Y:0.00})");
@@ -923,7 +923,7 @@ public class CoreTests
         // the frame mirrored, past a saguaro 5 m from the lens.)
         var def = Level08BlackCanyon.Build();
         var road = def.Track.Main;
-        Assert.InRange(road.Length, def.EndMainS + 39f, def.EndMainS + 41f);
+        Assert.InRange(road.Length, def.EndMainS + LevelDef.RunOut - 1f, def.EndMainS + LevelDef.RunOut + 1f);
         var end = road.Sample(def.EndMainS);
         var panel = def.Panel;
         var right = new Vector2(end.Right.X, end.Right.Y) * panel.Side;   // from the car toward the camera
@@ -961,7 +961,7 @@ public class CoreTests
         var def = Level09SantaMonica.Build();
         var land = new Landscape(def);
         var road = def.Track.Main;
-        Assert.InRange(road.Length, def.EndMainS + 39f, def.EndMainS + 41f);
+        Assert.InRange(road.Length, def.EndMainS + 39f, def.EndMainS + 41f);   // to the pier's end (LevelDef.RunOut)
         for (float s = 0f; s < Level09SantaMonica.ShoreS - 60f; s += 20f)
         {
             var w = road.WorldAt(s, 0f);
