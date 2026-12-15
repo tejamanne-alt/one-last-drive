@@ -169,5 +169,39 @@ namespace OneLastDrive.Core
                     return;
             }
         }
+
+        /// <summary>
+        /// An outside comic panel's camera round the car (CutscenePlayer.Shot, and the preview's "shot"), for a car at
+        /// <paramref name="mainS"/>, <paramref name="carD"/> across the main road, heading <paramref name="yaw"/>:
+        /// "car_wide" 9.85 m off on its right and a little ahead, "car_rear" from behind and a little to the right.
+        /// False for any other shot. On a bridge the game builds, its railing or truss at the road's edge, the camera
+        /// stays on the deck, 0.7 m inside the edge as the Panel Run's does (PanelRunDef.Reach), and stands further
+        /// ahead to keep its distance. From 9 m out, page 3's outro ("The Stallion limped across Missouri") looked at the
+        /// car through the truss's bottom chord and a gusset plate, with the rail across its doors (preview, 15 Dec 2026).
+        /// </summary>
+        public static bool Comic(string shot, LevelDef def, float mainS, float carD, Vector3 car, float yaw,
+                                 out Vector3 eye, out Vector3 look, out float fov)
+        {
+            Vector2 f2 = MathX.Forward(yaw), r2 = MathX.Right(yaw);
+            Vector3 f = new Vector3(f2.X, 0f, f2.Y), r = new Vector3(r2.X, 0f, r2.Y), up = Vector3.UnitY;
+            float side = shot == "car_wide" ? 9f : 2.5f;
+            var main = def.Track.Main;
+            foreach (var b in def.Bridges)
+                if (b.Model == null && mainS >= b.S0 && mainS <= b.S1)
+                    side = MathX.Min(side, MathX.Max(0.5f, main.HalfWidth + main.Shoulder - 0.7f - carD));
+            switch (shot)
+            {
+                case "car_wide":
+                    eye = car + r * side + f * (float)Math.Sqrt(97f - side * side) + up * 1.6f; look = car + up * 0.8f; fov = 42f;
+                    return true;
+                case "car_rear":
+                    // From behind and a little above, the road running on ahead of the car.
+                    eye = car - f * 9f + r * side + up * 2.2f; look = car + f * 6f + up * 0.8f; fov = 44f;
+                    return true;
+                default:
+                    eye = look = car; fov = 45f;
+                    return false;
+            }
+        }
     }
 }

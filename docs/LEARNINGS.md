@@ -1017,6 +1017,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* check every camera from where it really stands, including the ones that only run after the page ends. A road that a shot can see must run out of sight.
 - *Covers:* all nine pages' outros, headless, and pages 1–8 in the preview at End − 2. Not yet seen in Unity: check the outros' road_ahead, car_rear and car_wide panels on pages 1, 2, 3, 4, 7 and 8, and page 3's panel freeze, now that the bridge lands 50 m past End.
 
+**E17. Page 3's outro looked at the car through the truss (15 Dec 2026).**
+- *What:* page 3 ends on the Chain of Rocks bridge, and its outro's `car_wide` panel ("The Stallion limped across Missouri, steaming.") stood 9 m off the car's right. In the preview at End, the truss's bottom chord and a gusset plate filled the frame's lower half, and the railing ran across the car's doors.
+- *Why:* the comic shots round the car were offsets from the car alone (9 m right and 4 m ahead), with no idea of what stands there. The deck's edge is 5.4 m from the road's middle and the car drives the far lane in the Panel Run, 2 m left of the middle, so 9 m out put the camera 1.6 m past the deck's edge, outside the near truss: the same fault as G73's panel camera.
+- *Fix:* `ShotCamera.Comic` (Core) poses `car_wide` and `car_rear`, and both `CutscenePlayer.Shot` and the preview's `shot` mode call it. On a bridge the game builds (railing or truss at the road's edge, `BridgeDef.Model` null), the camera stays on the deck, 0.7 m inside the edge as the Panel Run's does, and `car_wide` stands further ahead to keep its 9.85 m from the car. Off bridges, and on page 9's pier (a Meshy model with the sea past it), nothing changes. The preview now also puts the car in the Panel Run's lane for shots after the run starts, as the game does.
+- *Rule:* a camera placed as an offset from the car must ask what stands at that offset. A bridge's edge is the one place the game knows there is a wall of steel beside the road.
+- *Covers:* `car_wide` and `car_rear` on every page; only page 3's outro changes. Seen in the preview: 3:4500 car_wide (the car on the deck, the far truss and the river behind) and car_rear, 1:4600 car_rear (same as before), 9:5200 car_wide (unchanged). Compiled; not yet seen in Unity: check l3_outro's car_wide panel.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

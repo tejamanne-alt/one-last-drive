@@ -234,10 +234,14 @@ namespace OneLastDrive.Game
                     look = c - up * 0.1f; pos = c + fwd * 1.9f - up * 0.35f; fov = 38f; break;
                 }
                 case "car_wide":
-                    pos = t.position + t.right * 9f + t.forward * 4f + up * 1.6f; look = t.position + up * 0.8f; fov = 42f; break;
                 case "car_rear":
-                    // From behind and a little above, the road running on ahead of the car.
-                    pos = t.position - t.forward * 9f + t.right * 2.5f + up * 2.2f; look = t.position + t.forward * 6f + up * 0.8f; fov = 44f; break;
+                {
+                    var loc = _stage.Sim.Player.Loc;
+                    var p0 = t.position;
+                    ShotCamera.Comic(shot, _stage.Def, loc.MainS, loc.D, new System.Numerics.Vector3(p0.x, p0.y, p0.z),
+                        t.eulerAngles.y * Mathf.Deg2Rad, out var e, out var l, out fov);
+                    pos = Conv.V(e); look = Conv.V(l); break;
+                }
                 case "sky_stars":
                     // The night sky over the land ahead: the horizon a fifth up the frame, what stands on it (page 6's
                     // barn by the road) black against the stars. It looked 59 degrees up, and "A barn near Adrian" was

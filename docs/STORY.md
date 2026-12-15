@@ -23,7 +23,8 @@ A run with a Bond under a page's `MinBond` doesn't see that page (`Cutscenes.For
   - `skyline`: the city across the frame from over the roofs, its towers and its smoke (page 1's "the city is
     burning"), at the bearings of the land's skyline and the look's smoke;
   - `car_wide`: the car from the side;
-  - `car_rear`: the car from behind, the road running on ahead;
+  - `car_rear`: the car from behind, the road running on ahead (these two are posed by `ShotCamera.Comic`, which
+    keeps them on a bridge's deck inside its railing or truss: LEARNINGS E17);
   - `sky_stars`: the night sky over the land ahead, the horizon a fifth up the frame and what stands on it (page 6's
     barn) black against the stars.
 
