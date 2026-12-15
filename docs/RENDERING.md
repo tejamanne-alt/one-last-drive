@@ -377,8 +377,9 @@ They replace the painted clods, pebbles, straw and asphalt chips, which read as 
 
 - **In the shaders** (`ComicGroundPhoto.cginc`). The photo's texture multiplies the paint, its own variation about its
   average, at every distance (its mipmaps average it away far off), so the level's palette, grade and night hold.
-  Close by (a pixel under 3 cm, fading by 9 cm: the first 10 to 15 m) its own colour shows too, at the paint's
-  brightness, and its relief bends the normal. Two samples of each, the second moved and turned, mixed by a slow
+  Close by (a pixel under 3 cm, fading by 9 cm: the first 10 to 15 m) its own colours show too, as differences from
+  its average laid on the paint at the paint's brightness, so the average stays the palette's (its average itself made
+  an orange band along page 8's verges: LEARNINGS G77), and its relief bends the normal. Two samples of each, the second moved and turned, mixed by a slow
   noise, so the repeat doesn't show. Past that, a photo's blotches over a tenth of a metre (stains, grit, tufts) are
   divided out by its 32x32 mip, leaving its grain: they repeat with the tile and from the drone read as a grid of dots.
   A stained photo (`GroundPlan.Tile.Stained`: the town lot's oil) loses half of them close by too; a row photo keeps

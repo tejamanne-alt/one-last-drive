@@ -31,8 +31,9 @@ float OLD_PhotoNear(float px)
 // own are undefined where a 2x2 block of pixels splits, and the tile would sparkle along a field's edge); near:
 // OLD_PhotoNear; seed: a slow noise (0..1) that mixes two samples of it, the second moved (and, without rows, turned)
 // so its repeat doesn't show. The photo's texture multiplies the paint (its own variation about its average); close
-// by its own colour shows too, at the paint's brightness, so the level's palette and grade hold. slope: adds the
-// photo's relief, dh/dp, for the caller to bend the normal with.
+// by its own colours show too (a green blade in the straw, a red grain in the grit), as differences from its average
+// laid on the paint at the paint's brightness, so the level's palette and grade hold. slope: adds the photo's relief,
+// dh/dp, for the caller to bend the normal with.
 float3 OLD_GroundPhoto(float3 col, float layer, float2 p, float2 dpx, float2 dpy, float near, float seed, inout float2 slope)
 {
     if (_OLD_GroundOn.x < 0.5 || layer < -0.5)
@@ -70,7 +71,10 @@ float3 OLD_GroundPhoto(float3 col, float layer, float2 p, float2 dpx, float2 dpy
     float3 detail = col * c / max(mean, 0.02);
     float lumPaint = dot(col, float3(0.3, 0.55, 0.15));
     float lumMean = dot(mean, float3(0.3, 0.55, 0.15));
-    float3 own = c * (lumPaint / max(lumMean, 0.02));
+    // Its colours about its average, not its average itself: where the photo's average is another colour than the paint
+    // (page 8's red dirt under a dusty brown desert), the ground within 20 m of the camera took the photo's and stood
+    // as an orange band along the road that moved with the car (preview, 15 Dec 2026).
+    float3 own = max(col + (c - mean) * (lumPaint / max(lumMean, 0.02)), 0.0);
     if (near > 0.001)
     {
         float3 n = lerp(_OLD_GroundNrm.SampleGrad(sampler_OLD_GroundTex, float3(uv1, layer), dx1, dy1).rgb,
