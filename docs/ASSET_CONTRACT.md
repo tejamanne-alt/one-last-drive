@@ -245,11 +245,12 @@ dome with no strata, pink and grey with black and white crystals in its bake, li
 at about 160,000 vertices (a block split by 30 fracture planes cut deep, its faces broken into cells set at tilts
 with a step between them, one or two joints splitting it top to bottom, strata grooves, fine grit), coloured
 (strata with finer cross-bedding through them, a pale band and pale seams, the chips' fresh stone lighter and pinker
-than the weathered faces, desert varnish down those, sand and spots of rust-orange and grey-green lichen on top, soil
-at the foot; a fifth darker than the sheet, for the desert's hard sun) and baked onto a game mesh of 2,400 or 900
+than the weathered faces, desert varnish over those in patches and streaks, sand in the soil's colour and spots of
+rust-orange and grey-green lichen on top, soil at the foot; a fifth darker than the sheet and two-fifths of the way to a
+warm grey, as the desert's ground is, for its hard sun and page 8's grade) and baked onto a game mesh of 2,400 or 900
 triangles as a textured model's three maps (`_color` darkened by the sculpt's own ambient occlusion, `_normal`,
 `_surface`), lit by ComicToon as the Meshy models are. They were faceted gems of 80 and 160 triangles until 29 Nov
-2026, and smooth orange lumps until 15 Dec 2026 ([LEARNINGS G51](LEARNINGS.md)); the picture below is of the 29 Nov
+2026, and smooth orange lumps until 15 Dec 2026 ([LEARNINGS G51 and G85](LEARNINGS.md)); the picture below is of the 29 Nov
 sculpt. A Meshy model of any of them would replace its sculpt.
 
 ![The sheet, the large rock and the small one](previews/rocks.jpg)

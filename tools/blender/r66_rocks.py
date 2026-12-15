@@ -6,7 +6,7 @@ reference sheet has it (art/references/rock_large_views.png: a blocky red sandst
 fracture planes, horizontal strata with a pale band, fine grain), then baked onto a light game mesh as a textured
 model's three maps, which ComicToon lights as it lights the Meshy models (docs/ASSET_CONTRACT.md, "Meshy models"):
 
-- ``<name>_color.jpg``: the stone's colour (strata, desert varnish down the steep faces, sand on top, soil at the
+- ``<name>_color.jpg``: the stone's colour (strata, desert varnish over the weathered faces, sand on top, soil at the
   foot), darkened in its cracks and hollows by the sculpt's own ambient occlusion;
 - ``<name>_normal.jpg``: the sculpt's chips, grooves and grain, as a tangent-space normal map (+Y up);
 - ``<name>_surface.jpg``: rough stone (green), no metal (blue), as glTF packs it.
@@ -202,23 +202,31 @@ def stone_colours(obj, seed, granite=False):
     if "Fresh" in me.attributes:
         me.attributes["Fresh"].data.foreach_get("value", fresh)
     col = col * (1.0 + 0.12 * fresh)[:, None] * (1.0 - 0.2 * fresh[:, None]) + _hex("#B98068") * 0.2 * fresh[:, None]
-    # Desert varnish: patches of dark brown running down the steep faces.
+    # Desert varnish: a boulder lying out on the desert floor wears a dark brown skin over its weathered faces, in broad
+    # patches and in streaks down the steep ones; a chip broken off shows the red stone.
     q = p * np.array([2.2, 2.2, 0.5], "f4") / scale
-    streak = np.clip((_fractal(q, 1.0, 3, seed + 13) - 0.25) * 2.0, 0.0, 1.0) * np.clip(1.0 - np.abs(vn[:, 2]) * 1.4, 0.0, 1.0)
-    streak *= 1.0 - 0.7 * fresh
-    col = col * (1.0 - 0.4 * streak[:, None]) + _hex("#4E2C1E") * 0.4 * streak[:, None]
-    # Fine sand settled on the top faces; lichen on them, rust-orange and grey-green, in spots as the sheet has it.
+    streak = np.clip((_fractal(q, 1.0, 3, seed + 13) - 0.1) * 2.5, 0.0, 1.0) * np.clip(1.0 - np.abs(vn[:, 2]) * 1.4, 0.0, 1.0)
+    coat = np.clip(0.55 + 1.5 * _fractal(p, 0.8 / scale, 3, seed + 22), 0.0, 1.0)
+    varnish = np.maximum(0.75 * coat, streak) * (1.0 - 0.85 * fresh)
+    col = col * (1.0 - 0.6 * varnish[:, None]) + _hex("#4A372C") * 0.6 * varnish[:, None]
+    # Fine sand settled on the top faces, the ground's own (Palette's desert soil, #60453A, before the fifth off below);
+    # lichen on them, rust-orange and grey-green, in spots as the sheet has it.
     up = np.clip((vn[:, 2] - 0.55) * 3.0, 0.0, 1.0)
     top = up * (0.6 + 0.4 * _fractal(p, 6.0 / scale, 2, seed + 14))
-    col = col * (1.0 - 0.4 * top[:, None]) + _hex("#BF9470") * 0.4 * top[:, None]
+    col = col * (1.0 - 0.4 * top[:, None]) + _hex("#785648") * 0.4 * top[:, None]
     spot = np.clip((_fractal(p, 7.0 / scale, 3, seed + 20) - 0.3) * 4.0, 0.0, 1.0) * np.clip((vn[:, 2] - 0.2) * 2.0, 0.0, 1.0)
     hue = np.clip(0.5 + 1.5 * _fractal(p, 2.0 / scale, 2, seed + 21), 0.0, 1.0)[:, None]
     lichen = _hex("#B47A3C") * hue + _hex("#8E8C70") * (1.0 - hue)
-    col = col * (1.0 - 0.7 * spot[:, None]) + lichen * 0.7 * spot[:, None]
+    col = col * (1.0 - 0.5 * spot[:, None]) + lichen * 0.5 * spot[:, None]
     foot = np.clip(1.0 - (p[:, 2] - p[:, 2].min()) / (0.12 * height), 0.0, 1.0)
-    col = col * (1.0 - 0.6 * foot[:, None]) + _hex("#6B4631") * 0.6 * foot[:, None]
-    # A fifth darker than the sheet, as the desert's ground is (Palette: "the hard sun needs darker ground"): at the
-    # sheet's own lightness its sunlit faces came out at #EC873F beside the ground's #CB7D3D, glowing (15 Dec 2026).
+    col = col * (1.0 - 0.6 * foot[:, None]) + _hex("#785648") * 0.6 * foot[:, None]
+    # Under the desert's hard sun, as Palette's desert ground is: a fifth darker than the sheet, and two-fifths of the
+    # way to a warm grey as light. At the sheet's own lightness the sunlit faces came out at #EC873F beside the ground's
+    # #CB7D3D, glowing; at its own colour page 8's grade (saturation 1.12, contrast 1.22) doubled its saturation, and
+    # from the high camera the stones stood out of the dusty brown soil as orange candy, #CF6E3B beside #81573A
+    # (preview, 15 Dec 2026).
+    lum = col @ np.array([0.2126, 0.7152, 0.0722], "f4")
+    col += (lum[:, None] * np.array([1.04, 1.0, 0.95], "f4") - col) * 0.4
     col = _srgb_to_lin(np.clip(col * 0.8, 0.0, 1.0))
     attr = me.color_attributes.new(name="Col", type="FLOAT_COLOR", domain="POINT")
     attr.data.foreach_set("color", np.concatenate([col, np.ones((n, 1), "f4")], 1).ravel())
