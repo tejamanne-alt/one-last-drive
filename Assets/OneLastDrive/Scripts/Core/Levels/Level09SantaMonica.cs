@@ -152,6 +152,18 @@ namespace OneLastDrive.Core.Levels
             k.StreetBridge(1985f, "Riverside bridge");
             k.Checkpoint(3000, "Santa Monica");
             k.Prompt(DriftS - 140f, "The last bend. {HANDBRAKE} and hold it.", 4f);
+            // The last bend's inside, planted as the city plants its corners: short fan palms along the curve, their heads
+            // in the shots of the drift (the trackside camera is 12 m up; the tall ones' heads stood out of its frame and
+            // left bare poles), and a clump of the taller ones at its heart, their heads against the low sun. It lies
+            // between the two towns and was a bare golden lot in the drift's one shot (preview, 15 Dec 2026). Ten metres
+            // and more back from the asphalt, so their trunks, slender, don't stand over the road through the bend.
+            foreach (var (ps, pd, kind) in new[] { (3548f, 17f, "palm_fan_short"), (3563f, 18f, "palm_fan_short"), (3577f, 18.5f, "palm_fan_short"),
+                                                   (3591f, 18f, "palm_fan_short"), (3605f, 17f, "palm_fan_short"),
+                                                   (3576f, 25f, "palm_fan"), (3586f, 27.5f, "palm_fan_tall"), (3567f, 28f, "palm_fan") })
+            {
+                float pick = Noise.Value2D(ps * 0.17f, pd, 24) * 0.5f + 0.5f;
+                k.Prop(kind, ps, pd, ps * 9f, false, 0.85f + 0.3f * pick);
+            }
 
             // ---------------- the boulevard (3600 - 4400): quiet, the sea at the end of it
             // Street lights and palms by turns, a palm every 32 m each side: the tall, slender fan palms of the city's

@@ -585,7 +585,11 @@ tests, not played). The chase camera; the Stallion.
     back up to one at 2,280 m. Its bed, walls and banks are the land's own, with the city standing back on the banks
     ([WORLD.md](WORLD.md#the-land-corelandcs-corelandmeshcs), the river channel). A town street crosses over it at
     1,985 m on a 1930s-style concrete bridge, its haunched span reading as an arch from the bed (`BridgeFrame.Crossing`).
-  - The last drift at 3,560 m: an 80-degree bend onto the boulevard.
+  - The last drift at 3,560 m: an 80-degree bend onto the boulevard. It lies in the 120 m between the two towns, and
+    its inside is planted as the city plants a corner: short fan palms along the curve, ten metres and more back from
+    the asphalt, and a clump of taller ones at its heart (15 Dec 2026: the drift's trackside shot looked over a bare
+    golden lot). The short ones' heads show from the chase camera against the low sun; from the trackside camera,
+    12 m up, their trunks and long shadows lie across the grass behind the car.
   - The boulevard (3,600 to 4,400 m), straight to the sea.
   - The pier: it leaves the bluff top at 4,520 m (a bridge over the beach) and runs out over the Pacific to the end.
 - **The car** is the Vance Thoroughbred, the last car, with a full tank (the page takes about 70 litres of its 90).
