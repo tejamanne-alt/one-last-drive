@@ -179,10 +179,12 @@ static class LandPreview
         if (a.Length > 4 && a[3] == "look")
         {
             // The horizon at one bearing (degrees clockwise from north, as HorizonPlan counts them), from 30 m over the car:
-            // to judge a far ring the road never faces (page 9's coast range, 15 Dec 2026).
+            // to judge a far ring the road never faces (page 9's coast range, 15 Dec 2026). A pitch in degrees after it
+            // tips the view up, to judge the clouds.
             float b = float.Parse(a[4], CultureInfo.InvariantCulture) * MathF.PI / 180f;
+            float up = a.Length > 5 ? MathF.Tan(float.Parse(a[5], CultureInfo.InvariantCulture) * MathF.PI / 180f) : -0.02f;
             eye = car + new Vector3(0f, 30f, 0f);
-            at = eye + new Vector3(MathF.Sin(b), -0.02f, MathF.Cos(b)) * 1000f;
+            at = eye + new Vector3(MathF.Sin(b), up, MathF.Cos(b)) * 1000f;
         }
         if (a.Length > 4 && a[3] == "shot")
         {
@@ -207,11 +209,25 @@ static class LandPreview
             }
             if (a[4] != "skyline") hfov = 2f * MathF.Atan(MathF.Tan(vfov * 0.5f * MathF.PI / 180f) * 2868f / 1320f) * 180f / MathF.PI;
         }
-        if (a.Length > 3 && (a[3] == "drone" || a[3] == "crane"))
+        if (a.Length > 3 && (a[3] == "drone" || a[3] == "crane" || a[3] == "story"))
         {
-            // A shot's camera as ShotCamera poses it (the crane half way up), at its lens: to judge the land from above.
-            ShotCamera.Pose(new ShotDef { Kind = a[3] == "drone" ? ShotKind.Drone : ShotKind.Crane }, default, 0.5f, car, f.Yaw,
-                out eye, out at, out float vfov);
+            // A shot's camera as ShotCamera poses it, at its lens: "drone" and "crane" (half way up) to judge the land from
+            // above, "story <i> [k]" the page's own shot i (Def.Shots) a share k (0.5) of the way through, the car at the
+            // metres given. A fixed camera's spot (long lens, trackside) is worked out as the shot starts at its own metre,
+            // the car at 30 m/s: the look-back, low side, long lens and trackside shots weren't seen outside Unity
+            // (15 Dec 2026).
+            var sh = new ShotDef { Kind = a[3] == "drone" ? ShotKind.Drone : ShotKind.Crane };
+            float k = 0.5f;
+            Vector3 spot = default;
+            if (a[3] == "story")
+            {
+                sh = def.Shots[int.Parse(a[4])];
+                if (a.Length > 5) k = float.Parse(a[5], CultureInfo.InvariantCulture);
+                var sim = new LevelSim(def, LevelRegistry.StartRun(level), sh.MainS);
+                spot = ShotCamera.Spot(sim, sh, sh.MainS, 30f, land.Height);
+                Console.WriteLine($"story: {sh.Kind} at {sh.MainS:0} m, {sh.Seconds:0.#} s, the car {mainS - sh.MainS:0} m on; spot {spot}");
+            }
+            ShotCamera.Pose(sh, spot, k, car, f.Yaw, out eye, out at, out float vfov);
             hfov = 2f * MathF.Atan(MathF.Tan(vfov * 0.5f * MathF.PI / 180f) * 2868f / 1320f) * 180f / MathF.PI;
         }
 

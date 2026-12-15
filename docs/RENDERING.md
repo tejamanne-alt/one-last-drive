@@ -82,8 +82,11 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    mackerel cloud over Chicago, fair-weather heaps over the corn at dawn and over the Arizona canyon, a low grey
    deck in the rain, a storm's base in great dark lobes with teal light behind and under it, and high wisps over the
    Texas dusk and the Pacific. The cloud layer lies over a round earth, so it thins into the distance instead of
-   smearing into streaks; its finest noise fades out where a pixel is too big to hold it; a heap's sunward side
-   is lit by the sun and its belly by the sky; the rain deck is lit by the sky alone. The storm is lit by the light
+   smearing into streaks; its finest noise fades out where a pixel is too big to hold it. The fair-weather heaps
+   are not cut from a noise but drawn as things (`OLD_SkyHeaps`), one at most to a 2.2 km cell, gathered in some
+   places and gone in others: each a flat-based dome with a tower rising off-centre, lumped round its top, lit on
+   the sun's side, grey and darkest in the middle of its flat base, and the sun's rim lit when it stands behind
+   (15 Dec 2026). The rain deck is lit by the sky alone. The storm is lit by the light
    coming in under it from the horizon: each lobe catches it along its far edge, low in the view, and the big
    masses are dark in their cores (frame 4). The sky is drawn
    after the land and the cars (`SkyRig.SkyQueue`, with the horizon's hills pinned to the far plane), so the
