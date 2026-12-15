@@ -444,6 +444,11 @@ tests, not played). The chase camera; the Stallion.
 - **The land** is high desert (`LandStyle.Desert`, since 1 Dec 2026): junipers and scrub, no fields. The Sandias stand
   on the horizon east of Old Town, 1,150 m high on the 7.6 km ring (`LandDef.RangeFrom`, `RangeTo`), about a quarter
   of the panel's height as frame 7 paints them. At 650 m they stood a twentieth of it in the Unity check.
+  - Since 15 Dec 2026 they are one ragged massif over low foothills, with no mesa in front of them. Against the dawn
+    their faces are slate and their left-hand flanks lit pink by the sky, as frame 7 has them (LEARNINGS G68).
+  - The land's colours, ground and horizon, follow the light from night to dawn with the rest of the look
+    (`WorldView.ShiftLand`). Kept at the night's, the range stood near black and flat at dawn.
+  - Not run in Unity.
 - **The garage stop** keeps the chase camera (`Overlook.Sky` false). The camera used to drift up to the sky there, as at
   page 6's stargazing stops, and, the stop being forced, stayed up.
 - **The dawn** takes the dawn's moon (none) and print table from halfway through the shift (`Palette.Lerp`). The night's

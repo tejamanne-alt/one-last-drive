@@ -52,12 +52,13 @@ namespace OneLastDrive.Game
         /// The land's colours for a page's style and light: each crop's ground and rows (late-summer Illinois; Oklahoma's
         /// red soil, wheat and pasture), the verges, gravel roads, lawns, town ground, rough country and the horizon's
         /// silhouettes. At night and under page 4's storm the silhouettes are unlit and dark; the land itself keeps its
-        /// lightness, as the light falls on it, and at night half its colour.
+        /// lightness, as the light falls on it, and at night half its colour. <paramref name="at"/>: in another light than
+        /// the page's own (LevelDef.LookToTime, page 7's first light).
         /// </summary>
-        public static LandColors Land(LevelDef def)
+        public static LandColors Land(LevelDef def, TimeOfDay? at = null)
         {
             var style = def.Land != null ? def.Land.Style : LandStyle.Cornbelt;
-            var time = def.Time;
+            var time = at ?? def.Time;
             var c = new LandColors();
             void Crop(Crop k, string ground, string rows, float spacing, float mottle)
             {
@@ -152,6 +153,36 @@ namespace OneLastDrive.Game
                 // cliff (owner, 14 Dec 2026: "Don't miss the details of each asset").
                 c.Silhouettes = new[] { Hex("#2A3033"), Hex("#31393C"), Hex("#3A4447") };
             }
+            else if (time == TimeOfDay.Dawn && style == LandStyle.Desert)
+            {
+                // Page 7's first light, the sun behind the far land: darker than by day, the foothills a warm brown-mauve
+                // and the Sandias a cooler slate-mauve, as frame 7 has them (#4C4148 and #3C4153 measured, before its
+                // pink haze). In the day's red rock and mauve they stood near white, like snow peaks (preview, 15 Dec
+                // 2026).
+                c.Silhouettes = new[] { Hex("#5A3E3A"), Hex("#4E4048"), Hex("#54485A") };
+            }
+            return c;
+        }
+
+        /// <summary>
+        /// The land's colours a share t of the way from a to b: page 7's land as its night turns to first light
+        /// (WorldView.ShiftLand). Kept at the night's all page long, the Sandias stood near black at dawn, with no form
+        /// in them, where frame 7 has them lit (Unity tour and preview, 14 and 15 Dec 2026).
+        /// </summary>
+        public static LandColors Lerp(LandColors a, LandColors b, float t)
+        {
+            var c = new LandColors();
+            for (int i = 0; i < c.CropBase.Length; i++)
+            {
+                c.CropBase[i] = Color.Lerp(a.CropBase[i], b.CropBase[i], t); c.CropRow[i] = Color.Lerp(a.CropRow[i], b.CropRow[i], t);
+                c.RowSpacing[i] = a.RowSpacing[i]; c.Mottle[i] = a.Mottle[i];
+            }
+            c.Verge = Color.Lerp(a.Verge, b.Verge, t); c.Gravel = Color.Lerp(a.Gravel, b.Gravel, t);
+            c.Margin = Color.Lerp(a.Margin, b.Margin, t); c.Lawn = Color.Lerp(a.Lawn, b.Lawn, t);
+            c.Lot = Color.Lerp(a.Lot, b.Lot, t); c.Wild = Color.Lerp(a.Wild, b.Wild, t); c.Sand = Color.Lerp(a.Sand, b.Sand, t);
+            c.VergeMottle = a.VergeMottle;
+            c.Silhouettes = new Color[a.Silhouettes.Length];
+            for (int i = 0; i < c.Silhouettes.Length; i++) c.Silhouettes[i] = Color.Lerp(a.Silhouettes[i], b.Silhouettes[i], t);
             return c;
         }
 

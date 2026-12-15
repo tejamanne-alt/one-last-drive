@@ -423,6 +423,49 @@ namespace OneLastDrive.Core
         /// <summary>A height meaning no land at that azimuth (the sea's arc): the ring isn't drawn there.</summary>
         public const float Open = -1e4f;
 
+        /// <summary>
+        /// How a ring's faces fall from its crest, per sample (ComicHorizon lights a range's mountains by it): x, y, z the
+        /// crest's rise per metre along the ring smoothed over 60, 220 and 800 m; w the crest's relief, metres above its
+        /// own run smoothed over 800 m (above it under a summit, below under a saddle). A face just under the crest turns
+        /// the way the crest runs there; lower down, the way the larger mass above it runs, so each summit has a spur
+        /// under it lit on one flank and shaded on the other, widening downward, and each saddle a ravine.
+        /// </summary>
+        public static Vector4[] Faces(Layer L)
+        {
+            int n = Segments;
+            float step = MathX.TwoPi / n * L.Dist;
+            var h = new float[n];
+            for (int i = 0; i < n; i++) h[i] = MathX.Max(L.Height[i], 0.5f);
+            float[] Smooth(float metres)
+            {
+                // A box twice over (a triangle), round the ring.
+                int r = Math.Max(1, (int)(metres / step * 0.5f));
+                float[] a = h;
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    var b = new float[n];
+                    float sum = 0f;
+                    for (int k = -r; k <= r; k++) sum += a[((k % n) + n) % n];
+                    for (int i = 0; i < n; i++)
+                    {
+                        b[i] = sum / (2 * r + 1);
+                        sum += a[(i + r + 1) % n] - a[((i - r) % n + n) % n];
+                    }
+                    a = b;
+                }
+                return a;
+            }
+            float[] s1 = Smooth(60f), s2 = Smooth(220f), s3 = Smooth(800f);
+            var f = new Vector4[n + 1];
+            for (int i = 0; i <= n; i++)
+            {
+                int j = i % n, prev = (j + n - 1) % n, next = (j + 1) % n;
+                f[i] = new Vector4((s1[next] - s1[prev]) / (2f * step), (s2[next] - s2[prev]) / (2f * step),
+                                   (s3[next] - s3[prev]) / (2f * step), s1[j] - s3[j]);
+            }
+            return f;
+        }
+
         /// <summary>The layers, far first (the order they're drawn in).</summary>
         public static Layer[] For(LandDef def)
         {
@@ -503,9 +546,20 @@ namespace OneLastDrive.Core
                 };
                 if (def.RangeTo > def.RangeFrom)
                 {
-                    // Behind the mesas, lit as slopes, not walls (as mesas they read as one long flat cliff).
-                    float r0 = def.RangeFrom * MathX.Deg2Rad, r1 = def.RangeTo * MathX.Deg2Rad;
-                    desert.Insert(0, Make(7600f, 0.38f, 2, 0, az => Range(az, r0, r1, def.RangeHeight, seed + 6)));
+                    // Lit as slopes, not walls (as mesas they read as one long flat cliff), and standing clear, little
+                    // hazed, as frame 7's Sandias stand. Under them foothills, not mesas: frame 7 has low rounded ridges at
+                    // their foot and no mesas before them. (The mesas stood in front as flat banded slabs hiding their
+                    // lower half, and at a haze of 0.38 the range was the sky's pink; preview and Unity tour, 14 Dec 2026.)
+                    float r0 = def.RangeFrom * MathX.Deg2Rad, r1 = def.RangeTo * MathX.Deg2Rad, pad = 6f * MathX.Deg2Rad;
+                    foreach (var mesas in desert)
+                        for (int i = 0; i <= Segments; i++)
+                        {
+                            float az = i / (float)Segments * MathX.TwoPi;
+                            float clear = MathX.SmoothStep(r0 - pad, r0 + pad, az) * MathX.SmoothStep(r1 + pad, r1 - pad, az);
+                            mesas.Height[i] = MathX.Max(0.5f, mesas.Height[i] * (1f - clear));
+                        }
+                    desert.Insert(0, Make(7600f, 0.12f, 2, 0, az => Range(az, r0, r1, def.RangeHeight, seed + 6)));
+                    desert.Insert(1, Make(6000f, 0.1f, 1, 0, az => Foothills(az, r0 - pad, r1 + pad, def.RangeHeight, seed + 12)));
                 }
                 return desert.ToArray();
             }
@@ -645,17 +699,32 @@ namespace OneLastDrive.Core
             return h;
         }
 
-        /// <summary>A mountain range between two bearings (radians): a jagged crest, peaks and saddles along it, sloping
-        /// down at both ends over a seventh of its width.</summary>
+        /// <summary>
+        /// A mountain range between two bearings (radians), as frame 7's Sandias: one massif, rising from both ends over
+        /// a quarter of its width, its crest broken at every size from great summits a few degrees apart down to crags a
+        /// sample or two wide, each size about half as high as the one above (as real ridgelines are), so the crest is
+        /// ragged but no size of peak repeats evenly. (Until 15 Dec 2026 three sizes, each stretched and clipped, drew
+        /// rows of like triangles, teeth along a plateau; preview and Unity tour of 14 Dec 2026.)
+        /// </summary>
         private static float Range(float az, float a0, float a1, float height, int seed)
         {
             if (az < a0 || az > a1) return 0f;
             float t = (az - a0) / (a1 - a0);
-            float ends = MathX.SmoothStep(0f, 0.15f, t) * MathX.SmoothStep(1f, 0.85f, t);
-            // (Wave sits near its middle: stretched so the peaks and saddles show.)
-            float W(int k, float lobes) => MathX.Clamp01((Wave(az, seed + k, lobes) - 0.5f) * 2.2f + 0.5f);
-            float crest = 0.35f + 0.4f * W(0, 40f) + 0.17f * W(1, 140f) + 0.08f * W(2, 500f);
-            return height * ends * crest;
+            float mass = MathX.SmoothStep(0f, 0.25f, t) * MathX.SmoothStep(1f, 0.75f, t);
+            float crest = mass * (0.7f + 0.5f * (Wave(az, seed + 5, 14f) - 0.5f))
+                        + MathX.Sqrt(mass) * (0.6f * (Wave(az, seed, 45f) - 0.5f) + 0.25f * (Wave(az, seed + 1, 120f) - 0.5f)
+                                            + 0.1f * (Wave(az, seed + 2, 320f) - 0.5f) + 0.05f * (Wave(az, seed + 3, 900f) - 0.5f));
+            return height * MathX.Max(0f, crest);
+        }
+
+        /// <summary>Foothills under a range (between bearings a0 and a1, radians): low rounded ridges, a fifth to a third
+        /// of the range's height, fading out at both ends.</summary>
+        private static float Foothills(float az, float a0, float a1, float rangeHeight, int seed)
+        {
+            if (az < a0 || az > a1) return 0f;
+            float t = (az - a0) / (a1 - a0);
+            float ends = MathX.SmoothStep(0f, 0.12f, t) * MathX.SmoothStep(1f, 0.88f, t);
+            return ends * rangeHeight * (0.12f + 0.22f * Wave(az, seed, 60f) + 0.06f * Wave(az, seed + 1, 200f));
         }
 
         /// <summary>Breaks: the eroded country along the plains' rivers (frame 6, east of the caprock): ridges with rounded

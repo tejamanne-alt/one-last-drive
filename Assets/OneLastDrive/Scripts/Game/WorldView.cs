@@ -41,7 +41,7 @@ namespace OneLastDrive.Game
 
         // The land past the road (LandView.cs): its plan, colours, tiles to the horizon and the horizon itself.
         private Landscape _land;
-        private LandColors _landColors;
+        private LandColors _landColors, _landFrom, _landTo;   // now; the page's own light; the light it turns to (LevelDef.LookTo)
         private LandTerrain _terrain;
         private Horizon _horizon;
         private SceneryView _scenery;
@@ -74,7 +74,8 @@ namespace OneLastDrive.Game
             System.Func<float, float, float> ground = (x, z) => def.Track.PropGround(new N.Vector2(x, z), _land.Height);
             _scenery = new SceneryView(plan, ground, def.Time == TimeOfDay.Night, PlantProps(ground));
             BuildStreets(towns);
-            _landColors = Palette.Land(def);
+            _landColors = _landFrom = Palette.Land(def);
+            _landTo = def.LookTo != null ? Palette.Land(def, def.LookToTime) : null;
             BindLand();
             // The land's tiles leave a hole along the highway where the strip beside the road is drawn finely.
             _terrain = new LandTerrain(_land, _landColors, _root, ComicMaterials.Ground(0f), def.Track.Main.BoundsHalfWidth + 44f);
@@ -126,6 +127,18 @@ namespace OneLastDrive.Game
             // The land's reach by tier: the far tiles are cheap, but there's no use drawing past the haze.
             if (_terrain != null) _terrain.MaxDistance = _landTier <= GraphicsTier.Low ? 1500f : (_landTier == GraphicsTier.Medium ? 2200f : 2600f);
             _scenery?.SetTier(_landTier);
+        }
+
+        /// <summary>
+        /// The land's colours a share t of the way into the light the page turns to (DriveSession.ShiftLook; page 7's night
+        /// into first light): the ground's own and the horizon's.
+        /// </summary>
+        public void ShiftLand(float t)
+        {
+            if (_landTo == null) return;
+            _landColors = Palette.Lerp(_landFrom, _landTo, t);
+            LandPainter.Bind(_land, _landColors, Mathf.Max(0, _landTier), _def.Time == TimeOfDay.Night);
+            _horizon?.Recolour(_landColors);
         }
 
         public void Bind(LevelSim sim)

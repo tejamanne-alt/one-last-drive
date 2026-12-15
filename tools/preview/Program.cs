@@ -44,6 +44,10 @@ static class LandPreview
             look = Palette.Lerp(look, Palette.For(def.LookTo, def.LookToTime),
                 Math.Clamp((mainS - def.LookFromS) / Math.Max(1f, def.LookToS - def.LookFromS), 0f, 1f));
         var colors = Palette.Land(def);
+        // ... and the land's colours with it, as WorldView.ShiftLand eases them.
+        if (def.LookTo != null)
+            colors = Palette.Lerp(colors, Palette.Land(def, def.LookToTime),
+                Math.Clamp((mainS - def.LookFromS) / Math.Max(1f, def.LookToS - def.LookFromS), 0f, 1f));
 
         // Cal's car in the right-hand lane; the chase camera is placed behind it by render_look.py, as ChaseCamera
         // places it. The other views set their own eye.
@@ -165,6 +169,14 @@ static class LandPreview
             var side = new Vector3(f.Right.X, 0f, f.Right.Y);
             eye = car - fwd * 160f + side * 60f + new Vector3(0f, 95f, 0f);
             at = car + fwd * 420f;
+        }
+        if (a.Length > 4 && a[3] == "look")
+        {
+            // The horizon at one bearing (degrees clockwise from north, as HorizonPlan counts them), from 30 m over the car:
+            // to judge a far ring the road never faces (page 9's coast range, 15 Dec 2026).
+            float b = float.Parse(a[4], CultureInfo.InvariantCulture) * MathF.PI / 180f;
+            eye = car + new Vector3(0f, 30f, 0f);
+            at = eye + new Vector3(MathF.Sin(b), -0.02f, MathF.Cos(b)) * 1000f;
         }
         if (a.Length > 4 && a[3] == "shot")
         {
@@ -327,6 +339,10 @@ static class LandPreview
             if (i > 0) sb.Append(',');
             sb.Append("{\"dist\":").Append(F(L.Dist)).Append(",\"kind\":").Append(L.Kind).Append(",\"haze\":").Append(F(L.Haze)).Append(",\"cell\":").Append(F(L.Cell)).Append(",\"color\":").Append(C(colors.Silhouettes[Math.Min(L.Shade, colors.Silhouettes.Length - 1)])).Append(",\"h\":[");
             for (int j = 0; j < L.Height.Length; j++) { if (j > 0) sb.Append(','); sb.Append(F(L.Height[j])); }
+            sb.Append("],\"faces\":[");
+            var fc = HorizonPlan.Faces(L);
+            for (int j = 0; j < fc.Length; j++)
+                sb.Append(j > 0 ? ",[" : "[").Append(F(fc[j].X)).Append(',').Append(F(fc[j].Y)).Append(',').Append(F(fc[j].Z)).Append(',').Append(F(fc[j].W)).Append(']');
             sb.Append("]}");
         }
         sb.Append("],\"models\":[");

@@ -57,10 +57,10 @@ float OLD_HFbm(float2 p, float fw)
 
 // base: the ring's silhouette colour (linear, before haze); haze, hazeAmt: the haze's colour and how far into it this
 // ring goes; az01: azimuth 0..1; h: metres above the land's base here; top: the profile's height here (metres);
-// slope: the profile's rise per metre along the ring; dir: the horizontal direction out from the eye; kind: as above;
-// dist: the ring's true distance (metres).
+// slope: the profile's rise per metre along the ring; faces: how its faces fall from the crest (HorizonPlan.Faces);
+// dir: the horizontal direction out from the eye; kind: as above; dist: the ring's true distance (metres).
 float3 OLD_HorizonColor(float3 base, float3 haze, float hazeAmt, float az01, float h, float top, float slope,
-                        float3 dir, float kind, float dist)
+                        float4 faces, float3 dir, float kind, float dist)
 {
     float3 up = float3(0.0, 1.0, 0.0);
     float3 along = float3(dir.z, 0.0, -dir.x);           // the way the azimuth grows
@@ -71,6 +71,8 @@ float3 OLD_HorizonColor(float3 base, float3 haze, float hazeAmt, float az01, flo
     float3 albedo = base;
     float3 n;
     float rimEdge = smoothstep(0.9, 1.0, u);
+    float3 L = _OLD_SunTowardC.xyz;
+    float backlit = 0.0, glow = 0.0;     // a range against the sun: its shade deeper, its faces lit by the sky's glow
 
     if (kind > 2.5)
     {
@@ -126,21 +128,43 @@ float3 OLD_HorizonColor(float3 base, float3 haze, float hazeAmt, float az01, flo
     }
     else
     {
-        // Swells: gentle slopes, fields and pasture in patches. A range's mountains (its crest far above the swells):
-        // spurs running down from the crest, each lit on the sun's side and shaded on the other, ravines between, as
-        // frame 7's Sandias stand at dawn (they drew as flat grey cut-outs in the Unity tour of 14 Dec 2026).
+        // Swells: gentle slopes, fields and pasture in patches. A range's mountains (its crest far above the swells),
+        // as frame 7's Sandias stand at first light: each summit with a spur falling under it, one flank turned up the
+        // range and one down it, widening as it falls, and a ravine under each saddle (HorizonPlan.Faces: a face takes
+        // the run of the crest over it, the larger scales the deeper it is below it), the spurs' backs catching the sky and the
+        // ravines dark, gullies streaking the faces down the fall line. (Lit by the profile's own slope alone, the faces
+        // were one flat tone, and a slanted noise for spurs drew even hatching across them; preview, 15 Dec 2026.)
+        // Foothills (a crest a few hundred metres up) stay rounded: broad faces, no gullies, which on a low ridge stood
+        // in a row like a curtain's folds (preview, 15 Dec 2026).
         float mtn = smoothstep(60.0, 220.0, top);
-        float spur = OLD_HFbm(float2(s * 0.006 + h * 0.002, h * 0.0016), max(fs * 0.006, fh * 0.002));
-        n = normalize(-dir * 0.5 + up * lerp(0.85, 0.4, mtn) + along * (-slope * 0.6 + (spur - 0.5) * 3.2 * mtn));
-        albedo *= (0.92 + 0.16 * OLD_HFbm(float2(s * 0.008, u * 3.0), fs * 0.008)) * (1.0 - 0.25 * mtn * smoothstep(0.55, 0.75, spur));
+        float rugged = smoothstep(250.0, 700.0, top);
+        float d = max(top - h, 0.0);
+        float fall = lerp(0.1 * faces.x + 0.35 * faces.y + 0.55 * faces.z, 0.45 * faces.x + 0.35 * faces.y + 0.2 * faces.z,
+                          rugged * (1.0 - smoothstep(0.0, 500.0, d)));
+        float rib = clamp(lerp(faces.w, faces.w * 0.5, smoothstep(100.0, 600.0, d)) / 35.0, -1.0, 1.0);
+        float gully = OLD_HFbm(float2(s * 0.016 + h * 0.004, h * 0.007), max(fs * 0.016, fh * 0.007));
+        // Lesser spurs and ravines between them down the fall line, slanting a little as they fall: each turned by
+        // which side of a fold in the noise it is on.
+        float2 q = float2(s * 0.012 + d * 0.0012, d * 0.0035);
+        float fq = max(fs * 0.012, fh * 0.0035);
+        float rill = OLD_HFbm(q + float2(0.12, 0.0), fq) - OLD_HFbm(q - float2(0.12, 0.0), fq);
+        float turn = lerp(-slope * 0.6, clamp(-fall * 2.4 + rugged * ((gully - 0.5) * 0.6 + rill * 5.0), -2.2, 2.2), mtn);
+        n = normalize(-dir * 0.5 + up * lerp(0.85, 0.42 + 0.16 * rib, mtn) + along * turn);
+        albedo *= (0.92 + 0.16 * OLD_HFbm(float2(s * 0.008, u * 3.0), fs * 0.008))
+                * (1.0 + mtn * (0.14 * rib - 0.28 * rugged * smoothstep(0.56, 0.74, gully)));
+        // Seen against a low sun, the faces the eye sees get none of it: slate in their shade, and only the flanks
+        // turned to the left lit pink, by the glow of the dawn's sky and cloud there, the high ground most (frame 7's
+        // Sandias at first light, the sun behind them).
+        backlit = mtn * saturate(dot(dir, L) * 1.6) * saturate(1.0 - L.y * 2.5);
+        float3 Lg = normalize(up * 0.35 - dir * 0.1 - along * 0.95);
+        glow = backlit * saturate(dot(n, Lg) * 1.4 - 0.4) * smoothstep(0.15, 0.75, u);
     }
 
     // The light: around the silhouette's own colour (its average), the lit side brighter and warmer, the shade
     // darker and cooler; a thin bright rim along the top when the sun is behind it.
-    float3 L = _OLD_SunTowardC.xyz;
-    float lit = saturate(dot(n, L));
+    float lit = max(saturate(dot(n, L)), glow);
     float3 warm = lerp(float3(1.0, 1.0, 1.0), _OLD_SunColC.rgb, 0.45);
-    float3 lightK = lerp(float3(0.62, 0.66, 0.78), 1.35 * warm, lit);
+    float3 lightK = lerp(lerp(float3(0.62, 0.66, 0.78), float3(0.12, 0.17, 0.4), backlit), (1.35 + 0.35 * glow) * lerp(warm, _OLD_SunColC.rgb, 0.6 * glow), lit);
     float3 col = albedo * lerp(float3(1.0, 1.0, 1.0), lightK, _OLD_SunTowardC.w);
     float behind = pow(saturate(dot(dir, L) * 1.2), 3.0);
     col += base * warm * rimEdge * behind * 0.6 * _OLD_SunTowardC.w;

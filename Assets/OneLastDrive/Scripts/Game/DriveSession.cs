@@ -530,6 +530,7 @@ namespace OneLastDrive.Game
             _lookShown = t;
             var look = Palette.Lerp(Look, _lookTo, t);
             ComicMaterials.SetGlobalLook(look);
+            _world.ShiftLand(t);
             if (_sky != null) _sky.Configure(look);
             if (_post != null) _post.ApplyLook(look);
         }

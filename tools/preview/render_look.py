@@ -272,10 +272,10 @@ VS_HORIZON = """
 #version 330
 uniform mat4 mvp;
 uniform vec3 eye;
-in vec3 in_pos; in vec3 in_col; in vec4 in_hz;
-out vec4 i_hz; out vec3 i_col; out vec3 i_dir;
+in vec3 in_pos; in vec3 in_col; in vec4 in_hz; in vec4 in_fc;
+out vec4 i_hz; out vec3 i_col; out vec3 i_dir; out vec4 i_fc;
 void main() {
-    i_hz = in_hz; i_col = pow(in_col, vec3(2.2));
+    i_hz = in_hz; i_fc = in_fc; i_col = pow(in_col, vec3(2.2));
     i_dir = vec3(in_pos.x - eye.x, 0.0, in_pos.z - eye.z);
     gl_Position = mvp * vec4(in_pos.xy, -in_pos.z, 1.0);
 }
@@ -759,6 +759,7 @@ def main():
         k = 50.0 / layer["dist"]
         col = layer["color"]
         hs = layer["h"]
+        faces = layer["faces"]
         n = len(hs) - 1
         step = 2 * math.pi / n * layer["dist"]
         cy = eye[1] + (base - eye[1]) * (50.0 / 3500.0)
@@ -772,19 +773,20 @@ def main():
                 top = hc[i] if layer.get("kind") == 3 else hc[j]   # a city's buildings stand square (Horizon.Ring)
                 slope = 0.0 if layer.get("kind") == 3 else (hc[min(n, j + 1)] - hc[max(0, j - 1)]) / (step * (2 if 0 < j < n else 1))
                 px, pz = eye[0] + math.sin(a0) * 50, eye[2] + math.cos(a0) * 50
-                ring.append(((px, cy + top * k, pz), (j / n, top, top, slope)))
-                ring.append(((px, cy - 60 * k, pz), (j / n, -60.0, top, slope)))
+                fc = faces[j]                                       # HorizonPlan.Faces
+                ring.append(((px, cy + top * k, pz), (j / n, top, top, slope), fc))
+                ring.append(((px, cy - 60 * k, pz), (j / n, -60.0, top, slope), fc))
         tri = []
         for i in range(0, len(ring), 4):
             r0, r1, r2, r3 = ring[i], ring[i + 1], ring[i + 2], ring[i + 3]  # top, foot of one column; top, foot of the next
             tri += [r0, r2, r1, r1, r2, r3]
-        arr = np.array([list(p) + col + list(hz) for p, hz in tri], "f4")
+        arr = np.array([list(p) + col + list(hz) + list(fc) for p, hz, fc in tri], "f4")
         setu(hprog_h, "_HorizonKind", float(layer.get("kind", 0)))
         setu(hprog_h, "_HorizonHaze", float(layer["haze"]))
         setu(hprog_h, "_HorizonDist", float(layer["dist"]))
         setu(hprog_h, "_HorizonCell", float(layer.get("cell", 1.0)))
         setu(hprog_h, "_OLD_Smoke", smoke)
-        ctx.vertex_array(hprog_h, [(ctx.buffer(arr.tobytes()), "3f 3f 4f", "in_pos", "in_col", "in_hz")]).render()
+        ctx.vertex_array(hprog_h, [(ctx.buffer(arr.tobytes()), "3f 3f 4f 4f", "in_pos", "in_col", "in_hz", "in_fc")]).render()
 
     ctx.enable(moderngl.DEPTH_TEST)
     shadow.use(location=1)

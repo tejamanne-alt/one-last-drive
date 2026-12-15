@@ -159,8 +159,19 @@ On tight bends:
     blotches.
   - **Horizon.** Red cliffs in three rings, hazed blue far off, 250 to 320 m high with broken, craggy rims. At 120 to
     160 m they stood as a low flat band in the Unity check. `LandDef.RangeFrom`, `RangeTo` and `RangeHeight` add a
-    mountain range behind them between two bearings, lit as slopes, not walls: page 7's Sandias, 650 m high on the
-    7.6 km ring, east of Old Town.
+    mountain range behind them between two bearings, lit as slopes, not walls: page 7's Sandias, 1,150 m high on the
+    7.6 km ring, east of Old Town (since 15 Dec 2026, LEARNINGS G68):
+    - one massif rising from its ends to a ragged crest of summits and saddles at four sizes, not rows of like
+      triangles (`HorizonPlan.Range`);
+    - low rounded foothills at its foot on a 6 km ring (`HorizonPlan.Foothills`), and no mesa in front of it: the
+      cliff rings are cleared between its bearings, 6 degrees each side;
+    - faces that fall from the crest, a spur under each summit and a ravine under each saddle, from how the crest runs
+      above them (`HorizonPlan.Faces`, in the ring's third UV set), with gullies and lesser spurs down the fall line on
+      the high ground only;
+    - against the dawn behind it, its faces slate in their own shade and the flanks turned to the left lit pink by
+      the sky, as frame 7 has them; haze 0.12, so it stands dark and clear;
+    - its colour follows the page's light: the desert at dawn has its own silhouettes (`Palette.Land`), and the
+      land's colours move from night to dawn with the look (`WorldView.ShiftLand`).
   ![Pages 7 and 8 in the cloud preview beside frames 7 and 8](previews/desert_pages.jpg)
 - **Masks** over the fields: the highway's mown verge (in a town, its frontage: see the towns below; in the desert,
   the bare ground itself, greyed by the road's dust: LEARNINGS G52), farmyard and house lawns, town ground and gravel
@@ -307,8 +318,9 @@ On tight bends:
   in the desert (`HorizonPlan.Mesas`' `jag`; LEARNINGS G65). Day fog ends at 2.2 km, night at 1.2 km. Each ring is lit as the land it
   stands for (`ComicHorizon.shader`, `ComicHorizonPaint.cginc`, since 29 Nov 2026; they were flat cut-outs): the
   buttes' talus pale, their walls banded with strata and cut by gullies under a dark caprock, tree lines in lumpy
-  crowns lit on top, swells in patchy fields; lit or shaded by the way each faces the sun, rimmed when it's behind
-  them, then hazed by distance. Each layer of detail (strata, gullies, talus, crowns, windows) fades out as it gets
+  crowns lit on top, swells in patchy fields, a range's mountains in spurs and ravines; lit or shaded by the way each
+  faces the sun, rimmed when it's behind them, then hazed by distance. A ring's colour is its material's
+  (`_HorizonColor`), so it changes with the page's light (`Horizon.Recolour`). Each layer of detail (strata, gullies, talus, crowns, windows) fades out as it gets
   finer than about three pixels (`OLD_HKeep`, by `fwidth`). Through the side camera's long lens the strata were
   finer than a pixel and drew as hard stripes across the mesas (14 Dec 2026).
 
