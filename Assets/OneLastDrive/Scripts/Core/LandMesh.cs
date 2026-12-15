@@ -157,6 +157,39 @@ namespace OneLastDrive.Core
             return new Vector2(dx * f.Right.X + dz * f.Right.Y, n.MainS + dx * f.Tangent.X + dz * f.Tangent.Y);
         }
 
+        /// <summary>
+        /// Puts back on the grid the vertices inside a tile that SnapToCanyon moved, in any square the moves turned inside
+        /// out (or nearly: a flat sliver is let be), until none is. The plain grid never folds, and the vertices on a
+        /// tile's edge slide only along it by under half a cell, so the squares they share always come right.
+        /// </summary>
+        private static void Unfold(float[,] px, float[,] pz, bool[,] moved, float x0, float z0, float cell)
+        {
+            float Turn(int ai, int aj, int bi, int bj, int ci, int cj) =>
+                (px[bi, bj] - px[ai, aj]) * (pz[ci, cj] - pz[ai, aj]) - (pz[bi, bj] - pz[ai, aj]) * (px[ci, cj] - px[ai, aj]);
+            float sliver = -0.02f * cell * cell;
+            for (bool changed = true; changed;)
+            {
+                changed = false;
+                for (int j = 1; j <= Cells; j++)
+                    for (int i = 1; i <= Cells; i++)
+                    {
+                        // Each of the square's four triangles, either diagonal, turning the grid's way round.
+                        if (Turn(i, j, i + 1, j, i + 1, j + 1) >= sliver && Turn(i, j, i + 1, j + 1, i, j + 1) >= sliver &&
+                            Turn(i, j, i + 1, j, i, j + 1) >= sliver && Turn(i + 1, j, i + 1, j + 1, i, j + 1) >= sliver) continue;
+                        for (int b = 0; b < 2; b++)
+                            for (int a = 0; a < 2; a++)
+                            {
+                                int vi = i + a, vj = j + b;
+                                if (vi == 1 || vi == Cells + 1 || vj == 1 || vj == Cells + 1 || !moved[vi, vj]) continue;
+                                px[vi, vj] = x0 + (vi - 1) * cell;
+                                pz[vi, vj] = z0 + (vj - 1) * cell;
+                                moved[vi, vj] = false;
+                                changed = true;
+                            }
+                    }
+            }
+        }
+
         /// <summary>One tile's ground: its grid (with normals from a ring of extra samples, so neighbours match), its
         /// hole along the highway, and its skirt.</summary>
         public GroundData Build(long key)
@@ -170,11 +203,34 @@ namespace OneLastDrive.Core
             var masks = new Vector4[Cells + 1, Cells + 1];
             var road = new Vector2[Cells + 1, Cells + 1];
             var hole = new bool[Cells + 1, Cells + 1];
+            var px = new float[nb, nb];
+            var pz = new float[nb, nb];
+            var faceN = new Vector3[nb, nb];   // a vertex on a canyon step's face, foot or rim: the face's normal (else zero)
+            var moved = new bool[nb, nb];
             bool fine = cell <= 4.5f;
+            // Near a canyon the grid's vertices on its cliffs are moved onto their feet and rims, and lit as the face
+            // (Landscape.SnapToCanyon); a vertex on the tile's edge (i or j of 1 or Cells + 1) only along it.
+            bool snap = _land.NearCanyon(x0 - cell, z0 - cell, size + 2f * cell);
             for (int j = 0; j < nb; j++)
                 for (int i = 0; i < nb; i++)
                 {
                     float x = x0 + (i - 1) * cell, z = z0 + (j - 1) * cell;
+                    if (snap)
+                    {
+                        // (On a tile's edge by the finest tiles' rule whatever this tile's size, so a coarser neighbour
+                        // moves the vertices it shares just as a finer one does.)
+                        bool lockX = i == 1 || i == Cells + 1, lockZ = j == 1 || j == Cells + 1;
+                        moved[i, j] = _land.SnapToCanyon(ref x, ref z, lockX || lockZ ? MinLeaf / Cells : cell, lockX, lockZ, out var fn);
+                        faceN[i, j] = fn;
+                    }
+                    px[i, j] = x;
+                    pz[i, j] = z;
+                }
+            if (snap) Unfold(px, pz, moved, x0, z0, cell);
+            for (int j = 0; j < nb; j++)
+                for (int i = 0; i < nb; i++)
+                {
+                    float x = px[i, j], z = pz[i, j];
                     var s = _land.Sample(x, z);
                     float y = s.Height;
                     // A coarse cell spanning the road is held under it, so its straight sides never stand over it.
@@ -193,22 +249,35 @@ namespace OneLastDrive.Core
             for (int j = 0; j <= Cells; j++)
                 for (int i = 0; i <= Cells; i++)
                 {
-                    var n = Vector3.Normalize(new Vector3(h[i, j + 1] - h[i + 2, j + 1], 2f * cell, h[i + 1, j] - h[i + 1, j + 2]));
-                    idx[i, j] = g.Add(new Vector3(x0 + i * cell, h[i + 1, j + 1], z0 + j * cell), n, masks[i, j], road[i, j]);
+                    // (Across the neighbours on either side, as they stand: the grid's, or where a canyon moved them.)
+                    var across = new Vector3(px[i + 2, j + 1] - px[i, j + 1], h[i + 2, j + 1] - h[i, j + 1], pz[i + 2, j + 1] - pz[i, j + 1]);
+                    var down = new Vector3(px[i + 1, j + 2] - px[i + 1, j], h[i + 1, j + 2] - h[i + 1, j], pz[i + 1, j + 2] - pz[i + 1, j]);
+                    var n = faceN[i + 1, j + 1] != Vector3.Zero ? faceN[i + 1, j + 1] : Vector3.Normalize(Vector3.Cross(down, across));
+                    idx[i, j] = g.Add(new Vector3(px[i + 1, j + 1], h[i + 1, j + 1], pz[i + 1, j + 1]), n, masks[i, j], road[i, j]);
                 }
             for (int j = 0; j < Cells; j++)
                 for (int i = 0; i < Cells; i++)
                 {
                     if (hole[i, j] && hole[i + 1, j] && hole[i, j + 1] && hole[i + 1, j + 1]) continue;
                     int a = idx[i, j], b = idx[i + 1, j], c = idx[i + 1, j + 1], d = idx[i, j + 1];
+                    // Each square split along its flatter diagonal, so a cliff's rim or foot running through it stays
+                    // an edge (with the canyon's vertices moved onto them, SnapToCanyon) instead of being cut across.
+                    if (snap && Math.Abs(g.V[a].Y - g.V[c].Y) > Math.Abs(g.V[b].Y - g.V[d].Y))
+                    {
+                        g.T.Add(a); g.T.Add(d); g.T.Add(b);
+                        g.T.Add(b); g.T.Add(d); g.T.Add(c);
+                        continue;
+                    }
                     g.T.Add(a); g.T.Add(c); g.T.Add(b);
                     g.T.Add(a); g.T.Add(d); g.T.Add(c);
                 }
             if (g.T.Count == 0) return g;
 
             // Skirts: each edge hangs a curtain down past where a coarser neighbour's edge could sag to, both windings,
-            // as a crack can be seen from either side.
-            float drop = 1f + cell * 0.35f;
+            // as a crack can be seen from either side. On a canyon's cliffs half the cap rock's height: a coarser
+            // neighbour's edge runs straight past the finer one's vertex on the foot or rim, metres off (a pale notch
+            // up the cap rock where 4 m tiles met 8 m ones, page 8 at 3100 m, 15 Dec 2026).
+            float drop = snap ? MathX.Max(1f + cell * 0.35f, 12f) : 1f + cell * 0.35f;
             void Skirt(int i0, int j0, int di, int dj)
             {
                 int prevTop = -1, prevBot = -1;
@@ -616,7 +685,14 @@ namespace OneLastDrive.Core
             // The talus: a gentle ramp up to the cliff's foot; then the cliff, steep.
             float talus = MathX.SmoothStep(0.5f, 0.58f, m) * 0.35f;
             float cliff = MathX.SmoothStep(0.575f, 0.59f, m) * 0.4f + MathX.SmoothStep(0.69f, 0.70f, m) * 0.25f;
-            float rough = ((Wave(az, seed + 7, lobes * 40f) - 0.5f) * 0.06f + (Wave(az, seed + 8, lobes * 140f) - 0.5f) * 0.03f) * jag;
+            // The rims: benches stepping up and down by steep risers, as cap rock breaks back in blocks (frame 8's buttes),
+            // each bench tilted a little, and a fine grain along them. (Smooth noise at 40 and 140 times the lobes, as
+            // until 15 Dec 2026, drew every rim as a row of even teeth: preview, pages 7 and 8. Sheer risers 14 times
+            // the lobes apart drew battlements.)
+            float b = Wave(az, seed + 7, lobes * 8f);
+            float blocks = MathX.SmoothStep(0.4f, 0.44f, b) + MathX.SmoothStep(0.52f, 0.56f, b) + MathX.SmoothStep(0.63f, 0.67f, b);
+            float rough = ((blocks - 1.5f) * 0.022f + (Wave(az, seed + 9, lobes * 24f) - 0.5f) * 0.01f
+                         + (Wave(az, seed + 8, lobes * 140f) - 0.5f) * 0.004f) * jag;
             float step = talus + cliff + (talus + cliff) * rough;
             return low * (0.4f + 0.6f * Wave(az, seed + 4, lobes * 3f)) + step * high;
         }

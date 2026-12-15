@@ -97,14 +97,23 @@ On tight bends:
     distance, and the scrub drew as streaks. Cleared in towns, on lawns and on bare rock, and on the highway's verge but
     for the desert's, where it thins to about two thirds.
     (It was a value noise cut at its middle, and from the high camera page 8 read as leopard print; LEARNINGS G47.)
-  - **Rock.** The red buttes' sides are cliffs, three times as steep as the plains'. `LandDef.ButteFrom` brings them
-    nearer than the plains' 700 m (page 8's are 400 m off).
+  - **Rock.** The red buttes stand where a noise runs high, held down near the road so none stands within
+    `LandDef.ButteFrom` of it (the plains' 700 m; page 8's are 400 m off), and each stands whole wherever it does
+    (`Landscape.ButteNoise`). The desert's are mesas as frame 8's: a talus slope, a sheer cliff and a level top, and on
+    the highest a second tier the same, laid out in metres from their rims, so a top that only just rises is a small
+    flat butte, not a cone. Their heights differ by up to 15% either way. Until 15 Dec 2026 their height ramped up
+    over the 400 m past `ButteFrom`, and a butte across that band rose as one long smooth bank (LEARNINGS G66).
   - **Canyon** (`LandDef.CanyonFrom`, `CanyonTo`, `CanyonHeight`; page 8's Black Canyon). Along a stretch of the main
     road, red mesas stand either side as frame 8's do (`Landscape.Canyon`): a talus slope from 100 m off the road,
     ribbed with gullies about 30 m apart, a ledge part way up, then the cap rock, a sheer band a third of the height,
     and a level rim. The foot wanders in and out by up to 27 m, buttresses standing forward and bays cut back. They
     fall back to the desert behind them by 310 m. The land's tiles over them are cut finer than their distance asks
-    (`Landscape.NearCanyon`: 4 m cells to 320 m, 8 m to 800 m), so the cap rock stays sheer. They count as rough
+    (`Landscape.NearCanyon`: 4 m cells to 320 m, 8 m to 800 m), so the cap rock stays sheer. Even 4 m cells are
+    coarser than the cap rock's 6 m face set slant to the grid, so on those tiles the land's points next to a step are
+    moved onto its foot and rim (`Landscape.SnapToCanyon`, called from `LandTiles.Build`) and take the face's own
+    normal: the face draws as one flat wall with a clean rim, not a row of teeth. A move is held to a cell; one that
+    would fold a square is put back (`LandTiles.Unfold`). Points on a tile's edge follow the 4 m rule at every size,
+    so neighbours agree, and these tiles hang 12 m skirts. They count as rough
     country, so nothing is planted on them, and `TheLandNeverStandsInWalls` covers the land within 100 m of the road,
     short of them. The Unity check of 1 Dec 2026 found open, flat desert at 2,500 m: "nothing closes in". Until 14 Dec
     2026 the walls rose as one smooth bank with noise in their height, and read as rounded orange humps.
@@ -135,11 +144,16 @@ On tight bends:
     One of the town's cross streets crosses the channel on a bridge, at 1,985 m (`LevelKit.StreetBridge`; see the
     bridges below). Until 15 Dec 2026 every street on both banks stopped dead at the rim.
   - **Rock paint** (`OLD_PaintRock` in `ComicGroundPaint.cginc`, every butte, mesa and canyon wall): the cliffs are
-    buff sandstone in beds 2 to 8 m thick, cream and rust by turns, cut by vertical joints, with desert varnish
-    hanging in dark streaks from the beds' tops. The talus under them is darker and redder, rilled straight down.
-    Talus, ledges and the ground at a wall's foot carry scrub in loose clusters, each bush half a metre across. A
-    streak runs straight down whichever way a wall faces: the detail is worked out along x and along z and blended
-    by the face's turn. Every detail fades to its average where it would be under a couple of pixels.
+    buff sandstone in beds 2 to 8 m thick, cream and rust by turns, with desert varnish hanging in dark streaks from
+    the beds' tops. Vertical joints split them unevenly, 1 to 14 m apart, each its own width and running down
+    through a few beds, and the blocks between are weathered a shade apart (at every 7.5 m, all alike, they drew as
+    a board fence's seams, 15 Dec 2026). The talus under them is darker and redder, rilled straight down. Talus,
+    ledges and the ground at a wall's foot carry scrub in loose clusters, most bushes small and a few a metre and a
+    half across, each its own depth of shade. A streak runs straight down whichever way a wall faces: the detail is
+    worked out along x and along z and blended by the face's turn. The joints come from one side only, crossing over
+    between 40 and 50 degrees, so a wall at 45 degrees isn't scored with two sets, and only on faces within about 20
+    degrees of sheer (on a sloping face turned aside a joint ran slantwise). Every detail fades to its average where
+    it would be under a couple of pixels.
   - **No camouflage.** The land's large mottle patches are off in open desert; they drew as camouflage there. The scrub
     is single bushes, not a cut noise, so it averages into an even olive tone with distance and never runs into
     blotches.
@@ -164,7 +178,9 @@ On tight bends:
   - A river may have wooded bluffs along one bank (`RiverDef.Bluffs`, `BluffSide`, `RiverDef.Bluff`): past a low bench
     by the water 40 to 120 m wide, a face cut by ravines and spurs rises over about 250 m to a rolling crest, and the
     upland behind falls back to the land by 1.4 km out. The bench, face and crest are rough country, not fields, and
-    carry woods, a tree every 24 m or so (`SceneryPlan.BluffWoods`), within the trees' draw reach of the road (1,300 m).
+    carry woods (`SceneryPlan.BluffWoods`) within the trees' draw reach of the road (1,300 m): thick up the ravines,
+    cottonwoods in clumps with a red cedar among them; open glades on the spurs between (`RiverDef.Bluff`'s `ravine`),
+    grass with a cedar or a bush here and there; thinner on the bench by the water.
     Page 3's Missouri shore is the first: the river between wooded hills that frame 3 has.
   - `Game/WaterView.cs` draws the water: the river's surface (`RiverDef.Surface`, smoothed along its line) at its
     level, with `ComicWater.shader`. How it is painted is `ComicWaterPaint.cginc`'s, which the look preview draws too
@@ -192,7 +208,8 @@ On tight bends:
     - A truss (the Chain of Rocks, colour-script frame 3): an 8 m Warren truss 6.5 m high. Its verticals and diagonals
       are two flats with zigzag lacing between, as riveted bridges of 1929 were built, with gusset plates at every
       joint, a boxed top chord, an I-beam bottom chord gone to rust, overhead struts with knee braces and cross
-      bracing, and a pipe railing along each side.
+      bracing, and a pipe railing along each side. The deck runs on 0.7 m past the road's edge, under the bottom
+      chord, so no slot opens along the truss's foot onto the ground 9 m below.
     - A street bridge over a channel (`LevelDef.Crossings`, `BridgeFrame.Crossing`; page 9's Los Angeles River, as
       the river's bridges of the 1920s and 30s are). It crosses square to the road, and it is one of the town's cross
       streets (`TownPlan.Lay`): the street's own blacktop runs over the deck from rim to rim, straight between the
@@ -286,7 +303,8 @@ On tight bends:
   isn't realistic").
 - **The horizon.** Three layers of silhouettes drawn with the sky (`HorizonPlan`): tree lines, woodlots and a
   town's elevator or water tower in Illinois; swells, then buttes and mesas in Oklahoma (flat caprock over cliffs
-  and talus, rims notched by erosion). Day fog ends at 2.2 km, night at 1.2 km. Each ring is lit as the land it
+  and talus). Their rims break back in benches and steep risers, as cap rock does, a little in Oklahoma and boldly
+  in the desert (`HorizonPlan.Mesas`' `jag`; LEARNINGS G65). Day fog ends at 2.2 km, night at 1.2 km. Each ring is lit as the land it
   stands for (`ComicHorizon.shader`, `ComicHorizonPaint.cginc`, since 29 Nov 2026; they were flat cut-outs): the
   buttes' talus pale, their walls banded with strata and cut by gullies under a dark caprock, tree lines in lumpy
   crowns lit on top, swells in patchy fields; lit or shaded by the way each faces the sun, rimmed when it's behind
@@ -341,7 +359,7 @@ kinds (`SceneryPlan.SaguaroKind`): young ones with no arms, one arm, two, old on
 drooping before it turns up, each arm leaving the trunk at its own height and its own way. There are no hedgerows, pole lines or bales. The roadside is
 bare red dirt with a creosote bush every 7 m or so, dry tufts, and at the fence line a saguaro or a juniper. Nothing
 tall grows on the panel camera's side of the road during the Panel Run. The saguaros are drawn by the game until there is
-a model (`Game/Saguaro.cs`), 4.6 to 8.4 m tall, the ribs' crests paler where the spines catch the light. `SceneryView` draws it instanced like the rest: whole near, and from 92 m a plain
+a model (`Game/Saguaro.cs`), 4.6 to 8.4 m tall, sage green, twelve pleats round it (each a rounded crest and a sharp dark groove), the crests paler where the spines catch the light, the foot grey and corky. (Until 15 Dec 2026 it was olive, which the midday sun turned beige, with its ribs as faint lines.) `SceneryView` draws it instanced like the rest: whole near, and from 92 m a plain
 eight-sided version whose ribs would be under a pixel.
 
 Los Angeles's palms (page 9, 14 Dec 2026) are Mexican fan palms drawn by the game (`Game/Palm.cs`), as the saguaros
@@ -447,7 +465,11 @@ a cross street marks each end of the channel, where the walks end at a corner an
 Built from parts like the rest of the route66 kit: `tools/blender/r66_land.py` (grain bin, stave silo, machine
 shed, round hay bale, wind turbine, pumpjack, yard light) and `tools/blender/r66_town.py` (four stores, two houses,
 a church, Los Angeles's two stucco houses, stucco shop and two-storey stucco block, and Old Town's four Pueblo
-Revival buildings: a shop under its portal, a two-storey block over a terrace, two casitas). A store's side walls,
+Revival buildings: a shop under its portal, a two-storey block over a terrace, two casitas; and the workshop behind the
+locked garage's Meshy front, `old_town_garage_back`, 9 m deep under parapets lower than the front, so the two read as
+one building). The pumpjack's horsehead is a plate whose face is an arc about the beam's bearing, so its bridle (two
+wire ropes over the face to a carrier bar, the polished rod under it) leaves it plumb over the well; a crank and a
+cast counterweight stand either side of the gearbox, and the pitman arms come down to the cranks' pins. A store's side walls,
 seen at every gap and block's end, have their parapet stepping down toward the back, a shop window round the front
 corner, a storeroom window, a side door, the upper floors' windows and a downspout (LEARNINGS G27). See [ASSET_CONTRACT.md](ASSET_CONTRACT.md) and `docs/previews/route66.png`.
 

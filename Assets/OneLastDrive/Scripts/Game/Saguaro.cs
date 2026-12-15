@@ -15,10 +15,11 @@ namespace OneLastDrive.Game
     /// </summary>
     public static class Saguaro
     {
-        // Olive, as frame 8's: the first green went teal under the desert's blue sky light (1 Dec 2026). The ribs' crests
-        // a little paler, where the spines catch the light.
-        private static readonly Color Green = new Color(0.44f, 0.47f, 0.25f), Groove = new Color(0.29f, 0.31f, 0.17f),
-            Crown = new Color(0.58f, 0.56f, 0.34f), Spines = new Color(0.62f, 0.6f, 0.42f);
+        // Sage green. The first green went teal under the desert's blue sky light (1 Dec 2026); the olive after it drew
+        // beige in the midday sun (#AE9D77 lit, preview, 15 Dec 2026: "the plain pale saguaro"). The ribs' crests a little
+        // paler, where the spines catch the light; the foot grey and corky, as an old one's is.
+        private static readonly Color Green = new Color(0.27f, 0.39f, 0.19f), Groove = new Color(0.15f, 0.21f, 0.1f),
+            Crown = new Color(0.5f, 0.5f, 0.32f), Spines = new Color(0.5f, 0.53f, 0.36f), Cork = new Color(0.4f, 0.36f, 0.29f);
 
         // Each kind's trunk height and arms: (which way it leaves the trunk, degrees; how high; how far out; how far
         // up its tip stands over where it left; does it droop first). No two alike in a stand (owner, 14 Dec 2026:
@@ -42,7 +43,7 @@ namespace OneLastDrive.Game
         /// <summary>A kind's trunk height, metres.</summary>
         public static float Height(string model) => Kinds[model].height;
 
-        public static Mesh Mesh(string model) => _near.TryGetValue(model, out var m) ? m : (_near[model] = Build(model, "OLD_" + model, 24, 12));
+        public static Mesh Mesh(string model) => _near.TryGetValue(model, out var m) ? m : (_near[model] = Build(model, "OLD_" + model, 48, 12));
         public static Mesh FarMesh(string model) => _far.TryGetValue(model, out var m) ? m : (_far[model] = Build(model, "OLD_" + model + ".LOD1", 8, 0));
 
         private static Mesh Build(string model, string name, int sides, int ribs)
@@ -52,7 +53,8 @@ namespace OneLastDrive.Game
             var t = new List<int>();
             var (height, arms) = Kinds[model];
             // The trunk, and its arms: out from the trunk, then up (or, drooping, down first and then up).
-            Tube(v, c, t, new[] { new Vector3(0f, 0f, 0f), new Vector3(0f, height * 0.45f, 0f), new Vector3(0f, height, 0f) }, 0.34f, 0.3f, sides, ribs);
+            Tube(v, c, t, new[] { Vector3.zero, Vector3.up * (height * 0.12f), Vector3.up * (height * 0.45f), Vector3.up * height },
+                0.34f, 0.3f, sides, ribs, height * 0.12f);
             foreach (var (az, at, reach, rise, droop) in arms)
             {
                 var d = Quaternion.Euler(0f, -az, 0f) * Vector3.right;
@@ -74,8 +76,10 @@ namespace OneLastDrive.Game
         }
 
         /// <summary>A tube along a path, its radius going from r0 to r1, closed with a rounded cap at the end; ribbed
-        /// (darker in the grooves) when it has ribs, else its average green.</summary>
-        private static void Tube(List<Vector3> v, List<Color> c, List<int> t, Vector3[] path, float r0, float r1, int sides, int ribs)
+        /// when it has ribs (four sides a rib: a rounded crest, a sharp groove darker), else its average green; corky
+        /// up to `foot` metres.</summary>
+        private static void Tube(List<Vector3> v, List<Color> c, List<int> t, Vector3[] path, float r0, float r1, int sides, int ribs,
+            float foot = 0f)
         {
             // Rings at each path point, then three more rounding the cap.
             var rings = new List<(Vector3 at, Vector3 dir, float r, float crown)>();
@@ -95,11 +99,14 @@ namespace OneLastDrive.Game
                 for (int s = 0; s <= sides; s++)
                 {
                     float ang = s / (float)sides * Mathf.PI * 2f;
-                    float rib = ribs > 0 ? Mathf.Cos(ang * ribs) : 0f;      // +1 on a rib, -1 in a groove
-                    float rad = ring.r * (1f + 0.07f * rib);
+                    // +1 on a rib's crest, -1 in a groove (until 15 Dec 2026 a plain wave at two sides a rib, which
+                    // smoothed to faint lines)
+                    float rib = ribs > 0 ? 2f * Mathf.Sqrt(Mathf.Abs(Mathf.Cos(ang * ribs * 0.5f))) - 1f : 0f;
+                    float rad = ring.r * (1f + 0.065f * rib);
                     v.Add(ring.at + (side * Mathf.Cos(ang) + up * Mathf.Sin(ang)) * rad);
                     var col = Color.Lerp(Groove, Green, 0.5f + 0.5f * rib);
                     if (ribs > 0) col = Color.Lerp(col, Spines, Mathf.Clamp01(rib - 0.7f) * 0.8f);
+                    if (foot > 0f) col = Color.Lerp(col, Cork, Mathf.Clamp01(1f - ring.at.y / foot) * 0.75f);
                     c.Add(Color.Lerp(col, Crown, ring.crown));
                 }
             }

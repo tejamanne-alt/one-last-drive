@@ -214,12 +214,14 @@ level select, the save file and the trophy case"). It's built into `GameFlow.Dra
 tests, not played). The chase camera; the Stallion.
 
 - **The road** is 4,500 m. The floodplain (0 to 1,600 m) has three wet corners to drift. The toll is at 2,000 m,
-  with an approach climbing 8 m. Then the Chain of Rocks Bridge (`LevelKit.Bridge`, a truss) runs from 2,400 m to the
-  end, with its 22-degree bend over the Mississippi at 3,236 m.
+  with an approach climbing 8 m. Then the Chain of Rocks Bridge (`LevelKit.Bridge`, a truss) runs from 2,400 m to
+  4,550 m, 50 m past the end, with its 22-degree bend over the Mississippi at 3,236 m.
 - **The Mississippi, 14 Dec 2026:** 1.4 km wide, from 3,120 m to the far bank at 4,530 m, where the bridge lands. The
-  approach crosses the floodplain's fields to it. Along the far (Missouri) bank stand wooded bluffs 70 m high
+  approach crosses the floodplain's fields to it. Along the far (Missouri) bank stand wooded bluffs 60 m high
   (`RiverDef.Bluffs`), so the Panel Run looks down the river with the bluffs running off into the rain on its right, as
   frame 3 has it. Before, the river was 620 m wide round 3,300 m, and the panel looked across fields.
+- **Past the end, 15 Dec 2026:** the road comes down off the bridge and turns left along the bench under the bluffs, so
+  the comic page after the level sees it carry on (LEARNINGS E16).
   ![Page 3's panel in the cloud preview, down the river past the bluffs](previews/page3_river.jpg)
 - **Rain** (`LevelDef.Wet`): the road's grip is down a sixth, so drifts start earlier. The view rains: thin grey
   streaks round the camera (`DriveSession.Rain`). The "rain" light is a low grey sky with no sun to speak of, the far
@@ -451,7 +453,11 @@ tests, not played). The chase camera; the Stallion.
     behind them (`CoreTests.Page7EndsBesideTheAdobeWallsWithNothingInFront`).
   - It ends 18 m from the car's lane, 1.6 m up, with a 60-degree lens, so the car is small beside the walls. The car
     is at 0.6 across, its wheels 0.18 up.
-- **Old Town is adobe** (the owner's models, 2 Dec 2026): the lanes lined with adobe houses and walls with blue doors by turns, the panel's houses with yards between, the town behind in adobe (`Towns.cs`, for any desert town), and the locked garage's front with its blue double doors (`old_town_garage`).
+- **Old Town is adobe** (the owner's models, 2 Dec 2026): the lanes lined with adobe houses and walls with blue doors by turns, the panel's houses with yards between, the town behind in adobe (`Towns.cs`, for any desert town), and the locked garage's front with its blue double doors (`old_town_garage`), a workshop running 9 m back behind it
+  (`old_town_garage_back`, 15 Dec 2026: alone, the front was a wall on an empty lot).
+- **The town behind the lanes** is 160 m deep, as the other towns are, so a back street runs 96 m out each side with a
+  row of adobe houses and yard cottonwoods facing it from both sides. At 110 m it had no back street, and the lanes'
+  gaps and the high shots looked out over empty lots (preview, 15 Dec 2026). Not run in Unity.
 - **Old Town's buildings, 14 Dec 2026.** The Unity tour found the owner's adobe house repeated the length of the
   lanes. Four Pueblo Revival buildings from the kit (`tools/blender/r66_town.py`) now stand between the owner's house
   and wall, each side of the lane in its own order (`Level07OldTown.Row`), and in the town behind:
@@ -520,11 +526,14 @@ tests, not played). The chase camera; the Stallion.
   - Until 1 Dec 2026 the camera was south of the road, so the car drove right to left (frame 8 mirrored). A saguaro
     5 m from the lens filled the frame's edge as a dark wall.
   - It ends 14 m from the car's lane, 1.5 m up, with a 70-degree lens.
+  - Behind the car, past the scrub, a mesa stands 700 m off across the frame, a second tier on it, as frame 8's do.
+    Until 15 Dec 2026 the land there rose as a smooth red bank (LEARNINGS G66).
 - **The land** is the Sonoran desert (`LandStyle.Desert`, `LandDef.Saguaros`; see WORLD.md, "The desert"): creosote
   scrub, saguaros, red rock, and red cliffs 400 m off the road. Until 1 Dec 2026 it was Oklahoma's, with hay bales,
   prairie grass and farmhouses. Then the owner's recording showed it under a milky white haze: "the look doesn't
-  match with the look art references". The arizona palette's haze is now a thin blue from 500 m to 9 km, not white
-  from 200 m. The shade is deeper (ambient #7E8494, not #A9A6A2) and the contrast 1.22.
+  match with the look art references". The arizona palette's haze is now a thin blue from 500 m to 20 km, not white
+  from 200 m. The shade is deeper (ambient #7E8494, not #A9A6A2) and the contrast 1.22. (At 9 km, until 15 Dec
+  2026, the plateaus at the canyon's mouth hazed paler than the cliffs on the horizon behind them; LEARNINGS G65.)
 - **The canyon** (2,050 to 3,450 m): red mesas 70 m high either side, as frame 8's: a talus slope from 100 m off the
   road, a ledge, then the sheer cap rock and a level rim (`LandDef.CanyonFrom`, `Landscape.Canyon`; WORLD.md,
   "Canyon"). Until 14 Dec 2026 they were smooth orange humps.
@@ -532,7 +541,7 @@ tests, not played). The chase camera; the Stallion.
   level with the front wheel, the flank filled half the frame (Unity check, 1 Dec 2026).
 - **Bishop's boss bar** says "TOO HEAVY TO RAM: STAY AHEAD OF HIM" (`BossDef.Heavy`). The recording showed the tow
   rig's tank and winch bars under his name.
-- **Saguaros** are drawn by the game (`Game/Saguaro.cs`) until there's a model: ribbed olive columns in five kinds,
+- **Saguaros** are drawn by the game (`Game/Saguaro.cs`) until there's a model: ribbed sage-green columns in five kinds,
   from a young armless spear to an old one with four arms (frame 8's has two), instanced with the scenery, with a
   plain far version.
 - **Tests:**

@@ -338,6 +338,14 @@ cars kit's `Front` marker. They all come from Meshy
   from their own colour map (`tools/blender/derived_normal.py`, written by `r66_common.build` on every rebuild). The
   colour map's dark lines are the recesses (mortar, board edges, shingle rows, window gaps), so they shade under a
   low sun instead of reading as paint (owner, 29 Nov 2026: "Their textures are very bad").
+- **Far versions of the part-built buildings** (since 15 Dec 2026). Every model of the `building` and `farm`
+  categories gets a `Body.LOD2`, built by the same script with `bk_geo.FAR` on: flat walls with flush glass for the
+  windows and flush boards for the doors, roofs with their tile rows but no ridge or barges, nothing thinner than
+  25 cm, no small fittings. It is drawn past 50 of the model's heights (`SceneryView`, `ModelLibrary.AddLods`), the
+  whole model nearer, and it uses the same maps. A far version more than half the size of the whole one is dropped.
+  [LEARNINGS G59](LEARNINGS.md). A Meshy model laid down a town gets one too (`import_static(..., far=)`,
+  `tools/blender/meshy_import.py`): its body welded and decimated over the same map, kept inside the body's bounds.
+  Page 7's adobe house has 1,000 triangles far (3,874 whole) and its adobe wall 200 (2,094) ([LEARNINGS G63](LEARNINGS.md)).
 - **Cleaned paint and redrawn stripes** (since 3 Dec 2026; owner, of the Kestrel on the phone: "The stripes on the
   car are of very low quality. Even the car look like having low quality texture"). Meshy paints each car's map at
   about 285 texels a metre, close to what the phone shows behind the car, so its flaws show: fine scratches, speckle,

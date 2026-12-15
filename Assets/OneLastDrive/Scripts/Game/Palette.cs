@@ -362,7 +362,10 @@ namespace OneLastDrive.Game
                         p.SunColor = Hex("#FFF2DC"); p.SunIntensity = 2.2f; p.AmbientColor = Hex("#7E8494"); p.ShadowTint = Hex("#4A4E72");
                         p.SunDirection = new Vector3(-0.32f, -0.82f, 0.47f); p.FogColor = Hex("#A8BAD0");
                         p.GradeTint = Hex("#FFF6EE"); p.GradeSaturation = 1.12f; p.Exposure = 1f; p.Contrast = 1.22f;
-                        p.Grass = Hex("#8E8650"); p.Dirt = Hex("#A8603E"); p.FogStart = 500f; p.FogEnd = 9000f;
+                        p.Grass = Hex("#8E8650"); p.Dirt = Hex("#A8603E"); p.FogStart = 500f; p.FogEnd = 20000f;
+                        // (FogEnd 20 km: the land 2.8 km off hazes about as much as the red cliffs' horizon ring there,
+                        // 0.16 (HorizonPlan). At 9 km, until 15 Dec 2026, the plateaus at the canyon's mouth stood as pale
+                        // lilac sheets in front of the full red cliffs behind them: preview, page 8 at 3,200 m.)
                         // Small desert cumulus, high-based and white, scattered over the deep blue.
                         p.Clouds = Deck(CloudKind.Heaps, 0.22f, 0.22f, 2.4f);
                     }

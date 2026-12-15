@@ -23,6 +23,11 @@ namespace OneLastDrive.Core.Levels
         public const float End = 4500f;
         public const float PanelStart = 4000f;
         public const float BridgeS0 = 2400f, BendS = 3250f;
+        // The bridge's far end, at the water's edge (the river's 1,400 m round 3,820): the road runs on off it, down onto
+        // the bench and left along it under the bluffs (LevelDef.RunOut), where until 15 Dec 2026 it stopped in the air
+        // at End + 40. Straight on, it cut a notch through the bluffs. The bend 40 m past the bridge: the land under a
+        // bridge takes its ground unblended, and where the bend began at its end the inside of the bend stood in a step.
+        public const float BridgeS1 = End + 50f;
 
         public static LevelDef Build()
         {
@@ -51,8 +56,10 @@ namespace OneLastDrive.Core.Levels
             b.Straight(300).Bend(-40f, 55f).Straight(150).Bend(75f, 50f).Straight(200).Bend(-35f, 60f).Straight(809.52f)   // (1600) three wet corners
              .Straight(800)                                                       // (2400) the toll, the approach
              .Straight(BendS - 14f - 2400f).Bend(22f, 70f)                         // the bridge, its bend over the river
-             .Straight(End + 40f - (BendS - 14f + 26.88f));
-            b.ElevationAt(0, 0f).ElevationAt(2250, 0f).ElevationAt(BridgeS0, 8f).ElevationAt(End + 40f, 8f);
+             .Straight(BridgeS1 + 40f - (BendS - 14f + 26.88f))
+             .Bend(-90f, 30f).Straight(End + LevelDef.RunOut - BridgeS1 - 40f - 47.12f);   // off the bridge, left along the bench
+            b.ElevationAt(0, 0f).ElevationAt(2250, 0f).ElevationAt(BridgeS0, 8f).ElevationAt(End, 8f).ElevationAt(BridgeS1, 5f)
+             .ElevationAt(BridgeS1 + 40f, 2f).ElevationAt(BridgeS1 + 87f, 0f).ElevationAt(End + LevelDef.RunOut, 0f);
             var main = b.Build();
             main.HalfWidth = 4.4f;
             main.Shoulder = 1f;
@@ -74,7 +81,9 @@ namespace OneLastDrive.Core.Levels
             // to land on the far bank at its end, so the Panel Run (4,000 to the end) looks down the river with the far
             // bank's wooded bluffs along it (RiverDef.Bluffs), as frame 3 does. (Until 14 Dec 2026 it was 620 m wide round
             // 3,300 m, and the panel looked across fields: "Analyze each and every level and improve the levels".)
-            var river = new RiverDef { Width = 1400f, Level = -3f, Depth = 5f, Banks = 30f, Bluffs = 70f, BluffSide = 1 };
+            // Its bluffs 60 m, as the Missouri shore's stand: at 70 their ravine sides stood at 0.86 m a metre, over the 0.8
+            // that stands in walls near a road, once the road ran on along the bench under them (15 Dec 2026).
+            var river = new RiverDef { Width = 1400f, Level = -3f, Depth = 5f, Banks = 30f, Bluffs = 60f, BluffSide = 1 };
             // Its bends swing the far bank away from the bridge's end on the camera's side, so the panel looks down open
             // water, the bank and its bluffs running off into the rain along its right.
             var c = main.Sample(3820f);
@@ -113,8 +122,8 @@ namespace OneLastDrive.Core.Levels
             k.Prompt(1900, "The weak one's in the middle. {BOOST} through it.", 4f);
 
             // ---------------- the bridge (2400 - End): a truss, falling in behind
-            k.Bridge(BridgeS0, End + 40f, true, "Chain of Rocks").Ground = -1f;
-            def.Collapse = new CollapseDef { S0 = BridgeS0, S1 = End + 40f, TriggerS = 2480f, Span = 40f, Speed = 21f, Lead = 70f };
+            k.Bridge(BridgeS0, BridgeS1, true, "Chain of Rocks").Ground = -1f;
+            def.Collapse = new CollapseDef { S0 = BridgeS0, S1 = BridgeS1, TriggerS = 2480f, Span = 40f, Speed = 21f, Lead = 70f };
             k.Horde(ZombieType.Shambler, 2700, 0f, 7, 4f);
             k.Horde(ZombieType.Runner, 3000, 0f, 3, 4f);
             k.Horde(ZombieType.Shambler, 3600, 0f, 8, 4f);

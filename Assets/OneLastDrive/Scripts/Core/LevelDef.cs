@@ -339,6 +339,14 @@ namespace OneLastDrive.Core
         public bool RoofDown;
         public float MinStartFuel = 50f;
         public float EndMainS;               // reaching this distance completes the level
+        /// <summary>
+        /// How far the main road runs on past EndMainS. The outros are drawn where the page ends, looking on down the road
+        /// (CutscenePlayer's road_ahead, 60 m out from 6 m up, and car_rear): at 40 m the asphalt stopped in the land in
+        /// frame and page 3's bridge in the air (preview of the outros at End, 15 Dec 2026). At 500 m its end lies a few
+        /// pixels under the horizon, in the haze; page 5's return leg would cross its own road at 540 m. Page 9 alone
+        /// ends where its pier does (docs/LEARNINGS.md E16).
+        /// </summary>
+        public const float RunOut = 500f;
         /// <summary>The page's last stretch, into its colour-script frame (Pages.cs); null: no Panel Run.</summary>
         public PanelRunDef Panel;
         /// <summary>How long the page's best drift has to be, seconds, for the Ink tick (Pages.cs).</summary>

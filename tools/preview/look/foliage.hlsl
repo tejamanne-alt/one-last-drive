@@ -5,6 +5,7 @@
 #include "common.hlsl"
 
 sampler2D _BaseMap;
+float4 _BaseMap_TexelSize;
 float _Cutoff;
 
 struct PSIn { float4 pos : SV_Position; float4 uvPart : TEXCOORD0; float4 color : TEXCOORD1; float3 wn : TEXCOORD2; float3 wp : TEXCOORD3; };
@@ -13,6 +14,7 @@ float4 main(PSIn i) : SV_Target
 {
     float4 tex = tex2D(_BaseMap, i.uvPart.xy);
     OLD_CutLeaf(tex.a, _Cutoff, i.wp, _CamPos.xyz, 1.0, 0.0);
+    OLD_CutAlone(_BaseMap, _BaseMap_TexelSize, i.uvPart.xy);
     float3 albedo = tex.rgb * i.color.rgb;
     float fog = OLD_FogAmountAt(i.wp, _CamPos.xyz);
     float3 V = normalize(_CamPos.xyz - i.wp);

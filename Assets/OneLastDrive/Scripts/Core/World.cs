@@ -90,6 +90,7 @@ namespace OneLastDrive.Core
             { "adobe_casita", new Footprint(13.3f, 10.85f, 4.6f, ObstacleKind.Building) },
             { "adobe_casita_rose", new Footprint(12.3f, 9.0f, 4.4f, ObstacleKind.Building) },
             { "old_town_garage", new Footprint(9.0f, 1.5f, 4.5f, ObstacleKind.Building) },
+            { "old_town_garage_back", new Footprint(10.2f, 9.53f, 4.85f, ObstacleKind.Building) },
             { "dealership", new Footprint(26.0f, 26.6f, 12.0f, ObstacleKind.Building) },
             { "palm_tree", new Footprint(0.7f, 0.7f, 16f, ObstacleKind.Tree, true) },
             { "diner_sign", new Footprint(1.9f, 0.45f, 5.4f, ObstacleKind.Sign) },

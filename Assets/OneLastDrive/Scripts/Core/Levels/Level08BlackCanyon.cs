@@ -56,11 +56,11 @@ namespace OneLastDrive.Core.Levels
              .Bend(70f, 70f).Straight(110).Bend(-85f, 60f).Straight(140).Bend(75f, 65f).Straight(120)        // the canyon
              .Bend(-60f, 70f).Straight(150).Bend(-40f, 90f)
              .Straight(3600f - 2915.75f)                                                                   // (3600)
-             .Straight(End + 40f - 3600f);                                                                 // the Choice, frame 8: heading west
+             .Straight(End + LevelDef.RunOut - 3600f);                                                                 // the Choice, frame 8: heading west
             // The grade: 60 m down the descent (3%), then the canyon's crests (the Prelate lifts over them), then level.
             // (The land falls away from a road at 0.8 m a metre at most, so the plateau is a modest one.)
             b.ElevationAt(2000, 30f).ElevationAt(2250, 37f).ElevationAt(2450, 24f).ElevationAt(2700, 33f)
-             .ElevationAt(2950, 20f).ElevationAt(3200, 28f).ElevationAt(3420, 16f).ElevationAt(3600, 14f).ElevationAt(End + 40f, 10f);
+             .ElevationAt(2950, 20f).ElevationAt(3200, 28f).ElevationAt(3420, 16f).ElevationAt(3600, 14f).ElevationAt(End + LevelDef.RunOut, 10f);
             var main = b.Build();
             main.HalfWidth = 5.6f;      // the interstate, two lanes each way
             main.Shoulder = 2f;

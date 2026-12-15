@@ -1,0 +1,18 @@
+{
+  "name": "old_town_garage_back",
+  "kit": "route66",
+  "display_name": "Old Town Garage Workshop",
+  "size": [10.2, 4.85, 9.534],
+  "nodes": {
+    "Body": [0.0, 0.0, 0.0],
+    "Body.LOD2": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 5.7671]
+  },
+  "triangles": 2082,
+  "footprint": [8.5, 9.0],
+  "category": "building",
+  "solid": true,
+  "texture": "old_town_garage_back_color",
+  "method": "parts",
+  "town": true
+}

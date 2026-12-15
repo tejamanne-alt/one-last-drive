@@ -82,6 +82,28 @@ float OLD_SkyFbm3(float3 p, float px, int octaves, float ridge, float gain)
     return sum / max(norm, 1e-3);
 }
 
+// The Milky Way's own stars, as a long exposure resolves the band into them: at most one star in each 3D cell of the
+// sky (cell, in radians), there by chance as the band is crowded (crowd 0 to 1), most of them faint. Without them the
+// band was a starless grey glow rising from the horizon and read as smoke (page 6, preview, 15 Dec 2026): the star
+// quads fade out over the lowest 10 degrees, which is most of the sky the chase camera sees. A star sits a fifth of a
+// cell inside its cell's faces and its dot fades out before it reaches them, so a pixel only ever needs its own cell.
+// The dots are two to three pixels across at the least (pxd, a pixel's angle), and a cell too small to hold one that
+// size fades its stars out: no one-pixel specks.
+float OLD_SkyBandStars(float3 d, float pxd, float crowd, float cell, float seed)
+{
+    float3 c = floor(d / cell);
+    float pick = OLD_SkyHash(c + seed);
+    if (pick > crowd) return 0.0;
+    float3 h = float3(OLD_SkyHash(c + seed + 17.1), OLD_SkyHash(c + seed + 41.7), OLD_SkyHash(c + seed + 73.3));
+    float3 s = normalize((c + 0.2 + 0.6 * h) * cell);
+    float3 at = s / cell - c;
+    if (min(at.x, min(at.y, at.z)) < 0.2 || max(at.x, max(at.y, at.z)) > 0.8) return 0.0;
+    float b = pow(frac(pick * 7.13 + h.x * 3.7), 3.0);
+    float sigma = pxd * (0.75 + 0.6 * b);
+    float a = length(d - s);
+    return (0.25 + b) * exp(-a * a / (sigma * sigma)) * smoothstep(0.2 * cell, 0.12 * cell, a) * saturate(0.2 * cell / pxd - 1.5);
+}
+
 // Fractal noise over the cloud layer, each finer octave faded out as its cells get under about two pixels (px: the
 // layer's cells a pixel), so the clouds crowding to the horizon go soft instead of glittering. Billowed (billow 1), each
 // octave folded into rounded lumps with creases between, as a storm's or a heap's surface is.
@@ -333,7 +355,9 @@ float3 OLD_SkyDome(float3 d, float time)
             float patches = smoothstep(0.45, 0.75, OLD_SkyNoise3(d * 6.0 + 4.7));
             float threads = pow(OLD_SkyFbm3(d * 8.0 + 2.1, pxd * 8.0, 3, 1.0, 0.6), 4.0) * patches;
             float riftAt = across - 0.018 + (OLD_SkyNoise3(d * 5.0 + 9.1) - 0.5) * 0.04;
-            float rift = exp(-pow(riftAt / (0.01 + 0.008 * bulge), 2.0)) * smoothstep(0.38, 0.68, OLD_SkyNoise3(d * 3.3 + 2.2));
+            // (Two degrees across, against the band's eight, and broken only here and there: a third as wide, and on in
+            // one stretch of 17 degrees out of three, it didn't read; page 6, preview, 15 Dec 2026.)
+            float rift = exp(-pow(riftAt / (0.02 + 0.012 * bulge), 2.0)) * smoothstep(0.2, 0.42, OLD_SkyNoise3(d * 2.2 + 2.2));
             rift *= 0.45 + 0.55 * smoothstep(0.3, 0.6, OLD_SkyFbm3(d * 20.0 + 6.6, pxd * 20.0, 2, 0.0, 0.7));
             float dust = saturate(max(rift * 0.8, threads * 0.9 * band));
             // (As bright as L7's and L2's long exposures: the night's film is down to 1.0 in the game, 30 Nov 2026.
@@ -341,9 +365,14 @@ float3 OLD_SkyDome(float3 d, float time)
             // references' 2. The dust is brown where it dims the light.)
             float lit = band * (0.3 + 1.0 * stars) * (0.6 + 0.8 * grain) * (1.0 + 0.9 * bulge) * (1.0 - dust);
             // Blue-white along the arms, gold in the core's star clouds.
-            float3 tone = lerp(float3(0.7, 0.76, 0.9), float3(1.0, 0.82, 0.58), saturate(bulge * 1.4 + stars * band * 0.3));
+            float3 tone = lerp(float3(0.64, 0.73, 0.96), float3(1.0, 0.82, 0.58), saturate(bulge * 1.4 + stars * band * 0.3));
             float3 milky = halo * 0.016 * float3(0.6, 0.64, 0.75) * (1.0 - dust * 0.6)
-                         + lit * 0.2 * lerp(float3(0.62, 0.5, 0.42), tone, 1.0 - dust);
+                         + lit * 0.2 * lerp(float3(0.66, 0.48, 0.36), tone, 1.0 - dust);
+            // Its stars, crowded where the star clouds are bright and thinned by the dust, in three sizes of cell.
+            float crowd = band * (0.12 + 0.88 * stars) * (1.0 - dust) * (1.0 + 0.6 * bulge);
+            float dots = OLD_SkyBandStars(d, pxd, crowd, 0.009, 3.1) + OLD_SkyBandStars(d, pxd, crowd, 0.0063, 8.4)
+                       + OLD_SkyBandStars(d, pxd, crowd, 0.0045, 5.7);
+            milky += dots * 0.7 * lerp(float3(0.8, 0.86, 1.0), tone, 0.5);
             // Down to the horizon, as the references' long exposures show it: the chase camera sees only the lowest 12
             // degrees of sky, and a fade over the lowest 14 hid the Milky Way from it (look test, 29 Nov 2026).
             col += milky * _Stars * smoothstep(-0.005, 0.05, y);

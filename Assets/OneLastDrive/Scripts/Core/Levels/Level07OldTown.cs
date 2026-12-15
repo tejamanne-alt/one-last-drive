@@ -57,8 +57,8 @@ namespace OneLastDrive.Core.Levels
              .Straight(200).Bend(-90f, 14f).Straight(GarageS + 140f - 1335.08f)            // (2000) past the plaza and the garage
              .Bend(-55f, 45f).Straight(260).Bend(70f, 40f).Straight(240)                   // the break: out of the old town
              .Bend(-60f, 45f).Straight(300).Bend(70f, 50f).Straight(200).Bend(-25f, 90f)   // by its corners, the trucks behind
-             .Straight(End + 40f - 3239.55f);                                              // into frame 7, heading north
-            b.ElevationAt(0, 0f).ElevationAt(2400, 0f).ElevationAt(3200, 4f).ElevationAt(End + 40f, 6f);
+             .Straight(End + LevelDef.RunOut - 3239.55f);                                              // into frame 7, heading north
+            b.ElevationAt(0, 0f).ElevationAt(2400, 0f).ElevationAt(3200, 4f).ElevationAt(End + LevelDef.RunOut, 6f);
             var main = b.Build();
             main.HalfWidth = 3.6f;
             main.Shoulder = 1f;
@@ -81,7 +81,9 @@ namespace OneLastDrive.Core.Levels
                 // 1 Dec 2026).
                 RangeFrom = 35f, RangeTo = 125f, RangeHeight = 1150f,
             };
-            def.Land.Towns.Add(new TownZone { Name = "Old Town", S0 = 0f, S1 = 2600f, Depth = 110f, Adobe = true });
+            // 160 m deep, as the other towns, for a back street 96 m out (TownPlan.FirstBack): at 110 m there was none, and
+            // past the lanes' rows lay empty lots to the desert (preview, 15 Dec 2026).
+            def.Land.Towns.Add(new TownZone { Name = "Old Town", S0 = 0f, S1 = 2600f, Depth = 160f, Adobe = true });
 
             var k = new LevelKit(def, 7707);
 
@@ -108,6 +110,9 @@ namespace OneLastDrive.Core.Levels
 
             // ---------------- the garage (1800 - 2400): the Stratos
             k.Building("old_town_garage", GarageS, -9.5f);   // its big blue double doors (2 Dec 2026)
+            // and the workshop behind them, flush with the facade's back: alone, the facade read as a wall standing on an
+            // empty lot (preview close-up, 15 Dec 2026)
+            k.Building("old_town_garage_back", GarageS, -14.7f);
             def.Overlooks.Add(new Overlook { Id = "garage", Name = "The locked garage", S = GarageS, D = -4f, Radius = 30f, Forced = true,
                                              SwapTo = VehicleCatalog.Stratos, Conversation = "l7_garage", Sky = false });
             k.Checkpoint(GarageS + 60f, "The garage");

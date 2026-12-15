@@ -15,14 +15,20 @@ namespace OneLastDrive.Game.Rendering
         public static readonly int SurfaceMapId = Shader.PropertyToID("_SurfaceMap");
         public static readonly int SurfaceOnId = Shader.PropertyToID("_SurfaceOn");
         public static readonly int LensesOnId = Shader.PropertyToID("_LensesOn");
+        public static readonly int BaseMapTexelId = Shader.PropertyToID("_BaseMap_TexelSize");
 
         public Texture2D Color, Normal, Surface;
         public bool Lenses;     // the surface map's red marks the lamps' lenses (the manifest's "lenses")
 
-        /// <summary>Sets the maps on a block (ComicToon's _BaseMap, _NormalMap, _SurfaceMap, _SurfaceOn and _LensesOn).</summary>
+        /// <summary>Sets the maps on a block (ComicToon's _BaseMap, _NormalMap, _SurfaceMap, _SurfaceOn and _LensesOn), and
+        /// the colour map's size, which a block doesn't set by itself (ComicFoliage cuts a card's lone strands by it).</summary>
         public void BindTo(MaterialPropertyBlock block)
         {
-            if (Color != null) block.SetTexture(ComicMaterials.BaseMapId, Color);
+            if (Color != null)
+            {
+                block.SetTexture(ComicMaterials.BaseMapId, Color);
+                block.SetVector(BaseMapTexelId, new Vector4(1f / Color.width, 1f / Color.height, Color.width, Color.height));
+            }
             if (Normal != null) block.SetTexture(NormalMapId, Normal);
             if (Surface != null)
             {

@@ -1,7 +1,7 @@
 // Exports a view of a level for render_look.py: the land's tiles and the strip beside the road (Core's LandTiles and
 // RoadStrip), the road (Core's RoadSurface), the towns' streets, the scenery and props, Cal's car in its lane, the
 // horizon's layers and the look (Game/Palette.cs), all as the game builds them.
-//   dotnet run --project tools/preview -- <page 1-9, or 0 for the old Springfield> <main-road metres> <out dir> [chase|high|drone|crane|farm|tree|panel|side|bend]
+//   dotnet run --project tools/preview -- <page 1-9, or 0 for the old Springfield> <main-road metres> <out dir> [chase|high|drone|crane|farm|tree|panel|side|bend|shot <road_ahead|car_rear|car_wide>]
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -165,6 +165,17 @@ static class LandPreview
             var side = new Vector3(f.Right.X, 0f, f.Right.Y);
             eye = car - fwd * 160f + side * 60f + new Vector3(0f, 95f, 0f);
             at = car + fwd * 420f;
+        }
+        if (a.Length > 4 && a[3] == "shot")
+        {
+            // A comic page's outside shot as CutscenePlayer.Shot poses it round the car (road_ahead, car_rear, car_wide), at
+            // its lens: the outros are drawn where the page ends, so this shows what lies past End.
+            var right = new Vector3(f.Right.X, 0f, f.Right.Y);
+            float vfov = a[4] == "car_rear" ? 44f : a[4] == "car_wide" ? 42f : 50f;
+            if (a[4] == "car_rear") { eye = car - fwd * 9f + right * 2.5f + Vector3.UnitY * 2.2f; at = car + fwd * 6f + Vector3.UnitY * 0.8f; }
+            else if (a[4] == "car_wide") { eye = car + right * 9f + fwd * 4f + Vector3.UnitY * 1.6f; at = car + Vector3.UnitY * 0.8f; }
+            else { eye = car - fwd * 3f + Vector3.UnitY * 6f; at = car + fwd * 60f + Vector3.UnitY; }
+            hfov = 2f * MathF.Atan(MathF.Tan(vfov * 0.5f * MathF.PI / 180f) * 2868f / 1320f) * 180f / MathF.PI;
         }
         if (a.Length > 3 && (a[3] == "drone" || a[3] == "crane"))
         {

@@ -24,7 +24,12 @@ A run with a Bond under a page's `MinBond` doesn't see that page (`Cutscenes.For
     burning"), at the bearings of the land's skyline and the look's smoke;
   - `car_wide`: the car from the side;
   - `car_rear`: the car from behind, the road running on ahead;
-  - `sky_stars`: the sky.
+  - `sky_stars`: the night sky over the land ahead, the horizon a fifth up the frame and what stands on it (page 6's
+    barn) black against the stars.
+
+  The page after the road is shot where the page ends, so every road runs on 500 m past its end
+  (`LevelDef.RunOut`) and the shots see it carry on to the horizon (LEARNINGS E16). The preview poses these three
+  shots with `shot <road_ahead|car_rear|car_wide>` ([tools/preview](../tools/preview/README.md)).
 - **The close-ups.** `cal_driving`, `june_seat` (in her page's pose), `june_point`, `june_sketch` (drawing, her
   sketchbook out) and `two_shot` show the people in their seats, a little from below, against the page's own sky,
   with no car round them and Cal's hands on a wheel. The cars are Meshy shells with their glass painted on, so no
@@ -33,6 +38,9 @@ A run with a Bond under a page's `MinBond` doesn't see that page (`Cutscenes.For
   15 Dec 2026). The panel camera draws only the people and the sky, each moved for the moment onto a layer of its
   own (30 and 31), and the drive's scenery is queued from the camera for every other shot, since it is drawn afresh
   each frame and the drive is stopped (without it the panels had bare land: no city on page 1).
+  When the page's light doesn't reach the faces (at night the moon stands behind the car), a warm glow from the
+  dashboard lights them from in front and below, the people alone (`CutscenePlayer.Dash`): on pages 6 and 7 the
+  faces were silhouettes against the Milky Way.
 - **Drawn panels.** Some panels are drawn, not filmed:
   - `sketch:N`: June's pencil of page N's frame, taken from the colour script's pencil sheet, on a sketchbook leaf set
     a little crooked;
@@ -43,8 +51,13 @@ A run with a Bond under a page's `MinBond` doesn't see that page (`Cutscenes.For
 - **The voices.** Each panel slides in, then its caption is read by the narrator and its balloons are said by their
   speakers, one after another. Each balloon appears as it's said, so the words are never read ahead of the voice. A
   panel holds until its last word, or for its `Hold` time if that is longer. A tap moves on and cuts the voice.
-- **Radio.** A voice heard over the radio (`Say(..., radio: true)`) has a pale-blue balloon with its tail pointing up
-  and out to the set, and its clip is made through the radio.
+- **Balloons.** A panel's balloons stand in the order they're said, the first highest, each spaced by its own height so
+  none covers another: at the foot of a close-up of Cal or June, at the head of a shot of the car. Each stands over its
+  speaker where the shot shows them, and its tail is short (38 px at most) and points at their mouth, found from the
+  panel's camera; a speaker out of the shot gets a short tail down toward the car (`CutscenePlayer.Balloons`). June holds her
+  sketchbook only in `june_sketch`.
+- **Radio.** A voice heard over the radio (`Say(..., radio: true)`) has a pale-blue balloon with a short ink zigzag up
+  and out toward the panel's nearer side, and its clip is made through the radio.
 
 ## The rules the pages keep
 

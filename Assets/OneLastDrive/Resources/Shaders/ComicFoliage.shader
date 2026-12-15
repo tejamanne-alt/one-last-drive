@@ -31,6 +31,7 @@ Shader "OneLastDrive/ComicFoliage"
     #endif
 
     sampler2D _BaseMap;
+    float4 _BaseMap_TexelSize;
     float _Cutoff;
 
     float4 _OLD_LodFade;       // this version's range of distances (SceneryView): lo, its band, hi, its band (metres)
@@ -135,6 +136,7 @@ Shader "OneLastDrive/ComicFoliage"
         float4 tex = tex2D(_BaseMap, i.uvFog.xy);
         OLD_LodDither(i.lodFade.xy, i.pos.xy);
         OLD_CutLeaf(tex.a, _Cutoff, i.worldPos, _WorldSpaceCameraPos.xyz, 1.0, i.lodFade.z);
+        OLD_CutAlone(_BaseMap, _BaseMap_TexelSize, i.uvFog.xy);
         float3 albedo = tex.rgb * i.color;
         float3 N = normalize(i.worldNormal);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
@@ -153,6 +155,7 @@ Shader "OneLastDrive/ComicFoliage"
         float4 tex = tex2D(_BaseMap, i.uvFog.xy);
         OLD_LodDither(i.lodFade.xy, i.pos.xy);
         OLD_CutLeaf(tex.a, _Cutoff, i.worldPos, _WorldSpaceCameraPos.xyz, 1.0, i.lodFade.z);
+        OLD_CutAlone(_BaseMap, _BaseMap_TexelSize, i.uvFog.xy);
         float3 albedo = tex.rgb * i.color;
         float3 N = normalize(i.worldNormal);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);

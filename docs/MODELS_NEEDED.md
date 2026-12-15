@@ -36,7 +36,7 @@ fitted by `tools/blender/meshy_import.py` (sources in `art/meshy/`, see its READ
 | 4 | `power_pole_down`: a fallen pole and its wires | Five, fallen off the verge toward the shoulder, the lanes clear (`Level04Storm.cs`) |
 | 5 | `dust_kings_grader`: the Dust Kings' road grader | The boss's own model (`Vehicles.cs`, `KingsGrader`); its six wheels, blade and ripper cut out so they move |
 | 7 | `adobe_house`, `adobe_wall`: Old Town's adobe | The lanes, by turns (`Walls`), the panel's houses with yards between, and the desert's towns (`Towns.cs`) |
-| 7 | `old_town_garage`: the locked garage's front, its blue double doors | The garage stop (`Level07OldTown.cs`) |
+| 7 | `old_town_garage`: the locked garage's front, its blue double doors | The garage stop (`Level07OldTown.cs`), with the workshop built from parts behind it (`old_town_garage_back`, `tools/blender/r66_town.py`) |
 | 9 | `dealership`: the dead dealership, canopy and pole sign | San Bernardino (`Level09SantaMonica.cs`) |
 | 9 | `palm_tree` | Kept but not placed: at the boulevard's distance it drew as shards. Since 14 Dec 2026 the game draws its own fan palms (`Game/Palm.cs`) |
 | 9 | `pier_deck`, `pier_deck_open`: the timber pier, piles and lamps | Under the road from the bluff (`LevelKit.Sections`; the open variant has the camera side's railing cut away), and the end platform |
@@ -81,7 +81,7 @@ restyles them: when the owner's Meshy models come, `tools/blender/meshy_import.p
 | 7, Hunted | The Mojave Syndicate's searchlight truck: a black pickup with a lamp on a mast | The Rust Saints' raider, with a lamp and its shaft drawn by the game (`HuntView`) | `Level07OldTown.cs`: the lamps; `HuntView.cs` |
 | 7, Hunted | The Syndicate's chase trucks | The Rust Saints' bikes and raiders | `Level07OldTown.cs`: `GangBike`, `GangRaider` |
 | 7, Hunted | The Sandia Mountains, black against the dawn | A range on the horizon east of Old Town (`LandDef.RangeFrom`, `RangeTo`, `RangeHeight`) | `Level07OldTown.cs`: `def.Land` |
-| 8, The watch | Saguaro cacti, frame 8's one above all | Drawn by the game: ribbed olive columns in five kinds, none to four arms (`Game/Saguaro.cs`), planted through the desert | `Level08BlackCanyon.cs`: `k.Prop("saguaro", ...)`; `LandDef.Saguaros` (`SceneryPlan.DesertPlants`) |
+| 8, The watch | Saguaro cacti, frame 8's one above all | Drawn by the game: ribbed sage-green columns in five kinds, none to four arms (`Game/Saguaro.cs`), planted through the desert | `Level08BlackCanyon.cs`: `k.Prop("saguaro", ...)`; `LandDef.Saguaros` (`SceneryPlan.DesertPlants`) |
 | 8, The watch | Bishop's Dominion Prelate: a heavy, black, armoured luxury car | The Bulwark M7, painted black | `Vehicles.cs`: `BishopPrelate`, `Model = Bulwark` |
 | 8, The watch | The Verde Valley's red cliffs | The land's own red buttes (`ButteHeight = 120`) and red rock boulders | `Level08BlackCanyon.cs`: `def.Land` |
 | 8, The watch | Heat shimmer over the road | None yet | |

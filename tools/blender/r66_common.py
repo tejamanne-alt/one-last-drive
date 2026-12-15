@@ -388,7 +388,10 @@ def rrect_ring(w, d, cr, nc=5, inset=0.0):
 
 def rrect_loft(rings, w, d, cr, mat, region=None, v0=0.0, v1=1.0, cap=True, nc=5):
     """A loft of rounded-rectangle rings [(inset, z)], bottom to top, closed with a flat cap; with a region, the sides
-    are UV-wrapped into it (u once round from the back, v by height v0..v1)."""
+    are UV-wrapped into it (u once round from the back, v by height v0..v1). Far (bk_geo.FAR): its first and last
+    rings, each corner one chamfer."""
+    if G.FAR:
+        rings, nc = [rings[0], rings[-1]], 1
     mb = MB()
     loops = []
     for inset, z in rings:
@@ -477,6 +480,8 @@ class Spec:
         self.style = style or {}
         self.footprint, self.solid, self.extra, self.rotor = footprint, solid, extra or {}, rotor
         self.centre = centre          # the build-space (x, y) that goes to the origin (default: the bounds' centre)
+        # far: it gets a far version ("Body.LOD2", built with bk_geo.FAR on), as every building and farm building does
+        self.far = category in ("building", "farm")
 
 
 SHARED = [("glass0", 128, 192), ("glass1", 128, 192), ("glass2", 128, 192), ("glass3", 128, 192),
@@ -549,6 +554,21 @@ def build(spec):
         os.remove(surf_path)
     body = to_object(B)
     parts = [body]
+    far = None
+    if spec.far:
+        # Its far version, drawn past 50 of its heights (SceneryView, ModelLibrary.AddLods): the same builder over the
+        # same maps with bk_geo.FAR on, so the walls keep their picture and the windows their places.
+        FB = Bld(spec.name, spec.W, spec.H, spec.D, spec.RH, spec.pal)
+        FB.style, FB.maps = dict(spec.style), dict(B.maps)
+        G.FAR = True
+        try:
+            spec.fn(FB)
+        finally:
+            G.FAR = False
+        far = to_object(FB)
+        if len(far.data.polygons) * 2 > len(body.data.polygons):      # not worth a version of its own (a bin, a bale)
+            bpy.data.objects.remove(far)
+            far = None
     if rotor is not None:
         RB, hub = rotor
         rob = to_object(RB)
@@ -559,9 +579,11 @@ def build(spec):
     lo, hi = co.min(0), co.max(0)
     cx, cy = spec.centre if spec.centre is not None else ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2)
     shift = Vector((0.0, 0.0, 0.0)) if spec.keep_origin else Vector((-cx, -cy, -lo[2]))
-    for ob in parts:
+    for ob in parts + ([far] if far else []):
         ob.data.transform(__import__("mathutils").Matrix.Translation(shift))
     body.name = body.data.name = "Body"
+    if far:
+        far.name = far.data.name = "Body.LOD2"
     if rotor is not None:
         rob = parts[1]
         hub = Vector(rotor[1]) + shift

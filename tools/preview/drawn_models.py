@@ -13,9 +13,9 @@ import sys
 import numpy as np
 
 
-def _tube(v, c, t, path, r0, r1, sides=24, ribs=12):
-    """Saguaro.Tube: a ribbed tube along a path, rounded at its end (Unity's axes)."""
-    green, groove, crown, spines = (0.44, 0.47, 0.25), (0.29, 0.31, 0.17), (0.58, 0.56, 0.34), (0.62, 0.6, 0.42)
+def _tube(v, c, t, path, r0, r1, sides=48, ribs=12, foot=0.0):
+    """Saguaro.Tube: a ribbed tube along a path, rounded at its end (Unity's axes); corky up to `foot` metres."""
+    green, groove, crown, spines = GREEN, GROOVE, CROWN, SPINES
     path = [np.array(p, dtype=np.float64) for p in path]
     rings = []
     for i, p in enumerate(path):
@@ -33,20 +33,28 @@ def _tube(v, c, t, path, r0, r1, sides=24, ribs=12):
         up = np.cross(side, d)
         for s in range(sides + 1):
             ang = s / sides * math.pi * 2
-            rib = math.cos(ang * ribs)
-            rad = r * (1 + 0.07 * rib)
+            rib = 2 * math.sqrt(abs(math.cos(ang * ribs / 2))) - 1 if ribs > 0 else 0.0
+            rad = r * (1 + 0.065 * rib)
             v.append(at + (side * math.cos(ang) + up * math.sin(ang)) * rad)
             k = 0.5 + 0.5 * rib
             col = [groove[j] + (green[j] - groove[j]) * k for j in range(3)]
             if ribs > 0:
                 sp = min(max(rib - 0.7, 0.0), 1.0) * 0.8
                 col = [col[j] + (spines[j] - col[j]) * sp for j in range(3)]
+            if foot > 0:
+                ck = min(max(1 - at[1] / foot, 0.0), 1.0) * 0.75
+                col = [col[j] + (CORK[j] - col[j]) * ck for j in range(3)]
             c.append([col[j] + (crown[j] - col[j]) * cr for j in range(3)])
     for ri in range(len(rings) - 1):
         for s in range(sides):
             a = start + ri * (sides + 1) + s
             b = a + sides + 1
             t += [(a, b, a + 1), (a + 1, b, b + 1)]
+
+
+# Saguaro's colours.
+GREEN, GROOVE, CROWN, SPINES = (0.27, 0.39, 0.19), (0.15, 0.21, 0.1), (0.5, 0.5, 0.32), (0.5, 0.53, 0.36)
+CORK = (0.4, 0.36, 0.29)
 
 
 # Saguaro.Kinds: trunk height, then each arm (azimuth degrees, height, reach, rise, droop).
@@ -63,7 +71,7 @@ KINDS = {
 def saguaro(kind="saguaro"):
     height, arms = KINDS[kind]
     v, c, t = [], [], []
-    _tube(v, c, t, [(0, 0, 0), (0, height * 0.45, 0), (0, height, 0)], 0.34, 0.3)
+    _tube(v, c, t, [(0, 0, 0), (0, height * 0.12, 0), (0, height * 0.45, 0), (0, height, 0)], 0.34, 0.3, foot=height * 0.12)
     for az, at, reach, rise, droop in arms:
         d = np.array([math.cos(math.radians(az)), 0.0, math.sin(math.radians(az))])
 

@@ -23,6 +23,7 @@ namespace OneLastDrive.Game
         private readonly DriveSession _stage;
         private readonly Camera _panelCam;
         private readonly Dictionary<ComicPanel, RenderTexture> _shots = new Dictionary<ComicPanel, RenderTexture>();
+        private readonly Dictionary<ComicPanel, Vector2[]> _mouths = new Dictionary<ComicPanel, Vector2[]>();   // Cal's, June's in the shot
         private int _page;
         private int _panel;
         private float _panelTime;
@@ -134,7 +135,8 @@ namespace OneLastDrive.Game
             AudioDirector.Instance?.StopVoice();
             foreach (var kv in _shots) if (kv.Value != null) { kv.Value.Release(); Object.Destroy(kv.Value); }
             _shots.Clear();
-            if (_panelCam != null) Object.Destroy(_panelCam.gameObject);
+            _mouths.Clear();
+            if (_panelCam != null) Object.Destroy(_panelCam.gameObject);   // (the dash light is its child)
             if (_route != null) Object.Destroy(_route);
             if (_wheel != null) { Object.Destroy(_wheel.GetComponent<MeshFilter>().sharedMesh); Object.Destroy(_wheel); }
         }
@@ -146,6 +148,7 @@ namespace OneLastDrive.Game
         private const int PeopleLayer = 30, SkyLayer = 31;
         private readonly List<(GameObject go, int layer)> _lifted = new List<(GameObject, int)>();
         private GameObject _wheel;
+        private Light _dash;
 
         /// <summary>
         /// Snaps a live panel: the camera set up for its shot, the scenery queued from there (it is drawn afresh each
@@ -175,12 +178,15 @@ namespace OneLastDrive.Game
             // Someone with no seat in this car: the car instead.
             if ((shot == "cal_driving" && cal == null) || (shot.StartsWith("june_") && june == null) || (shot == "two_shot" && (cal == null || june == null)))
                 shot = "car_wide";
-            bool close = shot == "cal_driving" || shot.StartsWith("june_") || shot == "two_shot";
+            bool close = Close(shot);
 
             PuppetPose junePose = june != null ? june.Pose : PuppetPose.Passenger;
             bool juneProp = june != null && june.PropShown;
             if (june != null && shot == "june_point") june.Pose = PuppetPose.PassengerPoint;
             if (june != null && shot == "june_sketch") { june.Pose = PuppetPose.PassengerSketch; june.ShowProp(true); }
+            // Her sketchbook only when she draws: held at her side it was a red bar cut by the frame (checker's story
+            // run, 15 Dec 2026).
+            else if (june != null && close) june.ShowProp(false);
             if (cal != null) cal.Refresh();
             if (june != null) june.Refresh();
 
@@ -233,7 +239,10 @@ namespace OneLastDrive.Game
                     // From behind and a little above, the road running on ahead of the car.
                     pos = t.position - t.forward * 9f + t.right * 2.5f + up * 2.2f; look = t.position + t.forward * 6f + up * 0.8f; fov = 44f; break;
                 case "sky_stars":
-                    pos = t.position + up * 1.5f; look = pos + up * 10f + t.forward * 6f; fov = 70f; break;
+                    // The night sky over the land ahead: the horizon a fifth up the frame, what stands on it (page 6's
+                    // barn by the road) black against the stars. It looked 59 degrees up, and "A barn near Adrian" was
+                    // stars alone (checker's story run, 15 Dec 2026).
+                    pos = t.position + up * 2.2f; look = pos + fwd * 10f + up * 3.5f; fov = 60f; break;
             }
 
             if (close)
@@ -242,11 +251,13 @@ namespace OneLastDrive.Game
                 if (june != null && shot != "cal_driving") Lift(june.gameObject, PeopleLayer);
                 if (SkyRig.Instance != null) Lift(SkyRig.Instance.gameObject, SkyLayer);
                 _panelCam.cullingMask = (1 << PeopleLayer) | (1 << SkyLayer);
+                Dash(look, pos, fwd);
             }
             else _stage.HoldWorld(pos);
             _panelCam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(look - pos, Vector3.up));
             _panelCam.fieldOfView = fov;
             _panelCam.aspect = w / h;
+            _mouths[p] = new[] { Mouth(cal), Mouth(june) };
             _panelCam.targetTexture = rt;
             _panelCam.Render();
             _panelCam.targetTexture = null;
@@ -254,8 +265,47 @@ namespace OneLastDrive.Game
             foreach (var (go, layer) in _lifted) if (go != null) go.layer = layer;
             _lifted.Clear();
             if (_wheel != null) _wheel.SetActive(false);
+            if (_dash != null) _dash.enabled = false;
             if (june != null) { june.Pose = junePose; june.ShowProp(juneProp); }
         }
+
+        /// <summary>
+        /// The dashboard's glow on the faces in a close-up, when the page's light doesn't reach them: warm, from in front
+        /// and below, on the people alone. On the night pages the moon stands behind the car (Palette: so the chase
+        /// camera sees its tail lit), and the close-ups, which look back at the faces, saw silhouettes against the
+        /// Milky Way: June's face at L* 2 to 5 (checker's story run of pages 6 and 7, 15 Dec 2026). By day, or with
+        /// the sun on the faces, it is off.
+        /// </summary>
+        private void Dash(Vector3 face, Vector3 cam, Vector3 fwd)
+        {
+            var p = ComicMaterials.CurrentLook;
+            var toCam = (cam - face).normalized;
+            Color amb = p.AmbientColor.linear;
+            float front = p.SunIntensity * Mathf.Max(0f, Vector3.Dot(-p.SunDirection.normalized, toCam))
+                          + 0.2126f * amb.r + 0.7152f * amb.g + 0.0722f * amb.b;
+            float k = Mathf.Clamp01(1f - front / DashFull);
+            if (k <= 0f) return;
+            if (_dash == null)
+            {
+                var go = new GameObject("DashGlow");
+                go.transform.SetParent(_panelCam.transform, false);
+                _dash = go.AddComponent<Light>();
+                _dash.type = LightType.Point;
+                _dash.color = new Color(1f, 0.78f, 0.55f);
+                _dash.range = 2.5f;
+                _dash.shadows = LightShadows.None;
+                _dash.renderMode = LightRenderMode.ForcePixel;
+                _dash.cullingMask = 1 << PeopleLayer;
+            }
+            _dash.transform.position = face + fwd * 0.6f - Vector3.up * 0.3f;
+            _dash.intensity = DashIntensity * k;
+            _dash.enabled = true;
+        }
+
+        // DashFull: the light on the faces (the sun's or moon's from the camera's side, plus the fill; linear) at which
+        // the glow is off, growing as it falls to DashIntensity in the dark. That, from 0.6 m in front and 0.3 m below,
+        // gives the faces about what the night's moon (0.36) would face on.
+        private const float DashFull = 0.5f, DashIntensity = 1.4f;
 
         /// <summary>About eye height: the head bone (the top of the neck) and a little.</summary>
         private static Vector3 Face(CharacterPuppet c)
@@ -263,6 +313,19 @@ namespace OneLastDrive.Game
             var hd = ModelLibrary.Find(c.transform, "Head");
             return hd != null ? hd.position + Vector3.up * 0.08f : c.transform.position + Vector3.up * 1.2f;
         }
+
+        private static bool Close(string shot) => shot == "cal_driving" || shot.StartsWith("june_") || shot == "two_shot";
+
+        /// <summary>Where someone's mouth is in the panel camera's frame (0 to 1, y up), or NoMouth out of it: for the
+        /// tails of their balloons. In the car's shots it is the car.</summary>
+        private Vector2 Mouth(CharacterPuppet c)
+        {
+            if (c == null) return NoMouth;
+            var v = _panelCam.WorldToViewportPoint(Face(c) - Vector3.up * 0.12f);
+            return v.z > 0f && v.x > 0.02f && v.x < 0.98f && v.y > 0.02f && v.y < 0.98f ? new Vector2(v.x, v.y) : NoMouth;
+        }
+
+        private static readonly Vector2 NoMouth = new Vector2(-1f, -1f);
 
         private static float VerticalFov(float horizontal, float aspect) =>
             2f * Mathf.Atan(Mathf.Tan(horizontal * 0.5f * Mathf.Deg2Rad) / aspect) * Mathf.Rad2Deg;
@@ -415,31 +478,89 @@ namespace OneLastDrive.Game
 
                 // The words, as they're said: cue 0 is the caption when there is one, then each balloon.
                 int said = i < _panel ? int.MaxValue : _cue, cue = 0;
+                float below = dr.y + 10f;
                 if (!string.IsNullOrEmpty(p.Caption))
                 {
-                    if (said > cue)
-                    {
-                        float cw = Mathf.Min(dr.width - 20f, 160f + p.Caption.Length * 10f);
-                        float ch = ComicGui.BalloonHeight(p.Caption, cw, 24);
-                        ComicGui.CaptionBox(new Rect(dr.x + 10f, dr.y + 10f, cw, ch), p.Caption, 24);
-                    }
+                    float cw = Mathf.Min(dr.width - 20f, 160f + p.Caption.Length * 10f);
+                    float ch = ComicGui.BalloonHeight(p.Caption, cw, 24);
+                    if (said > cue) ComicGui.CaptionBox(new Rect(dr.x + 10f, dr.y + 10f, cw, ch), p.Caption, 24);
+                    below += ch + 14f;
                     cue++;
                 }
-                for (int b = 0; b < p.Balloons.Count; b++, cue++)
-                {
-                    if (said <= cue) break;
-                    var bl = p.Balloons[b];
-                    float bw = Mathf.Min(dr.width * 0.8f, 140f + bl.Text.Length * 12f);
-                    float bh = ComicGui.BalloonHeight(bl.Text, bw, 26);
-                    float bx = b % 2 == 0 ? dr.xMax - bw - 16f : dr.x + 16f;
-                    float by = dr.yMax - bh - 18f - b * (bh + 26f);
-                    // A voice over the radio is a pale-blue balloon whose tail points up and out, to the set.
-                    var tail = bl.Radio ? new Vector2(b % 2 == 0 ? dr.xMax + 10f : dr.x - 10f, dr.y + 20f) : new Vector2(bx + bw * 0.5f, dr.yMax + 20f);
-                    ComicGui.Balloon(new Rect(bx, by, bw, bh), bl.Text, tail, 26, bl.Radio ? RadioFill : Color.white, bl.Shout);
-                }
+                Balloons(p, dr, below, said - cue, i == _panel ? _panelTime : 3f);
                 if (!string.IsNullOrEmpty(p.Sfx)) ComicGui.Lettering(new Vector2(dr.center.x, dr.center.y), p.Sfx, 70, new Color(0.7f, 0.9f, 1f), -10f, 5f);
             }
             GUI.Label(new Rect(W - 380f, H - 46f, 360f, 36f), "Tap / Enter to continue   Esc to skip", ComicGui.Style(false, 20, new Color(1f, 1f, 1f, 0.7f), TextAnchor.MiddleRight));
+        }
+
+        /// <summary>
+        /// A panel's balloons, the first said highest, each placed by its real height so none covers another: at the
+        /// foot of a close-up (the faces are above), at the head of a shot of the car (it is below). Each stands over
+        /// its speaker where the shot shows them, its tail short and toward their mouth; a speaker out of the shot gets a
+        /// short tail down, toward the car (to the frame's edge at its foot), and a voice over the radio a short zigzag (checker's story run, 15 Dec 2026: a short
+        /// balloon stacked by its own height hid the first word of the taller one under it, and the tails ran down out
+        /// of the frame or across it to its corner).
+        /// </summary>
+        private void Balloons(ComicPanel p, Rect dr, float below, int shown, float time)
+        {
+            int n = p.Balloons.Count;
+            if (n == 0 || shown <= 0) return;
+            _mouths.TryGetValue(p, out var mouths);
+            bool top = mouths != null && !Close(p.Shot);
+            float zoom = 1f - 0.06f * Mathf.Clamp01(time / 4f);
+            var rects = new Rect[n];
+            var at = new Vector2[n];
+            float y = top ? below : dr.yMax - 18f;
+            for (int k = 0; k < n; k++)
+            {
+                int b = top ? k : n - 1 - k;
+                var bl = p.Balloons[b];
+                float bw = Mathf.Min(dr.width * 0.8f, 140f + bl.Text.Length * 12f);
+                float bh = ComicGui.BalloonHeight(bl.Text, bw, 26);
+                at[b] = NoMouth;
+                int who = bl.Who == Speaker.Cal ? 0 : bl.Who == Speaker.June ? 1 : -1;
+                if (!bl.Radio && who >= 0 && mouths != null && mouths[who].x >= 0f)
+                {
+                    var m = (mouths[who] - Vector2.one * 0.5f) / zoom + Vector2.one * 0.5f;    // the push-in
+                    if (m.x > 0f && m.x < 1f && m.y > 0f && m.y < 1f) at[b] = new Vector2(dr.x + m.x * dr.width, dr.yMax - m.y * dr.height);
+                }
+                float bx = at[b].x >= 0f ? at[b].x - bw * 0.5f : (b % 2 == 0 ? dr.xMax - bw - 16f : dr.x + 16f);
+                bx = Mathf.Clamp(bx, dr.x + 16f, dr.xMax - bw - 16f);
+                if (!top) y -= bh;
+                rects[b] = new Rect(bx, y, bw, bh);
+                y += top ? bh + 26f : -26f;
+            }
+            // A tail running into the next balloon goes under it: drawn from the foot up where the tails rise, from the
+            // head down where they fall.
+            for (int k = 0; k < n; k++)
+            {
+                int b = top ? n - 1 - k : k;
+                if (b >= shown) continue;
+                var bl = p.Balloons[b];
+                var r = rects[b];
+                Vector2 tip;
+                if (bl.Radio)
+                {
+                    // The radio's zigzag, up and out toward the panel's nearer side, kept in the frame.
+                    float sx = r.center.x > dr.center.x ? 1f : -1f, sy = r.y - 36f > dr.y + 4f ? -1f : 1f;
+                    var a = new Vector2(sx > 0f ? r.xMax - 34f : r.x + 34f, sy < 0f ? r.y + 2f : r.yMax - 2f);
+                    var b1 = a + new Vector2(sx * 14f, sy * 14f);
+                    var b2 = a + new Vector2(sx * 6f, sy * 20f);
+                    var b3 = a + new Vector2(sx * 24f, sy * 34f);
+                    ComicGui.Line(a, b1, 5f, ComicGui.Ink);
+                    ComicGui.Line(b1, b2, 5f, ComicGui.Ink);
+                    ComicGui.Line(b2, b3, 5f, ComicGui.Ink);
+                    tip = new Vector2(r.center.x, r.y + 4f);                                  // no tail of its own
+                }
+                else if (at[b].x >= 0f)
+                {
+                    var root = new Vector2(Mathf.Clamp(at[b].x, r.x + 30f, r.xMax - 30f), at[b].y > r.center.y ? r.yMax - 4f : r.y + 4f);
+                    var d = at[b] - root;
+                    tip = root + d.normalized * Mathf.Clamp(d.magnitude - 16f, 12f, 38f);
+                }
+                else tip = new Vector2(r.center.x, Mathf.Min(r.yMax + 22f, dr.yMax - 3f));        // down, toward the car
+                ComicGui.Balloon(r, bl.Text, tip, 26, bl.Radio ? RadioFill : Color.white, bl.Shout);
+            }
         }
 
         private static readonly Color RadioFill = new Color(0.85f, 0.92f, 1f);
