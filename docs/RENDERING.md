@@ -96,7 +96,12 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    (`NightSky.MilkyCore`, 17 degrees from Scorpius along the band). Under the star clouds lies the grain of stars
    too faint to see one by one, cells of 0.1 degree (about 4 pixels on a phone); the clouds never fall below a third
    of the band's light (cut at a threshold they left round dark holes, and the band read as grey smoke; review of
-   14 Dec 2026). It is blue-white along the arms, gold in the core, and turned
+   14 Dec 2026). The band has its own stars, drawn in the dome (`OLD_SkyBandStars`): at most one in each cell of a
+   half, a third and a quarter of a degree, crowded where the star clouds are bright and thinned by the dust, two to
+   three pixels across, and faded out where a cell is too small to hold a dot that size. Without them it still read
+   as smoke rising off the horizon (page 6, preview, 15 Dec 2026), because the star quads fade out over the lowest
+   10 degrees and the chase camera sees little more sky than that. The Great Rift is two degrees across and broken
+   only here and there; the star clouds beside it are blue-white and the dust is brown. It is blue-white along the arms, gold in the core, and turned
    (`LookPreset.SkyTurn`) to rise across the view ahead of the car as it does in L7 and L2, not behind it; the stars
    and constellations turn with it (`NightSky`, shared with the preview). All of it is 3D noise on the view
    direction (`OLD_SkyFbm3`, each octave turned so no two line up), and it is only worked out within 18 degrees of
