@@ -98,19 +98,23 @@ def _strip(t, start, rings, sides):
             t += [(a, b, a + 1), (a + 1, b, b + 1)]
 
 
-def palm(kind="palm_fan", far=False):
+# Palm.Detail: each version (near, far, distant): the trunk's sides and rings, the skirt's sides and bands, a fan's
+# fingers, stalks.
+PALM_DETAIL = [(10, 40, 24, 4, 20, True), (6, 8, 8, 4, 8, True), (4, 3, 6, 1, 2, False)]
+
+
+def palm(kind="palm_fan", lod=0):
     """Palm.Build, line for line."""
     bark, scar = np.array((0.47, 0.42, 0.36)), np.array((0.36, 0.32, 0.28))
     skirt_c, skirt_d = np.array((0.56, 0.45, 0.31)), np.array((0.4, 0.31, 0.21))
     frond, young, stalk = np.array((0.33, 0.43, 0.2)), np.array((0.45, 0.54, 0.27)), np.array((0.5, 0.48, 0.3))
     H, lean, fronds, skirt = PALMS[kind]
+    sides, rings, sk, bands, fingers, stalks = PALM_DETAIL[lod]
     v, c, t = [], [], []
-    sides = 6 if far else 10
 
     def axis(y):
         return np.array((lean * (y / H) ** 2, y, 0.0))
 
-    rings = 8 if far else 40
     start = len(v)
     for i in range(rings + 1):
         y = H * i / rings
@@ -122,10 +126,9 @@ def palm(kind="palm_fan", far=False):
             c.append(col)
     _strip(t, start, rings, sides)
     top = axis(H)
-    sk = 8 if far else 24
     start = len(v)
-    for i in range(5):
-        f = 1 - i / 4
+    for i in range(bands + 1):
+        f = 1 - i / bands
         for s in range(sk + 1):
             j = s % sk
             a = j / sk * math.pi * 2
@@ -133,7 +136,7 @@ def palm(kind="palm_fan", far=False):
             r = (1.05 + (0.62 - 1.05) * f) * (1.0 if j % 2 == 0 else 0.86) + 0.1 * _hash(j, i)
             v.append(top + np.array((math.cos(a) * r, -0.25 - f * skirt - rag, math.sin(a) * r)))
             c.append(skirt_c + (skirt_d - skirt_c) * (f * 0.6 + (0.0 if j % 2 == 0 else 0.25) + 0.15 * _hash(j, i + 7)))
-    _strip(t, start, 4, sk)
+    _strip(t, start, bands, sk)
     up = np.array((0.0, 1.0, 0.0))
     for k in range(fronds):
         az = math.radians(k * 137.5)
@@ -142,22 +145,23 @@ def palm(kind="palm_fan", far=False):
         d = np.array((math.cos(az) * math.cos(tilt), math.sin(tilt), math.sin(az) * math.cos(tilt)))
         hand = top + d * 1.1
         # the stalk
-        s_ = np.cross(d, up if abs(d[1]) <= 0.9 else np.array((0.0, 0.0, 1.0)))
-        s_ = s_ / np.linalg.norm(s_) * 0.045
-        u_ = np.cross(s_ / 0.045, d) * 0.045
-        start = len(v)
-        for p in (top, hand):
-            for o in (s_ + u_, -s_ + u_, -s_ - u_, s_ - u_, s_ + u_):
-                v.append(p + o)
-                c.append(stalk)
-        _strip(t, start, 1, 4)
+        if stalks:
+            s_ = np.cross(d, up if abs(d[1]) <= 0.9 else np.array((0.0, 0.0, 1.0)))
+            s_ = s_ / np.linalg.norm(s_) * 0.045
+            u_ = np.cross(s_ / 0.045, d) * 0.045
+            start = len(v)
+            for p in (top, hand):
+                for o in (s_ + u_, -s_ + u_, -s_ - u_, s_ - u_, s_ + u_):
+                    v.append(p + o)
+                    c.append(stalk)
+            _strip(t, start, 1, 4)
         # the fan
         col = young + (frond - young) * age
         side = np.cross(d, up)
         side = side / np.linalg.norm(side)
         face = np.cross(side, d)
         face = face / np.linalg.norm(face)
-        segs = 8 if far else 20
+        segs = fingers
         ln = 1.15 * (0.9 + 0.2 * _hash(k, 5))
 
         def at(deg, r, lift):
@@ -187,23 +191,26 @@ def palm(kind="palm_fan", far=False):
 
 
 def write(out_dir, name, model):
-    v, n, c, t = model
+    """One model, or its versions (whole, ".LOD1", ".LOD2") tagged as bake_models.py tags them (lod * 10), so
+    render_look.py picks them by distance as SceneryView does."""
+    versions = model if isinstance(model, list) else [model]
     rows = []
-    for tri in t:
-        # Unity's winding is clockwise seen from the front; bake_models.py hands over Blender's (counter-clockwise)
-        # with x mirrored, which is the same thing, so hand Unity's triangles over as they are.
-        for i in tri:
-            rows.append((*v[i], *n[i], *c[i], 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
+    for lod, (v, n, c, t) in enumerate(versions):
+        for tri in t:
+            # Unity's winding is clockwise seen from the front; bake_models.py hands over Blender's (counter-clockwise)
+            # with x mirrored, which is the same thing, so hand Unity's triangles over as they are.
+            for i in tri:
+                rows.append((*v[i], *n[i], *c[i], 0.0, 0.0, 0.0, 0.0, lod * 10.0, 0.0, 0.0))
     with open(os.path.join(out_dir, name + ".bin"), "wb") as fh:
         fh.write(struct.pack("<i", len(rows)))
         for r in rows:
             fh.write(struct.pack("<16f", *r))
     open(os.path.join(out_dir, name + ".tex"), "w").close()
-    print("drew", name, len(t), "tris")
+    print("drew", name, " / ".join(str(len(x[3])) for x in versions), "tris")
 
 
 MODELS = {k: (lambda k=k: saguaro(k)) for k in KINDS}
-MODELS.update({k: (lambda k=k: palm(k)) for k in PALMS})
+MODELS.update({k: (lambda k=k: [palm(k, lod) for lod in range(3)]) for k in PALMS})
 
 if __name__ == "__main__":
     out = sys.argv[1]

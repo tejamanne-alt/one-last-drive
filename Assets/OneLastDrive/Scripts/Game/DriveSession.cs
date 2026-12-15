@@ -156,6 +156,13 @@ namespace OneLastDrive.Game
 
         // ------------------------------------------------------------ frame
 
+        /// <summary>
+        /// Queues the instanced scenery for this frame as seen from <paramref name="eye"/>: a cutscene's panel camera,
+        /// which renders while the drive is stopped. Without it the panels had bare land, no city (checker's comic run,
+        /// 15 Dec 2026: "the city is burning" over an empty prairie road).
+        /// </summary>
+        public void HoldWorld(Vector3 eye) => _world.Hold(eye);
+
         /// <summary>A frame of the drive; paused, nothing moves, but the scenery is still drawn (WorldView.Hold).</summary>
         public void Update(float dt, bool paused)
         {

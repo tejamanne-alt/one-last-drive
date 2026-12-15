@@ -126,7 +126,8 @@ namespace OneLastDrive.Core
         /// of brick from the Skyway to the towers, where page 1's panel showed green fields: review of 14 Dec 2026.)
         /// On the coast (page 9's Los Angeles) the same grid in stucco: Spanish bungalows in most blocks, two-storey
         /// apartments over their carports in some, a strip of shops down each side of the half-mile boulevards, no works
-        /// (the sea is its "river"), and fan palms along the parkways out to 1100 m, in pairs within 600 m. (From the high camera page 9's town was 160 m of houses in golden grass, where the basin
+        /// (the sea is its "river"), and fan palms lining the boulevards and some streets out to 1100 m, in pairs within 600 m,
+        /// and here and there one alone. (From the high camera page 9's town was 160 m of houses in golden grass, where the basin
         /// is city to the hills; 15 Dec 2026.)
         /// </summary>
         private void LayCity()
@@ -206,14 +207,19 @@ namespace OneLastDrive.Core
                             if (!CityLot(p, face, frontage, depth, def)) continue;
                             Pieces.Add(new ScenePiece(model, p.X, p.Y, Yaw(face)));
                             // its street tree, in the parkway between the walk and the curb: on the coast a palm, two within
-                            // 600 m (a palm is 19 to 24 m tall: far off its crown still tells against the sky)
+                            // 600 m (a palm is 19 to 24 m tall: far off its crown still tells against the sky). Los Angeles
+                            // plants a street with one tree its length, so palms line the boulevards and about a street in
+                            // three, half a mile at a time, and stand alone on a lot in seven of the rest. (A palm on four
+                            // lots in five stood 3,400 in reach, Unity's scenery drawn 1,300 to 6,864: checker, 15 Dec 2026.)
                             float off = _land.OffRoad(p.X, p.Y);
-                            if (works || r > (coast ? 0.8f : 0.6f) || off > (coast ? 1100f : 900f)) continue;
+                            int line = cu + (side > 0 ? 1 : 0);                                // the street it faces
+                            bool lined = coast && ((line & 7) == 0 || Landscape.Hash12(line * 0.73f + seed, (cv >> 2) * 1.31f) < 0.3f);
+                            if (works || r > (coast ? (lined ? 0.95f : 0.15f) : 0.6f) || off > (coast ? 1100f : 900f)) continue;
                             if (coast)
                             {
                                 for (int j = -1; j <= 1; j += 2)
                                 {
-                                    if (j > 0 && off > 600f) break;
+                                    if (j > 0 && (off > 600f || !lined)) break;
                                     var q = _land.FromGrid(street - side * -2.5f, along + j * 11f + (r - 0.5f) * 3f);
                                     Pieces.Add(new ScenePiece(SceneryPlan.PalmKind(Landscape.Hash12(r * 7f + j, k)), q.X, q.Y, r * 360f + j * 90f));
                                 }

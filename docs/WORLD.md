@@ -252,8 +252,11 @@ On tight bends:
   On the coast (page 9, 30 m to 1.5 km, 15 Dec 2026) the same grid lays Los Angeles: Spanish bungalows in stucco under
   red tile with a drive down the side to the garage (`city_la_bungalows`), two-storey apartments over their carports
   (`city_la_apartments`), and on every eighth street a boulevard of one-storey shops behind parapets, with awnings and
-  a pole sign (`city_la_shops`). No works; the parks and the street trees are fan palms, two to a house within 600 m
-  of the road and one out to 1.1 km, so the palms stand over the roofs to the horizon.
+  a pole sign (`city_la_shops`). No works; the parks and the street trees are fan palms, planted a street at a time as
+  Los Angeles plants them: they line the boulevards and about one street in three, half a mile at a time, two to a
+  house within 600 m of the road and one out to 1.1 km, and stand alone on one lot in seven of the rest, so the palms
+  stand over the roofs to the horizon. About 2,000 are in reach at once, most of them in their distant version
+  ([LEARNINGS G54](LEARNINGS.md)).
 - **The city is painted as a city** (kind 3 in `ComicHorizonPaint.cginc`), in two depths: a denser block of lower
   towers 3 km out, paler in the haze, and downtown 2.4 km out in front (`HorizonPlan.Towers`). Each building stands in
   its own slot (1.2 degrees downtown, 0.8 behind; `Layer.Cell`). Most step back as they rise, once or twice, some
@@ -346,7 +349,9 @@ are: a slim trunk ringed with old leaf scars, swelling at the foot and leaning a
 under the head, and a head of pleated fans, each frond on its own stalk, the young ones standing up, the old ones
 drooping. They come in three kinds (`SceneryPlan.PalmKind`): 12, 19 and 24 m, the short ones with the fullest heads and
 skirts. They line the boulevard and stand in the yards; the owner's `palm_tree` model drew as shards at the boulevard's
-distance.
+distance. Each is drawn in three versions: whole to 14 heights (3,280 triangles for the 19 m palm), then with fewer
+sides and fingers (1,200) to 45 heights, then distant (244): a four-sided trunk, a one-band skirt and two-fingered fans
+without stalks.
 `SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier, each plant fading in and out and
 handing over between its versions smoothly (with the level's own trees, bushes and corn); rotors turn, pumpjacks nod and
 the wind farm's lights blink at night. The trees, shrubs and corn are grown models with leaf cards and three

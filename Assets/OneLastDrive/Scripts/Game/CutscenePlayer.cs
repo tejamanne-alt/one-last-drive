@@ -7,10 +7,10 @@ using UnityEngine;
 namespace OneLastDrive.Game
 {
     /// <summary>
-    /// Plays a cutscene as animated comic pages (Story.cs, Cutscenes). Each panel is a live 3D shot of the level, framed
-    /// from the car, snapped into a render texture through the comic post effect, then slid, split or zoomed onto a paper
-    /// page with captions and speech balloons; or a drawn panel: June's sketchbook, her pencil of a page's frame, or Cal's
-    /// watch with her tape under it.
+    /// Plays a cutscene as animated comic pages (Story.cs, Cutscenes), each under its title. Each panel is a live 3D shot
+    /// of the level round the car, or a close-up of Cal or June in their seats against the sky, snapped into a render
+    /// texture through the comic post effect, then slid, split or zoomed onto a paper page with captions and speech
+    /// balloons; or a drawn panel: June's sketchbook, her pencil of a page's frame, or Cal's watch with her tape under it.
     /// Every caption is read by the narrator and every balloon said by its speaker, one after another once the panel has
     /// slid in, and each balloon appears as it's said. A panel holds until its last word, so the voices are never cut
     /// off (owner, 15 Dec 2026: "Complete the whole game, with all sub scenes and voices").
@@ -26,7 +26,6 @@ namespace OneLastDrive.Game
         private int _page;
         private int _panel;
         private float _panelTime;
-        private float _pageTime;
         private int _cue;            // the current panel's voices started so far (its caption, then its balloons)
         private float _cueAt;        // when the next one starts, in panel time
         private Texture2D _route, _pencil;
@@ -61,7 +60,7 @@ namespace OneLastDrive.Game
             if (Done) return;
             var page = _pages[_page];
             if (_panel < page.Panels.Count - 1) _panel++;
-            else if (_page < _pages.Count - 1) { _page++; _panel = 0; _pageTime = 0f; }
+            else if (_page < _pages.Count - 1) { _page++; _panel = 0; }
             else { Skip(); return; }
             StartPanel();
         }
@@ -77,7 +76,6 @@ namespace OneLastDrive.Game
         {
             if (Done) return;
             _panelTime += dt;
-            _pageTime += dt;
             var page = _pages[_page];
             // Snap the shots outside OnGUI: rendering a camera mid-GUI is asking for trouble.
             var pr = PageRect();
@@ -117,11 +115,15 @@ namespace OneLastDrive.Game
 
         private static bool Drawn(string shot) => shot == "sketchbook" || shot.StartsWith("sketch:") || shot.StartsWith("watch:");
 
+        private const float TitleBand = 56f;
+
         private static Rect PageRect()
         {
             float W = ComicGui.Width, H = ComicGui.Height;
-            float pageH = H - 60f, pageW = Mathf.Min(W - 60f, pageH * 1.45f);
-            return new Rect(W * 0.5f - pageW * 0.5f, 30f, pageW, pageH);
+            // A band above the page for its title (it was lettered across the page's top edge, half off the paper:
+            // checker's comic run, 15 Dec 2026).
+            float pageH = H - TitleBand - 30f, pageW = Mathf.Min(W - 60f, pageH * 1.45f);
+            return new Rect(W * 0.5f - pageW * 0.5f, TitleBand, pageW, pageH);
         }
 
         private static Rect PanelRect(Rect pr, ComicPanel p) =>
@@ -134,10 +136,29 @@ namespace OneLastDrive.Game
             _shots.Clear();
             if (_panelCam != null) Object.Destroy(_panelCam.gameObject);
             if (_route != null) Object.Destroy(_route);
+            if (_wheel != null) { Object.Destroy(_wheel.GetComponent<MeshFilter>().sharedMesh); Object.Destroy(_wheel); }
         }
 
         // ------------------------------------------------------------ shots
 
+        // A close-up draws the people and the sky alone, each moved for the moment onto a layer of its own: these two
+        // are free (the game sets no other layer).
+        private const int PeopleLayer = 30, SkyLayer = 31;
+        private readonly List<(GameObject go, int layer)> _lifted = new List<(GameObject, int)>();
+        private GameObject _wheel;
+
+        /// <summary>
+        /// Snaps a live panel: the camera set up for its shot, the scenery queued from there (it is drawn afresh each
+        /// frame, and the drive is stopped), one render through the comic post effect.
+        /// <para>
+        /// The people's shots (cal_driving, june_seat, june_point, june_sketch, two_shot) are close-ups of them in
+        /// their seats against the page's own sky, a little from below, with no car round them and Cal's hands on a
+        /// wheel. The cars are Meshy shells with their glass painted on, so no camera outside one sees in, and inside
+        /// one is only its dark shell (checker's comic run, 15 Dec 2026: "the panel is mostly black louvre lattice",
+        /// "June against a black background with a lattice"; the old camera sat over the windscreen, looking back
+        /// along the roof to the rear window's grille).
+        /// </para>
+        /// </summary>
         private void Shot(ComicPanel p, float w, float h)
         {
             if (_stage == null || _shots.ContainsKey(p)) return;
@@ -148,43 +169,202 @@ namespace OneLastDrive.Game
 
             var view = _stage.PlayerView;
             var t = view.transform;
-            Vector3 pos = t.position, look = t.position + Vector3.up;
-            float fov = 45f;
-            Vector3 Head(CharacterPuppet c) { var hd = c != null ? ModelLibrary.Find(c.transform, "Head") : null; return hd != null ? hd.position + Vector3.up * 0.12f : t.position + Vector3.up * 1.2f; }
             var cal = view.Driver;
             var june = view.Passenger;
-            PuppetPose calPose = cal != null ? cal.Pose : PuppetPose.Drive, junePose = june != null ? june.Pose : PuppetPose.Passenger;
-            switch (p.Shot)
-            {
-                case "road_ahead":
-                    pos = t.position - t.forward * 3f + Vector3.up * 6f; look = t.position + t.forward * 60f + Vector3.up; fov = 50f; break;
-                case "cal_driving":
-                    look = Head(cal); pos = look + t.right * 1.1f + t.forward * 0.9f + Vector3.up * 0.1f; fov = 38f; break;
-                case "june_seat":
-                    look = Head(june); pos = look + t.forward * 1.5f - t.right * 0.5f + Vector3.up * 0.15f; fov = 38f;
-                    if (june != null) june.Pose = PuppetPose.PassengerPoint;
-                    break;
-                case "two_shot":
-                    // Both of them through the windscreen, from just off the bonnet.
-                    look = (Head(cal) + Head(june)) * 0.5f; pos = look + t.forward * 2.3f + Vector3.up * 0.25f; fov = 40f; break;
-                case "car_wide":
-                    pos = t.position + t.right * 9f + t.forward * 4f + Vector3.up * 1.6f; look = t.position + Vector3.up * 0.8f; fov = 42f; break;
-                case "car_rear":
-                    // From behind and a little above, the road running on ahead of the car.
-                    pos = t.position - t.forward * 9f + t.right * 2.5f + Vector3.up * 2.2f; look = t.position + t.forward * 6f + Vector3.up * 0.8f; fov = 44f; break;
-                case "sky_stars":
-                    pos = t.position + Vector3.up * 1.5f; look = pos + Vector3.up * 10f + t.forward * 6f; fov = 70f; break;
-            }
+            string shot = p.Shot;
+            // Someone with no seat in this car: the car instead.
+            if ((shot == "cal_driving" && cal == null) || (shot.StartsWith("june_") && june == null) || (shot == "two_shot" && (cal == null || june == null)))
+                shot = "car_wide";
+            bool close = shot == "cal_driving" || shot.StartsWith("june_") || shot == "two_shot";
+
+            PuppetPose junePose = june != null ? june.Pose : PuppetPose.Passenger;
+            bool juneProp = june != null && june.PropShown;
+            if (june != null && shot == "june_point") june.Pose = PuppetPose.PassengerPoint;
+            if (june != null && shot == "june_sketch") { june.Pose = PuppetPose.PassengerSketch; june.ShowProp(true); }
             if (cal != null) cal.Refresh();
             if (june != null) june.Refresh();
+
+            // The car's frame, level.
+            var fwd = Vector3.ProjectOnPlane(t.forward, Vector3.up).normalized;
+            var right = Vector3.Cross(Vector3.up, fwd);
+            var up = Vector3.up;
+            Vector3 pos = t.position + up * 1.5f, look = pos + fwd;
+            float fov = 45f;
+            switch (shot)
+            {
+                case "road_ahead":
+                    pos = t.position - t.forward * 3f + up * 6f; look = t.position + t.forward * 60f + up; fov = 50f; break;
+                case "skyline":
+                {
+                    // The city across the frame from over the roofs: its towers and its smoke (LandDef's skyline and the
+                    // look's smoke, bearings from north toward east), for "the city is burning" (page 1).
+                    var land = _stage.Def.Land;
+                    var smoke = _stage.Look.Smoke;
+                    float from = land.SkylineFrom, to = land.SkylineTo;
+                    if (smoke.z > 0.5f) { from = to > from ? Mathf.Min(from, smoke.x) : smoke.x; to = Mathf.Max(to, smoke.y); }
+                    if (to <= from) goto case "road_ahead";
+                    float b = (from + to) * 0.5f * Mathf.Deg2Rad;
+                    var dir = new Vector3(Mathf.Sin(b), 0f, Mathf.Cos(b));
+                    pos = t.position - dir * 4f + up * 12f;
+                    look = pos + dir * 100f + up * 12f;   // the horizon a little low, for the smoke's height
+                    fov = VerticalFov(Mathf.Clamp(to - from + 12f, 50f, 90f), w / h);
+                    break;
+                }
+                case "cal_driving":
+                {
+                    var f = Face(cal);
+                    look = f - up * 0.05f; pos = f + fwd * 1.25f + right * 0.55f - up * 0.3f; fov = 30f; break;
+                }
+                case "june_seat":
+                case "june_point":
+                case "june_sketch":
+                {
+                    var f = Face(june);
+                    look = f - up * 0.05f; pos = f + fwd * 1.15f - right * 0.45f - up * 0.25f; fov = 31f; break;
+                }
+                case "two_shot":
+                {
+                    var c = (Face(cal) + Face(june)) * 0.5f;
+                    look = c - up * 0.1f; pos = c + fwd * 1.9f - up * 0.35f; fov = 38f; break;
+                }
+                case "car_wide":
+                    pos = t.position + t.right * 9f + t.forward * 4f + up * 1.6f; look = t.position + up * 0.8f; fov = 42f; break;
+                case "car_rear":
+                    // From behind and a little above, the road running on ahead of the car.
+                    pos = t.position - t.forward * 9f + t.right * 2.5f + up * 2.2f; look = t.position + t.forward * 6f + up * 0.8f; fov = 44f; break;
+                case "sky_stars":
+                    pos = t.position + up * 1.5f; look = pos + up * 10f + t.forward * 6f; fov = 70f; break;
+            }
+
+            if (close)
+            {
+                if (cal != null && (shot == "cal_driving" || shot == "two_shot")) { Lift(cal.gameObject, PeopleLayer); HoldWheel(cal, fwd); }
+                if (june != null && shot != "cal_driving") Lift(june.gameObject, PeopleLayer);
+                if (SkyRig.Instance != null) Lift(SkyRig.Instance.gameObject, SkyLayer);
+                _panelCam.cullingMask = (1 << PeopleLayer) | (1 << SkyLayer);
+            }
+            else _stage.HoldWorld(pos);
             _panelCam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(look - pos, Vector3.up));
             _panelCam.fieldOfView = fov;
             _panelCam.aspect = w / h;
             _panelCam.targetTexture = rt;
             _panelCam.Render();
             _panelCam.targetTexture = null;
-            if (cal != null) cal.Pose = calPose;
-            if (june != null) june.Pose = junePose;
+            _panelCam.cullingMask = ~0;
+            foreach (var (go, layer) in _lifted) if (go != null) go.layer = layer;
+            _lifted.Clear();
+            if (_wheel != null) _wheel.SetActive(false);
+            if (june != null) { june.Pose = junePose; june.ShowProp(juneProp); }
+        }
+
+        /// <summary>About eye height: the head bone (the top of the neck) and a little.</summary>
+        private static Vector3 Face(CharacterPuppet c)
+        {
+            var hd = ModelLibrary.Find(c.transform, "Head");
+            return hd != null ? hd.position + Vector3.up * 0.08f : c.transform.position + Vector3.up * 1.2f;
+        }
+
+        private static float VerticalFov(float horizontal, float aspect) =>
+            2f * Mathf.Atan(Mathf.Tan(horizontal * 0.5f * Mathf.Deg2Rad) / aspect) * Mathf.Rad2Deg;
+
+        private void Lift(GameObject root, int layer)
+        {
+            foreach (var tr in root.GetComponentsInChildren<Transform>(true))
+            {
+                _lifted.Add((tr.gameObject, tr.gameObject.layer));
+                tr.gameObject.layer = layer;
+            }
+        }
+
+        /// <summary>
+        /// A steering wheel in Cal's hands, held at ten and two: its rim through both palms, leaning back toward him as a
+        /// wheel does. The cars have no insides, so the close-ups bring their own (else his hands grip the air).
+        /// </summary>
+        private void HoldWheel(CharacterPuppet cal, Vector3 fwd)
+        {
+            if (!cal.Palms(out var l, out var r)) return;
+            if (_wheel == null) _wheel = Wheel(_panelCam.transform.parent);
+            float rad = Mathf.Clamp(Vector3.Distance(l, r) * 0.577f, 0.16f, 0.22f);   // ten and two: 60 degrees off the top
+            var axis = (-fwd + Vector3.up * 0.55f).normalized;
+            var wheelUp = Vector3.ProjectOnPlane(Vector3.up, axis).normalized;
+            _wheel.transform.SetPositionAndRotation((l + r) * 0.5f - wheelUp * rad * 0.5f, Quaternion.LookRotation(axis, wheelUp));
+            _wheel.transform.localScale = Vector3.one * (rad / WheelRadius);
+            _wheel.SetActive(true);
+            Lift(_wheel, PeopleLayer);
+        }
+
+        private const float WheelRadius = 0.19f;
+
+        /// <summary>A plain late-sixties wheel: a thin black rim, three steel spokes, a hub. ComicToon, flat colours.</summary>
+        private static GameObject Wheel(Transform parent)
+        {
+            var v = new List<Vector3>();
+            var c = new List<Color32>();
+            var tris = new List<int>();
+            void Ring(float major, float minor, int seg, int sides, Color32 col)
+            {
+                int b = v.Count;
+                for (int i = 0; i <= seg; i++)
+                {
+                    float a = i * Mathf.PI * 2f / seg;
+                    var centre = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
+                    for (int j = 0; j <= sides; j++)
+                    {
+                        float q = j * Mathf.PI * 2f / sides;
+                        v.Add(centre * (major + minor * Mathf.Cos(q)) + Vector3.forward * (minor * Mathf.Sin(q)));
+                        c.Add(col);
+                    }
+                }
+                for (int i = 0; i < seg; i++)
+                    for (int j = 0; j < sides; j++)
+                    {
+                        int a0 = b + i * (sides + 1) + j, a1 = a0 + sides + 1;
+                        tris.Add(a0); tris.Add(a1); tris.Add(a0 + 1);
+                        tris.Add(a0 + 1); tris.Add(a1); tris.Add(a1 + 1);
+                    }
+            }
+            void Bar(Vector3 from, Vector3 to, float half, Color32 col)
+            {
+                var d = (to - from).normalized;
+                var s = Vector3.Cross(d, Vector3.forward) * half;
+                var n = Vector3.forward * half * 0.6f;
+                int b = v.Count;
+                foreach (var e in new[] { from, to })
+                    foreach (var k in new[] { -s - n, s - n, s + n, -s + n }) { v.Add(e + k); c.Add(col); }
+                for (int i = 0; i < 4; i++)
+                {
+                    int j = (i + 1) % 4;
+                    tris.Add(b + i); tris.Add(b + 4 + i); tris.Add(b + j);
+                    tris.Add(b + j); tris.Add(b + 4 + i); tris.Add(b + 4 + j);
+                }
+            }
+            var rim = new Color32(0x22, 0x1E, 0x1C, 255);
+            var steel = new Color32(0x8A, 0x86, 0x80, 255);
+            Ring(WheelRadius, 0.016f, 40, 8, rim);
+            Ring(0.035f, 0.02f, 16, 6, steel);
+            foreach (float deg in new[] { 0f, 180f, 270f })
+            {
+                var d = new Vector3(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad), 0f);
+                Bar(d * 0.04f, d * (WheelRadius - 0.01f), 0.012f, steel);
+            }
+            var mesh = new Mesh { name = "OLD_Wheel" };
+            mesh.SetVertices(v);
+            mesh.SetColors(c);
+            var uv = new List<Vector2>(v.Count);
+            var part = new List<Vector2>(v.Count);
+            for (int i = 0; i < v.Count; i++) { uv.Add(new Vector2(0.0625f, 0.9375f)); part.Add(Vector2.zero); }   // the atlas's flat cell; part 0
+            mesh.SetUVs(0, uv);
+            mesh.SetUVs(1, part);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            var go = new GameObject("Panel wheel");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            ComicMaterials.ApplyDefault(mr);
+            go.SetActive(false);
+            return go;
         }
 
         // ------------------------------------------------------------ drawing
@@ -199,8 +379,8 @@ namespace OneLastDrive.Game
             var pr = PageRect();
             ComicGui.Rect(new Rect(0, 0, W, H), new Color(0.12f, 0.1f, 0.14f));
             ComicGui.PaperPanel(pr, 3f);
-            if (!string.IsNullOrEmpty(page.Title) && _pageTime < 2.5f)
-                ComicGui.Lettering(new Vector2(pr.center.x, pr.y - 4f), page.Title.ToUpperInvariant(), 40, ComicGui.Caption, -2f, 3f);
+            if (!string.IsNullOrEmpty(page.Title))
+                ComicGui.Lettering(new Vector2(pr.center.x, TitleBand * 0.5f), page.Title.ToUpperInvariant(), 40, ComicGui.Caption, -2f, 3f);
 
             for (int i = 0; i <= _panel && i < page.Panels.Count; i++)
             {

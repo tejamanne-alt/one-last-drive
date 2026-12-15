@@ -17,14 +17,22 @@ each page's Story and After the page in [NINE_LEVELS.md](NINE_LEVELS.md). Every 
 A run with a Bond under a page's `MinBond` doesn't see that page (`Cutscenes.For`). Only the post-credits page has one.
 
 `Game/CutscenePlayer.cs` plays the pages:
-- **The page.** Panels slide, zoom or fade onto a paper page. Each live panel is a 3D shot of the level's stage, made
-  through the comic post effect. The shots are:
+- **The page.** Panels slide, zoom or fade onto a paper page, under the page's title in a band above it. Each live
+  panel is a 3D shot of the level's stage, made through the comic post effect. The shots round the car are:
   - `road_ahead`: the road ahead of the car;
-  - `cal_driving` and `june_seat`: each of them in close-up;
-  - `two_shot`: both of them through the windscreen;
+  - `skyline`: the city across the frame from over the roofs, its towers and its smoke (page 1's "the city is
+    burning"), at the bearings of the land's skyline and the look's smoke;
   - `car_wide`: the car from the side;
   - `car_rear`: the car from behind, the road running on ahead;
   - `sky_stars`: the sky.
+- **The close-ups.** `cal_driving`, `june_seat` (in her page's pose), `june_point`, `june_sketch` (drawing, her
+  sketchbook out) and `two_shot` show the people in their seats, a little from below, against the page's own sky,
+  with no car round them and Cal's hands on a wheel. The cars are Meshy shells with their glass painted on, so no
+  camera outside one sees in, and inside one there is only its dark shell. The first close-ups looked at the car's
+  roof and its rear window's grille, and at June against the black inside of the shell (the checker's comic run of
+  15 Dec 2026). The panel camera draws only the people and the sky, each moved for the moment onto a layer of its
+  own (30 and 31), and the drive's scenery is queued from the camera for every other shot, since it is drawn afresh
+  each frame and the drive is stopped (without it the panels had bare land: no city on page 1).
 - **Drawn panels.** Some panels are drawn, not filmed:
   - `sketch:N`: June's pencil of page N's frame, taken from the colour script's pencil sheet, on a sketchbook leaf set
     a little crooked;
@@ -84,6 +92,7 @@ A run with a Bond under a page's `MinBond` doesn't see that page (`Cutscenes.For
 
 ## Not yet seen in Unity
 
-The comic pages and the voices were written and checked in the cloud: the sims pass, the clips were heard back by
-Whisper, and the code compiles against Unity's libraries. Nobody has yet watched the pages play in Unity: the new
-shots (`two_shot`, `car_rear`), the drawn panels, or the voices with the balloons appearing as they're said.
+The comic pages and the voices were written and checked in the cloud, and the checker's Unity run of pages 1 and 2
+(build 6f62b4e) found the layout, timing and clips right. It also found the close-ups showing no Cal, page 1's
+burning city as an empty road, and each title half off the page; those fixes (the close-ups, `skyline`, the scenery
+queued for the panel camera, the title band) are not yet seen in Unity.

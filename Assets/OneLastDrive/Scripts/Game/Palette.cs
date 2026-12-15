@@ -89,12 +89,15 @@ namespace OneLastDrive.Game
                 // patches, pale caliche flats; red rock, and red-brown cliffs on the horizon going blue far off. No rows.
                 // (The first preview, 1 Dec 2026, lit these to an orange and the cliffs to a pink, #E98470 against frame
                 // 8's #875853: the hard sun needs darker ground. Darker again after the Unity check the same day, whose
-                // panel's ground measured L* 63 against frame 8's 23 and had no depth.)
-                Crop(OneLastDrive.Core.Crop.Scrub, "#6C523E", "#34361F", 0f, 1f);
-                Crop(OneLastDrive.Core.Crop.RedDirt, "#784430", "#5E3828", 0f, 0.35f);
-                Crop(OneLastDrive.Core.Crop.Fallow, "#82684E", "#44432A", 0f, 0.6f);
-                c.Verge = Hex("#725440"); c.VergeMottle = 0.4f; c.Gravel = Hex("#8A725E"); c.Margin = Hex("#6C523E");
-                c.Lawn = Hex("#6A7040"); c.Lot = Hex("#927A64"); c.Wild = Hex("#6A4232");   // red-brown rock, not a pure red
+                // panel's ground measured L* 63 against frame 8's 23 and had no depth.) Each two-fifths of the way to a
+                // warm grey as light, a dust over it: page 8's grade (saturation 1.12, contrast 1.22, for the red rock and
+                // the saguaros) took the open ground to a near pure orange in Unity, #915118 from the high camera at
+                // 1500 m (checker, batch85 at 6f62b4e, 15 Dec 2026), where desert soil in a hard sun is a dusty brown.
+                Crop(OneLastDrive.Core.Crop.Scrub, "#665345", "#343425", 0f, 1f);
+                Crop(OneLastDrive.Core.Crop.RedDirt, "#634B40", "#4F3D34", 0f, 0.35f);
+                Crop(OneLastDrive.Core.Crop.Fallow, "#7C6957", "#444131", 0f, 0.6f);
+                c.Verge = Hex("#6B5648"); c.VergeMottle = 0.4f; c.Gravel = Hex("#857364"); c.Margin = Hex("#665345");
+                c.Lawn = Hex("#6A7040"); c.Lot = Hex("#8D7B6A"); c.Wild = Hex("#60453A");   // red-brown rock, not a pure red
                 c.Silhouettes = new[] { Hex("#8A4A36"), Hex("#985A48"), Hex("#8E6E72") };
             }
             else if (style == LandStyle.Coast)
