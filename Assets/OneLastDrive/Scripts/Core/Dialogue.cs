@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace OneLastDrive.Core
 {
-    public enum Speaker { Cal, June, Kessler, Radio, Saint, Narrator, Bishop }   // Bishop: the Mojave Syndicate's, on the radio (pages 8, 9)
+    public enum Speaker { Cal, June, Kessler, Radio, Saint, Narrator, Bishop, Park }   // Bishop: the Mojave Syndicate's, on the radio (pages 8, 9); Park: the boat, on the radio (the end)
 
     public sealed class DialogueChoice
     {
@@ -28,7 +28,10 @@ namespace OneLastDrive.Core
         public List<DialogueChoice> Choices;
         public string Action;       // "constellation:Lyra", "stop", "photo"... for the view
 
-        public float AutoDuration => Duration > 0f ? Duration : MathX.Clamp(1.4f + Text.Length * 0.055f, 2f, 7f);
+        /// <summary>How long the line stays: its own Duration, or as long as its words take to read, and never shorter
+        /// than its voiced clip with a breath after it (Voicing).</summary>
+        public float AutoDuration =>
+            MathX.Max(Duration > 0f ? Duration : MathX.Clamp(1.4f + Text.Length * 0.055f, 2f, 7f), Voicing.Length(Who, Text) + 0.4f);
     }
 
     public sealed class Conversation
@@ -82,6 +85,19 @@ namespace OneLastDrive.Core
         }
 
         public bool Has(string key) => _lines.ContainsKey(key);
+
+        /// <summary>Drops a speaker's lines: on page 1 June says nothing at all (docs/STORY.md).</summary>
+        public BarkBank Without(Speaker who)
+        {
+            foreach (var list in _lines.Values) list.RemoveAll(l => l.Who == who);
+            return this;
+        }
+
+        /// <summary>Every line in the bank (tools/voices dumps them to be voiced).</summary>
+        public IEnumerable<DialogueLine> All
+        {
+            get { foreach (var list in _lines.Values) foreach (var l in list) yield return l; }
+        }
 
         /// <summary>Picks the next eligible line for the key, rotating so lines don't repeat back to back.</summary>
         public DialogueLine Pick(string key, float bond, float now, float cooldown)
@@ -171,17 +187,22 @@ namespace OneLastDrive.Core
                 if (bond < l.MinBond || bond > l.MaxBond) continue;
                 if (l.IfFlag != null && (HasFlag == null || !HasFlag(l.IfFlag))) continue;
                 if (l.IfNotFlag != null && HasFlag != null && HasFlag(l.IfNotFlag)) continue;
-                CurrentLine = l;
-                LineTime = 0f;
-                _choiceMade = false;
-                _choiceShownTime = 0f;
-                if (l.SetFlag != null) SetFlag?.Invoke(l.SetFlag);
-                if (l.Bond > 0f) AddBond?.Invoke(l.Bond, "line");
-                Emit?.Invoke(new SimEvent(SimEventType.Line, default, l.AutoDuration, (int)l.Who, l.Text));
-                if (l.Choices != null && l.Choices.Count > 0)
-                    Emit?.Invoke(new SimEvent(SimEventType.Choices, default, ChoiceTimeout, l.Choices.Count, l.Text));
+                Show(l);
                 return;
             }
+        }
+
+        private void Show(DialogueLine l)
+        {
+            CurrentLine = l;
+            LineTime = 0f;
+            _choiceMade = false;
+            _choiceShownTime = 0f;
+            if (l.SetFlag != null) SetFlag?.Invoke(l.SetFlag);
+            if (l.Bond > 0f) AddBond?.Invoke(l.Bond, "line");
+            Emit?.Invoke(new SimEvent(SimEventType.Line, default, l.AutoDuration, (int)l.Who, l.Text));
+            if (l.Choices != null && l.Choices.Count > 0)
+                Emit?.Invoke(new SimEvent(SimEventType.Choices, default, ChoiceTimeout, l.Choices.Count, l.Text));
         }
 
         private void End()
@@ -203,7 +224,10 @@ namespace OneLastDrive.Core
             if (ch.Bond > 0f) AddBond?.Invoke(ch.Bond, "choice");
             if (ch.SetFlag != null) SetFlag?.Invoke(ch.SetFlag);
             Emit?.Invoke(new SimEvent(SimEventType.ChoiceMade, default, ch.Bond, index, ch.Text));
-            Advance(ch.Next);
+            // Cal says the answer you picked before the talk goes on (owner, 15 Dec 2026: "with all sub scenes and
+            // voices"): a line of his own, not in the conversation, that then carries on where the choice would have.
+            if (Voicing.Said(ch.Text)) Show(new DialogueLine { Who = Speaker.Cal, Text = ch.Text, Next = ch.Next });
+            else Advance(ch.Next);
         }
 
         /// <summary>Skips ahead to the next line (tap to continue).</summary>

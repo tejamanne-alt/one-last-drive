@@ -1,0 +1,89 @@
+# The story's comic pages
+
+The owner asked on 15 Dec 2026: "Complete the whole game, with all sub scenes and voices". The sub scenes are the
+comic pages between the pages of the road. They follow the story's beats in [GDD.md](GDD.md) ("Cutscene beats") and
+each page's Story and After the page in [NINE_LEVELS.md](NINE_LEVELS.md). Every word on them is spoken
+([AUDIO.md](AUDIO.md#voiced-lines)).
+
+## How they play
+
+`GameFlow` plays a page's comic pages in this order:
+
+1. The page before the road (`l{n}_intro`).
+2. The page is driven, and it ends in its panel ([PAGES.md](PAGES.md)).
+3. The page after the road (`l{n}_outro`), which carries the hours between this page and the next.
+4. The safe stop, if there is one, then the next page's `l{n+1}_intro`.
+
+A run with a Bond under a page's `MinBond` doesn't see that page (`Cutscenes.For`). Only the post-credits page has one.
+
+`Game/CutscenePlayer.cs` plays the pages:
+- **The page.** Panels slide, zoom or fade onto a paper page. Each live panel is a 3D shot of the level's stage, made
+  through the comic post effect. The shots are:
+  - `road_ahead`: the road ahead of the car;
+  - `cal_driving` and `june_seat`: each of them in close-up;
+  - `two_shot`: both of them through the windscreen;
+  - `car_wide`: the car from the side;
+  - `car_rear`: the car from behind, the road running on ahead;
+  - `sky_stars`: the sky.
+- **Drawn panels.** Some panels are drawn, not filmed:
+  - `sketch:N`: June's pencil of page N's frame, taken from the colour script's pencil sheet, on a sketchbook leaf set
+    a little crooked;
+  - `watch:N@HH:MM`: Cal's watch with its hands at that time, and June's strip of tape under it reading N, the hours
+    left to sunset on Sunday;
+  - `sketchbook`: her last drawing of the whole road, Chicago to the sea, with the watch and its tape at 0 in the
+    corner.
+- **The voices.** Each panel slides in, then its caption is read by the narrator and its balloons are said by their
+  speakers, one after another. Each balloon appears as it's said, so the words are never read ahead of the voice. A
+  panel holds until its last word, or for its `Hold` time if that is longer. A tap moves on and cuts the voice.
+- **Radio.** A voice heard over the radio (`Say(..., radio: true)`) has a pale-blue balloon with its tail pointing up
+  and out to the set, and its clip is made through the radio.
+
+## The rules the pages keep
+
+- **Nothing is said twice.** The beats played in the car stay there: Kessler's call on the Skyway, the photograph,
+  the stars, "Will we make it?", "18:29. The boat is still there." The comic pages fill the hours between them.
+- **June is silent until page 2's panel.** Her first words are "You drive like a grandma." at the end of page 2, so
+  she has no balloon on the pages before it. A test checks this (`EveryPageHasItsComicPages`).
+- **The last page answers the first words.** On the post-credits page, years later, Cal says June's first words back
+  to her.
+
+## The pages
+
+| Id | Title | Where and when | What happens |
+| --- | --- | --- | --- |
+| `l1_intro` | The Find | Chicago, Friday 9 October | The city burning. Kessler finds the girl whose blood stops the virus: "Her name is June. She's ten." |
+| `l1_intro` | The Hire | An underground garage | Kessler hires the city's best driver. "I don't do kids." Then he sees the kid and her sketchbook: "...Get in the car, kid." VRRRM. |
+| `l1_outro` | Pontiac | Friday night | The long way round the city. Cal sleeps six hours at the Pontiac diner; June draws (`sketch:1`). |
+| `l2_intro` | Silence | Pontiac, Saturday 06:45 | The tank nearly dry, the dead in the car park. "Morning." Not a word back. "Suit yourself." |
+| `l2_outro` | First Words | I-55 south | Now she's started, she doesn't stop: "And you hold the wheel like it owes you money." "It does." Then the rain. |
+| `l3_intro` | The road eats itself | The Chain of Rocks, Saturday 10:00 | "One lane, a mile long, and a bend in the middle." "Is it safe?" "It's standing." |
+| `l3_outro` | Missouri | Saturday, 10:45 to 16:00 | The Stallion limps across Missouri. Kessler on the radio: the storm chasers left a car at Catoosa. The sky over Oklahoma turns green. |
+| `l4_intro` | Lightning sight | Catoosa, Saturday 16:00 | A supercell on the dryline. "The sky's the wrong colour." "That's hail. Or worse." |
+| `l4_outro` | After the storm | I-40 west | Racing the sunset. Neither mentions her hand on his arm; she draws the storm instead (`sketch:4`). |
+| `l5_intro` | Tail-whip | Shamrock, Saturday 19:20 | On fumes in the last light. "There's a station in Shamrock. If it's still standing." "I'll watch the mirrors." |
+| `l5_outro` | The Photograph | Past Amarillo | The Kestrel on its rims. Cal puts the photo back in the visor and doesn't hide it. June draws the station, a girl with a frown in the corner (`sketch:5`). |
+| `l6_intro` | Lights off | A barn near Adrian, 22:15 | The only thing in it that runs: a 1949 convertible. "The roof comes OFF?" |
+| `l6_outro` | The Constellations | Into New Mexico | The names of the stars and the gears. Kessler breaking up: "Bishop's people... they know what she is... Albuquerque..." (`sketch:6`). |
+| `l7_intro` | Hunted | Old Town, Sunday 02:30 | Searchlights in every lane. "They're looking for me." "Lights off. We go wall to wall." |
+| `l7_outro` | Radio Silence | I-40 west at dawn | No more Kessler, just the tape: 15 (`watch:15@06:45`). The Syndicate holds the interstate past Flagstaff, so Cal turns south. "Does a supercar have cup holders?" "Not this one." |
+| `l8_intro` | The watch | I-17, Sunday 11:15 | Down off the plateau into the desert. The tape says 7 (`watch:7@11:15`). "Hold on to something. It's downhill from here." |
+| `l8_outro` | The desert | Phoenix to Blythe | I-10 west. Bishop's people hold the Colorado River bridge, so it's the old road through Blythe (`sketch:8`). |
+| `l9_intro` | Hand-off | San Bernardino, 16:45 | The Stratos dies at a dead dealership. On the lot, a Vance Thoroughbred: "Then I'll finish in one." June makes the tape 2 (`watch:2@16:45`). |
+| `l9_outro` | The Pier | The end of the pier | Dr. Park's crew kept the boat: "June Okafor? We've been waiting a long time for you." "Are you coming?" "Somebody has to drive you home after." June's last drawing, the tape at 0 (`sketchbook`). |
+| `l9_outro` | Years later | Bond 75 and up | June, grown, drives Cal down the coast. "You drive like a grandma." She grins: "A fast one." |
+
+## Changing a page
+
+1. Edit `Cutscenes` in `Core/Story.cs`. A panel is
+   `p.Panel(shot, x, y, w, h, motion, caption, hold)`, and its balloons are `.Say(who, text, shout, radio)`.
+2. Voice the new words: `dotnet run --project tools/voices/script -c Release -- tools/voices/lines.tsv`, then
+   `voices.py` and `check.py --retake` ([tools/voices/README.md](../tools/voices/README.md)). A line without a clip still
+   plays, as the speaker's old syllable blips, so a missing clip is heard, never silent.
+3. Run the sims: `EveryPageHasItsComicPages` checks that every page has both its comic pages and that June stays
+   silent before page 2's panel.
+
+## Not yet seen in Unity
+
+The comic pages and the voices were written and checked in the cloud: the sims pass, the clips were heard back by
+Whisper, and the code compiles against Unity's libraries. Nobody has yet watched the pages play in Unity: the new
+shots (`two_shot`, `car_rear`), the drawn panels, or the voices with the balloons appearing as they're said.

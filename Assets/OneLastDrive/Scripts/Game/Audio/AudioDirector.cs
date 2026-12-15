@@ -111,6 +111,8 @@ namespace OneLastDrive.Game.Audio
         private float _radioEpoch;
         private float _windTarget, _windPitch = 1f;
         private List<VoiceBlip> _blips;
+        private readonly Queue<AudioClip> _said = new Queue<AudioClip>();   // a voiced line's clips still to play
+        private float _saidNext;
         private int _blipIdx;
         private float _voiceStart;
         private Speaker _voiceSpeaker;
@@ -187,6 +189,8 @@ namespace OneLastDrive.Game.Audio
             _radioFx = NewSource("RadioFx", false, 0f);
             _voiceSource = NewSource("Voice", false, 0f);
             _voiceSource.priority = 32;
+            var lengths = Resources.Load<TextAsset>("Voices/lengths");
+            Voicing.Load(lengths != null ? lengths.text : null);   // a line on screen lasts as long as it takes to say
             _uiSource = NewSource("UI", false, 0f, true);
             for (int i = 0; i < Sfx2DCount; i++) _sfx2D[i] = NewSource("Sfx2D_" + i, false, 0f);
             for (int i = 0; i < Sfx3DCount; i++) _sfx3D[i] = NewSource("Sfx3D_" + i, false, 1f);
@@ -532,7 +536,7 @@ namespace OneLastDrive.Game.Audio
         public void Pause(bool paused)
         {
             AudioListener.pause = paused;
-            if (paused) _blips = null;
+            if (paused) StopVoice();
         }
 
         // ================================================================ music
@@ -656,10 +660,25 @@ namespace OneLastDrive.Game.Audio
 
         // ================================================================ voices
 
-        /// <summary>Plays a speaker's syllable blips for a line of dialogue. A new line cuts off the last one.</summary>
+        /// <summary>
+        /// Says a line of dialogue (owner, 15 Dec 2026: "Complete the whole game, with all sub scenes and voices"): its
+        /// recorded clip (Resources/Voices, made by tools/voices), or a line made up at run time from its sentences' clips
+        /// (the watch read aloud: "11:42." then "Right on it."), or, with neither, the speaker's syllable blips. A new line
+        /// cuts off the last one.
+        /// </summary>
         public void Voice(Speaker who, string text)
         {
-            if (string.IsNullOrEmpty(text) || !_voices.TryGetValue(who, out var grains) || grains == null) return;
+            StopVoice();
+            if (!Voicing.Speakable(text)) return;
+            var clips = Clips(who, text);
+            if (clips != null)
+            {
+                foreach (var c in clips) _said.Enqueue(c);
+                _saidNext = Time.unscaledTime;
+                Duck(0.45f, Voicing.Length(who, text) + 0.3f);
+                return;
+            }
+            if (!_voices.TryGetValue(who, out var grains) || grains == null) return;
             _blips = VoiceScript.Build(who, text, Hash(text));
             _blipIdx = 0;
             _voiceStart = Time.unscaledTime;
@@ -668,8 +687,38 @@ namespace OneLastDrive.Game.Audio
             Duck(0.25f, len);
         }
 
+        public void StopVoice()
+        {
+            _blips = null;
+            _said.Clear();
+            if (_voiceSource != null) _voiceSource.Stop();
+        }
+
+        private static List<AudioClip> Clips(Speaker who, string text)
+        {
+            var whole = Resources.Load<AudioClip>("Voices/" + Voicing.Key(who, text));
+            if (whole != null) return new List<AudioClip> { whole };
+            var parts = Voicing.Sentences(text);
+            if (parts.Count < 2) return null;
+            var list = new List<AudioClip>();
+            foreach (var s in parts)
+            {
+                var c = Resources.Load<AudioClip>("Voices/" + Voicing.Key(who, s));
+                if (c == null) return null;
+                list.Add(c);
+            }
+            return list;
+        }
+
         private void UpdateVoice(float now)
         {
+            if (_said.Count > 0 && now >= _saidNext)
+            {
+                var clip = _said.Dequeue();
+                _voiceSource.pitch = 1f;
+                _voiceSource.PlayOneShot(clip, _sfxVol);
+                _saidNext = now + clip.length + Voicing.Gap;
+            }
             if (_blips == null) return;
             if (!_voices.TryGetValue(_voiceSpeaker, out var grains)) { _blips = null; return; }
             float t = now - _voiceStart;

@@ -338,7 +338,6 @@ namespace OneLastDrive.Core
         public List<ShotDef> Shots = new List<ShotDef>();
         public string SafeStopName;
         public string IntroCaption;
-        public string OutroCutscene;
         public List<string> RadioStations = new List<string>();
 
         public bool IsLeisure => Type == LevelType.Leisure;

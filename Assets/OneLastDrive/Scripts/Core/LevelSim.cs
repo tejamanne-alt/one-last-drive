@@ -971,6 +971,16 @@ namespace OneLastDrive.Core
             Gangs.SpawnWave(new GangWave { FromAhead = false, SpawnGap = 70f, Units = { GangRole.Raider, GangRole.Raider }, Announce = "They've seen us!" });
         }
 
+        /// <summary>June counting from the lightning to its thunder (page 4), by whole seconds.</summary>
+        public static readonly string[] Counts = { "One!", "One... two.", "One... two... three.", "One... two... three... four." };
+
+        /// <summary>What June says after the watch's time (page 8): ahead, on it, behind, losing it. Each is voiced on its
+        /// own, after the time's own clip (Voicing.Sentences).</summary>
+        public static readonly string[] WatchCalls = { "We're ahead of it.", "Right on it.", "We're behind.", "We're losing it, Cal." };
+
+        /// <summary>The watch's time as June reads it: "11:42."</summary>
+        public static string WatchClock(int min) => $"{min / 60}:{min % 60:00}.";
+
         /// <summary>The watch (page 8): the page's time so far, carried over a restart from its checkpoint.</summary>
         public float WatchTime => Progress.WatchAt + Time - _watchSince;
 
@@ -987,8 +997,8 @@ namespace OneLastDrive.Core
             var w = Def.Watch;
             float late = Late(mainS);
             int min = w.StartMin + (int)(w.SpanMin * WatchTime / (Def.EndMainS / w.Pace));
-            string say = late < -8f ? ". We're ahead of it." : late < 8f ? ". Right on it." : late < w.Slack ? ". We're behind." : ". We're losing it, Cal.";
-            Dialogue.PlayBark(new DialogueLine { Who = Speaker.June, Text = $"{min / 60}:{min % 60:00}" + say });
+            string say = WatchCalls[late < -8f ? 0 : late < 8f ? 1 : late < w.Slack ? 2 : 3];
+            Dialogue.PlayBark(new DialogueLine { Who = Speaker.June, Text = WatchClock(min) + " " + say });
             Progress.WatchAt = WatchTime;
             _watchSince = Time;
         }
@@ -1117,7 +1127,7 @@ namespace OneLastDrive.Core
                     _thunderAt = Time + delay;
                     int count = (int)System.Math.Round(delay);
                     if (!Dialogue.Busy)
-                        Dialogue.PlayBark(new DialogueLine { Who = Speaker.June, Text = count <= 1 ? "One!" : count == 2 ? "One... two." : count == 3 ? "One... two... three." : "One... two... three... four." });
+                        Dialogue.PlayBark(new DialogueLine { Who = Speaker.June, Text = Counts[MathX.Clamp(count, 1, Counts.Length) - 1] });
                     _flashes++;
                     _nextFlash = Time + Def.LightningEvery * rng.Range(0.7f, 1.3f);
                 }

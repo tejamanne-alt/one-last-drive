@@ -163,7 +163,7 @@ namespace OneLastDrive.Game
             _session = new DriveSession(def, run, 0f, _cam, _post, _sky, _input, false);
             AudioDirector.Instance?.SetMusic(def.Silent ? MusicMode.None : def.IsLeisure ? MusicMode.Leisure : MusicMode.Cutscene, 0.4f);
             AudioDirector.Instance?.SetRadio(-1);
-            var pages = Cutscenes.Get("l" + number + "_intro");
+            var pages = Cutscenes.For("l" + number + "_intro", run.Bond);
             if (pages != null) { _cutscene = new CutscenePlayer(pages, _session, transform); Go(State.Intro); }
             else BeginDriving();
         }
@@ -200,9 +200,8 @@ namespace OneLastDrive.Game
 
         private void LevelComplete()
         {
-            var def = _session.Def;
             AudioDirector.Instance?.StopEngine();
-            var pages = Cutscenes.Get(def.OutroCutscene);
+            var pages = Cutscenes.For("l" + _level + "_outro", _session.Sim.Run.Bond);
             if (pages != null) { _cutscene = new CutscenePlayer(pages, _session, transform); Go(State.Outro); AudioDirector.Instance?.SetMusic(MusicMode.Cutscene, 0.5f); }
             else AfterOutro();
         }
@@ -457,6 +456,16 @@ namespace OneLastDrive.Game
 
         private Texture2D _spreadColour, _spreadPencil;
 
+        /// <summary>The colour-script frame a page sits in (pages 5 and 6 swap frames).</summary>
+        public static int Frame(int page) => page == 5 ? 6 : page == 6 ? 5 : page;
+
+        /// <summary>A frame's own part of the 1536x1024 colour-script sheet, inside its black gutters.</summary>
+        public static Rect FrameUv(int frame)
+        {
+            int col = (frame - 1) % 3, row = (frame - 1) / 3;
+            return new Rect((col * 512f + 8f) / 1536f, 1f - ((row + 1) * 341.3f - 6f) / 1024f, 496f / 1536f, 329f / 1024f);
+        }
+
         /// <summary>
         /// The spread (docs/NINE_LEVELS.md: "The menu is the spread. The 3x3 colour script is the level select, the save
         /// file and the trophy case."): each page in its frame's place on the colour script (pages 5 and 6 swap frames),
@@ -480,12 +489,11 @@ namespace OneLastDrive.Game
             int drawn = 0, ticks = 0, chosen = -1;
             for (int page = 1; page <= 9; page++)
             {
-                int frame = page == 5 ? 6 : page == 6 ? 5 : page;
+                int frame = Frame(page);
                 int col = (frame - 1) % 3, row = (frame - 1) / 3;
                 var cell = new Rect(grid.x + col * gw / 3f, grid.y + row * gh / 3f, gw / 3f, gh / 3f);
                 var r = new Rect(cell.x + 6f, cell.y + 6f, cell.width - 12f, cell.height - 12f);
-                // The frame's own part of the 1536x1024 sheet, inside its black gutters.
-                var uv = new Rect((col * 512f + 8f) / 1536f, 1f - ((row + 1) * 341.3f - 6f) / 1024f, 496f / 1536f, 329f / 1024f);
+                var uv = FrameUv(frame);
                 int t = _save.Ticks != null && page < _save.Ticks.Length ? _save.Ticks[page] : 0;
                 if (t > 0) { drawn++; ticks += t; }
                 bool sel = _menuIndex == frame - 1;

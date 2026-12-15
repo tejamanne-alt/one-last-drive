@@ -293,6 +293,24 @@ namespace OneLastDrive.EditorTools
             }
         }
 
+        // The voiced lines (tools/voices): about 500 short mono clips. Kept compressed in memory and decoded as they play,
+        // so all of them together cost a few MB, not the tens a decompressed load would.
+        private void OnPreprocessAudio()
+        {
+            string p = assetPath.Replace('\\', '/');
+            if (!p.Contains("OneLastDrive/Resources/Voices/")) return;
+            var ai = (AudioImporter)assetImporter;
+            ai.forceToMono = true;
+            ai.loadInBackground = false;
+            ai.defaultSampleSettings = new AudioImporterSampleSettings
+            {
+                loadType = AudioClipLoadType.CompressedInMemory,
+                compressionFormat = AudioCompressionFormat.Vorbis,
+                quality = 0.6f,
+                sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate,
+            };
+        }
+
         private void OnPreprocessTexture()
         {
             string p = assetPath.Replace('\\', '/');

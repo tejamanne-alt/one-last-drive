@@ -7,7 +7,7 @@ Read this before changing anything. Each entry is something that went wrong, or 
 - **The rule** to follow from now on;
 - **Covers**, when the fix reached only some cars, characters or pages: what it reached and what it didn't, so it can be carried to the rest.
 
-Add a new entry whenever something has to be fixed, reverted or redone, in the same commit as the fix. The rules at the top are the ones broken most often or at the highest cost. The sources are the commits of 27 Nov to 14 Dec 2026 and the Unity checks written up in the docs.
+Add a new entry whenever something has to be fixed, reverted or redone, in the same commit as the fix. The rules at the top are the ones broken most often or at the highest cost. The sources are the commits of 27 Nov to 15 Dec 2026 and the Unity checks written up in the docs.
 
 How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](SIDE_ON.md), [PAGES.md](PAGES.md).
 
@@ -755,6 +755,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - Rule: build only the models you changed (`--only`). Rebuild a whole kit only to change them all, and look at every
   file it changed before you commit it.
 
+**E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
+- *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
+- *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.
+- *Fix:* both are found by number (`Cutscenes.For`, with `MinBond` for the post-credits page), the field is gone, the old pages are rewritten, and every page has both ([STORY.md](STORY.md)). `CoreTests.EveryPageHasItsComicPages` checks all nine.
+- *Rule:* find a page's parts the same way everywhere, and when pages are renumbered, search for every id made from the old numbers.
+- *Covers:* all nine pages, headless. Not seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**
@@ -762,6 +769,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Why:* each car's loudness was set by its raw level, not by how loud it sounds to the ear, and the start was a single canned one-shot.
 - *Fix:* each of 17 cars has its real engine, gearbox and firing order (`EngineModel`, `EngineSynth`), loudness set as heard (A-weighted), pops in a short burst after a lift, a soft limiter, and its own starter. `EngineTests` drive every car in the real physics.
 - *Rule:* set loudness as the ear hears it, and listen in Unity before calling a sound done: these engines haven't been heard in Unity yet.
+
+**H2. Voiced lines that Whisper heard as other words (15 Dec 2026).**
+- *What:* the first check of the 501 voiced clips had 21 over 25 percent word error. June's "Ew." was heard as "you", "Gas can" as "Gaskin", "Eat flare!" as "Neat flare", "Cal started in a Vance" as "in advance", June's "How?" as "Cal", and every time ("14:00") as a number.
+- *Why:* three causes. The checker spelt out Whisper's "1400" as a number before reading it as a time. Kokoro blurs a line of a word or two, and at some speeds puts a sound before it. And some words sound like other words ("a Vance").
+- *Fix:* the checker reads "1400", "O340" and "12.02" back as times. `check.py --retake` makes a failing clip again at other speeds and keeps the first take heard right, in `takes.tsv`. Lines no take fixed were reworded: "Yuck! That's so gross.", "Wow.", "Gas can, on the left!", "Fine. Be like that.", "Cal's first car was a Vance.", "How do they know?". All 501 now pass, with a mean word error of 0.005.
+- *Rule:* hear every generated line back before calling it done, and change the words rather than keep a line a listener could mishear.
+- *Covers:* every voiced line, headless. Not heard in Unity.
 
 ## I. UI and input
 
@@ -830,6 +844,7 @@ Never re-propose what is rejected here.
 - **Roads for drifting, and some pages side-on** (30 Nov: "The roads should be great for drifting. Also make some levels 2.5D with same controls but without steering."), with the drift assisted on every curve (10 Dec: "Whenever there is a curve assist the drift.").
 - **The dead attack the car, are heard, and cost it speed by how many are hit** (29 and 30 Nov). **Corn and grass are crushed** by the car (30 Nov).
 - **Every car sounds like its real engine** (3 Dec).
+- **Every word is spoken, and every page has its comic pages** (15 Dec: "Complete the whole game, with all sub scenes and voices"), made with local stock voices, never a copied one.
 - **Fix every car, not one** (2 Dec: "Not just for this car, analyze each and every car and fix them."; 12 Dec: "fix all the cars and all the levels").
 - **Motion is smooth and realistic** (11 Dec: "When the car is in motion, it is juggling to left and right. Even when the car is jumping from the up hill. It should be smooth and realistic."): nothing on screen steps or shakes with the frame rate (C3, C8).
 - **Placeholders for missing models** (30 Nov: "use placeholders for whatever we require from the new models"). The owner will supply the Bulwark M7 and Hoshi Kite models (3 Dec).

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Numerics;
 using OneLastDrive.Core;
 using OneLastDrive.Core.Levels;
@@ -1694,8 +1695,40 @@ public class CoreTests
         var r = new DialogueRunner { GetBond = () => bond, AddBond = (a, _) => bond += a, Emit = e => { if (e.Type == SimEventType.Line) seen.Add(e.Text); } };
         r.Play(conv);
         for (int i = 0; i < 60 * 30 && r.Current != null; i++) r.Tick(1f / 60f);
-        Assert.Equal(new[] { "Question?", "picked a", "done" }, seen);
+        Assert.Equal(new[] { "Question?", "A", "picked a", "done" }, seen);   // Cal says the answer picked for him
         Assert.Equal(3f, bond);
+    }
+
+    [Fact]
+    public void ActionChoicesAreNotSaid()
+    {
+        // The pedal on page 8 is an action, and "(Say nothing.)" says nothing: neither becomes a line of Cal's.
+        Assert.True(Voicing.Said("I don't know any."));
+        Assert.True(Voicing.Said("A person. Always a person."));
+        Assert.False(Voicing.Said("BRAKE: look at June"));
+        Assert.False(Voicing.Said("FLOOR IT"));
+        Assert.False(Voicing.Said("(Say nothing.)"));
+        Assert.Equal(new[] { "11:42.", "Right on it." }, Voicing.Sentences("11:42. Right on it."));
+    }
+
+    [Fact]
+    public void EveryPageHasItsComicPages()
+    {
+        // Owner, 15 Dec 2026: "Complete the whole game, with all sub scenes and voices". A page before and a page after
+        // every page of the road, and the post-credits page only for a high Bond.
+        foreach (int n in LevelRegistry.Slice)
+        {
+            Assert.NotNull(Cutscenes.For("l" + n + "_intro", 0f));
+            Assert.NotNull(Cutscenes.For("l" + n + "_outro", 0f));
+        }
+        Assert.Equal(Cutscenes.Get("l9_outro").Count - 1, Cutscenes.For("l9_outro", 10f).Count);
+        Assert.Equal(Cutscenes.Get("l9_outro").Count, Cutscenes.For("l9_outro", 80f).Count);
+        // June says nothing until page 2's panel: not on the comic pages before it, and not on page 1's road.
+        foreach (var p in Cutscenes.Get("l1_intro").Concat(Cutscenes.Get("l1_outro")).Concat(Cutscenes.Get("l2_intro")))
+            foreach (var panel in p.Panels) Assert.DoesNotContain(panel.Balloons, b => b.Who == Speaker.June);
+        var page1 = LevelRegistry.Build(1);
+        Assert.DoesNotContain(page1.Barks.All, l => l.Who == Speaker.June);
+        foreach (var c in page1.Conversations.Values) Assert.DoesNotContain(c.Lines, l => l.Who == Speaker.June);
     }
 
     [Fact]

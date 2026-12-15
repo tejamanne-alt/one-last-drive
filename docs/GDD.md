@@ -187,6 +187,8 @@ Time of day is authored per level, not simulated in real time, so every leisure 
 
 High Bond adds a post-credits scene: June, older, drives Cal down the coast.
 
+The comic pages as built for the nine pages, every one voiced, are in [STORY.md](STORY.md).
+
 ## Art direction and audio
 
 The look is a **living comic book**: 3D worlds rendered to feel hand-printed, in the spirit of recent stylized animated films, but with its own identity drawn from mid-century Route 66 travel postcards and roadside signage. No characters, logos or designs from existing franchises are used.

@@ -49,7 +49,6 @@ namespace OneLastDrive.Core.Levels
                 // The sun goes down as they come to the sea: touching the water by the pier.
                 LookTo = "california", LookToTime = TimeOfDay.Dusk, LookFromS = DriftS, LookToS = HandOffS,
                 GangBike = VehicleCatalog.SaintsBike, GangRaider = VehicleCatalog.SaintsRaider,
-                OutroCutscene = "l9_outro",
             };
 
             // ---------------- the road: the dealership, the freeways, the last drift, the boulevard, the ramp, the pier
@@ -261,8 +260,7 @@ namespace OneLastDrive.Core.Levels
             k.Talk("l9_end")
                 .Line(new DialogueLine { Who = Speaker.Narrator, Text = "18:29. The boat is still there.", Duration = 3f })
                 .Say(Speaker.June, "We made it.")
-                .Say(Speaker.Cal, "You made it.")
-                .Line(new DialogueLine { Who = Speaker.Narrator, Text = "Years later, June drives Cal down the coast.", Duration = 4f, MinBond = 75f });
+                .Say(Speaker.Cal, "You made it.");   // "Years later" is the comic page after it (Cutscenes, l9_outro)
             k.On(TriggerKind.LevelEnd, "l9_end");
         }
     }

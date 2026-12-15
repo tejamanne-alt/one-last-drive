@@ -41,6 +41,7 @@ namespace OneLastDrive.Game
         private readonly float _camFov;
         private float _t;
         private int _ticked;
+        private bool _spoke;
 
         public PanelFreeze(DriveSession session, ComicPostFX post)
         {
@@ -61,6 +62,8 @@ namespace OneLastDrive.Game
             if (_session.Def.LightsRule && _session.PlayerView != null) _session.PlayerView.SetHeadlights(true);
         }
 
+        private string Line => _grade.Ink && !string.IsNullOrEmpty(_def.SayInk) ? _def.SayInk : _def.Say;
+
         private bool Earned(int i) => i == 0 ? _grade.Arrived : i == 1 ? _grade.Ink : _grade.Kept;
         private float TickAt(int i) => FirstTick + i * TickEvery;
         private bool CanTurn => _t > TickAt(2) + 0.8f;
@@ -69,6 +72,8 @@ namespace OneLastDrive.Game
         {
             _t += dt;
             Hold();
+            // The panel's line is said as its balloon appears (page 2: June's first words, in her voice).
+            if (!_spoke && _t > 0.5f) { _spoke = true; if (Line != null) AudioDirector.Instance?.Voice(_def.Who, Line); }
             // Each tick as it comes: a pencil scratch, and the colour comes in by a third if it was earned.
             while (_ticked < 3 && _t >= TickAt(_ticked))
             {
@@ -120,7 +125,7 @@ namespace OneLastDrive.Game
 
             if (!string.IsNullOrEmpty(_def.Caption))
                 ComicGui.CaptionBox(new Rect(panel.x + 26f, panel.y + 22f, 560f, 64f), _def.Caption.ToUpperInvariant(), 30);
-            string line = _grade.Ink && !string.IsNullOrEmpty(_def.SayInk) ? _def.SayInk : _def.Say;
+            string line = Line;
             if (!string.IsNullOrEmpty(line) && _t > 0.5f)
             {
                 Vector2 car = _car ?? new Vector2(W * _def.CarX, H * (1f - _def.CarLow) - 120f);

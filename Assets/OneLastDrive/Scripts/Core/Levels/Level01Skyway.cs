@@ -166,7 +166,10 @@ namespace OneLastDrive.Core.Levels
                 Who = Speaker.June,
             };
 
+            // June hasn't said a word since they found her, and won't until page 2's panel: now that every line is heard
+            // in its voice, her battle barks would break that (owner, 15 Dec 2026: "with all sub scenes and voices").
             CommonBarks.AddTo(def.Barks);
+            def.Barks.Without(Speaker.June);
             Story(def, k);
             k.ClearBends();
             return def;

@@ -106,7 +106,7 @@ Before changing anything, read [docs/LEARNINGS.md](docs/LEARNINGS.md): every mis
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/WORLD.md](docs/WORLD.md) (the land, scenery and towns off the road),
 [docs/RENDERING.md](docs/RENDERING.md),
-[docs/AUDIO.md](docs/AUDIO.md), [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md), [docs/SIDE_ON.md](docs/SIDE_ON.md) (the side-on, 2.5D levels), [docs/ZOMBIES.md](docs/ZOMBIES.md) (how the dead get at the car and what hitting them costs) [docs/NINE_LEVELS.md](docs/NINE_LEVELS.md) (the game in nine pages: the plan being built), [docs/PAGES.md](docs/PAGES.md) (how every page ends in its panel, and its ticks), [docs/MODELS_NEEDED.md](docs/MODELS_NEEDED.md) (the models the pages need, and what stands in for them) and [docs/LEVEL_SHEET.md](docs/LEVEL_SHEET.md) (the places, light and camera words the pages build on).
+[docs/AUDIO.md](docs/AUDIO.md), [docs/VERTICAL_SLICE.md](docs/VERTICAL_SLICE.md), [docs/SIDE_ON.md](docs/SIDE_ON.md) (the side-on, 2.5D levels), [docs/ZOMBIES.md](docs/ZOMBIES.md) (how the dead get at the car and what hitting them costs) [docs/NINE_LEVELS.md](docs/NINE_LEVELS.md) (the game in nine pages: the plan being built), [docs/PAGES.md](docs/PAGES.md) (how every page ends in its panel, and its ticks), [docs/STORY.md](docs/STORY.md) (the comic pages before and after every page, all voiced), [docs/MODELS_NEEDED.md](docs/MODELS_NEEDED.md) (the models the pages need, and what stands in for them) and [docs/LEVEL_SHEET.md](docs/LEVEL_SHEET.md) (the places, light and camera words the pages build on).
 
 ## Checks that run without Unity
 
