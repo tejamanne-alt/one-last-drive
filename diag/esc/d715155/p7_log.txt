@@ -1,0 +1,3 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/esc89/p7/frames
+[LookCapture] L7_2600: /home/user/one-last-drive/Builds/LookTest/esc89/p7/frames/L7_2600.png
+[LookCapture] done: 1 frames, 0 failed
