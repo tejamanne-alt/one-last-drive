@@ -772,6 +772,9 @@ namespace OneLastDrive.Game
             if (Arg("-diagOverlook") != null && session.Bot != null) session.Bot.StopAtOverlooks = true;
             AudioDirector.DiagOnVoice = (who, text, key, clip) =>
                 Debug.Log($"[VoiceRun] {name} t={_storyClock:F2} s={session.Sim.Player.Loc.MainS:F0} {who} {key} {(clip ? "CLIP" : "BLIPS")} \"{text}\"");
+            // The capture session drives in attract mode, whose Handle() returns before the voice: say each line here.
+            var prevOn = session.OnEvent;
+            session.OnEvent = e => { prevOn?.Invoke(e); if (e.Type == OneLastDrive.Core.SimEventType.Line) ad.Voice((Speaker)e.Index, e.Text); };
             _storyClock = 0f;
             for (int f = 0; f < frames; f++)
             {
@@ -780,6 +783,7 @@ namespace OneLastDrive.Game
                 if (f % 30 == 0) yield return null;
             }
             AudioDirector.DiagOnVoice = null;
+            session.OnEvent = prevOn;
             Debug.Log($"[VoiceRun] {name}: {frames} frames, ended at s={session.Sim.Player.Loc.MainS:F0}");
         }
 
