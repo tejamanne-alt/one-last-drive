@@ -272,9 +272,11 @@ namespace OneLastDrive.Game
                 // By the model's height: the whole tree nearer than 14 heights (200 m for a cottonwood), its limbs and
                 // larger clusters to 45, its picture beyond (10 and 35 until 30 Nov 2026). The cheap ones, under a
                 // thousand triangles whole (grass, corn, the bush), stay whole to 50 heights, then the picture: a bush
-                // swapped versions 15 and 52 m from the camera.
+                // swapped versions 15 and 52 m from the camera. A model with a far version and no middle one (the
+                // part-built buildings, r66_common.build) is whole to 50 heights too: with the middle band empty, a
+                // house would have gone missing from 14 to 45 of its heights.
                 float h = Mathf.Max(1f, top);
-                k.SkipMid = wholeTris <= 1000;
+                k.SkipMid = wholeTris <= 1000 || !k.Parts.Exists(q => q.Lod == 1);
                 k.LodNear = h * (k.SkipMid ? 50f : 14f);
                 k.LodMid = k.SkipMid ? k.LodNear : h * 45f;
             }

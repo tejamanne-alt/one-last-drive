@@ -49,6 +49,7 @@ MAT = {
     'galv': (0, (0.74, 0.76, 0.77), 'piece', 0.0), 'galvw': (0, (0.74, 0.76, 0.77), 'white', 0.0),
     'pipe': (0, 'pipe', 'white', 0.0),
     'dark': (0, (0.11, 0.10, 0.11), 'white', 0.0), 'interior': (0, (0.36, 0.30, 0.27), 'white', 0.35),
+    'farglass': (0, (0.30, 0.33, 0.38), 'white', 0.0),     # an opening in a far version (FAR): glass, flush
     'leaf': (0, (0.38, 0.58, 0.30), 'white', 0.45), 'leafl': (0, (0.52, 0.70, 0.34), 'white', 0.4),
     'leafd': (0, (0.25, 0.44, 0.27), 'white', 0.45), 'leafy': (0, (0.70, 0.74, 0.34), 'white', 0.4),
     'fl1': (0, (0.97, 0.56, 0.64), 'white', 0.1), 'fl2': (0, (0.92, 0.33, 0.30), 'white', 0.1),
@@ -81,11 +82,18 @@ MAT = {
     'clay': (0, (0.78, 0.46, 0.33), 'roofb', 0.0), 'kawara': (0, (0.40, 0.42, 0.46), 'roofb', 0.0),
 }
 MATS = list(MAT)
-PART = {'lamp': 2, 'glass': 3}      # (route66) materials that aren't the base part; route66_structures adds its own
+PART = {'lamp': 2, 'glass': 3, 'farglass': 3}      # (route66) materials that aren't the base part; route66_structures adds its own
 MID = {n: i for i, n in enumerate(MATS)}
 import os as _os
 PROFILE = bool(_os.environ.get('KIT_PROFILE'))
 BOUNDS = ('bx0', 'bx1', 'by0', 'by1', 'bz0', 'bz1')
+# While a model's far version is built (r66_common.build, "Body.LOD2", drawn past 50 of its heights): walls flat and
+# whole, each window a flush pane of glass and each door a flush board of its colour, roofs keeping their tile rows but
+# no ridge, barge or fascia, no chamfers, and nothing thinner than FAR_MIN, under a pixel there. (Every house and store
+# in the towns drew its 1,800 to 3,800 triangles out to 2.2 km: page 9 at 1000 m had 1.55 M triangles in view, 0.81 M
+# with the far versions; the checker's drawn 5,255 against 1,300 before the city; 15 Dec 2026.)
+FAR = False
+FAR_MIN = 0.25
 
 
 # ---------------------------------------------------------------- atlas layout
@@ -305,7 +313,7 @@ def cbox(size, r, mat, seg=1, sm=0):
     bm = new_bm()
     bmesh.ops.create_cube(bm, size=1.0)
     bmesh.ops.scale(bm, vec=Vector(size), verts=bm.verts)
-    r = min(r, min(size) * 0.45)
+    r = 0.0 if FAR else min(r, min(size) * 0.45)
     if r > 1e-4:
         bmesh.ops.bevel(bm, geom=bm.edges[:], offset=r, segments=seg, profile=0.5, affect='EDGES', clamp_overlap=True)
     lm, ls, lsh, lu = L(bm)
@@ -317,7 +325,8 @@ def cbox(size, r, mat, seg=1, sm=0):
 
 def fbox(lo, hi, r, mat, sm=0, back=False):
     """A box seen from the front (+Z): the front face's edges chamfered by r, no back face unless
-    asked (18 triangles; casings, sills, lintels, planters, steps)."""
+    asked (18 triangles; casings, sills, lintels, planters, steps). Far (FAR): a plain box."""
+    if FAR: return box(lo, hi, mat, skip=() if back else ('-z',), sm=sm)
     x0, y0, z0 = lo; x1, y1, z1 = hi
     r = min(r, (x1 - x0) * 0.45, (y1 - y0) * 0.45, (z1 - z0) * 0.9)
     V = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
@@ -551,6 +560,7 @@ class Bld:
         vals = (lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])
         for f in bm.faces:
             for k, v in zip(lb, vals): f[k] = v
+        if FAR and sorted(h - l for l, h in zip(lo, hi))[1] < FAR_MIN: return bm
         self.pieces.append(bm)
         if PROFILE:
             import inspect

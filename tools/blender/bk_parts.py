@@ -8,6 +8,16 @@
 # Parts on a wall are modelled in the wall's own space: x along the wall (u), y up (v), z out of
 # the wall (w), then placed with the wall frame's matrix.
 from bk_geo import *
+import functools
+import bk_geo as _G
+
+
+def near_only(fn):
+    """A part a model's far version leaves out (bk_geo.FAR): past 50 of the model's heights it is a pixel or less."""
+    @functools.wraps(fn)
+    def run(*a, **k):
+        return None if _G.FAR else fn(*a, **k)
+    return run
 
 
 class WF:
@@ -112,6 +122,9 @@ def wall(B, wf, u0, u1, top, openings=(), v0=0.0, mode='flat', mat='wall', zones
     another material. mode: 'flat', 'lap' (horizontal boards, each row's bottom edge proud, with
     a shadowed lip) or 'rib' (vertical box-profile cladding)."""
     if isinstance(top, (int, float)): top = [(u0, float(top)), (u1, float(top))]
+    if _G.FAR:          # far: flat and whole, each opening a pane of glass flush in it (over any zone: a shop front)
+        zones = tuple((o[0], o[1], o[2], o[3], 'farglass') for o in openings) + tuple(zones)
+        openings, mode, vlines = (), 'flat', ()
     ops = list(openings)
     levels = set(vlines) | {v for o in ops for v in (o[2], o[3])} | {v for z in zones for v in (z[2], z[3])}
     mb = MB()
@@ -197,6 +210,7 @@ def corner(B, P0, P1, v0, v1, mat='wall', vlines=(), zones=()):
     return wall(B, wf, 0, w, v1, (), v0, 'flat', mat, [(0, w, z[0], z[1], z[2]) for z in zones], vlines)
 
 
+@near_only
 def corner_board(B, x, y, v0, v1, s=0.075, mat='trim', r=0.02):
     pts = [(x - s + r, y - s), (x + s - r, y - s), (x + s, y - s + r), (x + s, y + s - r), (x + s - r, y + s), (x - s + r, y + s),
            (x - s, y + s - r), (x - s, y - s + r)]
@@ -253,6 +267,7 @@ def glass_uv(rect, region):
     return f
 
 
+@near_only
 def window(B, wf, u0, u1, v0, v1, depth=0.16, fw=0.075, cols=2, rows=1, transom=None, frame='frame',
            glass='glass0', sill='trim', head='lintel', shutters=None, planter=None, casing=None, bars=0,
            mull=0.055, register=True, cheap=False, flowers=None, seed=0):
@@ -339,6 +354,7 @@ def window(B, wf, u0, u1, v0, v1, depth=0.16, fw=0.075, cols=2, rows=1, transom=
         B.windows.append({'center': [round(c3.x, 3), round(c3.y, 3), round(c3.z, 3)], 'size': [round(u1 - u0, 3), round(v1 - v0, 3)], 'wall': wf.mp})
 
 
+@near_only
 def flower_box(B, wf, x0, x1, ytop, mat='accent', seed=0, flowers=None, depth=0.24, h=0.22, z0=0.03, density=0.27, nfl=2):
     rng = np.random.default_rng(seed + 11)
     bx = fbox((x0, ytop - h, z0), (x1, ytop, z0 + depth), 0.03, mat if mat != 'accent' else 'accentp')
@@ -365,6 +381,10 @@ def door(B, wf, u0, u1, v0, v1, depth=0.2, mat='accent', panels=((2, 3),), glass
     """A recessed panelled door: reveal, lining, leaf (raised panels via sunken fields, optional
     glazed top), casing boards, knob and letter plate. glass: fraction of the leaf height that
     is glazed at the top (None for none)."""
+    if _G.FAR:          # far: the leaf's colour flat on the wall's far pane (a white door stays a white door)
+        mb = MB()
+        mb.face([(u0, v0, 0.02), (u1, v0, 0.02), (u1, v1, 0.02), (u0, v1, 0.02)], mat, (0, 0, 1))
+        return put(B, wf, mb.bm())
     mb = MB()
     reveal(mb, u0, u1, v0, v1, depth, bottom=False)
     lw = 0.06
@@ -439,6 +459,7 @@ def door(B, wf, u0, u1, v0, v1, depth=0.2, mat='accent', panels=((2, 3),), glass
 
 
 
+@near_only
 def steps(B, wf, x0, x1, heights, tread=0.3, back=0.25, mat='conc'):
     """Steps in front of a wall: heights from the top step down, each one a tread further out and
     a little wider; they run back into the door's reveal."""
@@ -448,6 +469,7 @@ def steps(B, wf, x0, x1, heights, tread=0.3, back=0.25, mat='conc'):
 
 
 
+@near_only
 def lantern(B, wf, x, y, out=0.2, mat='metald', glow='lamp', name='Lamp'):
     """A wall lantern: back plate, arm, a tapered glass box under a pyramid cap."""
     put(B, wf, fbox((x - 0.07, y - 0.12, 0), (x + 0.07, y + 0.12, 0.03), 0.01, mat))
@@ -463,6 +485,7 @@ def lantern(B, wf, x, y, out=0.2, mat='metald', glow='lamp', name='Lamp'):
 
 
 
+@near_only
 def gooseneck(B, wf, x, y, reach=0.6, rise=0.32, name='Lamp', mat='metald', shade_mat='accentw'):
     """A wall lamp on a curved arm with a wide enamel shade hanging at its end."""
     put(B, wf, fbox((x - 0.06, y - 0.09, 0), (x + 0.06, y + 0.09, 0.03), 0.01, mat))
@@ -479,6 +502,7 @@ def gooseneck(B, wf, x, y, reach=0.6, rise=0.32, name='Lamp', mat='metald', shad
     B.feat(wf.mp, 'glow', a=a, b=b - 0.2, r=0.8)
 
 
+@near_only
 def ac_unit(B, wf, x, y, z=0.0, w=0.82, h=0.56, d=0.28, brackets=True, mat='whitep', pipe=True):
     """An air-conditioner condenser on brackets: a rounded body, a grille face (atlas), a pipe."""
     body = fbox((x - w / 2, y, z + 0.02), (x + w / 2, y + h, z + d), 0.035, mat)
@@ -497,6 +521,7 @@ def ac_unit(B, wf, x, y, z=0.0, w=0.82, h=0.56, d=0.28, brackets=True, mat='whit
     B.feat(wf.mp, 'streak', a0=min(a0, a1) + 0.1, a1=max(a0, a1) - 0.1, b=b0, length=0.7, k=0.8)
 
 
+@near_only
 def meter_box(B, wf, x, y, w=0.36, h=0.5, mat='whitep'):
     bx = fbox((x - w / 2, y, 0), (x + w / 2, y + h, 0.14), 0.02, mat)
     put(B, wf, bx)
@@ -507,12 +532,14 @@ def meter_box(B, wf, x, y, w=0.36, h=0.5, mat='whitep'):
     B.feat(wf.mp, 'ao_rect', a0=min(a0, a1), a1=max(a0, a1), b0=b0, b1=b1, k=0.2)
 
 
+@near_only
 def vent(B, wf, x, y, s=0.32):
     v = fbox((x - s / 2, y - s / 2, 0), (x + s / 2, y + s / 2, 0.03), 0.008, 'tex')
     uv_fn(v, faces_facing(v, (0, 0, 1), 0.9), 'vent', lambda co: ((co.x - x + s / 2) / s, (co.y - y + s / 2) / s), 0.02)
     put(B, wf, v)
 
 
+@near_only
 def pot(B, P, r=0.2, h=0.3, mat='pot', plant='bush', seed=0, scale=1.0):
     """A pot with a plant, standing at the world point P."""
     rng = np.random.default_rng(seed + 101)
@@ -553,6 +580,7 @@ def pot(B, P, r=0.2, h=0.3, mat='pot', plant='bush', seed=0, scale=1.0):
             B.add(blob(c, (r * 0.3 * s, r * 0.3 * s, r * 1.0 * s), ['leafl', 'leafy', 'leaf'][k % 3], 5, 2, seed * 4 + k))
 
 
+@near_only
 def laundry(B, wf, x0, x1, y, z, seed=0, n=4):
     """A line between two points with clothes pegged on it (in the wall's space)."""
     rng = np.random.default_rng(seed + 7)
@@ -585,7 +613,9 @@ def laundry(B, wf, x0, x1, y, z, seed=0, n=4):
 def awning(B, wf, x0, x1, z_top, out, drop, stripes, mat_a='accent', mat_b='cream', valance=0.24, scallops=True,
            arms=True, segs=3, cheeks=False):
     """A striped fabric awning from the wall at z_top (wall space y) out to `out`, dropping by
-    `drop`, with a scalloped valance and folding arms."""
+    `drop`, with a scalloped valance and folding arms. Far: one fold, a square valance, no rail or arms."""
+    if _G.FAR:
+        segs, scallops, arms = 1, False, False
     mb = MB()
     n = stripes
     ws = (x1 - x0) / n
@@ -617,6 +647,8 @@ def awning(B, wf, x0, x1, z_top, out, drop, stripes, mat_a='accent', mat_b='crea
     yf, zf = prof(1.0)
     bm = mb.bm()
     put(B, wf, bm)
+    if _G.FAR:
+        return
     put(B, wf, tube([(x0 - 0.02, yf - 0.01, zf - 0.005), (x1 + 0.02, yf - 0.01, zf - 0.005)], 0.03, 'metald', 6))
     if arms:
         for x in (x0 + 0.12, x1 - 0.12):
@@ -635,6 +667,8 @@ def pitched(B, ax, a0, a1, r0, r1, z0, rise, t=0.17, row=0.3, lip=0.038, mat='ro
     are at x = a0 and a1; ax 'x': the ridge runs along X, eaves at y = a0 (front) and a1 (back).
     z0: the underside at the eaves; rise: from the eaves' underside to the ridge's underside.
     Tile rows are stepped (each row's lower edge proud, a dark lip below it)."""
+    if _G.FAR:          # far: the tile rows stay (their dark lips are a roof's tone from afar), ends plain
+        ridge, barge, fascia = False, (False, False), False
     hs = (a1 - a0) / 2
     k = rise / hs
     sl = math.atan(k); cs = math.cos(sl)
@@ -675,9 +709,10 @@ def pitched(B, ax, a0, a1, r0, r1, z0, rise, t=0.17, row=0.3, lip=0.038, mat='ro
             else: m, sh = mat, 1.0
             mb.face(pts, m, e, sh)
         # gable ends of the slab (sawtooth profile)
+        end = sec if not _G.FAR else sec[:3] + [sec[-1]]
         for r, sg in ((r0 - over, -1), (r1 + over, 1)):
             e = (0, sg, 0) if ax == 'y' else (sg, 0, 0)
-            mb.face([P(s, z, r) for s, z in sec], 'roofw', e, 0.75)
+            mb.face([P(s, z, r) for s, z in end], 'roofw', e, 0.75)
         B.add(mb.bm())
         for j in range(nrow):
             s0, s1 = j * srow, (j + 1) * srow
@@ -734,6 +769,7 @@ def pitched(B, ax, a0, a1, r0, r1, z0, rise, t=0.17, row=0.3, lip=0.038, mat='ro
     return top
 
 
+@near_only
 def eave_gutter(B, path, z, mat='pipe', size=0.13):
     """A rounded gutter hanging along a 2D path (x, y), going round the building counter-clockwise."""
     s = size
@@ -753,6 +789,7 @@ def eave_gutter(B, path, z, mat='pipe', size=0.13):
     return bm
 
 
+@near_only
 def downpipe(B, pts, r=0.052, mat='pipe', brackets=None, shoe=True):
     """A downpipe along world points (top to bottom), with brackets."""
     B.add(tube(pts, r, mat, sides=7))
@@ -760,12 +797,14 @@ def downpipe(B, pts, r=0.052, mat='pipe', brackets=None, shoe=True):
         B.add(tube([Vector(p) + Vector((0, 0, 0.035)), Vector(p) - Vector((0, 0, 0.035))], r * 1.3, mat, sides=7, caps=False))
 
 
+@near_only
 def coping(B, path, ztop, mat='trim', inner=0.24, out=0.07, h=0.1, closed=True):
     prof = [(-0.01, ztop - 0.03), (out, ztop - 0.03), (out, ztop + h * 0.55), (out - 0.035, ztop + h), (-inner + 0.035, ztop + h),
             (-inner, ztop + h * 0.55), (-inner, ztop - 0.03)]
     return B.add(band(path, prof, mat, closed=closed))
 
 
+@near_only
 def cornice(B, path, z, mat='trim', steps=((0.05, 0.08), (0.1, 0.08), (0.17, 0.12)), closed=False):
     """A stepped moulding: steps (out, height) from the bottom up."""
     prof = [(0.0, z)]
@@ -776,12 +815,14 @@ def cornice(B, path, z, mat='trim', steps=((0.05, 0.08), (0.1, 0.08), (0.17, 0.1
     return B.add(band(path, prof, mat, closed=closed))
 
 
+@near_only
 def string_course(B, path, z0, z1, out=0.06, mat='trim', closed=False):
     c = min(0.02, (z1 - z0) * 0.3)
     prof = [(0.0, z0), (out - c, z0), (out, z0 + c), (out, z1 - c), (out - c, z1), (0.0, z1)]
     return B.add(band(path, prof, mat, closed=closed))
 
 
+@near_only
 def plinth(B, path, h, out=0.05, mat='stone', closed=False):
     prof = [(-0.02, 0.0), (out, 0.0), (out, h - 0.035), (out - 0.035, h), (0.0, h)]
     return B.add(band(path, prof, mat, closed=closed))

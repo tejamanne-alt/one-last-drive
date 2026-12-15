@@ -334,6 +334,7 @@ def _pb_door(B, wf, u0, u1, v0, v1, double=False, name="Door", step=True):
         put(B, wf, fbox((u0 - 0.15, 0.0, -0.2), (u1 + 0.15, v0, 0.32), 0.03, "tw_step"))
 
 
+@near_only
 def _pb_canal(B, wf, u, z, out=0.85):
     """A canal: a wooden trough lined in tin through the parapet, tipped out over the wall to spout the roof's rain;
     the plaster darkened under it where the water runs."""
@@ -367,6 +368,7 @@ def _pb_buttress(B, x, y, h, w=0.9, d=1.3):
     B.add(bm)
 
 
+@near_only
 def _pb_ristra(B, x, y, z_top, L=0.95, seed=0):
     """A ristra: a string of red chiles hung to dry, lumpy and tapering to its foot."""
     rng = np.random.default_rng(seed)
@@ -382,6 +384,7 @@ def _pb_ristra(B, x, y, z_top, L=0.95, seed=0):
     B.add(tube([(x, y, z_top + 0.05), (x, y, z_top + 0.22)], 0.01, "pb_wood", 4))
 
 
+@near_only
 def _pb_corbel(B, x, y, z, L=1.15, t=0.22, h=0.26):
     """A zapata: the carved corbel on a portal post, along the beam, its ends cut in a rounded scroll."""
     rz = h * 0.6
@@ -416,6 +419,7 @@ def _pb_portal(B, x0, x1, pd, zb, n_posts, roof=0.5, ristras=(), seed=0):
     B.add(cbox2((x0 - 0.35, py - 0.25, zt + 0.24), (x1 + 0.35, 0.02, zt + 0.24 + roof), 0.09, "wall"))
 
 
+@near_only
 def _pb_horno(B, x, y, face=0.0):
     """A beehive horno on its plinth, its door to <face> (radians from -y)."""
     B.add(cbox2((x - 0.95, y - 0.95, 0.0), (x + 0.95, y + 0.95, 0.55), 0.12, "wall"))
@@ -431,6 +435,7 @@ def _pb_horno(B, x, y, face=0.0):
     B.add(tube([(x + 0.25, y + 0.1, 1.55), (x + 0.25, y + 0.1, 1.85)], 0.07, "wall", 6))       # the smoke hole's spout
 
 
+@near_only
 def _pb_ladder(B, base, top, w=0.55, over=0.9):
     """A pole ladder leaning on a wall, its poles standing on past the parapet."""
     bx, by, bz = base
@@ -448,6 +453,7 @@ def _pb_ladder(B, base, top, w=0.55, over=0.9):
         k += 0.36
 
 
+@near_only
 def _pb_cooler(B, x, y, z):
     """A swamp cooler on the roof: the evaporative cooler every Albuquerque roof has, its louvred tin box on a stand
     and its duct down through the roof."""

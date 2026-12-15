@@ -316,7 +316,11 @@ namespace OneLastDrive.Game
             }
             if (mid.Count == 0 && far.Count == 0) return;
             var group = model.AddComponent<LODGroup>();
-            group.SetLODs(new[] { new LOD(0.19f, near.ToArray()), new LOD(0.053f, mid.ToArray()), new LOD(0.004f, far.ToArray()) });
+            // With no middle version (the part-built buildings: "Body.LOD2" only) the whole one holds to about 50
+            // heights, as SceneryView has it; an empty middle LOD drew nothing there.
+            group.SetLODs(mid.Count == 0
+                ? new[] { new LOD(0.04f, near.ToArray()), new LOD(0.004f, far.ToArray()) }
+                : new[] { new LOD(0.19f, near.ToArray()), new LOD(0.053f, mid.ToArray()), new LOD(0.004f, far.ToArray()) });
             group.RecalculateBounds();
         }
 

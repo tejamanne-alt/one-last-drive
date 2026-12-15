@@ -5,9 +5,10 @@
   "size": [13.3, 4.605, 10.848],
   "nodes": {
     "Body": [0.0, 0.0, 0.0],
+    "Body.LOD2": [0.0, 0.0, 0.0],
     "Front": [0.0, 0.0, 6.4238]
   },
-  "triangles": 4133,
+  "triangles": 4701,
   "footprint": [12.6, 10.5],
   "category": "building",
   "solid": true,

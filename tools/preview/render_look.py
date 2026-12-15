@@ -501,7 +501,7 @@ def main():
         return dict(v=v, buf=lods[0]["buf"], leaf=lods[0]["leaf"], tex=tex, normal=maps["normal"], surface=maps["surface"],
                     lods=lods if (lod > 0).any() else None,
                     top=float(near[:, 1].max()), width=float(near[:, 0].max() - near[:, 0].min()), rear=float(-near[:, 2].min()),
-                    whole_tris=len(near) // 3)
+                    whole_tris=len(near) // 3, has_mid=bool((lod == 1).any()))
 
     # ---- camera
     car = view["car"]
@@ -623,7 +623,7 @@ def main():
         # heights, then ".LOD2". (10 and 35 for all, as here until 14 Dec 2026, was the game's before 30 Nov.)
         d = np.linalg.norm(placed[:, :3] - np.array(eye, "f4"), axis=1)
         h = max(1.0, m["top"])
-        near, mid = (h * 50, h * 50) if m["whole_tris"] <= 1000 else (h * 14, h * 45)
+        near, mid = (h * 50, h * 50) if m["whole_tris"] <= 1000 or not m["has_mid"] else (h * 14, h * 45)
         pick = np.where(d < near, 0, np.where(d < mid, 1, 2))
         for k in range(3):
             sub = placed[pick == k]

@@ -243,6 +243,8 @@ def board_strip(wf, p0, p1, width, z0, z1, mat):
 def x_door(B, wf, u0, u1, v0, v1, leaves=2, trim="trim", panel=None, frame_w=0.16, depth=0.08, hinges=True):
     """A barn door: a shallow reveal, board leaves (panel(bm) gives them their wall's planks), each leaf framed in
     trim boards with an X brace, a header board over the opening and strap hinges. Returns the leaf pieces."""
+    if G.FAR:
+        return _x_door_far(B, wf, u0, u1, v0, v1, leaves, trim, panel, frame_w)
     mb = MB()
     reveal(mb, u0, u1, v0, v1, depth, bottom=False, mat="fm_wood")
     put(B, wf, mb.bm())
@@ -270,6 +272,34 @@ def x_door(B, wf, u0, u1, v0, v1, leaves=2, trim="trim", panel=None, frame_w=0.1
     put(B, wf, fbox((u0 - 0.12, v0, 0.0), (u0, v1, 0.05), 0.01, trim))
     put(B, wf, fbox((u1, v0, 0.0), (u1 + 0.12, v1, 0.05), 0.01, trim))
     return out
+
+
+def _x_door_far(B, wf, u0, u1, v0, v1, leaves, trim, panel, fw):
+    """x_door's far version (bk_geo.FAR): the white frames and X braces are what make a barn a barn from the road, so
+    they stay, as flat strips on flat leaves just proud of the wall's far pane. All the strips are one piece, so the far
+    version's size cut (FAR_MIN) keeps them."""
+    mb, tb = MB(), MB()
+    lw = (u1 - u0) / leaves
+
+    def quad(m, pts, z, mat):
+        m.face([(u, v, z) for u, v in pts], mat, (0, 0, 1))
+    for k in range(leaves):
+        a, b = u0 + k * lw, u0 + (k + 1) * lw
+        quad(mb, [(a, v0), (b, v0), (b, v1), (a, v1)], 0.02, "tex" if panel else trim)
+        for lo, hi in (((a, v0), (a + fw, v1)), ((b - fw, v0), (b, v1)), ((a + fw, v1 - fw), (b - fw, v1)),
+                       ((a + fw, v0), (b - fw, v0 + fw))):
+            quad(tb, [lo, (hi[0], lo[1]), hi, (lo[0], hi[1])], 0.04, trim)
+        for p, q in (((a + fw, v0 + fw), (b - fw, v1 - fw)), ((b - fw, v0 + fw), (a + fw, v1 - fw))):
+            p, q = Vector(p), Vector(q)
+            d = (q - p).normalized()
+            n = Vector((-d.y, d.x)) * (fw * 0.425)
+            quad(tb, [p - n, q - n, q + n, p + n], 0.04, trim)
+    leaf = mb.bm()
+    put(B, wf, leaf)
+    if panel:
+        panel(leaf)
+    put(B, wf, tb.bm())
+    return [leaf]
 
 
 def louvre_panel(B, wf, u0, u1, v0, v1, mat="fm_shut", frame="fm_white"):
@@ -326,6 +356,7 @@ def ladder(B, x, y, z0, z1, along=(0, 1), out=(1, 0), w=0.46, cage_from=None, ma
                        0.014, mat, 4, caps=False))
 
 
+@near_only
 def turbine_vent(B, x, y, z, s=1.0, mat="steel"):
     """A roof turbine ventilator: a short neck, a ribbed round head and a little cap."""
     B.add(xform(cap_lathe([(0.2 * s, -0.25 * s), (0.2 * s, 0.12 * s), (0.0, 0.12 * s)], 10, mat), T(x, y, z)))
