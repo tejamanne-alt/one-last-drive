@@ -623,6 +623,60 @@ public class CoreTests
     }
 
     [Fact]
+    public void CanyonTilesMeetTheirNeighboursWithNothingFolded()
+    {
+        // Landscape.SnapToCanyon moves the land grid's vertices onto the canyon's cliffs' feet and rims (page 8's cap
+        // rock drew as a row of teeth, 15 Dec 2026). A vertex on a tile's edge only moves along it, so tiles still meet
+        // their neighbours; and no square folds over another (LandTiles.Unfold).
+        var def = LevelRegistry.Build(8);
+        var land = new Landscape(def);
+        var tiles = new LandTiles(land, def.Track.Main.BoundsHalfWidth + 44f);
+        var built = new Dictionary<long, GroundData>();
+        var keys = new List<long>();
+        foreach (float s in new[] { 2100f, 2450f, 2800f, 3150f, 3450f })
+        {
+            var f = def.Track.Main.Sample(s);
+            tiles.Collect(f.Position.X, f.Position.Z, 400f, keys);
+            foreach (long k in keys) if (!built.ContainsKey(k)) built[k] = tiles.Build(k);
+        }
+        const int row = LandTiles.Cells + 1;
+        int moved = 0, shared = 0;
+        foreach (var (k, g) in built)
+        {
+            LandTiles.Decode(k, out int level, out int ix, out int iz);
+            float cell = tiles.SizeAt(level) / LandTiles.Cells;
+            for (int v = 0; v < row * row; v++)
+            {
+                float u = (g.V[v].X - tiles.RootMin.X) / cell, w = (g.V[v].Z - tiles.RootMin.Y) / cell;
+                if (Math.Abs(u - MathF.Round(u)) > 0.01f || Math.Abs(w - MathF.Round(w)) > 0.01f) moved++;
+            }
+            for (int t = 0; t < g.T.Count; t += 3)
+            {
+                Vector3 a = g.V[g.T[t]], b = g.V[g.T[t + 1]], c = g.V[g.T[t + 2]];
+                float area2 = (b.X - a.X) * (c.Z - a.Z) - (b.Z - a.Z) * (c.X - a.X);
+                // (Three vertices moved onto the same curving foot or rim make a sliver, all but flat either way.)
+                Assert.True(area2 < 0.05f * cell * cell, $"a folded triangle in tile {level}/{ix}/{iz} at {a} {b} {c}");
+            }
+            if (built.TryGetValue(LandTiles.Key(level, ix + 1, iz), out var right))
+            {
+                shared++;
+                for (int j = 0; j < row; j++)
+                    Assert.True(Vector3.Distance(g.V[j * row + LandTiles.Cells], right.V[j * row]) < 1e-3f,
+                                $"tile {level}/{ix}/{iz} and the one east of it part at row {j}");
+            }
+            if (built.TryGetValue(LandTiles.Key(level, ix, iz + 1), out var above))
+            {
+                shared++;
+                for (int i = 0; i < row; i++)
+                    Assert.True(Vector3.Distance(g.V[LandTiles.Cells * row + i], above.V[i]) < 1e-3f,
+                                $"tile {level}/{ix}/{iz} and the one north of it part at column {i}");
+            }
+        }
+        Assert.True(moved > 100, $"the canyon's vertices moved onto its cliffs ({moved})");
+        Assert.True(shared > 4, $"neighbours compared ({shared})");
+    }
+
+    [Fact]
     public void OpenCountryListsItsScrubFirst()
     {
         // The ground shader draws open country's bushes (OLD_Scrub) in the first crop's colour, _OLD_CropRow[0], whatever

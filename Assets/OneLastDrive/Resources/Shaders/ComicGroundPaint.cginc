@@ -237,7 +237,7 @@ float3 OLD_RockFace(float h, float y, float fh)
     float streak = smoothstep(0.52, 0.78, OLD_ValueNoise(float2(h / 1.6, y / 30.0)));
     streak = lerp(streak, 0.25, saturate(fh / 0.6 - 0.5));
     float varnish = streak * smoothstep(0.3, 0.75, OLD_ValueNoise(float2(h / 8.0, y / 14.0 + 5.1))) * (1.0 - hang * 0.6);
-    float q = h / 7.5 + 0.7 * OLD_ValueNoise(float2(h / 31.0, y / 19.0 + 2.2));
+    float q = h / 7.5 + 0.3 * OLD_ValueNoise(float2(h / 31.0, y / 40.0 + 2.2));   // near plumb (it wandered 5 m over a cliff)
     float d = min(frac(q), 1.0 - frac(q)) * 7.5;
     float crack = (1.0 - smoothstep(0.1, 0.1 + fh * 1.5, d)) * smoothstep(0.35, 0.55, OLD_ValueNoise(float2(floor(q) * 3.1, y / 11.0)));
     crack *= saturate(0.5 / fh - 0.6);
@@ -291,6 +291,10 @@ float3 OLD_PaintRock(float3 wp, float2 g, float3 N, float mot, float foot, float
     float3 fx = OLD_RockFace(wp.x, bedY, max(fw.x, 1e-3));
     float3 fz = OLD_RockFace(wp.z + 311.0, bedY, max(fw.z, 1e-3));
     float3 face = lerp(fx, fz, wz);
+    // Joints from the one projection the face is turned to, crossing over between 40 and 50 degrees: blended evenly,
+    // a wall at 45 degrees took both sets, and its face was scored with crossed arcs (preview, page 8 at 2600 m, once
+    // the cap rock stood flat, 15 Dec 2026).
+    face.y = fx.y * smoothstep(0.4, 0.6, 1.0 - wz) + fz.y * smoothstep(0.4, 0.6, wz);
 
     // Cliff: buff sandstone over the red (a little paler and less orange than the slope), its beds cream and rust by
     // turns, then the joints and the varnish. (The walls drew pale cream in the Unity tour of 14 Dec 2026, where frame

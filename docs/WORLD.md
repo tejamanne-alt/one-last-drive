@@ -104,7 +104,12 @@ On tight bends:
     ribbed with gullies about 30 m apart, a ledge part way up, then the cap rock, a sheer band a third of the height,
     and a level rim. The foot wanders in and out by up to 27 m, buttresses standing forward and bays cut back. They
     fall back to the desert behind them by 310 m. The land's tiles over them are cut finer than their distance asks
-    (`Landscape.NearCanyon`: 4 m cells to 320 m, 8 m to 800 m), so the cap rock stays sheer. They count as rough
+    (`Landscape.NearCanyon`: 4 m cells to 320 m, 8 m to 800 m), so the cap rock stays sheer. Even 4 m cells are
+    coarser than the cap rock's 6 m face set slant to the grid, so on those tiles the land's points next to a step are
+    moved onto its foot and rim (`Landscape.SnapToCanyon`, called from `LandTiles.Build`) and take the face's own
+    normal: the face draws as one flat wall with a clean rim, not a row of teeth. A move is held to a cell; one that
+    would fold a square is put back (`LandTiles.Unfold`). Points on a tile's edge follow the 4 m rule at every size,
+    so neighbours agree, and these tiles hang 12 m skirts. They count as rough
     country, so nothing is planted on them, and `TheLandNeverStandsInWalls` covers the land within 100 m of the road,
     short of them. The Unity check of 1 Dec 2026 found open, flat desert at 2,500 m: "nothing closes in". Until 14 Dec
     2026 the walls rose as one smooth bank with noise in their height, and read as rounded orange humps.
@@ -139,7 +144,8 @@ On tight bends:
     hanging in dark streaks from the beds' tops. The talus under them is darker and redder, rilled straight down.
     Talus, ledges and the ground at a wall's foot carry scrub in loose clusters, each bush half a metre across. A
     streak runs straight down whichever way a wall faces: the detail is worked out along x and along z and blended
-    by the face's turn. Every detail fades to its average where it would be under a couple of pixels.
+    by the face's turn. The joints come from one side only, crossing over between 40 and 50 degrees, so a wall at 45
+    degrees isn't scored with two sets. Every detail fades to its average where it would be under a couple of pixels.
   - **No camouflage.** The land's large mottle patches are off in open desert; they drew as camouflage there. The scrub
     is single bushes, not a cut noise, so it averages into an even olive tone with distance and never runs into
     blotches.
