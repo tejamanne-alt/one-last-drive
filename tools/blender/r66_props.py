@@ -744,24 +744,26 @@ class _At:
         return self.B.add(xform(bm, self.M), *a, **k)
 
 
-def _board(L, w, t, seed):
-    """A sawn board along y, centred on the origin, its bottom at z 0: one 0.1 m strip of the wood tile across its
-    width (which strip by seed), the tile's length along it (stretched on a board longer than the tile)."""
+def _board(L, w, t, seed, tile=("rb_wood", 0.1, 1.25)):
+    """A sawn board along y, centred on the origin, its bottom at z 0: one strip of the wood tile across its width
+    (tile = (region, strip width, length in metres); the tile is three strips, which one by seed), the tile's length
+    along it (stretched on a board longer than the tile)."""
+    reg, sw, tl = tile
     bm = box((-w / 2, -L / 2, 0.0), (w / 2, L / 2, t), "tex")
     lu = G.L(bm)[3]
     bm.normal_update()
-    off = (seed % 3) * 0.1
+    off = (seed % 3) * sw
     for f in bm.faces:
         ax = max(range(3), key=lambda i: abs(f.normal[i]))
         for lp in f.loops:
             co = lp.vert.co
-            across = off + (co.x + w / 2) / w * 0.1 if ax != 0 else off + 0.05
-            along = (co.y + L / 2) / max(L, 1.25) if ax != 1 else co.z / 1.25
-            lp[lu].uv = G.reg_uv("rb_wood", across / 0.3, along)
+            across = off + (co.x + w / 2) / w * sw if ax != 0 else off + sw / 2
+            along = (co.y + L / 2) / max(L, tl) if ax != 1 else co.z / tl
+            lp[lu].uv = G.reg_uv(reg, across / (3 * sw), along)
     return bm
 
 
-def _plank(p0, p1, w, t, seed, face=(0, 1, 0)):
+def _plank(p0, p1, w, t, seed, face=(0, 1, 0), tile=("rb_wood", 0.1, 1.25)):
     """A board from p0 to p1 (the centre line of its back face), its broad face turned to face."""
     p0, p1 = Vector(p0), Vector(p1)
     d = (p1 - p0).normalized()
@@ -769,7 +771,7 @@ def _plank(p0, p1, w, t, seed, face=(0, 1, 0)):
     n = (n - n.dot(d) * d).normalized()
     w_ = d.cross(n)
     M = Matrix.Translation((p0 + p1) / 2) @ Matrix((w_, d, n)).transposed().to_4x4()
-    return xform(_board((p1 - p0).length, w, t, seed), M)
+    return xform(_board((p1 - p0).length, w, t, seed, tile), M)
 
 
 def _pallet(B):
@@ -863,6 +865,23 @@ def _rb_wall(U, V, w, h):
     return C._blend(sub, C._ss(0.45, 0.75, C.fbm(H_, W_, 8, 8, 749, 3)), (0.33, 0.3, 0.27), 0.45)
 
 
+# ---------------------------------------------------------------- the ranch fence
+# A 4 m bay of board fence (the pasture fences along pages 2 to 6, a bay every 4.2 m, and two bays the Dust Kings
+# dragged across page 5's road): three sawn posts and three rails nailed to their road face, in sun-greyed timber.
+# Until 15 Dec 2026 it was the first kit's stand-in, six flat boxes in a pale grey (#9A8F80) that in page 5's low sun
+# read as a white-painted fence and glowed (checker's Unity run at beb05cc: "a plain white 3-rail wooden fence").
+FN_WOOD = ("fn_wood", 0.15, 4.1)
+
+
+def m_fence_segment(B):
+    """The rails are on the -y face (Unity's +z), as the stand-in had them. Hand-built, not machined: each post leans
+    a little its own way and the bottom rail runs a little out of level."""
+    for k, (x, lean) in enumerate(((-1.92, 0.03), (0.0, -0.015), (1.92, 0.02))):
+        B.add(_plank((x, 0.0, 0.0), (x + lean, 0.0, 1.22), 0.12, 0.1, k, face=(0, -1, 0), tile=FN_WOOD))
+    for k, (z0, z1) in enumerate(((0.33, 0.3), (0.68, 0.68), (1.04, 1.04))):
+        B.add(_plank((-2.0, -0.1, z0), (2.0, -0.1, z1), 0.14, 0.032, k + 1, face=(0, -1, 0), tile=FN_WOOD))
+
+
 # ---------------------------------------------------------------- specs
 SPECS = {
     "oil_drum": Spec("oil_drum", "Oil Drum", "prop", m_oil_drum, (0.62, 0.62, 0.98, 0.0), atlas=1024,
@@ -882,6 +901,10 @@ SPECS = {
     "jersey_barrier": Spec("jersey_barrier", "Jersey Barrier", "barrier", m_jersey_barrier, (JB["L"], 0.61, JB["H"], 0.0),
                            atlas=1024, tiles=[("jb_side", 768, 204, _jb_side), ("jb_end", 96, 128, _jb_end)],
                            footprint=(JB["L"], 0.61)),
+    "fence_segment": Spec("fence_segment", "Ranch Fence", "barrier", m_fence_segment, (4.0, 0.13, 1.22, 0.0), atlas=1024,
+                          tiles=[("fn_wood", 96, 832, C.planks((0.5, 0.46, 0.41), (0.45, 4.1), 770, board=0.15, grey=0.8,
+                                                               gaps=0.25, nails=False))],
+                          footprint=(4.0, 0.15), solid=False),
     "roadblock_junk": Spec("roadblock_junk", "Roadblock", "barrier", m_roadblock_junk, (8.0, 2.0, 1.4, 0.0), atlas=2048,
                            tiles=[("jb_side", 768, 204, _jb_side), ("rb_face", 768, 204, _rb_face), ("jb_end", 96, 128, _jb_end),
                                   ("drum_skin", 512, 256, _drum_skin), ("drum_lid", 128, 128, _drum_lid),
