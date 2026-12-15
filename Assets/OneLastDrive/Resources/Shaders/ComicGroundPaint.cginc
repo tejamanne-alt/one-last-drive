@@ -98,6 +98,16 @@ float OLD_ValueNoise(float2 p)
     return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
 }
 
+// Open country's patch number at a grid point g (Landscape.OpenPatch, the same sum): a noise 230 m across pushed about
+// by two finer ones, 75 and 19 m across, so a patch's edge wanders and frays (unwarped, page 9's land read as a map of
+// ovals from the high camera; 15 Dec 2026).
+float OLD_OpenPatch(float2 g, float landSeed)
+{
+    float2 w = (float2(OLD_ValueNoise(g / 75.0 + float2(3.1, 0.0)), OLD_ValueNoise(g / 75.0 + float2(0.0, 5.3))) - 0.5) * 0.44
+             + (float2(OLD_ValueNoise(g / 19.0 + float2(0.0, 7.7)), OLD_ValueNoise(g / 19.0 + float2(1.9, 0.0))) - 0.5) * 0.12;
+    return OLD_ValueNoise(float2(g.x / 230.0 + landSeed * 1.7, g.y / 230.0 - landSeed * 2.3) + w);
+}
+
 // Grass as it is close by (owner, 29 Nov 2026: "Each and every ... grass ... should be cinematic and realistic"):
 // blades in clumps, each clump leaning its own way, dark gaps between them and paler, drier tips; gone where a
 // blade would be under a pixel or so. near: 1 close by, 0 far. Returns the colour; adds the clumps' relief to hg
@@ -472,11 +482,10 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, inout float3 N, out 
     float edge = min(min(l.x, sec - l.x), min(l.y, sec - l.y));
     edge = min(edge, min(inStrip, w - inStrip));
     float id = OLD_LandH(cell.x * 4.0 + k * (1.0 - stackV), cell.y * 4.0 + k * stackV, 2.0);
-    // Open desert (Landscape.FieldAt): patches a few hundred metres across, no field edges.
+    // Open country (Landscape.FieldAt): patches a few hundred metres across with frayed edges, no field edges.
     float open = step(0.5, _OLD_LandDetail.w);
     float grassy = step(1.5, _OLD_LandDetail.w);     // the coast's hills: grass between the chaparral, not bare ground
-    float landSeed = _OLD_LandGrid.w;
-    id = lerp(id, OLD_ValueNoise(float2(g.x / 230.0 + landSeed * 1.7, g.y / 230.0 - landSeed * 2.3)), open);
+    if (open > 0.5) id = OLD_OpenPatch(g, _OLD_LandGrid.w);
     edge = lerp(edge, 1000.0, open);
 
     float4 baseC = _OLD_CropBase[0];
@@ -491,6 +500,25 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, inout float3 N, out 
         rowC = lerp(rowC, _OLD_CropRow[i], take);
         fieldLayer = lerp(fieldLayer, _OLD_CropLayer[i].x, take);
         found = max(found, take);
+    }
+    // Open country's ground changes over metres, not at a line, as a field's does: each cover weighs in over a band
+    // either side of its limits, its bushes thinning out with it. (Page 8's red dirt lay on the scrub like spilled paint
+    // from the high camera; 15 Dec 2026.) The weights add up to 1; the photo layer stays the one picked above.
+    if (open > 0.5)
+    {
+        float4 sumB = float4(0.0, 0.0, 0.0, 0.0), sumR = float4(0.0, 0.0, 0.0, 0.0);
+        float lo = -1.0;
+        [unroll]
+        for (int j = 0; j < 8; j++)
+        {
+            float up = _OLD_CropUpTo[j].x;
+            float wj = smoothstep(lo - 0.04, lo + 0.04, id) - smoothstep(up - 0.04, up + 0.04, id);
+            sumB += _OLD_CropBase[j] * wj;
+            sumR += _OLD_CropRow[j] * wj;
+            lo = up;
+        }
+        baseC = sumB;
+        rowC = sumR;
     }
 
     // The owner's photographs of the ground close by (ComicGroundPhoto.cginc; 29 Nov 2026: "use them effectively in
@@ -564,8 +592,10 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, inout float3 N, out 
     float foot = max(abs(gdx.x) + abs(gdy.x), abs(gdx.y) + abs(gdy.y));
     float bushFine = saturate(foot * 1.6);
     float bushFar = saturate(foot * 0.6);
-    float cover = lerp(0.56, 0.42, bushFar);                    // the noise's threshold: lower, more ground covered
-    float bushAmt = lerp(smoothstep(cover - 0.07, cover + 0.07, bushes), lerp(0.48, 0.72, bushFar), bushFine);
+    // The coast's chaparral grows shoulder to shoulder, the desert's creosote metres apart: from the high camera page 9's
+    // chaparral read as bare brown ground with a few bushes on it (15 Dec 2026).
+    float cover = lerp(0.56, 0.42, bushFar) - 0.12 * grassy;    // the noise's threshold: lower, more ground covered
+    float bushAmt = lerp(smoothstep(cover - 0.07, cover + 0.07, bushes), lerp(0.48, 0.72, bushFar) + 0.18 * grassy, bushFine);
     col = lerp(col, rowC.rgb * 0.7, bushAmt * rowC.w * 0.9 * open);       // (darker: a bush's own shade and its shadow)
 
     // Close by, the soil itself: clods and grit, in colour and in relief; grass where the field has no rows. (Painted

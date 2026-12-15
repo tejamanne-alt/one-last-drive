@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 
@@ -8,8 +9,8 @@ namespace OneLastDrive.Core
     /// place in the road's own metres (UV0: across from the centre line, along), what it is (UV1.x: 0 paved, 1 gravel
     /// or a dirt road, 2 plus its width a town's shoulder: asphalt to a concrete gutter at the curb, -1 a channel's
     /// concrete bed, lanes and shoulders alike) and the asphalt's
-    /// half width (UV1.y; negative where there's no centre line). The game (WorldView) and the look preview
-    /// (tools/preview) build the road from this, so they draw the same road.
+    /// half width (UV1.y; negative where there's no centre line), and the towns' streets (AddStreet). The game
+    /// (WorldView) and the look preview (tools/preview) build the road from this, so they draw the same road.
     /// </summary>
     public sealed class RoadSurface
     {
@@ -54,6 +55,43 @@ namespace OneLastDrive.Core
                 float kind = bed ? -1f : town ? 2f + sh : 1f;
                 Quad(W(s, -hw - sh, -0.04f), W(s, -hw), W(sb, -hw), W(sb, -hw - sh, -0.04f), U(s, -hw - sh), U(s, -hw), U(sb, -hw), U(sb, -hw - sh), !town && !bed, kind, signedHalf);
                 Quad(W(s, hw), W(s, hw + sh, -0.04f), W(sb, hw + sh, -0.04f), W(sb, hw), U(s, hw), U(s, hw + sh), U(sb, hw + sh), U(sb, hw), !town && !bed, kind, signedHalf);
+            }
+        }
+
+        /// <summary>The curb's top past a town street's edge, metres.</summary>
+        public const float StreetCurb = 0.6f;
+
+        /// <summary>
+        /// A town's street (TownPlan.Streets) from a to b, half metres either side of its middle, laid on the land a
+        /// hand's breadth up (height: the land's at x, z): blacktop to a concrete gutter pan at each curb and the curb's
+        /// top past it, no lines, as a town's shoulder is painted (kind 2 plus its half width, about a centre of half
+        /// width 0). Along runs from a's place on the land, so no two streets' patches start alike. (They were flat
+        /// quads of one tone, and from the drone page 7's read as pale slabs beside the painted highway; 14 Dec 2026.)
+        /// </summary>
+        public void AddStreet(Vector2 a, Vector2 b, float half, Func<float, float, float> height)
+        {
+            var dir = b - a;
+            float len = dir.Length();
+            if (len < 0.5f) return;
+            dir /= len;
+            var right = new Vector2(dir.Y, -dir.X);
+            float along0 = (a.X * 0.37f + a.Y * 0.61f) % 997f;
+            int n = Math.Max(1, (int)Math.Ceiling(len / 8f));
+            Vector3 P(float t, float d)
+            {
+                var q = a + dir * (len * t) + right * d;
+                return new Vector3(q.X, height(q.X, q.Y) + 0.12f, q.Y);
+            }
+            Vector2 U(float t, float d) => new Vector2(d, along0 + len * t);
+            float[] across = { -half - StreetCurb, -half, 0f, half, half + StreetCurb };
+            for (int i = 0; i < n; i++)
+            {
+                float t0 = i / (float)n, t1 = (i + 1) / (float)n;
+                for (int k = 0; k + 1 < across.Length; k++)
+                {
+                    float d0 = across[k], d1 = across[k + 1];
+                    Quad(P(t0, d0), P(t0, d1), P(t1, d1), P(t1, d0), U(t0, d0), U(t0, d1), U(t1, d1), U(t1, d0), false, 2f + half, 0f);
+                }
             }
         }
     }

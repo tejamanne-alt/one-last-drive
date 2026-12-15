@@ -108,40 +108,15 @@ namespace OneLastDrive.Game
         }
 
         /// <summary>
-        /// The towns' streets: asphalt laid on the land (a hand's breadth above it, so it never flickers through),
-        /// with a kerb's edge darker, as the highway's own surface is drawn.
+        /// The towns' streets, painted by ComicRoad as the highway is: blacktop to a gutter at each curb (Core's
+        /// RoadSurface.AddStreet), laid on the land a hand's breadth up so it never flickers through.
         /// </summary>
         private void BuildStreets(TownPlan towns)
         {
             if (towns.Streets.Count == 0) return;
-            var b = new MeshBuilder();
-            Color tar = _look.Asphalt * 1.12f, kerb = _look.Shoulder;
-            tar.a = kerb.a = 1f;
-            foreach (var st in towns.Streets)
-            {
-                var a = new Vector2(st.A.X, st.A.Y);
-                var dir = new Vector2(st.B.X, st.B.Y) - a;
-                float len = dir.magnitude;
-                if (len < 0.5f) continue;
-                dir /= len;
-                var side = new Vector2(dir.y, -dir.x);
-                int n = Mathf.Max(1, Mathf.CeilToInt(len / 8f));
-                Vector3 P(float t, float d)
-                {
-                    var q = a + dir * (len * t) + side * d;
-                    return new Vector3(q.x, _land.Height(q.x, q.y) + 0.12f, q.y);
-                }
-                for (int i = 0; i < n; i++)
-                {
-                    float t0 = i / (float)n, t1 = (i + 1) / (float)n;
-                    b.Quad(P(t0, -st.Half), P(t0, st.Half), P(t1, st.Half), P(t1, -st.Half), tar, tar, tar, tar, CellAsphalt);
-                    b.Quad(P(t0, -st.Half - 0.6f), P(t0, -st.Half), P(t1, -st.Half), P(t1, -st.Half - 0.6f), kerb, kerb, kerb, kerb, CellFlat);
-                    b.Quad(P(t0, st.Half), P(t0, st.Half + 0.6f), P(t1, st.Half + 0.6f), P(t1, st.Half), kerb, kerb, kerb, kerb, CellFlat);
-                }
-            }
-            var go = new GameObject("Town streets");
-            go.transform.SetParent(_root, false);
-            AddMesh(go, "Streets", b);
+            var streets = new RoadSurface();
+            foreach (var st in towns.Streets) streets.AddStreet(st.A, st.B, st.Half, _land.Height);
+            AttachRoad(streets, _root, "Town streets");
         }
 
         private void BindLand()
@@ -374,8 +349,7 @@ namespace OneLastDrive.Game
             }
         }
 
-        private static readonly Vector2 CellFlat = new Vector2(0, 0), CellAsphalt = new Vector2(0, 1), CellDirt = new Vector2(1, 1),
-                                        CellGrass = new Vector2(2, 1), CellWood = new Vector2(3, 0);
+        private static readonly Vector2 CellFlat = new Vector2(0, 0), CellWood = new Vector2(3, 0);
 
         private void AddMesh(GameObject parent, string name, MeshBuilder b)
         {
@@ -406,7 +380,7 @@ namespace OneLastDrive.Game
         /// cracks and the lines where they are on the road (ComicRoadPaint.cginc).
         /// </summary>
         /// <summary>The road (Core's RoadSurface) as one mesh in ComicRoad, coloured from the look.</summary>
-        private void AttachRoad(RoadSurface road, Transform parent)
+        private void AttachRoad(RoadSurface road, Transform parent, string name = "Road")
         {
             if (road.V.Count == 0) return;
             var v = new List<Vector3>(road.V.Count);
@@ -430,7 +404,7 @@ namespace OneLastDrive.Game
             mesh.SetTriangles(road.T, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
-            var go = new GameObject("Road");
+            var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();

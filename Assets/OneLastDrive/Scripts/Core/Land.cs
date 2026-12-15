@@ -432,6 +432,20 @@ namespace OneLastDrive.Core
         public bool RedRock => Def.Style == LandStyle.RedPlains || Def.Style == LandStyle.Desert;
 
         /// <summary>
+        /// Open country's patch number at a grid point (FieldAt; ComicGroundPaint.cginc's OLD_OpenPatch is the same sum):
+        /// patches of ground a few hundred metres across, no field edges or section roads. The noise is pushed about
+        /// by two finer ones, 75 and 19 m across, so a patch's edge wanders and frays as chaparral thins into grass.
+        /// (Unwarped, its edges were smooth curves, and from page 9's high camera the land read as a map of ovals; 15 Dec
+        /// 2026.) A warp keeps the noise's spread of values, so the crop tables' shares hold.
+        /// </summary>
+        public float OpenPatch(Vector2 g)
+        {
+            float wx = (ValueNoise(g.X / 75f + 3.1f, g.Y / 75f) - 0.5f) * 0.44f + (ValueNoise(g.X / 19f, g.Y / 19f + 7.7f) - 0.5f) * 0.12f;
+            float wy = (ValueNoise(g.X / 75f, g.Y / 75f + 5.3f) - 0.5f) * 0.44f + (ValueNoise(g.X / 19f + 1.9f, g.Y / 19f) - 0.5f) * 0.12f;
+            return ValueNoise(g.X / 230f + Def.Seed * 1.7f + wx, g.Y / 230f - Def.Seed * 2.3f + wy);
+        }
+
+        /// <summary>
         /// The field at a point. Each quarter-mile cell of the grid is one field or is cut into two or three strips,
         /// all one way; rows run the long way of the strip. Section roads (gravel) run on every mile line both ways.
         /// </summary>
@@ -440,9 +454,7 @@ namespace OneLastDrive.Core
             Vector2 g = ToGrid(x, z);
             if (Open)
             {
-                // Open desert: patches of ground a few hundred metres across, no field edges or section roads
-                // (ComicGroundPaint.cginc does the same with _OLD_LandDetail.w).
-                float pid = ValueNoise(g.X / 230f + Def.Seed * 1.7f, g.Y / 230f - Def.Seed * 2.3f);
+                float pid = OpenPatch(g);
                 return new FieldInfo { Crop = CropFor(pid), EdgeDist = 1000f, RoadDist = 1000f, Id = pid };
             }
             float cu = (float)Math.Floor(g.X / Section), cv = (float)Math.Floor(g.Y / Section);

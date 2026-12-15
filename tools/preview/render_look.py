@@ -601,7 +601,6 @@ def main():
     ridx = np.frombuffer(raw[8 + nv * 40:8 + nv * 40 + nt * 4], "i4")
     rn = normals(rv[:, :3].astype("f8"), ridx)
     road = np.concatenate([rv, rn], 1).astype("f4")
-    streets = read_bin(os.path.join(a.src, "streets.bin"), 6) if os.path.exists(os.path.join(a.src, "streets.bin")) else np.zeros((0, 6), "f4")
 
     inst = read_bin(os.path.join(a.src, "scenery.bin"), 11)
     models = []
@@ -831,7 +830,7 @@ def main():
     rvao.render()
     ctx.polygon_offset = (0, 0)
 
-    # The models (the streets as one too: tar in the atlas's white).
+    # The models.
     mprog = ctx.program(vertex_shader=VS_MODEL, fragment_shader=frag("model"))
     bind(mprog, shadow_globals)
     setu(mprog, "_ShadowMap", 1)
@@ -841,14 +840,6 @@ def main():
     setu(mprog, "_SurfaceMap", 5)
     flat = ctx.texture((1, 1), 3, np.array([0.5, 0.5, 1.0], "f4").tobytes(), dtype="f4")
     (atlas or white).use(location=2)
-    if len(streets):
-        sv = np.zeros((len(streets), 16), "f4")
-        sv[:, :3] = streets[:, :3]
-        sv[:, 4] = 1.0
-        sv[:, 6:9] = np.power(np.clip(streets[:, 3:6], 0, None), 1 / 2.2)
-        sv[:, 12] = 1.0                 # "textured": reads _BaseMap, plain white here, so the tar shows its own colour
-        m = dict(buf=ctx.buffer(sv.tobytes()), tex=None, inst=ctx.buffer(np.array([[0, 0, 0, 0, 1, 0, 0, 0, 0, 0]], "f4").tobytes()), n=1, spin=1.0, streets=True)
-        models.insert(0, m)
 
     def model_vao(prog, m, key="buf"):
         return ctx.vertex_array(prog, [(m[key], "3f 3f 3f 2f 2f 1f 2f", "in_pos", "in_nrm", "in_col", "in_uv0", "in_uv1", "in_rotor", "in_piv"),
@@ -863,10 +854,7 @@ def main():
         (m.get("surface") or white).use(location=5)
         setu(mprog, "_SurfaceOn", 1.0 if m.get("surface") is not None else 0.0)
         mprog["spin"].value = m["spin"]
-        if m.get("streets"):
-            ctx.disable(moderngl.CULL_FACE)
         model_vao(mprog, m).render(instances=m["n"])
-        ctx.enable(moderngl.CULL_FACE)
 
     # The leaves (ComicFoliage): both faces, cut out.
     fprog = ctx.program(vertex_shader=VS_MODEL, fragment_shader=frag("foliage"))
@@ -884,7 +872,7 @@ def main():
         model_vao(fprog, m, "leaf").render(instances=m["n"])
     ctx.enable(moderngl.CULL_FACE)
 
-    # The ink hull (ComicToon's OUTLINE pass), on the models but not the streets.
+    # The ink hull (ComicToon's OUTLINE pass), on the models.
     hprog = ctx.program(vertex_shader=VS_HULL, fragment_shader=FS_HULL)
     hprog["mvp"].write(mvp)
     hprog["screen"].value = (float(W), float(H))
@@ -896,7 +884,7 @@ def main():
     ctx.cull_face = "front"
     ctx.polygon_offset = (1, 1)
     for m in models:
-        if m.get("streets") or m.get("buf") is None or not a.ink:      # the hull is off in the game (InkOutlines)
+        if m.get("buf") is None or not a.ink:      # the hull is off in the game (InkOutlines)
             continue
         hprog["spin"].value = m["spin"]
         model_vao(hprog, m).render(instances=m["n"])

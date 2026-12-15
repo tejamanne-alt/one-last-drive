@@ -62,23 +62,30 @@ namespace OneLastDrive.Core
             // and its single gaps cut it into blocks with square ends: past a hairpin it stood as a planted hedge, and far
             // off as a row of bales (page 2, 14 Dec 2026). So the runs come 1.6 to 3.2 m apart, turned up to 35 degrees off
             // the road (and moved out by as much as that brings their ends in), grow taller and shorter over stretches of
-            // tens of metres, and break where it is thinnest, lower toward each break.
+            // tens of metres, and break where it is thinnest, shorter and shorter toward each break. A grass verge has no
+            // other breaks: a run left out here and there at random left a notch with a full-height square end either
+            // side, a block of hay seen across the hairpins (Unity, page 2 at 2391 m, 15 Dec 2026). The desert's scrub
+            // still comes and goes at random: its bushes stand alone.
             int seed = (def.Land != null ? def.Land.Seed : 1) * 31 + 7;
-            for (float s = 2f; s < main.Length - 2f; s += scrub ? tallStep : rng.Range(1.6f, 3.2f))
+            for (int side = -1; side <= 1; side += 2)
             {
-                var f = main.Sample(s);
-                for (int side = -1; side <= 1; side += 2)
+                if (side == open) continue;
+                // Each side its own: shorter runs come closer together, so thin grass is a low fringe, not a row of
+                // tufts set apart.
+                for (float s = 2f, thin = 1f; s < main.Length - 2f; s += scrub ? tallStep : rng.Range(1.6f, 3.2f) * MathX.Lerp(0.4f, 1f, thin))
                 {
                     float lush = Noise.Fbm1D(s / 24f + side * 57f, seed);      // -0.9..0.9, smooth over tens of metres
-                    if (rng.Chance(scrub ? tallGap : 0.04f) || (!scrub && lush < -0.42f) || side == open) continue;   // a break
+                    thin = MathX.SmoothStep(-0.42f, -0.12f, lush);
+                    if (scrub ? rng.Chance(tallGap) : lush < -0.42f) continue;   // a break
                     if (def.Panel != null && s > def.Panel.StartS && side == def.Panel.Side) continue;   // the panel camera's side
+                    var f = main.Sample(s);
                     float turn = scrub ? rng.Range(-12f, 12f) : rng.Range(-35f, 35f);
                     float d = side * (edge + 0.8f + MathF.Abs(MathF.Sin(turn * MathX.Deg2Rad)) * 1.5f + rng.Range(0f, scrub ? 9f : 2.2f));
                     var w = main.WorldAt(s, d);
                     if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;  // a town, a prop, a detour's own road, a bend
                     float yaw = f.Yaw * MathX.Rad2Deg + turn + (rng.Chance(0.5f) ? 180f : 0f);
                     float scale = scrub ? rng.Range(0.6f, 1.2f)
-                                : MathX.Clamp(0.9f + 0.45f * lush + rng.Range(-0.12f, 0.12f), 0.55f, 1.3f) * MathX.Lerp(0.6f, 1f, MathX.SmoothStep(-0.42f, -0.2f, lush));
+                                : MathX.Clamp(0.9f + 0.45f * lush + rng.Range(-0.12f, 0.12f), 0.55f, 1.3f) * MathX.Lerp(0.3f, 1f, thin);
                     if (!Bridged(s)) pieces.Add(new ScenePiece(tall, w.X, w.Z, yaw, scale));
                 }
             }
