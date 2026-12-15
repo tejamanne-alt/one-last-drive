@@ -388,7 +388,10 @@ sides and fingers (1,200) to 45 heights, then distant (244): a four-sided trunk,
 without stalks.
 `SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier, each plant fading in and out and
 handing over between its versions smoothly (with the level's own trees, bushes and corn); rotors turn, pumpjacks nod and
-the wind farm's lights blink at night. The trees, shrubs and corn are grown models with leaf cards and three
+the wind farm's lights blink at night. A level's own windmills, turbines and pumpjacks (`WorldView`'s props) move by the
+same rule (`SceneryView.MotionOf`, `Turn`): blades spin about their hub, a pumpjack's beam nods 16 degrees about its
+bearing. Until 15 Dec 2026 the props spun every moving part like a windmill's, so page 5's pumpjacks rolled their
+beams over (LEARNINGS G74). The trees, shrubs and corn are grown models with leaf cards and three
 levels of detail (see ASSET_CONTRACT.md, "Trees, shrubs and corn"); they were balls on sticks until 29 Nov 2026, and
 carry the owner's photographed leaves, bark and corn plants since.
 

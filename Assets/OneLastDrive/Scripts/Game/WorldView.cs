@@ -32,7 +32,9 @@ namespace OneLastDrive.Game
         private readonly Dictionary<int, GameObject> _propObjects = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, Obstacle> _obstacleByPlacement = new Dictionary<int, Obstacle>();
         private readonly Dictionary<int, GameObject> _dynamic = new Dictionary<int, GameObject>();
-        private readonly List<Transform> _rotors = new List<Transform>();
+        // The props' moving parts (a pumpjack's beam, a windmill's blades): each turns from its rest as SceneryView.Turn has it.
+        private readonly List<(Transform t, Quaternion rest, int motion, float rate, float phase)> _rotors =
+            new List<(Transform, Quaternion, int, float, float)>();
         private readonly List<Renderer> _blinkers = new List<Renderer>();
         private readonly HashSet<int> _brokenShown = new HashSet<int>();
         // The level's own plants, drawn with the scenery (SceneryView), not spawned: where each stands.
@@ -204,7 +206,7 @@ namespace OneLastDrive.Game
             FallSpans();
 
             float t = Time.time;
-            foreach (var r in _rotors) if (r != null) r.localRotation = Quaternion.Euler(0f, 0f, t * 70f);
+            foreach (var r in _rotors) if (r.t != null) r.t.localRotation = r.rest * SceneryView.Turn(r.motion, r.rate, r.phase, t);
             foreach (var r in _blinkers) if (r != null) ComicMaterials.Apply(r, Color.white, Color.white, Color.white, Mathf.Sin(t * 3f) > 0f ? 2.5f : 0.15f);
 
             UpdateObstacles();
@@ -248,7 +250,7 @@ namespace OneLastDrive.Game
                 Destroy(go);
             }
             _chunks.Remove(c);
-            _rotors.RemoveAll(r => r == null);
+            _rotors.RemoveAll(r => r.t == null);
             _blinkers.RemoveAll(r => r == null);
         }
 
@@ -644,7 +646,8 @@ namespace OneLastDrive.Game
                 ModelLibrary.HideSwaps(go.transform);
             }
             var rotor = ModelLibrary.Find(go.transform, "Rotor");
-            if (rotor != null) _rotors.Add(rotor);
+            var (motion, rate) = SceneryView.MotionOf(p.Model);
+            if (rotor != null && motion != 0) _rotors.Add((rotor, rotor.localRotation, motion, rate, (i * 0.618f) % 1f));
             if (p.Model == "radio_tower") foreach (var r in go.GetComponentsInChildren<Renderer>()) _blinkers.Add(r);
             foreach (var r in go.GetComponentsInChildren<Renderer>())
             {
