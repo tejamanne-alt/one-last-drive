@@ -103,7 +103,7 @@ namespace OneLastDrive.Core
             { "route66_shield", new Footprint(0.3f, 0.3f, 2.5f, ObstacleKind.Pole, true) },
             { "telephone_pole", new Footprint(0.35f, 0.35f, 9, ObstacleKind.Pole, true) },
             { "fence_segment", new Footprint(4, 0.15f, 1.2f, ObstacleKind.Barrier) },
-            { "jersey_barrier", new Footprint(3, 0.6f, 0.8f, ObstacleKind.Barrier) },
+            { "jersey_barrier", new Footprint(3.05f, 0.61f, 0.81f, ObstacleKind.Barrier) },
             { "roadblock_junk", new Footprint(8, 2, 2.2f, ObstacleKind.Roadblock) },
             { "tire_pile", new Footprint(1.5f, 1.5f, 1, ObstacleKind.Barrel, true, 300) },
             { "oil_drum", new Footprint(0.62f, 0.62f, 0.98f, ObstacleKind.Barrel, true, 120) },

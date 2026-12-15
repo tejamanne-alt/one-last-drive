@@ -497,7 +497,8 @@ tests, not played). The chase camera; the Stallion.
   - The descent (0 to 2,000 m): 60 m down a long 3% grade past red rock, in three sweeping bends. (The land falls
     away from a road at 0.8 m a metre at most, so the plateau is a modest one.)
   - The canyon (2,000 to 3,600 m): five tighter bends over crests, with saguaros.
-  - The Choice (3,600 to 4,400 m): a long straight with a barrier on the right.
+  - The Choice (3,600 to 4,400 m): a long straight with a barrier on the right: precast concrete jersey barriers laid
+    end to end along the shoulder's edge, each a hair off line (LEARNINGS G70).
   - The Panel Run (4,400 to 5,000 m): the road runs west into frame 8.
 - **The car** is the Stratos R9. **The light** is late morning: hard sun high in the south-east, the sky going white
   at the horizon (the "arizona" palette's Morning).

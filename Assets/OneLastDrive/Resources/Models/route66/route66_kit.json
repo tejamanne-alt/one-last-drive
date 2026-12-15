@@ -95,8 +95,8 @@
     {
       "name": "jersey_barrier",
       "display_name": "Jersey Barrier",
-      "size": [3.0, 0.8, 0.6],
-      "footprint": [3.0, 0.6],
+      "size": [3.202, 0.868, 0.61],
+      "footprint": [3.05, 0.61],
       "category": "barrier"
     },
     {

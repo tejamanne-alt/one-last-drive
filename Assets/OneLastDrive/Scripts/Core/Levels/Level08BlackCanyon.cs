@@ -115,7 +115,11 @@ namespace OneLastDrive.Core.Levels
             k.Prompt(2060, "Drift the bends on the line. Braking costs seconds.", 4f);
 
             // ---------------- the Choice (3600 - 4400): the barrier on the right, Bishop alongside on the left
-            for (float s = 3560f; s < PanelStart + 40f; s += 4.2f) k.Prop("jersey_barrier", s, main.HalfWidth + main.Shoulder + 0.7f, 0f);
+            // End to end along the road, each a hair off line as they're dropped by a crane. (Until 15 Dec 2026 they
+            // stood across the road's edge 4.2 m apart, a row of fins; the preview's survey of page 8.)
+            var lay = new Rng(3560);
+            for (float s = 3560f; s < PanelStart + 40f; s += 3.06f)
+                k.Prop("jersey_barrier", s, main.HalfWidth + main.Shoulder + 0.7f + lay.Range(-0.04f, 0.04f), 90f + lay.Range(-0.8f, 0.8f));
             def.Shots.Add(new ShotDef { MainS = ChoiceS + 40f, Kind = ShotKind.LowSide, Seconds = 5f });
             k.Checkpoint(3560, "Noon");
 
