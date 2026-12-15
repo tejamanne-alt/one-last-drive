@@ -1,0 +1,4 @@
+[LoadDiag] landscape=226.9ms
+[LoadDiag] L8_2600 build=242ms session=9369ms total=9611ms
+[LoadDiag] landscape=240.9ms
+[LoadDiag] L8_3100 build=231ms session=9335ms total=9566ms

@@ -1,0 +1,10 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/sky91/p2panel/frames
+[LookCapture] L2_900: /home/user/one-last-drive/Builds/LookTest/sky91/p2panel/frames/L2_900.png
+[LookCapture] L2_900: page finished, 1 run frames; ticks Arrived True Ink False (best drift 0.0 s) Kept False
+[LookCapture] L2_900: the panel's screens at 1434x660 (batch mode True)
+[LookCapture] L2_900_panelstart (flash 0, desaturate 0; the freeze set flash 0.80, desaturate 0.90): /home/user/one-last-drive/Builds/LookTest/sky91/p2panel/frames/L2_900_panelstart.png
+[LookCapture] L2_900_panel0: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L2_900_panel1: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L2_900_panel2: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L2_900_panel3: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] done: 1 frames, 0 failed

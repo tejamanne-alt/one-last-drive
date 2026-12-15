@@ -1,0 +1,3 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/lot91/p2drone/frames
+[LookCapture] L2_150_a0: /home/user/one-last-drive/Builds/LookTest/lot91/p2drone/frames/L2_150_a0.png
+[LookCapture] done: 1 frames, 0 failed

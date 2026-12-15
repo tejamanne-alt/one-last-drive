@@ -1,0 +1,22 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/story91/l7o/frames
+[StoryDiag] audio ready=True after 50.3 s; output 48000 Hz, Stereo, driver caps Stereo
+[StoryLayout] l7_outro page 0 'Radio Silence' panel 0 car_rear (0.02,0.03,0.96,0.40) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l7_outro page 0 'Radio Silence' panel 1 watch:15@06:45 (0.02,0.46,0.35,0.51) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l7_outro page 0 'Radio Silence' panel 2 two_shot (0.40,0.46,0.58,0.51) inside=True caption=True balloons=2 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_682ca46b CLIP len=3.07 "I-40 west at dawn, in a car built to be looked at."
+[StoryDiag] shot l7_outro_p0_n0_in.png
+[StoryDiag] shot l7_outro_p0_n0_full.png
+[StoryTime] l7_outro page 0 panel 0: 4.17 s (ends 4.17; last line ends 3.54; +0.6 rule OK)
+[VoiceDiag] t=4.60 Narrator narrator_1472afd4 CLIP len=1.92 "No more Kessler. Just the tape."
+[StoryDiag] shot l7_outro_p0_n1_in.png
+[StoryDiag] shot l7_outro_p0_n1_full.png
+[StoryTime] l7_outro page 0 panel 1: 3.43 s (ends 7.60; last line ends 6.56; +0.6 rule OK)
+[VoiceDiag] t=8.03 Narrator narrator_427f4fc3 CLIP len=4.17 "Past Flagstaff the Syndicate held the interstate. Cal turned south."
+[StoryDiag] shot l7_outro_p0_n2_in.png
+[VoiceDiag] t=12.47 June june_8cf4e71a CLIP len=1.74 "Does a supercar have cup holders?"
+[VoiceDiag] t=14.47 Cal cal_398fe6d8 CLIP len=1.29 "Not this one."
+[StoryDiag] shot l7_outro_p0_n2_full.png
+[StoryTime] l7_outro page 0 panel 2: 8.80 s (ends 16.40; last line ends 15.79; +0.6 rule OK)
+[StoryTime] l7_outro page 0 'Radio Silence': 16.40 s
+[StoryTime] l7_outro: whole cutscene 16.40 s
+[LookCapture] done: 0 frames, 0 failed

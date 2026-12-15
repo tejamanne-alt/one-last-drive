@@ -1,0 +1,2 @@
+[LoadDiag] landscape=169.8ms
+[LoadDiag] L7_1400 build=194ms session=14127ms total=14321ms

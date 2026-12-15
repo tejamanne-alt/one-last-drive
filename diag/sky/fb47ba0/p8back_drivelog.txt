@@ -1,0 +1,2 @@
+[LoadDiag] landscape=181.0ms
+[LoadDiag] L8_760 build=184ms session=6997ms total=7181ms

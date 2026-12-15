@@ -1,0 +1,6 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/base91/p8up/frames
+[LookCapture] L8_1500_a0: /home/user/one-last-drive/Builds/LookTest/base91/p8up/frames/L8_1500_a0.png
+[LookCapture] L8_1500_a90: /home/user/one-last-drive/Builds/LookTest/base91/p8up/frames/L8_1500_a90.png
+[LookCapture] L8_1500_a180: /home/user/one-last-drive/Builds/LookTest/base91/p8up/frames/L8_1500_a180.png
+[LookCapture] L8_1500_a270: /home/user/one-last-drive/Builds/LookTest/base91/p8up/frames/L8_1500_a270.png
+[LookCapture] done: 4 frames, 0 failed

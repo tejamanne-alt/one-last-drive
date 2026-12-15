@@ -1,0 +1,8 @@
+[LookCapture] 2 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/pump91/p5/frames
+[LookCapture] L5_1200_0: /home/user/one-last-drive/Builds/LookTest/pump91/p5/frames/L5_1200_0.png
+[LookCapture] L5_1200_1: /home/user/one-last-drive/Builds/LookTest/pump91/p5/frames/L5_1200_1.png
+[LookCapture] L5_1200_2: /home/user/one-last-drive/Builds/LookTest/pump91/p5/frames/L5_1200_2.png
+[LookCapture] L5_560_0: /home/user/one-last-drive/Builds/LookTest/pump91/p5/frames/L5_560_0.png
+[LookCapture] L5_560_1: /home/user/one-last-drive/Builds/LookTest/pump91/p5/frames/L5_560_1.png
+[LookCapture] L5_560_2: /home/user/one-last-drive/Builds/LookTest/pump91/p5/frames/L5_560_2.png
+[LookCapture] done: 6 frames, 0 failed

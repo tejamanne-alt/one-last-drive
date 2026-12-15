@@ -1,0 +1,4 @@
+[LookCapture] 2 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/far91/p23/frames
+[LookCapture] L2_2400: /home/user/one-last-drive/Builds/LookTest/far91/p23/frames/L2_2400.png
+[LookCapture] L3_2500: /home/user/one-last-drive/Builds/LookTest/far91/p23/frames/L3_2500.png
+[LookCapture] done: 2 frames, 0 failed

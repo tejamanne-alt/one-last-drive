@@ -1,0 +1,6 @@
+[LookCapture] 2 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/pave91/p9bend/frames
+[LookCapture] L9_3560_a90: /home/user/one-last-drive/Builds/LookTest/pave91/p9bend/frames/L9_3560_a90.png
+[LookCapture] L9_3560_a270: /home/user/one-last-drive/Builds/LookTest/pave91/p9bend/frames/L9_3560_a270.png
+[LookCapture] L9_3590_a90: /home/user/one-last-drive/Builds/LookTest/pave91/p9bend/frames/L9_3590_a90.png
+[LookCapture] L9_3590_a270: /home/user/one-last-drive/Builds/LookTest/pave91/p9bend/frames/L9_3590_a270.png
+[LookCapture] done: 4 frames, 0 failed

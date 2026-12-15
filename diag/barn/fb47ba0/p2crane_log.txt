@@ -1,0 +1,8 @@
+[LookCapture] 3 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/barn91/p2crane/frames
+[LookCapture] L2_700_a60: /home/user/one-last-drive/Builds/LookTest/barn91/p2crane/frames/L2_700_a60.png
+[LookCapture] L2_700_a300: /home/user/one-last-drive/Builds/LookTest/barn91/p2crane/frames/L2_700_a300.png
+[LookCapture] L2_850_a60: /home/user/one-last-drive/Builds/LookTest/barn91/p2crane/frames/L2_850_a60.png
+[LookCapture] L2_850_a300: /home/user/one-last-drive/Builds/LookTest/barn91/p2crane/frames/L2_850_a300.png
+[LookCapture] L2_1000_a60: /home/user/one-last-drive/Builds/LookTest/barn91/p2crane/frames/L2_1000_a60.png
+[LookCapture] L2_1000_a300: /home/user/one-last-drive/Builds/LookTest/barn91/p2crane/frames/L2_1000_a300.png
+[LookCapture] done: 6 frames, 0 failed

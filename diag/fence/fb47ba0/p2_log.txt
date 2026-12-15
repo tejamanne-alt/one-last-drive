@@ -1,0 +1,3 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/fence91/p2/frames
+[LookCapture] L2_750: /home/user/one-last-drive/Builds/LookTest/fence91/p2/frames/L2_750.png
+[LookCapture] done: 1 frames, 0 failed

@@ -1,0 +1,25 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/story91/l6o/frames
+[StoryDiag] audio ready=True after 68.2 s; output 48000 Hz, Stereo, driver caps Stereo
+[StoryLayout] l6_outro page 0 'The Constellations' panel 0 sky_stars (0.02,0.03,0.60,0.40) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l6_outro page 0 'The Constellations' panel 1 june_point (0.65,0.03,0.33,0.40) inside=True caption=False balloons=1 radio=0
+[StoryLayout] l6_outro page 0 'The Constellations' panel 2 cal_driving (0.02,0.46,0.46,0.51) inside=True caption=False balloons=1 radio=1
+[StoryLayout] l6_outro page 0 'The Constellations' panel 3 sketch:6 (0.52,0.46,0.46,0.51) inside=True caption=True balloons=0 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_4ab0016a CLIP len=3.42 "She taught him the names of the stars. He taught her to change gear."
+[StoryDiag] shot l6_outro_p0_n0_in.png
+[StoryDiag] shot l6_outro_p0_n0_full.png
+[StoryTime] l6_outro page 0 panel 0: 4.50 s (ends 4.50; last line ends 3.89; +0.6 rule OK)
+[VoiceDiag] t=4.93 June june_e366a877 CLIP len=1.47 "That's Vega. Your turn."
+[StoryDiag] shot l6_outro_p0_n1_in.png
+[StoryDiag] shot l6_outro_p0_n1_full.png
+[StoryTime] l6_outro page 0 panel 1: 3.23 s (ends 7.73; last line ends 6.44; +0.6 rule OK)
+[VoiceDiag] t=8.17 Kessler kessler_c22408d3 CLIP len=3.24 "Cal... Bishop's people... they know what she is... Albuquerque..."
+[StoryDiag] shot l6_outro_p0_n2_in.png
+[StoryDiag] shot l6_outro_p0_n2_full.png
+[StoryTime] l6_outro page 0 panel 2: 4.33 s (ends 12.07; last line ends 11.44; +0.6 rule OK)
+[VoiceDiag] t=12.50 Narrator narrator_bd8907ed CLIP len=3.36 "From June's sketchbook: the whole sky, and the car under it."
+[StoryDiag] shot l6_outro_p0_n3_in.png
+[StoryDiag] shot l6_outro_p0_n3_full.png
+[StoryTime] l6_outro page 0 panel 3: 4.43 s (ends 16.50; last line ends 15.89; +0.6 rule OK)
+[StoryTime] l6_outro page 0 'The Constellations': 16.50 s
+[StoryTime] l6_outro: whole cutscene 16.50 s
+[LookCapture] done: 0 frames, 0 failed

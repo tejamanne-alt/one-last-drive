@@ -1,0 +1,3 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/sky91/p8back/frames
+[LookCapture] L8_760: /home/user/one-last-drive/Builds/LookTest/sky91/p8back/frames/L8_760.png
+[LookCapture] done: 1 frames, 0 failed
