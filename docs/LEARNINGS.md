@@ -784,6 +784,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* a far picture must take in the whole model. Frame it from the model's own extent, not from a size typed in.
 - *Covers:* every page's verge grass and tufts. Seen in the preview (page 2 from the side at 2,391 m). Not yet seen in Unity.
 
+**G49. From across page 2's hairpin, the corn's foot stood in blocks a row up or down from the next (15 Dec 2026).**
+- *What:* in the same batch82 shot (page 2, side, 2391 m), the far cornfield's foot ran in flat blocks, each a step higher or lower than the next, like stacked bales.
+- *Why:* two ways of placing corn left its front edge stepped. `LevelKit.Crop` sowed 90 to 95% of its grid at random, edges included, so a missing patch in the first row showed the row 6 m behind it, a block up the slope. `Crops.Plan` found where a field starts in 3 m steps out from the road, so along a field edge slanting away from the road its wall stood still for a few patches and then jumped back a whole step.
+- *Fix:* `LevelKit.Crop` sows every patch round a field's edges, with only a fifth of the jitter there, and leaves its gaps to the inside, where nothing shows them. `Crops.Plan` finds a field's start to 10 cm (five halvings of the 3 m step), so the wall's front follows the field's edge. Both keep the same random draws as before, so nothing else in a level moves; the sims pass (145).
+- *Rule:* a field's edge is straight and full. Leave gaps only where something stands in front of them, and find an edge to its own precision, not to the scan's step.
+- *Covers:* every page with corn (pages 2 and 3, and the old Springfield). Seen in the preview (page 2, side, 2391 m; page 3, high, 1200 m). Not yet seen in Unity.
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

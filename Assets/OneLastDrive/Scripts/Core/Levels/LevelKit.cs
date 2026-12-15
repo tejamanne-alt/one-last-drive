@@ -67,19 +67,25 @@ namespace OneLastDrive.Core.Levels
         /// bot playthroughs and the checkpoint tests are tuned to that layout. Added 29 Nov 2026 to stand the corn in
         /// walls by the road, as in the owner's key art (L1).
         /// </summary>
-        /// <summary>A field of a crop beside the road, its patches every spacing metres, fill of them sown, scale their size.</summary>
+        /// <summary>A field of a crop beside the road, its patches every spacing metres, fill of them sown (all round its
+        /// edges), scale their size. A field is sown to its edges and they run straight: with gaps along them, a missing
+        /// patch showed the row behind, and from across page 2's hairpin the corn's foot stood in blocks a row up or down
+        /// from the next (Unity batch82, 2391 m, 15 Dec 2026).</summary>
         public void Crop(string model, float from, float to, float dNear, float dFar, float spacing, float fill, float scale = 1f)
         {
             var rng = new Rng(_seed * 7919 + (int)from * 31 + (int)(dNear * 10f));
             float sign = dNear < 0 ? -1f : 1f;
             float a = System.Math.Abs(dNear), b = System.Math.Abs(dFar);
-            for (float s = from + spacing * 0.5f; s < to; s += spacing)
-                for (float d = a + spacing * 0.5f; d < b; d += spacing)
-                    if (rng.Chance(fill))
-                    {
-                        float ps = s + rng.Range(-1f, 1f), pd = sign * (d + rng.Range(-0.8f, 0.8f)), yaw = rng.Range(-6f, 6f);
-                        if (!InFarmyard(ps, pd, 0)) Prop(model, ps, pd, yaw, false, scale);
-                    }
+            float s0 = from + spacing * 0.5f, d0 = a + spacing * 0.5f;
+            float sN = s0 + (float)System.Math.Ceiling((to - s0) / spacing - 1f) * spacing, dN = d0 + (float)System.Math.Ceiling((b - d0) / spacing - 1f) * spacing;
+            for (float s = s0; s < to; s += spacing)
+                for (float d = d0; d < b; d += spacing)
+                {
+                    bool edge = s == s0 || d == d0 || s >= sN - 0.01f || d >= dN - 0.01f;
+                    if (!rng.Chance(fill) && !edge) continue;
+                    float ps = s + rng.Range(-1f, 1f), pd = sign * (d + rng.Range(-0.8f, 0.8f) * (edge ? 0.2f : 1f)), yaw = rng.Range(-6f, 6f);
+                    if (!InFarmyard(ps, pd, 0)) Prop(model, ps, pd, yaw, false, scale);
+                }
         }
 
         /// <summary>
