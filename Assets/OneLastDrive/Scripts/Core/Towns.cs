@@ -346,6 +346,21 @@ namespace OneLastDrive.Core
             if (!Clear(lot, 0.5f * MathX.Max(sz.X, sz.Y) + 1f)) return false;
             _taken.Add(lot);
             Pieces.Add(new ScenePiece(model, c.X, c.Y, Yaw(face)));
+            // An Old Town house's walled yard (r66 adobe_yard, 10.4 m by 11, 502 triangles) against its back wall, where
+            // nothing else stands: from the high camera the houses stood apart on one bare sheet of town ground, like
+            // models on a table (preview, page 7 at 1,400 m, 15 Dec 2026). The rose casitas' in rose plaster, the other
+            // houses' either (by a hash, so the rest of the town is drawn from the same sequence as before).
+            if (model == "adobe_house" || model.StartsWith("adobe_casita"))
+            {
+                var yc = c - face * (sz.Y * 0.5f + 5.5f);
+                var yard = new Lot(yc, face, 5.2f, 5.2f);
+                if (Clear(yard, 1f))
+                {
+                    _taken.Add(yard);
+                    bool rose = model == "adobe_casita_rose" || (model == "adobe_house" && Landscape.Hash12(c.X * 0.37f, c.Y * 0.61f) < 0.5f);
+                    Pieces.Add(new ScenePiece(rose ? "adobe_yard_b" : "adobe_yard", yc.X, yc.Y, Yaw(face)));
+                }
+            }
             if (lawn)
             {
                 _land.Yards.Add(new Vector3(c.X, c.Y, 16f));

@@ -482,6 +482,8 @@ tests, not played). The chase camera; the Stallion.
     and lanterns, a stepped parapet over vigas, and canales.
   - `adobe_block`: two storeys stepped back over a terrace, with a pole ladder up to the top floor.
   - `adobe_casita` and `adobe_casita_rose`: small houses, one with a little portal and a beehive horno in its yard.
+  - `adobe_yard` and `adobe_yard_b`: walled yards behind the desert towns' houses, in plain and rose plaster, with a
+    timber gate, swept earth and a flagstone path (LEARNINGS G94).
   - Their walls are mud plaster (bk_atlas's `adobe` style): earthy mottling, bleached high, and the foot eroded back
     to the bricks. They have rounded parapets with knobs at the corners, as Old Town's are.
   - The panel's houses with yards between are still the owner's house alone, as frame 7 has them.

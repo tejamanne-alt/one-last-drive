@@ -458,7 +458,7 @@ Props stand on `Track.PropGround`: the road's surface on the road, the simulatio
 
 ## The towns (Core/Towns.cs)
 
-Each `TownZone` (`Adobe`: built in adobe, as page 7's Old Town; `Coastal`: Los Angeles's stucco under red tile, shops with awnings and palms in the yards, since 14 Dec 2026): a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
+Each `TownZone` (`Adobe`: built in adobe, as page 7's Old Town, each house in a walled yard behind it since 15 Dec 2026, LEARNINGS G94; `Coastal`: Los Angeles's stucco under red tile, shops with awnings and palms in the yards, since 14 Dec 2026): a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
 own businesses, detours and cross streets leave room; cross streets every 90 m and back streets parallel to the
 highway; rows of stores and frame houses on lawns behind, a yard tree here and there, one church, street lights.
 Everything is laid only where it is truly as far from the highway as it is meant to be, so at a corner the back
@@ -505,7 +505,7 @@ a cross street marks each end of the channel, where the walks end at a corner an
 Built from parts like the rest of the route66 kit: `tools/blender/r66_land.py` (grain bin, stave silo, machine
 shed, round hay bale, wind turbine, pumpjack, yard light) and `tools/blender/r66_town.py` (four stores, two houses,
 a church, Los Angeles's two stucco houses, stucco shop and two-storey stucco block, and Old Town's four Pueblo
-Revival buildings: a shop under its portal, a two-storey block over a terrace, two casitas; and the workshop behind the
+Revival buildings: a shop under its portal, a two-storey block over a terrace, two casitas, and two walled yards; and the workshop behind the
 locked garage's Meshy front, `old_town_garage_back`, 9 m deep under parapets lower than the front, so the two read as
 one building). The pumpjack's horsehead is a plate whose face is an arc about the beam's bearing, so its bridle (two
 wire ropes over the face to a carrier bar, the polished rod under it) leaves it plumb over the well; a crank and a

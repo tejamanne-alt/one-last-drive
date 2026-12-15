@@ -549,6 +549,20 @@
       "category": "building"
     },
     {
+      "name": "adobe_yard",
+      "display_name": "Adobe Yard Wall",
+      "size": [10.4, 2.16, 11.0],
+      "footprint": [10.4, 11.0],
+      "category": "building"
+    },
+    {
+      "name": "adobe_yard_b",
+      "display_name": "Rose Adobe Yard Wall",
+      "size": [10.4, 2.16, 11.0],
+      "footprint": [10.4, 11.0],
+      "category": "building"
+    },
+    {
       "name": "old_town_garage_back",
       "display_name": "Old Town Garage Workshop",
       "size": [10.2, 4.85, 9.534],

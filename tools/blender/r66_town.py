@@ -280,6 +280,8 @@ PB_MAT = {
     "pb_chile": (0, (0.58, 0.09, 0.06), "white", 0.25),    # ristras
     "pb_floor": (0, (0.55, 0.38, 0.30), "piece", 0.0),     # the portal's brick floor
     "pb_tin": (0, (0.58, 0.60, 0.60), "piece", 0.0),       # canal linings, the cooler
+    "pb_earth": (0, (0.50, 0.40, 0.32), "piece", 0.0),     # a yard's swept earth, darker than the dusty lots
+    "pb_flag": (0, (0.62, 0.55, 0.47), "piece", 0.0),      # sandstone flags
 }
 for _k, _v in PB_MAT.items():
     if _k not in G.MAT:
@@ -658,6 +660,53 @@ def m_garage_back(B):
     B.add(tube([(2.4, D - 1.4, H + 0.1), (2.4, D - 1.4, H + 1.3)], 0.09, "metald", 8))
 
 
+def adobe_yard(flip=False):
+    """The walled yard behind an Old Town house, its open side against the house's back wall (y = 0): low plastered
+    walls with rounded caps, stepping down from the house toward the back, a plank gate on posts under a little lintel,
+    swept earth inside, and flagstones from the back door to the gate. flip: the gate at the other end of the back wall.
+    From the high camera the houses stood apart on one bare grey sheet of town ground, like models on a table
+    (preview, page 7 at 1,400 m, 15 Dec 2026); walled yards are what Albuquerque's blocks are made of. (A coyote fence
+    of sticks drawn as one ragged slab read as cardboard in the model sheet, and a woodpile as a crate: left out.)
+    Far: the walls as plain boxes, the gate as a slab, the floor."""
+    def fn(B):
+        W, D, H, t = 10.4, 11.0, 1.45, 0.34
+        x0, x1 = -W / 2, W / 2
+        g0, g1 = (1.0, 2.3) if not flip else (-3.5, -2.2)            # the gate's gap in the back
+        far = G.FAR
+
+        def run(lo, hi, top):
+            """A wall from lo to hi (x, y), its cap rounded, up to top."""
+            if far:
+                B.add(box((lo[0], lo[1], 0.0), (hi[0], hi[1], top), "wall", skip=("-z",)))
+            else:
+                B.add(cbox2((lo[0], lo[1], 0.0), (hi[0], hi[1], top), 0.1, "wall"))
+
+        # The sides, stepping down from near the house toward the back; the back wall either side of the gate.
+        for xa, xb in ((x0, x0 + t), (x1 - t, x1)):
+            run((xa, 0.0), (xb, D * 0.4), H + 0.25)
+            run((xa, D * 0.4 - 0.02), (xb, D), H)
+        run((x0, D - t), (g0, D), H + (0.12 if flip else 0.0))
+        run((g1, D - t), (x1, D), H + (0.0 if flip else 0.12))
+        # The gate: two posts, a lintel over the gap, a door of planks in the yard's colour.
+        if not far:
+            for gx in (g0 - 0.05, g1 + 0.05):
+                B.add(cbox2((gx - 0.12, D - 0.3, 0.0), (gx + 0.12, D - 0.04, 2.05), 0.04, "pb_wood"))
+            B.add(cbox2((g0 - 0.3, D - 0.3, 1.98), (g1 + 0.3, D - 0.04, 2.16), 0.03, "pb_wood"))
+        B.add(box((g0, D - 0.2, 0.05), (g1, D - 0.14, 1.55), "accent", skip=("-z",)))
+        # Swept earth, a shade under the lot's.
+        B.add(box((x0 + t, 0.0, 0.0), (x1 - t, D - t, 0.04), "pb_earth", skip=("-z", "-x", "+x", "-y", "+y")))
+        if not far:
+            # Flagstones from the back door to the gate, each its own size and turn (one strip read as a plank).
+            a, b = Vector((-0.5, 0.6, 0.0)), Vector(((g0 + g1) / 2, D - 0.9, 0.0))
+            n = int((b - a).length / 0.95)
+            for k in range(n + 1):
+                c = a.lerp(b, k / max(n, 1))
+                r, ang = 0.28 + 0.06 * math.sin(k * 2.1 + flip), 0.4 * math.sin(k * 1.7)
+                P = [(c.x + r * math.cos(ang + q * PI / 2), c.y + r * math.sin(ang + q * PI / 2), 0.06) for q in range(4)]
+                B.add(bm_from(P, [(0, 1, 2, 3)], "pb_flag")[0])
+    return fn
+
+
 # ---------------------------------------------------------------- specs
 def _recolour(spec, shop_col, sign_col):
     """The store's own shop-front and sign colours: the builder runs with tw_shop and tw_sign set to them."""
@@ -763,4 +812,10 @@ SPECS = {
                                      0.0, (0.72, 0.50, 0.38), (0.15, 0.40, 0.45)),
     "adobe_casita_rose": _pb_spec("adobe_casita_rose", "Rose Adobe Casita", adobe_house(9.0, 8.0, 3.4, flip=True, portal=False),
                                   9.0, 8.0, 3.4, 0.8, 0.6, (0.66, 0.43, 0.35), (0.40, 0.27, 0.17), side=2.6),
+    # Their walled yards (TownPlan.Build lays one behind each adobe house): tan plaster with a blue gate, and rose
+    # plaster with a weathered wood gate at the other end.
+    "adobe_yard": _pb_spec("adobe_yard", "Adobe Yard Wall", adobe_yard(), 10.4, 11.0, 1.45, 0.4, 0.0,
+                           (0.73, 0.56, 0.41), (0.18, 0.38, 0.52)),
+    "adobe_yard_b": _pb_spec("adobe_yard_b", "Rose Adobe Yard Wall", adobe_yard(flip=True), 10.4, 11.0, 1.45, 0.4, 0.0,
+                             (0.67, 0.45, 0.37), (0.42, 0.30, 0.20)),
 }
