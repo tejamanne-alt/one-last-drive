@@ -674,6 +674,22 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* when a level's words name a place ("the river channel"), build the place: its ground, its walls and what is painted on them. A dip in the road and a row of props only stand in for it. Check that the zones laid over the stretch (towns, verges, frontage) don't contradict it.
 - *Covers:* page 9 from 1,700 to 2,280 m. Seen in the preview: chase at 1,690, 1,740 and 1,976 m; crane at 1,690, 1,976 and 2,270 m; high at 1,976 m; drone at 2,060 m; side at 1,990 m. Not yet seen in Unity.
 
+**G39. From the drone, page 3's puddles were ink blots and the town ground a polka-dot carpet (14 Dec 2026).**
+- What: a drone survey of pages 2, 3, 7 and 9 showed near-black blobs down page 3's wet lanes, page 9's car parks
+  pitted like pumice, and page 7's lots between the adobe a regular lattice of dark spots.
+- Why: the puddles were drawn black (the albedo times 0.42 on the already darkened wet road), which only a low eye's
+  mirror hid. The car parks' and city streets' blacktop took its tone from the town lot's photo, dirt and all. That
+  photo has oil stains a few tenths of a metre across that repeat with its 2 m tile; the drone sees dozens of tiles at
+  once, close enough that none of it had faded.
+- Fix: puddles only a fifth darker than the wet road round them (still mirrors at a low angle). Town blacktop is the
+  road's asphalt photo at the lot's brightness (`OLD_PaintFrontage`, `OLD_PaintCity`). `OLD_GroundPhoto` divides a
+  photo's blotches out by its 32x32 mip past arm's reach, and by half close by for a stained photo
+  (`GroundPlan.Tile.Stained`).
+- Rule: judge every ground from the drone and crane as well as the chase camera: repeats, blots and wrong materials
+  that a low eye hides show from above. A photo tile's features larger than a tenth of its size will tile visibly.
+- Covers: page 3 drone and chase at 1,500 m; page 7 drone at 1,400 m; page 9 drone and chase at 3,000 m; page 2 chase
+  and drone at 1,200 m; page 1 high at 2,600 m. Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

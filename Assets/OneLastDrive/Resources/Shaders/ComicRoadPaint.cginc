@@ -22,7 +22,6 @@
 #define OLD_ROAD_PAINT_INCLUDED
 
 float4 _OLD_LaneLineC;     // the centre line's yellow (linear)
-float4 _OLD_RoadLayers;    // the ground photos of x the asphalt, y the shoulder (GroundPhotos.cs)
 
 #include "ComicGroundPhoto.cginc"
 #include "ComicChannelPaint.cginc"
@@ -172,7 +171,9 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth, inout 
 
 // The road after rain (_OLD_Wet.x; pages 3 and 4): the blacktop darker and glossy, mirroring the sky more the
 // lower the eye looks along it, drying unevenly; water standing in the tyre tracks, along the crowned road's edges
-// and in its low spots, flat and black, a mirror; the shoulder's gravel dark, with puddles in its ruts. Darkens the
+// and in its low spots, flat, a mirror to a low eye; from above only a little darker than the wet road round them
+// (what shows through water is the road under it, and 2% of the sky), not black: drawn black, the drone saw ink
+// blots down the lanes. The shoulder's gravel dark, with puddles in its ruts. Darkens the
 // paint, flattens the relief under water, and turns mat, the dry road's material for OLD_ShadeSurface (roughness,
 // F0, how much it mirrors the sky, metal), into the wet one.
 // (Owner, 14 Dec 2026: "Game should be an artful escape." The rain pages' road was drawn dry, dusty and matte.)
@@ -216,7 +217,7 @@ float4 OLD_RoadWet(float2 uv, float kind, float halfWidth, float4 mat, inout flo
         mat.z = lerp(mat.z, 0.8 - 0.25 * dry, wet);
     }
     mat.y = lerp(mat.y, 0.02, wet);                  // water's reflectance face on
-    albedo *= lerp(1.0, 0.42, puddle);
+    albedo *= lerp(1.0, 0.8, puddle);
     mat.x = lerp(mat.x, 0.04, puddle);
     mat.z = lerp(mat.z, 1.0, puddle);
     slope *= 1.0 - puddle;

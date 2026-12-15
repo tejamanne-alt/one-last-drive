@@ -276,7 +276,7 @@ static class LandPreview
             var t = GroundPlan.Layers[i];
             if (i > 0) sb.Append(',');
             sb.Append("{\"name\":\"").Append(t.Name).Append("\",\"size\":").Append(F(t.Size)).Append(",\"pull\":").Append(F(t.Pull))
-              .Append(",\"rows\":").Append(t.Rows ? 1 : 0).Append('}');
+              .Append(",\"rows\":").Append(t.Rows ? 1 : 0).Append(",\"stained\":").Append(t.Stained ? 1 : 0).Append('}');
         }
         sb.Append("],\"land\":[").Append(GroundPlan.Verge(land.Def.Style)).Append(',').Append(GroundPlan.Lawn).Append(',').Append(GroundPlan.TownLot)
           .Append(',').Append(GroundPlan.Gravel).Append("],\"road\":[").Append(GroundPlan.Asphalt).Append(',').Append(GroundPlan.Shoulder).Append("]},");

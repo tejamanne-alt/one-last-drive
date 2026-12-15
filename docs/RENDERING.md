@@ -62,10 +62,12 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    blacktop's patches, repairs, tyre tracks, worn lines and its cracks, sealed with tar: down the middle joint and
    the edges in stretches, and across every 8 m or so. In a town the shoulders run to a concrete gutter, and past the
    curb the ground lays out the frontage in the road's own metres: grass strip, walk, lawns and car parks
-   (`OLD_PaintFrontage`; [WORLD.md](WORLD.md#the-towns-coretownscs)). Close to the car, the owner's ground photographs
+   (`OLD_PaintFrontage`; [WORLD.md](WORLD.md#the-towns-coretownscs)); the car parks and a city's streets are the road's
+   asphalt photo, not the lot's dirt. Close to the car, the owner's ground photographs
    lie over the paint at their real size (below). After rain (`LevelDef.Wet`, pages 3 and 4; the global `_OLD_Wet`,
    set by `ComicMaterials.SetWet` with each page) the blacktop is darker and glossy, drying unevenly, and mirrors the
-   sky toward the horizon; long narrow pools stand in the tyre tracks and along the edges, flat mirrors; the
+   sky toward the horizon; long narrow pools stand in the tyre tracks and along the edges, flat mirrors (from above
+   only a little darker than the wet road: water over blacktop shows the road under it); the
    shoulder's gravel is dark with pools in its rut, and the land a fifth darker (`OLD_RoadWet`; 14 Dec 2026, the rain
    pages' road had been drawn dry and matte). Water stands in the fields' low spots too: pools a few metres long down
    the furrows, a sheet in the lowest hollows, puddles along the farm roads' wheel tracks, each a muddy mirror of the
@@ -369,9 +371,13 @@ They replace the painted clods, pebbles, straw and asphalt chips, which read as 
   average, at every distance (its mipmaps average it away far off), so the level's palette, grade and night hold.
   Close by (a pixel under 3 cm, fading by 9 cm: the first 10 to 15 m) its own colour shows too, at the paint's
   brightness, and its relief bends the normal. Two samples of each, the second moved and turned, mixed by a slow
-  noise, so the repeat doesn't show. Rows in a stubble or plowed photo follow the field's rows. The road's mesh has no
+  noise, so the repeat doesn't show. Past that, a photo's blotches over a tenth of a metre (stains, grit, tufts) are
+  divided out by its 32x32 mip, leaving its grain: they repeat with the tile and from the drone read as a grid of dots.
+  A stained photo (`GroundPlan.Tile.Stained`: the town lot's oil) loses half of them close by too; a row photo keeps
+  them (14 Dec 2026). Rows in a stubble or plowed photo follow the field's rows. The road's mesh has no
   tangents, so `OLD_RoadBend` finds the road's directions from the screen derivatives.
-- **Cost.** One to three photos a pixel (two colour and two relief samples each), sampled with explicit gradients
+- **Cost.** One to three photos a pixel (two colour, two relief and two coarse samples each; town ground adds the
+  asphalt), sampled with explicit gradients
   (inside a branch the GPU's own are undefined at mask edges). `#pragma target 3.5` (texture arrays) on the ground and
   road. If the device can't copy textures, or a tile is missing, `_OLD_GroundOn` stays 0 and the ground stays painted.
 - **Preview.** `render_look.py` draws them as the game does; `--no-photos` draws the ground painted alone.
