@@ -336,8 +336,9 @@ On tight bends:
   stands for (`ComicHorizon.shader`, `ComicHorizonPaint.cginc`, since 29 Nov 2026; they were flat cut-outs): the
   buttes' talus pale, their walls banded with strata and cut by gullies under a dark caprock, tree lines in lumpy
   crowns lit on top, swells in patchy fields, a range's mountains in spurs and ravines; lit or shaded by the way each
-  faces the sun, rimmed when it's behind them, then hazed by distance. A tree line is never clearer than the land at
-  its distance (out to the land's 3 km), so under page 3's overcast it fades with the fields (LEARNINGS G93). A ring's colour is its material's
+  faces the sun, rimmed when it's behind them, then hazed by distance. A ring that is the plain going on (a tree line, or
+  the red plains' low swell at 3 km) is never clearer than the land at its distance, out to the land's 3 km, so under
+  page 3's overcast and pages 4 and 5's short haze it fades with the fields and the hills rise out of it (LEARNINGS G93). A ring's colour is its material's
   (`_HorizonColor`), so it changes with the page's light (`Horizon.Recolour`). Each layer of detail (strata, gullies, talus, crowns, windows) fades out as it gets
   finer than about three pixels (`OLD_HKeep`, by `fwidth`). Through the side camera's long lens the strata were
   finer than a pixel and drew as hard stripes across the mesas (14 Dec 2026).
