@@ -190,7 +190,9 @@ On tight bends:
       plinth, a cap rail, posts about 2.6 m apart and four balusters between), pylons over the piers and at the
       ends, and an iron lamp standard on each pier's pylons. The girders run on into the walls' slopes, as a bridge
       seat does. Over everywhere the car can go it is 4.5 m up or more. It is drawn only: nothing of it is in the
-      simulation, and the road under it isn't narrowed.
+      simulation, and the road under it isn't narrowed. Seen in the preview (chase at 1,900 and 1,960 m, high at
+      1,900 m, drone at 1,985 m); not yet seen in Unity. There's no chain-link fence along the rim: its posts and
+      mesh would be under a pixel from a few tens of metres, the specks the comic print must not have.
   - Tested by `CoreTests.ABridgeStandsOverTheRiverAndHoldsTheCarToItsDeck` and
     `CoreTests.Page9CarriesAStreetOverTheChannelClearOfTheCar`.
 - **The sea** (page 9's Pacific): a river 6 km wide past the shore (`LandDef.Rivers`), marked `RiverDef.Sea`, so the
