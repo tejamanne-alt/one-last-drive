@@ -145,6 +145,7 @@ namespace OneLastDrive.Core
             Vector2 east = _land.FromGrid(1f, 0f), north = _land.FromGrid(0f, 1f);
             int seed = def.Seed * 59 + 5;
             bool coast = def.Style == LandStyle.Coast;
+            var laid = new List<Lot>();
             for (int cu = (int)Math.Floor(u0 / BlockU); cu <= (int)Math.Ceiling(u1 / BlockU); cu++)
                 for (int cv = (int)Math.Floor(v0 / BlockV); cv <= (int)Math.Ceiling(v1 / BlockV); cv++)
                 {
@@ -206,6 +207,7 @@ namespace OneLastDrive.Core
                             var p = _land.FromGrid(g.X, g.Y);
                             if (!CityLot(p, face, frontage, depth, def)) continue;
                             Pieces.Add(new ScenePiece(model, p.X, p.Y, Yaw(face)));
+                            laid.Add(new Lot(p, Vector2.Normalize(face), frontage, depth));
                             // its street tree, in the parkway between the walk and the curb: on the coast a palm, two within
                             // 600 m (a palm is 19 to 24 m tall: far off its crown still tells against the sky). Los Angeles
                             // plants a street with one tree its length, so palms line the boulevards and about a street in
@@ -230,6 +232,45 @@ namespace OneLastDrive.Core
                         }
                     }
                 }
+            if (!coast) RightOfWay(def, laid, seed);
+        }
+
+        /// <summary>
+        /// The highway's right of way grown over, between its verge and the first rows: cottonwoods come up in clumps,
+        /// a dead one among them now and then, with scrub under them, as along Chicago's expressways; off the streets,
+        /// the lots and the bridges, from 24 m out so none stands over the road on a bend. (Beside the whole jam bare
+        /// mown ground lay between the verge's weeds and the first rows, 100 m wide where the grid's block sides don't
+        /// fit the curving road: preview, 15 Dec 2026.) Clumps over about half the way, so the rows still show between.
+        /// </summary>
+        private void RightOfWay(LandDef def, List<Lot> laid, int seed)
+        {
+            var main = _def.Track.Main;
+            var grown = new List<Vector2>();
+            for (float s = 0f; s < main.Length; s += 4f)
+            {
+                bool bridge = false;
+                foreach (var b in _def.Bridges) bridge |= s > b.S0 - 60f && s < b.S1 + 60f;
+                if (bridge) continue;
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float r = Landscape.Hash12(s * 0.173f + side * 5.1f + seed, s * 0.071f - seed);
+                    var w = main.WorldAt(s + (r - 0.5f) * 4f, side * (24f + 80f * r));
+                    var p = new Vector2(w.X, w.Z);
+                    if (Noise.Value2D(p.X / 90f, p.Y / 90f, seed + 17) < 0.05f) continue;
+                    var g = _land.ToGrid(p.X, p.Y);
+                    float fu = g.X - BlockU * (float)Math.Floor(g.X / BlockU), fv = g.Y - BlockV * (float)Math.Floor(g.Y / BlockV);
+                    if (MathX.Min(fu, BlockU - fu) < StreetHalf + 3f || MathX.Min(fv, BlockV - fv) < StreetHalf + 3f) continue;
+                    if (_land.OffRoad(p.X, p.Y) < 24f || _land.StripAt(p.X, p.Y) > 0.05f || _land.InWater(p.X, p.Y, 25f) ||
+                        _land.Wild(p.X, p.Y) > 0.3f) continue;
+                    var lot = new Lot(p, Vector2.UnitY, 3f, 3f);
+                    if (grown.Exists(q => Vector2.DistanceSquared(q, p) < 49f) || _taken.Exists(l => l.Overlaps(lot)) ||
+                        laid.Exists(l => Vector2.DistanceSquared(l.C, p) < 3600f && l.Overlaps(lot))) continue;
+                    grown.Add(p);
+                    float u = Landscape.Hash12(r * 13.7f, s * 0.37f + side);
+                    Pieces.Add(u < 0.22f ? new ScenePiece("bush", p.X, p.Y, u * 1600f, 0.9f + 2f * u)
+                             : new ScenePiece(u < 0.3f ? "tree_dead" : "tree_cottonwood", p.X, p.Y, u * 1600f, 0.75f + 0.6f * u));
+                }
+            }
         }
 
         /// <summary>Whether a city lot is clear: off the road by CityFrom, within CityTo, out of the towns, the rivers and
