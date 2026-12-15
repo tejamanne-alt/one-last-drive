@@ -268,6 +268,18 @@ namespace OneLastDrive.Core
             return !(n.Found && n.Path != 0 && n.Dist < n.Bounds + r);
         }
 
+        /// <summary>
+        /// A street, its paving taken: nothing is built or planted on it. (Only the lots were taken until 15 Dec 2026, and
+        /// where a back street bent with the highway an adobe stood across its edge: Unity, page 7 at 1,000 m.)
+        /// </summary>
+        private void Street(TownStreet st)
+        {
+            Streets.Add(st);
+            var d = st.B - st.A;
+            float len = d.Length();
+            if (len > 0.01f) _taken.Add(new Lot((st.A + st.B) * 0.5f, new Vector2(-d.Y, d.X) / len, len * 0.5f, st.Half));
+        }
+
         private static float Yaw(Vector2 dir) => MathX.Atan2(dir.X, dir.Y) * 180f / MathX.Pi;
 
         /// <summary>
@@ -295,12 +307,17 @@ namespace OneLastDrive.Core
                     var back = c - face * (sz.Y * 0.5f + 12f);
                     _land.Yards.Add(new Vector3(back.X, back.Y, 18f));
                 }
-                if (_rng.Chance(0.65f))
+                // An adobe yard's tree is mostly a juniper, as Albuquerque's are, and only one yard in three has one: a
+                // cottonwood (8,700 triangles whole) in two yards of three took page 7's scenery from 4.0 to 9.5 M triangles
+                // once its back streets came (Unity, 15 Dec 2026).
+                bool adobe = model.StartsWith("adobe");
+                if (_rng.Chance(adobe ? 0.35f : 0.65f))
                 {
                     var side = new Vector2(face.Y, -face.X) * (sz.X * 0.5f + 3f) * (_rng.Chance(0.5f) ? 1f : -1f);
                     var tree = c + side + face * _rng.Range(-3f, 6f);
                     // (A coast town's yard tree is a fan palm, as Los Angeles' streets have them.)
-                    string kind = coastal ? SceneryPlan.PalmKind(_rng.Value()) : _rng.Chance(0.85f) ? "tree_cottonwood" : "tree_dead";
+                    string kind = coastal ? SceneryPlan.PalmKind(_rng.Value())
+                                : adobe && _rng.Chance(0.7f) ? "tree_cedar" : _rng.Chance(0.85f) ? "tree_cottonwood" : "tree_dead";
                     float yaw = _rng.Range(0f, 360f), scale = coastal ? _rng.Range(0.85f, 1.1f) : _rng.Range(0.8f, 1.15f);
                     // Its trunk clear of the next house, which is built round it: lots are as close as their walls now.
                     var trunk = new Lot(tree, face, 1.5f, 1.5f);
@@ -388,25 +405,52 @@ namespace OneLastDrive.Core
             float Front(float s0, float s1) => Channel(s0, s1)
                 ? MathX.Max(bounds + FrontSetback, _land.ChannelRim + Landscape.ChannelTownFrom) : bounds + FrontSetback;
 
+            // Everything is laid at a distance off the highway, and only where it is that far from it: round the inside of
+            // a corner (page 7's highway turns its grid's corners at 14 to 48 m) the line that far off folds back over
+            // itself, and the back streets and rows ran across the corner's block and over each other and the cross
+            // streets (Unity, page 7 at 1,000 m, 15 Dec 2026). Round a corner's outside, a row's lots are spaced by the
+            // metres along it, not along the highway.
+            bool Off(Vector2 p, float d) => _land.OffRoad(p.X, p.Y) > MathX.Abs(d) - 2f;
+            float Stretch(float s, float d) => MathX.Max(0.25f, (At(s + 1f, d) - At(s - 1f, d)).Length() * 0.5f);
+
             // The cross streets run in to the highway's curb, across the walk (they stopped a corridor's width short,
             // and the sidewalk ran on across their mouths; 14 Dec 2026); by a channel, to the path along its rim, or on
-            // over its bridge (BridgeFrame.Deck), bank to bank at the land's height either end.
+            // over its bridge (BridgeFrame.Deck), bank to bank at the land's height either end. Out to the last back
+            // street, or to where they come nearer the highway's other leg than their own.
             foreach (float c in cross)
             {
                 var bridge = _def.Crossings.Find(x => x.S == c);
                 var (reach, left, right) = bridge != null ? BridgeFrame.Deck(_def.Track, _land, c) : (0f, 0f, 0f);
-                if (reach > 0f) Streets.Add(new TownStreet(At(c, -reach), At(c, reach), bridge.Half) { DeckA = left, DeckB = right });
+                if (reach > 0f) Street(new TownStreet(At(c, -reach), At(c, reach), bridge.Half) { DeckA = left, DeckB = right });
                 for (int side = -1; side <= 1; side += 2)
                 {
                     float far = backs.Count > 0 ? backs[backs.Count - 1] + 30f : t.Depth;
                     float near = reach > 0f ? reach : Channel(c - 4f, c + 4f) ? _land.ChannelBank().Z : main.HalfWidth + main.Shoulder;
-                    Streets.Add(new TownStreet(At(c, side * near), At(c, side * far), bridge?.Half ?? 4f));
+                    float end = near;
+                    while (end < far && Off(At(c, side * (end + 2f)), end + 2f)) end += 2f;
+                    if (end > near + 20f) Street(new TownStreet(At(c, side * near), At(c, side * end), bridge?.Half ?? 4f));
                 }
             }
+            // The back streets in links of about 20 m: round a corner's outside, an arc (a link to each 20 m of the
+            // highway cut it as one 100 m diagonal), and inside it, broken where its two legs meet.
             foreach (float d in backs)
                 for (int side = -1; side <= 1; side += 2)
-                    for (float s = t.S0 + 10f; s < t.S1 - 10f; s += 20f)
-                        Streets.Add(new TownStreet(At(s, side * d), At(MathX.Min(s + 20f, t.S1 - 10f), side * d), 4f));
+                {
+                    Vector2 a = default, last = default;
+                    bool open = false;
+                    for (float s = t.S0 + 10f; s <= t.S1 - 10f; s += 1f)
+                    {
+                        var p = At(s, side * d);
+                        if (!Off(p, d))
+                        {
+                            if (open && last != a) Street(new TownStreet(a, last, 4f));
+                            open = false;
+                        }
+                        else if (!open) { a = last = p; open = true; }
+                        else if (Vector2.Distance(a, last = p) >= 20f) { Street(new TownStreet(a, p, 4f)); a = p; }
+                    }
+                    if (open && last != a) Street(new TownStreet(a, last, 4f));
+                }
 
             for (int side = -1; side <= 1; side += 2)
             {
@@ -415,10 +459,11 @@ namespace OneLastDrive.Core
                 {
                     string m = t.Downtown || _rng.Chance(0.5f) ? Store(t.Downtown, t.Adobe, t.Coastal) : House(t.Adobe, t.Coastal);
                     var sz = Size[m];
-                    if (NearCross(s, sz.X * 0.5f)) { s += 8f; continue; }
-                    float d = side * (Front(s, s + sz.X) + sz.Y * 0.5f);
-                    bool ok = Build(m, At(s + sz.X * 0.5f, d), -side * RightAt(s), !IsShop(m), t.Coastal, !IsShop(m) && !t.Adobe);
-                    s += sz.X + (ok ? (t.Downtown ? _rng.Range(0.5f, 3f) : _rng.Range(4f, 14f)) : 6f);
+                    float d = Front(s, s + sz.X) + sz.Y * 0.5f, k = Stretch(s, side * d), sc = s + sz.X * 0.5f / k;
+                    if (NearCross(sc, sz.X * 0.5f / k)) { s += 8f / k; continue; }
+                    var c = At(sc, side * d);
+                    bool ok = Off(c, d) && Build(m, c, -side * RightAt(sc), !IsShop(m), t.Coastal, !IsShop(m) && !t.Adobe);
+                    s += (sz.X + (ok ? (t.Downtown ? _rng.Range(0.5f, 3f) : _rng.Range(4f, 14f)) : 6f)) / k;
                 }
                 // The rows behind, each side of every back street, facing it.
                 bool church = false;
@@ -432,13 +477,14 @@ namespace OneLastDrive.Core
                             bool shop = t.Downtown && bd < 150f && centreness > 0.35f;
                             string m = !church && bd > 150f && centreness > 0.6f ? "church" : shop ? Store(true, t.Adobe, t.Coastal) : House(t.Adobe, t.Coastal);
                             var sz = Size[m];
-                            if (NearCross(s, sz.X * 0.5f)) { s += 8f; continue; }
-                            float d = side * (bd + face * (4.5f + 3f + sz.Y * 0.5f));
-                            if (MathX.Abs(d) > t.Depth) break;
-                            var faceDir = side * face * -RightAt(s);
-                            bool ok = Build(m, At(s + sz.X * 0.5f, d), faceDir, !shop, t.Coastal, !shop && !t.Adobe && m != "church");
+                            float d = bd + face * (4.5f + 3f + sz.Y * 0.5f), k = Stretch(s, side * d), sc = s + sz.X * 0.5f / k;
+                            if (d > t.Depth) break;
+                            if (NearCross(sc, sz.X * 0.5f / k)) { s += 8f / k; continue; }
+                            var c = At(sc, side * d);
+                            bool ok = Off(c, d) && Build(m, c, side * face * -RightAt(sc), !shop, t.Coastal, !shop && !t.Adobe && m != "church");
                             if (ok && m == "church") church = true;
-                            s += sz.X + (ok ? (shop ? _rng.Range(0.5f, 2.5f) : _rng.Range(5f, 10f)) : 6f);
+                            // (An adobe town's houses stand further apart, each in its own walled yard.)
+                            s += (sz.X + (ok ? (shop ? _rng.Range(0.5f, 2.5f) : t.Adobe ? _rng.Range(8f, 16f) : _rng.Range(5f, 10f)) : 6f)) / k;
                         }
                     }
                 // Street lights down the cross streets.
@@ -446,7 +492,7 @@ namespace OneLastDrive.Core
                     for (float d = MathX.Max(bounds + 12f, Front(c - 6f, c - 6f)); d < t.Depth - 20f; d += 38f)
                     {
                         var p = At(c - 6f, side * d);
-                        Pieces.Add(new ScenePiece("street_light", p.X, p.Y, Yaw(AlongAt(c))));
+                        if (Off(p, d)) Pieces.Add(new ScenePiece("street_light", p.X, p.Y, Yaw(AlongAt(c))));
                     }
             }
         }

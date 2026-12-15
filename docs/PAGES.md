@@ -462,8 +462,10 @@ tests, not played). The chase camera; the Stallion.
 - **Old Town is adobe** (the owner's models, 2 Dec 2026): the lanes lined with adobe houses and walls with blue doors by turns, the panel's houses with yards between, the town behind in adobe (`Towns.cs`, for any desert town), and the locked garage's front with its blue double doors (`old_town_garage`), a workshop running 9 m back behind it
   (`old_town_garage_back`, 15 Dec 2026: alone, the front was a wall on an empty lot).
 - **The town behind the lanes** is 160 m deep, as the other towns are, so a back street runs 96 m out each side with a
-  row of adobe houses and yard cottonwoods facing it from both sides. At 110 m it had no back street, and the lanes'
-  gaps and the high shots looked out over empty lots (preview, 15 Dec 2026). Not run in Unity.
+  row of adobe houses facing it from both sides, a juniper in one yard in three and now and then a cottonwood. At 110 m
+  it had no back street, and the lanes' gaps and the high shots looked out over empty lots (preview, 15 Dec 2026).
+  Where the highway turns a corner the back street bends round its outside and meets its other leg inside it
+  (LEARNINGS G71). Not run in Unity.
 - **Old Town's buildings, 14 Dec 2026.** The Unity tour found the owner's adobe house repeated the length of the
   lanes. Four Pueblo Revival buildings from the kit (`tools/blender/r66_town.py`) now stand between the owner's house
   and wall, each side of the lane in its own order (`Level07OldTown.Row`), and in the town behind:

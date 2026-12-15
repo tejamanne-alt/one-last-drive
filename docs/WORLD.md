@@ -437,7 +437,9 @@ Props stand on `Track.PropGround`: the road's surface on the road, the simulatio
 Each `TownZone` (`Adobe`: built in adobe, as page 7's Old Town; `Coastal`: Los Angeles's stucco under red tile, shops with awnings and palms in the yards, since 14 Dec 2026): a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
 own businesses, detours and cross streets leave room; cross streets every 90 m and back streets parallel to the
 highway; rows of stores and frame houses on lawns behind, a yard tree here and there, one church, street lights.
-Each building's lot is its footprint, 0.25 m bigger all round, so a downtown's stores stand shoulder to shoulder, 0.5 to
+Everything is laid only where it is truly as far from the highway as it is meant to be, so at a corner the back
+streets bend round its outside and meet inside it, and a row steps by metres along itself; the streets' paving is taken,
+so nothing is built on it (LEARNINGS G71). Each building's lot is its footprint, 0.25 m bigger all round, so a downtown's stores stand shoulder to shoulder, 0.5 to
 3 m apart, as a Main Street's do (LEARNINGS G26); a small town's shops and houses keep gaps of 4 to 14 m.
 Springfield is a downtown 800 m long; Oklahoma's Hollis Bend is a few blocks at the motel.
 
