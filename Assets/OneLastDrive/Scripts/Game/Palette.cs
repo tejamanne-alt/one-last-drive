@@ -445,6 +445,9 @@ namespace OneLastDrive.Game
             return p;
         }
 
+        /// <summary>A cloud cover with no cloud in it: OLD_SkyClouds' threshold, lerp(0.64, 0.36, cover), over the noise's top (1).</summary>
+        private const float ClearSky = -1.5f;
+
         /// <summary>Between two looks, a share t of the way (colours, light, haze, stars and film; the rest as a has them).</summary>
         public static LookPreset Lerp(LookPreset a, LookPreset b, float t)
         {
@@ -462,7 +465,13 @@ namespace OneLastDrive.Game
             p.ShadowTint = Color.Lerp(a.ShadowTint, b.ShadowTint, t); p.GradeTint = Color.Lerp(a.GradeTint, b.GradeTint, t);
             p.GradeSaturation = Mathf.Lerp(a.GradeSaturation, b.GradeSaturation, t);
             p.Stars = Mathf.Lerp(a.Stars, b.Stars, t);
-            p.Clouds = new Vector4(p.Clouds.x, Mathf.Lerp(a.Clouds.y, b.Clouds.y, t), Mathf.Lerp(a.Clouds.z, b.Clouds.z, t), Mathf.Lerp(a.Clouds.w, b.Clouds.w, t));
+            // Two kinds of cloud can't blend either, but they mustn't swap in a frame: page 7's night wisps became its
+            // dawn layer halfway between 2,300 and 3,300 m, a sky of stars filling with pale streaks in one second
+            // (checker's Unity dawn drive at beb05cc, 15 Dec 2026). So the one thins away to clear sky by halfway
+            // (a cover under 0 puts the shader's threshold over the noise's top) and the other gathers from it.
+            float cover = a.Clouds.x == b.Clouds.x ? Mathf.Lerp(a.Clouds.y, b.Clouds.y, t)
+                        : t < 0.5f ? Mathf.Lerp(a.Clouds.y, ClearSky, t * 2f) : Mathf.Lerp(ClearSky, b.Clouds.y, t * 2f - 1f);
+            p.Clouds = new Vector4(p.Clouds.x, cover, Mathf.Lerp(a.Clouds.z, b.Clouds.z, t), Mathf.Lerp(a.Clouds.w, b.Clouds.w, t));
             return p;
         }
 

@@ -461,7 +461,8 @@ tests, not played). The chase camera; the Stallion.
 - **The garage stop** keeps the chase camera (`Overlook.Sky` false). The camera used to drift up to the sky there, as at
   page 6's stargazing stops, and, the stop being forced, stayed up.
 - **The dawn** takes the dawn's moon (none) and print table from halfway through the shift (`Palette.Lerp`). The night's
-  moon hung over the dawn panel until 1 Dec 2026. The dawn's haze is
+  moon hung over the dawn panel until 1 Dec 2026. The night's thin wisps clear away by halfway and the dawn's broken
+  layer gathers after it (until 15 Dec 2026 the one became the other in a second, LEARNINGS G12). The dawn's haze is
   thinner, from 150 m to 5 km: from 60 m to 1.8 km it washed them out to the sky's pink.
   - The camera is on the car's left, looking east past it to the walls and to the Sandias, black against the dawn
     behind them (`CoreTests.Page7EndsBesideTheAdobeWallsWithNothingInFront`).
