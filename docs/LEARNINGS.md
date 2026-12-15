@@ -755,6 +755,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - Rule: build only the models you changed (`--only`). Rebuild a whole kit only to change them all, and look at every
   file it changed before you commit it.
 
+**G45. From the drone, the verge grass was a field of asterisks (15 Dec 2026).**
+- *What:* in the checker's high shots of page 1 (diag/frontage), every weed and tuft beside the road showed as a small "+" or star.
+- *Why:* each plant is two crossed cards standing upright. From straight above, an upright card is a line, so two of them are a cross.
+- *Fix:* `r66_trees.grass_run` tips each card's top 16 to 26 degrees along its facing, either way, as a clump's blades fan out from the root. From above, part of each card's face shows, and the plants read as clumps. From the chase camera they look as before, a little fuller. The four grass models (verge_grass, grass_tuft, prairie_grass, grass_tuft_prairie) were rebuilt with `--only`, and their manifest sizes updated in place; `verify_exports.py --kit route66`: 73 models, 0 failed.
+- *Rule:* look at a card-built plant from straight above as well as from the side; no card should stand exactly upright.
+- *Covers:* every page's verge grass and tufts. Seen in the preview (page 1 from the drone at 1,500 m, page 2 from the chase at 900 m). Not yet seen in Unity.
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

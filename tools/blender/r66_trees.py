@@ -616,7 +616,7 @@ GRASS_CELLS = [((0, 0), 512), ((512, 0), 512), ((0, 512), 384), ((384, 512), 384
 
 def grass_run(name, display, seed, plants, weights, clumps, place, card, impostor_wh, footprint):
     """A run of grass: ``clumps`` plants placed by ``place(rng, i)`` -> (x, y), each two crossed cards ``card`` metres
-    square (a quarter of its photo sheet) carrying one of ``plants`` ((sheet, folder, quarter) each, in GRASS_CELLS's
+    square (a quarter of its photo sheet), tipped a little out from upright, carrying one of ``plants`` ((sheet, folder, quarter) each, in GRASS_CELLS's
     order) as ``weights`` choose, shaded darker toward the ground. Its middle version is one card a plant; its far
     version three crossed cards with a picture of it all."""
     rng = np.random.default_rng(seed)
@@ -636,13 +636,18 @@ def grass_run(name, display, seed, plants, weights, clumps, place, card, imposto
         if rng.random() < 0.5:
             u0, u1 = u1, u0
         yaw = rng.uniform(0, math.pi)
+        # Each card's top tipped 16 to 26 degrees along its facing, either way, as a clump's blades fan out from the
+        # root: two upright crossed cards showed from the drone as thin crossed lines, a field of asterisks (diag/
+        # frontage, 15 Dec 2026; owner, 14 Dec 2026: "Don't miss the details of each asset. It should look amazing.").
+        tips = rng.uniform(0.28, 0.45, 2) * rng.choice([-1.0, 1.0], 2)
         for mesh, crosses in ((near, 2), (mid, 1)):
             for c in range(crosses):
                 a = yaw + c * math.pi / 2
                 d = np.array([math.cos(a), math.sin(a), 0.0])
+                up = np.array([-d[1] * math.sin(tips[c]), d[0] * math.sin(tips[c]), math.cos(tips[c])])
                 idx = []
                 for cx, cz, u, v in ((-1, 0, u0, v0), (1, 0, u1, v0), (1, 1, u1, v1), (-1, 1, u0, v1)):
-                    q = np.array([x, y, 0.0]) + d * cx * card * 0.5 * s + np.array([0, 0, cz * card * s])
+                    q = np.array([x, y, 0.0]) + d * cx * card * 0.5 * s + up * cz * card * s
                     out = np.array([q[0], q[1], 0.0])
                     bent = out / (np.linalg.norm(out) + 1e-9) * 0.45 + np.array([0, 0, 0.9])
                     bent /= np.linalg.norm(bent)

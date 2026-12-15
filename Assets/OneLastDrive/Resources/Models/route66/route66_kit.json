@@ -545,7 +545,7 @@
       "name": "verge_grass",
       "kit": "route66",
       "display_name": "Verge Grass",
-      "size": [3.873, 3.2, 2.771],
+      "size": [3.753, 3.2, 2.771],
       "nodes": {
         "Leaves": [0.0, 0.0, 0.0],
         "Leaves.LOD1": [0.0, 0.0, 0.0],
@@ -562,7 +562,7 @@
       "name": "grass_tuft",
       "kit": "route66",
       "display_name": "Grass Tuft",
-      "size": [2.4, 2.4, 2.089],
+      "size": [2.454, 2.4, 2.089],
       "nodes": {
         "Leaves": [0.0, 0.0, 0.0],
         "Leaves.LOD1": [0.0, 0.0, 0.0],
@@ -579,7 +579,7 @@
       "name": "prairie_grass",
       "kit": "route66",
       "display_name": "Prairie Grass",
-      "size": [3.898, 3.2, 2.771],
+      "size": [3.783, 3.2, 2.771],
       "nodes": {
         "Leaves": [0.0, 0.0, 0.0],
         "Leaves.LOD1": [0.0, 0.0, 0.0],
@@ -596,7 +596,7 @@
       "name": "grass_tuft_prairie",
       "kit": "route66",
       "display_name": "Prairie Tuft",
-      "size": [2.4, 2.4, 2.078],
+      "size": [2.425, 2.4, 2.188],
       "nodes": {
         "Leaves": [0.0, 0.0, 0.0],
         "Leaves.LOD1": [0.0, 0.0, 0.0],
