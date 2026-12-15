@@ -622,6 +622,22 @@ public class CoreTests
         Assert.Empty(wet);
     }
 
+    [Fact]
+    public void OpenCountryListsItsScrubFirst()
+    {
+        // The ground shader draws open country's bushes (OLD_Scrub) in the first crop's colour, _OLD_CropRow[0], whatever
+        // cover they stand in: in the red dirt's colour a bush was the ground's, a ghost of a disc (LEARNINGS G47).
+        int open = 0;
+        for (int page = 1; page <= 9; page++)
+        {
+            var land = new Landscape(LevelRegistry.Build(page));
+            if (!land.Open) continue;
+            open++;
+            Assert.Equal(Crop.Scrub, Landscape.CropTable(land.Def)[0].crop);
+        }
+        Assert.True(open >= 2, $"only {open} open pages");   // the desert (7, 8) and the coast (9)
+    }
+
     [Theory]
     [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)] [InlineData(6)] [InlineData(7)] [InlineData(8)] [InlineData(9)]
     public void NoSceneryStandsOnOrBesideARoad(int page)
