@@ -34,7 +34,8 @@ Shader "OneLastDrive/ComicFoliage"
     float4 _BaseMap_TexelSize;
     float _Cutoff;
 
-    float4 _OLD_LodFade;       // this version's range of distances (SceneryView): lo, its band, hi, its band (metres)
+    float4 _OLD_LodFade;       // this version's range of distances (SceneryView): lo, its band, hi, its band (metres);
+                               // the last band negative where it thins out at the kind's reach, no version after it
     float4 _OLD_ViewPos;       // the camera, for the range
 
     // How far this version is in (x) and not yet out (y) at the plant's distance, from its foot, so a whole plant
@@ -44,8 +45,43 @@ Shader "OneLastDrive/ComicFoliage"
     {
         float d = distance(origin, _OLD_ViewPos.xyz);
         float vin = _OLD_LodFade.y > 0.0 ? saturate((d - _OLD_LodFade.x) / _OLD_LodFade.y + 0.5) : 1.0;
-        float vout = _OLD_LodFade.w > 0.0 ? saturate((_OLD_LodFade.z - d) / _OLD_LodFade.w + 0.5) : 1.0;
+        float w = abs(_OLD_LodFade.w);
+        float vout = w > 0.0 ? saturate((_OLD_LodFade.z - d) / w + 0.5) : 1.0;
         return float2(vin, vout);
+    }
+
+    // Smooth noise in 3D, from 0 to 1 (the clumps a plant thins by at its reach, OLD_LodThin).
+    float OLD_LeafHash(float3 p)
+    {
+        p = frac(p * 0.1031);
+        p += dot(p, p.zyx + 31.32);
+        return frac((p.x + p.y) * p.z);
+    }
+    float OLD_LeafNoise(float3 p)
+    {
+        float3 i = floor(p), f = p - i, u = f * f * (3.0 - 2.0 * f);
+        float a = lerp(OLD_LeafHash(i), OLD_LeafHash(i + float3(1.0, 0.0, 0.0)), u.x);
+        float b = lerp(OLD_LeafHash(i + float3(0.0, 1.0, 0.0)), OLD_LeafHash(i + float3(1.0, 1.0, 0.0)), u.x);
+        float c = lerp(OLD_LeafHash(i + float3(0.0, 0.0, 1.0)), OLD_LeafHash(i + float3(1.0, 0.0, 1.0)), u.x);
+        float e = lerp(OLD_LeafHash(i + float3(0.0, 1.0, 1.0)), OLD_LeafHash(i + float3(1.0, 1.0, 1.0)), u.x);
+        return lerp(lerp(a, b, u.y), lerp(c, e, u.y), u.z);
+    }
+
+    // At its reach, with no version after it, a plant thins by clumps of leaves about six pixels across, going into
+    // the haze as it does (returned: how far toward the fog's colour), and the pixel dissolve is left out. Half
+    // dissolved by pixels, a plant stood as a lattice of single pixels: page 2's side-on camera passed the
+    // cottonwoods behind the corn so slowly that two stood in the band as checkered ghosts (Unity check, 15 Dec 2026;
+    // owner: "No single-pixel specks"). Thinned by clumps, one lingering there is a sparser, paler tree. The clumps'
+    // size is set at the reach, so they hold still as the plant comes and goes. Hand-overs between versions keep the
+    // pixel dissolve: there the next version fills exactly the pixels this one leaves.
+    float OLD_LodThin(inout float2 fade, float3 worldPos)
+    {
+        if (_OLD_LodFade.w >= 0.0) return 0.0;
+        float left = fade.y;
+        fade.y = 1.0;
+        float cell = 12.0 * _OLD_LodFade.z / (abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
+        clip(left - saturate((OLD_LeafNoise(worldPos / cell) - 0.2) / 0.6));
+        return 1.0 - left;
     }
 
     // A screen-door dissolve: a pixel shows while its noise is under how far out the version is not, and over how far
@@ -134,7 +170,9 @@ Shader "OneLastDrive/ComicFoliage"
     {
         UNITY_SETUP_INSTANCE_ID(i);
         float4 tex = tex2D(_BaseMap, i.uvFog.xy);
-        OLD_LodDither(i.lodFade.xy, i.pos.xy);
+        float2 fade = i.lodFade.xy;
+        float fog = 1.0 - (1.0 - i.uvFog.z) * (1.0 - OLD_LodThin(fade, i.worldPos));
+        OLD_LodDither(fade, i.pos.xy);
         OLD_CutLeaf(tex.a, _Cutoff, i.worldPos, _WorldSpaceCameraPos.xyz, 1.0, i.lodFade.z);
         OLD_CutAlone(_BaseMap, _BaseMap_TexelSize, i.uvFog.xy);
         float3 albedo = tex.rgb * i.color;
@@ -145,7 +183,7 @@ Shader "OneLastDrive/ComicFoliage"
         float3 col = OLD_Shade(albedo, N, V, L, _LightColor0.rgb, atten, 5.0);
         // Light through the leaves, looking toward the sun.
         col += albedo * _LightColor0.rgb * atten * pow(saturate(dot(V, -L)), 3.0) * 0.45;
-        col = lerp(col, _OLD_FogColor.rgb, i.uvFog.z);
+        col = lerp(col, _OLD_FogColor.rgb, fog);
         return float4(col, 0.0);
     }
 
@@ -153,7 +191,9 @@ Shader "OneLastDrive/ComicFoliage"
     {
         UNITY_SETUP_INSTANCE_ID(i);
         float4 tex = tex2D(_BaseMap, i.uvFog.xy);
-        OLD_LodDither(i.lodFade.xy, i.pos.xy);
+        float2 fade = i.lodFade.xy;
+        float fog = 1.0 - (1.0 - i.uvFog.z) * (1.0 - OLD_LodThin(fade, i.worldPos));
+        OLD_LodDither(fade, i.pos.xy);
         OLD_CutLeaf(tex.a, _Cutoff, i.worldPos, _WorldSpaceCameraPos.xyz, 1.0, i.lodFade.z);
         OLD_CutAlone(_BaseMap, _BaseMap_TexelSize, i.uvFog.xy);
         float3 albedo = tex.rgb * i.color;
@@ -161,7 +201,7 @@ Shader "OneLastDrive/ComicFoliage"
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
-        return float4(OLD_ShadeAdd(albedo, N, V, L, _LightColor0.rgb, atten, 5.0) * (1.0 - i.uvFog.z), 0.0);
+        return float4(OLD_ShadeAdd(albedo, N, V, L, _LightColor0.rgb, atten, 5.0) * (1.0 - fog), 0.0);
     }
 
     struct appdataShadow
@@ -197,7 +237,9 @@ Shader "OneLastDrive/ComicFoliage"
 
     float4 fragShadow(v2fShadow i) : SV_Target
     {
-        OLD_LodDither(i.lodFade, i.pos.xy);
+        float2 fade = i.lodFade;
+        OLD_LodThin(fade, i.worldPos);
+        OLD_LodDither(fade, i.pos.xy);
         OLD_CutLeaf(tex2D(_BaseMap, i.uv).a, _Cutoff, i.worldPos, _WorldSpaceCameraPos.xyz, 0.0, 0.0);
         SHADOW_CASTER_FRAGMENT(i)
     }

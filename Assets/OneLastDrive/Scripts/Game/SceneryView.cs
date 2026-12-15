@@ -212,7 +212,10 @@ namespace OneLastDrive.Game
                           : p.Lod == 0 ? new Vector4(0f, 0f, near, wN)
                           : p.Lod == 1 ? (k.SkipMid ? new Vector4(1f, 0f, 0f, 0f) : new Vector4(near, wN, mid, wM))
                           : new Vector4(mid, wM, reach - wR * 0.5f, wR);
-                p.Block.SetVector(FadeId, r);
+                // The last version out at the kind's reach, with none after it: its band negative, so its leaves thin
+                // by clumps into the haze rather than dissolve by pixels (ComicFoliage, OLD_LodThin).
+                bool last = !k.Lods || p.Lod == 2;
+                p.Block.SetVector(FadeId, last ? new Vector4(r.x, r.y, r.z, -r.w) : r);
                 if (p.Leaves)
                     p.Window = new Vector4(r.x - r.y * 0.5f, r.z + r.w * 0.5f, r.x + r.y * 0.5f, r.z - r.w * 0.5f);
                 else

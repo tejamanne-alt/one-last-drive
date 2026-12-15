@@ -387,7 +387,9 @@ distance. Each is drawn in three versions: whole to 14 heights (3,280 triangles 
 sides and fingers (1,200) to 45 heights, then distant (244): a four-sided trunk, a one-band skirt and two-fingered fans
 without stalks.
 `SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier, each plant fading in and out and
-handing over between its versions smoothly (with the level's own trees, bushes and corn); rotors turn, pumpjacks nod and
+handing over between its versions smoothly (with the level's own trees, bushes and corn). Between versions the leaves
+dissolve pixel by pixel, the next version filling the pixels left; at its reach a plant thins by clumps into the haze
+instead, as nothing follows it there (LEARNINGS G76). Rotors turn, pumpjacks nod and
 the wind farm's lights blink at night. A level's own windmills, turbines and pumpjacks (`WorldView`'s props) move by the
 same rule (`SceneryView.MotionOf`, `Turn`): blades spin about their hub, a pumpjack's beam nods 16 degrees about its
 bearing. Until 15 Dec 2026 the props spun every moving part like a windmill's, so page 5's pumpjacks rolled their
