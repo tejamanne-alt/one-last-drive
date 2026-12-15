@@ -96,7 +96,9 @@ def sculpt(size, seed, granite=False):
     r_i = np.where(dots > 1e-3, h[None, :] / np.maximum(dots, 1e-3), 1e3)
     rmin = r_i.min(axis=1, keepdims=True)
     plane_of = np.argmin(r_i, axis=1)                    # the plane each point lies on: 0-5 the block's weathered faces
-    k = 0.05 if granite else 0.008                       # granite's planes melt into one rounded dome
+    # Granite's planes melt into one rounded dome; the sandstone's edges are worn round a little: at 0.008 its facets
+    # met in sharp creases, and under page 8's sun it read as a crumpled orange tarp (preview, 15 Dec 2026).
+    k = 0.05 if granite else 0.02
     r = rmin[:, 0] - k * np.log(np.exp(-(r_i - rmin) / k).sum(axis=1))
     half = np.array(size, "f4") * 0.5
     p = d * r[:, None] * half[None, :]
@@ -115,8 +117,10 @@ def sculpt(size, seed, granite=False):
     # Break faces: the surface split into cells (Voronoi, two sizes), each cell's face set at its own small tilt and
     # depth, with a step between them where the stone broke: the fractured look of the sheet's boulder.
     # (Granite exfoliates in broad, shallow, curved sheets: fewer cells, gentler steps.)
-    # (The sandstone's steps deeper since 15 Dec 2026: at 0.022 and 0.007 its faces lit as smooth planes in the game.)
-    for cells, depth, tilt in (((18, 0.012, 0.04),) if granite else ((24, 0.04, 0.09), (90, 0.012, 0.06))):
+    # (The sandstone's steps deeper since 15 Dec 2026: at 0.022 and 0.007 its faces lit as smooth planes in the game.
+    # Its large cells' edges eased over a wider band since the same day: crisp, with its planes' edges, they met in
+    # sharp creases running every way, and by page 8's road it read as a crumpled orange tarp.)
+    for cells, depth, tilt, soft in (((18, 0.012, 0.04, 0.02),) if granite else ((24, 0.04, 0.09, 0.05), (90, 0.012, 0.06, 0.02))):
         feat = p[rng.choice(len(p), cells, replace=False)]
         dist = np.linalg.norm(p[:, None, :] - feat[None, :, :], axis=2)
         near = np.argsort(dist, axis=1)[:, :2]
@@ -127,14 +131,23 @@ def sculpt(size, seed, granite=False):
         def facet(c):
             return ofs[c] + np.einsum("ij,ij->i", p - feat[c], tdir[c]) * tilt * 0.5
         a1, a2 = facet(near[:, 0]), facet(near[:, 1])
-        w = np.clip((d2 - d1) / (0.02 * scale) , 0.0, 1.0)          # crisp, but not a tear, at the cells' edges
+        w = np.clip((d2 - d1) / (soft * scale), 0.0, 1.0)            # crisp, but not a tear, at the cells' edges
         disp += a1 * (0.5 + 0.5 * w) + a2 * (0.5 - 0.5 * w)
-    warp = _fractal(p, 0.7 / scale, 2, seed + 3) * 0.05 * scale
-    spacing = 0.06 * scale
-    zb = (p[:, 2] + warp) / spacing
-    groove = 1.0 - np.clip(np.abs(zb - np.round(zb)) / 0.18, 0.0, 1.0)
-    irregular = np.clip(0.5 + 0.8 * _fractal(p, 2.0 / scale, 2, seed + 4), 0.0, 1.0)
-    disp -= groove ** 2 * irregular * 0.012 * scale * (0.0 if granite else 1.0)
+    if not granite:
+        # Beds: layers of uneven thickness, most flush and a few soft ones weathered back as ledges that come and go
+        # along their length, as the sheet's do. (Fine grooves at one spacing, 17 cm, drew even stripes across its
+        # facets like a print on cloth: preview, page 8 at 470 m, 15 Dec 2026. Each bed and each block between the
+        # joints weathered back alike was tried the same day: the boulder became a stack of sandbags, then a crate.)
+        height = float(p[:, 2].max() - p[:, 2].min())
+        lv = p[:, 2] - p[:, 2].min() + _fractal(p, 0.8 / scale, 2, seed + 7) * 0.03 * scale
+        cuts = np.concatenate([[-1e3], np.cumsum((0.04 + 0.3 * rng.random(16) ** 2) * height), [1e3]])
+        back = -(rng.random(len(cuts) + 1) ** 3) * 0.04 * scale
+        bed = np.searchsorted(cuts, lv)                      # 1.. : between cuts[bed - 1] and cuts[bed]
+        e = 0.012 * scale
+        lo_w = 0.5 + 0.5 * np.clip((lv - cuts[bed - 1]) / e, 0.0, 1.0)
+        hi_w = 0.5 + 0.5 * np.clip((cuts[bed] - lv) / e, 0.0, 1.0)
+        r = back[bed] * lo_w * hi_w + back[bed - 1] * (1.0 - lo_w) * hi_w + back[bed + 1] * (1.0 - hi_w)
+        disp += r * np.clip(0.55 + 0.7 * _fractal(p, 1.6 / scale, 2, seed + 4), 0.0, 1.0)
     # Joints: the sheet's boulder is split top to bottom by a crack or two where it parted along the bedrock's joints,
     # weathered open, the block either side of it a column of its own.
     if not granite:

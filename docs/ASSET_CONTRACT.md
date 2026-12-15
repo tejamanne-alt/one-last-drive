@@ -245,16 +245,18 @@ creosote's dark olive (page 8's sun lit them as mustard pompoms; [LEARNINGS G86]
 `rock_granite` is an Illinois fieldstone (`art/references/rock_granite_views.png`): the same sculpt made a rounded
 dome with no strata, pink and grey with black and white crystals in its bake, lichen on top, rust down its sides,
 1,000 triangles. `rock_large` and `rock_small` are red sandstone, as `art/references/rock_large_views.png` has them. Each is sculpted
-at about 160,000 vertices (a block split by 30 fracture planes cut deep, its faces broken into cells set at tilts
-with a step between them, one or two joints splitting it top to bottom, strata grooves, fine grit), coloured
+at about 160,000 vertices (a block split by 30 fracture planes cut deep and worn round where they meet, its faces
+broken into cells set at tilts with an eased step between them, beds of uneven thickness with a few soft ones weathered
+back as ledges, one or two joints splitting it top to bottom, fine grit), coloured
 (strata with finer cross-bedding through them, a pale band and pale seams, the chips' fresh stone lighter and pinker
 than the weathered faces, desert varnish over those in patches and streaks, sand in the soil's colour and spots of
 rust-orange and grey-green lichen on top, soil at the foot; a fifth darker than the sheet and two-fifths of the way to a
 warm grey, as the desert's ground is, for its hard sun and page 8's grade) and baked onto a game mesh of 2,400 or 900
 triangles as a textured model's three maps (`_color` darkened by the sculpt's own ambient occlusion, `_normal`,
 `_surface`), lit by ComicToon as the Meshy models are. They were faceted gems of 80 and 160 triangles until 29 Nov
-2026, and smooth orange lumps until 15 Dec 2026 ([LEARNINGS G51 and G85](LEARNINGS.md)); the picture below is of the 29 Nov
-sculpt. A Meshy model of any of them would replace its sculpt.
+2026, smooth orange lumps until 15 Dec 2026 ([LEARNINGS G51 and G85](LEARNINGS.md)), and crumpled tarps with even
+stripes until later that day ([G103](LEARNINGS.md)); the first picture below is of the 29 Nov sculpt. A Meshy model of
+any of them would replace its sculpt.
 
 `rock_cobble` is the desert's loose stone, laid by the hundred beside pages 7's and 8's roads (`Verges.Stones`): the
 same sandstone sculpt half a metre across, 240 triangles and 256-pixel maps, its varnish darker (`varnish_k` 0.95)
@@ -263,6 +265,8 @@ brown floor as a varnished stone and not an orange bead ([LEARNINGS G100](LEARNI
 the camera (`Verges.NearReach`).
 
 ![The sheet, the large rock and the small one](previews/rocks.jpg)
+
+![Page 8 at 470 m, the large rock before and after G103 (top two), and its four sides in Blender before and after](previews/rock_beds.jpg)
 
 ### The round hay bale (`tools/blender/r66_bale.py`)
 
