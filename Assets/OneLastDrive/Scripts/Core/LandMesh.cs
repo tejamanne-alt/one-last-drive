@@ -10,9 +10,9 @@ namespace OneLastDrive.Core
         public readonly List<Vector3> V = new List<Vector3>();
         public readonly List<Vector3> N = new List<Vector3>();
         public readonly List<Vector4> Mask = new List<Vector4>();
-        /// <summary>Per vertex, its place in the main road's metres: across from the centre line, along it. Only the
-        /// strip beside the road (RoadStrip) has one; elsewhere <see cref="NoRoad"/>. The ground shader lays a town's
-        /// curb, sidewalk and frontage by it.</summary>
+        /// <summary>Per vertex, its place in the main road's metres: across from the centre line, along it. The strip
+        /// beside the road (RoadStrip) and the land's tiles within 140 m of it have one; elsewhere <see cref="NoRoad"/>.
+        /// The ground shader lays a town's curb, sidewalk, frontage and yards by it.</summary>
         public readonly List<Vector2> Road = new List<Vector2>();
         public readonly List<int> T = new List<int>();
 
@@ -140,6 +140,23 @@ namespace OneLastDrive.Core
                 || (mainS > main.Length - RoadIndex.Step - 0.5f && (x - b.Position.X) * b.Tangent.X + (z - b.Position.Z) * b.Tangent.Y > 0f);
         }
 
+        /// <summary>
+        /// A point's place in the main road's metres (across from its centre line, along it), as the strip beside the
+        /// road (RoadStrip) has its own: the strip runs on 40 m past the tiles' hole, and where the two overlap they
+        /// must paint the same. Until 15 Dec 2026 only the strip had one, and the ground shader's yards (OLD_PaintYard)
+        /// drew where the strip lay uppermost and plain lawn where the tile did: page 9's back yards in wiggly blotches.
+        /// Nearer another road, or past the main road's ends, it is off the road but keeps its s, so a cell that spans
+        /// the change doesn't sweep s through zero.
+        /// </summary>
+        private Vector2 RoadPlace(float x, float z, RoadNear n)
+        {
+            if (!n.Found) return GroundData.NoRoad;
+            if (n.Path != 0 || PastEnds(x, z, n.MainS)) return new Vector2(GroundData.NoRoad.X, n.MainS);
+            RoadFrame f = _land.Track.Main.Sample(n.MainS);
+            float dx = x - f.Position.X, dz = z - f.Position.Z;
+            return new Vector2(dx * f.Right.X + dz * f.Right.Y, n.MainS + dx * f.Tangent.X + dz * f.Tangent.Y);
+        }
+
         /// <summary>One tile's ground: its grid (with normals from a ring of extra samples, so neighbours match), its
         /// hole along the highway, and its skirt.</summary>
         public GroundData Build(long key)
@@ -151,6 +168,7 @@ namespace OneLastDrive.Core
             const int nb = Cells + 3;
             var h = new float[nb, nb];
             var masks = new Vector4[Cells + 1, Cells + 1];
+            var road = new Vector2[Cells + 1, Cells + 1];
             var hole = new bool[Cells + 1, Cells + 1];
             bool fine = cell <= 4.5f;
             for (int j = 0; j < nb; j++)
@@ -165,6 +183,7 @@ namespace OneLastDrive.Core
                     if (i >= 1 && j >= 1 && i <= Cells + 1 && j <= Cells + 1)
                     {
                         masks[i - 1, j - 1] = s.Mask;
+                        road[i - 1, j - 1] = RoadPlace(x, z, s.Road);
                         hole[i - 1, j - 1] = fine && s.Road.Found && s.Road.Path == 0 && s.Road.Dist < _holeReach && !PastEnds(x, z, s.Road.MainS);
                     }
                 }
@@ -175,7 +194,7 @@ namespace OneLastDrive.Core
                 for (int i = 0; i <= Cells; i++)
                 {
                     var n = Vector3.Normalize(new Vector3(h[i, j + 1] - h[i + 2, j + 1], 2f * cell, h[i + 1, j] - h[i + 1, j + 2]));
-                    idx[i, j] = g.Add(new Vector3(x0 + i * cell, h[i + 1, j + 1], z0 + j * cell), n, masks[i, j]);
+                    idx[i, j] = g.Add(new Vector3(x0 + i * cell, h[i + 1, j + 1], z0 + j * cell), n, masks[i, j], road[i, j]);
                 }
             for (int j = 0; j < Cells; j++)
                 for (int i = 0; i < Cells; i++)
@@ -198,7 +217,7 @@ namespace OneLastDrive.Core
                     int i = i0 + di * t, j = j0 + dj * t;
                     if (hole[i, j]) { prevTop = -1; continue; }
                     int top = idx[i, j];
-                    int bot = g.Add(g.V[top] - new Vector3(0f, drop, 0f), g.N[top], g.Mask[top]);
+                    int bot = g.Add(g.V[top] - new Vector3(0f, drop, 0f), g.N[top], g.Mask[top], g.Road[top]);
                     if (prevTop >= 0)
                     {
                         g.T.Add(prevTop); g.T.Add(top); g.T.Add(bot);

@@ -715,6 +715,23 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
   across it change over a distance.
 - Covers: page 9 high at 3,000 m; page 8 high and chase at 1,500 m. Not yet seen in Unity.
 
+**G42. From the high camera, a town's blocks were bare dirt, then lawn in wiggly blotches (15 Dec 2026).**
+- What: on page 9 the houses of Los Angeles stood in a dirt field: each house had a lawn disc 16 m across round it,
+  and between the rows was the lot's ground. Once the yards were painted, pale blotches with wavy edges lay in them,
+  though the lots are rectangles.
+- Why: the ground there is drawn twice. The strip beside the road runs 84 m out past the shoulder, and the land's
+  tiles leave a hole for it only to 62 m; between, both lie at the same height and the depth test picks between them
+  pixel by pixel, in shapes that follow the relief. Only the strip carried the road's metres, so the yards were
+  painted where it won and plain lawn where the tile did. The overlap had been harmless while both painted the same.
+- Fix: a lawn behind each house as well as round it (`TownPlan.Build`'s back yard), and the shader's `OLD_PaintYard`
+  lays the lots, patios, fences and pools by the road's metres. The land's tiles carry those metres too
+  (`LandTiles.RoadPlace`: projected onto the main road at its nearest sample), so where they overlap the strip they
+  paint the same.
+- Rule: where two meshes overlap, everything the shader reads must agree between them, or the overlap shows as a
+  depth fight. When a paint starts to depend on a new vertex value, give it to every mesh that can lie there.
+- Covers: page 9 high at 3,000 m; page 1 high at 400 m; page 7 chase at 1,400 m; page 9 chase at 1,500 m. Not yet
+  seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**
