@@ -870,6 +870,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* light that stands for many small things (stars, spray, dust, leaves) needs some of those things drawn in it, or the eye reads it as vapour. Check what fades near the horizon against what doesn't.
 - *Covers:* every look with stars (page 6 at full strength; the dawn, dusk and blue-hour looks faintly, as their stars are). Seen in the preview at page 6, 1,500 m chase and the 5,200 m panel. Not yet seen in Unity: check that the dots stay two pixels or more on a phone.
 
+**G61. Page 8's canyon walls were ruled like a board fence and spotted like a leopard (15 Dec 2026).**
+- *What:* in the preview's chase view of page 8 at 2,600 m, the cliffs' vertical joints stood every few metres, all alike, as the seams of a fence; on the lower, sloping walls they ran slantwise in long parallel stripes. The talus under them was dotted with dark ovals of one size, about one to every 2.4 m square.
+- *Why:* the joints were placed at every 7.5 m along x or z with one width (`OLD_RockFace`). A line of constant x or z runs straight down a sheer face, but across a sloping face turned partly aside it runs at a slant. The scrub was one bush to nearly every cell where the cover was thick, each 0.6 to 1.4 m across and all one shade.
+- *Fix:* each 5 m along a wall may hold a joint (seven in ten do), set anywhere in it, each its own width, so they fall 1 to 14 m apart; the blocks between them are weathered a shade apart; and joints are drawn only on faces within about 20 degrees of sheer. The scrub is sparser where the cover is thin, mostly small with a few bushes a metre and a half across, each its own depth of shade, and its far-off average matches its near cover.
+- *Rule:* anything natural drawn at one spacing and one size reads as made by hand. Spread it unevenly, vary its size and shade, and draw a feature only on the surfaces where it really shows.
+- *Covers:* every butte, mesa and canyon wall (`OLD_PaintRock`). Seen in the preview at page 8, 2,600 m, from the chase and high cameras. Not yet seen in Unity.
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

@@ -140,12 +140,16 @@ On tight bends:
     One of the town's cross streets crosses the channel on a bridge, at 1,985 m (`LevelKit.StreetBridge`; see the
     bridges below). Until 15 Dec 2026 every street on both banks stopped dead at the rim.
   - **Rock paint** (`OLD_PaintRock` in `ComicGroundPaint.cginc`, every butte, mesa and canyon wall): the cliffs are
-    buff sandstone in beds 2 to 8 m thick, cream and rust by turns, cut by vertical joints, with desert varnish
-    hanging in dark streaks from the beds' tops. The talus under them is darker and redder, rilled straight down.
-    Talus, ledges and the ground at a wall's foot carry scrub in loose clusters, each bush half a metre across. A
-    streak runs straight down whichever way a wall faces: the detail is worked out along x and along z and blended
-    by the face's turn. The joints come from one side only, crossing over between 40 and 50 degrees, so a wall at 45
-    degrees isn't scored with two sets. Every detail fades to its average where it would be under a couple of pixels.
+    buff sandstone in beds 2 to 8 m thick, cream and rust by turns, with desert varnish hanging in dark streaks from
+    the beds' tops. Vertical joints split them unevenly, 1 to 14 m apart, each its own width and running down
+    through a few beds, and the blocks between are weathered a shade apart (at every 7.5 m, all alike, they drew as
+    a board fence's seams, 15 Dec 2026). The talus under them is darker and redder, rilled straight down. Talus,
+    ledges and the ground at a wall's foot carry scrub in loose clusters, most bushes small and a few a metre and a
+    half across, each its own depth of shade. A streak runs straight down whichever way a wall faces: the detail is
+    worked out along x and along z and blended by the face's turn. The joints come from one side only, crossing over
+    between 40 and 50 degrees, so a wall at 45 degrees isn't scored with two sets, and only on faces within about 20
+    degrees of sheer (on a sloping face turned aside a joint ran slantwise). Every detail fades to its average where
+    it would be under a couple of pixels.
   - **No camouflage.** The land's large mottle patches are off in open desert; they drew as camouflage there. The scrub
     is single bushes, not a cut noise, so it averages into an even olive tone with distance and never runs into
     blotches.
