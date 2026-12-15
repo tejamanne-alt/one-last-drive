@@ -240,11 +240,15 @@ cottonwood's mid green (the look test found them pale yellow-olive under the low
 `rock_granite` is an Illinois fieldstone (`art/references/rock_granite_views.png`): the same sculpt made a rounded
 dome with no strata, pink and grey with black and white crystals in its bake, lichen on top, rust down its sides,
 1,000 triangles. `rock_large` and `rock_small` are red sandstone, as `art/references/rock_large_views.png` has them. Each is sculpted
-at about 160,000 vertices (a block split by fracture planes, its faces broken into cells set at small tilts, strata
-grooves, fine grit), coloured (strata, one pale band, desert varnish down the steep faces, sand on top, soil at the
-foot) and baked onto a game mesh of 2,400 or 900 triangles as a textured model's three maps (`_color` darkened by
-the sculpt's own ambient occlusion, `_normal`, `_surface`), lit by ComicToon as the Meshy models are. They were
-faceted gems of 80 and 160 triangles until 29 Nov 2026. A Meshy model of any of them would replace its sculpt.
+at about 160,000 vertices (a block split by 30 fracture planes cut deep, its faces broken into cells set at tilts
+with a step between them, one or two joints splitting it top to bottom, strata grooves, fine grit), coloured
+(strata with finer cross-bedding through them, a pale band and pale seams, the chips' fresh stone lighter and pinker
+than the weathered faces, desert varnish down those, sand and spots of rust-orange and grey-green lichen on top, soil
+at the foot; a fifth darker than the sheet, for the desert's hard sun) and baked onto a game mesh of 2,400 or 900
+triangles as a textured model's three maps (`_color` darkened by the sculpt's own ambient occlusion, `_normal`,
+`_surface`), lit by ComicToon as the Meshy models are. They were faceted gems of 80 and 160 triangles until 29 Nov
+2026, and smooth orange lumps until 15 Dec 2026 ([LEARNINGS G51](LEARNINGS.md)); the picture below is of the 29 Nov
+sculpt. A Meshy model of any of them would replace its sculpt.
 
 ![The sheet, the large rock and the small one](previews/rocks.jpg)
 

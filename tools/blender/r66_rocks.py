@@ -83,17 +83,19 @@ def sculpt(size, seed, granite=False):
             heights.append(rng.uniform(0.95, 1.02) if axis[2] >= 0 else 0.5)
         else:
             heights.append(rng.uniform(0.8, 0.92) if axis[2] >= 0 else 0.62)
-    # (Few: many planes at like depths round the block into a bun.)
-    for _ in range(12 if granite else 14):
+    # (Few at like depths round the block into a bun; the sandstone's are many and cut deep, at depths of their own,
+    # so its faces are the sheet's broken facets: 14, from 0.9 deep, left it a smooth lump in the game, 15 Dec 2026.)
+    for _ in range(12 if granite else 24):
         v = rng.normal(0.0, 1.0, 3)
         v[2] = abs(v[2]) * 0.9 + 0.05                    # the chips are off its top and shoulders
         normals.append(v / np.linalg.norm(v))
-        heights.append(rng.uniform(0.97, 1.06) if granite else rng.uniform(0.9, 1.02))
+        heights.append(rng.uniform(0.97, 1.06) if granite else rng.uniform(0.84, 1.0))
     nrm = np.array(normals, "f4")
     h = np.array(heights, "f4")
     dots = d @ nrm.T
     r_i = np.where(dots > 1e-3, h[None, :] / np.maximum(dots, 1e-3), 1e3)
     rmin = r_i.min(axis=1, keepdims=True)
+    plane_of = np.argmin(r_i, axis=1)                    # the plane each point lies on: 0-5 the block's weathered faces
     k = 0.05 if granite else 0.008                       # granite's planes melt into one rounded dome
     r = rmin[:, 0] - k * np.log(np.exp(-(r_i - rmin) / k).sum(axis=1))
     half = np.array(size, "f4") * 0.5
@@ -113,7 +115,8 @@ def sculpt(size, seed, granite=False):
     # Break faces: the surface split into cells (Voronoi, two sizes), each cell's face set at its own small tilt and
     # depth, with a step between them where the stone broke: the fractured look of the sheet's boulder.
     # (Granite exfoliates in broad, shallow, curved sheets: fewer cells, gentler steps.)
-    for cells, depth, tilt in (((18, 0.012, 0.04),) if granite else ((24, 0.022, 0.07), (90, 0.007, 0.05))):
+    # (The sandstone's steps deeper since 15 Dec 2026: at 0.022 and 0.007 its faces lit as smooth planes in the game.)
+    for cells, depth, tilt in (((18, 0.012, 0.04),) if granite else ((24, 0.04, 0.09), (90, 0.012, 0.06))):
         feat = p[rng.choice(len(p), cells, replace=False)]
         dist = np.linalg.norm(p[:, None, :] - feat[None, :, :], axis=2)
         near = np.argsort(dist, axis=1)[:, :2]
@@ -131,7 +134,17 @@ def sculpt(size, seed, granite=False):
     zb = (p[:, 2] + warp) / spacing
     groove = 1.0 - np.clip(np.abs(zb - np.round(zb)) / 0.18, 0.0, 1.0)
     irregular = np.clip(0.5 + 0.8 * _fractal(p, 2.0 / scale, 2, seed + 4), 0.0, 1.0)
-    disp -= groove ** 2 * irregular * 0.007 * scale * (0.0 if granite else 1.0)
+    disp -= groove ** 2 * irregular * 0.012 * scale * (0.0 if granite else 1.0)
+    # Joints: the sheet's boulder is split top to bottom by a crack or two where it parted along the bedrock's joints,
+    # weathered open, the block either side of it a column of its own.
+    if not granite:
+        for _ in range(int(rng.integers(1, 3))):
+            a = rng.uniform(0.0, math.pi)
+            jn = np.array([math.cos(a), math.sin(a), 0.0], "f4")
+            off = float(rng.uniform(-0.3, 0.3)) * float(np.abs(jn[:2] * half[:2]).sum())
+            dist = p @ jn - off + _fractal(p, 1.5 / scale, 3, seed + 5) * 0.04 * scale
+            open_ = 0.6 + 0.4 * np.clip(0.5 + _fractal(p, 1.0 / scale, 2, seed + 6), 0.0, 1.0)
+            disp -= np.exp(-(dist / (0.016 * scale)) ** 2) * open_ * 0.05 * scale
     p = p + vn * disp[:, None]
     # Flat underneath where it sits, sunk a little into the ground.
     zcut = p[:, 2].min() + 0.14 * (p[:, 2].max() - p[:, 2].min())
@@ -140,6 +153,8 @@ def sculpt(size, seed, granite=False):
     me.vertices.foreach_set("co", p.ravel())
     me.update()
     me.shade_smooth()
+    fresh = me.attributes.new("Fresh", "FLOAT", "POINT")          # on a chip broken off, not a weathered face
+    fresh.data.foreach_set("value", (plane_of >= 6).astype("f4"))
     return obj
 
 
@@ -161,30 +176,50 @@ def stone_colours(obj, seed, granite=False):
         attr = me.color_attributes.new(name="Col", type="FLOAT_COLOR", domain="POINT")
         attr.data.foreach_set("color", np.concatenate([_srgb_to_lin(np.clip(col, 0.0, 1.0)), np.ones((n, 1), "f4")], 1).ravel())
         return
-    # Strata: fine layers of red shading into one another along a warped level, and a subtle pale band.
+    # Strata: layers of red shading into one another along a warped level, finer cross-bedding through them, a pale
+    # band and a few pale seams. The sheet's stone runs from a dark brick red in its hollows to a pale pink-buff in its
+    # seams (its 10th and 90th centiles #693B27 and #C2906F, 35% saturated): the first sculpt's was one smooth orange,
+    # #7C472E to #A26041 at 45%, and under page 8's sun it stood by the road as an orange gem (15 Dec 2026).
     warp = _fractal(p, 0.6 / scale, 2, seed + 11) * 0.06 * scale
     level = (p[:, 2] + warp) / scale
     layer = np.clip(0.5 + 0.45 * _fractal(np.stack([level * 9.0, level * 0.0, level * 0.0], 1), 1.0, 4, seed + 15)
                     + 0.12 * _fractal(p, 3.0 / scale, 2, seed + 17), 0.0, 1.0)
-    deep, red, orange = _hex("#82442D"), _hex("#9C5436"), _hex("#AE6848")
+    deep, red, light = _hex("#7A4231"), _hex("#985A42"), _hex("#B07558")
     col = np.where((layer < 0.5)[:, None], deep + (red - deep) * (layer / 0.5)[:, None],
-                   red + (orange - red) * ((layer - 0.5) / 0.5)[:, None]).astype("f4")
-    band_at = rng.uniform(0.35, 0.6)
-    pale = np.exp(-((level - band_at) / 0.035) ** 2) * np.clip(0.6 + 0.6 * _fractal(p, 1.2 / scale, 2, seed + 16), 0.0, 1.0)
-    col = col * (1.0 - 0.6 * pale[:, None]) + _hex("#C98A66") * 0.6 * pale[:, None]
+                   red + (light - red) * ((layer - 0.5) / 0.5)[:, None]).astype("f4")
+    fine = level * 34.0 + _fractal(p, 1.4 / scale, 2, seed + 18) * 1.5
+    col *= (1.0 + 0.07 * np.sin(fine * 2.0 * math.pi) * np.clip(0.4 + _fractal(p, 1.8 / scale, 2, seed + 19), 0.0, 1.0))[:, None]
+    pale = np.zeros(len(p), "f4")
+    for at, w in [(rng.uniform(0.35, 0.6), 0.035)] + [(rng.uniform(0.1, 0.9), 0.01) for _ in range(3)]:
+        pale = np.maximum(pale, np.exp(-((level - at) / w) ** 2))
+    pale *= np.clip(0.6 + 0.6 * _fractal(p, 1.2 / scale, 2, seed + 16), 0.0, 1.0)
+    col = col * (1.0 - 0.65 * pale[:, None]) + _hex("#CDA088") * 0.65 * pale[:, None]
     # Mottled, as weathered sandstone is.
     mott = _fractal(p, 2.5 / scale, 3, seed + 12)
     col *= (1.0 + 0.12 * mott)[:, None]
+    # A chip broken off is fresh stone, lighter and pinker than the weathered faces round it; those carry the varnish.
+    fresh = np.zeros(n, "f4")
+    if "Fresh" in me.attributes:
+        me.attributes["Fresh"].data.foreach_get("value", fresh)
+    col = col * (1.0 + 0.12 * fresh)[:, None] * (1.0 - 0.2 * fresh[:, None]) + _hex("#B98068") * 0.2 * fresh[:, None]
     # Desert varnish: patches of dark brown running down the steep faces.
     q = p * np.array([2.2, 2.2, 0.5], "f4") / scale
     streak = np.clip((_fractal(q, 1.0, 3, seed + 13) - 0.25) * 2.0, 0.0, 1.0) * np.clip(1.0 - np.abs(vn[:, 2]) * 1.4, 0.0, 1.0)
-    col = col * (1.0 - 0.35 * streak[:, None]) + _hex("#5A3020") * 0.35 * streak[:, None]
-    # Fine sand settled on the top faces; soil splashed up round the foot.
-    top = np.clip((vn[:, 2] - 0.55) * 3.0, 0.0, 1.0) * (0.6 + 0.4 * _fractal(p, 6.0 / scale, 2, seed + 14))
-    col = col * (1.0 - 0.45 * top[:, None]) + _hex("#C69468") * 0.45 * top[:, None]
+    streak *= 1.0 - 0.7 * fresh
+    col = col * (1.0 - 0.4 * streak[:, None]) + _hex("#4E2C1E") * 0.4 * streak[:, None]
+    # Fine sand settled on the top faces; lichen on them, rust-orange and grey-green, in spots as the sheet has it.
+    up = np.clip((vn[:, 2] - 0.55) * 3.0, 0.0, 1.0)
+    top = up * (0.6 + 0.4 * _fractal(p, 6.0 / scale, 2, seed + 14))
+    col = col * (1.0 - 0.4 * top[:, None]) + _hex("#BF9470") * 0.4 * top[:, None]
+    spot = np.clip((_fractal(p, 7.0 / scale, 3, seed + 20) - 0.3) * 4.0, 0.0, 1.0) * np.clip((vn[:, 2] - 0.2) * 2.0, 0.0, 1.0)
+    hue = np.clip(0.5 + 1.5 * _fractal(p, 2.0 / scale, 2, seed + 21), 0.0, 1.0)[:, None]
+    lichen = _hex("#B47A3C") * hue + _hex("#8E8C70") * (1.0 - hue)
+    col = col * (1.0 - 0.7 * spot[:, None]) + lichen * 0.7 * spot[:, None]
     foot = np.clip(1.0 - (p[:, 2] - p[:, 2].min()) / (0.12 * height), 0.0, 1.0)
     col = col * (1.0 - 0.6 * foot[:, None]) + _hex("#6B4631") * 0.6 * foot[:, None]
-    col = _srgb_to_lin(np.clip(col, 0.0, 1.0))
+    # A fifth darker than the sheet, as the desert's ground is (Palette: "the hard sun needs darker ground"): at the
+    # sheet's own lightness its sunlit faces came out at #EC873F beside the ground's #CB7D3D, glowing (15 Dec 2026).
+    col = _srgb_to_lin(np.clip(col * 0.8, 0.0, 1.0))
     attr = me.color_attributes.new(name="Col", type="FLOAT_COLOR", domain="POINT")
     attr.data.foreach_set("color", np.concatenate([col, np.ones((n, 1), "f4")], 1).ravel())
 
