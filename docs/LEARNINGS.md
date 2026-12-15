@@ -891,6 +891,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* when a zone's depth, a spacing or a reach sets whether a row is laid at all, check the threshold, not only the number. Any model laid many times needs a far version, whoever made it, and its cost should be measured before the page gets more of it.
 - *Covers:* page 7's town and every place the adobe house and wall stand. Seen in the preview: page 7 at 1,000 m (high and drone) and 1,825 m (chase), and the house and wall with their far versions forced. Not yet seen in Unity.
 
+**G64. Page 3's wooded bluffs were an orchard on a lawn (15 Dec 2026).**
+- *What:* from the preview's high shot past the bridge, the Missouri bluffs' woods were cottonwoods all one distance apart on open grass, the same from the water to the crest.
+- *Why:* `BluffWoods` laid one tree in each 24 m cell, jittered within it, at much the same odds everywhere. A jittered grid with one tree per cell is an orchard, however it is jittered.
+- *Fix:* the trees per cell now follow the land, as woods do on the bluffs over the Mississippi: about 2 up a ravine, 0.25 on the open glade of a spur between two (`RiverDef.Bluff`'s `ravine`, the same noise that cuts them), and 0.9 on the bench. They stand in clumps round the cell's point, and the clumps thicken and thin over 70 m or so. Red cedars stand among the cottonwoods and take the glades with the scrub. Page 3 has about 10% more trees, but the high shot draws 0.44 M triangles in view, down from 0.61 M, because the glade in front of it is open.
+- *Rule:* lay trees and other plants by how the land would grow them, in clumps and gaps at more than one scale, never one to a grid cell.
+- *Covers:* page 3's bluffs and any river given `Bluffs`. Seen in the preview: page 3's high shot at 4,600 m, a top-down map of the trees, the panel freeze at 4,500 m and the outro shots at 4,498 m. Not yet seen in Unity.
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

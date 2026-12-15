@@ -183,15 +183,20 @@ namespace OneLastDrive.Core
         public float Bluff(float x, float z) => Bluff(x, z, out _);
 
         /// <summary>As Bluff, and how wooded the ground is there, 0..1: the bench, the face and the crest, to 850 m past the water.</summary>
-        public float Bluff(float x, float z, out float woods)
+        public float Bluff(float x, float z, out float woods) => Bluff(x, z, out woods, out _);
+
+        /// <summary>As Bluff, and how far into a ravine the point lies: 0 on a spur between two, 1 down in one.</summary>
+        public float Bluff(float x, float z, out float woods, out float ravine)
         {
-            woods = 0f;
+            woods = ravine = 0f;
             if (Bluffs <= 0f || Points.Count < 2) return 0f;
             float d = SignedDistance(x, z, out float along) * BluffSide - Half;
             if (d <= 0f || d >= BluffReach) return 0f;
             woods = 1f - MathX.SmoothStep(850f, 1000f, d);
+            float cut = Noise.Value2D(along / 160f, d / 300f, 72);                      // the ravines, the spurs between
+            ravine = MathX.SmoothStep(0.45f, -0.15f, cut);
             float t = d - 40f - 40f * (1f + Noise.Value2D(along / 900f, 3.1f, 71))     // the bench widens and narrows
-                    + 60f * Noise.Value2D(along / 160f, d / 300f, 72);                  // the ravines, the spurs between
+                    + 60f * cut;
             float rise = 0.55f * MathX.SmoothStep(0f, 90f, t) + 0.45f * MathX.SmoothStep(60f, 280f, t);
             return rise * (0.78f + 0.22f * Noise.Value2D(along / 650f, d / 500f, 73)) * (1f - MathX.SmoothStep(650f, BluffReach - 50f, d));
         }

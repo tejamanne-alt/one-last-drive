@@ -174,7 +174,9 @@ On tight bends:
   - A river may have wooded bluffs along one bank (`RiverDef.Bluffs`, `BluffSide`, `RiverDef.Bluff`): past a low bench
     by the water 40 to 120 m wide, a face cut by ravines and spurs rises over about 250 m to a rolling crest, and the
     upland behind falls back to the land by 1.4 km out. The bench, face and crest are rough country, not fields, and
-    carry woods, a tree every 24 m or so (`SceneryPlan.BluffWoods`), within the trees' draw reach of the road (1,300 m).
+    carry woods (`SceneryPlan.BluffWoods`) within the trees' draw reach of the road (1,300 m): thick up the ravines,
+    cottonwoods in clumps with a red cedar among them; open glades on the spurs between (`RiverDef.Bluff`'s `ravine`),
+    grass with a cedar or a bush here and there; thinner on the bench by the water.
     Page 3's Missouri shore is the first: the river between wooded hills that frame 3 has.
   - `Game/WaterView.cs` draws the water: the river's surface (`RiverDef.Surface`, smoothed along its line) at its
     level, with `ComicWater.shader`. How it is painted is `ComicWaterPaint.cginc`'s, which the look preview draws too

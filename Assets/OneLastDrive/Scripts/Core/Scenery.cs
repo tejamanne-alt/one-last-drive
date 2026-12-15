@@ -174,9 +174,13 @@ namespace OneLastDrive.Core
         }
 
         /// <summary>
-        /// Woods over a river's bluffs (RiverDef.Bluffs): cottonwoods, a dead one now and then and scrub, a tree every
-        /// 24 m or so, thinner on the bench by the water, thick on the face and the crest. Only within the trees' draw
-        /// reach of the road (1,300 m, SceneryView), as no other tree is ever seen, and none within 40 m of a road.
+        /// Woods over a river's bluffs (RiverDef.Bluffs), as they stand over the Mississippi above St. Louis: thick up the
+        /// ravines, cottonwoods crowding into groves with a red cedar among them; open glades on the spurs between, grass
+        /// with a cedar or a bush here and there; thinner on the bench by the water. The trees come in clumps, and the
+        /// clumps thicken and thin over 70 m or so. Until 15 Dec 2026 one tree stood in every 24 m cell, so from the high
+        /// shot the bluffs were an orchard on a lawn (owner, 14 Dec 2026: "Don't miss the details of each asset"). Only
+        /// within the trees' draw reach of the road (1,300 m, SceneryView), as no other tree is ever seen, and none
+        /// within 40 m of a road.
         /// </summary>
         private void BluffWoods()
         {
@@ -194,15 +198,25 @@ namespace OneLastDrive.Core
                     for (float t = 0f; t < len; t += cell)
                         for (float d = r.Half + 4f; d < r.Half + 1000f; d += cell)
                         {
-                            var p = a + along * (t + _rng.Range(-0.45f, 0.45f) * cell) + out_ * (d + _rng.Range(-0.45f, 0.45f) * cell);
-                            float rise = r.Bluff(p.X, p.Y, out float woods);
-                            if (!_rng.Chance(woods * (0.5f + 0.4f * MathX.SmoothStep(0.05f, 0.4f, rise)))) continue;
-                            if (_land.InWater(p.X, p.Y, 3f)) continue;
-                            float off = _land.OffRoad(p.X, p.Y);
-                            if (off < 40f || off > reach || _land.TownAt(p.X, p.Y) > 0.02f || _land.Cleared(p.X, p.Y)) continue;
-                            float u = _rng.Value();
-                            string model = u < 0.06f ? "tree_dead" : u < 0.2f ? "bush" : "tree_cottonwood";
-                            Pieces.Add(new ScenePiece(model, p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.95f, 1.5f)));
+                            var c = a + along * (t + _rng.Range(-0.4f, 0.4f) * cell) + out_ * (d + _rng.Range(-0.4f, 0.4f) * cell);
+                            float rise = r.Bluff(c.X, c.Y, out float woods, out float ravine);
+                            float face = MathX.SmoothStep(0.05f, 0.4f, rise);            // 0 on the bench, 1 up the face and on
+                            float glade = face * (1f - ravine);
+                            float clump = 0.4f + 1.2f * (0.5f + 0.5f * Noise.Value2D(c.X / 70f, c.Y / 70f, 91));
+                            // Trees in the cell: 0.9 on the bench, 2 in a ravine, 0.25 on a glade, as the clumps have it.
+                            float n = woods * MathX.Lerp(0.9f, MathX.Lerp(0.25f, 2f, ravine), face) * clump;
+                            int count = (int)(n + _rng.Value());
+                            for (int k = 0; k < count; k++)
+                            {
+                                var p = c + _rng.InsideCircle(4f + 4f * count);
+                                if (_land.InWater(p.X, p.Y, 3f)) continue;
+                                float off = _land.OffRoad(p.X, p.Y);
+                                if (off < 40f || off > reach || _land.TownAt(p.X, p.Y) > 0.02f || _land.Cleared(p.X, p.Y)) continue;
+                                float u = _rng.Value(), bush = MathX.Lerp(0.12f, 0.35f, glade), cedar = bush + 0.12f + 0.38f * glade;
+                                string model = u < 0.05f ? "tree_dead" : u < bush ? "bush" : u < cedar ? "tree_cedar" : "tree_cottonwood";
+                                float size = model == "tree_cedar" ? _rng.Range(0.7f, 1.2f) : _rng.Range(0.9f, 1.55f) * (1f - 0.25f * glade);
+                                Pieces.Add(new ScenePiece(model, p.X, p.Y, _rng.Range(0f, 360f), size));
+                            }
                         }
                 }
             }
