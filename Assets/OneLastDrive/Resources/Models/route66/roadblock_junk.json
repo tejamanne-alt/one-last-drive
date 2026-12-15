@@ -2,12 +2,16 @@
   "name": "roadblock_junk",
   "kit": "route66",
   "display_name": "Roadblock",
-  "size": [8.242, 2.023, 1.82],
+  "size": [8.2, 1.375, 2.057],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 2.0283]
   },
-  "triangles": 2156,
-  "footprint": [8.242, 1.82],
+  "triangles": 7352,
+  "footprint": [8.0, 2.0],
   "category": "barrier",
-  "solid": true
+  "solid": true,
+  "texture": "roadblock_junk_color",
+  "method": "parts",
+  "source": "art/references/roadblock_junk_views.png"
 }

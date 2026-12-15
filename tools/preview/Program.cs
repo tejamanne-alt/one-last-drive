@@ -92,16 +92,17 @@ static class LandPreview
         }
         if (a.Length > 4 && a[3] == "prop")
         {
-            // The level's own prop of that model (the diner, the gas station), from part way to it off the road: to
-            // judge the building itself.
+            // The level's own prop of that model (the diner, the gas station), from part way to it off the road (16 m
+            // back along it, or the metres given): to judge the building itself.
             var pp = def.Props.Find(q => q.Model == a[4]);
+            float pback = a.Length > 5 ? float.Parse(a[5], CultureInfo.InvariantCulture) : 16f;
             if (pp != null)
             {
                 var path = def.Track.Paths[pp.Path];
                 var pc = path.WorldAt(pp.S, pp.D);
-                var from = path.WorldAt(pp.S - 16f, pp.D * 0.45f);
+                var from = path.WorldAt(pp.S - pback, pp.D * 0.45f);
                 eye = new Vector3(from.X, def.Track.PropGround(new Vector2(from.X, from.Z), land.Height) + 1.7f, from.Z);
-                at = new Vector3(pc.X, def.Track.PropGround(new Vector2(pc.X, pc.Z), land.Height) + 3.5f, pc.Z);
+                at = new Vector3(pc.X, def.Track.PropGround(new Vector2(pc.X, pc.Z), land.Height) + MathF.Min(3.5f, pback * 0.2f), pc.Z);
             }
         }
         float hfov = 64f;

@@ -11,7 +11,7 @@ shader code, compiled HLSL to SPIR-V with glslang and to GLSL with SPIRV-Cross, 
   code (the saguaros and the fan palms) in the same format, the palm's three versions tagged as LODs so
   `render_look.py` draws each at the distance the game does.
 - Any page, 1 to 9 (0: the old Springfield), at a main-road distance. The views: `chase` (the default), `high`, `farm`,
-  `tree`, `near <model>`, `prop <model>`, and `panel`: the Panel Run's camera as `SideRig.Rail` places it, the car where
+  `tree`, `near <model>`, `prop <model> [metres back]`, and `panel`: the Panel Run's camera as `SideRig.Rail` places it, the car where
   the frame has it, at the frame's lens (render at the page's end to compare with its colour-script frame); and
   `side`: a side-on page's camera as `SideRig.Rail` places it while driving (21 m out, its standing lens), for the
   background behind the car; and `bend`: a side-on page's trackside camera through the bend round that spot, as

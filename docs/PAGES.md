@@ -229,7 +229,8 @@ tests, not played). The chase camera; the Stallion.
   with the grey sky ahead, water standing in the tyre tracks and along the edges, the gravel and land darkened, and
   pools in the floodplain's furrows and hollows (RENDERING.md, "The land and the road").
 - **The toll:** the Rust Saints' barricade, four rusted vans across the road for the buses
-  ([MODELS_NEEDED.md](MODELS_NEEDED.md)). The weak one in the middle is a junk roadblock: BOOST through it. Their bikes
+  ([MODELS_NEEDED.md](MODELS_NEEDED.md)). The weak one in the middle is a junk roadblock (two hazard-striped jersey
+  barriers, drums in the gap, planks crossed on posts, pallets behind, stacked tyres; LEARNINGS G70): BOOST through it. Their bikes
   chase onto the bridge. A long lens holds on the barricade as you come.
 - **The road eats itself** (`LevelDef.Collapse`, `CollapseDef`, `LevelSim.Collapse`):
   - Once the car is 80 m onto the bridge, the collapse runs along the deck behind it at 21 m/s (75 km/h), starting

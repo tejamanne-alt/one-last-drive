@@ -102,8 +102,8 @@
     {
       "name": "roadblock_junk",
       "display_name": "Roadblock",
-      "size": [8.242, 2.023, 1.82],
-      "footprint": [8.242, 1.82],
+      "size": [8.2, 1.375, 2.057],
+      "footprint": [8.0, 2.0],
       "category": "barrier"
     },
     {
