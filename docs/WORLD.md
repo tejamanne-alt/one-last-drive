@@ -198,7 +198,8 @@ On tight bends:
     - A truss (the Chain of Rocks, colour-script frame 3): an 8 m Warren truss 6.5 m high. Its verticals and diagonals
       are two flats with zigzag lacing between, as riveted bridges of 1929 were built, with gusset plates at every
       joint, a boxed top chord, an I-beam bottom chord gone to rust, overhead struts with knee braces and cross
-      bracing, and a pipe railing along each side.
+      bracing, and a pipe railing along each side. The deck runs on 0.7 m past the road's edge, under the bottom
+      chord, so no slot opens along the truss's foot onto the ground 9 m below.
     - A street bridge over a channel (`LevelDef.Crossings`, `BridgeFrame.Crossing`; page 9's Los Angeles River, as
       the river's bridges of the 1920s and 30s are). It crosses square to the road, and it is one of the town's cross
       streets (`TownPlan.Lay`): the street's own blacktop runs over the deck from rim to rim, straight between the

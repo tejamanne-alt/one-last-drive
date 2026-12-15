@@ -143,10 +143,16 @@ namespace OneLastDrive.Core
 
         private void Deck(BridgeDef br, float s0, float s1)
         {
-            float e = _edge, deck = br.Deck;
+            // A truss stands on the deck past the road's edge, so there the deck runs on under it, 0.7 m: with the deck's
+            // edge at the road's, the ground 9 m below showed through a slot along the truss's foot as a strip of grass
+            // (page 3, preview, 15 Dec 2026).
+            float e = _edge + (br.Truss ? 0.7f : 0f), deck = br.Deck;
             for (float s = s0; s < s1 - 0.01f; s += 4f)
             {
                 float t = MathF.Min(s + 4f, s1);
+                if (br.Truss)
+                    foreach (float side in new[] { -1f, 1f })
+                        Add(W(s, side * _edge, -0.04f), W(t, side * _edge, -0.04f), W(t, side * e, -0.04f), W(s, side * e, -0.04f), Concrete * 0.7f);
                 // The deck's edge (its fascia, weathered darker at the drip line) and its underside in the shade.
                 Add(W(s, -e, 0f), W(t, -e, 0f), W(t, -e, -deck), W(s, -e, -deck), Concrete * 0.8f);
                 Add(W(s, e, 0f), W(t, e, 0f), W(t, e, -deck), W(s, e, -deck), Concrete * 0.8f);
