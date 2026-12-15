@@ -9,8 +9,11 @@ namespace OneLastDrive.Game
     /// shag skirt of dead fronds hanging under the head; and a head of pleated fan fronds on long stalks, the young ones
     /// standing up, the old ones drooping. Fronds are solid both sides, so no leaf cards: the owner's Meshy palm, its
     /// fronds decimated to slivers, drew as dark broken shards in the Unity tour of 14 Dec 2026. Coloured by its vertices
-    /// for ComicToon; drawn instanced with the scenery, near as it is and far with fewer sides and fingers. Its foot is
-    /// sunk 0.3 m. tools/preview/drawn_models.py has the same shape for the cloud preview: keep the two in step.
+    /// for ComicToon; drawn instanced with the scenery, near as it is, far with fewer sides and fingers, and distant (past
+    /// 45 heights, where a crown is a dozen pixels) as a four-sided trunk under two-fingered fans with no stalks: some 250
+    /// triangles to the far one's 1,200. Page 9's city stood 3,400 palms in reach, all at 1,200 (checker, 15 Dec 2026:
+    /// drawn 1,300 to 6,864). Its foot is sunk 0.3 m. tools/preview/drawn_models.py has the same shape for the cloud
+    /// preview: keep the two in step.
     /// </summary>
     public static class Palm
     {
@@ -27,24 +30,31 @@ namespace OneLastDrive.Game
                 ["palm_fan_short"] = (12f, 0.3f, 30, 3.2f),
             };
 
-        private static readonly Dictionary<string, Mesh> _near = new Dictionary<string, Mesh>(), _far = new Dictionary<string, Mesh>();
+        private static readonly Dictionary<string, Mesh>[] _built = { new Dictionary<string, Mesh>(), new Dictionary<string, Mesh>(), new Dictionary<string, Mesh>() };
+
+        // Each version (near, far, distant): the trunk's sides and rings, the skirt's sides and bands, a fan's fingers, stalks.
+        private static readonly (int sides, int rings, int skirtSides, int skirtBands, int fingers, bool stalks)[] Detail =
+            { (10, 40, 24, 4, 20, true), (6, 8, 8, 4, 8, true), (4, 3, 6, 1, 2, false) };
 
         public static bool Is(string model) => Kinds.ContainsKey(model);
         public static float Height(string model) => Kinds[model].height;
-        public static Mesh Mesh(string model) => _near.TryGetValue(model, out var m) ? m : (_near[model] = Build(model, "OLD_" + model, false));
-        public static Mesh FarMesh(string model) => _far.TryGetValue(model, out var m) ? m : (_far[model] = Build(model, "OLD_" + model + ".LOD1", true));
+        public static Mesh Mesh(string model) => Version(model, 0);
+        public static Mesh FarMesh(string model) => Version(model, 1);
+        public static Mesh DistantMesh(string model) => Version(model, 2);
 
-        private static Mesh Build(string model, string name, bool far)
+        private static Mesh Version(string model, int lod) =>
+            _built[lod].TryGetValue(model, out var m) ? m : (_built[lod][model] = Build(model, "OLD_" + model + (lod > 0 ? ".LOD" + lod : ""), lod));
+
+        private static Mesh Build(string model, string name, int lod)
         {
             var (H, lean, fronds, skirt) = Kinds[model];
+            var (sides, rings, sk, bands, fingers, stalks) = Detail[lod];
             var v = new List<Vector3>();
             var c = new List<Color>();
             var t = new List<int>();
-            int sides = far ? 6 : 10;
             // The trunk: flared at the foot, then slender, bowing with its lean; a ring of leaf scars every 0.6 m.
             Vector3 Axis(float y) => new Vector3(lean * Mathf.Pow(y / H, 2f), y, 0f);
             float Radius(float y) => 0.2f + 0.28f * Mathf.Exp(-y / 0.7f);
-            int rings = far ? 8 : 40;
             int start = v.Count;
             for (int i = 0; i <= rings; i++)
             {
@@ -61,11 +71,10 @@ namespace OneLastDrive.Game
             var top = Axis(H);
             // The skirt: dead fronds hanging in a thatch round the trunk under the head, widest at the top where they
             // hang from it, in long folds, its hem ragged (a straight shag of 16 sides drew as a box: 14 Dec 2026).
-            int sk = far ? 8 : 24;
             start = v.Count;
-            for (int i = 0; i <= 4; i++)                                         // from the hem up, as the trunk's rings run
+            for (int i = 0; i <= bands; i++)                                     // from the hem up, as the trunk's rings run
             {
-                float f = 1f - i / 4f;
+                float f = 1f - i / (float)bands;
                 for (int s = 0; s <= sk; s++)
                 {
                     int j = s % sk;
@@ -76,7 +85,7 @@ namespace OneLastDrive.Game
                     c.Add(Color.Lerp(Skirt, SkirtDark, f * 0.6f + (j % 2 == 0 ? 0f : 0.25f) + 0.15f * Hash(j, i + 7)));
                 }
             }
-            Strip(t, start, 4, sk);
+            Strip(t, start, bands, sk);
             // The head: a dense ball of fronds on stalks a metre long, from upright to drooping, each a split fan. (Fewer
             // fronds on 1.7 m stalks stood apart round the crown like a paper star: page 9's side run, 14 Dec 2026.)
             for (int k = 0; k < fronds; k++)
@@ -86,8 +95,8 @@ namespace OneLastDrive.Game
                 float tilt = Mathf.Lerp(55f, -58f, age) * Mathf.Deg2Rad;      // above the level, or drooping below it
                 var dir = new Vector3(Mathf.Cos(az) * Mathf.Cos(tilt), Mathf.Sin(tilt), Mathf.Sin(az) * Mathf.Cos(tilt));
                 var hand = top + dir * 1.1f;                                   // where the stalk ends and the fan opens
-                Box(v, c, t, top, hand, 0.045f, Stalk);
-                Fan(v, c, t, hand, dir, Color.Lerp(FrondYoung, Frond, age), far ? 8 : 20, k);
+                if (stalks) Box(v, c, t, top, hand, 0.045f, Stalk);
+                Fan(v, c, t, hand, dir, Color.Lerp(FrondYoung, Frond, age), fingers, k);
             }
             for (int i = 0; i < v.Count; i++) v[i] -= Vector3.up * 0.3f;
             var mesh = new Mesh { name = name };

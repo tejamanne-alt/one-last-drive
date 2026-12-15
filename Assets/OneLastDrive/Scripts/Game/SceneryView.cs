@@ -217,7 +217,7 @@ namespace OneLastDrive.Game
                     p.Window = new Vector4(r.x - r.y * 0.5f, r.z + r.w * 0.5f, r.x + r.y * 0.5f, r.z - r.w * 0.5f);
                 else
                 {
-                    bool woodEnds = !k.Lods || p.Lod == 1 || k.SkipMid;
+                    bool woodEnds = !k.Lods || k.SkipMid || (p.Lod == 1 && !k.Parts.Exists(q => q.Lod == 2 && !q.Leaves));
                     float hi = woodEnds ? r.z + r.w * 0.5f : r.z;
                     p.Window = new Vector4(r.x, hi, r.x, hi);
                 }
@@ -228,7 +228,7 @@ namespace OneLastDrive.Game
         {
             if (_kinds.TryGetValue(model, out var k)) return k;
             if (Saguaro.Is(model)) return _kinds[model] = Drawn(model, Saguaro.Mesh(model), Saguaro.FarMesh(model), Saguaro.Height(model));
-            if (Palm.Is(model)) return _kinds[model] = Drawn(model, Palm.Mesh(model), Palm.FarMesh(model), Palm.Height(model));
+            if (Palm.Is(model)) return _kinds[model] = Drawn(model, Palm.Mesh(model), Palm.FarMesh(model), Palm.Height(model), Palm.DistantMesh(model));
             string kit = ModelLibrary.KitOf(model);
             var prefab = ModelLibrary.Prefab(kit, model);
             if (prefab == null) { _kinds[model] = null; return null; }
@@ -296,16 +296,19 @@ namespace OneLastDrive.Game
         }
 
         /// <summary>
-        /// A model the game draws in code (the saguaro, until there's a model): whole nearer than 14 of its heights, its
-        /// plain far version from there to its reach.
+        /// A model the game draws in code (the saguaro, the palm): whole nearer than 14 of its heights, its plain far
+        /// version from there to its reach, or, where it has a distant one (the palm), to 45 heights and the distant
+        /// one beyond.
         /// </summary>
-        private Kind Drawn(string model, Mesh near, Mesh far, float height)
+        private Kind Drawn(string model, Mesh near, Mesh far, float height, Mesh distant = null)
         {
             var k = new Kind { Name = model, Reach = ReachOf(model), Casts = CastsShadow(model), Lods = true };
             k.Parts.Add(new Part { Mesh = near, Local = Matrix4x4.identity, Block = NewBlock(), Material = _mat, Lod = 0 });
             k.Parts.Add(new Part { Mesh = far, Local = Matrix4x4.identity, Block = NewBlock(), Material = _mat, Lod = 1 });
+            if (distant != null)
+                k.Parts.Add(new Part { Mesh = distant, Local = Matrix4x4.identity, Block = NewBlock(), Material = _mat, Lod = 2 });
             k.LodNear = height * 14f;
-            k.LodMid = k.Reach;
+            k.LodMid = distant != null ? Mathf.Min(height * 45f, k.Reach) : k.Reach;
             SetWindows(k);
             return k;
         }

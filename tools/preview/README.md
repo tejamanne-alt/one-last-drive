@@ -8,7 +8,8 @@ shader code, compiled HLSL to SPIR-V with glslang and to GLSL with SPIRV-Cross, 
   road, the streets, the bridges (`Core/BridgeFrame.cs`), the scenery and props, Cal's car in its lane, the horizon's layers and the look.
 - `bake_models.py` (Blender's Python) bakes the models a view lists into small files: positions, normals, vertex
   colours, both UV sets and the moving parts, in Unity's axes. `drawn_models.py` writes the ones the game draws in
-  code (the saguaro) in the same format.
+  code (the saguaros and the fan palms) in the same format, the palm's three versions tagged as LODs so
+  `render_look.py` draws each at the distance the game does.
 - Any page, 1 to 9 (0: the old Springfield), at a main-road distance. The views: `chase` (the default), `high`, `farm`,
   `tree`, `near <model>`, `prop <model>`, and `panel`: the Panel Run's camera as `SideRig.Rail` places it, the car where
   the frame has it, at the frame's lens (render at the page's end to compare with its colour-script frame); and
@@ -32,7 +33,7 @@ shader code, compiled HLSL to SPIR-V with glslang and to GLSL with SPIRV-Cross, 
 ```
 dotnet run --project tools/preview -c Release -- 8 1000 tools/preview/out/p8_1000        # page, main-road metres, out
 dotnet run --project tools/preview -c Release -- 8 5000 tools/preview/out/p8_panel panel  # the page's last frame
-python3 tools/preview/drawn_models.py tools/preview/out/models saguaro
+python3 tools/preview/drawn_models.py tools/preview/out/models saguaro palm_fan palm_fan_tall palm_fan_short
 <blender python> tools/preview/bake_models.py -- tools/preview/out/models vance_stallion_gt <the view's "models">
 python3 tools/preview/render_look.py tools/preview/out/l3_700 tools/preview/out/l3_700.png
 python3 tools/preview/comic_still.py art/references/look/L1_key_art.png out.png --ref art/references/look/L11_key_art_comic.png
