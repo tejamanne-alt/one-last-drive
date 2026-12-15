@@ -347,7 +347,7 @@ kinds (`SceneryPlan.SaguaroKind`): young ones with no arms, one arm, two, old on
 drooping before it turns up, each arm leaving the trunk at its own height and its own way. There are no hedgerows, pole lines or bales. The roadside is
 bare red dirt with a creosote bush every 7 m or so, dry tufts, and at the fence line a saguaro or a juniper. Nothing
 tall grows on the panel camera's side of the road during the Panel Run. The saguaros are drawn by the game until there is
-a model (`Game/Saguaro.cs`), 4.6 to 8.4 m tall, the ribs' crests paler where the spines catch the light. `SceneryView` draws it instanced like the rest: whole near, and from 92 m a plain
+a model (`Game/Saguaro.cs`), 4.6 to 8.4 m tall, sage green, twelve pleats round it (each a rounded crest and a sharp dark groove), the crests paler where the spines catch the light, the foot grey and corky. (Until 15 Dec 2026 it was olive, which the midday sun turned beige, with its ribs as faint lines.) `SceneryView` draws it instanced like the rest: whole near, and from 92 m a plain
 eight-sided version whose ribs would be under a pixel.
 
 Los Angeles's palms (page 9, 14 Dec 2026) are Mexican fan palms drawn by the game (`Game/Palm.cs`), as the saguaros

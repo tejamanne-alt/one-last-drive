@@ -532,7 +532,7 @@ tests, not played). The chase camera; the Stallion.
   level with the front wheel, the flank filled half the frame (Unity check, 1 Dec 2026).
 - **Bishop's boss bar** says "TOO HEAVY TO RAM: STAY AHEAD OF HIM" (`BossDef.Heavy`). The recording showed the tow
   rig's tank and winch bars under his name.
-- **Saguaros** are drawn by the game (`Game/Saguaro.cs`) until there's a model: ribbed olive columns in five kinds,
+- **Saguaros** are drawn by the game (`Game/Saguaro.cs`) until there's a model: ribbed sage-green columns in five kinds,
   from a young armless spear to an old one with four arms (frame 8's has two), instanced with the scenery, with a
   plain far version.
 - **Tests:**
