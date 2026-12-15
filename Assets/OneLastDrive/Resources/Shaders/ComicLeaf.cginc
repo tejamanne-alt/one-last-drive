@@ -1,0 +1,36 @@
+// One Last Drive: how a leaf card is cut out (ComicFoliage.shader; the look preview's look/foliage.hlsl cuts the same).
+#ifndef OLD_COMIC_LEAF
+#define OLD_COMIC_LEAF
+
+float4 _OLD_ViewFocus;   // the car the chase camera looks at (xyz), and 1 while it does (ChaseCamera)
+
+// Far off, mipmapping averages a card's leaves into its gaps and the alpha thins: the cut eases so a distant
+// crown stays as full as a near one. Where the camera looks (view > 0) the cut rises to all cut in two places,
+// so leaves thin from their edges inward and are gone: close to the camera (by 0.6 m), and along the line from
+// the camera to the car, out to 1.6 m either side and up to the car's tail, so it is never lost behind the
+// cards it drives through. Driven off the road into the corn or the tall verge grass, the camera stood among
+// the cards and they filled the screen; past the camera's own metre or two, the corn between it and the car still
+// did (owner's playtests at High, 30 Nov 2026). The shadows keep every leaf.
+// The sightline's edge wanders a third of a metre either way, in slow waves through the leaf's place about a metre
+// long: a straight one stood beside the car as a vertical cut through the tall grass (30 Nov 2026), and a hash of the
+// leaf's place, a third of a metre a cell, cut the verge in front of the side-on car into dark square-edged shards
+// (Unity tour, page 2, 14 Dec 2026). Smooth, the leaves across it thin from their own edges inward.
+// Only a camera within 10 to 16 m of the car cuts: the chase camera, 5 to 8 m behind, is the one that ends up among
+// the cards. The side-on camera stands 21 m off across short grass and nothing there hides the car; the cut only
+// cleared a hole in the verge in front of it, edged with dark stalks thinned to their cores (preview, 14 Dec 2026).
+// Plants the car has laid flat (Trample) are left out: they lie below the line, and it had cleared the crushed lane behind the car to bare ground (30 Nov 2026).
+void OLD_CutLeaf(float alpha, float cutoff, float3 worldPos, float3 cam, float view, float flat)
+{
+    float d = distance(worldPos, cam);
+    float cut = lerp(cutoff, cutoff * 0.55, saturate(d / 120.0));
+    float near = 1.0 - saturate((d - 0.6) / 1.9);
+    float3 ab = _OLD_ViewFocus.xyz - cam;
+    float t = saturate(dot(worldPos - cam, ab) / max(dot(ab, ab), 0.0001));
+    float rag = sin(dot(worldPos, float3(4.1, 2.3, 3.7))) * sin(dot(worldPos, float3(-2.9, 3.3, 5.3)) + 1.7);
+    float sight = _OLD_ViewFocus.w * (1.0 - smoothstep(10.0, 16.0, length(ab)))
+                * (1.0 - smoothstep(0.8, 1.7, distance(worldPos, cam + ab * t) + rag * 0.35))
+                * (1.0 - smoothstep(0.75, 0.95, t)) * (1.0 - flat);
+    clip(alpha - lerp(cut, 1.01, saturate(max(near, sight) * view)));
+}
+
+#endif

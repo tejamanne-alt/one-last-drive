@@ -134,6 +134,15 @@ namespace OneLastDrive.Game
                 if (kind == null) continue;
                 float y = ground(piece.X, piece.Z);
                 var m = Matrix4x4.TRS(new Vector3(piece.X, y, piece.Z), Quaternion.Euler(0f, piece.Yaw, 0f), Vector3.one * piece.Scale);
+                if (PlantSlope.Follows(piece.Model))
+                {
+                    // Its foot on the slope: each point rises by the slope times how far it stands from the middle.
+                    var g = PlantSlope.At(ground, piece.X, piece.Z);
+                    var shear = Matrix4x4.identity;
+                    shear.m10 = g.X;
+                    shear.m12 = g.Y;
+                    m = Matrix4x4.Translate(new Vector3(piece.X, y, piece.Z)) * shear * Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0f, piece.Yaw, 0f), Vector3.one * piece.Scale);
+                }
                 int cx = Mathf.FloorToInt(piece.X / CellSize), cz = Mathf.FloorToInt(piece.Z / CellSize);
                 long key = ((long)cx << 32) ^ (uint)cz;
                 if (!byCell.TryGetValue(key, out var kinds)) byCell[key] = kinds = new Dictionary<Kind, (List<Matrix4x4>, List<float>, List<int>)>();

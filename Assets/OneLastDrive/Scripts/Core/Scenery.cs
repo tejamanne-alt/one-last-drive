@@ -18,6 +18,28 @@ namespace OneLastDrive.Core
     }
 
     /// <summary>
+    /// The plants whose foot lies on the slope (SceneryView and the preview shear them to it): a cornfield's 6 m patches
+    /// and the verge's runs of grass. Stood level, each patch's flat foot hung over the ground downhill and sank into it
+    /// uphill, and on a slope a field's edge stood as a stair of blocks, read as stacked hay bales (page 2's hairpins,
+    /// 14 Dec 2026). Sheared, not tilted: the stalks stay upright and only their feet follow the ground. Trees, bushes and
+    /// cacti stand level on their one trunk.
+    /// </summary>
+    public static class PlantSlope
+    {
+        public static bool Follows(string model) =>
+            model == "corn_patch" || model == "verge_grass" || model == "prairie_grass" || Verges.IsShort(model);
+
+        /// <summary>The ground's rise per metre along x and along z under a plant, taken 2 m either side of its middle
+        /// (a patch's half width), at most 1 in 2.</summary>
+        public static Vector2 At(Func<float, float, float> ground, float x, float z)
+        {
+            const float r = 2f;
+            float gx = (ground(x + r, z) - ground(x - r, z)) / (2f * r), gz = (ground(x, z + r) - ground(x, z - r)) / (2f * r);
+            return new Vector2(MathX.Clamp(gx, -0.5f, 0.5f), MathX.Clamp(gz, -0.5f, 0.5f));
+        }
+    }
+
+    /// <summary>
     /// Everything standing on a level's land off the road, laid out once from the land's own grid and seed
     /// (owner, 29 Nov 2026: "Create and place the assets ... build the world for the two levels"; after drive-2099's
     /// island, whose verges, cover, crop fields and farms are laid by rule, never by hand):
