@@ -346,7 +346,9 @@ On tight bends:
 The ground has relief for the light to rake across (since 29 Nov 2026; flat colour under a low sun read as paint):
 rows and furrows are ridges as well as colour, the soil has clods and grit close by, grass (pasture, margins, verges,
 lawns) has blades and clumps, all fading out by their size on screen; the mottle is gentler, at more sizes. Rows
-and furrows wander and rise and fall along their length as a plough leaves them, dust lies pale on their crests,
+and furrows wander and rise and fall along their length as a planter leaves them: the whole field's rows bend
+together over tens of metres, each pass of twelve a little off the next, each row with its own small wobble, never in
+ripples across the field (LEARNINGS G96); dust lies pale on their crests,
 and close by the soil has clods and pebbles.
 
 On the steep sides of rough country the rock shows its strata: beds of uneven thickness, 2 to 8 m, a little paler or
