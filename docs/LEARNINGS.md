@@ -813,12 +813,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* a paint written for one land is written for its ground: before it runs on another land, check what its tints do to that land's colour.
 - *Covers:* pages 7 and 8 (the Desert land); pages 7's towns keep their frontage. Seen in the preview only (page 8, chase and high, 1500 m; page 7, chase, 800 m, unchanged). Not yet seen in Unity.
 
-**G53. Pages 4 and 5 grew June's green grass in October (15 Dec 2026).**
+**G53. Pages 2 to 5 grew summer's green crops in October (15 Dec 2026).**
 - *What:* in the preview, page 4's fields under the storm were a bright teal-green (hue 88 at 1200 m, chase), and the field behind page 5's road was a flat green-blue. Frames 4 and 6 of the colour script have cured golden prairie on both: hue 26 to 44, a third saturated.
 - *Why:* the red plains' pasture, verge and margin colours (`Palette.Land`, `LandStyle.RedPlains`) were a summer green, #8E9E58, though the trip is in October, when the southern plains' grass has cured. Nothing in the docs asked for green.
 - *Fix:* pasture #A88A5C (rows #806A44), verge #A08A5A, margin #9A8856. Wheat, red dirt, plough, scrub and the town lawns keep theirs. In the preview, page 4's fields are now hue 52 at 1200 m, golden-olive under the teal storm light as frame 4 has them, and page 5's land at last light is a dusk mauve. Page 6 takes the same colours at half strength under the moon.
 - *Rule:* check a land's colours against the date the story sets, not only against the light: a season changes the grass more than the hour.
 - *Covers:* pages 4, 5 and 6 (the red plains). Seen in the preview only (page 4, chase, 1200 m; page 5, side, 2000 m). Not yet seen in Unity.
+- *Also, the Corn Belt:* its painted corn (#7A8E36) and soy (#6A8838) were July's green too: greener than the corn walls standing on them (#837544 from above), and page 3's grey morning had a bright green field beside the road. Corn is now #8A7A46 (rows #5E5230), soy a tawny #9E8650 (rows #6E5A36); pasture and fallow keep their colours, as Illinois grass greens again in the autumn. Seen in the preview (page 3, chase, 1500 m; page 2, high, 1200 m: a patchwork of tan, brown, gold and yellow-green). Pages 2 and 3 and the old Springfield.
 
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.

@@ -112,8 +112,11 @@ namespace OneLastDrive.Game
             }
             else
             {
-                Crop(OneLastDrive.Core.Crop.Corn, "#7A8E36", "#4B5E25", 0.76f, 0.5f);
-                Crop(OneLastDrive.Core.Crop.Soy, "#6A8838", "#44602A", 0.76f, 0.45f);
+                // October's corn and soy are ripe: the corn gone to its dry tan and gold, as frame 2's and the corn walls'
+                // (#837544 from above), the soybeans a tawny brown, leaves dropped. Green as July's, the painted fields
+                // stood greener than the corn walls on them and lit page 3's grey morning a bright green (15 Dec 2026).
+                Crop(OneLastDrive.Core.Crop.Corn, "#8A7A46", "#5E5230", 0.76f, 0.5f);
+                Crop(OneLastDrive.Core.Crop.Soy, "#9E8650", "#6E5A36", 0.76f, 0.45f);
                 Crop(OneLastDrive.Core.Crop.Stubble, "#B89A5A", "#977A44", 0.38f, 0.6f);
                 Crop(OneLastDrive.Core.Crop.Plowed, "#7B5B41", "#5C4231", 0.9f, 0.5f);
                 Crop(OneLastDrive.Core.Crop.Pasture, "#A2AA5E", "#849448", 0f, 0.8f);

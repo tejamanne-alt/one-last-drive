@@ -71,9 +71,9 @@ On tight bends:
 - **Fields.** The survey's section-line grid, turned to the level (36 degrees across Route 66 in Illinois, with it
   in Oklahoma): quarter-mile cells cut into one to three strips, each a crop from the style's table (corn, soy,
   stubble, plowed, pasture, fallow; wheat, red dirt, scrub), rows the long way of the strip, a grass margin and an
-  ink line round each, gravel section roads with their wheel tracks on every mile line. The red plains' grass,
-  pasture, verges and margins, is October's: cured tan and gold, as frames 4 and 6 have it, not June's green
-  (LEARNINGS G53).
+  ink line round each, gravel section roads with their wheel tracks on every mile line. The crops are October's: the
+  red plains' grass (pasture, verges, margins) cured tan and gold, as frames 4 and 6 have it, and the Corn Belt's
+  corn ripe tan and its soybeans tawny, as frame 2 and the corn walls have them, not summer's green (LEARNINGS G53).
 - **The desert** (`LandStyle.Desert`, since 1 Dec 2026: pages 7 and 8, and page 9 until 14 Dec 2026). The owner's
   recording of page 8 showed
   Arizona planted as Oklahoma, with hay bales, prairie grass and farmhouses: "the look doesn't match with the look art
