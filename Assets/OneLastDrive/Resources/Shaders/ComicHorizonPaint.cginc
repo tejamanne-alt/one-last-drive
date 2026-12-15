@@ -7,8 +7,9 @@
 // for, from the profile's height and slope at each point and the sun's direction:
 //   - a city (kind 3; page 1's Chicago and its mills): each building its own make, glass or stone, seen corner-on with
 //     one face to the sun and one in shade, lit rooms, plant floors; fires along its foot when it burns;
-//   - buttes and mesas (kind 2): a pale talus apron at the foot, cliff walls banded with strata and cut by gullies,
-//     a dark caprock at the top; flanks lit or shaded by which way they face the sun, a bright rim when it's behind;
+//   - buttes and mesas (kind 2): a pale talus apron at the foot, chuted under the gullies, cliff walls banded with
+//     strata and cut by gullies, a dark caprock at the top; flanks lit or shaded by which way they face the sun, a
+//     bright rim when it's behind;
 //   - tree lines (kind 1): lumpy crowns, lit on top and dark at their feet, gaps between them;
 //   - swells (kind 0): gentle slopes lit by the sun, with patchy fields; a range's mountains cut into lit spurs;
 // then all of it fades into the haze by its layer's distance, the low ground more. At night the sun's strength (w)
@@ -100,11 +101,21 @@ float3 OLD_HorizonColor(float3 base, float3 haze, float hazeAmt, float az01, flo
     {
         // Buttes and mesas. Only the high ground has walls: the low swells between them are all talus and grass.
         float cliff = smoothstep(14.0, 34.0, top);
-        float talusTop = 0.42 + 0.16 * (OLD_HFbm(float2(s * 0.004, 1.7), fs * 0.004) - 0.5);
+        // The cliff's foot climbs into the gullies' mouths as cones of scree and falls under the buttresses between.
+        // (Level but for a slow wander, it ran along the far mesas as a ruled line over a flat pink band, a stage
+        // curtain's: page 8's high camera at 1,500 m, 15 Dec 2026.)
+        float talusTop = 0.42 + 0.16 * (OLD_HFbm(float2(s * 0.004, 1.7), fs * 0.004) - 0.5)
+                       + 0.16 * (OLD_HFbm(float2(s * 0.03, 5.3), fs * 0.03) - 0.5);
         float wall = smoothstep(talusTop - 0.05, talusTop + 0.05, u) * cliff;
         float gully = OLD_HFbm(float2(s * 0.05, h * 0.012), max(fs * 0.05, fh * 0.012));
+        // The wall's gullies run on down the talus as chutes, straight down the fall line, one bank to the light and
+        // one away, dying out into the apron at the foot.
+        float2 qr = float2(s * 0.05, h * 0.004);
+        float fr = max(fs * 0.05, fh * 0.004);
+        float rill = (OLD_HFbm(qr + float2(0.2, 0.0), fr) - OLD_HFbm(qr - float2(0.2, 0.0), fr))
+                   * cliff * smoothstep(0.0, talusTop, u);
         float3 nWall = normalize(-dir + along * (-slope * 0.9 + (gully - 0.5) * 1.4));
-        float3 nTalus = normalize(-dir * 0.55 + up * 0.8 + along * (-slope * 0.5));
+        float3 nTalus = normalize(-dir * 0.55 + up * 0.8 + along * (-slope * 0.5 + clamp(rill * 4.0, -0.7, 0.7)));
         n = normalize(lerp(nTalus, nWall, wall));
         // The wall's strata, its gullies' shade, the caprock's dark band; the talus paler, dusted.
         // Beds of uneven thickness, some bold and some faint, warped and pinching out along the wall. (A sine of one
@@ -116,7 +127,10 @@ float3 OLD_HorizonColor(float3 base, float3 haze, float hazeAmt, float az01, flo
         float gullyShade = 1.0 - 0.4 * smoothstep(0.52, 0.72, gully);
         float cap = smoothstep(0.86, 0.93, u) * cliff;
         float3 wallCol = albedo * bands * gullyShade * lerp(1.0, 0.72, cap);
-        float3 talusCol = albedo * (1.08 + 0.12 * (OLD_HFbm(float2(s * 0.02, h * 0.05), max(fs * 0.02, fh * 0.05)) - 0.5));
+        // The talus, dusted paler, but darker just under the cliff where the fresh fall lies and the wall shades it.
+        float under = smoothstep(talusTop - 0.16, talusTop - 0.03, u) * cliff;
+        float3 talusCol = albedo * (1.04 + 0.12 * (OLD_HFbm(float2(s * 0.02, h * 0.05), max(fs * 0.02, fh * 0.05)) - 0.5))
+                        * (1.0 - 0.22 * under);
         albedo = lerp(talusCol, wallCol, wall);
     }
     else if (kind > 0.5)

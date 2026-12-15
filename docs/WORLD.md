@@ -92,7 +92,9 @@ On tight bends:
     darker low down. A bush under eight pixels across fades out, gone at four (the print inks anything that small and
     dark as a solid speck), and from 7 to 20 cm a pixel the bushes hand over to their share of the ground: the
     flatter the view, the more they cover, up to two thirds, as standing bushes hide the ground between them. Seen
-    lower than about 40 degrees, the bushes are their share at any distance. The footprint is taken along the
+    lower than the cells can draw a bush standing (40 degrees up in the desert, 53 on the coast), the bushes are their
+    share, and close by, where the ground's photo shows, the scenery's own bushes stand instead; a small one, a few
+    dozen pixels across, holds down to about 25 degrees, where its squash doesn't show (LEARNINGS G80). The footprint is taken along the
     ground's longer axis: along one axis only, a road running with the grid seen side-on measured near at every
     distance, and the scrub drew as streaks. Cleared in towns, on lawns and on bare rock, and on the highway's verge but
     for the desert's, where it thins to about two thirds.
@@ -100,20 +102,22 @@ On tight bends:
   - **Rock.** The red buttes stand where a noise runs high, held down near the road so none stands within
     `LandDef.ButteFrom` of it (the plains' 700 m; page 8's are 400 m off), and each stands whole wherever it does
     (`Landscape.ButteNoise`). The desert's are mesas as frame 8's: a talus slope, a sheer cliff and a level top, and on
-    the highest a second tier the same, laid out in metres from their rims, so a top that only just rises is a small
-    flat butte, not a cone. Their heights differ by up to 15% either way. Until 15 Dec 2026 their height ramped up
+    the highest a second tier the same, laid out in metres from their rims (`Landscape.MesaTiers`), so a top that only
+    just rises is a small flat butte, not a cone. Their cliffs are drawn sheer by the canyon's snap (below). Their heights differ by up to 15% either way. Until 15 Dec 2026 their height ramped up
     over the 400 m past `ButteFrom`, and a butte across that band rose as one long smooth bank (LEARNINGS G66).
   - **Canyon** (`LandDef.CanyonFrom`, `CanyonTo`, `CanyonHeight`; page 8's Black Canyon). Along a stretch of the main
     road, red mesas stand either side as frame 8's do (`Landscape.Canyon`): a talus slope from 100 m off the road,
     ribbed with gullies about 30 m apart, a ledge part way up, then the cap rock, a sheer band a third of the height,
-    and a level rim. The foot wanders in and out by up to 27 m, buttresses standing forward and bays cut back. They
+    and a level rim. The foot wanders in and out by up to 27 m, buttresses standing forward and bays cut back. At the
+    stretch's ends the wall turns the corner as a mesa's end does: the same talus, ledge and cap rock run across the
+    road's way, the foot 90 m outside the stretch and the corner rounded over 40 m (`CanyonP`, LEARNINGS G89). They
     fall back to the desert behind them by 310 m. The land's tiles over them are cut finer than their distance asks
     (`Landscape.NearCanyon`: 4 m cells to 320 m, 8 m to 800 m), so the cap rock stays sheer. Even 4 m cells are
     coarser than the cap rock's 6 m face set slant to the grid, so on those tiles the land's points next to a step are
-    moved onto its foot and rim (`Landscape.SnapToCanyon`, called from `LandTiles.Build`) and take the face's own
+    moved onto its foot and rim (`Landscape.SnapToCliff`, called from `LandTiles.Build`) and take the face's own
     normal: the face draws as one flat wall with a clean rim, not a row of teeth. A move is held to a cell; one that
-    would fold a square is put back (`LandTiles.Unfold`). Points on a tile's edge follow the 4 m rule at every size,
-    so neighbours agree, and these tiles hang 12 m skirts. They count as rough
+    would fold a square is put back (`LandTiles.Unfold`). Points on a tile's edge move only along it, and these
+    tiles hang 12 m skirts. The desert's mesas use the same code ([LEARNINGS G83](LEARNINGS.md)). They count as rough
     country, so nothing is planted on them, and `TheLandNeverStandsInWalls` covers the land within 100 m of the road,
     short of them. The Unity check of 1 Dec 2026 found open, flat desert at 2,500 m: "nothing closes in". Until 14 Dec
     2026 the walls rose as one smooth bank with noise in their height, and read as rounded orange humps.
@@ -469,7 +473,9 @@ road and the land's tiles near it carry (`GroundData.Road`, the ground mesh's UV
 - adobe (page 7): a brick walk in running bond 2.4 m wide, then packed earth;
 - a downtown (Springfield, not played): brick along the curb and the walk in 1.5 m squares out to the shop fronts.
 The cross streets run in to the curb, across the walk. It was a bare pale apron of slabs on the land's own grid, at an
-angle to the road on page 7, with gravel shoulders between it and the lanes (LEARNINGS G37).
+angle to the road on page 7, with gravel shoulders between it and the lanes (LEARNINGS G37). The frontage ends
+with the town, straight across the verge, where its ground falls below nine tenths: until 15 Dec 2026 plain slabs
+faded out with the town's ground over the 80 m past its end, a ghost of pavement over the grass (LEARNINGS G81).
 The town's own streets, cross and back (`TownPlan.Streets`), are laid as roads too (`RoadSurface.AddStreet`, a
 hand's breadth over the land): blacktop to a 0.45 m concrete gutter pan at each side and a 0.6 m curb top, painted
 by the road shader as a town's shoulder is, with the asphalt photo and no lines. They were flat quads of one tone,

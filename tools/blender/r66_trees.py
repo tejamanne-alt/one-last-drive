@@ -68,7 +68,7 @@ def bark(name, across=2):
 def clusters(name, rng, card, n, spray=0.6, grow=1.0, tone=None, **kw):
     """The two cluster pictures (512 px) for a `card`-metre card: n sprays from the sheet (each quarter `spray` metres
     across, as its prompt asked; `grow` scales them, for twigs, which have no size of their own) fanned from a twig;
-    `tone` (gain, saturation) takes their colour to a leaf's (photo_lib.tone)."""
+    `tone` (gain, saturation[, tint]) takes their colour to a leaf's (photo_lib.tone)."""
     pieces, px = sheet(name)
     scale = 512 * spray / card / (px / 2) * grow
     out = [P.cluster(pieces, 512, scale, rng, n, **kw) for _ in range(2)]
@@ -416,32 +416,10 @@ def lod_set(rng, nodes, radius, parent, kids, spots, crown_c, crown_r, card, woo
     to_object(far, "Leaves.LOD2")
 
 
-def bleed(atlas):
-    """Fills the colour of the map's clear pixels from the leaves round them (alpha untouched). Left black, the clear
-    pixels darken every leaf's edge as the map is filtered and shrunk for distance (its mipmaps), and a far crown or
-    field goes dark; filled, the leaves keep their own colour to the last mip."""
-    rgb = atlas[..., :3].astype("f4")
-    a = atlas[..., 3:4].astype("f4") / 255.0
-    def blur(x, r):
-        # 8 bits a channel is enough for a fill (PIL blurs bytes, not floats).
-        chans = [np.asarray(Image.fromarray(np.clip(x[..., c], 0, 255).astype("u1")).filter(ImageFilter.GaussianBlur(r)), "f4")
-                 for c in range(x.shape[2])]
-        return np.stack(chans, -1)
-    fill = None
-    for r in (48, 16, 6, 2):
-        num, den = blur(rgb * a, r), blur(a * 255.0, r) / 255.0
-        est = num / np.maximum(den, 1e-4)
-        ok = den > 0.02
-        fill = est if fill is None else np.where(ok, est, fill)
-    clear = a[..., 0] < 0.5
-    out = atlas.copy()
-    out[..., :3][clear] = np.clip(fill[clear], 0, 255).astype("u1")
-    return out
-
-
-def save_atlas(name, atlas):
+def save_atlas(name, atlas, bark=True):
+    """Saves the model's colour map, finished (photo_lib.finish_atlas); `bark`: it has paint_atlas's bark strip."""
     out = os.path.join(K.MODELS_DIR, KIT, name + "_color.png")
-    Image.fromarray(bleed(atlas), "RGBA").save(out, optimize=True)
+    Image.fromarray(P.finish_atlas(atlas, ATLAS // 4 if bark else 0), "RGBA").save(out, optimize=True)
     return out
 
 
@@ -551,8 +529,12 @@ def build_sagebrush():
     (bush_leaves: small oval leaves on wiry grey-brown stems)."""
     global SAGE_ATLAS
     rng = np.random.default_rng(7)
+    # The leaves toned down and turned a little green, to the dark olive of frame 8's creosote: at the sheet's own khaki
+    # (#7A6940, hue 43) page 8's sun and grade lit them to mustard pompoms, (137,95,52) from the high camera at 1500 m
+    # (preview, 15 Dec 2026). The cottonwood's leaves had the same fall (above).
     SAGE_ATLAS = paint_atlas(rng, bark("tree_dead_bark", across=1),
-                             clusters("bush_leaves", rng, 0.5, 3, grow=0.62, fan=45, root=(0.5, 0.93), spread=0.06))
+                             clusters("bush_leaves", rng, 0.5, 3, grow=0.62, tone=(0.6, 0.62, (0.8, 1.0, 0.9)), fan=45,
+                                      root=(0.5, 0.93), spread=0.06))
     K.reset_scene()
     crown_c, crown_r = (0.0, 0.0, 0.75), (0.95, 0.9, 0.55)
     start = [(0.0, 0.0, 0.0), (0.0, 0.0, 0.12)]
@@ -624,14 +606,14 @@ def build_corn_patch():
     a = cell[..., 3].astype("f4")
     soft = lambda m, r: np.asarray(Image.fromarray(m.astype("u1")).filter(ImageFilter.GaussianBlur(r)), "f4") / 255.0
     shut = soft(255.0 * (soft(a, 5) > 0.2), 5) > 0.8                  # the gaps between the plants closed, ~20 cm
-    cell[..., :3] = np.clip(bleed(cell)[..., :3] * (0.8 + 0.2 * a[..., None] / 255.0), 0, 255)
+    cell[..., :3] = np.clip(P.finish_atlas(cell)[..., :3] * (0.8 + 0.2 * a[..., None] / 255.0), 0, 255)
     cell[..., 3] = np.where(shut, 255, a).astype("u1")
     far = Mesh()
     impostor(far, centre, side, side, uv, canopy=True)
     canopy_top(far, top, wide, top_uv, down)
     to_object(mid, "Leaves.LOD1")
     to_object(far, "Leaves.LOD2")
-    save_atlas("corn_patch", atlas)
+    save_atlas("corn_patch", atlas, bark=False)
     return K.export_model("corn_patch", KIT, display_name="Corn Patch", footprint=(6.0, 6.0), smooth=True,
                           extra={"category": "vegetation", "solid": False, "texture": "corn_patch_color", "method": "grown"})
 
@@ -656,6 +638,11 @@ def grass_run(name, display, seed, plants, weights, clumps, place, card, footpri
         cells.append((x0 / ATLAS + 0.002, 1 - (y0 + size) / ATLAS + 0.002, (x0 + size) / ATLAS - 0.002, 1 - y0 / ATLAS - 0.002))
     K.reset_scene()
     near, mid = Mesh(), Mesh()
+    # The cards' normals mostly up, each card leaning its own way a little, as the corn's (build_corn_patch), drawn from
+    # a sequence of their own so every plant stands where it stood. Bent out from the run's middle, the plants on its far
+    # side from a low sun faced away from it: with page 2's dawn behind them they went near black, and from the drone
+    # stood among the lit ones as dark crosses, like crows on the verge (preview, page 2's drone at 150 m, 15 Dec 2026).
+    leans = np.random.default_rng(seed + 1).normal(0.0, 0.3, (clumps, 2, 2))
     for i in range(clumps):
         x, y = place(rng, i)
         s = rng.uniform(0.8, 1.15)
@@ -672,12 +659,11 @@ def grass_run(name, display, seed, plants, weights, clumps, place, card, footpri
                 a = yaw + c * math.pi / 2
                 d = np.array([math.cos(a), math.sin(a), 0.0])
                 up = np.array([-d[1] * math.sin(tips[c]), d[0] * math.sin(tips[c]), math.cos(tips[c])])
+                bent = np.array([leans[i, c, 0], leans[i, c, 1], 1.0])
+                bent /= np.linalg.norm(bent)
                 idx = []
                 for cx, cz, u, v in ((-1, 0, u0, v0), (1, 0, u1, v0), (1, 1, u1, v1), (-1, 1, u0, v1)):
                     q = np.array([x, y, 0.0]) + d * cx * card * 0.5 * s + up * cz * card * s
-                    out = np.array([q[0], q[1], 0.0])
-                    bent = out / (np.linalg.norm(out) + 1e-9) * 0.45 + np.array([0, 0, 0.9])
-                    bent /= np.linalg.norm(bent)
                     shade = 0.7 + 0.3 * cz
                     idx.append(mesh.add(q, bent, (u, v), (shade, shade, shade)))
                 mesh.f.append(tuple(idx))
@@ -692,7 +678,7 @@ def grass_run(name, display, seed, plants, weights, clumps, place, card, footpri
     impostor(far, (0.0, 0.0, tall * 0.46), side, side, uv, canopy=True)
     to_object(mid, "Leaves.LOD1")
     to_object(far, "Leaves.LOD2")
-    save_atlas(name, atlas)
+    save_atlas(name, atlas, bark=False)
     return K.export_model(name, KIT, display_name=display, footprint=footprint, smooth=True,
                           extra={"category": "vegetation", "solid": False, "texture": name + "_color", "method": "grown"})
 

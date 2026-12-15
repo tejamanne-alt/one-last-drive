@@ -198,7 +198,8 @@ alpha-cut cards. Their leaves, twigs, bark, corn plants and grasses are the owne
 `art/references/nature/` and the ground group's tufts): keyed off their magenta, the part-magenta edges pulled to the
 plant's own colour and the image tool's pink cast taken back to straw and copper, the sprays fanned into clusters at
 their real size, the barks made seamless (`tools/textures/photo_lib.py`); the cottonwood's leaves toned to a summer
-cottonwood's mid green (the look test found them pale yellow-olive under the low sun). The rules they add:
+cottonwood's mid green (the look test found them pale yellow-olive under the low sun), and the bush's to a
+creosote's dark olive (page 8's sun lit them as mustard pompoms; [LEARNINGS G86](LEARNINGS.md)). The rules they add:
 
 - **Parts.** `Body` is the wood (ComicToon, textured). `Leaves` are the cards (ComicFoliage: alpha cut at 0.5,
   rising to all cut within 0.6 m of the camera and along the line from the camera to the car (1.6 m either side,
@@ -229,7 +230,9 @@ cottonwood's mid green (the look test found them pale yellow-olive under the low
 - **Bark** is a braided network of dark furrows between long pale plates (until 29 Nov 2026, black diamonds).
 - **The colour map** is `<name>_color.png` (1024 px, with alpha). Its pictures keep Blender's unpremultiplied colour
   (a second division by alpha whitened every leaf's and blade's edge until 29 Nov 2026). Its clear pixels carry the leaves' own colour,
-  so mipmaps don't darken the edges, and the importer keeps each mip's alpha coverage. The manifest names it
+  so mipmaps don't darken the edges, and the importer keeps each mip's alpha coverage. The bark strip is clear,
+  its colour kept: only the wood reads it, and opaque it bled into the far picture beside it in the small mips, a
+  pale line down each far card ([LEARNINGS G82](LEARNINGS.md); `photo_lib.finish_atlas`). The manifest names it
   (`"texture"`), and every face carries UV2 = (0, 1).
 - **The far picture** (`LOD2`) is rendered flat (map times vertex colour, unshaded) with its colour left as Blender
   writes it, unpremultiplied. Until 29 Nov 2026 it was divided by alpha a second time, which turned the part-clear
@@ -243,11 +246,12 @@ dome with no strata, pink and grey with black and white crystals in its bake, li
 at about 160,000 vertices (a block split by 30 fracture planes cut deep, its faces broken into cells set at tilts
 with a step between them, one or two joints splitting it top to bottom, strata grooves, fine grit), coloured
 (strata with finer cross-bedding through them, a pale band and pale seams, the chips' fresh stone lighter and pinker
-than the weathered faces, desert varnish down those, sand and spots of rust-orange and grey-green lichen on top, soil
-at the foot; a fifth darker than the sheet, for the desert's hard sun) and baked onto a game mesh of 2,400 or 900
+than the weathered faces, desert varnish over those in patches and streaks, sand in the soil's colour and spots of
+rust-orange and grey-green lichen on top, soil at the foot; a fifth darker than the sheet and two-fifths of the way to a
+warm grey, as the desert's ground is, for its hard sun and page 8's grade) and baked onto a game mesh of 2,400 or 900
 triangles as a textured model's three maps (`_color` darkened by the sculpt's own ambient occlusion, `_normal`,
 `_surface`), lit by ComicToon as the Meshy models are. They were faceted gems of 80 and 160 triangles until 29 Nov
-2026, and smooth orange lumps until 15 Dec 2026 ([LEARNINGS G51](LEARNINGS.md)); the picture below is of the 29 Nov
+2026, and smooth orange lumps until 15 Dec 2026 ([LEARNINGS G51 and G85](LEARNINGS.md)); the picture below is of the 29 Nov
 sculpt. A Meshy model of any of them would replace its sculpt.
 
 ![The sheet, the large rock and the small one](previews/rocks.jpg)

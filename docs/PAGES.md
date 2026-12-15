@@ -461,7 +461,8 @@ tests, not played). The chase camera; the Stallion.
 - **The garage stop** keeps the chase camera (`Overlook.Sky` false). The camera used to drift up to the sky there, as at
   page 6's stargazing stops, and, the stop being forced, stayed up.
 - **The dawn** takes the dawn's moon (none) and print table from halfway through the shift (`Palette.Lerp`). The night's
-  moon hung over the dawn panel until 1 Dec 2026. The dawn's haze is
+  moon hung over the dawn panel until 1 Dec 2026. The night's thin wisps clear away by halfway and the dawn's broken
+  layer gathers after it (until 15 Dec 2026 the one became the other in a second, LEARNINGS G12). The dawn's haze is
   thinner, from 150 m to 5 km: from 60 m to 1.8 km it washed them out to the sky's pink.
   - The camera is on the car's left, looking east past it to the walls and to the Sandias, black against the dawn
     behind them (`CoreTests.Page7EndsBesideTheAdobeWallsWithNothingInFront`).
@@ -553,7 +554,8 @@ tests, not played). The chase camera; the Stallion.
   2026, the plateaus at the canyon's mouth hazed paler than the cliffs on the horizon behind them; LEARNINGS G65.)
 - **The canyon** (2,050 to 3,450 m): red mesas 70 m high either side, as frame 8's: a talus slope from 100 m off the
   road, a ledge, then the sheer cap rock and a level rim (`LandDef.CanyonFrom`, `Landscape.Canyon`; WORLD.md,
-  "Canyon"). Until 14 Dec 2026 they were smooth orange humps.
+  "Canyon"). Until 14 Dec 2026 they were smooth orange humps. Each end turns the corner in a cliff; until 15 Dec it
+  ran down to the plain as a long smooth ramp (LEARNINGS G89).
 - **The Choice's low side shot** is 1.3 m up, behind the rear wheel, looking up the road past both cars. At 0.6 m,
   level with the front wheel, the flank filled half the frame (Unity check, 1 Dec 2026).
 - **Bishop's boss bar** says "TOO HEAVY TO RAM: STAY AHEAD OF HIM" (`BossDef.Heavy`). The recording showed the tow
@@ -584,7 +586,11 @@ tests, not played). The chase camera; the Stallion.
     back up to one at 2,280 m. Its bed, walls and banks are the land's own, with the city standing back on the banks
     ([WORLD.md](WORLD.md#the-land-corelandcs-corelandmeshcs), the river channel). A town street crosses over it at
     1,985 m on a 1930s-style concrete bridge, its haunched span reading as an arch from the bed (`BridgeFrame.Crossing`).
-  - The last drift at 3,560 m: an 80-degree bend onto the boulevard.
+  - The last drift at 3,560 m: an 80-degree bend onto the boulevard. It lies in the 120 m between the two towns, and
+    its inside is planted as the city plants a corner: short fan palms along the curve, ten metres and more back from
+    the asphalt, and a clump of taller ones at its heart (15 Dec 2026: the drift's trackside shot looked over a bare
+    golden lot). The short ones' heads show from the chase camera against the low sun; from the trackside camera,
+    12 m up, their trunks and long shadows lie across the grass behind the car.
   - The boulevard (3,600 to 4,400 m), straight to the sea.
   - The pier: it leaves the bluff top at 4,520 m (a bridge over the beach) and runs out over the Pacific to the end.
 - **The car** is the Vance Thoroughbred, the last car, with a full tank (the page takes about 70 litres of its 90).

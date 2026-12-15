@@ -316,6 +316,35 @@ namespace OneLastDrive.Game
             if (_prop != null) _prop.gameObject.SetActive(on);
         }
 
+        /// <summary>
+        /// Her sketchbook open in her hands as she draws: its left edge in her left hand, the cover tipped up toward her
+        /// face, the long side running away from her. As modelled it hangs from her right hand, covers to the side, and
+        /// in the close-up of her drawing it was a thin red bar down the panel (checker's comic run, 15 Dec 2026). The
+        /// book's axes come from its mesh (thinnest through the covers, longest along the spine). It is shown only while
+        /// she draws, so the other poses leave it where this put it.
+        /// </summary>
+        private void LapBook()
+        {
+            if (Pose != PuppetPose.PassengerSketch || !PropShown || !Palms(out var hold, out _)) return;
+            var mf = _prop.GetComponent<MeshFilter>();
+            if (mf == null || mf.sharedMesh == null) return;
+            var b = mf.sharedMesh.bounds;
+            Vector3 size = b.size;
+            int thin = size.x <= size.y && size.x <= size.z ? 0 : size.y <= size.z ? 1 : 2;
+            int tall = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
+            if (thin == tall) return;
+            var t = transform;
+            var cover = (t.up - t.forward * 0.7f).normalized;   // 35 degrees off flat, toward her
+            var away = Vector3.ProjectOnPlane(t.forward, cover).normalized;
+            var rot = Quaternion.LookRotation(away, cover) * Quaternion.Inverse(Quaternion.LookRotation(Axis(tall), Axis(thin)));
+            float k = _prop.lossyScale.x;
+            _prop.rotation = rot;
+            _prop.position = hold + t.right * (b.extents[3 - thin - tall] * k * 0.8f) - cover * (b.extents[thin] * k)
+                             - rot * Vector3.Scale(b.center, _prop.lossyScale);
+        }
+
+        private static Vector3 Axis(int i) => i == 0 ? Vector3.right : i == 1 ? Vector3.up : Vector3.forward;
+
         private void LateUpdate()
         {
             float dt = Time.deltaTime;
@@ -342,10 +371,11 @@ namespace OneLastDrive.Game
                 for (int i = 0; i < _bones.Length; i++) _bones[i].localRotation = Quaternion.Slerp(_boneFrom[i], _bones[i].localRotation, k);
                 _hips.localPosition = Vector3.Lerp(_hipsFrom, _hips.localPosition, k);
             }
+            LapBook();
         }
 
         /// <summary>Forces the pose to update now (used when snapping a cutscene panel).</summary>
-        public void Refresh() => Apply(_time + Seed);
+        public void Refresh() { Apply(_time + Seed); LapBook(); }
 
         private static Quaternion X(float deg) => Quaternion.Euler(deg, 0f, 0f);
         private static Quaternion XYZ(float x, float y, float z) => Quaternion.Euler(x, y, z);

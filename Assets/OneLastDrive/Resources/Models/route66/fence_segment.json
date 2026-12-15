@@ -2,12 +2,15 @@
   "name": "fence_segment",
   "kit": "route66",
   "display_name": "Ranch Fence",
-  "size": [4.0, 1.2, 0.13],
+  "size": [4.001, 1.223, 0.132],
   "nodes": {
-    "Body": [0.0, 0.0, 0.0]
+    "Body": [0.0, 0.0, 0.0],
+    "Front": [0.0, 0.0, 1.066]
   },
   "triangles": 72,
   "footprint": [4.0, 0.15],
   "category": "barrier",
-  "solid": false
+  "solid": false,
+  "texture": "fence_segment_color",
+  "method": "parts"
 }

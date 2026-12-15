@@ -158,7 +158,7 @@ namespace OneLastDrive.Core
         }
 
         /// <summary>
-        /// Puts back on the grid the vertices inside a tile that SnapToCanyon moved, in any square the moves turned inside
+        /// Puts back on the grid the vertices inside a tile that SnapToCliff moved, in any square the moves turned inside
         /// out (or nearly: a flat sliver is let be), until none is. The plain grid never folds, and the vertices on a
         /// tile's edge slide only along it by under half a cell, so the squares they share always come right.
         /// </summary>
@@ -205,22 +205,22 @@ namespace OneLastDrive.Core
             var hole = new bool[Cells + 1, Cells + 1];
             var px = new float[nb, nb];
             var pz = new float[nb, nb];
-            var faceN = new Vector3[nb, nb];   // a vertex on a canyon step's face, foot or rim: the face's normal (else zero)
+            var faceN = new Vector3[nb, nb];   // a vertex on a cliff's face, foot or rim: the face's normal (else zero)
             var moved = new bool[nb, nb];
             bool fine = cell <= 4.5f;
-            // Near a canyon the grid's vertices on its cliffs are moved onto their feet and rims, and lit as the face
-            // (Landscape.SnapToCanyon); a vertex on the tile's edge (i or j of 1 or Cells + 1) only along it.
-            bool snap = _land.NearCanyon(x0 - cell, z0 - cell, size + 2f * cell);
+            // Near a canyon or among the desert's mesas the grid's vertices on their cliffs are moved onto their feet and
+            // rims, and lit as the face (Landscape.SnapToCliff). A vertex on the tile's edge (i or j of 1 or Cells + 1)
+            // moves only along that edge, by this tile's own cell, so a neighbour of the same size moves it alike; where
+            // a neighbour is finer or coarser the skirts close the slit.
+            bool canyon = _land.NearCanyon(x0 - cell, z0 - cell, size + 2f * cell), snap = canyon || _land.Mesas;
             for (int j = 0; j < nb; j++)
                 for (int i = 0; i < nb; i++)
                 {
                     float x = x0 + (i - 1) * cell, z = z0 + (j - 1) * cell;
                     if (snap)
                     {
-                        // (On a tile's edge by the finest tiles' rule whatever this tile's size, so a coarser neighbour
-                        // moves the vertices it shares just as a finer one does.)
                         bool lockX = i == 1 || i == Cells + 1, lockZ = j == 1 || j == Cells + 1;
-                        moved[i, j] = _land.SnapToCanyon(ref x, ref z, lockX || lockZ ? MinLeaf / Cells : cell, lockX, lockZ, out var fn);
+                        moved[i, j] = _land.SnapToCliff(ref x, ref z, cell, lockX, lockZ, out var fn);
                         faceN[i, j] = fn;
                     }
                     px[i, j] = x;
@@ -244,15 +244,54 @@ namespace OneLastDrive.Core
                     }
                 }
 
+            if (snap)
+            {
+                // A top narrower than two cells (a mesa's upper tier a kilometre off, in 32 or 64 m cells) stood on one
+                // vertex as a pyramid, its cliffs' feet moved in round it (preview, page 8 at 900 m from the high camera,
+                // 15 Dec 2026): a vertex standing a cliff (12 m) over both its neighbours one way across the grid is let
+                // down to the higher of them, and the top rises again once the camera is near enough for finer tiles to
+                // hold it. (Judged on the heights as sampled, the ring round the tile included, so a neighbour of the
+                // same size judges the vertices they share alike.)
+                var was = (float[,])h.Clone();
+                for (int j = 1; j <= Cells + 1; j++)
+                    for (int i = 1; i <= Cells + 1; i++)
+                    {
+                        float acrossX = MathX.Max(was[i - 1, j], was[i + 1, j]), acrossZ = MathX.Max(was[i, j - 1], was[i, j + 1]);
+                        if (was[i, j] - acrossX > 12f) h[i, j] = MathX.Min(h[i, j], acrossX);
+                        if (was[i, j] - acrossZ > 12f) h[i, j] = MathX.Min(h[i, j], acrossZ);
+                    }
+            }
+            // A cliff's vertex is lit as its face where a grid edge steeper than 45 degrees joins it to a neighbour (the
+            // steepest such), and so is a vertex left off the cliff but so joined to one of its vertices (a tile's corner
+            // never moves, and one on a tile's edge moves only along it): lit as the ground, the ramp from it across the
+            // cliff drew a pale streak down the face where a coarser tile met a finer one (preview, page 8 at 900 m, 15
+            // Dec 2026). A cliff's vertex with no such edge (round a pyramid let down) is lit as the ground it is.
+            Vector3 Lit(int i, int j)
+            {
+                var n = Vector3.Zero;
+                float steep = 1f;
+                for (int k = 0; snap && k < 4; k++)
+                {
+                    int u = i + (k == 0 ? 1 : k == 1 ? -1 : 0), w = j + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                    if (u < 0 || w < 0 || u >= nb || w >= nb) continue;
+                    var face = faceN[i, j] != Vector3.Zero ? faceN[i, j] : faceN[u, w];
+                    if (face == Vector3.Zero) continue;
+                    float run = MathX.Sqrt((px[u, w] - px[i, j]) * (px[u, w] - px[i, j]) + (pz[u, w] - pz[i, j]) * (pz[u, w] - pz[i, j]));
+                    float rise = Math.Abs(h[u, w] - h[i, j]) / MathX.Max(run, 1e-3f);
+                    if (rise > steep) { steep = rise; n = face; }
+                }
+                return n;
+            }
             var g = new GroundData();
             var idx = new int[Cells + 1, Cells + 1];
             for (int j = 0; j <= Cells; j++)
                 for (int i = 0; i <= Cells; i++)
                 {
-                    // (Across the neighbours on either side, as they stand: the grid's, or where a canyon moved them.)
+                    // (Across the neighbours on either side, as they stand: the grid's, or where a cliff moved them.)
                     var across = new Vector3(px[i + 2, j + 1] - px[i, j + 1], h[i + 2, j + 1] - h[i, j + 1], pz[i + 2, j + 1] - pz[i, j + 1]);
                     var down = new Vector3(px[i + 1, j + 2] - px[i + 1, j], h[i + 1, j + 2] - h[i + 1, j], pz[i + 1, j + 2] - pz[i + 1, j]);
-                    var n = faceN[i + 1, j + 1] != Vector3.Zero ? faceN[i + 1, j + 1] : Vector3.Normalize(Vector3.Cross(down, across));
+                    var lit = Lit(i + 1, j + 1);
+                    var n = lit != Vector3.Zero ? lit : Vector3.Normalize(Vector3.Cross(down, across));
                     idx[i, j] = g.Add(new Vector3(px[i + 1, j + 1], h[i + 1, j + 1], pz[i + 1, j + 1]), n, masks[i, j], road[i, j]);
                 }
             for (int j = 0; j < Cells; j++)
@@ -261,7 +300,7 @@ namespace OneLastDrive.Core
                     if (hole[i, j] && hole[i + 1, j] && hole[i, j + 1] && hole[i + 1, j + 1]) continue;
                     int a = idx[i, j], b = idx[i + 1, j], c = idx[i + 1, j + 1], d = idx[i, j + 1];
                     // Each square split along its flatter diagonal, so a cliff's rim or foot running through it stays
-                    // an edge (with the canyon's vertices moved onto them, SnapToCanyon) instead of being cut across.
+                    // an edge (with the cliffs' vertices moved onto them, SnapToCliff) instead of being cut across.
                     if (snap && Math.Abs(g.V[a].Y - g.V[c].Y) > Math.Abs(g.V[b].Y - g.V[d].Y))
                     {
                         g.T.Add(a); g.T.Add(d); g.T.Add(b);
@@ -276,8 +315,11 @@ namespace OneLastDrive.Core
             // Skirts: each edge hangs a curtain down past where a coarser neighbour's edge could sag to, both windings,
             // as a crack can be seen from either side. On a canyon's cliffs half the cap rock's height: a coarser
             // neighbour's edge runs straight past the finer one's vertex on the foot or rim, metres off (a pale notch
-            // up the cap rock where 4 m tiles met 8 m ones, page 8 at 3100 m, 15 Dec 2026).
-            float drop = snap ? MathX.Max(1f + cell * 0.35f, 12f) : 1f + cell * 0.35f;
+            // up the cap rock where 4 m tiles met 8 m ones, page 8 at 3100 m, 15 Dec 2026); among mesas half their
+            // lower cliff's.
+            float drop = 1f + cell * 0.35f;
+            if (canyon) drop = MathX.Max(drop, 12f);
+            if (_land.Mesas) drop = MathX.Max(drop, 0.2f * _land.Def.ButteHeight);
             void Skirt(int i0, int j0, int di, int dj)
             {
                 int prevTop = -1, prevBot = -1;

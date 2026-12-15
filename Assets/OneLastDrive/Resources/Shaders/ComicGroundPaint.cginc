@@ -754,7 +754,6 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float pnear = OLD_PhotoNear(max(abs(gdx.x) + abs(gdy.x), abs(gdx.y) + abs(gdy.y))) * _OLD_LandDetail.x;
     float photoOn = _OLD_GroundOn.x;
     float rowPhoto = (photoOn > 0.5 && fieldLayer > -0.5) ? _OLD_GroundTile[(int)max(fieldLayer, 0.0)].z : 0.0;
-    float seed = OLD_ValueNoise(g / 4.3);
 
     // Rows the long way of the strip, drawn 1.6 times their real spacing (true to scale they melt into one colour
     // from a car's roof height), fading to their average where they'd be finer than a pixel or two. They are ridges
@@ -826,10 +825,14 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float3 viewG = float3(V.x * c - V.z * s, V.x * s + V.z * c, V.y);
     float stand = OLD_ValueNoise(g / 26.0 + 3.3) * 0.7 + OLD_ValueNoise(g / 7.0 + 1.9) * 0.3;
     float thr = lerp(lerp(0.5, 1.15, stand), lerp(0.8, 1.1, stand), grassy) * rowC.w;
-    // Seen low, a bush is drawn as its share of the ground (a ball seen from 40 degrees up is the lowest the cells
-    // allow: lower still it would draw as a squashed stain), the single bushes thinning out rather than fading to
-    // ghosts; close by, where the ground's photo shows, the scenery's own bushes stand instead.
-    float upright = 1.0 - saturate((aniso - 2.4) / 1.2);
+    // Seen lower than the cells let a bush be drawn standing (OLD_ScrubCell's longest slant: 40 degrees up in the
+    // desert, 53 on the coast), a bush is drawn as its share of the ground, the single bushes thinning out rather than
+    // fading to ghosts; close by, where the ground's photo shows, the scenery's own bushes stand instead. A small one,
+    // a few dozen pixels across, may be seen lower: squashed, it doesn't show. (Cut at 25 degrees up whatever their
+    // size, the big bushes seen from between were drawn as from 40 and squashed flat: green lily pads round page 8's
+    // trackside camera, 8 m up; preview, 15 Dec 2026.)
+    float slantK = length(viewG.xy) / max(viewG.z, 0.05) / OLD_ScrubCell(grassy).w;
+    float upright = 1.0 - smoothstep(1.0, 1.25, slantK / lerp(1.0, 1.8, smoothstep(0.015, 0.03, foot)));
     float avgW = max(bushFine, (1.0 - upright) * (1.0 - pnear));
     // None on the highway's verge, a town's ground, its lawns or bare rock: they thin out at their edges, laid over the
     // finished ground (fading under the verge's paint they drew as ghosts of discs). The desert's verge keeps some: it
@@ -876,7 +879,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     {
         float2 slopeF = float2(0.0, 0.0);
         bool turn = rowPhoto > 0.5 && stackV < 0.5;
-        col = OLD_GroundPhoto(col, fieldLayer, turn ? g.yx : g, turn ? gdx.yx : gdx, turn ? gdy.yx : gdy, pnear, seed, slopeF);
+        col = OLD_GroundPhoto(col, fieldLayer, turn ? g.yx : g, turn ? gdx.yx : gdx, turn ? gdy.yx : gdy, pnear, slopeF);
         hg += turn ? slopeF.yx : slopeF;
     }
 
@@ -885,7 +888,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float2 hgM = hg;
     float3 margin = OLD_GrassDetail(_OLD_LandMargin.rgb * (0.9 + 0.2 * mot), g, near, hgM);
     float inMargin = 1.0 - smoothstep(1.8, 2.6, edge);
-    if (inMargin > 0.01) margin = OLD_GroundPhoto(margin, _OLD_LandLayers.x, g, gdx, gdy, pnear, seed, hgM);
+    if (inMargin > 0.01) margin = OLD_GroundPhoto(margin, _OLD_LandLayers.x, g, gdx, gdy, pnear, hgM);
     col = lerp(col, margin, inMargin);
     hg = lerp(hg, hgM, inMargin);
     water *= 1.0 - inMargin;
@@ -900,7 +903,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float vergeBand = 1.0 - smoothstep(gh + 2.0, gh + 3.0, roadDist);
     float2 hgV = float2(0.0, 0.0);
     float3 roadVerge = OLD_GrassDetail(_OLD_LandVerge.rgb * (0.92 + 0.16 * mot), g, near, hgV);
-    if (vergeBand > 0.01) roadVerge = OLD_GroundPhoto(roadVerge, _OLD_LandLayers.x, g, gdx, gdy, pnear, seed, hgV);
+    if (vergeBand > 0.01) roadVerge = OLD_GroundPhoto(roadVerge, _OLD_LandLayers.x, g, gdx, gdy, pnear, hgV);
     col = lerp(col, roadVerge, vergeBand);
     hg = lerp(hg, hgV, vergeBand);
     water *= 1.0 - vergeBand;
@@ -908,7 +911,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float tracks = (1.0 - smoothstep(0.25, 0.45, abs(roadDist - 1.0))) * saturate(1.5 - rw * 2.0);
     float3 grav = _OLD_LandGravel.rgb * (0.94 + 0.12 * mot) * (1.0 - 0.16 * tracks) * (1.0 + (grit - 0.5) * 0.3 * near);
     float2 hgG = float2(0.0, 0.0);
-    if (gravel > 0.01) grav = OLD_GroundPhoto(grav, _OLD_LandLayers.w, g, gdx, gdy, pnear, seed, hgG);
+    if (gravel > 0.01) grav = OLD_GroundPhoto(grav, _OLD_LandLayers.w, g, gdx, gdy, pnear, hgG);
     col = lerp(col, grav, gravel);
     hg = lerp(hg, hg * 0.3 + hgG, gravel);
     // Puddles strung along a farm road's wheel tracks.
@@ -945,14 +948,14 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float3 tar = dot(_OLD_LandLot.rgb, float3(0.3, 0.55, 0.15)) * float3(0.5, 0.49, 0.5) * (0.92 + 0.16 * mot);
     if (town > 0.01)
     {
-        lot = OLD_GroundPhoto(lot, _OLD_LandLayers.z, g, gdx, gdy, pnear, seed, hgT);
-        tar = OLD_GroundPhoto(tar, _OLD_RoadLayers.x, g, gdx, gdy, pnear, seed, hgA);
+        lot = OLD_GroundPhoto(lot, _OLD_LandLayers.z, g, gdx, gdy, pnear, hgT);
+        tar = OLD_GroundPhoto(tar, _OLD_RoadLayers.x, g, gdx, gdy, pnear, hgA);
     }
     if (town > 0.01 && _OLD_LandLot.w > 0.5) lot = OLD_PaintCity(g, sec, foot, mot, near, lot, tar, hgA, hgT);
     col = lerp(col, lot, town);
     float2 hgL = float2(0.0, 0.0);
     float3 lawn = OLD_GrassDetail(_OLD_LandLawn.rgb * (0.9 + 0.2 * mot), g, near * 0.6, hgL);
-    if (mask.y > 0.01) lawn = OLD_GroundPhoto(lawn, _OLD_LandLayers.y, g, gdx, gdy, pnear, seed, hgL);
+    if (mask.y > 0.01) lawn = OLD_GroundPhoto(lawn, _OLD_LandLayers.y, g, gdx, gdy, pnear, hgL);
     // A town's houses' yards lot by lot (OLD_PaintYard), where the road's metres reach; not adobe's packed earth. Only
     // towns lay lawns (TownPlan), so no town-ground gate: its ragged edge cut the lots into blotches.
     if (mask.y > 0.01 && _OLD_Frontage.w > 0.5 && abs(_OLD_Frontage.z - 1.0) > 0.5 && abs(road.x) < 1000.0)
@@ -967,7 +970,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
         verge = lerp(verge, verge * float3(1.2, 1.06, 0.72), smoothstep(0.5, 0.72, OLD_ValueNoise(g / 9.0)) * 0.7);
         // Close by, the grass itself (L1's and L10's dry verges): blades, clumps, straw patches (OLD_GrassDetail).
         verge = OLD_GrassDetail(verge, g, near, hgH);
-        if (mask.x > 0.01) verge = OLD_GroundPhoto(verge, _OLD_LandLayers.x, g, gdx, gdy, pnear, seed, hgH);
+        if (mask.x > 0.01) verge = OLD_GroundPhoto(verge, _OLD_LandLayers.x, g, gdx, gdy, pnear, hgH);
     }
     else
     {
@@ -983,20 +986,20 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float joint = 1.0 - smoothstep(0.0, fwidth(g.x / 1.6) * 1.6 + 0.03, min(slab.x, slab.y));
     float3 pave = min(_OLD_LandLot.rgb * 1.3, 1.0) * (0.95 + 0.08 * mot) * (1.0 - 0.18 * joint);
     // Beside the highway in a town, its frontage (OLD_PaintFrontage) out to the front row and a little past it, where
-    // the road's shoulders run to a curb (Landscape.KerbAt: the same test of town ground).
+    // the road's shoulders run to a curb (Landscape.KerbAt: the same test of town ground). The pavement ends where the
+    // town does, across the band: faded out with the town's ground over the 80 m past its end, its slabs lay over the
+    // verge's grass as a ghost (page 9's last drift, between Los Angeles and Santa Monica; preview, 15 Dec 2026).
     float band = saturate(mask.x);
+    float paved = smoothstep(0.86, 0.94, town);
     float2 hgP = float2(0.0, 0.0);
-    if (_OLD_Frontage.w > 0.5 && abs(road.x) < 1000.0 && town > 0.5)
+    if (_OLD_Frontage.w > 0.5 && abs(road.x) < 1000.0 && paved > 0.0)
     {
         float e = abs(road.x) - _OLD_Frontage.x;
-        float front = smoothstep(0.86, 0.94, town);
-        float2 hgF;
-        pave = lerp(pave, OLD_PaintFrontage(e, road.y, roadW, g, foot, mot, near, lot, lawn, saturate(mask.y), hgL, tar, hgA, hgF), front);
-        hgP = hgF * front;
-        band = max(band, front * (1.0 - smoothstep(_OLD_Frontage.y + 0.5, _OLD_Frontage.y + 8.0, abs(road.x))));
+        pave = OLD_PaintFrontage(e, road.y, roadW, g, foot, mot, near, lot, lawn, saturate(mask.y), hgL, tar, hgA, hgP);
+        band = max(band, paved * (1.0 - smoothstep(_OLD_Frontage.y + 0.5, _OLD_Frontage.y + 8.0, abs(road.x))));
     }
-    col = lerp(col, lerp(verge, pave, town), band);
-    hg = lerp(hg, lerp(hgH, hgP, town), band);
+    col = lerp(col, lerp(verge, pave, paved), band);
+    hg = lerp(hg, lerp(hgH, hgP, paved), band);
     hg = lerp(hg, hgT, town * (1.0 - saturate(mask.y)) * (1.0 - band));     // the lot's own relief, not the pavement's
     // The scrub over all of it, and its shadows.
     col = lerp(lerp(col * (1.0 - 0.5 * shadeOne), bushOne, scrub.x * open), lerp(col * (1.0 - 0.5 * shadeAll), bushAll, coverAll), avgW);

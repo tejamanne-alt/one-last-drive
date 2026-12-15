@@ -54,7 +54,9 @@ static class LandPreview
         var main = def.Track.Main;
         var f = main.Sample(mainS);
         bool panel = a.Length > 3 && a[3] == "panel" && def.Panel != null;
-        float carD = panel ? def.Panel.Lane(main) : main.HalfWidth * 0.5f;    // the Panel Run's wheel holds its own lane
+        // (The Panel Run's wheel holds its own lane, to the page's end: the outros' shots are posed there too.)
+        bool inRun = def.Panel != null && (panel || (a.Length > 3 && a[3] == "shot" && mainS >= def.Panel.StartS));
+        float carD = inRun ? def.Panel.Lane(main) : main.HalfWidth * 0.5f;
         var car = main.WorldAt(mainS, carD);
         var fwd = new Vector3(f.Tangent.X, 0f, f.Tangent.Y);
         var eye = car - fwd * 9f + new Vector3(0f, 2f, 0f);
@@ -177,39 +179,55 @@ static class LandPreview
         if (a.Length > 4 && a[3] == "look")
         {
             // The horizon at one bearing (degrees clockwise from north, as HorizonPlan counts them), from 30 m over the car:
-            // to judge a far ring the road never faces (page 9's coast range, 15 Dec 2026).
+            // to judge a far ring the road never faces (page 9's coast range, 15 Dec 2026). A pitch in degrees after it
+            // tips the view up, to judge the clouds.
             float b = float.Parse(a[4], CultureInfo.InvariantCulture) * MathF.PI / 180f;
+            float up = a.Length > 5 ? MathF.Tan(float.Parse(a[5], CultureInfo.InvariantCulture) * MathF.PI / 180f) : -0.02f;
             eye = car + new Vector3(0f, 30f, 0f);
-            at = eye + new Vector3(MathF.Sin(b), -0.02f, MathF.Cos(b)) * 1000f;
+            at = eye + new Vector3(MathF.Sin(b), up, MathF.Cos(b)) * 1000f;
         }
         if (a.Length > 4 && a[3] == "shot")
         {
             // A comic page's outside shot as CutscenePlayer.Shot poses it round the car (road_ahead, car_rear, car_wide), at
             // its lens: the outros are drawn where the page ends, so this shows what lies past End.
-            var right = new Vector3(f.Right.X, 0f, f.Right.Y);
-            float vfov = a[4] == "car_rear" ? 44f : a[4] == "car_wide" ? 42f : 50f;
-            if (a[4] == "car_rear") { eye = car - fwd * 9f + right * 2.5f + Vector3.UnitY * 2.2f; at = car + fwd * 6f + Vector3.UnitY * 0.8f; }
-            else if (a[4] == "car_wide") { eye = car + right * 9f + fwd * 4f + Vector3.UnitY * 1.6f; at = car + Vector3.UnitY * 0.8f; }
-            else if (a[4] == "skyline" && def.Land.SkylineTo > def.Land.SkylineFrom)
+            if (!ShotCamera.Comic(a[4], def, mainS, carD, car, f.Yaw, out eye, out at, out float vfov))
             {
-                // The city and its smoke across the frame (page 1's first panel), as CutscenePlayer poses it; drawn
-                // here at the phone's shape, so the panel is the middle band of it.
-                float from = def.Land.SkylineFrom, to = def.Land.SkylineTo;
-                if (look.Smoke.z > 0.5f) { from = MathF.Min(from, look.Smoke.x); to = MathF.Max(to, look.Smoke.y); }
-                float b = (from + to) * 0.5f * MathF.PI / 180f;
-                var dir = new Vector3(MathF.Sin(b), 0f, MathF.Cos(b));
-                eye = car - dir * 4f + Vector3.UnitY * 12f;
-                at = eye + dir * 100f + Vector3.UnitY * 12f;
-                hfov = Math.Clamp(to - from + 12f, 50f, 90f);
+                vfov = 50f;
+                if (a[4] == "skyline" && def.Land.SkylineTo > def.Land.SkylineFrom)
+                {
+                    // The city and its smoke across the frame (page 1's first panel), as CutscenePlayer poses it; drawn
+                    // here at the phone's shape, so the panel is the middle band of it.
+                    float from = def.Land.SkylineFrom, to = def.Land.SkylineTo;
+                    if (look.Smoke.z > 0.5f) { from = MathF.Min(from, look.Smoke.x); to = MathF.Max(to, look.Smoke.y); }
+                    float b = (from + to) * 0.5f * MathF.PI / 180f;
+                    var dir = new Vector3(MathF.Sin(b), 0f, MathF.Cos(b));
+                    eye = car - dir * 4f + Vector3.UnitY * 12f;
+                    at = eye + dir * 100f + Vector3.UnitY * 12f;
+                    hfov = Math.Clamp(to - from + 12f, 50f, 90f);
+                }
+                else { eye = car - fwd * 3f + Vector3.UnitY * 6f; at = car + fwd * 60f + Vector3.UnitY; }
             }
-            else { eye = car - fwd * 3f + Vector3.UnitY * 6f; at = car + fwd * 60f + Vector3.UnitY; }
             if (a[4] != "skyline") hfov = 2f * MathF.Atan(MathF.Tan(vfov * 0.5f * MathF.PI / 180f) * 2868f / 1320f) * 180f / MathF.PI;
         }
-        if (a.Length > 3 && (a[3] == "drone" || a[3] == "crane"))
+        if (a.Length > 3 && (a[3] == "drone" || a[3] == "crane" || a[3] == "story"))
         {
-            // A shot's camera as ShotCamera poses it (the crane half way up), at its lens: to judge the land from above.
-            ShotCamera.Pose(new ShotDef { Kind = a[3] == "drone" ? ShotKind.Drone : ShotKind.Crane }, default, 0.5f, car, f.Yaw,
-                out eye, out at, out float vfov);
+            // A shot's camera as ShotCamera poses it, at its lens: "drone" and "crane" (half way up) to judge the land from
+            // above, "story <i> [k]" the page's own shot i (Def.Shots) a share k (0.5) of the way through, the car at the
+            // metres given. A fixed camera's spot (long lens, trackside) is worked out as the shot starts at its own metre,
+            // the car at 30 m/s: the look-back, low side, long lens and trackside shots weren't seen outside Unity
+            // (15 Dec 2026).
+            var sh = new ShotDef { Kind = a[3] == "drone" ? ShotKind.Drone : ShotKind.Crane };
+            float k = 0.5f;
+            Vector3 spot = default;
+            if (a[3] == "story")
+            {
+                sh = def.Shots[int.Parse(a[4])];
+                if (a.Length > 5) k = float.Parse(a[5], CultureInfo.InvariantCulture);
+                var sim = new LevelSim(def, LevelRegistry.StartRun(level), sh.MainS);
+                spot = ShotCamera.Spot(sim, sh, sh.MainS, 30f, land.Height);
+                Console.WriteLine($"story: {sh.Kind} at {sh.MainS:0} m, {sh.Seconds:0.#} s, the car {mainS - sh.MainS:0} m on; spot {spot}");
+            }
+            ShotCamera.Pose(sh, spot, k, car, f.Yaw, out eye, out at, out float vfov);
             hfov = 2f * MathF.Atan(MathF.Tan(vfov * 0.5f * MathF.PI / 180f) * 2868f / 1320f) * 180f / MathF.PI;
         }
 

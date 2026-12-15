@@ -120,7 +120,9 @@ namespace OneLastDrive.Core.Levels
             k.Prop("route66_shield", 240, -6.8f);
             for (int i = 0; i < 5; i++) k.Prop("pumpjack", 620 + i * 160f, -34f - (i % 2) * 24f, 90f, false);
             k.Trees(850, 1050, -16f, -40f, 5, true);
-            k.Prop("billboard", 1250, -16f, 12f);
+            // The billboard past the oil field's last pumpjack (1,260 m): at 1,250 m the pumpjack's beam stood against its
+            // legs in the chase camera's view, one dark tangle against the sunset (preview, 15 Dec 2026).
+            k.Prop("billboard", 1350, -16f, 12f);
             k.Horde(ZombieType.Shambler, 260, 2f, 8, 3.5f);
             k.Horde(ZombieType.Shambler, 470, 2f, 10, 3.5f);
             k.Horde(ZombieType.Shambler, 760, 2f, 9, 3.5f);

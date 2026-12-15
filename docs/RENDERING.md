@@ -82,8 +82,12 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    mackerel cloud over Chicago, fair-weather heaps over the corn at dawn and over the Arizona canyon, a low grey
    deck in the rain, a storm's base in great dark lobes with teal light behind and under it, and high wisps over the
    Texas dusk and the Pacific. The cloud layer lies over a round earth, so it thins into the distance instead of
-   smearing into streaks; its finest noise fades out where a pixel is too big to hold it; a heap's sunward side
-   is lit by the sun and its belly by the sky; the rain deck is lit by the sky alone. The storm is lit by the light
+   smearing into streaks; its finest noise fades out where a pixel is too big to hold it. The fair-weather heaps
+   are not cut from a noise but drawn as things (`OLD_SkyHeaps`), one at most to a 2.2 km cell, gathered in some
+   places and gone in others: each a flat-based dome with a tower rising off-centre, lumped round its top, lit on
+   the sun's side, and the sun's rim lit when it stands behind (15 Dec 2026). Its flat base is grey, darkest
+   under the thick middle in soft blotches, paler toward its scalloped edge when seen from well under it, and an
+   even grey band when seen low ([LEARNINGS G84](LEARNINGS.md)). The rain deck is lit by the sky alone. The storm is lit by the light
    coming in under it from the horizon: each lobe catches it along its far edge, low in the view, and the big
    masses are dark in their cores (frame 4). The sky is drawn
    after the land and the cars (`SkyRig.SkyQueue`, with the horizon's hills pinned to the far plane), so the
@@ -174,7 +178,8 @@ preview again. What was off, and what changed:
   own length (`ComicSkyPaint.cginc`). The preview draws the game's river of stars along it too (it drew none).
 - **The cottonwoods were pale yellow-olive** (Level 3 at 700 m, b* off): their leaf photos are lit brighter and
   yellower (L* 54, b* 40) than L2's trees (L* 40, b* 14). They are toned to a summer cottonwood's mid green at the
-  source (`photo_lib.tone`, `r66_trees.py`). A sun's glow spread up the sky is kept close to the horizon too.
+  source (`photo_lib.tone`, `r66_trees.py`). The bush's leaves had the same fall on page 8, khaki to mustard; they are
+  toned darker and turned a little green, to frame 8's dark olive creosote (LEARNINGS G86). A sun's glow spread up the sky is kept close to the horizon too.
 
 | Frame | Match | Close | Off |
 | --- | --- | --- | --- |
@@ -377,9 +382,12 @@ They replace the painted clods, pebbles, straw and asphalt chips, which read as 
 
 - **In the shaders** (`ComicGroundPhoto.cginc`). The photo's texture multiplies the paint, its own variation about its
   average, at every distance (its mipmaps average it away far off), so the level's palette, grade and night hold.
-  Close by (a pixel under 3 cm, fading by 9 cm: the first 10 to 15 m) its own colour shows too, at the paint's
-  brightness, and its relief bends the normal. Two samples of each, the second moved and turned, mixed by a slow
-  noise, so the repeat doesn't show. Past that, a photo's blotches over a tenth of a metre (stains, grit, tufts) are
+  Close by (a pixel under 3 cm, fading by 9 cm: the first 10 to 15 m) its own colours show too, as differences from
+  its average laid on the paint at the paint's brightness, so the average stays the palette's (its average itself made
+  an orange band along page 8's verges: LEARNINGS G77), and its relief bends the normal. Each patch of ground under a
+  tile across takes the photo from another place: a smooth noise over the tiles picks one of eight offsets, and one
+  take cross-fades into the next, the brighter grains winning, so the repeat never lines up into a grid (LEARNINGS
+  G87). Past that, a photo's blotches over a tenth of a metre (stains, grit, tufts) are
   divided out by its 32x32 mip, leaving its grain: they repeat with the tile and from the drone read as a grid of dots.
   A stained photo (`GroundPlan.Tile.Stained`: the town lot's oil) loses half of them close by too; a row photo keeps
   them (14 Dec 2026). Rows in a stubble or plowed photo follow the field's rows. The road's mesh has no

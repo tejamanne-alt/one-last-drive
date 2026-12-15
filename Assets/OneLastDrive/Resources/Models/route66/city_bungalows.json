@@ -7,7 +7,7 @@
     "Body": [0.0, 0.0, 0.0],
     "Body.LOD2": [0.0, 0.0, 0.0]
   },
-  "triangles": 520,
+  "triangles": 608,
   "footprint": [44.0, 37.0],
   "category": "building",
   "solid": true,
