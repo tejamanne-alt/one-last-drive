@@ -229,7 +229,9 @@ cottonwood's mid green (the look test found them pale yellow-olive under the low
 - **Bark** is a braided network of dark furrows between long pale plates (until 29 Nov 2026, black diamonds).
 - **The colour map** is `<name>_color.png` (1024 px, with alpha). Its pictures keep Blender's unpremultiplied colour
   (a second division by alpha whitened every leaf's and blade's edge until 29 Nov 2026). Its clear pixels carry the leaves' own colour,
-  so mipmaps don't darken the edges, and the importer keeps each mip's alpha coverage. The manifest names it
+  so mipmaps don't darken the edges, and the importer keeps each mip's alpha coverage. The bark strip is clear,
+  its colour kept: only the wood reads it, and opaque it bled into the far picture beside it in the small mips, a
+  pale line down each far card ([LEARNINGS G82](LEARNINGS.md); `photo_lib.finish_atlas`). The manifest names it
   (`"texture"`), and every face carries UV2 = (0, 1).
 - **The far picture** (`LOD2`) is rendered flat (map times vertex colour, unshaded) with its colour left as Blender
   writes it, unpremultiplied. Until 29 Nov 2026 it was divided by alpha a second time, which turned the part-clear

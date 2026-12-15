@@ -416,32 +416,10 @@ def lod_set(rng, nodes, radius, parent, kids, spots, crown_c, crown_r, card, woo
     to_object(far, "Leaves.LOD2")
 
 
-def bleed(atlas):
-    """Fills the colour of the map's clear pixels from the leaves round them (alpha untouched). Left black, the clear
-    pixels darken every leaf's edge as the map is filtered and shrunk for distance (its mipmaps), and a far crown or
-    field goes dark; filled, the leaves keep their own colour to the last mip."""
-    rgb = atlas[..., :3].astype("f4")
-    a = atlas[..., 3:4].astype("f4") / 255.0
-    def blur(x, r):
-        # 8 bits a channel is enough for a fill (PIL blurs bytes, not floats).
-        chans = [np.asarray(Image.fromarray(np.clip(x[..., c], 0, 255).astype("u1")).filter(ImageFilter.GaussianBlur(r)), "f4")
-                 for c in range(x.shape[2])]
-        return np.stack(chans, -1)
-    fill = None
-    for r in (48, 16, 6, 2):
-        num, den = blur(rgb * a, r), blur(a * 255.0, r) / 255.0
-        est = num / np.maximum(den, 1e-4)
-        ok = den > 0.02
-        fill = est if fill is None else np.where(ok, est, fill)
-    clear = a[..., 0] < 0.5
-    out = atlas.copy()
-    out[..., :3][clear] = np.clip(fill[clear], 0, 255).astype("u1")
-    return out
-
-
-def save_atlas(name, atlas):
+def save_atlas(name, atlas, bark=True):
+    """Saves the model's colour map, finished (photo_lib.finish_atlas); `bark`: it has paint_atlas's bark strip."""
     out = os.path.join(K.MODELS_DIR, KIT, name + "_color.png")
-    Image.fromarray(bleed(atlas), "RGBA").save(out, optimize=True)
+    Image.fromarray(P.finish_atlas(atlas, ATLAS // 4 if bark else 0), "RGBA").save(out, optimize=True)
     return out
 
 
@@ -624,14 +602,14 @@ def build_corn_patch():
     a = cell[..., 3].astype("f4")
     soft = lambda m, r: np.asarray(Image.fromarray(m.astype("u1")).filter(ImageFilter.GaussianBlur(r)), "f4") / 255.0
     shut = soft(255.0 * (soft(a, 5) > 0.2), 5) > 0.8                  # the gaps between the plants closed, ~20 cm
-    cell[..., :3] = np.clip(bleed(cell)[..., :3] * (0.8 + 0.2 * a[..., None] / 255.0), 0, 255)
+    cell[..., :3] = np.clip(P.finish_atlas(cell)[..., :3] * (0.8 + 0.2 * a[..., None] / 255.0), 0, 255)
     cell[..., 3] = np.where(shut, 255, a).astype("u1")
     far = Mesh()
     impostor(far, centre, side, side, uv, canopy=True)
     canopy_top(far, top, wide, top_uv, down)
     to_object(mid, "Leaves.LOD1")
     to_object(far, "Leaves.LOD2")
-    save_atlas("corn_patch", atlas)
+    save_atlas("corn_patch", atlas, bark=False)
     return K.export_model("corn_patch", KIT, display_name="Corn Patch", footprint=(6.0, 6.0), smooth=True,
                           extra={"category": "vegetation", "solid": False, "texture": "corn_patch_color", "method": "grown"})
 
@@ -696,7 +674,7 @@ def grass_run(name, display, seed, plants, weights, clumps, place, card, footpri
     impostor(far, (0.0, 0.0, tall * 0.46), side, side, uv, canopy=True)
     to_object(mid, "Leaves.LOD1")
     to_object(far, "Leaves.LOD2")
-    save_atlas(name, atlas)
+    save_atlas(name, atlas, bark=False)
     return K.export_model(name, KIT, display_name=display, footprint=footprint, smooth=True,
                           extra={"category": "vegetation", "solid": False, "texture": name + "_color", "method": "grown"})
 

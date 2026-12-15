@@ -15,10 +15,12 @@ Cut-outs (the leaf, twig, corn and grass cards), from the sheets drawn on flat m
   - row(): plants standing side by side, as a run of a corn row;
   - tone(): a cut-out's leaves taken to a measured lightness and saturation (a sheet's leaves can be lit brighter and
     yellower than a leaf is).
+A model's colour map (r66_trees.py's atlases), saved:
+  - finish_atlas(): the clear pixels' colour filled from the leaves round them, and the bark strip made clear.
 Images here are float RGBA arrays, colour not premultiplied, 0..1, rows from the top.
 """
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 
 # ------------------------------------------------------------------------------------------------------------- tiles
@@ -302,3 +304,38 @@ def tone(rgba, gain, sat):
 
 def to_u8(rgba):
     return (np.clip(rgba, 0, 1) * 255 + 0.5).astype(np.uint8)
+
+
+# ------------------------------------------------------------------------------------------------------------ atlases
+
+def finish_atlas(atlas, bark=0):
+    """A tree's colour map (8-bit RGBA, rows from the top) made ready to save. `bark`: how many columns on its left are
+    the bark strip.
+      - The clear pixels' colour is filled from the leaves round them (alpha untouched). Left black, the clear pixels
+        darken every leaf's edge as the map is filtered and shrunk for distance (its mipmaps), and a far crown or field
+        goes dark; filled, the leaves keep their own colour to the last mip.
+      - The bark strip is made clear (its colour kept): only the wood reads it, and ComicToon reads no alpha. Opaque,
+        it bled into the far picture beside it in the small mips, where its left edge stood as a pale upright line:
+        every far bush on page 8's desert was a white tick from the high camera (preview, 15 Dec 2026; owner: "No
+        single-pixel specks or white dots"). The fill takes nothing from it, for the same reason."""
+    rgb = atlas[..., :3].astype("f4")
+    a = atlas[..., 3:4].astype("f4") / 255.0
+    a[:, :bark] = 0.0
+
+    def soften(x, r):
+        # 8 bits a channel is enough for a fill (PIL blurs bytes, not floats).
+        chans = [np.asarray(Image.fromarray(np.clip(x[..., c], 0, 255).astype("u1")).filter(ImageFilter.GaussianBlur(r)), "f4")
+                 for c in range(x.shape[2])]
+        return np.stack(chans, -1)
+    fill = None
+    for r in (48, 16, 6, 2):
+        num, den = soften(rgb * a, r), soften(a * 255.0, r) / 255.0
+        est = num / np.maximum(den, 1e-4)
+        ok = den > 0.02
+        fill = est if fill is None else np.where(ok, est, fill)
+    clear = a[..., 0] < 0.5
+    clear[:, :bark] = False
+    out = atlas.copy()
+    out[..., :3][clear] = np.clip(fill[clear], 0, 255).astype("u1")
+    out[:, :bark, 3] = 0
+    return out
