@@ -899,6 +899,31 @@ namespace OneLastDrive.Core
             return null;
         }
 
+        /// <summary>
+        /// A town's frontage on the main road, for the ground shader (_OLD_Frontage, OLD_PaintFrontage): x the
+        /// shoulder's outer edge, where the curb is, and y the line of the front row (TownPlan.Lay), metres from the
+        /// centre line; z the towns' style, 0 the Midwest's, 1 adobe, 2 the coast's; w 0 no towns, 1 towns, 2 a
+        /// downtown (the walk out to the shop fronts). The page's first town sets it.
+        /// </summary>
+        public Vector4 Frontage()
+        {
+            var main = _track.Main;
+            var t = Def.Towns.Count > 0 ? Def.Towns[0] : null;
+            float style = t == null ? 0f : t.Adobe ? 1f : t.Coastal ? 2f : 0f;
+            return new Vector4(main.HalfWidth + main.Shoulder, main.BoundsHalfWidth + TownPlan.FrontSetback, style, t == null ? 0f : t.Downtown ? 2f : 1f);
+        }
+
+        /// <summary>
+        /// Whether the main road runs between curbs at s: where the ground at its edge is a town's (over 0.9), the test
+        /// the ground shader makes for the frontage (OLD_PaintFrontage), so the curb and the sidewalk end together.
+        /// </summary>
+        public bool KerbAt(float mainS)
+        {
+            var main = _track.Main;
+            var w = main.WorldAt(MathX.Clamp(mainS, 0f, main.Length), main.HalfWidth + main.Shoulder);
+            return Def.Towns.Count > 0 && StripAt(w.X, w.Z) > 0.9f;
+        }
+
         /// <summary>How much a point is town ground, 0..1: a town's (StripAt) or the city's (CityAt).</summary>
         public float TownAt(float x, float z) => MathX.Max(StripAt(x, z), CityAt(x, z));
 

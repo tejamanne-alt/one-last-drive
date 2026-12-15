@@ -10,13 +10,23 @@ namespace OneLastDrive.Core
         public readonly List<Vector3> V = new List<Vector3>();
         public readonly List<Vector3> N = new List<Vector3>();
         public readonly List<Vector4> Mask = new List<Vector4>();
+        /// <summary>Per vertex, its place in the main road's metres: across from the centre line, along it. Only the
+        /// strip beside the road (RoadStrip) has one; elsewhere <see cref="NoRoad"/>. The ground shader lays a town's
+        /// curb, sidewalk and frontage by it.</summary>
+        public readonly List<Vector2> Road = new List<Vector2>();
         public readonly List<int> T = new List<int>();
 
-        public int Add(Vector3 p, Vector3 n, Vector4 mask)
+        /// <summary>No place on the road: further across than any road reaches.</summary>
+        public static readonly Vector2 NoRoad = new Vector2(1e4f, 0f);
+
+        public int Add(Vector3 p, Vector3 n, Vector4 mask) => Add(p, n, mask, NoRoad);
+
+        public int Add(Vector3 p, Vector3 n, Vector4 mask, Vector2 road)
         {
             V.Add(p);
             N.Add(n);
             Mask.Add(mask);
+            Road.Add(road);
             return V.Count - 1;
         }
 
@@ -266,7 +276,7 @@ namespace OneLastDrive.Core
                     // stretch the simulation's own verge, between two climbing smoothly from one to the other).
                     // (On a bridge the land, all the way in: the strip's edge at the road hung a curtain from the deck.)
                     float y = ci == 0 && land.BridgeAt(s) == null ? w.Y - 0.08f : smp.Height;
-                    idx[r, k] = g.Add(new Vector3(w.X, y, w.Z), Vector3.UnitY, smp.Mask);
+                    idx[r, k] = g.Add(new Vector3(w.X, y, w.Z), Vector3.UnitY, smp.Mask, new Vector2(d, s));
                 }
             }
             for (int r = 0; r < rows - 1; r++)

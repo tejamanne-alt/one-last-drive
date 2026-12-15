@@ -116,8 +116,8 @@ On tight bends:
     mountain range behind them between two bearings, lit as slopes, not walls: page 7's Sandias, 650 m high on the
     7.6 km ring, east of Old Town.
   ![Pages 7 and 8 in the cloud preview beside frames 7 and 8](previews/desert_pages.jpg)
-- **Masks** over the fields: the highway's mown verge (a concrete pavement in a town), farmyard and house lawns, town
-  ground and gravel pads, rough country on the buttes and along rivers' banks.
+- **Masks** over the fields: the highway's mown verge (in a town, its frontage: see the towns below), farmyard and
+  house lawns, town ground and gravel pads, rough country on the buttes and along rivers' banks.
 - **Rivers** (`LandDef.Rivers`, `RiverDef`; since 30 Nov 2026, page 2's Vermilion and page 3's Mississippi).
   - The land is carved down to each river's line: a shallow bed under the water, and banks rising from just under the
     water's edge at 0.45 m a metre. They reach as far out as the land's height needs, meeting it in a soft crest.
@@ -348,6 +348,21 @@ highway; rows of stores and frame houses on lawns behind, a yard tree here and t
 Each building's lot is its footprint, 0.25 m bigger all round, so a downtown's stores stand shoulder to shoulder, 0.5 to
 3 m apart, as a Main Street's do (LEARNINGS G26); a small town's shops and houses keep gaps of 4 to 14 m.
 Springfield is a downtown 800 m long; Oklahoma's Hollis Bend is a few blocks at the motel.
+
+**The frontage** (since 14 Dec 2026). Where the highway's edge is a town's ground (`Landscape.KerbAt`), its shoulders
+are blacktop to a concrete gutter at a curb (`RoadSurface`: kind 2 plus the shoulder's width), not gravel. Past the
+curb the ground shader lays the frontage out to the front row, in the road's own metres, which the strip beside the
+road carries (`GroundData.Road`, the ground mesh's UV3; `OLD_PaintFrontage`, set by `_OLD_Frontage` from
+`Landscape.Frontage`, the page's first town):
+- a small town in the Midwest (page 1): the curb, a strip of worn grass 1 m wide, a 1.6 m walk scored every 1.5 m,
+  then a house's lawn or a shop's car park, its stalls 2.75 m apart nosing in to the building, a stain under each
+  engine;
+- the coast (page 9): a 3 m grass strip where the palms and the street lights stand, the walk, then a lawn, or a bed of
+  ice plant and the car park;
+- adobe (page 7): a brick walk in running bond 2.4 m wide, then packed earth;
+- a downtown (Springfield, not played): brick along the curb and the walk in 1.5 m squares out to the shop fronts.
+The cross streets run in to the curb, across the walk. It was a bare pale apron of slabs on the land's own grid, at an
+angle to the road on page 7, with gravel shoulders between it and the lanes (LEARNINGS G37).
 
 ## The models
 

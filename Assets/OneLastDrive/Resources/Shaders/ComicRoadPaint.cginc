@@ -5,11 +5,14 @@
 // "cinema realistic with a comic tone"). Real two-lane blacktop, as drive-2099's roads research measured it:
 //   - tone patches where it was resurfaced, and rectangular repairs sealed in fresher, darker tar;
 //   - two tyre-polished tracks down each lane and an oil band between them;
-//   - hairline cracks across and along it, a crumbling edge, and the stone's grain close to the camera (the owner's
-//     photographs of old chip-seal and shoulder gravel, ComicGroundPhoto.cginc; 29 Nov 2026: "use them effectively");
+//   - cracks down its joints and across it, sealed with tar, a crumbling edge, and the stone's grain close to the
+//     camera (the owner's photographs of old chip-seal and shoulder gravel, ComicGroundPhoto.cginc; 29 Nov 2026: "use
+//     them effectively");
 //   - white edge lines and the yellow centre dashes (3.5 m on, 5.5 m off), worn where the tyres cross them;
-//   - shoulders of mottled gravel with their own wheel ruts.
-// uv: x metres across from the centre line (right +), y metres along. kind: 0 asphalt, 1 shoulder.
+//   - shoulders of mottled gravel with their own wheel ruts; in a town, the blacktop on out to a concrete gutter at
+//     the curb (the sidewalk beyond is the ground's: OLD_PaintFrontage).
+// uv: x metres across from the centre line (right +), y metres along. kind: 0 asphalt, 1 a gravel shoulder, 2 plus
+// its width a town's shoulder (RoadSurface).
 // halfWidth: the asphalt's half width, negative for a road with no centre line. slope: the surface's relief, dh/duv,
 // for OLD_RoadBend.
 
@@ -40,13 +43,18 @@ float OLD_RoadNoise(float2 p)
     return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
 }
 
-// A thin dark line where a noise field crosses its middle: a crack. width in noise units, anti-aliased.
-float OLD_Crack(float2 p, float width)
+// A crack's wander off its line, metres: small kinks on a slow bend.
+float OLD_Jag(float t)
 {
-    float n = OLD_RoadNoise(p) * 0.65 + OLD_RoadNoise(p * 2.3 + 11.0) * 0.35;
-    float d = abs(n - 0.5);
-    float aa = fwidth(n) + 0.0001;
-    return 1.0 - smoothstep(width, width + aa * 1.5, d);
+    return 0.08 * (OLD_RoadNoise(float2(t / 0.5, 1.7)) - 0.5) + 0.3 * (OLD_RoadNoise(float2(t / 3.0, 3.9)) - 0.5);
+}
+
+// How much of a pixel a crack's band of sealer covers: d metres off its middle, w its half width. Finer than a pixel
+// it spreads to one and fades by as much, so far off it thins away instead of breaking into specks.
+float OLD_CrackLine(float d, float w)
+{
+    float s = max(w, fwidth(d) * 1.5);
+    return (1.0 - smoothstep(s * 0.5, s, abs(d))) * (w / s);
 }
 
 float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth, inout float2 slope)
@@ -58,6 +66,25 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth, inout 
     float pnear = OLD_PhotoNear(px);
     float seed = OLD_RoadNoise(uv / 4.3);
 
+    if (kind > 1.5)
+    {
+        // A town's shoulder: the blacktop, patched as the lanes are, to a gutter pan of concrete 0.45 m wide at the
+        // curb in its 3 m sections, its joint with the asphalt sealed dark, grit and leaves along the curb where the
+        // water runs. (Page 9's were gravel strips between the lanes and the sidewalks; Unity tour4, 14 Dec 2026.)
+        float toCurb = abs(across) - hw - (kind - 2.0);               // metres past the curb (negative: on the road)
+        float3 col = base * (0.9 + 0.18 * smoothstep(0.42, 0.58, OLD_RoadNoise(float2(along / 47.0, across / 6.0 + 3.0))));
+        col = OLD_GroundPhoto(col, _OLD_RoadLayers.x, uv, dx, dy, pnear, seed, slope);
+        float aa = px * 0.75 + 0.005;
+        float pan = smoothstep(-0.45 - aa, -0.45 + aa, toCurb);
+        float fine = saturate(1.5 - px * 6.0);                        // lines under a pixel fade, not speckle
+        float seam = (1.0 - smoothstep(0.0, 0.03 + aa, abs(toCurb + 0.45))) * fine;
+        float cut = (1.0 - smoothstep(0.0, 0.015 + aa, abs(frac(along / 3.0) - 0.5) * 3.0)) * fine;
+        float flow = (1.0 - smoothstep(0.0, 0.16, -toCurb)) * (0.4 + 0.6 * OLD_RoadNoise(float2(along / 1.7, 9.0)));
+        float3 gutter = float3(0.36, 0.35, 0.33) * (0.9 + 0.12 * OLD_RoadNoise(uv * float2(3.0, 0.8)));
+        gutter *= (1.0 - 0.25 * cut) * (1.0 - 0.3 * flow);
+        slope *= 1.0 - pan;
+        return lerp(col, gutter, pan) * (1.0 - 0.35 * seam);
+    }
     if (kind > 0.5)
     {
         // The shoulder: gravel, mottled, with a wheel rut where cars have pulled over; its stones the photo's.
@@ -99,10 +126,22 @@ float3 OLD_PaintRoad(float3 base, float2 uv, float kind, float halfWidth, inout 
     col *= 1.0 - 0.13 * tracks;
     float oil = (1.0 - smoothstep(0.15, 0.45, t)) * (0.6 + 0.4 * OLD_RoadNoise(float2(along / 3.0, across * 2.0)));
     col *= 1.0 - 0.1 * oil;
-    // Cracks: long ones down the joints, short ones across, thin as a hair.
-    float cracks = OLD_Crack(float2(across * 0.9, along * 0.08), 0.012) * smoothstep(0.55, 0.7, OLD_RoadNoise(float2(along / 19.0, 1.3)));
-    cracks = max(cracks, OLD_Crack(float2(along * 0.35, across * 0.12 + 5.0), 0.01) * smoothstep(0.6, 0.75, OLD_RoadNoise(float2(along / 13.0, 8.1))));
-    col *= 1.0 - 0.35 * cracks * saturate(1.5 - px * 8.0);
+    // Cracks as an old two-lane road has them, each jagged and sealed with a band of tar: the joint down the middle
+    // and the edges' in stretches, and cold cracks across, every 8 m or so, some the whole way, some part of it. (They
+    // were where a stretched noise crossed its middle, and wandered over the lanes in loops like a pen's scribble,
+    // seen from page 2's and page 4's drone shots; 14 Dec 2026.)
+    float joint = across - 0.2 * (OLD_RoadNoise(float2(along / 37.0, 2.0)) - 0.5) - OLD_Jag(along);
+    float cracks = OLD_CrackLine(joint, 0.04) * smoothstep(0.4, 0.55, OLD_RoadNoise(float2(along / 41.0, 4.6)));
+    float side = across >= 0.0 ? 1.0 : -1.0;
+    float edgeD = abs(across) - (hw - 0.8) - 0.3 * OLD_RoadNoise(float2(along / 23.0, 6.0 + side * 3.0)) - OLD_Jag(along + side * 50.0);
+    cracks = max(cracks, OLD_CrackLine(edgeD, 0.03) * smoothstep(0.55, 0.7, OLD_RoadNoise(float2(along / 29.0, 5.0 + side * 2.7))));
+    float row = floor(along / 8.0);
+    float from = OLD_RoadHash(float2(row, 3.3)) > 0.5 ? 1.0 : -1.0;
+    float reach = 2.0 * hw * (0.35 + 0.9 * OLD_RoadHash(float2(row, 4.4)));   // from one edge; past 2 hw, right across
+    float at = (row + 0.15 + 0.7 * OLD_RoadHash(float2(row, 6.6))) * 8.0 + across * (OLD_RoadHash(float2(row, 8.8)) - 0.5) * 0.2;
+    float span = 1.0 - smoothstep(reach - 0.5, reach, from * across + hw);
+    cracks = max(cracks, OLD_CrackLine(along - at - OLD_Jag(across + row * 13.0), 0.035) * span * step(0.3, OLD_RoadHash(float2(row, 5.5))));
+    col *= 1.0 - 0.45 * cracks * saturate(1.5 - px * 8.0);
     // The edge crumbling into the shoulder.
     float edge = smoothstep(hw - 0.35, hw, abs(across)) * OLD_RoadNoise(uv * 4.0);
     col = lerp(col, base * 1.25, edge * 0.6);
@@ -140,20 +179,22 @@ float4 OLD_RoadWet(float2 uv, float kind, float halfWidth, float4 mat, inout flo
     // blotches across the lane read as camouflage, not rain).
     float n = OLD_RoadNoise(float2(across / 1.1, along / 6.5)) * 0.7 + OLD_RoadNoise(uv / 0.8 + 17.0) * 0.3;
     float low;
-    if (kind > 0.5)
+    bool gravel = kind > 0.5 && kind < 1.5;
+    if (gravel)
         low = 0.3 * (1.0 - smoothstep(0.15, 0.45, abs(abs(across) - (hw + 1.1))));      // the shoulder's rut
     else
     {
         float lane = hw * 0.5;
         float t = abs(across - (across >= 0.0 ? lane : -lane));
         low = 0.26 * (1.0 - smoothstep(0.2, 0.45, abs(t - 0.85))) + 0.2 * smoothstep(hw - 0.9, hw - 0.3, abs(across));
+        if (kind > 1.5) low += 0.2 * smoothstep(-0.7, -0.2, abs(across) - hw - (kind - 2.0));   // the gutter, running
     }
     float aa = fwidth(n) * 1.5 + 0.01;
     float puddle = smoothstep(0.82 - aa, 0.82 + aa, n + low) * wet;
     // Drying unevenly: some stretches glossier than others.
     float dry = OLD_RoadNoise(float2(across / 3.0 + 40.0, along / 11.0));
     float lum = dot(albedo, float3(0.3, 0.55, 0.15));
-    if (kind > 0.5)
+    if (gravel)
     {
         albedo *= lerp(1.0, 0.68, wet);
         mat.x = lerp(mat.x, 0.62, wet);

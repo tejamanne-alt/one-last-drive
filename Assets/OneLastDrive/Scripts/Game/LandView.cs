@@ -24,6 +24,7 @@ namespace OneLastDrive.Game
         private static readonly int WildId = Shader.PropertyToID("_OLD_LandWild");
         private static readonly int DetailId = Shader.PropertyToID("_OLD_LandDetail");
         private static readonly int SandId = Shader.PropertyToID("_OLD_LandSand");
+        private static readonly int FrontageId = Shader.PropertyToID("_OLD_Frontage");
 
         public static void Bind(Landscape land, LandColors c, int tier, bool night)
         {
@@ -63,6 +64,8 @@ namespace OneLastDrive.Game
             // textures are very bad").
             // w: open land, no fields or farm roads (Landscape.Open): 1 the desert's bare ground, 2 the coast's grass.
             Shader.SetGlobalVector(DetailId, new Vector4(1f, night ? 0.45f : 1f, 1f, land.OpenKind));
+            var f = land.Frontage();
+            Shader.SetGlobalVector(FrontageId, new Vector4(f.X, f.Y, f.Z, f.W));
         }
 
         private static Color WithA(Color c, float a) => new Color(c.r, c.g, c.b, a);
@@ -102,6 +105,7 @@ namespace OneLastDrive.Game
             var uv0 = new List<Vector2>(n);
             var uv1 = new List<Vector2>(n);
             var mask = new List<Vector4>(n);
+            var road = new List<Vector2>(n);
             for (int i = 0; i < n; i++)
             {
                 var p = g.V[i];
@@ -112,6 +116,7 @@ namespace OneLastDrive.Game
                 uv0.Add(FlatUv);
                 uv1.Add(Vector2.zero);
                 mask.Add(new Vector4(m.X, m.Y, m.Z, m.W));
+                road.Add(new Vector2(g.Road[i].X, g.Road[i].Y));
             }
             var mesh = new Mesh { name = "OLD_" + name };
             if (n > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
@@ -121,6 +126,7 @@ namespace OneLastDrive.Game
             mesh.SetUVs(0, uv0);
             mesh.SetUVs(1, uv1);
             mesh.SetUVs(2, mask);
+            mesh.SetUVs(3, road);
             mesh.SetTriangles(g.T, 0);
             mesh.RecalculateBounds();
             return mesh;

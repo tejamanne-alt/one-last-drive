@@ -1,7 +1,8 @@
 // One Last Drive: the land (Built-in Render Pipeline, forward). Lit as the models are (ComicLight.cginc), on ground
 // painted per pixel from world position (ComicGroundPaint.cginc): fields on the survey grid
 // with their rows, farm roads, margins, verges, lawns, town ground and rough country. No ink hull: the field edges
-// carry their own ink. UV2 (TEXCOORD2) is the ground's mask: x highway verge, y lawn, z town, w rough country.
+// carry their own ink. UV2 (TEXCOORD2) is the ground's mask: x highway verge, y lawn, z town, w rough country; UV3
+// (TEXCOORD3) its place beside the main road, metres across and along (GroundData.Road), for a town's frontage.
 // _ZOffset pulls the road-side strip in front of the world terrain where the two overlap.
 
 Shader "OneLastDrive/ComicGround"
@@ -33,6 +34,7 @@ Shader "OneLastDrive/ComicGround"
         float4 vertex : POSITION;
         float3 normal : NORMAL;
         float4 mask : TEXCOORD2;
+        float2 road : TEXCOORD3;
     };
 
     struct v2f
@@ -43,6 +45,7 @@ Shader "OneLastDrive/ComicGround"
         float3 worldPos : TEXCOORD2;
         float fog : TEXCOORD3;
         SHADOW_COORDS(4)
+        float2 road : TEXCOORD5;
     };
 
     v2f vertGround(appdata v)
@@ -54,6 +57,7 @@ Shader "OneLastDrive/ComicGround"
         o.worldPos = wp;
         o.worldNormal = UnityObjectToWorldNormal(v.normal);
         o.mask = v.mask;
+        o.road = v.road;
         o.fog = OLD_FogAmountAt(wp, _WorldSpaceCameraPos.xyz);
         TRANSFER_SHADOW(o);
         return o;
@@ -63,7 +67,7 @@ Shader "OneLastDrive/ComicGround"
     {
         float3 N = normalize(i.worldNormal);
         float ink, water;
-        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, N, ink, water);
+        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, i.road, N, ink, water);
         float fog = i.fog;
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
@@ -79,7 +83,7 @@ Shader "OneLastDrive/ComicGround"
     {
         float3 N = normalize(i.worldNormal);
         float ink, water;
-        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, N, ink, water);
+        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, i.road, N, ink, water);
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
