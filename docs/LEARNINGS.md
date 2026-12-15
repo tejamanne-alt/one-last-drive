@@ -701,6 +701,19 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - Rule: anything a player reads as road is drawn by the road's own mesh and shader, never by a stand-in of its own.
 - Covers: page 7 drone and chase at 1,400 m; page 9 high and drone at 3,000 m. Not yet seen in Unity.
 
+**G41. From the high camera, open country was a map of ovals in flat colours (15 Dec 2026).**
+- What: page 9's land past the town was golden grass with smooth-edged ovals of brown chaparral and bare ground in
+  it; page 8's red dirt lay on the scrub like spilled paint, its edge a clean curve.
+- Why: the ground was picked by cutting one smooth noise, 230 m across, at fixed levels: the cut of a smooth noise is
+  a smooth curve, and each ground took over at it all at once.
+- Fix: `Landscape.OpenPatch` (and the shader's `OLD_OpenPatch`, the same sum) pushes the noise about by two finer
+  ones, 75 and 19 m across, so the edges wander and fray; a push keeps the noise's spread, so each ground's share holds.
+  The shader blends each ground into the next over a band either side of its level, bushes and all. The coast's
+  chaparral grows thicker than the desert's creosote. Fields keep their sharp edges: a real field's are.
+- Rule: a natural boundary is never one contour of one smooth noise. Warp it at finer scales, and let what changes
+  across it change over a distance.
+- Covers: page 9 high at 3,000 m; page 8 high and chase at 1,500 m. Not yet seen in Unity.
+
 ## H. Audio
 
 **H1. Engines that didn't sound like their cars (a17d322).**

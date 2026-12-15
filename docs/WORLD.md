@@ -76,9 +76,12 @@ On tight bends:
   recording of page 8 showed
   Arizona planted as Oklahoma, with hay bales, prairie grass and farmhouses: "the look doesn't match with the look art
   references". Open desert has no fields, farms or section roads (`Landscape.Open`).
-  - **Ground.** Patches a few hundred metres across, picked by a smooth noise (`Landscape.ValueNoise`, the shader's
-    `OLD_ValueNoise` number for number): creosote flats, bare red dirt and pale caliche. There are no field edges or
-    gravel roads (`_OLD_LandDetail.w` in the shader).
+  - **Ground.** Patches a few hundred metres across, picked by a smooth noise (`Landscape.OpenPatch`, the shader's
+    `OLD_OpenPatch` number for number): creosote flats, bare red dirt and pale caliche. The noise is pushed about by
+    two finer ones, 75 and 19 m across, so a patch's edge wanders and frays, and the shader blends one ground into the
+    next over a few metres, its bushes thinning with it. (Unwarped and picked at a line, they were smooth ovals of flat
+    colour from the high camera; LEARNINGS G41.) There are no field edges or gravel roads (`_OLD_LandDetail.w` in the
+    shader).
   - **Scrub.** The shader dots dark olive scrub over the ground, thick as the crop's mottle says. The further off and
     the flatter the view, the more ground it covers, up to two thirds, as standing bushes hide the ground between them.
     It measures by the pixel's footprint along the ground's longer axis: along one axis only, a road running with the
@@ -186,7 +189,8 @@ On tight bends:
 - **Southern California** (`LandStyle.Coast`, page 9, since 14 Dec 2026: "Improve the landscape art for all the
   levels. Game should be an artful escape"). Open like the desert, no fields or farms (`Landscape.Open`), but its own
   ground and plants. Page 9 had stood in the desert's red dirt, and its towns' lots drew orange.
-  - **Ground.** Golden dry grass in patches, dark chaparral dotted thick over the slopes and thin through the grass,
+  - **Ground.** Golden dry grass in patches, dark chaparral grown shoulder to shoulder in others and dotted thin
+    through the grass,
     a bare brown patch here and there (`Landscape.CropTable`). The shader paints grass blades close by on the coast's
     open land, as on the plains, and no desert pebbles (`_OLD_LandDetail.w` 2, `Landscape.OpenKind`).
   - **Plants.** Chaparral bushes along the road and thinning out, and now and then a live oak, round and spreading,
