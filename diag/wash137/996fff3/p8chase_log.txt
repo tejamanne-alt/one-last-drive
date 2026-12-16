@@ -1,0 +1,3 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/wash137/p8chase/frames
+[LookCapture] L8_2060: /home/user/one-last-drive/Builds/LookTest/wash137/p8chase/frames/L8_2060.png
+[LookCapture] done: 1 frames, 0 failed

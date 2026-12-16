@@ -1,0 +1,9 @@
+Builds/LookTest/washperf137/p7a1 n=600 drawn=1780 render=2773/29495(k=600) sceneryTris=0.34M
+Builds/LookTest/washperf137/p7a2 n=600 drawn=1780 render=2526/33996(k=600) sceneryTris=0.34M
+Builds/LookTest/washperf137/p7b1 n=600 drawn=1862 render=2725/32761(k=600) sceneryTris=0.35M
+Builds/LookTest/washperf137/p7b2 n=600 drawn=1862 render=2770/32441(k=600) sceneryTris=0.35M
+Builds/LookTest/washperf137/p8a1 n=600 drawn=1478 render=1019/18289(k=600) sceneryTris=0.41M
+Builds/LookTest/washperf137/p8a2 n=600 drawn=1478 render=1204/21741(k=600) sceneryTris=0.41M
+Builds/LookTest/washperf137/p8b1 n=600 drawn=1737 render=1099/16095(k=600) sceneryTris=0.41M
+Builds/LookTest/washperf137/p8b2 n=600 drawn=1737 render=1172/20595(k=600) sceneryTris=0.41M
+a = 673fd99 (Builds/Perf673), b = 996fff3 (Builds/Perf996)
