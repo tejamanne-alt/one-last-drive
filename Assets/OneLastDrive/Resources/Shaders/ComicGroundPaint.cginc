@@ -16,7 +16,9 @@
 //   _OLD_LandMargin   rgb the grass strip round a field
 //   _OLD_LandLawn     rgb a farmyard's or a house's lawn
 //   _OLD_LandLot      rgb town ground: lots, yards, cinders; w 1 on a page with a city (its streets: OLD_PaintCity)
-//   _OLD_LandWild     rgb rough country: scrub and rock (the buttes)
+//   _OLD_LandWild     rgb rough country: scrub and rock (the buttes); w 1 where it is rock and scrub country (the red
+//                     plains, the desert, the coast), 0 where it is only a river's banks and bluffs in farm country
+//                     (Landscape.WildScrub)
 //   _OLD_LandSand     rgb a sea's beach, dry; w the sea's level (-10000: no sea)
 //   _OLD_LandDetail   x rows, furrows and the close detail on (1 on every tier), y field edge ink, z rock strata,
 //                     w open land (Landscape.Open: no fields or farm roads; scrub dotted over the ground): 1 the
@@ -277,8 +279,8 @@ float4 OLD_RockFace(float h, float y, float fh)
 // x and along z and blended by the way the face is turned. Until 14 Dec 2026 the rock was one colour in faint bands,
 // and the canyon's walls read as orange plasticine. (Before that a hard dark ledge every 3.4 m drew as contour lines
 // ruled across every butte, Unity check of page 8.) fw: a pixel's size in metres along x, y and z, taken by the caller
-// (a derivative inside a branch is undefined on some phones' GPUs).
-float3 OLD_PaintRock(float3 wp, float2 g, float3 N, float mot, float foot, float3 fw)
+// (a derivative inside a branch is undefined on some phones' GPUs). scrub: 1 the scrub drawn, 0 none (a river's bank).
+float3 OLD_PaintRock(float3 wp, float2 g, float3 N, float mot, float foot, float3 fw, float scrub)
 {
     float up = N.y;
     float3 base = _OLD_LandWild.rgb * (0.85 + 0.3 * mot);
@@ -312,7 +314,7 @@ float3 OLD_PaintRock(float3 wp, float2 g, float3 N, float mot, float foot, float
     float aa = foot * 0.75 + 0.05;
     float bush = (1.0 - smoothstep(r - aa, r + aa, dist)) * step(OLD_LandH(cell.x, cell.y, 8.0), thick * thick * 0.75)
                * (0.5 + 0.5 * OLD_LandH(cell.x, cell.y, 9.0));
-    bush = lerp(bush, 0.06 * thick, saturate(foot / 0.3 - 0.5));
+    bush = lerp(bush, 0.06 * thick, saturate(foot / 0.3 - 0.5)) * scrub;
     float3 ground = lerp(base, base * float3(0.5, 0.56, 0.42), bush * 0.85 * (1.0 - cliff));
     if (cliff + talus + cap + scarp < 0.01) return ground;
 
@@ -942,7 +944,22 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float3 fwRock = fwidth(wp);
     if (wildAmt > 0.001)
     {
-        col = lerp(col, OLD_PaintRock(wp, g, N, mot, foot, fwRock), wildAmt);
+        float3 wild = OLD_PaintRock(wp, g, N, mot, foot, fwRock, _OLD_LandWild.w);
+        // In farm country the rough ground is a river's banks and the bluffs' woods (Landscape.Wild): weeds and rank
+        // grass in drifts a few metres to twenty across, run together and frayed, worn to bare mud between them and on
+        // the steep. The rock country's scrub, flat dark discs on a 2.4 m grid, stood on the Mississippi's bank as a row
+        // of ink blots from the drone (preview, page 3 at 3,100 m, 16 Dec 2026).
+        if (_OLD_LandWild.w < 0.5)
+        {
+            float2 wg = g + (OLD_ValueNoise(g / 6.0 + 1.3) - 0.5) * 7.0;
+            float weedy = smoothstep(0.38, 0.62, OLD_ValueNoise(wg / 13.0 + 2.2) * 0.7 + OLD_ValueNoise(wg / 3.4 + 6.6) * 0.3)
+                        * smoothstep(0.6, 0.85, up);
+            float2 hgW = hg;
+            float3 weeds = OLD_GrassDetail(lerp(_OLD_LandMargin.rgb, _OLD_LandWild.rgb, 0.3) * (0.88 + 0.24 * mot), g, near, hgW);
+            wild = lerp(wild, weeds, weedy);
+            hg = lerp(hg, hgW, weedy * wildAmt);
+        }
+        col = lerp(col, wild, wildAmt);
     }
     // The sea's beach, its rough ground under the sand up to its back (OLD_PaintSand).
     float sandH = wp.y - _OLD_LandSand.w;

@@ -193,7 +193,10 @@ On tight bends:
   ![Pages 7 and 8 in the cloud preview beside frames 7 and 8](previews/desert_pages.jpg)
 - **Masks** over the fields: the highway's mown verge (in a town, its frontage: see the towns below; in the desert,
   the bare ground itself, greyed by the road's dust: LEARNINGS G52), farmyard and house lawns, town ground and gravel
-  pads, rough country on the buttes and along rivers' banks.
+  pads, rough country on the buttes and along rivers' banks. Rough country is rock dotted with scrub on the red plains,
+  in the desert and on the coast; in the corn belt (pages 1 to 3), where it is only a river's banks and the bluffs'
+  woods, it is weeds and rank grass in drifts over bare mud (`Landscape.WildScrub`, `_OLD_LandWild`'s alpha; since
+  16 Dec 2026, LEARNINGS G108).
 - **Rivers** (`LandDef.Rivers`, `RiverDef`; since 30 Nov 2026, page 2's Vermilion and page 3's Mississippi).
   - The land is carved down to each river's line: a shallow bed under the water, and banks rising from just under the
     water's edge at 0.45 m a metre. They reach as far out as the land's height needs, meeting it in a soft crest.

@@ -1218,6 +1218,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![The Chain of Rocks' truss, the Skyway's barriers from the chase and from the panel, before and after G107](previews/bridge_weathering.jpg)
 
+**G108. The Mississippi's bank was dotted with ink blots (16 Dec 2026).**
+- *What:* page 3's drone at 3,100 m: round dark blots a metre or two across, in a loose row on the bank under the bridge, some with a darker rim and one hexagonal. They read as ink spilt on the page.
+- *Why:* a river's banks are rough ground (`Landscape.Wild`), painted by `OLD_PaintRock` as the red rock country is. Its ground carries the desert's scrub: flat dark olive discs, one in some cells of a 2.4 m grid. On page 8's talus under a cliff they are creosote. On a farm country river's bank, seen from above, they were blots. They were taken first for standing water after rain (the `sheet` term) and the ponds were rewritten, with no change. Marking the water, the ink, the photos and then the paint step by step found them in the rough ground's paint.
+- *Fix:* the land's wild colour carries in its alpha whether rough ground is rock and scrub country (`Landscape.WildScrub`: the red plains, the desert, the coast) or only a river's banks and bluffs in the corn belt. `OLD_PaintRock` draws its scrub only in the first. In the corn belt, the bank is weeds and rank grass (the field margins' green toward the bank's own colour, with grass detail close by) in drifts a few metres to twenty across, warped so they run together and fray, worn to bare mud between them and on the steep.
+- *Rule:* when a fix shows no change, find what draws the thing before changing anything else: blank out one term at a time until it goes. And a material made for one country doesn't belong to another just because both are called "rough".
+- *Covers:* pages 1 to 3's river banks and page 3's bluff woods. Pages 4 to 9 are unchanged (their alpha 1). Seen in the preview: page 3's drone at 3,100 and 2,600 m, its chase at 2,950 m and high at 4,100 m (the bank too far or hidden there: unchanged); page 2's drone over the Vermilion at 2,330 m (the bank there is under the verge's grass, unchanged); page 1's drone at 3,600 m. `check_ground.sh` and `check_unity_shaders.py`: compile. Not yet seen in Unity: page 3's bank from the drone.
+
+![Page 3's bank under the bridge from the drone, before and after G108](previews/river_bank.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

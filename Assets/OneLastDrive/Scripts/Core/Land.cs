@@ -436,6 +436,12 @@ namespace OneLastDrive.Core
         /// <summary>Red rock country: the swells, buttes and rough ground of the plains and the desert.</summary>
         public bool RedRock => Def.Style == LandStyle.RedPlains || Def.Style == LandStyle.Desert;
 
+        /// <summary>
+        /// Whether the rough ground (Wild) is rock and scrub country (the red plains, the desert, the coast), whose ground
+        /// the shader dots with scrub; in the corn belt it is only a river's banks and bluffs, weeds and mud.
+        /// </summary>
+        public bool WildScrub => Def.Style != LandStyle.Cornbelt;
+
         /// <summary>The desert's buttes, mesas with sheer cliffs (Relief): pages 7 and 8.</summary>
         public bool Mesas => Def.Style == LandStyle.Desert && Def.ButteHeight > 0f;
 
