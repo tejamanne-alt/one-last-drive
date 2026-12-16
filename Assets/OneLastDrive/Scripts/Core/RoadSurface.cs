@@ -55,8 +55,20 @@ namespace OneLastDrive.Core
                 float kind = bed ? -1f : town ? 2f + sh : 1f;
                 Quad(W(s, -hw - sh, -0.04f), W(s, -hw), W(sb, -hw), W(sb, -hw - sh, -0.04f), U(s, -hw - sh), U(s, -hw), U(sb, -hw), U(sb, -hw - sh), !town && !bed, kind, signedHalf);
                 Quad(W(s, hw), W(s, hw + sh, -0.04f), W(sb, hw + sh, -0.04f), W(sb, hw), U(s, hw), U(s, hw + sh), U(sb, hw + sh), U(sb, hw), !town && !bed, kind, signedHalf);
+                // The main road's outer edges hang a curtain, painted as the shoulder running on. The ground beside the
+                // road (RoadStrip) tucks under the edge a few centimetres low, and from a low camera beside the road the
+                // sky under the road showed through between them: a bright orange line along the near edge at last light
+                // (page 5's side-on camera at 1,500 m, preview, 16 Dec 2026). Elsewhere the land hides it. Not on a
+                // bridge, whose deck runs on past the edge.
+                if (!isMain || land == null || land.BridgeAt(mid) != null) continue;
+                float e = hw + sh;
+                Quad(W(s, -e, -Curtain), W(s, -e, -0.04f), W(sb, -e, -0.04f), W(sb, -e, -Curtain), U(s, -e - Curtain), U(s, -e), U(sb, -e), U(sb, -e - Curtain), !town && !bed, kind, signedHalf);
+                Quad(W(s, e, -0.04f), W(s, e, -Curtain), W(sb, e, -Curtain), W(sb, e, -0.04f), U(s, e), U(s, e + Curtain), U(sb, e + Curtain), U(sb, e), !town && !bed, kind, signedHalf);
             }
         }
+
+        /// <summary>How far the main road's edge curtain hangs below the shoulder's edge, metres.</summary>
+        public const float Curtain = 0.3f;
 
         /// <summary>The curb's top past a town street's edge, metres.</summary>
         public const float StreetCurb = 0.6f;

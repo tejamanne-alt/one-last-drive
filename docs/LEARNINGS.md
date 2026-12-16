@@ -1382,6 +1382,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![Before (top) and after G125 (bottom): page 4's chase at 2,565 m, brightened 1.6 times](previews/p4_downed_pole.jpg)
 
+**G126. Side-on, a bright line of sky ran along the road's near edge (16 Dec 2026).**
+- *What:* on page 5's side-on camera at 1,500 m, a bright orange line about 6 pixels tall ran the whole width of the frame at the near shoulder's outer edge, brighter than anything else on the ground at last light. Page 2's side view at dawn had the same line, pale.
+- *Why:* it was the sky. Under the road there is no land (the land's tiles leave a hole there), and the ground strip beside the road (`RoadStrip`) tucks 0.25 m under the shoulder at 8 cm below the road's middle, so at the edge itself the strip lies 2 to 3 cm under the asphalt. From a low camera beside the road the line of sight passes under the edge and over the strip, into the hole and out to the sky behind. Lifting the road 0.3 m in a copy of the export turned the line into a band 90 pixels tall, which proved it. Lighting the strip's tuck from the land's own normals (tried first) changed nothing, and an empty shadow map didn't either.
+- *Fix:* `RoadSurface.Add` hangs a curtain 0.3 m down from each outer edge of the main road (`RoadSurface.Curtain`), painted as the shoulder running on. Where the land meets the road the curtain is under it and never seen; through the gap it shows as the asphalt's dark lip. Not on bridges, whose decks run on past the edge.
+- *Rule:* where two meshes meet with a hole behind them, close the seam with a face that hangs into the hole, not by tuning heights until the gap looks shut from one camera.
+- *Covers:* the main road on every page, the game and the preview alike. Seen in the preview: the side views of pages 5 (1,500 m) and 2 (1,200 m), and 8, 9, 7 and 3; the chase on pages 5 and 3 and page 1's crane are unchanged, and page 9's chase differs in 23 pixels. The sims: 147 of 147. Not run in Unity.
+
+![Before and after G126: page 5's side view at 1,500 m (top two), page 2's at 1,200 m (bottom two)](previews/road_edge_curtain.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

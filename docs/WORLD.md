@@ -59,6 +59,10 @@ On tight bends:
 - **The strip's edge tucks 0.25 m under the shoulder.** Its rows are 4 m apart and the road's 2 m, so on the inside
   of a bend their edges cut the curve differently and part by up to 0.2 m on page 7's 14 m corners. That left a
   hairline of sky between them.
+- **The main road's outer edges hang a curtain 0.3 m down** (`RoadSurface.Curtain`), painted as the shoulder. At the
+  edge the strip lies 2 to 3 cm under the asphalt, and from a low camera beside the road the sky under the road showed
+  through between them as a bright line (page 5's side view). Where the land meets the road the curtain is hidden;
+  elsewhere it shows as the asphalt's dark lip. Not on bridges.
 
 ## The land (Core/Land.cs, Core/LandMesh.cs)
 
