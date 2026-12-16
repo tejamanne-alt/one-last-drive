@@ -634,21 +634,41 @@ namespace OneLastDrive.Core
         /// the edge (on page 8 mesquite, the cottonwood's crown kept low; elsewhere the open land's tree). From above
         /// they line each wash dark on both sides, as washes are seen across the Sonoran desert. Each try is a point
         /// anywhere in the cell taken straight across to the middle of the nearest wash, so they fall evenly along the
-        /// washes, about one to every 7 m of each bank by the road, fewer out to 500 m. (Kept by chance
-        /// from tries anywhere, one in twenty fell on a bank, and twice as thick there read as no more than the flats
-        /// round them from page 8's high camera; preview, 16 Dec 2026.)
+        /// washes, about one to every 7 m of each bank by the road, fewer out to 500 m. Then a row of bushes in the two
+        /// metres at the sand's edge, one to every 4 m of each bank by the road (8 m in New Mexico), gone by 260 m,
+        /// where the ground's painted brush lines them. (Kept by chance from tries anywhere, one in twenty fell on a bank,
+        /// and twice as thick there read as no more than the flats round them from page 8's high camera; preview, 16
+        /// Dec 2026. Spread over the dozen metres alone, page 8's drone saw banks no thicker than the flats; Unity
+        /// wash135, 16 Dec 2026.)
         /// </summary>
         private void WashBrush(int cu, int cv)
         {
             float sec = Landscape.Section;
+            float a = _def.WashAngleDeg * MathX.Deg2Rad;
+            var acrossD = new Vector2(-MathF.Sin(a), MathF.Cos(a));
+            int row = _def.Saguaros ? 340 : 170;
+            for (int k = 0; k < row; k++)
+            {
+                var g = new Vector2((cu + H(cu, cv, 12000 + k)) * sec, (cv + H(cu, cv, 12400 + k)) * sec);
+                var w = _land.WashMiddle(ref g);
+                if (w.W < 1f) continue;
+                // (That side's own bank: each side is ragged on its own, by up to a metre.)
+                float side = H(cu, cv, 12800 + k) < 0.5f ? -1f : 1f;
+                var e = Landscape.WashAt(g + acrossD * side * w.W, _def.WashSpacing, a, _def.Seed);
+                g += acrossD * side * (e.W + 0.3f + 2f * H(cu, cv, 13200 + k));
+                var p = _land.FromGrid(g.X, g.Y);
+                if (_land.Wash(p.X, p.Y, out _) > 0.3f) continue;
+                if (H(cu, cv, 13600 + k) > 1f - MathX.SmoothStep(40f, 260f, _land.OffRoad(p.X, p.Y))) continue;
+                if (!Grows(p.X, p.Y, 18f) || _land.Cleared(p.X, p.Y) || _land.FieldAt(p.X, p.Y).Crop == Crop.RedDirt) continue;
+                Pieces.Add(new ScenePiece("bush", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(1.2f, 2.3f)));
+            }
             for (int k = 0; k < 180; k++)
             {
                 var g = new Vector2((cu + H(cu, cv, 9000 + k)) * sec, (cv + H(cu, cv, 9400 + k)) * sec);
                 var w = _land.WashMiddle(ref g);
                 if (w.W < 1f) continue;                                    // not running here
-                float a = _def.WashAngleDeg * MathX.Deg2Rad, side = H(cu, cv, 9800 + k) < 0.5f ? -1f : 1f;
-                float r = H(cu, cv, 10200 + k);
-                g += new Vector2(-MathF.Sin(a), MathF.Cos(a)) * side * (w.W + 0.6f + 11f * r * r);
+                float side = H(cu, cv, 9800 + k) < 0.5f ? -1f : 1f, r = H(cu, cv, 10200 + k);
+                g += acrossD * side * (w.W + 0.6f + 11f * r * r);
                 var p = _land.FromGrid(g.X, g.Y);
                 float bed = _land.Wash(p.X, p.Y, out float bank);
                 if (bed > 0.3f || bank < 0.15f) continue;

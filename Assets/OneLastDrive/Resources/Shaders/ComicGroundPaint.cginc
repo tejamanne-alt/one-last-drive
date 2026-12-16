@@ -171,9 +171,9 @@ float4 OLD_ScrubBush(float2 g, float2 c, float4 k, float thr, float2 p, float ra
     float h1 = OLD_LandHash(c + 11.1), h2 = OLD_LandHash(c * 1.7 - 5.3);
     float h3 = frac((h1 + h2) * 43.7), u = frac(h1 * 17.9 + h2 * 5.3);
     float2 at = (c + 0.5 + (float2(h1, h2) - 0.5) * 2.0 * k.y) * k.x;
-    // Many small, a few big: 0.3 to 0.85 m round. (Near the share's cut a bush grows smaller rather than being cut in
-    // two by it.)
-    float r = max((0.3 + 0.55 * u * u) * k.z * smoothstep(h3, h3 + 0.12, thr), 0.01);
+    // Many small, a few big: 0.3 to 0.85 m round; where the share is over one and a half (a wash's banks), most big.
+    // (Near the share's cut a bush grows smaller rather than being cut in two by it.)
+    float r = max((0.3 + 0.55 * lerp(u * u, sqrt(u), saturate(thr * 2.0 - 3.0))) * k.z * smoothstep(h3, h3 + 0.12, thr), 0.01);
     // The ray (g + p z, z) nearest the bush's middle (at, r), and how far off it passes, in radii.
     float3 v = float3(p, 1.0);
     float z = dot(float3(at - g, r), v) / dot(v, v);
@@ -934,13 +934,24 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     // None on the highway's verge, a town's ground, its lawns or bare rock: they thin out at their edges, laid over the
     // finished ground (fading under the verge's paint they drew as ghosts of discs). The desert's verge keeps some: it
     // is its own ground, the right of way thinned, not mown.
-    thr *= 1.0 - smoothstep(0.2, 0.7, saturate(mask.x) * (1.0 - 0.6 * bare) + saturate(mask.y) + saturate(mask.z) + saturate(max(mask.w, (1.0 - smoothstep(0.6, 0.85, up)) * mask.w * 2.0)));
-    // Thicker along a wash's banks only far off, where the scenery's brush has thinned out: seen low close by, the
-    // painted cover drew them as dark grey strips either side of the sand (preview, page 8's chase, 16 Dec 2026).
-    if (_OLD_LandWash.z > 0.5) thr *= (1.0 - wash.x) * (1.0 + 0.75 * wash.y * smoothstep(0.06, 0.3, wide));
+    float keepV = 1.0 - smoothstep(0.2, 0.7, saturate(mask.x) * (1.0 - 0.6 * bare) + saturate(mask.y) + saturate(mask.z) + saturate(max(mask.w, (1.0 - smoothstep(0.6, 0.85, up)) * mask.w * 2.0)));
+    thr *= keepV;
+    // Thick along a wash's banks, and in the three metres or so at the sand's edge a bush in every cell, most of them big
+    // (OLD_ScrubBush: a share over one and a half): the bushes painted standing (seen from above) line it at any
+    // distance; as their share of the ground only far off, where the scenery's brush has thinned out: seen low close
+    // by, that cover drew them as dark grey strips either side of the sand (preview, page 8's chase, 16 Dec 2026).
+    // (Thickened far off alone, page 8's drone saw banks no thicker than the flats, Unity wash135; and thickened by a
+    // share of the flats' fifth, only a thin row of small ones on one bank; preview, 16 Dec 2026.)
+    float thrOne = thr;
+    if (_OLD_LandWash.z > 0.5)
+    {
+        float lineW = saturate(2.0 * wash.y) * (1.0 - smoothstep(2.5, 4.5, abs(wash.z) - wash.w));
+        thrOne = lerp(thr * (1.0 + 0.75 * wash.y), 2.5 * keepV, lineW) * (1.0 - wash.x);
+        thr *= (1.0 - wash.x) * (1.0 + 0.75 * wash.y * smoothstep(0.06, 0.3, wide));
+    }
     float3 scrub = float3(0.0, 0.0, 1.0);
     float2 slopeB = float2(0.0, 0.0);
-    if (open > 0.5 && bushFine < 0.99) scrub = OLD_Scrub(g, grassy, thr * upright, viewG, sunG, foot, slopeB);
+    if (open > 0.5 && bushFine < 0.99) scrub = OLD_Scrub(g, grassy, thrOne * upright, viewG, sunG, foot, slopeB);
     float2 share = OLD_ScrubShare(grassy, thr, sunG);
     // (Shadows only where the sun reaches the ground: on a slope turned from it they doubled its shade.)
     float sunlit = saturate(dot(N, L) * 3.0) * open;
@@ -984,9 +995,8 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
         hg += turn ? slopeF.yx : slopeF;
     }
     // A wash's sand, pale tan beside the red dirt (the photo's grain kept), streaked along the bed where the last flood
-    // ran, with gravel bars, and a dusting of it a few metres over the banks; its banks cut a third of a metre down to
-    // it, so the low sun lights one and shades the other. (Grey and crisp-edged on bare ground, the beds read as dirt
-    // roads; preview, 16 Dec 2026.)
+    // ran, with gravel bars, and a dusting of it a few metres over the banks. (Grey and crisp-edged on bare ground, the
+    // beds read as dirt roads; preview, 16 Dec 2026.)
     if (wash.x + wash.y > 0.001)
     {
         float2 alongD = _OLD_LandWash.xy, acrossD = float2(-alongD.y, alongD.x);
@@ -1008,8 +1018,18 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
         col = lerp(col, lerp(col * (1.0 - 0.14 * wash.y), bushC * 0.4, 0.45 * wash.y), farW);
         col = lerp(col, sandW, max(wash.x * (1.0 - 0.7 * farW), 0.35 * dust * (1.0 - farW)));
         blades *= 1.0 - wash.x;
-        float x = saturate((abs(wash.z) - wash.w) / 0.7);
-        hg += acrossD * sign(wash.z) * (0.35 * 6.0 * x * (1.0 - x) / 0.7) * saturate(2.0 - foot / 0.3);
+        // Its banks are cut down to the sand, a quarter of a metre at a narrow bed to two thirds at a wide one: the
+        // bank between the sand and the sun shades the sand at its foot, as far out as the sun's slant says, edged
+        // hard at the bank and as dark as the bushes' shadows. (Drawn as the ground's normal tipped 37 degrees over the
+        // bank's 0.7 m, the bank turned from the moon drew as a solid black strip and the one turned to it as a
+        // blue-grey kerb on page 7's night, and on page 8's drone the shade was a soft band that read as a rut; Unity
+        // wash135, 16 Dec 2026.)
+        float sunAcross = dot(sunG.xy, acrossD) * sign(wash.z);       // > 0: the sun is beyond this side's bank
+        float inBed = wash.w - abs(wash.z);                            // metres in from the bank
+        float reach = min((0.2 + 0.05 * wash.w) * max(sunAcross, 0.0) / max(sunG.z, 0.15), 2.5);
+        float bankSh = smoothstep(-0.05 - foot, 0.05 + foot, inBed) * (1.0 - smoothstep(reach - 0.1 - foot, reach + 0.1 + foot, inBed))
+                     * saturate(wash.w / 0.6);
+        col *= 1.0 - 0.5 * bankSh * sunlit;
     }
 
     // A grass margin round every field and an ink line at its edge, gone in the distance.
