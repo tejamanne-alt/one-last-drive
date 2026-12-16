@@ -9,7 +9,8 @@ shader code, compiled HLSL to SPIR-V with glslang and to GLSL with SPIRV-Cross, 
 - `bake_models.py` (Blender's Python) bakes the models a view lists into small files: positions, normals, vertex
   colours, both UV sets and the moving parts, in Unity's axes. `drawn_models.py` writes the ones the game draws in
   code (the saguaros and the fan palms) in the same format, the palm's three versions tagged as LODs so
-  `render_look.py` draws each at the distance the game does.
+  `render_look.py` draws each at the distance the game does. The game winds them as Unity does, so each triangle is
+  turned for the preview's front face, as the bridges are (LEARNINGS G128).
 - Any page, 1 to 9 (0: the old Springfield), at a main-road distance. The views: `chase` (the default), `high`, `farm`,
   `tree`, `near <model>`, `prop <model> [metres back]`, and `panel`: the Panel Run's camera as `SideRig.Rail` places it, the car where
   the frame has it, at the frame's lens (render at the page's end to compare with its colour-script frame); and
