@@ -1,0 +1,5 @@
+[LookCapture] 3 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/edge126/bridges/frames
+[LookCapture] L1_3600_a90: /home/user/one-last-drive/Builds/LookTest/edge126/bridges/frames/L1_3600_a90.png
+[LookCapture] L3_3100_a90: /home/user/one-last-drive/Builds/LookTest/edge126/bridges/frames/L3_3100_a90.png
+[LookCapture] L9_1985_a90: /home/user/one-last-drive/Builds/LookTest/edge126/bridges/frames/L9_1985_a90.png
+[LookCapture] done: 3 frames, 0 failed

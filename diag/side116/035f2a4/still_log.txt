@@ -1,0 +1,6 @@
+[LookCapture] 4 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/side116/still/frames
+[LookCapture] L2_900: /home/user/one-last-drive/Builds/LookTest/side116/still/frames/L2_900.png
+[LookCapture] L2_1740: /home/user/one-last-drive/Builds/LookTest/side116/still/frames/L2_1740.png
+[LookCapture] L5_1500: /home/user/one-last-drive/Builds/LookTest/side116/still/frames/L5_1500.png
+[LookCapture] L5_3000: /home/user/one-last-drive/Builds/LookTest/side116/still/frames/L5_3000.png
+[LookCapture] done: 4 frames, 0 failed

@@ -1,0 +1,5 @@
+[LookCapture] 3 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/heap129/base_chase/frames
+[LookCapture] L8_1500: /home/user/one-last-drive/Builds/LookTest/heap129/base_chase/frames/L8_1500.png
+[LookCapture] L8_3640: /home/user/one-last-drive/Builds/LookTest/heap129/base_chase/frames/L8_3640.png
+[LookCapture] L2_900: /home/user/one-last-drive/Builds/LookTest/heap129/base_chase/frames/L2_900.png
+[LookCapture] done: 3 frames, 0 failed

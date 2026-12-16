@@ -1,0 +1,5 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/brick112/side/frames
+[LookCapture] L1_2500_a60: /home/user/one-last-drive/Builds/LookTest/brick112/side/frames/L1_2500_a60.png
+[LookCapture] L1_2500_a90: /home/user/one-last-drive/Builds/LookTest/brick112/side/frames/L1_2500_a90.png
+[LookCapture] L1_2500_a300: /home/user/one-last-drive/Builds/LookTest/brick112/side/frames/L1_2500_a300.png
+[LookCapture] done: 3 frames, 0 failed

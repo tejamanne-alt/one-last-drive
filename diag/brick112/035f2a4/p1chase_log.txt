@@ -1,0 +1,3 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/brick112/p1chase/frames
+[LookCapture] L1_2500: /home/user/one-last-drive/Builds/LookTest/brick112/p1chase/frames/L1_2500.png
+[LookCapture] done: 1 frames, 0 failed

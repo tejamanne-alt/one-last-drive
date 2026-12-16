@@ -1,0 +1,5 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/bung117/side/frames
+[LookCapture] L1_800_a60: /home/user/one-last-drive/Builds/LookTest/bung117/side/frames/L1_800_a60.png
+[LookCapture] L1_800_a90: /home/user/one-last-drive/Builds/LookTest/bung117/side/frames/L1_800_a90.png
+[LookCapture] L1_800_a120: /home/user/one-last-drive/Builds/LookTest/bung117/side/frames/L1_800_a120.png
+[LookCapture] done: 3 frames, 0 failed

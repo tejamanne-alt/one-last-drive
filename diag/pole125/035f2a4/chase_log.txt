@@ -1,0 +1,4 @@
+[LookCapture] 2 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/pole125/chase/frames
+[LookCapture] L4_2565: /home/user/one-last-drive/Builds/LookTest/pole125/chase/frames/L4_2565.png
+[LookCapture] L4_1440: /home/user/one-last-drive/Builds/LookTest/pole125/chase/frames/L4_1440.png
+[LookCapture] done: 2 frames, 0 failed

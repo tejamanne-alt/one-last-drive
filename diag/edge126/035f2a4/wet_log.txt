@@ -1,0 +1,6 @@
+[LookCapture] 2 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/edge126/wet/frames
+[LookCapture] L3_1500_a90: /home/user/one-last-drive/Builds/LookTest/edge126/wet/frames/L3_1500_a90.png
+[LookCapture] L3_1500_a270: /home/user/one-last-drive/Builds/LookTest/edge126/wet/frames/L3_1500_a270.png
+[LookCapture] L4_1500_a90: /home/user/one-last-drive/Builds/LookTest/edge126/wet/frames/L4_1500_a90.png
+[LookCapture] L4_1500_a270: /home/user/one-last-drive/Builds/LookTest/edge126/wet/frames/L4_1500_a270.png
+[LookCapture] done: 4 frames, 0 failed

@@ -1,0 +1,5 @@
+[LookCapture] 3 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/lane122/base_chase/frames
+[LookCapture] L7_205: /home/user/one-last-drive/Builds/LookTest/lane122/base_chase/frames/L7_205.png
+[LookCapture] L7_300: /home/user/one-last-drive/Builds/LookTest/lane122/base_chase/frames/L7_300.png
+[LookCapture] L7_1220: /home/user/one-last-drive/Builds/LookTest/lane122/base_chase/frames/L7_1220.png
+[LookCapture] done: 3 frames, 0 failed

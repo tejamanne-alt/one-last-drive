@@ -1,0 +1,5 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/pole125/side/frames
+[LookCapture] L4_2622_a240: /home/user/one-last-drive/Builds/LookTest/pole125/side/frames/L4_2622_a240.png
+[LookCapture] L4_2622_a270: /home/user/one-last-drive/Builds/LookTest/pole125/side/frames/L4_2622_a270.png
+[LookCapture] L4_2622_a300: /home/user/one-last-drive/Builds/LookTest/pole125/side/frames/L4_2622_a300.png
+[LookCapture] done: 3 frames, 0 failed

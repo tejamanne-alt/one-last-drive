@@ -1,0 +1,6 @@
+[LookCapture] 4 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/fence118/base_chase/frames
+[LookCapture] L4_1200: /home/user/one-last-drive/Builds/LookTest/fence118/base_chase/frames/L4_1200.png
+[LookCapture] L4_2000: /home/user/one-last-drive/Builds/LookTest/fence118/base_chase/frames/L4_2000.png
+[LookCapture] L6_1200: /home/user/one-last-drive/Builds/LookTest/fence118/base_chase/frames/L6_1200.png
+[LookCapture] L6_2000: /home/user/one-last-drive/Builds/LookTest/fence118/base_chase/frames/L6_2000.png
+[LookCapture] done: 4 frames, 0 failed
