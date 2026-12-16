@@ -305,7 +305,8 @@ On tight bends:
   Not on the coast. The city's
   ground is town ground (`Landscape.CityAt`), which keeps fields, verges and scenery out of it, and the ground shader
   lays the streets on it along the same block lines (`OLD_PaintCity`, on when `_OLD_LandLot.w` is 1): asphalt 9.6 m
-  between the curbs, patched, with a dark gutter; a grass parkway, where the street trees stand, and a concrete walk
+  between the curbs, with a dark gutter and square-sawn patches (a trench across, a lane relaid: `OLD_StreetPatch`,
+  LEARNINGS G109); a grass parkway, where the street trees stand, and a concrete walk
   in its slabs; asphalt out to the walk on the half-mile streets; an alley down each block's middle; worn grass yards
   round the houses. Where a walk is under a pixel or two it gives way to its mix with the parkway, and far off the
   whole city to its average, so no hairlines are ruled across it. Past CityTo the horizon's near layer is low roofs

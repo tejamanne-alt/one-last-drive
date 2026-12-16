@@ -419,6 +419,29 @@ float3 OLD_PaintSand(float2 g, float h, float mot, float near, inout float2 hg, 
     return lerp(dry, _OLD_LandSand.rgb * float3(0.52, 0.5, 0.48), wet);
 }
 
+// A city street's patches where it was dug up, 16 m by 16 m along it: in one stretch in four a trench cut across,
+// 0.8 to 1.6 m wide, curb to curb; in one in four a lane relaid for 3 to 10 m. Square-edged, as a saw cuts them, the
+// newer blacktop a little darker, its sealed seam darker still. (Patches as soft round noise read as puddles or ink
+// blots down the street from the drone: page 1 at 3,600 m, 16 Dec 2026.) across: signed metres off the centre line;
+// street: which street; curb: its half width; px: a pixel's footprint. x: the patch, y: its seam.
+float2 OLD_StreetPatch(float across, float along, float street, float curb, float px)
+{
+    float cell = floor(along / 16.0);
+    float h0 = OLD_LandHash(float2(cell, street + 31.0)), h1 = OLD_LandHash(float2(cell + 7.1, street)),
+          h2 = OLD_LandHash(float2(street - 3.7, cell));
+    float trench = step(h0, 0.25);
+    float len = lerp(lerp(3.0, 10.0, h1), lerp(0.8, 1.6, h1), trench);
+    float mid = cell * 16.0 + 1.0 + (14.0 - len) * h2 + 0.5 * len;
+    float halfW = lerp(0.5 * (curb - 0.8), curb, trench);
+    float centre = lerp((step(0.375, h0) * 2.0 - 1.0) * (0.2 + halfW), 0.0, trench);
+    float2 o = abs(float2(along - mid, across - centre)) - float2(0.5 * len, halfW);
+    float box = max(o.x, o.y);                                         // metres outside its edge (inside: negative)
+    float on = step(h0, 0.5);
+    float fill = (1.0 - smoothstep(-px, px, box)) * on;
+    float seam = (1.0 - smoothstep(0.06, 0.06 + px, abs(box))) * on * saturate(1.5 - px * 8.0);
+    return float2(fill, seam);
+}
+
 // A city's ground (Landscape.CityAt on a page with LandDef.CityFrom: page 1's South Side), on TownPlan.LayCity's grid:
 // streets on the block lines a sixteenth of a mile apart east to west (g.x) and an eighth north to south (g.y), 20 m
 // from lot line to lot line: asphalt 9.6 m across between the curbs, a grass parkway (the street trees stand in it),
@@ -451,9 +474,13 @@ float3 OLD_PaintCity(float2 g, float sec, float foot, float mot, float near, flo
     // The paving's tones from the town ground's own colour, not its photo (the dirt's pits and grit on a walk).
     float3 base = _OLD_LandLot.rgb * (0.85 + 0.3 * mot);
     float lum = dot(base, float3(0.3, 0.55, 0.15));
-    // Asphalt, patched where it was dug up; concrete walks in their slabs; the alley's concrete, darker down its middle.
-    float patchA = smoothstep(0.6, 0.64, OLD_ValueNoise(g / float2(9.0, 4.0) + 17.0));
-    float3 asphalt = tar * (1.0 - 0.14 * patchA);
+    // Asphalt, patched where it was dug up (OLD_StreetPatch, along whichever street this is); concrete walks in their
+    // slabs; the alley's concrete, darker down its middle.
+    float2 acr = (q - idx) * block;                                    // signed metres off each street's centre line
+    float ns = step(d.x / curb.x, d.y / curb.y);                       // 1 on a north to south street
+    float4 st = lerp(float4(acr.y, g.x, idx.y, curb.y), float4(acr.x, g.y, idx.x + 57.0, curb.x), ns);
+    float2 patchA = OLD_StreetPatch(st.x, st.y, st.z, st.w, px);
+    float3 asphalt = tar * (1.0 - 0.15 * patchA.x) * (1.0 - 0.25 * patchA.y);
     float2 slab = abs(frac(g / 1.5) - 0.5) * 1.5;
     float joint = (1.0 - smoothstep(0.0, px + 0.03, min(slab.x, slab.y))) * saturate(1.5 - px * 3.0);
     float3 concrete = min(base * 1.28, 1.0) * (0.95 + 0.08 * mot) * (1.0 - 0.16 * joint);

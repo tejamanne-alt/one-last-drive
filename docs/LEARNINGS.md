@@ -1227,6 +1227,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![Page 3's bank under the bridge from the drone, before and after G108](previews/river_bank.jpg)
 
+**G109. Chicago's side streets had dark puddles down them (16 Dec 2026).**
+- *What:* page 1's drone at 3,600 m, beside the Skyway: soft round dark blots four to nine metres across down the middle of both side streets, like puddles or spilt ink.
+- *Why:* the city's streets (`OLD_PaintCity`) were "patched where they were dug up" by a value noise 9 by 4 m, cut at a level and darkened 14%. A noise cut makes rounded blobs with soft edges. Real patches are sawn square: a trench across the street, or a lane relaid. Hiding the trees and street lights showed they were not shadows; stopping the paint step by step, then dropping the noise, found them.
+- *Fix:* `OLD_StreetPatch`, along whichever street a pixel is on, 16 m by 16 m: in one stretch in four a trench cut across from curb to curb, 0.8 to 1.6 m wide; in one in four a lane relaid for 3 to 10 m. Each square-edged, the newer blacktop 15% darker and its sealed seam a quarter darker again. The seam fades out once a pixel is over about 15 cm, so far off it doesn't rule hairlines.
+- *Rule:* a man-made mark has a man-made shape. Paint patches, cuts and repairs as the tool leaves them, not as a noise threshold.
+- *Covers:* every city street: page 1's Chicago and page 9's Los Angeles (`OLD_PaintCity`). Not the main road, nor the towns' back streets and car parks. Seen in the preview: page 1's drone at 3,600 and 3,300 m and page 9's high at 2,500 m (the patches too small to see there: unchanged). `check_ground.sh`: compiles. Not yet seen in Unity: page 1's side streets from the drone.
+
+![Page 1's side streets beside the Skyway from the drone, before and after G109](previews/city_street_patches.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.
