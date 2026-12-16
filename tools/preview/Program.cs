@@ -296,7 +296,7 @@ static class LandPreview
                 var (pitch, roadYaw) = lean.TryGetValue(pi, out var l) ? l : (0f, 0f);
                 // A corn patch's or a grass run's foot on the slope under it, as SceneryView shears it.
                 var slope = PlantSlope.Follows(p.Model) ? PlantSlope.At((x, z) => def.Track.PropGround(new Vector2(x, z), land.Height), p.X, p.Z) : Vector2.Zero;
-                w.Write((float)mi); w.Write(p.X); w.Write(gy); w.Write(p.Z); w.Write(p.Yaw); w.Write(p.Scale); w.Write(p.Phase); w.Write(pitch); w.Write(roadYaw);
+                w.Write((float)mi); w.Write(p.X); w.Write(gy); w.Write(p.Z); w.Write(p.Yaw); w.Write(p.Scale); w.Write(p.Phase); w.Write(p.Rise); w.Write(pitch); w.Write(roadYaw);
                 w.Write(slope.X); w.Write(slope.Y);
             }
         }

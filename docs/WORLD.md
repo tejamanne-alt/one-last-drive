@@ -463,8 +463,10 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
   round them, patches of short grass from a metre past the shoulder out to 5 to 15 m (wandering over tens of metres),
   shorter all the way out and thinning over the last part, drawn only within 70 m of the camera: from a car the ground
   beside the road is grass standing up, which no painting on flat ground can show. The short grass grows in drifts
-  about a dozen metres across, close set, shorter and thinner to their ragged edges, with mown verge and a small tuft
-  here and there between: strewn evenly, from page 2's crane every patch stood apart as a pale clump, popcorn on the
+  about a dozen metres across, close set, shorter and thinner to their ragged edges, with mown verge between and only
+  now and then a patch. A shorter patch keeps its width and loses only height (`ScenePiece.Rise`), so a drift's edge
+  stays one cover; shrunk whole, its patches stood apart as pale tufts on dark feet, a flock of sheep on the verge
+  (G131). Strewn evenly, from page 2's crane every patch stood apart as a pale clump, popcorn on the
   verge, and the Corn Belt's verge under it was painted the brown of dirt; it is mown grass now (LEARNINGS G101). Kept
   whole to 11 m and cut off there, it lay beside page 5's road as a bed with straight sides (G111). On a side-on page's
   camera side (pages 2 and 5) the verge is mown 3 m wider and the grass past it kept under the side camera's sight of
@@ -473,6 +475,7 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
   low sun (`OLD_GrassThrough`, by each crop's `Crops.Stands`; G111).
   ![The verges before and with the short grass](previews/verge_grass.jpg)
   ![Page 2's crane before and with the drifts on a grass verge](previews/verge_drifts.jpg)
+  ![Page 2's right verge at 1,200 m before and with patches that keep their width](previews/verge_sheep.jpg)
   ![The trees, corn and verges before and with the owner's photographs](previews/vegetation_photos.jpg)
 - **The cornfields** (`Core/Crops.cs`): in L1 and L10 the corn stands in walls taller than a man; the land's own
   fields are painted on the ground, so along both sides of the main road the first cornfield out (to 600 m) is

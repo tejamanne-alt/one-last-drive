@@ -121,14 +121,18 @@ namespace OneLastDrive.Core
                         float yaw = f.Yaw * MathX.Rad2Deg + rt.Range(0f, 360f), scale = rt.Range(0.7f, 1.25f);
                         float d = side * (edge + (side == open ? 3f : 0f) + out_ + dd);   // (a side-on camera's side: below)
                         var w = main.WorldAt(s + ds, d);
-                        float drift = MathX.SmoothStep(0.28f, 0.72f, (Noise.Value2D(w.X * 0.085f, w.Z * 0.085f, 53)
-                                                                      + 0.35f * Noise.Value2D(w.X * 0.33f, w.Z * 0.33f, 59)) * 0.37f + 0.5f);
+                        // How far into a drift: a ragged noise cut at a narrow band, so a drift is grass all through and
+                        // the ground between mown. (Cut across most of the noise's range, nearly every place was partway in,
+                        // and a patch stood here and there all over: from page 2's crane at 1,992 m the lawn inside the
+                        // hairpin was strewn with them; preview, 16 Dec 2026.)
+                        float raw = (Noise.Value2D(w.X * 0.085f, w.Z * 0.085f, 53) + 0.35f * Noise.Value2D(w.X * 0.33f, w.Z * 0.33f, 59)) * 0.37f + 0.5f;
+                        float drift = desert ? MathX.SmoothStep(0.28f, 0.72f, raw) : MathX.SmoothStep(0.42f, 0.58f, raw);
                         float height = 1f - MathX.SmoothStep(0.2f * reach, reach, out_);
                         // The desert's grass stands in bunches (grass_bunch_desert) a few metres apart between the scrub, each
                         // near full height: Oklahoma's 2 m patches of sod, in drifts as a grassland's are, overlapped into
                         // pale straw strips beside page 8's road, flat from the chase camera, mats on the dirt (preview,
                         // 16 Dec 2026).
-                        float cover = desert ? MathX.Lerp(0.1f, 0.3f, drift) : MathX.Lerp(0.2f, 0.95f, drift);
+                        float cover = desert ? MathX.Lerp(0.1f, 0.3f, drift) : MathX.Lerp(0.04f, 0.95f, drift);
                         if (keep > (1f - MathX.SmoothStep(0.6f * reach, reach, out_)) * cover) continue;
                         if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;
                         // On a side-on camera's side, mown for 3 m past the shoulder and, beyond, under the camera's sight
@@ -142,9 +146,15 @@ namespace OneLastDrive.Core
                         // shorter than a third: shorter outward as well, as seen from the road, it was a third high at
                         // most, and from page 2's crane the patches stood as small dark clods (preview, 16 Dec 2026).
                         float under = side == open ? MathF.Min(1f, 1.4f * (MathF.Abs(d) - main.HalfWidth) / 20f / 0.9f) : 1f;
-                        scale *= (side == open ? 1f : MathX.Lerp(desert ? 0.8f : 0.45f, 1f, height)) * MathX.Lerp(desert ? 0.85f : 0.6f, 1.1f, drift) * under;
-                        if (side == open && scale < 0.35f) continue;
-                        if (!Bridged(s)) pieces.Add(new ScenePiece(low, w.X, w.Z, yaw, scale));
+                        float rise = (side == open ? 1f : MathX.Lerp(desert ? 0.8f : 0.45f, 1f, height)) * MathX.Lerp(desert ? 0.85f : 0.6f, 1.1f, drift) * under;
+                        if (side == open && scale * rise < 0.35f) continue;
+                        // A short patch keeps its ground: its height goes down, its width hardly. (Shrunk whole, a patch
+                        // at a third of its height covered a ninth of its ground, and patches 1.8 m apart stood apart as
+                        // tufts of pale grass on dark feet: a flock of sheep on the mown verge beside page 2's road at
+                        // 1,200 m, at every drift's edge and its far reach; preview, 16 Dec 2026.) The desert's bunches
+                        // stand alone, a smaller bunch smaller all over.
+                        float wide = desert ? rise : MathF.Max(0.85f, MathF.Min(1f, rise));
+                        if (!Bridged(s)) pieces.Add(new ScenePiece(low, w.X, w.Z, yaw, scale * wide, 0f, rise / wide));
                     }
                 }
             }

@@ -10,10 +10,11 @@ namespace OneLastDrive.Core
         public string Model;
         public float X, Z, Yaw, Scale;
         public float Phase;     // where a moving part starts (a turbine's blades, a pumpjack's beam), 0..1
+        public float Rise;      // its height over Scale's: a patch of grass kept short on the ground it covers (Verges), else 1
 
-        public ScenePiece(string model, float x, float z, float yaw, float scale = 1f, float phase = 0f)
+        public ScenePiece(string model, float x, float z, float yaw, float scale = 1f, float phase = 0f, float rise = 1f)
         {
-            Model = model; X = x; Z = z; Yaw = yaw; Scale = scale; Phase = phase;
+            Model = model; X = x; Z = z; Yaw = yaw; Scale = scale; Phase = phase; Rise = rise;
         }
     }
 
