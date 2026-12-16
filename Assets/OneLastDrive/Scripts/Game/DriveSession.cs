@@ -220,7 +220,6 @@ namespace OneLastDrive.Game
             PlayerView.ShowDamage(Sim.Damage);
             StampPlants(body);
             _entities.Render(alpha, dt);
-            _world.Tick(body.Loc.MainS, _cam.transform.position, dt);
 
             // People in the car react.
             var june = PlayerView.Passenger;
@@ -253,6 +252,11 @@ namespace OneLastDrive.Game
             var vel = System.Numerics.Vector2.Lerp(_prev.Velocity, body.Velocity, alpha);
             float travel = vel.Length() > 1f ? MathX.YawOf(vel) * Mathf.Rad2Deg : float.NaN;
             _cam.Follow(body.ForwardSpeed, body.Boosting, ground, dt > 0f ? dt : 0.016f, travel);
+            // The land and the scenery round the camera where it stands this frame. Ticked before the shot and the camera
+            // were placed, they were culled round where it stood the frame before: on a cut to a fixed camera, the
+            // short grass (drawn to 56 m on Medium) round the old chase camera's place, 100 m and more off (checker's
+            // question, page 2's grass, 16 Dec 2026).
+            _world.Tick(body.Loc.MainS, _cam.transform.position, dt);
             if (_rain != null) FitRain(_cam.transform.position, _cam.Cam.fieldOfView);
             if (_post != null)
             {

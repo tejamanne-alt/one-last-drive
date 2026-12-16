@@ -1457,7 +1457,8 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
   - Page 4 at 2,000 m, low views: the patches are a little broader and lower. They are lit like the tufts beside them, with no dark faces or shine, and the near lane is clear.
   - Page 2's side camera at 900 and 1,740 m: helped.
   - Page 2 at 1,200 m and in the crane cut at 1,992 m: identical before and after. The player drew no short grass there at all, on the lawn in the hairpin or along the verges, so the preview's sheep and strewn patches didn't show. The orbit at 1,200 m stayed tight on the car, so that verge was only partly seen.
-  - The preview keeps short grass to the same 70 m as the game's High tier (`Verges.NearReach`). What the player drew there, and on which tier, is asked of the checker.
+  - The preview keeps short grass to the same 70 m as the game's High tier (`Verges.NearReach`). The checker's captures ran on Medium, where it is drawn to 56 m. What the player drew on those frames is asked of the checker (`-sceneryDiag`).
+  - Found while looking: `DriveSession.Render` ticked the world (`WorldView.Tick`: land tiles and scenery culling) before the shot and the camera were placed, so everything was culled round where the camera stood the frame before. On a cut to a fixed camera, the first frame's short grass was culled round the chase camera's place, 100 m or more away. The world is now ticked after the camera is placed. Unity compile check clean; not run in Unity.
 
 ![Page 2's right verge at 1,200 m before (top) and after](previews/verge_sheep.jpg)
 
