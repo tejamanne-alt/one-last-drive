@@ -96,6 +96,7 @@ namespace OneLastDrive.Game
                 if (p.Length == 2) { int.TryParse(p[0], out w); int.TryParse(p[1], out h); }
             }
             float settle = FloatArg("-lookSettle", 4f);
+            SceneryView.DiagEvery = Arg("-sceneryDiag") != null;   // DIAG: per-frame scenery counts
             int burst = Mathf.Max(1, (int)FloatArg("-lookBurst", 1f));
             float every = FloatArg("-lookEvery", 0.5f);
             bool drift = FloatArg("-lookDrift", 0f) > 0.5f;
@@ -835,6 +836,12 @@ namespace OneLastDrive.Game
 
         private static byte[] Render(Camera cam, int w, int h)
         {
+            if (Arg("-sceneryDiag") != null)   // DIAG: what the scenery queued for this frame, and from where it culled
+            {
+                if (!SceneryView.DiagEvery) SceneryView.DiagEvery = true;
+                var cp = cam.transform.position; var sp = SceneryView.DiagCam;
+                Debug.Log($"[SceneryFrame] cam=({cp.x:F1},{cp.y:F1},{cp.z:F1}) cullFrom=({sp.x:F1},{sp.y:F1},{sp.z:F1}) apart={Vector3.Distance(cp, sp):F1} tier={GraphicsTier.Current} {SceneryView.DiagPeek()}");
+            }
             var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB,
                                                 QualitySettings.antiAliasing > 1 ? QualitySettings.antiAliasing : 1);
             var prev = cam.targetTexture;

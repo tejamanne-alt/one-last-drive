@@ -94,6 +94,16 @@ namespace OneLastDrive.Game
             return sb.ToString();
         }
 
+        // DIAG (-sceneryDiag): every Render keeps its own counts and the position it culled from, read with DiagPeek.
+        public static bool DiagEvery;
+        public static Vector3 DiagCam;
+        public static string DiagPeek()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var kv in _diag) sb.Append(kv.Key).Append(": ").Append(kv.Value[0]).Append(" (").Append(kv.Value[1]).Append(" near), ");
+            return sb.ToString();
+        }
+
         // DIAG: instances submitted to RenderMeshInstanced since the last read, every frame (the performance comparison).
         public static long DiagDrawn;
         public static long DiagDrawnRead() { long n = DiagDrawn; DiagDrawn = 0; return n; }
@@ -373,6 +383,7 @@ namespace OneLastDrive.Game
         {
             if (_mat == null) return;
             Shader.SetGlobalVector(ViewPosId, cam);
+            if (DiagEvery) { _diag.Clear(); DiagFrame = true; DiagCam = cam; }   // DIAG
             bool blinkOn = Mathf.Repeat(time, 1.6f) < 0.55f;
             foreach (var cell in _cells)
             {
