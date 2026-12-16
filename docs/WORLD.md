@@ -155,14 +155,19 @@ On tight bends:
     300 m at 10 degrees. Each wanders on its own course with ragged edges, its sand bed 1 to 14 m wide, narrowing and
     widening, and now and then dying out for a few hundred metres. They keep off rock. The ground shader paints them
     (`OLD_Wash`, set by `_OLD_LandWash`): tan sand with long faint gravel bars, a darker low-flow thread down the wider
-    beds, a dusting of sand over the first few metres of each bank, and a cut bank a third of a metre deep along each
-    edge, which close by draws as a crisp shadow line. The painted scrub is cleared from the beds and, far off, grows
-    thicker on the banks. The scenery lines the banks (`SceneryPlan.WashBrush`, finding a bed with
-    `Landscape.WashMiddle`): creosote half as big again as on the flats, and now and then a small tree (on page 8 mesquite, drawn by the
-    cottonwood kept low; on page 7 junipers), about one
-    plant every 7 m of bank near the road and thinning out to 500 m. Nothing stands in a bed. Until then the floor
-    between the mesas was one even sheet of scattered bushes (LEARNINGS G132).
+    beds, and a dusting of sand over the first few metres of each bank. Each bank is cut down to the sand, a quarter of
+    a metre at a narrow bed to two thirds at a wide one: the bank between the sand and the sun casts a shadow on the
+    sand at its foot, as wide as the sun's slant gives and as dark as the bushes' shadows. The painted scrub is cleared
+    from the beds. Painted standing (from above), it grows in every cell for the first three metres or so past each
+    bed's edge, mostly big; far off it grows thicker on the banks as their share of the ground. The scenery lines the
+    banks (`SceneryPlan.WashBrush`, finding a bed with `Landscape.WashMiddle`). First, a row of bushes in the two metres
+    at the sand's edge, one every 4 m of each bank near the road (every 8 m on page 7), gone by 260 m. Then creosote
+    half as big again as on the flats, and now and then a small tree (on page 8 mesquite, drawn by the cottonwood kept
+    low; on page 7 junipers), spread over a dozen metres, about one plant every 7 m of bank near the road and thinning
+    out to 500 m. Nothing stands in a bed. Until then the floor between the mesas was one even sheet of scattered
+    bushes (LEARNINGS G132).
     ![Page 8 from the high camera at 1,450 m before (top) and after, and the drone at 2,120 m](previews/washes.jpg)
+    ![The drone over page 8's wash at 2,120 m and page 7's at night at 3,150 m, before and after the banks' row and shadow](previews/washes136.jpg)
   - **River channel** (`LandDef.ChannelFrom`, `ChannelTo`, `ChannelTop`; page 9's Los Angeles River, 1,700 to 2,280 m,
     since 14 Dec 2026). The road runs down the river's concrete bed. Wherever the road is below the banks' height
     (`Landscape.ChannelDepth`) the land is a level bed 10 m out past the shoulder, past the drivable corridor, then a
