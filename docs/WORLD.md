@@ -416,13 +416,13 @@ kinds (`SceneryPlan.SaguaroKind`): young ones with no arms, one arm, two, old on
 drooping before it turns up, each arm leaving the trunk at its own height and its own way. There are no hedgerows, pole lines or bales. The roadside is
 bare red dirt with a creosote bush every 7 m or so, dry tufts, and at the fence line a saguaro or a juniper. Nothing
 tall grows on the panel camera's side of the road during the Panel Run. The saguaros are drawn by the game until there is
-a model (`Game/Saguaro.cs`), 4.6 to 8.4 m tall, sage green, twelve pleats round it (each a rounded crest and a sharp dark groove), the crests paler where the spines catch the light, the foot grey and corky, its skin matte (part 6). (Until 15 Dec 2026 it was olive, which the midday sun turned beige, with its ribs as faint lines; until 16 Dec it mirrored the blue sky like the base part, which turned a column slate grey, and its arms' rings turned a quarter at the elbow, winding the ribs into streaks.) `SceneryView` draws it instanced like the rest: whole near, and from 92 m a plain
+a model (`Game/Saguaro.cs`), 4.6 to 8.4 m tall, sage green, twelve pleats round it (each a rounded crest and a sharp dark groove), the crests paler where the spines catch the light, the foot grey and corky, its skin matte (part 6, `ComicMaterials.SetMatte`). (Until 15 Dec 2026 it was olive, which the midday sun turned beige, with its ribs as faint lines; until 16 Dec it mirrored the blue sky like the base part, which turned a column slate grey, and its arms' rings turned a quarter at the elbow, winding the ribs into streaks.) `SceneryView` draws it instanced like the rest: whole near, and from 92 m a plain
 eight-sided version whose ribs would be under a pixel.
 
 Los Angeles's palms (page 9, 14 Dec 2026) are Mexican fan palms drawn by the game (`Game/Palm.cs`), as the saguaros
 are: a slim trunk ringed with old leaf scars, swelling at the foot and leaning a little, a skirt of dead fronds hanging
 under the head, and a head of pleated fans, each frond on its own stalk, the young ones standing up, the old ones
-drooping. They come in three kinds (`SceneryPlan.PalmKind`): 12, 19 and 24 m, the short ones with the fullest heads and
+drooping, all matte as the saguaros are (until 16 Dec 2026 the trunks mirrored the sky and stood at dusk as pale lilac poles, like the street lamps'). They come in three kinds (`SceneryPlan.PalmKind`): 12, 19 and 24 m, the short ones with the fullest heads and
 skirts. They line the boulevard and stand in the yards; the owner's `palm_tree` model drew as shards at the boulevard's
 distance. Each is drawn in three versions: whole to 14 heights (3,280 triangles for the 19 m palm), then with fewer
 sides and fingers (1,200) to 45 heights, then distant (244): a four-sided trunk, a one-band skirt and two-fingered fans

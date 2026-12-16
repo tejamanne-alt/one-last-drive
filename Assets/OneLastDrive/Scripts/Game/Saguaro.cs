@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using OneLastDrive.Game.Rendering;
 using UnityEngine;
 
 namespace OneLastDrive.Game
@@ -19,10 +20,9 @@ namespace OneLastDrive.Game
         // beige in the midday sun (#AE9D77 lit, preview, 15 Dec 2026: "the plain pale saguaro"). The ribs' crests a little
         // paler, where the spines catch the light; the foot grey and corky, as an old one's is. The teal, and the slate
         // grey this green still went on its shaded side, was the sky in its skin: as the base part (0) it mirrored the
-        // sky at grazing angles, and a column is grazing across most of its width. It is part 6, matte as the land
-        // (ComicLight's OLD_Material; preview, page 8 at 3,000 m, 16 Dec 2026: grey posts among green bushes). Matte,
-        // the warm sun alone drew this green a plastic yellow-olive (#55742C lit), so it has a little more blue: sage.
-        private const float PartMatte = 6f;
+        // sky at grazing angles, and a column is grazing across most of its width. It is matte now (ComicMaterials.SetMatte;
+        // preview, page 8 at 3,000 m, 16 Dec 2026: grey posts among green bushes). Matte, the warm sun alone drew this
+        // green a plastic yellow-olive (#55742C lit), so it has a little more blue: sage.
         private static readonly Color Green = new Color(0.27f, 0.38f, 0.25f), Groove = new Color(0.15f, 0.2f, 0.13f),
             Crown = new Color(0.5f, 0.5f, 0.32f), Spines = new Color(0.5f, 0.53f, 0.36f), Cork = new Color(0.4f, 0.36f, 0.29f);
 
@@ -74,9 +74,7 @@ namespace OneLastDrive.Game
             var mesh = new Mesh { name = name };
             mesh.SetVertices(v);
             mesh.SetColors(c);
-            var parts = new List<Vector2>(v.Count);
-            for (int i = 0; i < v.Count; i++) parts.Add(new Vector2(PartMatte, 0f));
-            mesh.SetUVs(1, parts);
+            ComicMaterials.SetMatte(mesh);
             mesh.SetTriangles(t, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();

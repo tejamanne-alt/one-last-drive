@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using OneLastDrive.Game.Rendering;
 using UnityEngine;
 
 namespace OneLastDrive.Game
@@ -102,6 +103,7 @@ namespace OneLastDrive.Game
             var mesh = new Mesh { name = name };
             mesh.SetVertices(v);
             mesh.SetColors(c);
+            ComicMaterials.SetMatte(mesh);    // bark and fronds, not paint: as the base the trunk was a pale lilac pole
             mesh.SetTriangles(t, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();

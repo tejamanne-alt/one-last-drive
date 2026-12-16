@@ -202,9 +202,9 @@ def palm(kind="palm_fan", lod=0):
     return v, n, np.clip(np.array(c), 0, 1), t
 
 
-def write(out_dir, name, model, part=0.0):
+def write(out_dir, name, model):
     """One model, or its versions (whole, ".LOD1", ".LOD2") tagged as bake_models.py tags them (lod * 10), so
-    render_look.py picks them by distance as SceneryView does."""
+    render_look.py picks them by distance as SceneryView does; all matte (part 6), as ComicMaterials.SetMatte."""
     versions = model if isinstance(model, list) else [model]
     rows = []
     for lod, (v, n, c, t) in enumerate(versions):
@@ -212,7 +212,7 @@ def write(out_dir, name, model, part=0.0):
             # Unity's winding is clockwise seen from the front; bake_models.py hands over Blender's (counter-clockwise)
             # with x mirrored, which is the same thing, so hand Unity's triangles over as they are.
             for i in tri:
-                rows.append((*v[i], *n[i], *c[i], 0.0, 0.0, part, 0.0, lod * 10.0, 0.0, 0.0))
+                rows.append((*v[i], *n[i], *c[i], 0.0, 0.0, 6.0, 0.0, lod * 10.0, 0.0, 0.0))
     with open(os.path.join(out_dir, name + ".bin"), "wb") as fh:
         fh.write(struct.pack("<i", len(rows)))
         for r in rows:
@@ -228,4 +228,4 @@ if __name__ == "__main__":
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     for name in sys.argv[2:] or MODELS:
-        write(out, name, MODELS[name](), 6.0 if name in KINDS else 0.0)    # a saguaro matte, as Saguaro.PartMatte
+        write(out, name, MODELS[name]())
