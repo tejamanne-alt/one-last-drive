@@ -75,9 +75,13 @@ float3 OLD_PaintWater(float3 wp, float3 uv, float3 cam, float t)
     float bank = smoothstep(0.3, 0.5, abs(uv.x - 0.5)) * (1.0 - _Sea);
     float3 body = lerp(_Deep.rgb, _Shallow.rgb, bank);
     float3 col = lerp(body, sky, fres * (1.0 - bank * 0.6));
-    // The sun's glints on the ripples.
+    // The sun's glints on the ripples: the sun's disc mirrored, gone as it is lost in cloud (_OLD_SunSoft; the sky's
+    // own mirror above carries its light then). Page 3's rain deck asks for "broad highlights, no glints", and the
+    // Mississippi still drew a clear sun's glints, scattered white flecks beside the bridge (drone, 15 Dec 2026).
+    // (Spread as broad as ComicLight spreads a highlight, it lit the whole river from above and showed the ripples'
+    // noise as a grid of blocks.)
     float3 L = normalize(_OLD_SunTowardC.xyz + float3(0.0, 0.0001, 0.0));
-    float glint = pow(saturate(dot(R, L)), 160.0) * _OLD_SunTowardC.w;
+    float glint = pow(saturate(dot(R, L)), 160.0) * _OLD_SunTowardC.w * (1.0 - smoothstep(0.1, 0.4, _OLD_SunSoft));
     col += _OLD_SunColC.rgb * glint * 2.2;
     // The surf, lit by the sky and the low sun.
     float surf = _Sea * OLD_Surf((0.5 - abs(uv.x - 0.5)) * 2.0 * uv.z, uv.y, t);

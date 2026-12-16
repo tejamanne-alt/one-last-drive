@@ -214,10 +214,14 @@ On tight bends:
   - `Game/WaterView.cs` draws the water: the river's surface (`RiverDef.Surface`, smoothed along its line) at its
     level, with `ComicWater.shader`. How it is painted is `ComicWaterPaint.cginc`'s, which the look preview draws too
     (`tools/preview/look/water.hlsl`; before 14 Dec 2026 the preview drew no water at all). It mirrors the sky toward
-    the horizon over a brown-green body, with ripples running downstream, sun glints, and paler water by the banks. The
-    ripples are measured in metres, the same size on every river (the Vermilion's, about 1.9 m across and 1.7 m
-    along), and fade where one would be smaller than a pixel, leaving long soft swells. Laid by the river's width, page
-    3's Mississippi ran them 100 m across and streaked like a ploughed field. The water is fogged as the land is.
+    the horizon over a brown-green body, with ripples running downstream, sun glints, and paler water by the banks.
+    The glints fade as the sun is lost in cloud (`_OLD_SunSoft`), so page 3's river under the rain deck has none
+    ([G105](LEARNINGS.md)). The ripples are measured in metres, the same size on every river (the Vermilion's, about
+    1.9 m across and 1.7 m along), and fade where one would be smaller than a pixel, leaving long soft swells. Laid by
+    the river's width, page 3's Mississippi ran them 100 m across and streaked like a ploughed field. The water is
+    fogged as the land is.
+
+    ![Page 3's river beside the truss from the drone at 3,100 m, white glints under the rain deck before G105, and after](previews/river_glints.jpg)
   - Tested by `CoreTests.Page2sRiverRunsUnderTheThirdHairpinAndNothingStandsInIt`, the land-slope test and
     `CoreTests.Page3EndsLookingThroughTheTrussOverTheRiver` (the water behind the panel's car, the bluffs past it).
 - **Bridges** (`LevelDef.Bridges`, `BridgeDef`, `LevelKit.Bridge`; since 30 Nov 2026, page 1's Skyway over the

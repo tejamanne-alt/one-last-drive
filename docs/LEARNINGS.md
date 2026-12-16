@@ -1195,6 +1195,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* measure how big a thing looks by what it is seen at: a standing thing by the pixel's width, not by how far the pixel stretches over the ground beneath it.
 - *Covers:* the painted scrub on pages 7, 8 and 9. Seen in the preview: page 8 from 7 m at its nearest outcrop at 470 m (the pads gone); page 8's trackside at 2,470 m and drone at 2,560 m, page 9's trackside at 3,560 m and page 7's drone at 3,000 m, all unchanged; page 9's drone at 400 m, three small bushes at its far edge now their share of the ground. `check_ground.sh` and `check_unity_shaders.py`: compile. Not yet seen in Unity: page 8's outcrops from near the ground, and its Trackside shot.
 
+**G105. Under page 3's rain deck, the Mississippi drew a clear sun's glints (15 Dec 2026).**
+- *What:* page 3's drone over the bridge at 3,100 m: white flecks scattered over the brown river beside the truss, under a sky with no sun in it. Page 3's light says the sun is lost in the rain deck, "broad highlights, no glints" (`LookPreset.SunSoft` 0.5).
+- *Why:* the land, cars and props take their highlight's breadth from `_OLD_SunSoft` (`ComicLight.cginc`), but the water's glint (`ComicWaterPaint.cginc`) was the sun's disc mirrored in every ripple whatever the sky.
+- *Fix:* the glint fades out as the sun is lost in cloud, gone from a `SunSoft` of 0.4 up; the sky's own mirror over the water carries the light then. Spreading the glint as broad as `ComicLight` spreads a highlight was tried first: it lit the whole river from above and showed the ripples' noise as a grid of blocks.
+- *Rule:* a light that one shader softens in cloud, every shader that draws it softens too.
+- *Covers:* the water under a cloud deck: page 3 (`SunSoft` 0.5) and page 4 (0.6, which has no river). Clear-sky water, `SunSoft` 0, is unchanged. Seen in the preview: page 3's drone at 3,100 m (the flecks gone, the river one calm surface) and its panel through the truss (unchanged). `check_ground.sh` and `check_unity_shaders.py`: compile. Not yet seen in Unity: page 3's river from the bridge and from the drone.
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.
