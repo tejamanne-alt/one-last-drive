@@ -1,0 +1,2 @@
+[LookCapture] 1 shots at 1920x886, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/lens133/base_p6/frames
+[LookCapture] done: 0 frames, 0 failed

@@ -1,0 +1,213 @@
+[BoostDiag] f=0 s=1705.0 v=9.7 boosting=True
+[BoostDiag] f=15 s=1712.1 v=18.4 boosting=True
+[BoostDiag] f=30 s=1723.4 v=26.3 boosting=True
+[BoostDiag] f=45 s=1738.4 v=33.4 boosting=True
+[BoostDiag] f=60 s=1756.7 v=39.5 boosting=True
+[BoostDiag] f=75 s=1777.9 v=44.9 boosting=True
+[BoostDiag] f=90 s=1801.5 v=49.4 boosting=True
+[ShotTrack] LongLens_1820 in0 f=101 s=1820.2 x=0.5000 y=0.4800 dy=0.1336 dx=0.0000 onScreen=True z=184.7
+[ShotTrack] LongLens_1820 in1 f=102 s=1821.9 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=182.9
+[ShotTrack] LongLens_1820 in2 f=103 s=1823.7 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=181.2
+[ShotTrack] LongLens_1820 in3 f=104 s=1825.5 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=179.4
+[BoostDiag] f=105 s=1827.2 v=53.2 boosting=True
+[ShotTrack] LongLens_1820 in4 f=105 s=1827.2 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=177.7
+[ShotTrack] LongLens_1820 in5 f=106 s=1829.0 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=175.9
+[ShotTrack] LongLens_1820 in6 f=107 s=1830.8 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=174.1
+[ShotTrack] LongLens_1820 in7 f=108 s=1832.6 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=172.3
+[ShotTrack] LongLens_1820 in8 f=109 s=1834.4 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=170.5
+[ShotTrack] LongLens_1820 in9 f=110 s=1836.2 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=168.7
+[ShotTrack] LongLens_1820 in10 f=111 s=1838.0 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=166.9
+[ShotTrack] LongLens_1820 in11 f=112 s=1839.9 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=165.1
+[ShotTrack] LongLens_1820 in12 f=113 s=1841.7 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=163.2
+[ShotTrack] LongLens_1820 in13 f=114 s=1843.5 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=161.4
+[ShotTrack] LongLens_1820 in14 f=115 s=1845.4 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=159.6
+[ShotDiag] LongLens_1820_15 k=0.15 s=1847.2 carPx=17072 box=(877,386)-(1042,515) boxShare=0.013 hidden=0.019 roadAhead=True roadAheadPx=(1163,566) file=L3_1700_LongLens_1820_15.png
+[ShotTrack] LongLens_1820 in15 f=116 s=1847.2 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=157.7
+[ShotTrack] LongLens_1820 in16 f=117 s=1849.1 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=155.9
+[ShotTrack] LongLens_1820 in17 f=118 s=1851.0 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=154.0
+[ShotTrack] LongLens_1820 in18 f=119 s=1852.8 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=152.1
+[BoostDiag] f=120 s=1854.7 v=56.4 boosting=True
+[ShotTrack] LongLens_1820 in19 f=120 s=1854.7 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=150.2
+[ShotTrack] LongLens_1820 in20 f=121 s=1856.6 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=148.4
+[ShotTrack] LongLens_1820 in21 f=122 s=1858.5 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=146.5
+[ShotTrack] LongLens_1820 in22 f=123 s=1860.4 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=144.6
+[ShotTrack] LongLens_1820 in23 f=124 s=1862.3 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=142.7
+[ShotTrack] LongLens_1820 in24 f=125 s=1864.2 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=140.8
+[ShotTrack] LongLens_1820 in25 f=126 s=1866.1 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=138.9
+[ShotTrack] LongLens_1820 in26 f=127 s=1868.0 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=136.9
+[ShotTrack] LongLens_1820 in27 f=128 s=1870.0 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=135.0
+[ShotTrack] LongLens_1820 in28 f=129 s=1871.9 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=133.1
+[ShotTrack] LongLens_1820 in29 f=130 s=1873.8 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=131.1
+[ShotTrack] LongLens_1820 in30 f=131 s=1875.8 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=129.2
+[ShotTrack] LongLens_1820 in31 f=132 s=1877.7 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=127.3
+[ShotTrack] LongLens_1820 in32 f=133 s=1879.7 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=125.3
+[ShotTrack] LongLens_1820 in33 f=134 s=1881.7 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=123.3
+[BoostDiag] f=135 s=1883.6 v=59.1 boosting=True
+[ShotTrack] LongLens_1820 in34 f=135 s=1883.6 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=121.4
+[ShotTrack] LongLens_1820 in35 f=136 s=1885.6 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=119.4
+[ShotTrack] LongLens_1820 in36 f=137 s=1887.6 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=117.4
+[ShotTrack] LongLens_1820 in37 f=138 s=1889.6 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=115.5
+[ShotTrack] LongLens_1820 in38 f=139 s=1891.5 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=113.5
+[ShotTrack] LongLens_1820 in39 f=140 s=1893.5 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=111.5
+[ShotTrack] LongLens_1820 in40 f=141 s=1895.5 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=109.5
+[ShotTrack] LongLens_1820 in41 f=142 s=1897.5 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=107.5
+[ShotTrack] LongLens_1820 in42 f=143 s=1899.5 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=105.5
+[ShotTrack] LongLens_1820 in43 f=144 s=1901.6 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=103.5
+[ShotTrack] LongLens_1820 in44 f=145 s=1903.6 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=101.5
+[ShotTrack] LongLens_1820 in45 f=146 s=1905.6 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=99.4
+[ShotTrack] LongLens_1820 in46 f=147 s=1907.6 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=97.4
+[ShotTrack] LongLens_1820 in47 f=148 s=1909.7 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=95.4
+[ShotTrack] LongLens_1820 in48 f=149 s=1911.7 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=93.4
+[BoostDiag] f=150 s=1913.7 v=61.2 boosting=True
+[ShotTrack] LongLens_1820 in49 f=150 s=1913.7 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=91.3
+[ShotTrack] LongLens_1820 in50 f=151 s=1915.8 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=89.3
+[ShotTrack] LongLens_1820 in51 f=152 s=1917.8 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=87.2
+[ShotDiag] LongLens_1820_50 k=0.50 s=1919.9 carPx=16972 box=(877,385)-(1042,517) boxShare=0.013 hidden=0.002 roadAhead=True roadAheadPx=(1196,631) file=L3_1700_LongLens_1820_50.png
+[ShotTrack] LongLens_1820 in52 f=153 s=1919.9 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=85.2
+[ShotTrack] LongLens_1820 in53 f=154 s=1921.9 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=83.1
+[ShotTrack] LongLens_1820 in54 f=155 s=1924.0 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=81.1
+[ShotTrack] LongLens_1820 in55 f=156 s=1926.1 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=79.0
+[ShotTrack] LongLens_1820 in56 f=157 s=1928.1 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=77.0
+[ShotTrack] LongLens_1820 in57 f=158 s=1930.2 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=74.9
+[ShotTrack] LongLens_1820 in58 f=159 s=1932.3 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=72.8
+[ShotTrack] LongLens_1820 in59 f=160 s=1934.3 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=70.7
+[ShotTrack] LongLens_1820 in60 f=161 s=1936.4 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=68.7
+[ShotTrack] LongLens_1820 in61 f=162 s=1938.5 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=66.6
+[ShotTrack] LongLens_1820 in62 f=163 s=1940.6 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=64.5
+[ShotTrack] LongLens_1820 in63 f=164 s=1942.7 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=62.4
+[BoostDiag] f=165 s=1944.7 v=62.2 boosting=True
+[ShotTrack] LongLens_1820 in64 f=165 s=1944.7 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=60.4
+[ShotTrack] LongLens_1820 in65 f=166 s=1946.8 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=58.3
+[ShotTrack] LongLens_1820 in66 f=167 s=1948.9 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=56.2
+[ShotTrack] LongLens_1820 in67 f=168 s=1950.9 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=54.2
+[ShotTrack] LongLens_1820 in68 f=169 s=1953.0 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=52.1
+[ShotTrack] LongLens_1820 in69 f=170 s=1954.9 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=50.2
+[ShotTrack] LongLens_1820 in70 f=171 s=1956.9 x=0.5000 y=0.4800 dy=0.0000 dx=0.0000 onScreen=True z=48.2
+[ShotTrack] LongLens_1820 in71 f=172 s=1958.8 x=0.5000 y=0.4795 dy=-0.0006 dx=0.0000 onScreen=True z=46.3
+[ShotTrack] LongLens_1820 in72 f=173 s=1960.8 x=0.5000 y=0.4786 dy=-0.0009 dx=0.0000 onScreen=True z=44.4
+[ShotTrack] LongLens_1820 in73 f=174 s=1962.8 x=0.5000 y=0.4776 dy=-0.0010 dx=0.0000 onScreen=True z=42.5
+[ShotTrack] LongLens_1820 in74 f=175 s=1964.7 x=0.5000 y=0.4766 dy=-0.0010 dx=0.0000 onScreen=True z=40.6
+[ShotTrack] LongLens_1820 in75 f=176 s=1966.6 x=0.5000 y=0.4755 dy=-0.0011 dx=0.0000 onScreen=True z=38.7
+[ShotTrack] LongLens_1820 in76 f=177 s=1968.4 x=0.5000 y=0.4743 dy=-0.0012 dx=0.0000 onScreen=True z=36.9
+[ShotTrack] LongLens_1820 in77 f=178 s=1970.3 x=0.5000 y=0.4730 dy=-0.0013 dx=0.0000 onScreen=True z=35.1
+[ShotTrack] LongLens_1820 in78 f=179 s=1972.1 x=0.5000 y=0.4716 dy=-0.0014 dx=0.0000 onScreen=True z=33.4
+[BoostDiag] f=180 s=1973.9 v=53.8 boosting=True
+[ShotTrack] LongLens_1820 in79 f=180 s=1973.9 x=0.5000 y=0.4700 dy=-0.0015 dx=0.0000 onScreen=True z=31.7
+[ShotTrack] LongLens_1820 after0 f=181 s=1975.6 x=0.5000 y=0.3466 dy=-0.1235 dx=0.0000 onScreen=True z=7.8
+[ShotTrack] LongLens_1820 after1 f=182 s=1977.3 x=0.5000 y=0.3468 dy=0.0002 dx=0.0000 onScreen=True z=7.8
+[ShotTrack] LongLens_1820 after2 f=183 s=1979.1 x=0.5000 y=0.3475 dy=0.0008 dx=0.0000 onScreen=True z=7.8
+[ShotTrack] LongLens_1820 after3 f=184 s=1980.7 x=0.5000 y=0.3477 dy=0.0001 dx=0.0000 onScreen=True z=7.8
+[ShotTrack] LongLens_1820 after4 f=185 s=1982.4 x=0.5000 y=0.3484 dy=0.0007 dx=0.0000 onScreen=True z=7.8
+[ShotTrack] LongLens_1820 after5 f=186 s=1984.1 x=0.5000 y=0.3495 dy=0.0011 dx=0.0000 onScreen=True z=7.8
+[ShotTrack] LongLens_1820 after6 f=187 s=1985.7 x=0.5000 y=0.3479 dy=-0.0015 dx=0.0000 onScreen=True z=7.8
+[ShotTrack] LongLens_1820 after7 f=188 s=1987.3 x=0.5000 y=0.3431 dy=-0.0048 dx=0.0000 onScreen=True z=7.8
+[ShotTrack] LongLens_1820 after8 f=189 s=1988.9 x=0.5000 y=0.3451 dy=0.0019 dx=0.0000 onScreen=True z=7.8
+[ShotTrack] LongLens_1820 after9 f=190 s=1990.5 x=0.5000 y=0.3477 dy=0.0026 dx=0.0000 onScreen=True z=7.9
+[ShotTrack] LongLens_1820 after10 f=191 s=1992.1 x=0.5000 y=0.3452 dy=-0.0025 dx=0.0000 onScreen=True z=7.9
+[ShotTrack] LongLens_1820 after11 f=192 s=1993.6 x=0.5000 y=0.3438 dy=-0.0014 dx=0.0000 onScreen=True z=7.9
+[ShotTrack] LongLens_1820 after12 f=193 s=1995.2 x=0.5000 y=0.3450 dy=0.0012 dx=0.0000 onScreen=True z=7.9
+[ShotTrack] LongLens_1820 after13 f=194 s=1996.7 x=0.5000 y=0.3456 dy=0.0005 dx=0.0000 onScreen=True z=7.9
+[BoostDiag] f=195 s=1998.2 v=45.2 boosting=True
+[ShotTrack] LongLens_1820 after14 f=195 s=1998.2 x=0.5000 y=0.3478 dy=0.0023 dx=0.0000 onScreen=True z=7.9
+[ShotTrack] LongLens_1820 after15 f=196 s=1999.7 x=0.5000 y=0.3475 dy=-0.0004 dx=0.0000 onScreen=True z=7.9
+[ShotTrack] LongLens_1820 after16 f=197 s=2001.2 x=0.5000 y=0.3452 dy=-0.0023 dx=0.0000 onScreen=True z=7.9
+[ShotTrack] LongLens_1820 after17 f=198 s=2002.6 x=0.5000 y=0.3443 dy=-0.0009 dx=0.0000 onScreen=True z=7.9
+[ShotTrack] LongLens_1820 after18 f=199 s=2004.1 x=0.5000 y=0.3436 dy=-0.0008 dx=0.0000 onScreen=True z=7.9
+[ShotTrack] LongLens_1820 after19 f=200 s=2005.5 x=0.5000 y=0.3435 dy=0.0000 dx=0.0000 onScreen=True z=7.9
+[ShotTrack] LongLens_1820 after20 f=201 s=2007.0 x=0.5000 y=0.3436 dy=0.0001 dx=0.0000 onScreen=True z=7.9
+[ShotTrack] LongLens_1820 after21 f=202 s=2008.4 x=0.5000 y=0.3444 dy=0.0008 dx=0.0000 onScreen=True z=8.0
+[ShotTrack] LongLens_1820 after22 f=203 s=2009.8 x=0.5000 y=0.3464 dy=0.0020 dx=0.0000 onScreen=True z=8.0
+[ShotTrack] LongLens_1820 after23 f=204 s=2011.2 x=0.5000 y=0.3463 dy=-0.0001 dx=0.0000 onScreen=True z=8.0
+[ShotTrack] LongLens_1820 after24 f=205 s=2012.6 x=0.5000 y=0.3457 dy=-0.0005 dx=0.0000 onScreen=True z=8.0
+[ShotTrack] LongLens_1820 after25 f=206 s=2014.0 x=0.5000 y=0.3452 dy=-0.0006 dx=0.0000 onScreen=True z=8.0
+[ShotTrack] LongLens_1820 after26 f=207 s=2015.3 x=0.5000 y=0.3445 dy=-0.0007 dx=0.0000 onScreen=True z=8.0
+[ShotTrack] LongLens_1820 after27 f=208 s=2016.7 x=0.5000 y=0.3444 dy=-0.0001 dx=0.0000 onScreen=True z=8.0
+[ShotTrack] LongLens_1820 after28 f=209 s=2018.0 x=0.5000 y=0.3457 dy=0.0013 dx=0.0000 onScreen=True z=8.0
+[BoostDiag] f=210 s=2019.3 v=38.8 boosting=True
+[ShotTrack] LongLens_1820 after29 f=210 s=2019.3 x=0.5000 y=0.3457 dy=0.0000 dx=0.0000 onScreen=True z=8.0
+[ShotTrack] LongLens_1820 after30 f=211 s=2020.6 x=0.5000 y=0.3427 dy=-0.0030 dx=0.0000 onScreen=True z=8.0
+[BoostDiag] f=225 s=2037.4 v=35.9 boosting=True
+[BoostDiag] f=240 s=2055.8 v=39.7 boosting=True
+[BoostDiag] f=255 s=2077.0 v=45.0 boosting=True
+[BoostDiag] f=270 s=2100.7 v=49.5 boosting=True
+[BoostDiag] f=285 s=2126.5 v=53.3 boosting=True
+[BoostDiag] f=300 s=2154.0 v=56.5 boosting=True
+[BoostDiag] f=315 s=2182.9 v=59.1 boosting=True
+[BoostDiag] f=330 s=2213.0 v=61.3 boosting=True
+[BoostDiag] f=345 s=2244.1 v=63.0 boosting=True
+[BoostDiag] f=360 s=2276.0 v=64.3 boosting=True
+[BoostDiag] f=375 s=2308.4 v=65.2 boosting=True
+[BoostDiag] f=390 s=2341.2 v=65.9 boosting=True
+[BoostDiag] f=405 s=2374.2 v=66.4 boosting=True
+[BoostDiag] f=420 s=2407.6 v=67.1 boosting=True
+[BoostDiag] f=435 s=2441.3 v=67.7 boosting=True
+[BoostDiag] f=450 s=2475.3 v=68.2 boosting=True
+[BoostDiag] f=465 s=2509.6 v=68.6 boosting=True
+[BoostDiag] f=480 s=2543.9 v=68.9 boosting=True
+[BoostDiag] f=495 s=2578.5 v=69.2 boosting=True
+[BoostDiag] f=510 s=2613.1 v=69.4 boosting=True
+[BoostDiag] f=525 s=2647.9 v=69.5 boosting=True
+[BoostDiag] f=540 s=2682.7 v=69.7 boosting=True
+[BoostDiag] f=555 s=2716.1 v=65.4 boosting=True
+[BoostDiag] f=570 s=2749.0 v=66.3 boosting=True
+[BoostDiag] f=585 s=2782.4 v=67.0 boosting=True
+[BoostDiag] f=600 s=2816.0 v=67.7 boosting=True
+[BoostDiag] f=615 s=2850.0 v=68.2 boosting=True
+[BoostDiag] f=630 s=2884.2 v=68.6 boosting=True
+[BoostDiag] f=645 s=2918.6 v=68.9 boosting=True
+[BoostDiag] f=660 s=2953.1 v=69.2 boosting=True
+[BoostDiag] f=675 s=2987.7 v=67.2 boosting=True
+[BoostDiag] f=690 s=3019.6 v=64.2 boosting=True
+[BoostDiag] f=705 s=3051.6 v=62.6 boosting=False
+[BoostDiag] f=720 s=3082.2 v=60.2 boosting=False
+[BoostDiag] f=735 s=3111.3 v=56.1 boosting=False
+[BoostDiag] f=750 s=3138.2 v=51.3 boosting=False
+[BoostDiag] f=765 s=3162.6 v=46.5 boosting=False
+[BoostDiag] f=780 s=3184.6 v=41.8 boosting=False
+[BoostDiag] f=795 s=3204.2 v=36.9 boosting=False
+[BoostDiag] f=810 s=3221.4 v=32.0 boosting=False
+[BoostDiag] f=825 s=3236.2 v=27.9 boosting=False
+[BoostDiag] f=840 s=3250.2 v=26.6 boosting=False
+[BoostDiag] f=855 s=3263.5 v=27.3 boosting=True
+[BoostDiag] f=870 s=3279.0 v=34.2 boosting=True
+[BoostDiag] f=885 s=3297.7 v=40.3 boosting=True
+[BoostDiag] f=900 s=3319.3 v=45.5 boosting=True
+[BoostDiag] f=915 s=3343.2 v=50.0 boosting=True
+[BoostDiag] f=930 s=3369.2 v=53.7 boosting=True
+[BoostDiag] f=945 s=3396.9 v=56.8 boosting=True
+[BoostDiag] f=960 s=3426.0 v=59.4 boosting=True
+[BoostDiag] f=975 s=3456.2 v=61.5 boosting=True
+[BoostDiag] f=990 s=3487.4 v=63.2 boosting=True
+[BoostDiag] f=1005 s=3519.4 v=64.6 boosting=True
+[BoostDiag] f=1020 s=3551.9 v=65.7 boosting=True
+[BoostDiag] f=1035 s=3585.0 v=66.6 boosting=True
+[BoostDiag] f=1050 s=3616.4 v=60.4 boosting=True
+[BoostDiag] f=1065 s=3647.0 v=62.0 boosting=True
+[BoostDiag] f=1080 s=3678.4 v=63.4 boosting=True
+[BoostDiag] f=1095 s=3710.4 v=64.6 boosting=True
+[BoostDiag] f=1110 s=3742.9 v=65.7 boosting=True
+[BoostDiag] f=1125 s=3776.0 v=66.6 boosting=True
+[BoostDiag] f=1140 s=3809.5 v=67.3 boosting=True
+[BoostDiag] f=1155 s=3843.3 v=67.9 boosting=True
+[BoostDiag] f=1170 s=3877.3 v=68.3 boosting=True
+[BoostDiag] f=1185 s=3911.6 v=68.7 boosting=True
+[BoostDiag] f=1200 s=3946.0 v=69.0 boosting=True
+[BoostDiag] f=1215 s=3980.6 v=69.2 boosting=True
+[BoostDiag] f=1230 s=4015.3 v=69.4 boosting=True
+[BoostDiag] f=1245 s=4050.0 v=69.5 boosting=True
+[BoostDiag] f=1260 s=4084.8 v=69.7 boosting=True
+[BoostDiag] f=1275 s=4119.6 v=69.8 boosting=True
+[BoostDiag] f=1290 s=4154.5 v=69.8 boosting=True
+[BoostDiag] f=1305 s=4189.4 v=69.9 boosting=True
+[BoostDiag] f=1320 s=4224.4 v=69.9 boosting=True
+[BoostDiag] f=1335 s=4259.3 v=70.0 boosting=True
+[BoostDiag] f=1350 s=4294.3 v=70.0 boosting=True
+[BoostDiag] f=1365 s=4327.7 v=64.3 boosting=False
+[BoostDiag] f=1380 s=4359.0 v=61.2 boosting=False
+[BoostDiag] f=1395 s=4389.1 v=59.6 boosting=False
+[BoostDiag] f=1410 s=4418.5 v=58.2 boosting=False
+[BoostDiag] f=1425 s=4447.1 v=55.6 boosting=False
+[BoostDiag] f=1440 s=4473.7 v=50.8 boosting=False
+[BoostDiag] f=1455 s=4497.9 v=46.1 boosting=False
+[BoostDiag] f=1470 s=4519.5 v=40.6 boosting=False
+[BoostDiag] f=1485 s=4538.4 v=35.2 boosting=False
