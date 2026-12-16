@@ -303,7 +303,7 @@ public class PlaythroughTests
             last = ms;
             if (shot == null) return;
             float k = (sim.Time - from) / MathX.Max(0.5f, shot.Seconds);
-            if (k >= 1f || sim.InPanelRun)
+            if (k >= 1f || sim.InPanelRun || ShotCamera.Over(shot, spot, body.Position))
             {
                 string name = $"{shot.Kind} at {shot.MainS:0} m";
                 string fixedCam = ShotCamera.Cuts(shot.Kind) && shot.Kind != ShotKind.LookBack ? $", camera {spot.Y - startY:0.0} m over the car at the start" : "";
@@ -352,6 +352,43 @@ public class PlaythroughTests
         _out.WriteLine($"page {n}: {r.Sim.Outcome}, {seen} of {def.Shots.Count} shots seen");
         Assert.Equal(def.Shots.Count, seen);
         Assert.Empty(failed);
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(6)]
+    public void LongLensHoldsAFastCar(int n)
+    {
+        // Each long lens placed for a car boosting flat out (70 m/s, twice the robot) up the middle of the road: the car
+        // stays whole in the frame and in sight over the land and props until the shot is over, early once the car is
+        // nearer than the lens holds it (ShotCamera.Over). Boosting through page 3's toll as the prompt asks, the car
+        // would have reached the lens behind the barricade inside the shot's seconds (16 Dec 2026).
+        const float speed = 70f;
+        var def = LevelRegistry.Build(n);
+        var land = new Landscape(def);
+        var sim = new LevelSim(def, LevelRegistry.StartRun(n));
+        var main = sim.Track.Main;
+        int shots = 0;
+        foreach (var sh in def.Shots)
+        {
+            if (sh.Kind != ShotKind.LongLens) continue;
+            shots++;
+            var spot = ShotCamera.Spot(sim, sh, sh.MainS, speed, land.Height);
+            float t = 0f;
+            for (; t < sh.Seconds; t += 1f / 60f)
+            {
+                float s = sh.MainS + speed * t;
+                var car = main.WorldAt(s, 0f, 0f);
+                if (ShotCamera.Over(sh, spot, car)) break;
+                ShotCamera.Pose(sh, spot, t / sh.Seconds, car, 0f, out var eye, out var look, out float fov);
+                var target = car + System.Numerics.Vector3.UnitY * 0.7f;
+                float dist = System.Numerics.Vector3.Distance(eye, target);
+                Assert.True(MathX.Atan2(2.6f, dist) * MathX.Rad2Deg < 0.95f * fov * 0.5f, $"page {n} {sh.Kind} at {sh.MainS:0}: the car overfills the frame at {s:0} m, {dist:0} m off, lens {fov:0.0}");
+                Assert.True(ShotCamera.Needed(target, eye, land.Height, sim.NearbyObstacles(s, 200f), 0f) <= eye.Y, $"page {n} {sh.Kind} at {sh.MainS:0}: the car is hidden at {s:0} m");
+            }
+            _out.WriteLine($"page {n} {sh.Kind} at {sh.MainS:0} m at {speed} m/s: over after {t:0.00} of {sh.Seconds} s, camera {spot.Y - main.WorldAt(sh.MainS, 0f, 0f).Y:0.0} m over the car at the start");
+        }
+        Assert.True(shots > 0);
     }
 
     private static bool Blocks(VehicleBody b, System.Numerics.Vector2 xz, float y) =>

@@ -46,7 +46,7 @@ while the player keeps driving. There are no shots during the Panel Run.
 | **Drone** | 24 m up, a little behind and beside the car, looking down on it and what's round it. |
 | **Crane** | Rises from 4 m up behind the car to 11.5 m, tilting down with it: the car 10 degrees under the middle of the frame, the road ahead above it. |
 | **Look-back** | Ahead of the car, looking back at it and what's behind it. |
-| **Long lens** | On the road ahead, as far as the car goes in the shot and 60 m more (at least 100 m): a 12-degree lens on the car coming. |
+| **Long lens** | On the road ahead, as far as the car goes in the shot and 60 m more (at least 100 m): a 12-degree lens on the car coming. Or at a marked spot (`AtS`, `AtD`, `Height`), as page 3's stands just behind the toll's barricade. |
 | **Low side** | Low on the right, 4.2 m out and 6.5 m back, looking up the road past the car. |
 | **Trackside** | A camera standing at a marked spot by the road (`AtS`, `AtD`, `Height` up, a `Fov` lens at its widest), turning to follow the car past it. |
 
@@ -57,7 +57,9 @@ verges' tall grass, 1.4 m of it from 0.5 to 5 m past the shoulders, while the ca
 switchbacks the grass hid all of the car but its roof (LEARNINGS G124). It closes in on a far car, showing
 at most `ShotDef.Frame` of height at it: 10 m by default, the car about a fifth of the frame's height. Page 2's river
 shot and page 5's forecourt show 22 m, to keep the scene round the car; page 9's last bend shows 14 m, to keep the
-Prelate rolling beyond the car.
+Prelate rolling beyond the car. A fixed camera's shot is over early once the car is nearer than its widest lens holds
+all of it (`ShotCamera.Over`, 31 m for a long lens). A long lens past a wall across the road would have to stand high
+to see the car up to it, so it stands just behind the wall instead (LEARNINGS C12).
 
 ## Fuel stops
 
@@ -228,14 +230,16 @@ tests, not played). The chase camera; the Stallion.
   the comic page after the level sees it carry on (LEARNINGS E16).
   ![Page 3's panel in the cloud preview, down the river past the bluffs](previews/page3_river.jpg)
 - **Rain** (`LevelDef.Wet`): the road's grip is down a sixth, so drifts start earlier. The view rains: thin grey
-  streaks round the camera (`DriveSession.Rain`). The "rain" light is a low grey sky with no sun to speak of, the far
+  streaks round the camera (`DriveSession.Rain`), farther out and bigger under a narrower lens so a long lens sees the
+  same fine streaks (`FitRain`, LEARNINGS C12). The "rain" light is a low grey sky with no sun to speak of, the far
   bank lost in the rain's haze and the colour drained. The road is wet (14 Dec 2026): dark glossy blacktop shining
   with the grey sky ahead, water standing in the tyre tracks and along the edges, the gravel and land darkened, and
   pools in the floodplain's furrows and hollows (RENDERING.md, "The land and the road").
 - **The toll:** the Rust Saints' barricade, four rusted vans across the road for the buses
   ([MODELS_NEEDED.md](MODELS_NEEDED.md)). The weak one in the middle is a junk roadblock (two hazard-striped jersey
   barriers, drums in the gap, planks crossed on posts, pallets behind, stacked tyres; LEARNINGS G70): BOOST through it. Their bikes
-  chase onto the bridge. A long lens holds on the barricade as you come.
+  chase onto the bridge. A long lens from just behind the barricade, 3 m up over it, holds on the car coming through
+  the dead, and cuts back 75 m short of it.
 - **The road eats itself** (`LevelDef.Collapse`, `CollapseDef`, `LevelSim.Collapse`):
   - Once the car is 80 m onto the bridge, the collapse runs along the deck behind it at 21 m/s (75 km/h), starting
     70 m back.

@@ -29,10 +29,13 @@ namespace OneLastDrive.Core
         /// A fixed camera's spot (long lens, trackside), worked out once as its shot starts, for a car at
         /// <paramref name="mainS"/> doing <paramref name="speed"/> m/s.
         /// <list type="bullet">
-        /// <item>A trackside camera stands at its marked spot (AtS, AtD, Height up).</item>
-        /// <item>A long lens stands on the road ahead, as far as the car goes in the shot and 60 m more (at least 100 m), so
-        /// the car is still far enough off at the end for the lens to hold all of it. It stood along the car's heading,
-        /// which on a bend put it in a hillside: page 6's lens saw the car half under a rise (Unity check, 12 Dec 2026).</item>
+        /// <item>A trackside camera stands at its marked spot (AtS, AtD, Height up), and so does a long lens given one.</item>
+        /// <item>Any other long lens stands on the road ahead, as far as the car goes in the shot and 60 m more (at least
+        /// 100 m), so the car is still far enough off at the end for the lens to hold all of it. It stood along the car's
+        /// heading, which on a bend put it in a hillside: page 6's lens saw the car half under a rise (Unity check, 12 Dec
+        /// 2026). Past a wall across the road it has to rise to see the car coming up to it: past page 3's toll it stood
+        /// 15 m up, looking down on the road with no sky in the frame (Unity check, 16 Dec 2026), so that one is given a
+        /// spot just behind the wall, which it then sees over from close by.</item>
         /// <item>Either rises until it sees the car over the land (<paramref name="land"/>) and everything standing on it,
         /// from anywhere across the road the car will drive in the shot: page 3's lens looked at the car through the toll's
         /// barricade of buses (the same check), and a car swerving for a gap in it would have gone behind one again.</item>
@@ -42,8 +45,9 @@ namespace OneLastDrive.Core
         {
             var main = sim.Track.Main;
             float run = MathX.Max(0f, speed) * sh.Seconds;
-            float eyeS = sh.Kind == ShotKind.Trackside ? sh.AtS : mainS + MathX.Max(100f, run + 60f);
-            Vector3 eye = sh.Kind == ShotKind.Trackside ? main.WorldAt(sh.AtS, sh.AtD, sh.Height) : main.WorldAt(eyeS, 0f, 1.6f);
+            bool marked = sh.Kind == ShotKind.Trackside || sh.AtS > 0f;
+            float eyeS = marked ? sh.AtS : mainS + MathX.Max(100f, run + 60f);
+            Vector3 eye = marked ? main.WorldAt(sh.AtS, sh.AtD, sh.Height) : main.WorldAt(eyeS, 0f, 1.6f);
             float lo = MathX.Min(mainS, eyeS), hi = MathX.Max(mainS + run, eyeS);
             var near = sim.NearbyObstacles(0.5f * (lo + hi), 0.5f * (hi - lo) + 30f);
             // The car's road through the shot every 6 m, in five lanes out to the verges (page 3's robot went round the
@@ -60,14 +64,34 @@ namespace OneLastDrive.Core
                 seen = (x, z) => land(x, z) + (main.Project(new Vector2(x, z), ref hint, out _, out float d)
                                                && MathX.Abs(d) > edge + 0.5f && MathX.Abs(d) < edge + 5f ? Grass : 0f);
             }
+            // (Not from where the shot is already over: nearer than the lens can hold the car.)
             int steps = 2 + (int)(run / 6f);
+            float over = Nearest(sh);
             for (int i = 0; i <= steps; i++)
                 for (int lane = -2; lane <= 2; lane++)
-                    need = MathX.Max(need, Needed(main.WorldAt(mainS + run * i / steps, wide * lane / 2f, 0.7f), eye,
-                                                  lane * lane <= 1 ? seen : land, near, Clear));
+                {
+                    Vector3 car = main.WorldAt(mainS + run * i / steps, wide * lane / 2f, 0.7f);
+                    if (Vector3.Distance(car, eye) >= over)
+                        need = MathX.Max(need, Needed(car, eye, lane * lane <= 1 ? seen : land, near, Clear));
+                }
             eye.Y = MathX.Min(need, eye.Y + 60f);
             return eye;
         }
+
+        /// <summary>
+        /// Whether a fixed camera's shot (long lens, trackside) is over before its seconds are: the car has come nearer
+        /// than the camera's widest lens holds all of it. Boosting through page 3's toll as the prompt asks, faster than
+        /// the robot, the car would reach the lens behind the barricade inside the shot's seconds (16 Dec 2026).
+        /// </summary>
+        public static bool Over(ShotDef sh, Vector3 spot, Vector3 car) => Vector3.Distance(spot, car) < Nearest(sh);
+
+        /// <summary>The nearest a fixed camera holds the car's reach (2.6 m from its middle) inside 0.8 of its widest
+        /// lens's half height: 31 m for a long lens. Any other shot follows the car and is never over early.</summary>
+        private static float Nearest(ShotDef sh) => sh.Kind == ShotKind.LongLens || sh.Kind == ShotKind.Trackside
+            ? 2.6f / (float)Math.Tan(0.4f * Widest(sh) * MathX.Deg2Rad) : 0f;
+
+        /// <summary>A fixed camera's widest lens, vertical degrees: a long lens is 12 at most, a trackside camera its Fov.</summary>
+        private static float Widest(ShotDef sh) => sh.Kind == ShotKind.LongLens ? 12f : sh.Fov;
 
         /// <summary>
         /// How high a camera standing over <paramref name="eye"/>'s place must be to see <paramref name="car"/> over the
@@ -176,9 +200,8 @@ namespace OneLastDrive.Core
                     return;
                 default:   // a fixed camera, turning to follow the car and closing in on it while it is far (ShotDef.Frame)
                     eye = spot; look = car + up * 0.8f;
-                    float widest = sh.Kind == ShotKind.LongLens ? 12f : sh.Fov;
                     float dist = Vector3.Distance(eye, look);
-                    fov = MathX.Clamp(2f * (float)Math.Atan(0.5f * sh.Frame / MathX.Max(1f, dist)) * MathX.Rad2Deg, 2f, widest);
+                    fov = MathX.Clamp(2f * (float)Math.Atan(0.5f * sh.Frame / MathX.Max(1f, dist)) * MathX.Rad2Deg, 2f, Widest(sh));
                     return;
             }
         }
