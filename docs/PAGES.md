@@ -629,7 +629,9 @@ tests, not played). The chase camera; the Stallion.
     waist-high timber railing on the far side with an iron lamp every 24 m (`BridgeFrame.Timber`; LEARNINGS G32).
   - Across the water, 110 to 150 m off, the pier's end platform, three sections wide, with the Ferris wheel (rusted:
     it doesn't turn) and the roller coaster on it, standing at the deck's height (`PropPlacement.Y`). At 16 m off the
-    road, where the game's drawn wheel stood, the model filled the frame.
+    road, where the game's drawn wheel stood, the model filled the frame. Its middle row runs on as a pier of its own
+    beside the road's, level at the platform's height, back to the bluff's foot. Frame 9 has it running off the
+    picture to the shore, and on its own the platform stood alone in the sea through the panel run (LEARNINGS G99).
   - The fishing boat waits off the end of the road, at the water line.
 - **The beach and the bluff** (14 Dec 2026; LEARNINGS G33): Santa Monica's beach runs 160 m from the water to the
   foot of the bluff (`RiverDef.Banks`, `ShoreRise`). It has dry rippled sand, a wrack line, wet sand that mirrors the
