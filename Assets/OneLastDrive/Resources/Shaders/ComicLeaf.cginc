@@ -18,6 +18,19 @@ float3 OLD_LeafAlbedo(float3 albedo)
     return g * g;
 }
 
+// A plant's shade toward its foot and its crown's heart (the vertex colour, r66_trees: 0.7 of its light at a grass
+// clump's foot in sRGB, under half in linear) as seen from above. Looked down on, a real clump's foot and a crown's
+// heart are hidden under the blades and leaves over them; a card hides nothing, and from the drone each short tuft
+// showed its whole shaded foot: dark bodies with pale backs, a flock of sheep on page 4's verge (preview, 16 Dec 2026;
+// owner, 14 Dec 2026: "Don't miss the details of each asset"). So from 37 degrees up to 72 the shade eases halfway to
+// the plant's full light, its tint kept. (All the way, the tufts went paler than the grass round them, pale plumes.)
+// c: the linear vertex colour; V: the unit vector to the camera.
+float3 OLD_LeafShadeFromAbove(float3 c, float3 V)
+{
+    float top = max(max(c.r, c.g), max(c.b, 1e-3));
+    return lerp(c, c / top, 0.5 * smoothstep(0.6, 0.95, V.y));
+}
+
 // Far off, mipmapping averages a card's leaves into its gaps and the alpha thins: the cut eases so a distant
 // crown stays as full as a near one. Where the camera looks (view > 0) the cut rises to all cut in two places,
 // so leaves thin from their edges inward and are gone: close to the camera (by 0.6 m), and along the line from

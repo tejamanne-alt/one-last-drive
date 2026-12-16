@@ -307,7 +307,7 @@ namespace OneLastDrive.Game
             }
             foreach (var cr in _def.Crossings)
                 if (cr.S >= s0 && cr.S < s1) AddFrame(BridgeFrame.Crossing(_def.Track, cr, _land), bridges);
-            AddMesh(go, "Bridges", bridges);
+            AddMesh(go, "Bridges", bridges, PartBridge);
 
             for (int i = 1; i < _def.Track.Paths.Count; i++)
             {
@@ -373,8 +373,11 @@ namespace OneLastDrive.Game
         }
 
         private static readonly Vector2 CellFlat = new Vector2(0, 0), CellWood = new Vector2(3, 0);
+        // The bridges' part (ComicLight's OLD_Weathered): their steel and concrete weathered, not clean flat paint.
+        private const float PartBridge = 7f;
 
-        private void AddMesh(GameObject parent, string name, MeshBuilder b)
+        /// <summary>One mesh of a chunk in ComicToon, its faces of one part (UV2.x): 0, or PartBridge.</summary>
+        private void AddMesh(GameObject parent, string name, MeshBuilder b, float part = 0f)
         {
             if (b.V.Count == 0) return;
             var mesh = new Mesh { name = "OLD_" + name };
@@ -382,9 +385,9 @@ namespace OneLastDrive.Game
             mesh.SetVertices(b.V);
             mesh.SetColors(b.C);
             mesh.SetUVs(0, b.UV);
-            var part = new List<Vector2>(b.V.Count);
-            for (int i = 0; i < b.V.Count; i++) part.Add(Vector2.zero);
-            mesh.SetUVs(1, part);
+            var parts = new List<Vector2>(b.V.Count);
+            for (int i = 0; i < b.V.Count; i++) parts.Add(new Vector2(part, 0f));
+            mesh.SetUVs(1, parts);
             mesh.SetTriangles(b.T, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
@@ -505,7 +508,7 @@ namespace OneLastDrive.Game
                 AttachRoad(road, go.transform);
                 var m = new MeshBuilder();
                 BuildBridge(br, a, e, m, deckOnly: true);
-                AddMesh(go, "Bridges", m);
+                AddMesh(go, "Bridges", m, PartBridge);
                 _spans[k] = go;
             }
         }

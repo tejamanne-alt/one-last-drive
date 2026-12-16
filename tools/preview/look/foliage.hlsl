@@ -15,9 +15,9 @@ float4 main(PSIn i) : SV_Target
     float4 tex = tex2D(_BaseMap, i.uvPart.xy);
     OLD_CutLeaf(tex.a, _Cutoff, i.wp, _CamPos.xyz, 1.0, 0.0);
     OLD_CutAlone(_BaseMap, _BaseMap_TexelSize, i.uvPart.xy);
-    float3 albedo = OLD_LeafAlbedo(tex.rgb * i.color.rgb);
-    float fog = OLD_FogAmountAt(i.wp, _CamPos.xyz);
     float3 V = normalize(_CamPos.xyz - i.wp);
+    float3 albedo = OLD_LeafAlbedo(tex.rgb * OLD_LeafShadeFromAbove(i.color.rgb, V));
+    float fog = OLD_FogAmountAt(i.wp, _CamPos.xyz);
     float3 L = normalize(_LightDir.xyz);
     float atten = OLD_PreviewShadow(i.wp);
     float3 col = OLD_Shade(albedo, normalize(i.wn), V, L, _LightCol.rgb, atten, 5.0);

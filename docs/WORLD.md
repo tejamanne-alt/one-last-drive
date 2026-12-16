@@ -94,11 +94,18 @@ On tight bends:
     flatter the view, the more they cover, up to two thirds, as standing bushes hide the ground between them. Seen
     lower than the cells can draw a bush standing (40 degrees up in the desert, 53 on the coast), the bushes are their
     share, and close by, where the ground's photo shows, the scenery's own bushes stand instead; a small one, a few
-    dozen pixels across, holds down to about 25 degrees, where its squash doesn't show (LEARNINGS G80). The footprint is taken along the
-    ground's longer axis: along one axis only, a road running with the grid seen side-on measured near at every
+    dozen pixels across (a pixel 1.5 to 3 cm wide across the view), holds down to about 25 degrees, where its squash
+    doesn't show (LEARNINGS G80, G104). Otherwise the footprint is taken along the ground's longer axis: along one axis only, a road running with the grid seen side-on measured near at every
     distance, and the scrub drew as streaks. Cleared in towns, on lawns and on bare rock, and on the highway's verge but
     for the desert's, where it thins to about two thirds.
     (It was a value noise cut at its middle, and from the high camera page 8 read as leopard print; LEARNINGS G47.)
+
+    ![Page 8's outcrop at 470 m from 7 m off, the painted bushes lying flat as pads before G104, and after](previews/scrub_pads.jpg)
+  - **Stones** (`Verges.Stones`, 15 Dec 2026). Loose cobbles a third of a metre to three-quarters across
+    (`rock_cobble`), most within a few metres of the shoulder and fewer out to 25 m, in stony patches tens of metres
+    across with barer ground between; none on the panel camera's side of the road past the panel's start, and none in
+    town. Drawn to 100 m (less on the lower tiers), about 200 to 400 round the camera, 240 triangles each. Without them
+    the floor beside the road was a smooth brown sheet ([LEARNINGS G100](LEARNINGS.md)).
   - **Rock.** The red buttes stand where a noise runs high, held down near the road so none stands within
     `LandDef.ButteFrom` of it (the plains' 700 m; page 8's are 400 m off), and each stands whole wherever it does
     (`Landscape.ButteNoise`). The desert's are mesas as frame 8's: a talus slope, a sheer cliff and a level top, and on
@@ -112,15 +119,18 @@ On tight bends:
     stretch's ends the wall turns the corner as a mesa's end does: the same talus, ledge and cap rock run across the
     road's way, the foot 90 m outside the stretch and the corner rounded over 40 m (`CanyonP`, LEARNINGS G89). They
     fall back to the desert behind them by 310 m. The land's tiles over them are cut finer than their distance asks
-    (`Landscape.NearCanyon`: 4 m cells to 320 m, 8 m to 800 m), so the cap rock stays sheer. Even 4 m cells are
-    coarser than the cap rock's 6 m face set slant to the grid, so on those tiles the land's points next to a step are
+    (`Landscape.NearCanyon`: 4 m cells to 320 m, 8 m to 800 m, 16 m to 1.8 km), so the cap rock stays sheer. Even
+    4 m cells are coarser than the cap rock's 6 m face set slant to the grid, so on those tiles the land's points next to a step are
     moved onto its foot and rim (`Landscape.SnapToCliff`, called from `LandTiles.Build`) and take the face's own
     normal: the face draws as one flat wall with a clean rim, not a row of teeth. A move is held to a cell; one that
     would fold a square is put back (`LandTiles.Unfold`). Points on a tile's edge move only along it, and these
-    tiles hang 12 m skirts. The desert's mesas use the same code ([LEARNINGS G83](LEARNINGS.md)). They count as rough
-    country, so nothing is planted on them, and `TheLandNeverStandsInWalls` covers the land within 100 m of the road,
-    short of them. The Unity check of 1 Dec 2026 found open, flat desert at 2,500 m: "nothing closes in". Until 14 Dec
-    2026 the walls rose as one smooth bank with noise in their height, and read as rounded orange humps.
+    tiles hang 12 m skirts. The desert's mesas use the same code ([LEARNINGS G83](LEARNINGS.md)), and their tiles
+    are cut as fine (`Landscape.NearMesaCliff`: 8 m cells to 800 m, 16 m to 1.8 km; [G102](LEARNINGS.md)). They
+    count as rough country, so nothing is planted on them, and `TheLandNeverStandsInWalls` covers the land within
+    100 m of the road, short of them. The Unity check of 1 Dec 2026 found open, flat desert at 2,500 m: "nothing
+    closes in". Until 14 Dec 2026 the walls rose as one smooth bank with noise in their height, and read as rounded
+    orange humps.
+    ![Page 8 from the road at 700 m, before and with the finer cells along the cliffs](previews/mesa_cells.jpg)
   - **Escarpment** (`LandDef.ScarpFrom`, `ScarpTo`, `ScarpFacing`; page 6's caprock, 14 Dec 2026). The high plain
     ends at a line midway between the main road's rim and foot, facing `ScarpFacing`, and the land falls from the
     road's height at the rim to its height at the foot (`Landscape.Scarp`): a level rim, a sheer band of cap rock a
@@ -183,7 +193,10 @@ On tight bends:
   ![Pages 7 and 8 in the cloud preview beside frames 7 and 8](previews/desert_pages.jpg)
 - **Masks** over the fields: the highway's mown verge (in a town, its frontage: see the towns below; in the desert,
   the bare ground itself, greyed by the road's dust: LEARNINGS G52), farmyard and house lawns, town ground and gravel
-  pads, rough country on the buttes and along rivers' banks.
+  pads, rough country on the buttes and along rivers' banks. Rough country is rock dotted with scrub on the red plains,
+  in the desert and on the coast; in the corn belt (pages 1 to 3), where it is only a river's banks and the bluffs'
+  woods, it is weeds and rank grass in drifts over bare mud (`Landscape.WildScrub`, `_OLD_LandWild`'s alpha; since
+  16 Dec 2026, LEARNINGS G108).
 - **Rivers** (`LandDef.Rivers`, `RiverDef`; since 30 Nov 2026, page 2's Vermilion and page 3's Mississippi).
   - The land is carved down to each river's line: a shallow bed under the water, and banks rising from just under the
     water's edge at 0.45 m a metre. They reach as far out as the land's height needs, meeting it in a soft crest.
@@ -204,10 +217,14 @@ On tight bends:
   - `Game/WaterView.cs` draws the water: the river's surface (`RiverDef.Surface`, smoothed along its line) at its
     level, with `ComicWater.shader`. How it is painted is `ComicWaterPaint.cginc`'s, which the look preview draws too
     (`tools/preview/look/water.hlsl`; before 14 Dec 2026 the preview drew no water at all). It mirrors the sky toward
-    the horizon over a brown-green body, with ripples running downstream, sun glints, and paler water by the banks. The
-    ripples are measured in metres, the same size on every river (the Vermilion's, about 1.9 m across and 1.7 m
-    along), and fade where one would be smaller than a pixel, leaving long soft swells. Laid by the river's width, page
-    3's Mississippi ran them 100 m across and streaked like a ploughed field. The water is fogged as the land is.
+    the horizon over a brown-green body, with ripples running downstream, sun glints, and paler water by the banks.
+    The glints fade as the sun is lost in cloud (`_OLD_SunSoft`), so page 3's river under the rain deck has none
+    ([G105](LEARNINGS.md)). The ripples are measured in metres, the same size on every river (the Vermilion's, about
+    1.9 m across and 1.7 m along), and fade where one would be smaller than a pixel, leaving long soft swells. Laid by
+    the river's width, page 3's Mississippi ran them 100 m across and streaked like a ploughed field. The water is
+    fogged as the land is.
+
+    ![Page 3's river beside the truss from the drone at 3,100 m, white glints under the rain deck before G105, and after](previews/river_glints.jpg)
   - Tested by `CoreTests.Page2sRiverRunsUnderTheThirdHairpinAndNothingStandsInIt`, the land-slope test and
     `CoreTests.Page3EndsLookingThroughTheTrussOverTheRiver` (the water behind the panel's car, the bluffs past it).
 - **Bridges** (`LevelDef.Bridges`, `BridgeDef`, `LevelKit.Bridge`; since 30 Nov 2026, page 1's Skyway over the
@@ -242,6 +259,10 @@ On tight bends:
       simulation, and the road under it isn't narrowed. Seen in the preview (chase at 1,900 and 1,960 m, high at
       1,900 m, drone at 1,985 m); not yet seen in Unity. There's no chain-link fence along the rim: its posts and
       mesh would be under a pixel from a few tens of metres, the specks the comic print must not have.
+  - Every bridge is drawn weathered, not in clean flat paint (part 7, `ComicLight`'s `OLD_Weathered`, since 16 Dec
+    2026): its faces blotched a metre or two across and finer, and down every upright face streaks a hand or two wide
+    where the rain runs off, rust-brown on the steel and dark water stains on the concrete and the pier's timber. Far
+    off, where a streak would be under three pixels, a face takes their average, so nothing shimmers. LEARNINGS G107.
   - Tested by `CoreTests.ABridgeStandsOverTheRiverAndHoldsTheCarToItsDeck` and
     `CoreTests.Page9CarriesAStreetOverTheChannelClearOfTheCar`.
 - **The sea** (page 9's Pacific): a river 6 km wide past the shore (`LandDef.Rivers`), marked `RiverDef.Sea`, so the
@@ -284,7 +305,8 @@ On tight bends:
   Not on the coast. The city's
   ground is town ground (`Landscape.CityAt`), which keeps fields, verges and scenery out of it, and the ground shader
   lays the streets on it along the same block lines (`OLD_PaintCity`, on when `_OLD_LandLot.w` is 1): asphalt 9.6 m
-  between the curbs, patched, with a dark gutter; a grass parkway, where the street trees stand, and a concrete walk
+  between the curbs, with a dark gutter and square-sawn patches (a trench across, a lane relaid: `OLD_StreetPatch`,
+  LEARNINGS G109); a grass parkway, where the street trees stand, and a concrete walk
   in its slabs; asphalt out to the walk on the half-mile streets; an alley down each block's middle; worn grass yards
   round the houses. Where a walk is under a pixel or two it gives way to its mix with the parkway, and far off the
   whole city to its average, so no hairlines are ruled across it. Past CityTo the horizon's near layer is low roofs
@@ -427,9 +449,12 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
   off (page 2, 14 Dec 2026). None in a town, on a detour or cross street, or against the level's own props. Under and
   round them, patches of short grass from a metre past the shoulder out to 11 m, thinning outward, drawn only within
   70 m of the camera: from a car the ground beside
-  the road is grass standing up, which no painting on flat ground can show. Both draw from their own random
-  sequences.
+  the road is grass standing up, which no painting on flat ground can show. The short grass grows in drifts about a
+  dozen metres across, close set, with mown verge and a tuft here and there between: strewn evenly, from page 2's
+  crane every patch stood apart as a pale clump, popcorn on the verge, and the Corn Belt's verge under it was painted
+  the brown of dirt; it is mown grass now (LEARNINGS G101). Both draw from their own random sequences.
   ![The verges before and with the short grass](previews/verge_grass.jpg)
+  ![Page 2's crane before and with the drifts on a grass verge](previews/verge_drifts.jpg)
   ![The trees, corn and verges before and with the owner's photographs](previews/vegetation_photos.jpg)
 - **The cornfields** (`Core/Crops.cs`): in L1 and L10 the corn stands in walls taller than a man; the land's own
   fields are painted on the ground, so along both sides of the main road the first cornfield out (to 600 m) is

@@ -58,6 +58,8 @@ UV2.y is 0, except on a textured model's faces, where it is 1 (see "Meshy models
 | 3 | Glass | Dark tinted, glossy rim, slightly see-through look (still opaque) |
 | 4 | Skin | Multiplied by `_SkinColor` (zombies get sick green) |
 | 5 | Cloth | Multiplied by `_ClothColor` (outfit variety) |
+| 6 | Land, road | Set by the land and road shaders, not by models: rough and matte |
+| 7 | Bridge | Set by the game on Core's bridges (`WorldView.PartBridge`), not by models: weathered, blotched and streaked where the rain runs, rust on steel and water stains on concrete (`OLD_Weathered`) |
 
 ### Shared atlas
 
@@ -242,21 +244,37 @@ creosote's dark olive (page 8's sun lit them as mustard pompoms; [LEARNINGS G86]
 
 ### Rocks (sculpted and baked, `tools/blender/r66_rocks.py`)
 
-`rock_granite` is an Illinois fieldstone (`art/references/rock_granite_views.png`): the same sculpt made a rounded
-dome with no strata, pink and grey with black and white crystals in its bake, lichen on top, rust down its sides,
-1,000 triangles. `rock_large` and `rock_small` are red sandstone, as `art/references/rock_large_views.png` has them. Each is sculpted
-at about 160,000 vertices (a block split by 30 fracture planes cut deep, its faces broken into cells set at tilts
-with a step between them, one or two joints splitting it top to bottom, strata grooves, fine grit), coloured
+`rock_granite` is an Illinois fieldstone (`art/references/rock_granite_views.png`), 1,000 triangles: a lopsided dome
+with no strata, a sphere worn into a few broad flats and cut a third of the way down, so it is widest a little above
+the ground and narrows steadily to a small worn top; pink and grey, lichen crusted in spots over its top, rust run down
+its sides, soil a fifth of the way up to a ragged line, and black and white crystals in its bake only where the stone
+is bare, half seen. It was a box with its corners rounded, the crystals speckled over its soil and lichen alike, and a
+bake that missed parts of it left black holes and pale patches, until 16 Dec 2026 ([G106](LEARNINGS.md)). `rock_large` and `rock_small` are red sandstone, as `art/references/rock_large_views.png` has them. Each is sculpted
+at about 160,000 vertices (a block split by 30 fracture planes cut deep and worn round where they meet, its faces
+broken into cells set at tilts with an eased step between them, beds of uneven thickness with a few soft ones weathered
+back as ledges, one or two joints splitting it top to bottom, fine grit), coloured
 (strata with finer cross-bedding through them, a pale band and pale seams, the chips' fresh stone lighter and pinker
 than the weathered faces, desert varnish over those in patches and streaks, sand in the soil's colour and spots of
 rust-orange and grey-green lichen on top, soil at the foot; a fifth darker than the sheet and two-fifths of the way to a
 warm grey, as the desert's ground is, for its hard sun and page 8's grade) and baked onto a game mesh of 2,400 or 900
 triangles as a textured model's three maps (`_color` darkened by the sculpt's own ambient occlusion, `_normal`,
-`_surface`), lit by ComicToon as the Meshy models are. They were faceted gems of 80 and 160 triangles until 29 Nov
-2026, and smooth orange lumps until 15 Dec 2026 ([LEARNINGS G51 and G85](LEARNINGS.md)); the picture below is of the 29 Nov
-sculpt. A Meshy model of any of them would replace its sculpt.
+`_surface`; the texels no island uses filled with the stone's mean colour, a flat normal and full light), lit by
+ComicToon as the Meshy models are. They were faceted gems of 80 and 160 triangles until 29 Nov
+2026, smooth orange lumps until 15 Dec 2026 ([LEARNINGS G51 and G85](LEARNINGS.md)), and crumpled tarps with even
+stripes until later that day ([G103](LEARNINGS.md)); the first picture below is of the 29 Nov sculpt. A Meshy model of
+any of them would replace its sculpt.
+
+`rock_cobble` is the desert's loose stone, laid by the hundred beside pages 7's and 8's roads (`Verges.Stones`): the
+same sandstone sculpt half a metre across, 240 triangles and 256-pixel maps, its varnish darker (`varnish_k` 0.95)
+and its colour duller (`dull` 0.7, seven-tenths of the way to the warm grey) than the boulders', so it lies on the dusty
+brown floor as a varnished stone and not an orange bead ([LEARNINGS G100](LEARNINGS.md)). Drawn only within 100 m of
+the camera (`Verges.NearReach`).
 
 ![The sheet, the large rock and the small one](previews/rocks.jpg)
+
+![Page 8 at 470 m, the large rock before and after G103 (top two), and its four sides in Blender before and after](previews/rock_beds.jpg)
+
+![The fieldstone's sheet, its four sides in Blender before and after G106, and pages 2 and 3 from 9 m off and page 1's drone, before and after](previews/fieldstone.jpg)
 
 ### The round hay bale (`tools/blender/r66_bale.py`)
 

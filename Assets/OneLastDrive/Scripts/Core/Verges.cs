@@ -26,6 +26,10 @@ namespace OneLastDrive.Core
         public static string Tall(LandStyle style) => style == LandStyle.RedPlains ? "prairie_grass" : style == LandStyle.Desert || style == LandStyle.Coast ? "bush" : "verge_grass";
         public static string Short(LandStyle style) => style == LandStyle.Cornbelt ? "grass_tuft" : "grass_tuft_prairie";
         public static bool IsShort(string model) => model == "grass_tuft" || model == "grass_tuft_prairie";
+        /// <summary>The desert's cobble (a third of a metre to three-quarters across), drawn only near the camera.</summary>
+        public const string Stone = "rock_cobble";
+        /// <summary>How far off the verge's near-only pieces are drawn (SceneryView, High tier): the short grass, the cobbles.</summary>
+        public static float NearReach(string model) => IsShort(model) ? 70f : model == Stone ? 100f : 0f;
 
         public static List<ScenePiece> Plan(LevelDef def, Landscape land)
         {
@@ -92,7 +96,10 @@ namespace OneLastDrive.Core
             // The short grass: patches 2 m by 1.6 m, about one every 1.8 m along and 1.5 m out, the first a metre past the
             // shoulder's edge (from 0.3 m a patch reached a metre onto the gravel, in front of the side-on camera's lane:
             // page 2, 14 Dec 2026), out to 11 m, thinning outward, from a sequence of its own (so the tall grass above
-            // stays where it was).
+            // stays where it was). In drifts a dozen metres across, close set, the patches overlapping into one cover,
+            // with mown ground between: left out evenly at random, the patches stood apart all along the verge, and
+            // from page 2's crane each was a pale clump with a dark foot, popcorn strewn on the verge (preview, 15 Dec
+            // 2026; owner, 14 Dec 2026: "Don't miss the details of each asset"). A little under the old count in all.
             var rt = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 97);
             for (float s = 1f; s < main.Length - 1f; s += 1.8f)
             {
@@ -100,14 +107,17 @@ namespace OneLastDrive.Core
                 for (int side = -1; side <= 1; side += 2)
                     for (float out_ = 1f; out_ < 11f; out_ += 1.5f)
                     {
-                        if (rt.Chance(0.12f + out_ * 0.03f + shortGap)) continue;      // gaps, more of them further out
-                        float d = side * (edge + out_ + rt.Range(-0.4f, 0.4f));
-                        var w = main.WorldAt(s + rt.Range(-0.7f, 0.7f), d);
-                        if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;
+                        float keep = rt.Value(), dd = rt.Range(-0.4f, 0.4f), ds = rt.Range(-0.7f, 0.7f);
                         float yaw = f.Yaw * MathX.Rad2Deg + rt.Range(0f, 360f), scale = rt.Range(0.7f, 1.25f);
-                        if (!Bridged(s)) pieces.Add(new ScenePiece(low, w.X, w.Z, yaw, scale));
+                        float d = side * (edge + out_ + dd);
+                        var w = main.WorldAt(s + ds, d);
+                        float drift = MathX.SmoothStep(0.32f, 0.68f, Noise.Value2D(w.X * 0.085f, w.Z * 0.085f, 53) * 0.5f + 0.5f);
+                        if (keep > (0.88f - out_ * 0.03f - shortGap) * MathX.Lerp(0.2f, 2.2f, drift)) continue;   // fewer further out
+                        if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;
+                        if (!Bridged(s)) pieces.Add(new ScenePiece(low, w.X, w.Z, yaw, scale * MathX.Lerp(0.8f, 1.1f, drift)));
                     }
             }
+            if (desert) pieces.AddRange(Stones(def, main, edge, Clear, across, Bridged));
             // At the fence line, every few hundred metres, from a sequence of its own (the grass stays where it was).
             var rf = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 131);
             bool corn = style == LandStyle.Cornbelt;
@@ -137,6 +147,32 @@ namespace OneLastDrive.Core
                 }
             }
             return pieces;
+        }
+
+        /// <summary>
+        /// The desert's loose stones beside the road: knee-low cobbles, most within a few metres of the shoulder and
+        /// fewer out to 25 m, in stony patches tens of metres across with barer ground between. The floor by page 8's
+        /// road was a smooth brown sheet, and stones drawn in the ground's paint read as dark buttons (15 Dec 2026). From a
+        /// sequence of their own, and none on the panel camera's side past its start.
+        /// </summary>
+        private static IEnumerable<ScenePiece> Stones(LevelDef def, RoadPath main, float edge, Func<Vector3, bool> clear,
+                                                       RoadIndex across, Func<float, bool> bridged)
+        {
+            var rs = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 173);
+            for (float s = 1f; s < main.Length - 1f; s += 2f)
+                for (int side = -1; side <= 1; side += 2)
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float u = rs.Value(), out_ = 1.2f + 24f * u * u, ds = rs.Range(-1f, 1f), keep = rs.Value();
+                        float yaw = rs.Range(0f, 360f), scale = rs.Range(0.6f, 1.5f);
+                        if (def.Panel != null && s > def.Panel.StartS && side == def.Panel.Side) continue;
+                        float d = side * (edge + out_);
+                        var w = main.WorldAt(s + ds, d);
+                        float patch = Noise.Value2D(w.X * 0.045f, w.Z * 0.045f, 91) * 0.5f + 0.5f;
+                        if (keep > 0.1f + 0.75f * MathX.SmoothStep(0.3f, 0.75f, patch)) continue;
+                        if (!clear(w) || across.Across(w.X, w.Z, d) || bridged(s)) continue;
+                        yield return new ScenePiece(Stone, w.X, w.Z, yaw, scale);
+                    }
         }
     }
 }

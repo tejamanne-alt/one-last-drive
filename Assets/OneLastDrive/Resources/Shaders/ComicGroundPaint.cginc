@@ -16,7 +16,9 @@
 //   _OLD_LandMargin   rgb the grass strip round a field
 //   _OLD_LandLawn     rgb a farmyard's or a house's lawn
 //   _OLD_LandLot      rgb town ground: lots, yards, cinders; w 1 on a page with a city (its streets: OLD_PaintCity)
-//   _OLD_LandWild     rgb rough country: scrub and rock (the buttes)
+//   _OLD_LandWild     rgb rough country: scrub and rock (the buttes); w 1 where it is rock and scrub country (the red
+//                     plains, the desert, the coast), 0 where it is only a river's banks and bluffs in farm country
+//                     (Landscape.WildScrub)
 //   _OLD_LandSand     rgb a sea's beach, dry; w the sea's level (-10000: no sea)
 //   _OLD_LandDetail   x rows, furrows and the close detail on (1 on every tier), y field edge ink, z rock strata,
 //                     w open land (Landscape.Open: no fields or farm roads; scrub dotted over the ground): 1 the
@@ -277,8 +279,8 @@ float4 OLD_RockFace(float h, float y, float fh)
 // x and along z and blended by the way the face is turned. Until 14 Dec 2026 the rock was one colour in faint bands,
 // and the canyon's walls read as orange plasticine. (Before that a hard dark ledge every 3.4 m drew as contour lines
 // ruled across every butte, Unity check of page 8.) fw: a pixel's size in metres along x, y and z, taken by the caller
-// (a derivative inside a branch is undefined on some phones' GPUs).
-float3 OLD_PaintRock(float3 wp, float2 g, float3 N, float mot, float foot, float3 fw)
+// (a derivative inside a branch is undefined on some phones' GPUs). scrub: 1 the scrub drawn, 0 none (a river's bank).
+float3 OLD_PaintRock(float3 wp, float2 g, float3 N, float mot, float foot, float3 fw, float scrub)
 {
     float up = N.y;
     float3 base = _OLD_LandWild.rgb * (0.85 + 0.3 * mot);
@@ -312,7 +314,7 @@ float3 OLD_PaintRock(float3 wp, float2 g, float3 N, float mot, float foot, float
     float aa = foot * 0.75 + 0.05;
     float bush = (1.0 - smoothstep(r - aa, r + aa, dist)) * step(OLD_LandH(cell.x, cell.y, 8.0), thick * thick * 0.75)
                * (0.5 + 0.5 * OLD_LandH(cell.x, cell.y, 9.0));
-    bush = lerp(bush, 0.06 * thick, saturate(foot / 0.3 - 0.5));
+    bush = lerp(bush, 0.06 * thick, saturate(foot / 0.3 - 0.5)) * scrub;
     float3 ground = lerp(base, base * float3(0.5, 0.56, 0.42), bush * 0.85 * (1.0 - cliff));
     if (cliff + talus + cap + scarp < 0.01) return ground;
 
@@ -417,6 +419,29 @@ float3 OLD_PaintSand(float2 g, float h, float mot, float near, inout float2 hg, 
     return lerp(dry, _OLD_LandSand.rgb * float3(0.52, 0.5, 0.48), wet);
 }
 
+// A city street's patches where it was dug up, 16 m by 16 m along it: in one stretch in four a trench cut across,
+// 0.8 to 1.6 m wide, curb to curb; in one in four a lane relaid for 3 to 10 m. Square-edged, as a saw cuts them, the
+// newer blacktop a little darker, its sealed seam darker still. (Patches as soft round noise read as puddles or ink
+// blots down the street from the drone: page 1 at 3,600 m, 16 Dec 2026.) across: signed metres off the centre line;
+// street: which street; curb: its half width; px: a pixel's footprint. x: the patch, y: its seam.
+float2 OLD_StreetPatch(float across, float along, float street, float curb, float px)
+{
+    float cell = floor(along / 16.0);
+    float h0 = OLD_LandHash(float2(cell, street + 31.0)), h1 = OLD_LandHash(float2(cell + 7.1, street)),
+          h2 = OLD_LandHash(float2(street - 3.7, cell));
+    float trench = step(h0, 0.25);
+    float len = lerp(lerp(3.0, 10.0, h1), lerp(0.8, 1.6, h1), trench);
+    float mid = cell * 16.0 + 1.0 + (14.0 - len) * h2 + 0.5 * len;
+    float halfW = lerp(0.5 * (curb - 0.8), curb, trench);
+    float centre = lerp((step(0.375, h0) * 2.0 - 1.0) * (0.2 + halfW), 0.0, trench);
+    float2 o = abs(float2(along - mid, across - centre)) - float2(0.5 * len, halfW);
+    float box = max(o.x, o.y);                                         // metres outside its edge (inside: negative)
+    float on = step(h0, 0.5);
+    float fill = (1.0 - smoothstep(-px, px, box)) * on;
+    float seam = (1.0 - smoothstep(0.06, 0.06 + px, abs(box))) * on * saturate(1.5 - px * 8.0);
+    return float2(fill, seam);
+}
+
 // A city's ground (Landscape.CityAt on a page with LandDef.CityFrom: page 1's South Side), on TownPlan.LayCity's grid:
 // streets on the block lines a sixteenth of a mile apart east to west (g.x) and an eighth north to south (g.y), 20 m
 // from lot line to lot line: asphalt 9.6 m across between the curbs, a grass parkway (the street trees stand in it),
@@ -449,9 +474,13 @@ float3 OLD_PaintCity(float2 g, float sec, float foot, float mot, float near, flo
     // The paving's tones from the town ground's own colour, not its photo (the dirt's pits and grit on a walk).
     float3 base = _OLD_LandLot.rgb * (0.85 + 0.3 * mot);
     float lum = dot(base, float3(0.3, 0.55, 0.15));
-    // Asphalt, patched where it was dug up; concrete walks in their slabs; the alley's concrete, darker down its middle.
-    float patchA = smoothstep(0.6, 0.64, OLD_ValueNoise(g / float2(9.0, 4.0) + 17.0));
-    float3 asphalt = tar * (1.0 - 0.14 * patchA);
+    // Asphalt, patched where it was dug up (OLD_StreetPatch, along whichever street this is); concrete walks in their
+    // slabs; the alley's concrete, darker down its middle.
+    float2 acr = (q - idx) * block;                                    // signed metres off each street's centre line
+    float ns = step(d.x / curb.x, d.y / curb.y);                       // 1 on a north to south street
+    float4 st = lerp(float4(acr.y, g.x, idx.y, curb.y), float4(acr.x, g.y, idx.x + 57.0, curb.x), ns);
+    float2 patchA = OLD_StreetPatch(st.x, st.y, st.z, st.w, px);
+    float3 asphalt = tar * (1.0 - 0.15 * patchA.x) * (1.0 - 0.25 * patchA.y);
     float2 slab = abs(frac(g / 1.5) - 0.5) * 1.5;
     float joint = (1.0 - smoothstep(0.0, px + 0.03, min(slab.x, slab.y))) * saturate(1.5 - px * 3.0);
     float3 concrete = min(base * 1.28, 1.0) * (0.95 + 0.08 * mot) * (1.0 - 0.16 * joint);
@@ -844,9 +873,13 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     // fading to ghosts; close by, where the ground's photo shows, the scenery's own bushes stand instead. A small one,
     // a few dozen pixels across, may be seen lower: squashed, it doesn't show. (Cut at 25 degrees up whatever their
     // size, the big bushes seen from between were drawn as from 40 and squashed flat: green lily pads round page 8's
-    // trackside camera, 8 m up; preview, 15 Dec 2026.)
+    // trackside camera, 8 m up; preview, 15 Dec 2026.) How small a bush looks is measured by a pixel's width across
+    // the view, which a standing bush is seen at whatever the ground does: measured by its length along the ground,
+    // which grows as the ground turns away, bushes 100 pixels across lay flat as olive pads on a slope falling away
+    // from page 8's outcrop 10 m off (preview, from 7 m at eye height, 15 Dec 2026).
     float slantK = length(viewG.xy) / max(viewG.z, 0.05) / OLD_ScrubCell(grassy).w;
-    float upright = 1.0 - smoothstep(1.0, 1.25, slantK / lerp(1.0, 1.8, smoothstep(0.015, 0.03, foot)));
+    float wide = min(length(wdx), length(wdy));         // a pixel's width across the view, metres
+    float upright = 1.0 - smoothstep(1.0, 1.25, slantK / lerp(1.0, 1.8, smoothstep(0.015, 0.03, wide)));
     float avgW = max(bushFine, (1.0 - upright) * (1.0 - pnear));
     // None on the highway's verge, a town's ground, its lawns or bare rock: they thin out at their edges, laid over the
     // finished ground (fading under the verge's paint they drew as ghosts of discs). The desert's verge keeps some: it
@@ -938,7 +971,22 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float3 fwRock = fwidth(wp);
     if (wildAmt > 0.001)
     {
-        col = lerp(col, OLD_PaintRock(wp, g, N, mot, foot, fwRock), wildAmt);
+        float3 wild = OLD_PaintRock(wp, g, N, mot, foot, fwRock, _OLD_LandWild.w);
+        // In farm country the rough ground is a river's banks and the bluffs' woods (Landscape.Wild): weeds and rank
+        // grass in drifts a few metres to twenty across, run together and frayed, worn to bare mud between them and on
+        // the steep. The rock country's scrub, flat dark discs on a 2.4 m grid, stood on the Mississippi's bank as a row
+        // of ink blots from the drone (preview, page 3 at 3,100 m, 16 Dec 2026).
+        if (_OLD_LandWild.w < 0.5)
+        {
+            float2 wg = g + (OLD_ValueNoise(g / 6.0 + 1.3) - 0.5) * 7.0;
+            float weedy = smoothstep(0.38, 0.62, OLD_ValueNoise(wg / 13.0 + 2.2) * 0.7 + OLD_ValueNoise(wg / 3.4 + 6.6) * 0.3)
+                        * smoothstep(0.6, 0.85, up);
+            float2 hgW = hg;
+            float3 weeds = OLD_GrassDetail(lerp(_OLD_LandMargin.rgb, _OLD_LandWild.rgb, 0.3) * (0.88 + 0.24 * mot), g, near, hgW);
+            wild = lerp(wild, weeds, weedy);
+            hg = lerp(hg, hgW, weedy * wildAmt);
+        }
+        col = lerp(col, wild, wildAmt);
     }
     // The sea's beach, its rough ground under the sand up to its back (OLD_PaintSand).
     float sandH = wp.y - _OLD_LandSand.w;

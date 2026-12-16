@@ -58,7 +58,8 @@ namespace OneLastDrive.Game
             ComicMaterials.SetGlobalLinear(LawnId, c.Lawn);
             // Alpha: 1 on a page with a city, whose streets the shader lays on its town ground (OLD_PaintCity).
             ComicMaterials.SetGlobalLinear(LotId, WithA(c.Lot, land.Def.CityTo > land.Def.CityFrom ? 1f : 0f));
-            ComicMaterials.SetGlobalLinear(WildId, c.Wild);
+            // Alpha: 1 where the rough ground is rock and scrub country, 0 where it is a farm country river's banks.
+            ComicMaterials.SetGlobalLinear(WildId, WithA(c.Wild, land.WildScrub ? 1f : 0f));
             // The sea's beach (RiverDef.Sea): its sand, and in alpha the water's level (none: far below everything).
             var sea = land.Def.Rivers.Find(r => r.Sea);
             ComicMaterials.SetGlobalLinear(SandId, WithA(c.Sand, sea != null ? sea.Level : -1e4f));

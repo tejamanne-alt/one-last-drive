@@ -265,8 +265,12 @@ static class LandPreview
         var models = new List<string>();
         using (var w = new BinaryWriter(File.Create(Path.Combine(outDir, "scenery.bin"))))
         {
-            // (The verge's short grass only within its reach, 70 m, as SceneryView draws it.)
-            var near = scenery.Pieces.FindAll(p => (p.X - eye.X) * (p.X - eye.X) + (p.Z - eye.Z) * (p.Z - eye.Z) < (Verges.IsShort(p.Model) ? 70f * 70f : 2600f * 2600f));
+            // (The verge's short grass and the desert's cobbles only within their reach, as SceneryView draws them.)
+            var near = scenery.Pieces.FindAll(p =>
+            {
+                float r = Verges.NearReach(p.Model) > 0f ? Verges.NearReach(p.Model) : 2600f;
+                return (p.X - eye.X) * (p.X - eye.X) + (p.Z - eye.Z) * (p.Z - eye.Z) < r * r;
+            });
             var fixedY = new Dictionary<int, float>();   // the level's props that stand at a height of their own (PropPlacement.Y)
             var lean = new Dictionary<int, (float, float)>();   // ... and those leant along the road: degrees, the road's yaw
             // The level's own props beside the road, stood as WorldView stands them.
@@ -340,6 +344,7 @@ static class LandPreview
         sb.Append("\"verge\":").Append(C(colors.Verge)).Append(",\"vergeMottle\":").Append(F(colors.VergeMottle)).Append(',');
         sb.Append("\"gravel\":").Append(C(colors.Gravel)).Append(",\"gravelHalf\":").Append(F(Landscape.FarmRoadHalf)).Append(',');
         sb.Append("\"margin\":").Append(C(colors.Margin)).Append(",\"lawn\":").Append(C(colors.Lawn)).Append(",\"lot\":").Append(C(colors.Lot)).Append(",\"wild\":").Append(C(colors.Wild)).Append(',');
+        sb.Append("\"wildScrub\":").Append(land.WildScrub ? 1 : 0).Append(',');
         var sea = land.Def.Rivers.Find(r => r.Sea);     // the beach's sand and the sea's level, as LandPainter.Bind
         sb.Append("\"sand\":").Append(C(colors.Sand)).Append(",\"seaLevel\":").Append(F(sea != null ? sea.Level : -1e4f)).Append(',');
         sb.Append("\"night\":").Append(def.Time == TimeOfDay.Night ? "true" : "false").Append(',');
@@ -385,7 +390,9 @@ static class LandPreview
         for (int i = 0; i < models.Count; i++) { if (i > 0) sb.Append(','); sb.Append('"').Append(models[i]).Append('"'); }
         sb.Append("],\"baseY\":").Append(F(land.BaseY)).Append('}');
         File.WriteAllText(Path.Combine(outDir, "view.json"), sb.ToString());
-        Console.WriteLine($"{def.Title} at {mainS} m: {keys.Count} tiles");
+        int landTris = 0;
+        for (int i = 0; i < keys.Count; i++) landTris += ground[i].T.Count / 3;
+        Console.WriteLine($"{def.Title} at {mainS} m: {keys.Count} tiles, {landTris} land triangles");
     }
 
     static void WriteGround(string path, List<GroundData> parts)

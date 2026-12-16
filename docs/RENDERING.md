@@ -26,7 +26,7 @@ light, because each cut-out part worked its normals out alone. The car's normals
 | --- | --- |
 | `Resources/Shaders/ComicLight.cginc` | How light falls on everything: soft, realistic, materials that shine as they should |
 | `Resources/Shaders/ComicToon.shader` | Every model: colour, parts, light, its inside (back faces, dark) |
-| `Resources/Shaders/ComicFoliage.shader`, `ComicLeaf.cginc` | Leaves and corn: alpha-cut cards, both faces, light through the leaves; laid flat where the car has driven over them (`Game/Rendering/Trample.cs`); thinned along the chase camera's line to the car, and a card's lone strands cut once its texels are under a third of a pixel (`ComicLeaf.cginc`, which the preview shares; LEARNINGS G67) |
+| `Resources/Shaders/ComicFoliage.shader`, `ComicLeaf.cginc` | Leaves and corn: alpha-cut cards, both faces, light through the leaves; laid flat where the car has driven over them (`Game/Rendering/Trample.cs`); thinned along the chase camera's line to the car, and a card's lone strands cut once its texels are under a third of a pixel (`ComicLeaf.cginc`, which the preview shares; LEARNINGS G67); seen from above, the shade at a plant's foot and in its crown's heart eased halfway (`OLD_LeafShadeFromAbove`, LEARNINGS G110) |
 | `Resources/Shaders/ComicGround.shader`, `ComicGroundPaint.cginc` | The land, painted per pixel from world position |
 | `Resources/Shaders/ComicRoad.shader`, `ComicRoadPaint.cginc` | The road in its own metres: blacktop, repairs, cracks, lines |
 | `Resources/Shaders/ComicGroundPhoto.cginc` | The owner's ground photographs laid over the land and road near the car |
@@ -53,7 +53,10 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    UV2.y = 1 (the Meshy models), which also read the model's normal and surface maps (roughness and metal; see
    ASSET_CONTRACT.md, "Meshy models"; on a vehicle whose manifest says `lenses`, the surface map's red marks its
    lamps' lenses, which glow as the emissive part does and mark themselves for bloom). UV2.x is the part: 0 base, 1 paint, 2 emissive, 3 glass, 4 skin, 5 cloth; the land
-   and the road light as part 6, rough and matte (with the base's sky reflection the road read magenta-grey).
+   and the road light as part 6, rough and matte (with the base's sky reflection the road read magenta-grey). A
+   bridge's steel and concrete are part 7 (`OLD_Weathered`): blotched, and streaked down every upright face where
+   the rain runs, rust-brown on steel and dark water stains on concrete and timber
+   ([WORLD.md](WORLD.md#the-land-corelandcs-corelandmeshcs)'s Bridges; LEARNINGS G107).
 2. **Light** (`ComicLight.cginc`). The sun falls off across a form as on a real one; the shade is lit by the sky and the
    ground, leaning toward the state's shadow tint; paint and glass reflect the sky (Schlick Fresnel) and carry a GGX
    highlight, cloth and dirt don't. Metal reflects in its own colour, with no diffuse light of its own; a rough
