@@ -72,33 +72,43 @@ def sculpt(size, seed, granite=False):
     d = d.reshape(-1, 3)
     d /= np.linalg.norm(d, axis=1, keepdims=True)
 
-    # The block: a convex body cut by fracture planes, as sandstone splits: six near its faces, then many smaller
-    # ones close to the surface that knock its edges and corners off in flat chips. The edges stay crisp (a tight
-    # soft min), as the sheet's are.
-    normals, heights = [], []
-    for axis in np.eye(3).tolist() + (-np.eye(3)).tolist():
-        v = np.array(axis) + rng.normal(0.0, 0.2, 3)
-        normals.append(v / np.linalg.norm(v))
-        if granite:       # a dome: its sides and top all but round, its foot cut flat high up
-            heights.append(rng.uniform(0.95, 1.02) if axis[2] >= 0 else 0.5)
-        else:
+    def cut(normals, heights):                           # each point's distance out to each plane along its direction
+        dots = d @ np.array(normals, "f4").T              # (unit normals)
+        return np.where(dots > 1e-3, np.array(heights, "f4")[None, :] / np.maximum(dots, 1e-3), 1e3)
+
+    if granite:
+        # A dome, as the ice and the weather leave a granite boulder: round, a few broad flats where its sheets have
+        # come away, widest a little above the ground and narrowing steadily to a small worn top, as the sheet's is (its
+        # outline an ellipse whose middle stands a seventh of its height up). (Cut by planes alone, as the sandstone is,
+        # it was a box with its corners rounded, and from page 1's drone a pile of them read as smooth mauve potatoes;
+        # narrowed to its top, an egg; worn flat on top, a marshmallow; 16 Dec 2026.)
+        flats = [v / np.linalg.norm(v) for v in [np.array((0.0, 0.0, 1.0)) + rng.normal(0.0, 0.3, 3)]
+                 + [rng.normal(0.0, 1.0, 3) * (1.0, 1.0, 0.5) for _ in range(8)]]
+        r_i = np.concatenate([np.ones((len(d), 1), "f4"),
+                              cut(flats + [(0.0, 0.0, -1.0)], [0.93] + list(rng.uniform(0.8, 0.95, 8)) + [0.35])], axis=1)
+        plane_of = np.zeros(len(d), int)
+        k = 0.05
+    else:
+        # The block: a convex body cut by fracture planes, as sandstone splits: six near its faces, then many smaller
+        # ones close to the surface that knock its edges and corners off in flat chips. Many, cut deep at depths of
+        # their own, so its faces are the sheet's broken facets (14, from 0.9 deep, left it a smooth lump in the game,
+        # 15 Dec 2026).
+        normals, heights = [], []
+        for axis in np.eye(3).tolist() + (-np.eye(3)).tolist():
+            v = np.array(axis) + rng.normal(0.0, 0.2, 3)
+            normals.append(v / np.linalg.norm(v))
             heights.append(rng.uniform(0.8, 0.92) if axis[2] >= 0 else 0.62)
-    # (Few at like depths round the block into a bun; the sandstone's are many and cut deep, at depths of their own,
-    # so its faces are the sheet's broken facets: 14, from 0.9 deep, left it a smooth lump in the game, 15 Dec 2026.)
-    for _ in range(12 if granite else 24):
-        v = rng.normal(0.0, 1.0, 3)
-        v[2] = abs(v[2]) * 0.9 + 0.05                    # the chips are off its top and shoulders
-        normals.append(v / np.linalg.norm(v))
-        heights.append(rng.uniform(0.97, 1.06) if granite else rng.uniform(0.84, 1.0))
-    nrm = np.array(normals, "f4")
-    h = np.array(heights, "f4")
-    dots = d @ nrm.T
-    r_i = np.where(dots > 1e-3, h[None, :] / np.maximum(dots, 1e-3), 1e3)
+        for _ in range(24):
+            v = rng.normal(0.0, 1.0, 3)
+            v[2] = abs(v[2]) * 0.9 + 0.05                # the chips are off its top and shoulders
+            normals.append(v / np.linalg.norm(v))
+            heights.append(rng.uniform(0.84, 1.0))
+        r_i = cut(normals, heights)
+        plane_of = np.argmin(r_i, axis=1)                # the plane each point lies on: 0-5 the block's weathered faces
+        # Its edges worn round a little: at 0.008 its facets met in sharp creases, and under page 8's sun it read as a
+        # crumpled orange tarp (preview, 15 Dec 2026).
+        k = 0.02
     rmin = r_i.min(axis=1, keepdims=True)
-    plane_of = np.argmin(r_i, axis=1)                    # the plane each point lies on: 0-5 the block's weathered faces
-    # Granite's planes melt into one rounded dome; the sandstone's edges are worn round a little: at 0.008 its facets
-    # met in sharp creases, and under page 8's sun it read as a crumpled orange tarp (preview, 15 Dec 2026).
-    k = 0.05 if granite else 0.02
     r = rmin[:, 0] - k * np.log(np.exp(-(r_i - rmin) / k).sum(axis=1))
     half = np.array(size, "f4") * 0.5
     p = d * r[:, None] * half[None, :]
@@ -114,13 +124,15 @@ def sculpt(size, seed, granite=False):
     ridged = 1.0 - np.abs(_fractal(p, 2.2 / scale, 4, seed + 1))
     disp = (_fractal(p, 0.8 / scale, 3, seed) * 0.02 + (ridged - 0.6) * 0.03
             + _fractal(p, 14.0 / scale, 3, seed + 2) * 0.005) * scale
+    if granite:                                          # lopsided, as the sheet's is: a broad swell to one side
+        disp += _fractal(p, 0.45 / scale, 2, seed + 3) * 0.07 * scale
     # Break faces: the surface split into cells (Voronoi, two sizes), each cell's face set at its own small tilt and
     # depth, with a step between them where the stone broke: the fractured look of the sheet's boulder.
     # (Granite exfoliates in broad, shallow, curved sheets: fewer cells, gentler steps.)
     # (The sandstone's steps deeper since 15 Dec 2026: at 0.022 and 0.007 its faces lit as smooth planes in the game.
     # Its large cells' edges eased over a wider band since the same day: crisp, with its planes' edges, they met in
     # sharp creases running every way, and by page 8's road it read as a crumpled orange tarp.)
-    for cells, depth, tilt, soft in (((18, 0.012, 0.04, 0.02),) if granite else ((24, 0.04, 0.09, 0.05), (90, 0.012, 0.06, 0.02))):
+    for cells, depth, tilt, soft in (((18, 0.02, 0.05, 0.03),) if granite else ((24, 0.04, 0.09, 0.05), (90, 0.012, 0.06, 0.02))):
         feat = p[rng.choice(len(p), cells, replace=False)]
         dist = np.linalg.norm(p[:, None, :] - feat[None, :, :], axis=2)
         near = np.argsort(dist, axis=1)[:, :2]
@@ -186,9 +198,10 @@ def stone_colours(obj, seed, granite=False, varnish_k=0.6, dull=0.4):
     height = p[:, 2].max() - p[:, 2].min()
     scale = height
     if granite:
-        col = granite_colours(p, vn, seed, height)
+        col, bare = granite_colours(p, vn, seed, height)
         attr = me.color_attributes.new(name="Col", type="FLOAT_COLOR", domain="POINT")
         attr.data.foreach_set("color", np.concatenate([_srgb_to_lin(np.clip(col, 0.0, 1.0)), np.ones((n, 1), "f4")], 1).ravel())
+        me.attributes.new("Bare", "FLOAT", "POINT").data.foreach_set("value", bare.astype("f4"))
         return
     # Strata: layers of red shading into one another along a warped level, finer cross-bedding through them, a pale
     # band and a few pale seams. The sheet's stone runs from a dark brick red in its hollows to a pale pink-buff in its
@@ -248,21 +261,29 @@ def stone_colours(obj, seed, granite=False, varnish_k=0.6, dull=0.4):
 
 def granite_colours(p, vn, seed, height):
     """The fieldstone's colours (sRGB) as its sheet has them: pink feldspar and grey in broad patches, grey-green lichen
-    on the top, rust run down the sides from the iron in it, soil round the foot. (Its crystals are the bake's.)"""
+    on the top, rust run down the sides from the iron in it, soil round the foot. Returns them and how bare the stone is
+    (0 under the lichen and the soil), where its crystals show (stone_material)."""
     s = height
     patch = np.clip(0.68 + 0.7 * _fractal(p, 1.6 / s, 3, seed + 21), 0.0, 1.0)
     col = _hex("#B07E6C") * patch[:, None] + _hex("#857774") * (1.0 - patch)[:, None]
     col *= (1.0 + 0.1 * _fractal(p, 5.0 / s, 2, seed + 22))[:, None]
-    top = np.clip((vn[:, 2] - 0.25) * 2.0, 0.0, 1.0)
-    lichen = np.clip((_fractal(p, 2.4 / s, 3, seed + 23) + 0.3) * 3.0, 0.0, 1.0) * top
+    # Lichen crusted over its top in patches of spots, as the sheet has it (a soft wash of green at first: from the
+    # road it did not show, 16 Dec 2026).
+    top = np.clip((vn[:, 2] - 0.2) * 2.5, 0.0, 1.0)
+    crust = np.clip((_fractal(p, 10.0 / s, 2, seed + 27) + 0.35) * 2.5, 0.0, 1.0)
+    lichen = np.clip((_fractal(p, 2.4 / s, 3, seed + 23) + 0.3) * 3.0, 0.0, 1.0) * top * crust
     pale = np.clip(0.5 + 0.8 * _fractal(p, 7.0 / s, 2, seed + 24), 0.0, 1.0)
     lich = _hex("#A3A68A") * pale[:, None] + _hex("#7E836A") * (1.0 - pale)[:, None]
     col = col * (1.0 - 0.85 * lichen[:, None]) + lich * 0.85 * lichen[:, None]
-    q = p * np.array([3.0, 3.0, 0.45], "f4") / s
+    q = p * np.array([5.0, 5.0, 0.4], "f4") / s
     rust = np.clip((_fractal(q, 1.0, 3, seed + 25) - 0.05) * 3.0, 0.0, 1.0) * np.clip(1.0 - np.abs(vn[:, 2]) * 1.2, 0.0, 1.0)
-    col = col * (1.0 - 0.6 * rust[:, None]) + _hex("#A0582A") * 0.6 * rust[:, None]
-    foot = np.clip(1.0 - (p[:, 2] - p[:, 2].min()) / (0.22 * height), 0.0, 1.0) ** 0.8
-    return col * (1.0 - 0.75 * foot[:, None]) + _hex("#4E3A2C") * 0.75 * foot[:, None]
+    col = col * (1.0 - 0.75 * rust[:, None]) + _hex("#A65A28") * 0.75 * rust[:, None]
+    # Soil to a fifth of its height or so, the line ragged. (To a tenth, three-quarters strong, it was a pale brown
+    # rim the grass hid, 16 Dec 2026.)
+    rise = 0.26 * height * (1.0 + 0.5 * _fractal(p, 3.0 / s, 2, seed + 26))
+    foot = np.clip(1.4 - 1.4 * (p[:, 2] - p[:, 2].min()) / rise, 0.0, 1.0)
+    return (col * (1.0 - 0.9 * foot[:, None]) + _hex("#4A3526") * 0.9 * foot[:, None],
+            (1.0 - 0.85 * lichen) * (1.0 - foot))
 
 
 def stone_material(seed, granite=False):
@@ -292,20 +313,35 @@ def stone_material(seed, granite=False):
     nt.links.new(ramp.outputs["Result"], mul.inputs["B"])
     base = mul.outputs["Result"]
     if granite:
-        # Its crystals: black mica and white quartz, a few millimetres each, through the pink and grey.
+        # Its crystals: black mica and white quartz, a few millimetres each, through the pink and grey, where the stone
+        # is bare, half seen. (Over the lichen and the soil too, a tenth white and a sixth black at full strength, they
+        # turned the foot's dark soil a pale grey and the whole stone salt and pepper, its quartz a white texel apiece,
+        # as big as a pixel by the road, 16 Dec 2026.)
+        bare = nt.nodes.new("ShaderNodeAttribute")
+        bare.attribute_name = "Bare"
         cry = nt.nodes.new("ShaderNodeTexNoise")
         cry.inputs["Scale"].default_value = 260.0
         cry.inputs["Detail"].default_value = 1.0
         nt.links.new(coord.outputs["Object"], cry.inputs["Vector"])
-        for edge, colour, op in ((0.58, (0.05, 0.045, 0.045, 1.0), "GREATER_THAN"), (0.385, (0.72, 0.68, 0.64, 1.0), "LESS_THAN")):
+        for edge, colour, op, seen in ((0.58, (0.05, 0.045, 0.045, 1.0), "GREATER_THAN", 0.6),
+                                       (0.385, (0.72, 0.68, 0.64, 1.0), "LESS_THAN", 0.4)):
             cmp = nt.nodes.new("ShaderNodeMath")
             cmp.operation = op
             cmp.inputs[1].default_value = edge
             nt.links.new(cry.outputs["Fac"], cmp.inputs[0])
+            on = nt.nodes.new("ShaderNodeMath")              # the crystal, where the stone is bare, so far seen
+            on.operation = "MULTIPLY_ADD"
+            nt.links.new(bare.outputs["Fac"], on.inputs[0])
+            on.inputs[1].default_value = seen
+            on.inputs[2].default_value = 0.0
+            fac = nt.nodes.new("ShaderNodeMath")
+            fac.operation = "MULTIPLY"
+            nt.links.new(cmp.outputs["Value"], fac.inputs[0])
+            nt.links.new(on.outputs["Value"], fac.inputs[1])
             mix = nt.nodes.new("ShaderNodeMix")
             mix.data_type = "RGBA"
             mix.inputs["B"].default_value = colour
-            nt.links.new(cmp.outputs["Value"], mix.inputs["Factor"])
+            nt.links.new(fac.outputs["Value"], mix.inputs["Factor"])
             nt.links.new(base, mix.inputs["A"])
             base = mix.outputs["Result"]
     nt.links.new(base, bsdf.inputs["Base Color"])
@@ -395,8 +431,11 @@ def build_rock(name, display, size, seed, tris, px, granite=False, varnish_k=0.6
         while len(low.data.uv_layers) > 1:
             low.data.uv_layers.remove(low.data.uv_layers[1])
         colour, ao, nmap = bake(high, low, px, 0.06 * min(size))
-        # Whatever the margin left empty: the stone's mean colour, full light, a flat normal.
-        empty = (nmap.sum(-1) < 0.05)
+        # Whatever the margin left empty (no ray landed there, so its colour is nothing at all): the stone's mean colour,
+        # full light, a flat normal. (Told at first by a black normal, which Blender's normal bake never leaves, it found
+        # none, and a tenth to a sixth of each rock's colour map stayed black, to bleed into its seams far off,
+        # 16 Dec 2026.)
+        empty = colour.max(-1) <= 0.0
         colour[empty] = colour[~empty].mean(0)
         ao[empty] = 1.0
         nmap[empty] = (0.5, 0.5, 1.0)
@@ -424,7 +463,8 @@ def build_rock(name, display, size, seed, tris, px, granite=False, varnish_k=0.6
 ROCKS = {
     "rock_large": build_rock("rock_large", "Large Rock", (4.2, 3.8, 2.9), 7, 2400, 1024),
     "rock_small": build_rock("rock_small", "Small Rock", (1.5, 1.3, 1.0), 11, 900, 512),
-    "rock_granite": build_rock("rock_granite", "Granite Fieldstone", (1.5, 1.35, 1.35), 23, 1000, 512, granite=True),
+    # (Its sphere 1.75 m tall, cut a third of the way down: a stone about a metre high, as before its dome.)
+    "rock_granite": build_rock("rock_granite", "Granite Fieldstone", (1.5, 1.35, 1.75), 23, 1000, 512, granite=True),
     # A cobble of the desert floor, laid by the hundred beside page 8's road (Verges.Stones): the small rock's sandstone at
     # a third of its size and a quarter of its triangles, its weathered faces darker with varnish, as stones lying out
     # on the desert are, and duller. The small rock scaled down stood out of the dusty brown floor as orange beads, and
