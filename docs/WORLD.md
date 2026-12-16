@@ -455,7 +455,9 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
   about a dozen metres across, close set, shorter and thinner to their ragged edges, with mown verge and a small tuft
   here and there between: strewn evenly, from page 2's crane every patch stood apart as a pale clump, popcorn on the
   verge, and the Corn Belt's verge under it was painted the brown of dirt; it is mown grass now (LEARNINGS G101). Kept
-  whole to 11 m and cut off there, it lay beside page 5's road as a bed with straight sides (G111). Both draw from their
+  whole to 11 m and cut off there, it lay beside page 5's road as a bed with straight sides (G111). On a side-on page's
+  camera side (pages 2 and 5) the verge is mown 3 m wider and the grass past it kept under the side camera's sight of
+  the asphalt's edge, so none comes up over the near lane or the car's wheels (G116). Both draw from their
   own random sequences. The painted ground under and past it takes the light through its blades too, looking toward a
   low sun (`OLD_GrassThrough`, by each crop's `Crops.Stands`; G111).
   ![The verges before and with the short grass](previews/verge_grass.jpg)

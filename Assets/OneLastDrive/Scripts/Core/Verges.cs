@@ -115,14 +115,22 @@ namespace OneLastDrive.Core
                     {
                         float keep = rt.Value(), dd = rt.Range(-0.4f, 0.4f), ds = rt.Range(-0.7f, 0.7f);
                         float yaw = f.Yaw * MathX.Rad2Deg + rt.Range(0f, 360f), scale = rt.Range(0.7f, 1.25f);
-                        float d = side * (edge + out_ + dd);
+                        float d = side * (edge + (side == open ? 3f : 0f) + out_ + dd);   // (a side-on camera's side: below)
                         var w = main.WorldAt(s + ds, d);
                         float drift = MathX.SmoothStep(0.28f, 0.72f, (Noise.Value2D(w.X * 0.085f, w.Z * 0.085f, 53)
                                                                       + 0.35f * Noise.Value2D(w.X * 0.33f, w.Z * 0.33f, 59)) * 0.37f + 0.5f);
                         float height = 1f - MathX.SmoothStep(0.2f * reach, reach, out_);
                         if (keep > (1f - MathX.SmoothStep(0.6f * reach, reach, out_)) * MathX.Lerp(0.2f, 0.95f, drift) * shortCover) continue;
                         if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;
-                        scale *= MathX.Lerp(0.45f, 1f, height) * MathX.Lerp(0.6f, 1.1f, drift);
+                        // On a side-on camera's side, mown for 3 m past the shoulder and, beyond, under the camera's sight
+                        // of the asphalt's edge (SideRig: 1.4 m up, 21 m out from the car, so 20 m from a wheel at the
+                        // edge), as a share of the tallest patch (the tuft's 0.66 m by 1.375). Grown as on the far side, a
+                        // drift by the shoulder stood 0.9 m high where that line passes 0.25 m up, over the near lane and
+                        // the car's wheels (page 2 at 1740 m, preview tour, 16 Dec 2026; "Nothing may block the view of
+                        // the road or the car", LEARNINGS). Only capped, the first metres were bare where the grass
+                        // reaches 5 m, and the frame lost its foreground; moved out past the mown strip it keeps it.
+                        float under = side == open ? MathF.Min(1f, 1.4f * (MathF.Abs(d) - main.HalfWidth) / 20f / 0.9f) : 1f;
+                        scale *= MathX.Lerp(0.45f, 1f, height) * MathX.Lerp(0.6f, 1.1f, drift) * under;
                         if (!Bridged(s)) pieces.Add(new ScenePiece(low, w.X, w.Z, yaw, scale));
                     }
                 }

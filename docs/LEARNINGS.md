@@ -1290,6 +1290,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![Page 8's canyon wall from the high camera at 3,000 m, before and after G115](previews/canyon_talus.jpg)
 
+**G116. Page 2's side camera saw the car through the grass (16 Dec 2026).**
+- *What:* page 2 from its side camera at 900 m and 1,740 m: the short grass between the camera and the road stood up over the near lane and hid the bottom of the car's wheels, in the shot the whole page is played from. Rule 4 above.
+- *Why:* the camera's side of a side-on page (`LandDef.OpenSide`) was kept clear of the tall grass, the corn and the scenery, but the short grass grew there as on the far side: 0.66 m tufts at up to 1.375 times, so 0.9 m high, from a metre past the shoulder. The camera stands 1.4 m up and 21 m out from the car, so its line to the asphalt's edge passes only 0.25 m above that first metre.
+- *Fix:* in `Verges.Plan`, on the camera's side the short grass starts 3 m further out, past a mown strip, and each patch is scaled to stay under the camera's line to the asphalt's edge (from 20 m off a wheel at the edge, as `SideRig` stands it). Only capping, without the mown strip, left the foreground bare wherever the grass reaches just 5 m, and the frame lost its near layer; moved out, the grass stays in the bottom of the frame below the road.
+- *Rule:* whatever grows between a fixed camera and the road is sized from that camera's sight line, not from the verge's own look.
+- *Covers:* pages 2 and 5, the two side-on pages. Seen in the preview: page 2's side view at 900 m and 1,740 m and page 5's at 1,500 m and 3,000 m (road and wheels clear, grass in the foreground), and page 2's crane at 900 m, where the camera's side now reads thinner from above (smaller tufts, as a piece has one scale). Sims 147/147, compile check clean. Not yet seen in Unity: the side camera with the car moving, and page 5 at last light.
+
+![Page 2 at 900 m, before (left) and after G116 (right): the crane above, the side camera below](previews/side_verge.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.
