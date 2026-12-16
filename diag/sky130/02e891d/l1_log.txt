@@ -1,0 +1,44 @@
+[LookCapture] 1 shots at 1434x660, tier 1, 1 s settle, into /home/user/one-last-drive/Builds/LookTest/sky130/l1/frames
+[StoryDiag] audio ready=True after 48.1 s; output 48000 Hz, Stereo, driver caps Stereo
+[StoryLayout] l1_intro page 0 'The Find' panel 0 skyline (0.02,0.03,0.96,0.40) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l1_intro page 0 'The Find' panel 1 june_seat (0.02,0.46,0.46,0.51) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l1_intro page 0 'The Find' panel 2 car_wide (0.52,0.46,0.46,0.51) inside=True caption=True balloons=1 radio=0
+[StoryLayout] l1_intro page 1 'The Hire' panel 0 cal_driving (0.02,0.03,0.58,0.45) inside=True caption=True balloons=2 radio=0
+[StoryLayout] l1_intro page 1 'The Hire' panel 1 june_sketch (0.63,0.03,0.35,0.45) inside=True caption=True balloons=0 radio=0
+[StoryLayout] l1_intro page 1 'The Hire' panel 2 two_shot (0.02,0.51,0.46,0.46) inside=True caption=False balloons=1 radio=0
+[StoryLayout] l1_intro page 1 'The Hire' panel 3 car_rear (0.52,0.51,0.46,0.46) inside=True caption=True balloons=0 radio=0
+[VoiceDiag] t=0.43 Narrator narrator_94ce1772 CLIP len=5.82 "Chicago. Friday, 9 October. Eight months since the outbreak, and the city is burning."
+[StoryDiag] shot l1_intro_p0_n0_in.png
+[StoryDiag] shot l1_intro_p0_n0_full.png
+[StoryTime] l1_intro page 0 panel 0: 6.90 s (ends 6.90; last line ends 6.28; +0.6 rule OK)
+[VoiceDiag] t=7.33 Narrator narrator_866b589f CLIP len=6.38 "In a quarantine ward on the South Side, Dr. Amara Kessler found a girl whose blood stops the virus."
+[StoryDiag] shot l1_intro_p0_n1_in.png
+[StoryDiag] shot l1_intro_p0_n1_full.png
+[StoryTime] l1_intro page 0 panel 1: 7.47 s (ends 14.37; last line ends 13.75; +0.6 rule OK)
+[VoiceDiag] t=14.80 Narrator narrator_51557c51 CLIP len=4.80 "Every lab in the city has burned. The last one is at the end of Route 66."
+[StoryDiag] shot l1_intro_p0_n2_in.png
+[VoiceDiag] t=19.87 Kessler kessler_9e9bd595 CLIP len=1.85 "Her name is June. She's ten."
+[StoryDiag] shot l1_intro_p0_n2_full.png
+[StoryTime] l1_intro page 0 panel 2: 8.00 s (ends 22.37; last line ends 21.75; +0.6 rule OK)
+[StoryTime] l1_intro page 0 'The Find': 22.37 s
+[VoiceDiag] t=22.80 Narrator narrator_ffc6d731 CLIP len=3.40 "Kessler found the city's best driver in an underground garage."
+[StoryDiag] shot l1_intro_p1_n0_in.png
+[VoiceDiag] t=26.47 Kessler kessler_fdc09abc CLIP len=2.66 "Get her to the coast, Mr. Navarro. There's a boat."
+[VoiceDiag] t=29.40 Cal cal_3a19e9d6 CLIP len=1.27 "I don't do kids."
+[StoryDiag] shot l1_intro_p1_n0_full.png
+[StoryTime] l1_intro page 1 panel 0: 8.97 s (ends 31.33; last line ends 30.70; +0.6 rule OK)
+[VoiceDiag] t=31.77 Narrator narrator_0639c4d3 CLIP len=3.04 "Then he saw the kid. She wouldn't leave without her sketchbook."
+[StoryDiag] shot l1_intro_p1_n1_in.png
+[StoryDiag] shot l1_intro_p1_n1_full.png
+[StoryTime] l1_intro page 1 panel 1: 4.13 s (ends 35.47; last line ends 34.84; +0.6 rule OK)
+[VoiceDiag] t=35.90 Cal cal_261c8b95 CLIP len=1.36 "...Get in the car, kid."
+[StoryDiag] shot l1_intro_p1_n2_in.png
+[StoryDiag] shot l1_intro_p1_n2_full.png
+[StoryTime] l1_intro page 1 panel 2: 3.23 s (ends 38.70; last line ends 37.29; +0.6 rule OK)
+[VoiceDiag] t=39.13 Narrator narrator_c39184f5 CLIP len=3.85 "Friday, 18:20. The city was coming apart around them."
+[StoryDiag] shot l1_intro_p1_n3_in.png
+[StoryDiag] shot l1_intro_p1_n3_full.png
+[StoryTime] l1_intro page 1 panel 3: 4.93 s (ends 43.63; last line ends 43.01; +0.6 rule OK)
+[StoryTime] l1_intro page 1 'The Hire': 21.27 s
+[StoryTime] l1_intro: whole cutscene 43.63 s
+[LookCapture] done: 0 frames, 0 failed
