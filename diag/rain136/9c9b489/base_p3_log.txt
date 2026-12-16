@@ -1,0 +1,8 @@
+[LookCapture] 1 shots at 1920x886, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/rain136/base_p3/frames
+[LookCapture] L3_1200_0: /home/user/one-last-drive/Builds/LookTest/rain136/base_p3/frames/L3_1200_0.png
+[LookCapture] L3_1200_1: /home/user/one-last-drive/Builds/LookTest/rain136/base_p3/frames/L3_1200_1.png
+[LookCapture] L3_1200_2: /home/user/one-last-drive/Builds/LookTest/rain136/base_p3/frames/L3_1200_2.png
+[LookCapture] L3_1200_3: /home/user/one-last-drive/Builds/LookTest/rain136/base_p3/frames/L3_1200_3.png
+[LookCapture] L3_1200_4: /home/user/one-last-drive/Builds/LookTest/rain136/base_p3/frames/L3_1200_4.png
+[LookCapture] L3_1200_5: /home/user/one-last-drive/Builds/LookTest/rain136/base_p3/frames/L3_1200_5.png
+[LookCapture] done: 6 frames, 0 failed
