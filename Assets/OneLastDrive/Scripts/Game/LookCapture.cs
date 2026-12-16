@@ -848,10 +848,12 @@ namespace OneLastDrive.Game
             float aspect = cam.aspect;
             cam.targetTexture = rt;
             cam.aspect = w / (float)h;
+            var diagRs = System.Diagnostics.Stopwatch.StartNew(); // DIAG
             cam.Render();
             cam.targetTexture = prev;
             cam.aspect = aspect;
             byte[] png = Read(rt);
+            if (Arg("-sceneryDiag") != null) Debug.Log($"[RenderMs] ms={diagRs.Elapsed.TotalMilliseconds:F0} size={w}x{h}"); // DIAG: render + readback + encode
             RenderTexture.ReleaseTemporary(rt);
             return png;
         }
