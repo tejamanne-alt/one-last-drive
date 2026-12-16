@@ -20,6 +20,20 @@ def blocks(text, tag):
     return re.findall(tag + r"(.*?)ENDCG", text, re.S)
 
 
+# Words Unity's HLSL compiler keeps for its effect syntax, which glslang takes as plain names: a local `float pass`
+# failed ComicGround in Unity (6 errors, every page's land fell back to ComicToon) and passed here (16 Dec 2026).
+RESERVED = ("pass", "technique", "compile", "string", "texture", "sampler", "shared", "snorm", "unorm", "point", "line",
+            "triangle", "pixelshader", "vertexshader", "stateblock", "asm", "class", "template", "this", "new", "delete")
+
+
+def reserved(path):
+    code = re.sub(r"//[^\n]*|/\*.*?\*/", "", open(path).read(), flags=re.S)
+    bad = re.findall(r"\b(?:float|half|fixed|int|uint|bool)[1-4]?(?:x[1-4])?\s+(%s)\s*[=;,)\[]" % "|".join(RESERVED), code)
+    for name in bad:
+        print("FAIL %s: `%s` is reserved in Unity's HLSL" % (os.path.basename(path), name))
+    return not bad
+
+
 def check(path):
     text = open(path).read()
     common = "\n".join(blocks(text, r"CGINCLUDE"))
@@ -58,4 +72,6 @@ def check(path):
 if __name__ == "__main__":
     names = sys.argv[1:] or sorted(f for f in os.listdir(SHADERS) if f.endswith(".shader"))
     good = all([check(os.path.join(SHADERS, n if n.endswith(".shader") else n + ".shader")) for n in names])
+    good = all([reserved(os.path.join(SHADERS, f)) for f in sorted(os.listdir(SHADERS))
+                if f.endswith((".shader", ".cginc"))]) and good
     sys.exit(0 if good else 1)

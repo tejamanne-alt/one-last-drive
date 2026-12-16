@@ -9,7 +9,7 @@ namespace OneLastDrive.Core
     /// tall, dry grass and weeds (L1_key_art, L10), where the game had bare ground. Runs of grass every 2.4 m down both
     /// sides of the main road, just beyond its shoulders, with a gap here and there; none in a town (lawns and
     /// pavements there), on another road (a detour, a cross street) or against the level's own props. Under and
-    /// round them, the short grass that covers the verge (grass_tuft) in patches out to 11 m: from a car the ground
+    /// round them, the short grass that covers the verge (grass_tuft) in patches 5 to 15 m out: from a car the ground
     /// beside the road is grass standing up, which no painting on the ground can show (owner, 29 Nov 2026: "Each
     /// and every tree, plant, grass ... should be cinematic and realistic"). Each state's own: Illinois's brome,
     /// foxtail, Queen Anne's lace and chicory; Oklahoma's little bluestem, sideoats grama, yucca and snakeweed over
@@ -24,8 +24,9 @@ namespace OneLastDrive.Core
     {
         /// <summary>The verge's tall grass and short grass for the land's style.</summary>
         public static string Tall(LandStyle style) => style == LandStyle.RedPlains ? "prairie_grass" : style == LandStyle.Desert || style == LandStyle.Coast ? "bush" : "verge_grass";
-        public static string Short(LandStyle style) => style == LandStyle.Cornbelt ? "grass_tuft" : "grass_tuft_prairie";
-        public static bool IsShort(string model) => model == "grass_tuft" || model == "grass_tuft_prairie";
+        public static string Short(LandStyle style) =>
+            style == LandStyle.Cornbelt ? "grass_tuft" : style == LandStyle.Desert ? "grass_bunch_desert" : "grass_tuft_prairie";
+        public static bool IsShort(string model) => model == "grass_tuft" || model == "grass_tuft_prairie" || model == "grass_bunch_desert";
         /// <summary>The desert's cobble (a third of a metre to three-quarters across), drawn only near the camera.</summary>
         public const string Stone = "rock_cobble";
         /// <summary>How far off the verge's near-only pieces are drawn (SceneryView, High tier): the short grass, the cobbles.</summary>
@@ -38,10 +39,13 @@ namespace OneLastDrive.Core
             var pieces = new List<ScenePiece>();
             var main = def.Track.Main;
             var rng = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 61);
-            // The level's props, bucketed by 8 m, to keep the grass off them.
+            // The level's props, bucketed by 8 m, to keep the grass off them. Not the ranch fence's bays: grass grows along
+            // a fence line, and with the fence laid end to end (LevelKit.Fences) every bucket along it was bare, page 2's
+            // tall grass gone from in front of the corn (preview, 16 Dec 2026).
             var props = new HashSet<(int, int)>();
             foreach (var pp in def.Props)
             {
+                if (pp.Model == "fence_segment") continue;
                 var w = def.Track.Paths[pp.Path].WorldAt(pp.S, pp.D);
                 props.Add(((int)MathF.Floor(w.X / 8f), (int)MathF.Floor(w.Z / 8f)));
             }
@@ -49,7 +53,7 @@ namespace OneLastDrive.Core
             var across = new RoadIndex(def.Track, true);   // a tight bend's other leg (RoadIndex.Across)
             int open = def.Land != null ? def.Land.OpenSide : 0;   // a side-on camera's side: only the short grass there
             bool desert = style == LandStyle.Desert, scrub = desert || style == LandStyle.Coast;   // scrub, not a wall of grass
-            float tallStep = scrub ? 7f : 2.4f, tallGap = scrub ? 0.45f : 0.15f, shortGap = desert ? 0.6f : 0f;
+            float tallStep = scrub ? 7f : 2.4f, tallGap = scrub ? 0.45f : 0.15f;
             bool Clear(Vector3 w)
             {
                 if (land.TownAt(w.X, w.Z) > 0.05f || land.Cleared(w.X, w.Z)) return false;   // (a farm's lawn, drive or yard)
@@ -95,27 +99,54 @@ namespace OneLastDrive.Core
             }
             // The short grass: patches 2 m by 1.6 m, about one every 1.8 m along and 1.5 m out, the first a metre past the
             // shoulder's edge (from 0.3 m a patch reached a metre onto the gravel, in front of the side-on camera's lane:
-            // page 2, 14 Dec 2026), out to 11 m, thinning outward, from a sequence of its own (so the tall grass above
-            // stays where it was). In drifts a dozen metres across, close set, the patches overlapping into one cover,
-            // with mown ground between: left out evenly at random, the patches stood apart all along the verge, and
-            // from page 2's crane each was a pale clump with a dark foot, popcorn strewn on the verge (preview, 15 Dec
-            // 2026; owner, 14 Dec 2026: "Don't miss the details of each asset"). A little under the old count in all.
+            // page 2, 14 Dec 2026), from a sequence of its own (so the tall grass above stays where it was). In drifts a
+            // dozen metres across, close set, the patches overlapping into one cover, with mown ground between: left out
+            // evenly at random, the patches stood apart all along the verge, and from page 2's crane each was a pale clump
+            // with a dark foot, popcorn strewn on the verge (preview, 15 Dec 2026; owner, 14 Dec 2026: "Don't miss the
+            // details of each asset"). The grass reaches 5 to 15 m out, wandering over tens of metres, and grows shorter
+            // all the way out, then thins over the last part; a drift too is shorter and thinner to its edge, ragged at a
+            // few metres. As thick at 10 m as at 1 m and cut off at 11 m, each drift packed to its edge, it lay beside page
+            // 5's road as a bed with straight sides, glowing against the low sun on the bare pasture past it; thinned
+            // outward all the way at full height, it was popcorn again round page 2's hairpin (preview, 16 Dec 2026).
             var rt = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 97);
             for (float s = 1f; s < main.Length - 1f; s += 1.8f)
             {
                 var f = main.Sample(s);
                 for (int side = -1; side <= 1; side += 2)
-                    for (float out_ = 1f; out_ < 11f; out_ += 1.5f)
+                {
+                    float reach = MathX.Lerp(5f, 15f, MathX.SmoothStep(-0.45f, 0.45f, Noise.Fbm1D(s / 40f + side * 23f, seed + 5)));
+                    for (float out_ = 1f; out_ < reach; out_ += 1.5f)
                     {
                         float keep = rt.Value(), dd = rt.Range(-0.4f, 0.4f), ds = rt.Range(-0.7f, 0.7f);
                         float yaw = f.Yaw * MathX.Rad2Deg + rt.Range(0f, 360f), scale = rt.Range(0.7f, 1.25f);
-                        float d = side * (edge + out_ + dd);
+                        float d = side * (edge + (side == open ? 3f : 0f) + out_ + dd);   // (a side-on camera's side: below)
                         var w = main.WorldAt(s + ds, d);
-                        float drift = MathX.SmoothStep(0.32f, 0.68f, Noise.Value2D(w.X * 0.085f, w.Z * 0.085f, 53) * 0.5f + 0.5f);
-                        if (keep > (0.88f - out_ * 0.03f - shortGap) * MathX.Lerp(0.2f, 2.2f, drift)) continue;   // fewer further out
+                        float drift = MathX.SmoothStep(0.28f, 0.72f, (Noise.Value2D(w.X * 0.085f, w.Z * 0.085f, 53)
+                                                                      + 0.35f * Noise.Value2D(w.X * 0.33f, w.Z * 0.33f, 59)) * 0.37f + 0.5f);
+                        float height = 1f - MathX.SmoothStep(0.2f * reach, reach, out_);
+                        // The desert's grass stands in bunches (grass_bunch_desert) a few metres apart between the scrub, each
+                        // near full height: Oklahoma's 2 m patches of sod, in drifts as a grassland's are, overlapped into
+                        // pale straw strips beside page 8's road, flat from the chase camera, mats on the dirt (preview,
+                        // 16 Dec 2026).
+                        float cover = desert ? MathX.Lerp(0.1f, 0.3f, drift) : MathX.Lerp(0.2f, 0.95f, drift);
+                        if (keep > (1f - MathX.SmoothStep(0.6f * reach, reach, out_)) * cover) continue;
                         if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;
-                        if (!Bridged(s)) pieces.Add(new ScenePiece(low, w.X, w.Z, yaw, scale * MathX.Lerp(0.8f, 1.1f, drift)));
+                        // On a side-on camera's side, mown for 3 m past the shoulder and, beyond, under the camera's sight
+                        // of the asphalt's edge (SideRig: 1.4 m up, 21 m out from the car, so 20 m from a wheel at the
+                        // edge), as a share of the tallest patch (the tuft's 0.66 m by 1.375). Grown as on the far side, a
+                        // drift by the shoulder stood 0.9 m high where that line passes 0.25 m up, over the near lane and
+                        // the car's wheels (page 2 at 1740 m, preview tour, 16 Dec 2026; "Nothing may block the view of
+                        // the road or the car", LEARNINGS). Only capped, the first metres were bare where the grass
+                        // reaches 5 m, and the frame lost its foreground; moved out past the mown strip it keeps it.
+                        // There the grass grows taller outward, toward the camera, as the line lets it, and none is
+                        // shorter than a third: shorter outward as well, as seen from the road, it was a third high at
+                        // most, and from page 2's crane the patches stood as small dark clods (preview, 16 Dec 2026).
+                        float under = side == open ? MathF.Min(1f, 1.4f * (MathF.Abs(d) - main.HalfWidth) / 20f / 0.9f) : 1f;
+                        scale *= (side == open ? 1f : MathX.Lerp(desert ? 0.8f : 0.45f, 1f, height)) * MathX.Lerp(desert ? 0.85f : 0.6f, 1.1f, drift) * under;
+                        if (side == open && scale < 0.35f) continue;
+                        if (!Bridged(s)) pieces.Add(new ScenePiece(low, w.X, w.Z, yaw, scale));
                     }
+                }
             }
             if (desert) pieces.AddRange(Stones(def, main, edge, Clear, across, Bridged));
             // At the fence line, every few hundred metres, from a sequence of its own (the grass stays where it was).

@@ -188,13 +188,24 @@ def house(W, D, stories, porch=True, rise=2.6, door_left=False, stucco=False):
         ch = cbox2((x1 - 1.6, D * 0.55, E - 1.0), (x1 - 0.9, D * 0.55 + 0.7, E + rise + 0.6), 0.01, "wall" if stucco else "tw_chim")
         B.add(ch)
         if stucco:
-            # a stoop to the door and a low garden wall along the front, capped in tile
+            # a stoop to the door, and a low garden wall closing a front court: along the front either side of an
+            # opening in line with the door, between two piers, and back to the house's corners, capped in tile, with
+            # a paved walk from the opening to the stoop. (The wall stood as two loose stubs on the lawn; from page 9's
+            # crane they read as blocks floating beside the street: preview, 16 Dec 2026.)
             B.add(cbox2((door_o[0] - 0.5, -1.4, 0.0), (door_o[1] + 0.5, 0.0, 0.6), 0.02, "tw_step"))
-            for a, b in ((x0 - 0.2, door_o[0] - 1.2), (door_o[1] + 1.2, x1 + 0.2)):
-                if b - a < 1.5:
-                    continue
-                B.add(cbox2((a, -3.2, 0.0), (b, -2.9, 0.95), 0.03, "wall"))
-                B.add(cbox2((a - 0.04, -3.24, 0.95), (b + 0.04, -2.86, 1.05), 0.01, "roof"))
+            # Walls chamfered along the top only and plain tile caps: 190 triangles, as the two stubs' 176.
+            yf, t = -3.2, 0.3
+            ga, gb = door_o[0] - 0.4, door_o[1] + 0.4
+            for a, b in ((x0 - 0.2, ga - 0.25), (gb + 0.25, x1 + 0.2)):     # the front, either side of the opening
+                B.add(fbox((a, yf, 0.0), (b, yf + t, 0.95), 0.03, "wall"))
+                B.add(box((a - 0.04, yf - 0.04, 0.95), (b + 0.04, yf + t + 0.04, 1.05), "roof"))
+            for a in (x0 - 0.2, x1 - 0.1):                                   # the sides, back to the house
+                B.add(fbox((a, yf + t, 0.0), (a + t, -0.05, 0.95), 0.03, "wall"))
+                B.add(box((a - 0.04, yf + t + 0.04, 0.95), (a + t + 0.04, -0.05, 1.05), "roof"))
+            for a in (ga - 0.45, gb):                                         # the piers at the opening
+                B.add(fbox((a, yf - 0.04, 0.0), (a + 0.45, yf + t + 0.04, 1.25), 0.03, "wall"))
+                B.add(box((a - 0.04, yf - 0.04, 1.25), (a + 0.49, yf + t + 0.08, 1.37), "roof"))
+            B.add(box((door_o[0] - 0.1, yf, 0.0), (door_o[1] + 0.1, -1.4, 0.04), "tw_step", skip=("-z",)))
         elif porch:
             pd = 2.3
             px0, px1 = (x0 + 0.3, x1 - 0.3) if stories == 1 else (door_o[0] - 1.6, door_o[1] + 1.6)

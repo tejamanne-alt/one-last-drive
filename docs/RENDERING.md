@@ -27,7 +27,7 @@ light, because each cut-out part worked its normals out alone. The car's normals
 | `Resources/Shaders/ComicLight.cginc` | How light falls on everything: soft, realistic, materials that shine as they should |
 | `Resources/Shaders/ComicToon.shader` | Every model: colour, parts, light, its inside (back faces, dark) |
 | `Resources/Shaders/ComicFoliage.shader`, `ComicLeaf.cginc` | Leaves and corn: alpha-cut cards, both faces, light through the leaves; laid flat where the car has driven over them (`Game/Rendering/Trample.cs`); thinned along the chase camera's line to the car, and a card's lone strands cut once its texels are under a third of a pixel (`ComicLeaf.cginc`, which the preview shares; LEARNINGS G67); seen from above, the shade at a plant's foot and in its crown's heart eased halfway (`OLD_LeafShadeFromAbove`, LEARNINGS G110) |
-| `Resources/Shaders/ComicGround.shader`, `ComicGroundPaint.cginc` | The land, painted per pixel from world position |
+| `Resources/Shaders/ComicGround.shader`, `ComicGroundPaint.cginc` | The land, painted per pixel from world position; where it is grass standing up (`OLD_PaintGround`'s `blades`, each crop's share from `Crops.Stands`), lit through its blades looking toward a low sun as the leaves are (`OLD_GrassThrough`, LEARNINGS G111) |
 | `Resources/Shaders/ComicRoad.shader`, `ComicRoadPaint.cginc` | The road in its own metres: blacktop, repairs, cracks, lines |
 | `Resources/Shaders/ComicGroundPhoto.cginc` | The owner's ground photographs laid over the land and road near the car |
 | `Resources/Shaders/ComicChannelPaint.cginc` | A concrete river channel's bed and walls (page 9's Los Angeles River), shared by the road and the ground so its slabs run on across both ([WORLD.md](WORLD.md#the-land-corelandcs-corelandmeshcs)) |
@@ -56,7 +56,10 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    and the road light as part 6, rough and matte (with the base's sky reflection the road read magenta-grey). A
    bridge's steel and concrete are part 7 (`OLD_Weathered`): blotched, and streaked down every upright face where
    the rain runs, rust-brown on steel and dark water stains on concrete and timber
-   ([WORLD.md](WORLD.md#the-land-corelandcs-corelandmeshcs)'s Bridges; LEARNINGS G107).
+   ([WORLD.md](WORLD.md#the-land-corelandcs-corelandmeshcs)'s Bridges; LEARNINGS G107); a greystone's limestone
+   is part 7 too. Brick walls are part 8 (`OLD_Brick`): courses, joints and each brick's shade by world position,
+   box-filtered to their mean where a course is under three pixels, then weathered at 0.6 (LEARNINGS G112). Both go
+   through `OLD_PartDetail`, which ComicToon's two passes and the preview's model shader call.
 2. **Light** (`ComicLight.cginc`). The sun falls off across a form as on a real one; the shade is lit by the sky and the
    ground, leaning toward the state's shadow tint; paint and glass reflect the sky (Schlick Fresnel) and carry a GGX
    highlight, cloth and dirt don't. Metal reflects in its own colour, with no diffuse light of its own; a rough
@@ -424,5 +427,7 @@ They replace the painted clods, pebbles, straw and asphalt chips, which read as 
 stand-ins for Unity's include files (`tools/shaders/unity_stubs/`), with the game's own includes; `check_ground.sh`
 compiles the ground, road, light and print includes on their own. CI runs both (`.github/workflows/sim.yml`). They catch
 syntax and type errors but not Unity-specific compile behaviour, so open the project once and check the Console for
-shader errors on your target platforms. (The older `tools/shadercheck` dropped the game's own includes and failed every
+shader errors on your target platforms. The Unity check also fails any variable named after a word Unity's compiler
+keeps for its effect syntax (`pass`, `technique`, `texture` and others), which glslang accepts: a local `pass` broke
+the land in Unity from G96 to G126 (LEARNINGS G127). (The older `tools/shadercheck` dropped the game's own includes and failed every
 shader that uses them; it was retired on 29 Nov 2026.)

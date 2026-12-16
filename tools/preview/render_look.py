@@ -579,7 +579,9 @@ def main():
                           ("_OLD_RoadLayers", (float(plan["road"][0]), float(plan["road"][1]), 0.0, 0.0))]
     photo_tiles = [(t["size"], t["pull"], float(t["rows"]), float(t.get("stained", 0))) for t in plan["layers"]] if plan else []
     photo_tiles += [(1.0, 0.0, 0.0, 0.0)] * (16 - len(photo_tiles))
-    photo_crops = [(float(crops[min(i, len(crops) - 1)].get("photo", -1)), 0.0, 0.0, 0.0) for i in range(8)]
+    # x the photo under each crop, y how much of it stands up (Crops.Stands; an older export: grass where it has no rows)
+    photo_crops = [(float(c.get("photo", -1)), float(c.get("stands", 1.0 if c["spacing"] <= 0.01 else 0.0)), 0.0, 0.0)
+                   for c in (crops[min(i, len(crops) - 1)] for i in range(8))]
 
     def write_array(prog, nm, arr):
         for key in prog:

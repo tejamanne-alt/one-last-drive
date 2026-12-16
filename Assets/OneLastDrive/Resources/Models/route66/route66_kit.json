@@ -319,7 +319,14 @@
     {
       "name": "city_bungalows",
       "display_name": "Chicago Bungalows",
-      "size": [43.9, 6.9, 32.63],
+      "size": [43.9, 6.9, 33.2],
+      "footprint": [44.0, 37.0],
+      "category": "building"
+    },
+    {
+      "name": "city_bungalows_b",
+      "display_name": "Chicago Bungalows B",
+      "size": [43.9, 6.9, 33.2],
       "footprint": [44.0, 37.0],
       "category": "building"
     },
@@ -636,6 +643,21 @@
       "category": "vegetation",
       "solid": false,
       "texture": "grass_tuft_prairie_color",
+      "method": "grown"
+    },
+    {
+      "name": "grass_bunch_desert",
+      "kit": "route66",
+      "display_name": "Desert Bunchgrass",
+      "size": [0.882, 0.817, 1.295],
+      "nodes": {
+        "Leaves": [0.0, 0.0, 0.0]
+      },
+      "triangles": 12,
+      "footprint": [0.9, 0.9],
+      "category": "vegetation",
+      "solid": false,
+      "texture": "grass_bunch_desert_color",
       "method": "grown"
     },
     {

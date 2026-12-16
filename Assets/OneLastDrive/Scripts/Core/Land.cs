@@ -33,6 +33,11 @@ namespace OneLastDrive.Core
         public bool Downtown;         // brick blocks two and three floors high near the road (else a strip)
         public bool Adobe;            // built in adobe, flat roofs and blue doors (page 7's Old Town, Albuquerque)
         public bool Coastal;          // stucco under red tile, palms in the yards (page 9's Los Angeles and Santa Monica)
+        /// <summary>
+        /// Where the cross streets meet the main road (its metres), when the level lays them out: page 7's lanes leave
+        /// their mouths open between the walls. Else the town lays one every 90 m or so.
+        /// </summary>
+        public List<float> Streets;
     }
 
     /// <summary>
@@ -904,22 +909,40 @@ namespace OneLastDrive.Core
         }
 
         /// <summary>
-        /// Where the land is too rough to farm, 0..1: the buttes' sides and tops (red rock and scrub), so the fields
-        /// stop at their feet instead of running up and over them.
+        /// Where the land is too rough to farm, 0..1, wet (Wet) or rock (Rock): the fields stop at its edge instead of
+        /// running up and over it.
         /// </summary>
-        public float Wild(float x, float z)
+        public float Wild(float x, float z) => MathX.Max(Wet(x, z), Rock(x, z));
+
+        /// <summary>The sea's shore and a river's banks and bed, and the bluffs' woods, 0..1: nothing is planted in it.</summary>
+        public float Wet(float x, float z)
         {
-            float wet = SeaShore(x, z);   // the sea's shore and a river's banks and bed: rough ground, nothing planted in it
+            float wet = SeaShore(x, z);
             foreach (var r in Def.Rivers)
             {
                 if (r.Sea) continue;
                 wet = MathX.Max(wet, 1f - MathX.SmoothStep(r.Half + r.Banks * 0.6f, r.Half + r.Banks + 8f, r.Distance(x, z)));
-                if (r.Bluffs > 0f) { r.Bluff(x, z, out float woods); wet = MathX.Max(wet, woods); }   // the bluffs' woods
+                if (r.Bluffs > 0f) { r.Bluff(x, z, out float woods); wet = MathX.Max(wet, woods); }
             }
-            wet = MathX.Max(wet, MathX.SmoothStep(0f, 0.06f, Canyon(x, z)));   // the canyon's talus and walls: red rock
-            wet = MathX.Max(wet, ScarpFace(x, z));                                // an escarpment's face
-            if (!RedRock || Def.ButteHeight <= 0f) return wet;
-            return MathX.Max(wet, (1f - Scarp(x, z)) * MathX.SmoothStep(0.5f, 0.57f, ButteNoise(x, z)));
+            return wet;
+        }
+
+        /// <summary>
+        /// The rock, 0..1: a canyon's talus and walls, an escarpment's face, the buttes' sides and tops. No field, but
+        /// the desert's own plants grow on it where it isn't sheer (Scenery.DesertPlants, Steep).
+        /// </summary>
+        public float Rock(float x, float z)
+        {
+            float rock = MathX.Max(MathX.SmoothStep(0f, 0.06f, Canyon(x, z)), ScarpFace(x, z));
+            if (!RedRock || Def.ButteHeight <= 0f) return rock;
+            return MathX.Max(rock, (1f - Scarp(x, z)) * MathX.SmoothStep(0.5f, 0.57f, ButteNoise(x, z)));
+        }
+
+        /// <summary>How steep the land is at a point: metres of rise a metre across, over 2 m each way.</summary>
+        public float Steep(float x, float z)
+        {
+            float sx = Height(x + 2f, z) - Height(x - 2f, z), sz = Height(x, z + 2f) - Height(x, z - 2f);
+            return MathF.Sqrt(sx * sx + sz * sz) / 4f;
         }
 
         /// <summary>

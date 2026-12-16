@@ -45,7 +45,7 @@ namespace OneLastDrive.Game
                 upTo[i] = new Vector4(i < table.Length - 1 ? table[i].upTo : (i == table.Length - 1 ? 1.5f : 2f), 0f, 0f, 0f);
                 bases[i] = ComicMaterials.Linear(WithA(c.CropBase[crop], c.RowSpacing[crop]));
                 rows[i] = ComicMaterials.Linear(WithA(c.CropRow[crop], c.Mottle[crop]));
-                photos[i] = new Vector4(GroundPlan.ForCrop(table[t].crop, land.Def.Style), 0f, 0f, 0f);
+                photos[i] = new Vector4(GroundPlan.ForCrop(table[t].crop, land.Def.Style), Crops.Stands(table[t].crop, land.Def.Style), 0f, 0f);
             }
             GroundPhotos.Bind(land.Def.Style, photos);
             Shader.SetGlobalVectorArray(UpToId, upTo);

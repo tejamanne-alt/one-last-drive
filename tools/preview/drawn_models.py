@@ -17,18 +17,22 @@ def _tube(v, c, t, path, r0, r1, sides=48, ribs=12, foot=0.0):
     """Saguaro.Tube: a ribbed tube along a path, rounded at its end (Unity's axes); corky up to `foot` metres."""
     green, groove, crown, spines = GREEN, GROOVE, CROWN, SPINES
     path = [np.array(p, dtype=np.float64) for p in path]
+    def length(k):
+        d = path[k + 1] - path[k]
+        return d / np.linalg.norm(d)
     rings = []
     for i, p in enumerate(path):
-        d = (path[i + 1] - p) if i + 1 < len(path) else (p - path[i - 1])
+        d = length(0) if i == 0 else (length(i - 1) + length(i)) if i + 1 < len(path) else length(i - 1)
         d = d / np.linalg.norm(d)
         rings.append((p, d, r0 + (r1 - r0) * i / (len(path) - 1), 0.0))
     end = rings[-1]
     for a in (0.45, 0.8, 0.97):
         rings.append((end[0] + end[1] * end[2] * math.sin(a * math.pi * 0.5), end[1], end[2] * math.cos(a * math.pi * 0.5) + 0.01, a))
     start = len(v)
+    d0 = rings[0][1]
+    side = np.cross(d0, np.array([0, 0, 1.0]) if abs(d0[1]) > 0.9 else np.array([0, 1.0, 0]))
     for at, d, r, cr in rings:
-        ref = np.array([0, 0, 1.0]) if abs(d[1]) > 0.9 else np.array([0, 1.0, 0])
-        side = np.cross(d, ref)
+        side = side - np.dot(side, d) * d    # the frame carried along, as Saguaro.Tube does
         side /= np.linalg.norm(side)
         up = np.cross(side, d)
         for s in range(sides + 1):
@@ -53,7 +57,7 @@ def _tube(v, c, t, path, r0, r1, sides=48, ribs=12, foot=0.0):
 
 
 # Saguaro's colours.
-GREEN, GROOVE, CROWN, SPINES = (0.27, 0.39, 0.19), (0.15, 0.21, 0.1), (0.5, 0.5, 0.32), (0.5, 0.53, 0.36)
+GREEN, GROOVE, CROWN, SPINES = (0.27, 0.38, 0.25), (0.15, 0.2, 0.13), (0.5, 0.5, 0.32), (0.5, 0.53, 0.36)
 CORK = (0.4, 0.36, 0.29)
 
 
@@ -200,7 +204,7 @@ def palm(kind="palm_fan", lod=0):
 
 def write(out_dir, name, model):
     """One model, or its versions (whole, ".LOD1", ".LOD2") tagged as bake_models.py tags them (lod * 10), so
-    render_look.py picks them by distance as SceneryView does."""
+    render_look.py picks them by distance as SceneryView does; all matte (part 6), as ComicMaterials.SetMatte."""
     versions = model if isinstance(model, list) else [model]
     rows = []
     for lod, (v, n, c, t) in enumerate(versions):
@@ -208,7 +212,7 @@ def write(out_dir, name, model):
             # Unity's winding is clockwise seen from the front; bake_models.py hands over Blender's (counter-clockwise)
             # with x mirrored, which is the same thing, so hand Unity's triangles over as they are.
             for i in tri:
-                rows.append((*v[i], *n[i], *c[i], 0.0, 0.0, 0.0, 0.0, lod * 10.0, 0.0, 0.0))
+                rows.append((*v[i], *n[i], *c[i], 0.0, 0.0, 6.0, 0.0, lod * 10.0, 0.0, 0.0))
     with open(os.path.join(out_dir, name + ".bin"), "wb") as fh:
         fh.write(struct.pack("<i", len(rows)))
         for r in rows:

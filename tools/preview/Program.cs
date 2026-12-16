@@ -327,7 +327,8 @@ static class LandPreview
             if (i > 0) sb.Append(',');
             sb.Append("{\"upTo\":").Append(F(table[i].upTo)).Append(",\"base\":").Append(C(colors.CropBase[k])).Append(",\"row\":").Append(C(colors.CropRow[k]))
               .Append(",\"spacing\":").Append(F(colors.RowSpacing[k])).Append(",\"mottle\":").Append(F(colors.Mottle[k]))
-              .Append(",\"photo\":").Append(GroundPlan.ForCrop(table[i].crop, land.Def.Style)).Append('}');
+              .Append(",\"photo\":").Append(GroundPlan.ForCrop(table[i].crop, land.Def.Style))
+              .Append(",\"stands\":").Append(F(Crops.Stands(table[i].crop, land.Def.Style))).Append('}');
         }
         sb.Append("],");
         // The ground photos (GroundPlan, as GroundPhotos.Bind sets them).

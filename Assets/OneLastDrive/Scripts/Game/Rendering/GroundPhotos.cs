@@ -24,9 +24,11 @@ namespace OneLastDrive.Game.Rendering
         private static bool _tried;
 
         /// <summary>Binds the photos and the land's choice of them (cropLayers: x each crop's layer, as the land's crop
-        /// table orders them); with none to bind the ground stays painted.</summary>
+        /// table orders them, y how much of it stands up, Crops.Stands, which the painted ground needs too); with none to
+        /// bind the ground stays painted.</summary>
         public static void Bind(LandStyle style, Vector4[] cropLayers)
         {
+            Shader.SetGlobalVectorArray(CropLayerId, cropLayers);
             if (!_tried)
             {
                 _tried = true;
@@ -43,7 +45,6 @@ namespace OneLastDrive.Game.Rendering
                 tiles[i] = new Vector4(GroundPlan.Layers[i].Size, GroundPlan.Layers[i].Pull, GroundPlan.Layers[i].Rows ? 1f : 0f,
                                        GroundPlan.Layers[i].Stained ? 1f : 0f);
             Shader.SetGlobalVectorArray(TileId, tiles);
-            Shader.SetGlobalVectorArray(CropLayerId, cropLayers);
             Shader.SetGlobalVector(LandLayersId, new Vector4(GroundPlan.Verge(style), GroundPlan.Lawn, GroundPlan.TownLot, GroundPlan.Gravel));
             Shader.SetGlobalVector(RoadLayersId, new Vector4(GroundPlan.Asphalt, GroundPlan.Shoulder, 0f, 0f));
         }

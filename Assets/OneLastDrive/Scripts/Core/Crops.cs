@@ -19,6 +19,27 @@ namespace OneLastDrive.Core
         private const float Step = 5.5f;        // along the road
         private const float Reach = 600f;       // how far out a field's wall is planted
 
+        /// <summary>
+        /// How much of a field's ground is plants standing up, 0 to 1, for the light through them looking toward a low
+        /// sun (the ground shader's OLD_GrassThrough): grass and weeds whole, the corn and soy a little less (seen
+        /// between their rows), wheat drilled into its stubble and the stubble itself half, chaparral and scrub less,
+        /// ploughed ground and dirt none. The desert's fallow is its bare caliche, the coast's its golden grass. Lit as bare
+        /// paint, page 5's pasture lay dark beside its glowing verge at last light (preview, 16 Dec 2026).
+        /// </summary>
+        public static float Stands(Crop crop, LandStyle style)
+        {
+            switch (crop)
+            {
+                case Crop.Pasture: return 1f;
+                case Crop.Fallow: return style == LandStyle.Desert ? 0f : 0.9f;
+                case Crop.Corn: return 0.8f;
+                case Crop.Soy: return 0.7f;
+                case Crop.Stubble: case Crop.Wheat: return 0.5f;
+                case Crop.Scrub: return style == LandStyle.Desert ? 0f : 0.4f;
+                default: return 0f;     // ploughed ground, red dirt
+            }
+        }
+
         public static List<ScenePiece> Plan(LevelDef def, Landscape land)
         {
             var pieces = new List<ScenePiece>();

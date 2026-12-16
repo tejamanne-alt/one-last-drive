@@ -43,6 +43,19 @@ namespace OneLastDrive.Game.Rendering
         private static readonly int LaneLineId = Shader.PropertyToID("_OLD_LaneLineC");
 
         /// <summary>
+        /// Marks every vertex of a mesh the game draws in code as ComicToon's matte part (UV2.x 6, as the land: rough,
+        /// none of the base part's sky mirror): a plant's skin or bark is not paint. A mesh with no part takes the base,
+        /// whose mirror turned a column slate grey under a blue sky (page 8's saguaros) and a palm trunk a pale lilac
+        /// pole at dusk (page 9; preview, 16 Dec 2026).
+        /// </summary>
+        public static void SetMatte(Mesh mesh)
+        {
+            var parts = new List<Vector2>(mesh.vertexCount);
+            for (int i = 0; i < mesh.vertexCount; i++) parts.Add(new Vector2(6f, 0f));
+            mesh.SetUVs(1, parts);
+        }
+
+        /// <summary>
         /// Dot cell size as a fraction of screen height at print scale 1 (about 4.5 px at 1080p,
         /// about 9 px on a phone): a fine printed texture, like an illustration's stipple.
         /// </summary>

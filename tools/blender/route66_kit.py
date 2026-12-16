@@ -1056,6 +1056,14 @@ CHI = {
     "iron": "#2E2F30", "tank": "#6E5A48", "white": "#D8D4C8", "pale": "#B9BBB5",
 }
 LOT = 18.5          # half a lot's depth, street line to alley
+BRICK, STONE = K.PART_BRICK, K.PART_WEATHERED
+
+
+def _laid(wall):
+    """A wall's part: a greystone's limestone weathered (STONE), any other wall brick laid course by course (BRICK; the
+    model shader draws both by world position, ComicLight's OLD_PartDetail). One cell of grime stretched over a whole
+    block side read as red card from page 1's road (preview, 16 Dec 2026)."""
+    return STONE if wall == CHI["grey"] else BRICK
 
 
 def _pane(b, corner, u, v, n, color=CHI["sash"], cell="window", part=GLASS):
@@ -1090,12 +1098,13 @@ def _flat(b, f, x0, w, floors, wall, bay, ends, far):
     x1 = x0 + w
     h = base + floors * fh + 0.3
     par = h + (0.9 if not far else 0.6)
-    b.box_minmax((x0, y0, 0), (x1, y0 + d, h), color=wall, cell="grime",
-                 faces_attrs={"bottom": False, "top": {"color": CHI["tar"]}})
+    b.box_minmax((x0, y0, 0), (x1, y0 + d, h), color=wall, cell="grime", part=_laid(wall),
+                 faces_attrs={"bottom": False, "top": {"color": CHI["tar"], "part": P}})
     zs = [base + k * fh + 0.75 for k in range(floors)]
     if bay:
         bx0, bx1 = x0 + 0.5, x0 + 0.5 + 3.4
-        b.box_minmax((bx0, y0 - 0.9, 0), (bx1, y0, par - 0.1), color=wall, cell="grime", faces_attrs={"bottom": False, "back": False})
+        b.box_minmax((bx0, y0 - 0.9, 0), (bx1, y0, par - 0.1), color=wall, cell="grime", part=_laid(wall),
+                     faces_attrs={"bottom": False, "back": False})
         _windows_y(b, bx0, bx1, 2, zs, 1.7, y0 - 0.9, -1)
         _windows_y(b, bx1 + 0.4, x1, 1, zs, 1.7, y0, -1)
         door_x = bx1 + 0.4 + (x1 - bx1 - 0.4) / 2
@@ -1104,7 +1113,7 @@ def _flat(b, f, x0, w, floors, wall, bay, ends, far):
         _windows_y(b, x0, x0 + w * 2 / 3, 2, zs[:1], 1.7, y0, -1)
         door_x = x0 + w * 5 / 6
     # the front parapet over the roof and its cornice on brackets' depth
-    b.box_minmax((x0, y0, h), (x1, y0 + 0.35, par), color=wall, cell="grime", faces_attrs={"bottom": False})
+    b.box_minmax((x0, y0, h), (x1, y0 + 0.35, par), color=wall, cell="grime", part=_laid(wall), faces_attrs={"bottom": False})
     _windows_y(b, x0 + 0.5, x1 - 0.5, 2, [0.25], 0.6, y0, -1, w=1.2)                  # the garden flat's windows
     _windows_y(b, x0, x1, 2, zs, 1.6, y0 + d, 1)                                      # the back
     for side in ends:
@@ -1114,10 +1123,10 @@ def _flat(b, f, x0, w, floors, wall, bay, ends, far):
         return
     b.box_minmax((x0 - 0.15, y0 - (1.35 if bay else 0.45), par - 0.45), (x1 + 0.15, y0 + 0.1, par),
                  color=f["cornice"], cell="grime", faces_attrs={"back": False})
-    b.box_minmax((x0, y0 - 0.06, base + fh - 0.12), (x1, y0, base + fh + 0.1), color=CHI["trim"],
+    b.box_minmax((x0, y0 - 0.06, base + fh - 0.12), (x1, y0, base + fh + 0.1), color=CHI["trim"], part=STONE,
                  faces_attrs={"back": False, "bottom": False})                         # a limestone belt course
     # the stoop to the first floor and the door at its head
-    b.box_minmax((door_x - 0.85, y0 - 2.4, 0), (door_x + 0.85, y0, base), color=CHI["grey"], cell="grime",
+    b.box_minmax((door_x - 0.85, y0 - 2.4, 0), (door_x + 0.85, y0, base), color=CHI["grey"], cell="grime", part=STONE,
                  faces_attrs={"back": False, "bottom": False})
     _pane(b, (door_x - 0.55, y0, base), (1.1, 0, 0), (0, 0, 2.4), (0, -1, 0), color=CHI["door"], cell="wood", part=P)
     # the back porches: a deck to each floor on two posts, a rail round it, the stair zig-zagging up beside them
@@ -1132,7 +1141,7 @@ def _flat(b, f, x0, w, floors, wall, bay, ends, far):
         b.beam((px1 + 0.5, py0 + 0.6, z - fh + 0.1 if k else 0.05), (px1 + 0.5, py1 - 0.3, z), 0.9, depth=0.18,
                color=f["porch"], cell="wood")
     b.box_minmax((x1 - 1.6, y0 + d * 0.55, h), (x1 - 0.9, y0 + d * 0.55 + 0.7, h + 1.3), color=wall, cell="grime",
-                 faces_attrs={"bottom": False})                                         # the chimney
+                 part=_laid(wall), faces_attrs={"bottom": False})                       # the chimney
 
 
 FLATS = {
@@ -1174,14 +1183,15 @@ def build_city_flats_buff():
     return _build_flats("city_flats_buff", "Chicago Flats (Buff)")
 
 
-def _bungalow(b, x0, w, wall, roof, far):
+def _bungalow(b, x0, w, wall, roof, garage, far):
     """A Chicago bungalow: a storey and a half of brick on a raised basement, a low hipped roof, the octagonal bay to
-    the street, the entry up a stoop at its front corner; a frame garage on the alley behind. Far: its walls, roof and
+    the street, the entry up a stoop at its front corner; its garage on the alley behind (`_garage`). Far: its walls, roof and
     windows."""
     y0, d, eave, o = -LOT + 6.0, 15.5, 4.3, 0.45
     x1, cx = x0 + w, x0 + w / 2
     ridge = eave + 2.0
-    b.box_minmax((x0, y0, 0), (x1, y0 + d, eave), color=wall, cell="grime", faces_attrs={"bottom": False, "top": False})
+    b.box_minmax((x0, y0, 0), (x1, y0 + d, eave), color=wall, cell="grime", part=_laid(wall),
+                 faces_attrs={"bottom": False, "top": False})
     e0, e1, f0, f1 = x0 - o, x1 + o, y0 - o, y0 + d + o
     r0, r1 = (cx, f0 + (w / 2 + o) * 0.9, ridge), (cx, f1 - (w / 2 + o) * 0.9, ridge)
     b.tri((e0, f0, eave), (e1, f0, eave), r0, expect=(0, -1, 1), color=roof, cell="grime")         # the hips
@@ -1193,7 +1203,8 @@ def _bungalow(b, x0, w, wall, roof, far):
     pts = [(cx - bw / 2, y0), (cx - bf / 2, y0 - bd), (cx + bf / 2, y0 - bd), (cx + bw / 2, y0)]
     for (ax, ay), (bx, by) in zip(pts, pts[1:]):
         n = Vector((by - ay, -(bx - ax), 0)).normalized()
-        b.quad((ax, ay, 0), (bx, by, 0), (bx, by, eave - 0.4), (ax, ay, eave - 0.4), expect=n, color=wall, cell="grime")
+        b.quad((ax, ay, 0), (bx, by, 0), (bx, by, eave - 0.4), (ax, ay, eave - 0.4), expect=n, color=wall, cell="grime",
+               part=_laid(wall))
         L = (Vector((bx, by, 0)) - Vector((ax, ay, 0)))
         _pane(b, Vector((ax, ay, 1.6)) + L * 0.12, L * 0.76, (0, 0, 1.7), n)
     apex = (cx, y0 - 0.1, eave + 0.25)
@@ -1206,47 +1217,104 @@ def _bungalow(b, x0, w, wall, roof, far):
         return
     _windows_y(b, x0 + 0.6, x1 - 0.6, 2, [0.25], 0.55, y0, -1, w=1.1)                 # the basement's
     sx = x1 - 1.0
-    b.box_minmax((sx - 0.8, y0 - 2.2, 0), (sx + 0.8, y0, 1.1), color=CHI["grey"], cell="grime",
+    b.box_minmax((sx - 0.8, y0 - 2.2, 0), (sx + 0.8, y0, 1.1), color=CHI["grey"], cell="grime", part=STONE,
                  faces_attrs={"back": False, "bottom": False})
     _pane(b, (sx - 0.5, y0, 1.1), (1.0, 0, 0), (0, 0, 2.2), (0, -1, 0), color=CHI["door"], cell="wood", part=P)
     b.box_minmax((x0 + 0.6, y0 + d * 0.6, eave), (x0 + 1.3, y0 + d * 0.6 + 0.7, ridge + 0.6), color=wall, cell="grime",
-                 faces_attrs={"bottom": False})
-    # the garage on the alley: clapboard, a gable roof, its door to the alley. Each wall is the siding cell three times
-    # up, boards 17 cm: once up a wall it drew five boards half a metre high, and from page 1's road the garages stood
-    # as dark log boxes (preview, chase at 1,200 m, 15 Dec 2026). The boards run level, so one cell spans the width.
-    gx0, gx1, gy0, gy1, gh = x0 + 0.5, x0 + 6.5, LOT - 7.0, LOT - 0.6, 2.7
-    for o, u, n in (((gx0, gy0, 0), (gx1 - gx0, 0, 0), (0, -1, 0)), ((gx1, gy1, 0), (gx0 - gx1, 0, 0), (0, 1, 0)),
-                    ((gx1, gy0, 0), (0, gy1 - gy0, 0), (1, 0, 0)), ((gx0, gy1, 0), (0, gy0 - gy1, 0), (-1, 0, 0))):
-        b.grid(o, u, (0, 0, gh), 1, 3, expect=n, color=CHI["porch"], cell="siding")
-    # a window in each side wall and the service door to the yard, as Chicago's frame garages have: against the low sun
-    # their walls stood blank and dark (same review)
+                 part=_laid(wall), faces_attrs={"bottom": False})
+    _garage(b, x0, x1, garage, wall, roof)
+
+
+# Chicago's alley garages, each lot its own: the one frame garage behind every bungalow stood as a row of identical
+# sheds where page 1's road runs down an alley (preview, chase at 800 m, 16 Dec 2026; owner, 14 Dec 2026: "Don't miss
+# the details of each asset"). (kind, width, side of the lot, siding, door): "gable" a frame garage, its gable to the
+# alley; "side" its ridge along the alley; "brick" the house's brick under a flat tar roof and a stone coping; "pad" no
+# garage, a concrete parking pad. 6 m wide for two cars, 3.8 m for one. A door the colour of its walls hid it: a white
+# garage under a white door stood as a blank shed (same preview).
+GARAGES = {
+    "city_bungalows": [("gable", 6.0, -1, "white", "porch2"), ("side", 3.8, 1, "porch2", "door"),
+                       ("brick", 6.0, -1, None, "pale"), ("pad", 5.5, 1, None, None)],
+    "city_bungalows_b": [("brick", 3.8, 1, None, "door"), ("gable", 6.0, -1, "porch", "sash"),
+                         ("pad", 5.5, -1, None, None), ("side", 6.0, 1, "pale", "porch2")],
+}
+
+
+def _garage(b, x0, x1, spec, wall, roof):
+    """A bungalow's garage on the alley (GARAGES), its door to the alley, a window in each side wall and the service
+    door to the yard. A frame garage's walls are the siding cell three times up, boards 17 cm: once up a wall it drew
+    five boards half a metre high, and from page 1's road the garages stood as dark log boxes (preview, chase at
+    1,200 m, 15 Dec 2026). Against the low sun a blank wall stood dark (same review)."""
+    kind, gw, side, siding, door = spec
+    gy0, gy1, gh = LOT - 7.0, LOT - 0.6, 2.7
+    gx0 = x0 + 0.5 if side < 0 else x1 - 0.5 - gw
+    gx1 = gx0 + gw
+    if kind == "pad":
+        b.quad((gx0, gy0, 0.05), (gx1, gy0, 0.05), (gx1, LOT, 0.05), (gx0, LOT, 0.05), expect=(0, 0, 1),
+               color=CHI["concrete"], cell="grime")
+        return
+    if kind == "brick":
+        b.box_minmax((gx0, gy0, 0), (gx1, gy1, gh), color=wall, cell="grime", part=_laid(wall),
+                     faces_attrs={"bottom": False, "top": False})
+        b.box_minmax((gx0 - 0.06, gy0 - 0.06, gh), (gx1 + 0.06, gy1 + 0.06, gh + 0.14), color=CHI["grey"], cell="grime",
+                     part=STONE, faces_attrs={"bottom": False, "top": {"color": CHI["tar"], "part": P}})
+    else:
+        for o, u, n in (((gx0, gy0, 0), (gw, 0, 0), (0, -1, 0)), ((gx1, gy1, 0), (-gw, 0, 0), (0, 1, 0)),
+                        ((gx1, gy0, 0), (0, gy1 - gy0, 0), (1, 0, 0)), ((gx0, gy1, 0), (0, gy0 - gy1, 0), (-1, 0, 0))):
+            b.grid(o, u, (0, 0, gh), 1, 3, expect=n, color=CHI[siding], cell="siding")
+        if kind == "gable":
+            gc, gr = (gx0 + gx1) / 2, gh + 0.2 * gw
+            b.quad((gx0 - 0.2, gy0, gh), (gc, gy0, gr), (gc, gy1, gr), (gx0 - 0.2, gy1, gh), expect=(-1, 0, 1), color=roof,
+                   cell="grime")
+            b.quad((gc, gy0, gr), (gx1 + 0.2, gy0, gh), (gx1 + 0.2, gy1, gh), (gc, gy1, gr), expect=(1, 0, 1), color=roof,
+                   cell="grime")
+            for y, n in ((gy0, -1), (gy1, 1)):
+                b.tri((gx0, y, gh), (gx1, y, gh), (gc, y, gr), expect=(0, n, 0), color=CHI[siding], cell="siding")
+        else:
+            gm, gr = (gy0 + gy1) / 2, gh + 1.0
+            b.quad((gx0 - 0.2, gy0 - 0.2, gh), (gx1 + 0.2, gy0 - 0.2, gh), (gx1 + 0.2, gm, gr), (gx0 - 0.2, gm, gr),
+                   expect=(0, -1, 1), color=roof, cell="grime")
+            b.quad((gx1 + 0.2, gy1 + 0.2, gh), (gx0 - 0.2, gy1 + 0.2, gh), (gx0 - 0.2, gm, gr), (gx1 + 0.2, gm, gr),
+                   expect=(0, 1, 1), color=roof, cell="grime")
+            for x, n in ((gx0, -1), (gx1, 1)):
+                b.tri((x, gy0, gh), (x, gy1, gh), (x, gm, gr), expect=(n, 0, 0), color=CHI[siding], cell="siding")
     _windows_x(b, gy0, gy1, 1, [1.2], 0.8, gx0, -1)
     _windows_x(b, gy0, gy1, 1, [1.2], 0.8, gx1, 1)
     _pane(b, (gx1 - 1.6, gy0, 0.02), (0.9, 0, 0), (0, 0, 2.0), (0, -1, 0), color=CHI["door"], cell="wood", part=P)
-    gc, gr = (gx0 + gx1) / 2, gh + 1.2
-    b.quad((gx0 - 0.2, gy0, gh), (gc, gy0, gr), (gc, gy1, gr), (gx0 - 0.2, gy1, gh), expect=(-1, 0, 1), color=roof, cell="grime")
-    b.quad((gc, gy0, gr), (gx1 + 0.2, gy0, gh), (gx1 + 0.2, gy1, gh), (gc, gy1, gr), expect=(1, 0, 1), color=roof, cell="grime")
-    for y, n in ((gy0, -1), (gy1, 1)):
-        b.tri((gx0, y, gh), (gx1, y, gh), (gc, y, gr), expect=(0, n, 0), color=CHI["porch"], cell="siding")
-    _pane(b, (gx0 + 0.6, gy1, 0.02), (4.8, 0, 0), (0, 0, 2.2), (0, 1, 0), color=CHI["sash"], cell="siding", part=P)
+    _pane(b, (gx0 + 0.6, gy1, 0.02), (gw - 1.2, 0, 0), (0, 0, 2.2), (0, 1, 0), color=CHI[door], cell="siding", part=P)
 
 
-def _bungalow_row(far):
+# A row's houses, each its brick and roof; the second row in another order, so two rows side by side differ.
+ROWS = {
+    "city_bungalows": ([CHI["common"], CHI["red"], CHI["brown"], CHI["red2"]],
+                       [CHI["shingle"], CHI["shingle2"], CHI["shingle"], CHI["tar"]]),
+    "city_bungalows_b": ([CHI["red2"], CHI["brown"], CHI["common"], CHI["red"]],
+                         [CHI["shingle2"], CHI["tar"], CHI["shingle"], CHI["shingle"]]),
+}
+
+
+def _bungalow_row(name, far):
     b = MeshBuilder()
-    walls = [CHI["common"], CHI["red"], CHI["brown"], CHI["red2"]]
-    roofs = [CHI["shingle"], CHI["shingle2"], CHI["shingle"], CHI["tar"]]
+    walls, roofs = ROWS[name]
     w, gap = 9.4, 1.8
     for i in range(4):
-        _bungalow(b, -22.0 + i * (w + gap), w, walls[i], roofs[i], far)
+        _bungalow(b, -22.0 + i * (w + gap), w, walls[i], roofs[i], GARAGES[name][i], far)
     return b
 
 
 @model(KIT)
 def build_city_bungalows():
     """A block side of Chicago bungalows, the city's commonest house, each with its garage on the alley."""
-    _bungalow_row(False).to_object("Body")
-    _bungalow_row(True).to_object("Body.LOD2")
+    _bungalow_row("city_bungalows", False).to_object("Body")
+    _bungalow_row("city_bungalows", True).to_object("Body.LOD2")
     return finish("city_bungalows", "Chicago Bungalows", "building", footprint=(44.0, 2 * LOT), extra={"city": True})
+
+
+@model(KIT)
+def build_city_bungalows_b():
+    """The same street of bungalows, its houses and garages in another order (Chicago)."""
+    _bungalow_row("city_bungalows_b", False).to_object("Body")
+    _bungalow_row("city_bungalows_b", True).to_object("Body.LOD2")
+    return finish("city_bungalows_b", "Chicago Bungalows B", "building", footprint=(44.0, 2 * LOT), extra={"city": True})
 
 
 def _tall_block(far):
@@ -1257,8 +1325,8 @@ def _tall_block(far):
     W, D, g, fh = 30.0, 24.0, 4.5, 3.3
     x0, x1, y0, y1 = -W / 2, W / 2, -D / 2, D / 2
     h = g + 5 * fh
-    b.box_minmax((x0, y0, 0), (x1, y1, h + 1.0), color=CHI["red"], cell="grime",
-                 faces_attrs={"bottom": False, "top": {"color": CHI["tar"]}})
+    b.box_minmax((x0, y0, 0), (x1, y1, h + 1.0), color=CHI["red"], cell="grime", part=BRICK,
+                 faces_attrs={"bottom": False, "top": {"color": CHI["tar"], "part": P}})
     zs = [g + k * fh + 0.7 for k in range(5)]
     _windows_y(b, x0, x1, 9, zs, 1.9, y0, -1, w=1.3)
     _windows_y(b, x0, x1, 5, zs, 1.9, y1, 1, w=1.3)
@@ -1278,7 +1346,7 @@ def _tall_block(far):
     b.frustum((tx, ty, tz + 3.2), (tx, ty, tz + 7.0), 2.3, 2.3, 10 if far else 14, caps=False, smooth=True, color=CHI["tank"], cell="wood")
     b.frustum((tx, ty, tz + 7.0), (tx, ty, tz + 8.3), 2.45, 0.15, 10 if far else 14, caps=True, smooth=True, color=CHI["tar"])
     b.box_minmax((x1 - 8.0, y0 + 6.0, h + 1.0), (x1 - 3.5, y0 + 10.5, h + 4.2), color=CHI["red"], cell="grime",
-                 faces_attrs={"bottom": False, "top": {"color": CHI["tar"]}})
+                 part=BRICK, faces_attrs={"bottom": False, "top": {"color": CHI["tar"], "part": P}})
     if far:
         return b
     b.box_minmax((x0 - 0.3, y0 - 0.3, h), (x1 + 0.3, y0 + 0.4, h + 1.0), color=CHI["zinc"], cell="grime",

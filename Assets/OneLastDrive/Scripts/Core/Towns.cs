@@ -207,8 +207,12 @@ namespace OneLastDrive.Core
                                 frontage = 15f;
                                 along += k == 0 ? -(RowStep * 0.5f - 15f) : RowStep * 0.5f - 15f;
                             }
+                            else if (hood + (r - 0.5f) * 0.6f < -0.15f)
+                                // two orders of the row, its houses and its garages (one row everywhere stood as a line of
+                                // identical garages where page 1's road runs down an alley: preview, 16 Dec 2026)
+                                model = Landscape.Hash12(cu * 0.83f + k + seed, cv * 3.7f - side) < 0.5f ? "city_bungalows" : "city_bungalows_b";
                             else
-                                model = hood + (r - 0.5f) * 0.6f < -0.15f ? "city_bungalows" : r < 0.5f ? "city_flats" : "city_flats_buff";
+                                model = r < 0.5f ? "city_flats" : "city_flats_buff";
                             var g = new Vector2(street - side * depth, along + (r - 0.5f) * 2f);
                             var p = _land.FromGrid(g.X, g.Y);
                             if (!CityLot(p, face, frontage, depth, def)) continue;
@@ -425,9 +429,10 @@ namespace OneLastDrive.Core
             var main = _def.Track.Main;
             float bounds = main.BoundsHalfWidth;
             float mid = (t.S0 + t.S1) * 0.5f;
-            // Cross streets every 90 m or so along the town's stretch.
-            var cross = new List<float>();
-            for (float s = t.S0 + 45f; s < t.S1 - 30f; s += 85f + _rng.Range(0f, 15f)) cross.Add(s);
+            // Cross streets every 90 m or so along the town's stretch, or where the level has left their mouths open
+            // (TownZone.Streets).
+            var cross = t.Streets != null ? new List<float>(t.Streets) : new List<float>();
+            if (t.Streets == null) for (float s = t.S0 + 45f; s < t.S1 - 30f; s += 85f + _rng.Range(0f, 15f)) cross.Add(s);
             // A channel's ends (LandDef.ChannelFrom) are crossings, so the walks end at a corner and the ramp down into it
             // begins past the street, as a city's river access does (they ended in a straight cut across the walks, the
             // car parks and the lawns: preview, 14 Dec 2026). The crossings within 40 m of them give way.

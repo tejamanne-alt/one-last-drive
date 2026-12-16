@@ -19,7 +19,7 @@ float4 main(PSIn i) : SV_Target
     float3 detail = i.color.a > 0.5 ? tex2D(_BaseMap, i.uvPart.xy).rgb : tex2D(_MainTex, i.uvPart.xy).rgb;
     float3 albedo = i.color.rgb * detail;
     float foot = max(length(ddx(i.wp)), length(ddy(i.wp)));
-    if (part > 6.5 && part < 7.5) albedo = OLD_Weathered(albedo, i.wp, normalize(i.wn), foot);
+    albedo = OLD_PartDetail(albedo, part, i.wp, normalize(i.wn), foot);
     if (part > 1.5 && part < 2.5)
     {
         float3 e = albedo * max(_OLD_NeonBoost, 1.0) * 2.2;

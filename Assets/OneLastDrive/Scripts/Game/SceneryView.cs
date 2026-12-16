@@ -17,8 +17,8 @@ namespace OneLastDrive.Game
     /// a plant's versions (whole, ".LOD1", ".LOD2") hand over across a band of distance, both drawn there and ComicFoliage
     /// dissolving one into the other pixel by pixel; at its reach each plant fades out on its own, where a whole cell
     /// of them used to appear at once. The cheap plants (grass, corn, the bush) skip the middle version and stay whole
-    /// until their picture. The level's own trees, bushes and corn (its Props) are drawn here too, so a knocked-down
-    /// tree is hidden (Hide).
+    /// until their picture. The level's own trees, bushes, corn and ranch fence (its Props) are drawn here too, so a
+    /// knocked-down tree or a smashed fence bay is hidden (Hide).
     /// </summary>
     public sealed class SceneryView
     {
@@ -344,16 +344,16 @@ namespace OneLastDrive.Game
         {
             if (Saguaro.Is(model)) return 1100f;
             if (Palm.Is(model)) return 1800f;       // page 9's palms stand against the sunset a long way off
+            if (Verges.NearReach(model) > 0f) return Verges.NearReach(model);   // the verge's short grass and the desert's cobbles: only near the car matters
             switch (model)
             {
                 case "bush": case "hay_bale": return 520f;
                 case "verge_grass": case "prairie_grass": return 380f;
-                case "grass_tuft": case "grass_tuft_prairie": case Verges.Stone:
-                    return Verges.NearReach(model);     // the verge's short grass and the desert's cobbles: only near the car matters
                 case "street_light": return 700f;
                 case "telephone_pole": return 950f;
                 case "tree_cottonwood": case "tree_dead": case "tree_cedar": return 1300f;
                 case "rock_granite": return 600f;     // a fieldstone, waist high
+                case "fence_segment": return 450f;    // as far as its chunks were built ahead (WorldView, 400 m)
                 // A rock cluster's stones (Scenery, 40 m to 1.4 km out) were drawn whole to the default 2.2 km: a knee-high
                 // stone a pixel tall at 900 triangles, a sixth of page 7's scenery (preview tally, 15 Dec 2026).
                 case "rock_small": return 700f;
@@ -365,7 +365,7 @@ namespace OneLastDrive.Game
         }
 
         private static bool CastsShadow(string model) => model != "bush" && model != "hay_bale" && model != "telephone_pole" && model != "verge_grass" &&
-                                                         model != "prairie_grass" && !Verges.IsShort(model);
+                                                         model != "prairie_grass" && !Verges.IsShort(model) && model != "fence_segment";
 
         /// <summary>Draws what's in reach of the camera this frame.</summary>
         public void Render(Vector3 cam, float time)

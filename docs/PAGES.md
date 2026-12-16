@@ -52,7 +52,9 @@ while the player keeps driving. There are no shots during the Panel Run.
 
 A long lens or a trackside camera is placed as its shot starts (`ShotCamera.Spot`). It rises until it sees the car over
 the land and the props on it from anywhere across the road, out to the verges, that the car will drive in the shot at
-its speed. Props are met exactly, and a post or sign under a metre across is let be. It closes in on a far car, showing
+its speed. Props are met exactly, and a post or sign under a metre across is let be. A long lens also sees over the
+verges' tall grass, 1.4 m of it from 0.5 to 5 m past the shoulders, while the car is on the road: across page 6's
+switchbacks the grass hid all of the car but its roof (LEARNINGS G124). It closes in on a far car, showing
 at most `ShotDef.Frame` of height at it: 10 m by default, the car about a fifth of the frame's height. Page 2's river
 shot and page 5's forecourt show 22 m, to keep the scene round the car; page 9's last bend shows 14 m, to keep the
 Prelate rolling beyond the car.
@@ -144,7 +146,7 @@ level select, the save file and the trophy case"). It's built into `GameFlow.Dra
   showed green fields. Chicago's grid now runs from 50 m off the road to 1.5 km (`LandDef.CityFrom`/`CityTo`,
   `TownPlan.LayCity`): blocks of 100 by 200 m, each side a row of red or buff brick two- and three-flats with
   greystone bays, back porches and chimneys (`city_flats`, `city_flats_buff`), or a row of brick bungalows with
-  their garages on the alley (`city_bungalows`), by neighbourhood. Six-storey blocks with water tanks on their roofs
+  their garages on the alley, each lot's its own (`city_bungalows`, `city_bungalows_b`), by neighbourhood. Six-storey blocks with water tanks on their roofs
   stand on the corners of the half-mile streets (`city_block_tall`), works with sawtooth roofs and brick stacks and
   tank farms line the Calumet (`city_hall`, `city_tanks`), street trees, and a park now and then. Beyond 1.5 km the
   horizon is low roofs, not trees. No corn grows on a city page. About 6,850 blocks, 0.2 million triangles in view
@@ -299,7 +301,7 @@ tests, not played). The chase camera; the Stallion.
 - **The open plain behind the panel, 14 Dec 2026:** the turnpike's pole line turns off 120 m before the Panel Run.
   In Unity's freeze a telephone pole stood at the car's back with its wires across the storm, where frame 4 has open
   plain and a low fence.
-- **The owner's models** (2 Dec 2026): the storm chasers' corrugated garage at Catoosa (`chaser_garage`), and five downed power poles (`power_pole_down`) fallen off the verge, their wires toward the shoulder, the lanes clear.
+- **The owner's models** (2 Dec 2026): the storm chasers' corrugated garage at Catoosa (`chaser_garage`), and five downed power poles (`power_pole_down`): five of the line's own poles, snapped at the foot and thrown out over the fence into the field, the line's wires dragged down to each one's crossarm, the fence bay it fell across down (G125).
 - **Test:** `PlaythroughTests.Page4LightningSightIsCompletable`: about 2.6 minutes, 22 flashes, each with its thunder.
 
 ## Page 5: Tail-whip
@@ -472,6 +474,14 @@ tests, not played). The chase camera; the Stallion.
     is at 0.6 across, its wheels 0.18 up.
 - **Old Town is adobe** (the owner's models, 2 Dec 2026): the lanes lined with adobe houses and walls with blue doors by turns, the panel's houses with yards between, the town behind in adobe (`Towns.cs`, for any desert town), and the locked garage's front with its blue double doors (`old_town_garage`), a workshop running 9 m back behind it
   (`old_town_garage_back`, 15 Dec 2026: alone, the front was a wall on an empty lot).
+- **The lanes' corners are built** (`Walls`, 16 Dec 2026): each straight's row runs on along its own line round the
+  lanes' right-angle corners, to where it meets the next leg's on the outside, and on the inside until its fronts would
+  stand in the other leg's lane. The rows stopped short of every bend, and each corner opened onto a bare lot. The
+  break's wider bends are left 20 m clear either side, for the drift (LEARNINGS G122). Not run in Unity.
+- **Old Town's side streets** (`Streets`, 16 Dec 2026): one at each searchlight truck, the truck parked across its
+  mouth, and between the trucks and the bends as many as make blocks of about 90 m. The walls leave their mouths open
+  and the town lays them (`TownZone.Streets`). The trucks stood in a 32 m gap onto a bare lot, and the town's own
+  streets ran in under the walls (LEARNINGS G123). Not run in Unity.
 - **The town behind the lanes** is 160 m deep, as the other towns are, so a back street runs 96 m out each side with a
   row of adobe houses facing it from both sides, a juniper in one yard in three and now and then a cottonwood. At 110 m
   it had no back street, and the lanes' gaps and the high shots looked out over empty lots (preview, 15 Dec 2026).

@@ -68,11 +68,12 @@ Shader "OneLastDrive/ComicGround"
         float3 N = normalize(i.worldNormal);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
-        float ink, water;
-        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, i.road, L, V, N, ink, water);
+        float ink, water, blades;
+        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, i.road, L, V, N, ink, water, blades);
         float fog = i.fog;
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
         float3 col = OLD_ShadeSurface(albedo, N, V, L, _LightColor0.rgb, atten, OLD_GroundWater(OLD_Material(6.0), water), 6.0);
+        col += albedo * _LightColor0.rgb * atten * OLD_GrassThrough(V, L, blades);
         // The fields' edges in ink, thinning into the haze.
         col = lerp(col, _OLD_InkColor.rgb, ink * 0.5 * (1.0 - fog));
         col = lerp(col, _OLD_FogColor.rgb, fog);
@@ -84,8 +85,8 @@ Shader "OneLastDrive/ComicGround"
         float3 N = normalize(i.worldNormal);
         float3 L = normalize(UnityWorldSpaceLightDir(i.worldPos));
         float3 V = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
-        float ink, water;
-        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, i.road, L, V, N, ink, water);
+        float ink, water, blades;
+        float3 albedo = OLD_PaintGround(i.worldPos, i.mask, i.road, L, V, N, ink, water, blades);
         UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
         float3 col = OLD_ShadeAddSurface(albedo, N, V, L, _LightColor0.rgb, atten, OLD_GroundWater(OLD_Material(6.0), water));
         col *= 1.0 - i.fog;

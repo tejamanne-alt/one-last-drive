@@ -9,12 +9,17 @@ namespace OneLastDrive.Core
     /// pole to pole (L1_key_art, L2, L10), and without them the poles stood bare. Each line of poles (in order along
     /// it) gets four wires, from the insulators on the pole's two crossarms (the route66 kit's telephone_pole), each
     /// span hanging in a curve that sags 2.5% of its length. A gap in a line (a pole left out, more than
-    /// <see cref="MaxSpan"/>) leaves that span unwired. The game (WorldView) and the look preview draw the same wires.
+    /// <see cref="MaxSpan"/>) leaves that span unwired. A pole the storm threw down (power_pole_down, page 4) stays in
+    /// its line: the spans each side run down to the insulators on its fallen crossarm. The game (WorldView) and the
+    /// look preview draw the same wires.
     /// </summary>
     public static class PowerLines
     {
         /// <summary>The insulators on telephone_pole, in its own metres: (across the crossarm, up).</summary>
         public static readonly (float X, float Y)[] Insulators = { (-0.73f, 8.52f), (0.73f, 8.52f), (-0.53f, 7.72f), (0.53f, 7.72f) };
+        /// <summary>The insulators on power_pole_down, in its own metres (x along the fallen pole, its top at -x; up; z
+        /// along the crossarm, upright in the grass), in the order of <see cref="Insulators"/>: the outer two, the inner two.</summary>
+        public static readonly Vector3[] Fallen = { new Vector3(-4.9f, 1.9f, -1.7f), new Vector3(-4.9f, 1.9f, 1.45f), new Vector3(-4.9f, 1.9f, -0.75f), new Vector3(-4.9f, 1.9f, 0.5f) };
         public const float MaxSpan = 75f;
         public const float Sag = 0.025f;
         public const int Segments = 8;
@@ -24,14 +29,15 @@ namespace OneLastDrive.Core
             public Vector3 Base;      // where it stands, on the ground
             public float YawDeg;      // Unity's yaw: its crossarm runs along its local x
             public float Scale;
-            public Pole(Vector3 at, float yawDeg, float scale = 1f) { Base = at; YawDeg = yawDeg; Scale = scale; }
+            public bool Down;         // power_pole_down: its insulators are Fallen's
+            public Pole(Vector3 at, float yawDeg, float scale = 1f, bool down = false) { Base = at; YawDeg = yawDeg; Scale = scale; Down = down; }
 
             public Vector3 Insulator(int i)
             {
-                float a = YawDeg * MathX.Deg2Rad;
-                var (x, y) = Insulators[i];
-                // Unity's turn about y: local x goes to (cos a, 0, -sin a).
-                return Base + new Vector3(MathF.Cos(a) * x, y, -MathF.Sin(a) * x) * Scale;
+                float a = YawDeg * MathX.Deg2Rad, c = MathF.Cos(a), s = MathF.Sin(a);
+                var l = Down ? Fallen[i] : new Vector3(Insulators[i].X, Insulators[i].Y, 0f);
+                // Unity's turn about y: local x goes to (cos a, 0, -sin a), local z to (sin a, 0, cos a).
+                return Base + new Vector3(c * l.X + s * l.Z, l.Y, -s * l.X + c * l.Z) * Scale;
             }
         }
 
@@ -63,21 +69,22 @@ namespace OneLastDrive.Core
             }
         }
 
-        /// <summary>The level's own pole lines: its telephone_pole props, one line per road and side, in order along
-        /// the road. <paramref name="height"/> gives the ground's height where a pole stands.</summary>
+        /// <summary>The level's own pole lines: its telephone_pole and power_pole_down props, one line per road and side,
+        /// in order along the road. <paramref name="height"/> gives the ground's height where a pole stands.</summary>
         public static void AddLevelLines(LevelDef def, Func<float, float, float> height, List<Vector3[]> wires)
         {
             var lines = new Dictionary<(int, int), List<(float s, Pole p)>>();
             foreach (var pp in def.Props)
             {
-                if (pp.Model != "telephone_pole") continue;
+                bool down = pp.Model == "power_pole_down";
+                if (pp.Model != "telephone_pole" && !down) continue;
                 var path = def.Track.Paths[pp.Path];
                 var f = path.Sample(pp.S);
                 var at = path.WorldAt(pp.S, pp.D);
                 at.Y = height(at.X, at.Z);
                 var key = (pp.Path, pp.D < 0f ? -1 : 1);
                 if (!lines.TryGetValue(key, out var list)) lines[key] = list = new List<(float, Pole)>();
-                list.Add((pp.S, new Pole(at, f.Yaw * MathX.Rad2Deg + pp.YawDeg, pp.Scale)));
+                list.Add((pp.S, new Pole(at, f.Yaw * MathX.Rad2Deg + pp.YawDeg, pp.Scale, down)));
             }
             foreach (var list in lines.Values)
             {

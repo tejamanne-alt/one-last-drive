@@ -587,10 +587,14 @@ namespace OneLastDrive.Game
 
         // ------------------------------------------------------------------ props
 
-        /// <summary>A plant: drawn with the scenery, every version handing over smoothly.</summary>
-        private static bool IsPlant(string model) =>
+        /// <summary>
+        /// Drawn with the scenery, instanced: the plants, every version handing over smoothly, and the ranch fence's bays,
+        /// laid end to end since 16 Dec 2026 (LevelKit.Fences: 2,070 along page 4, 50 to a 100 m chunk), which as a
+        /// GameObject apiece cost a renderer each.
+        /// </summary>
+        private static bool Instanced(string model) =>
             model.StartsWith("tree_") || model == "bush" || model == "corn_patch" || model == "verge_grass" || model == "prairie_grass" || Saguaro.Is(model) || Palm.Is(model) ||
-            Verges.IsShort(model);
+            Verges.IsShort(model) || model == "fence_segment";
 
         /// <summary>
         /// The level's plants for the scenery, where SpawnProp would have stood them: none on a farm's lawn, drive or
@@ -603,7 +607,7 @@ namespace OneLastDrive.Game
             for (int i = 0; i < _def.Props.Count; i++)
             {
                 var p = _def.Props[i];
-                if (!IsPlant(p.Model)) continue;
+                if (!Instanced(p.Model)) continue;
                 var path = _def.Track.Paths[p.Path];
                 var w = path.WorldAt(p.S, p.D);
                 _plantProps[i] = new Vector3(w.X, ground(w.X, w.Z), w.Z);

@@ -58,8 +58,9 @@ UV2.y is 0, except on a textured model's faces, where it is 1 (see "Meshy models
 | 3 | Glass | Dark tinted, glossy rim, slightly see-through look (still opaque) |
 | 4 | Skin | Multiplied by `_SkinColor` (zombies get sick green) |
 | 5 | Cloth | Multiplied by `_ClothColor` (outfit variety) |
-| 6 | Land, road | Set by the land and road shaders, not by models: rough and matte |
-| 7 | Bridge | Set by the game on Core's bridges (`WorldView.PartBridge`), not by models: weathered, blotched and streaked where the rain runs, rust on steel and water stains on concrete (`OLD_Weathered`) |
+| 6 | Land, road | Set by the land and road shaders, and by the game on the plants it draws, the saguaros and palms (`ComicMaterials.SetMatte`), not by models: rough and matte, with none of the base's sky mirror |
+| 7 | Weathered | Set by the game on Core's bridges (`WorldView.PartBridge`), and by models on stone (`PART_WEATHERED`: a Chicago greystone's limestone): blotched and streaked where the rain runs, rust on steel and water stains on concrete and stone (`OLD_Weathered`) |
+| 8 | Brick | `PART_BRICK`: brick laid course by course by world position, so a wall needs no unwrap or tiling: modular courses of 6.8 cm, bricks 20.5 cm with 9 mm joints, half a brick on each course, a course of headers every sixth, each brick its own shade; weathered at 0.6 of part 7 (`OLD_Brick`). The joints fade to their mean where a course is under three pixels. Chicago's walls (`route66_kit._laid`) |
 
 ### Shared atlas
 
@@ -194,7 +195,8 @@ loads for any kit. The oil slick lies flat at height 0 and the game lifts it 3 c
 `tree_cottonwood`, `tree_dead`, `tree_cedar` (an eastern red cedar, Oklahoma's: a narrow cone on one leader),
 `bush` (a roadside shrub), `corn_patch`, `verge_grass` (a 3 m run of an Illinois
 verge's grass and weeds, eight plants) and `grass_tuft` (a 2 m patch of the short grass between them, fourteen tufts
-about half a metre high), and Oklahoma's `prairie_grass` and `grass_tuft_prairie` (the same, of its range grasses),
+about half a metre high), Oklahoma's `prairie_grass` and `grass_tuft_prairie` (the same, of its range grasses), and
+the desert's `grass_bunch_desert` (one bunch of straw-dry bunchgrass, three tufts about 0.8 m high, 12 triangles),
 are grown, not built from parts: the trees' wood by space colonisation, sized by the pipe model, their foliage as
 alpha-cut cards. Their leaves, twigs, bark, corn plants and grasses are the owner's photographs (29 Nov 2026,
 `art/references/nature/` and the ground group's tufts): keyed off their magenta, the part-magenta edges pulled to the
@@ -216,7 +218,7 @@ creosote's dark olive (page 8's sun lit them as mustard pompoms; [LEARNINGS G86]
   see-through cards as a ray meets (at Cycles' default of 8 they came out as black blobs; [LEARNINGS G18](LEARNINGS.md)). `SceneryView` picks by distance (the
   whole model nearer than 14 of its heights, LOD1 to 45, LOD2 beyond; models under a thousand triangles whole,
   the grass, corn and bush, skip LOD1 and stay whole to 50 heights, so the grass runs are built without one). The
-  short tufts (`grass_tuft`, `grass_tuft_prairie`) have no LOD2 either: drawn only to 70 m, they stay whole to it
+  short tufts (`grass_tuft`, `grass_tuft_prairie`, `grass_bunch_desert`) have no LOD2 either: drawn only to 70 m, they stay whole to it
   ([LEARNINGS G97](LEARNINGS.md)). Nothing swaps outright: across a band 20%
   of the distance wide both versions draw and `ComicFoliage` dissolves the leaves of one into the other, pixel for
   pixel, shadows too; at its reach each plant fades out over the last fifth. The wood (`ComicToon`) changes at a

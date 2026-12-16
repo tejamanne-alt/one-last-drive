@@ -567,7 +567,7 @@ def build_corn_patch():
         atlas[0:1024, x0:x0 + 384] = P.to_u8(P.row(plants, 384, 1024, scale, [47, 120, 192, 264, 337], rng))
     K.reset_scene()
     cells = [(0.002, 0.002, 0.373, 0.998), (0.377, 0.002, 0.748, 0.998)]
-    near = Mesh()
+    near, mid = Mesh(), Mesh()
     centre = np.array([0.0, 0.0, 1.3])
     for i in range(8):
         y = -2.66 + i * 0.76 + rng.uniform(-0.05, 0.05)
@@ -694,6 +694,12 @@ def _patch(rng, i):
     return (rng.uniform(-1.0, 1.0), rng.uniform(-0.8, 0.8))
 
 
+def _bunch(rng, i):
+    a = i * 2.1 + rng.uniform(-0.4, 0.4)
+    r = 0.0 if i == 0 else rng.uniform(0.18, 0.3)
+    return (r * math.cos(a), r * math.sin(a))
+
+
 def build_verge_grass():
     """A run of an Illinois verge's overgrown grass and weeds, 3 m along the road and 1.2 m deep: eight plants, mostly
     brome and fescue gone to seed and giant foxtail, now and then Queen Anne's lace or chicory and ragweed
@@ -729,6 +735,17 @@ def build_grass_tuft_prairie():
                      far=False)
 
 
+def build_grass_bunch_desert():
+    """The desert's grass (pages 7 and 8; Verges picks it by the land's style): one bunch of galleta or needlegrass gone
+    to straw, with a little blue grama at its foot, about a metre across, alone on the dirt a few metres from the next
+    (grass_dry_tufts, grass_shortgrass_tufts, a quarter 0.75 m tall). Oklahoma's shortgrass stood there in drifts, 2 m
+    of sod a patch, and lay beside page 8's road as pale straw mats (preview, 16 Dec 2026)."""
+    tufts = [("grass_dry_tufts", GROUND, 0), ("grass_dry_tufts", GROUND, 1), ("grass_dry_tufts", GROUND, 3),
+             ("grass_shortgrass_tufts", GROUND, 2)]
+    return grass_run("grass_bunch_desert", "Desert Bunchgrass", 43, tufts, [0.3, 0.3, 0.25, 0.15], 3, _bunch, 0.75,
+                     (0.9, 0.9), far=False)
+
+
 K.OVERRIDES[(KIT, "tree_cottonwood")] = build_cottonwood
 K.OVERRIDES[(KIT, "tree_dead")] = build_dead_tree
 K.OVERRIDES[(KIT, "bush")] = build_sagebrush
@@ -737,6 +754,7 @@ K.OVERRIDES[(KIT, "corn_patch")] = build_corn_patch
 for _name, _fn, _display in (("verge_grass", build_verge_grass, "Verge Grass"), ("grass_tuft", build_grass_tuft, "Grass Tuft"),
                              ("prairie_grass", build_prairie_grass, "Prairie Grass"),
                              ("grass_tuft_prairie", build_grass_tuft_prairie, "Prairie Tuft"),
+                             ("grass_bunch_desert", build_grass_bunch_desert, "Desert Bunchgrass"),
                              ("tree_cedar", build_cedar, "Eastern Red Cedar")):
     if not any(md.name == _name for md in K.REGISTRY.get(KIT, [])):
         K.REGISTRY.setdefault(KIT, []).append(K.ModelDef(_name, KIT, _fn, _display))

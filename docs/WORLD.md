@@ -59,6 +59,10 @@ On tight bends:
 - **The strip's edge tucks 0.25 m under the shoulder.** Its rows are 4 m apart and the road's 2 m, so on the inside
   of a bend their edges cut the curve differently and part by up to 0.2 m on page 7's 14 m corners. That left a
   hairline of sky between them.
+- **The main road's outer edges hang a curtain 0.3 m down** (`RoadSurface.Curtain`), painted as the shoulder. At the
+  edge the strip lies 2 to 3 cm under the asphalt, and from a low camera beside the road the sky under the road showed
+  through between them as a bright line (page 5's side view). Where the land meets the road the curtain is hidden;
+  elsewhere it shows as the asphalt's dark lip. Not on bridges.
 
 ## The land (Core/Land.cs, Core/LandMesh.cs)
 
@@ -95,7 +99,9 @@ On tight bends:
     lower than the cells can draw a bush standing (40 degrees up in the desert, 53 on the coast), the bushes are their
     share, and close by, where the ground's photo shows, the scenery's own bushes stand instead; a small one, a few
     dozen pixels across (a pixel 1.5 to 3 cm wide across the view), holds down to about 25 degrees, where its squash
-    doesn't show (LEARNINGS G80, G104). Otherwise the footprint is taken along the ground's longer axis: along one axis only, a road running with the grid seen side-on measured near at every
+    doesn't show (LEARNINGS G80, G104). Nor are they drawn where a bush would be a hundred pixels across or more (a
+    pixel under a centimetre), from any height: that close a painted bush is a smooth ball, and the scenery's own
+    bushes stand there (LEARNINGS G121). Otherwise the footprint is taken along the ground's longer axis: along one axis only, a road running with the grid seen side-on measured near at every
     distance, and the scrub drew as streaks. Cleared in towns, on lawns and on bare rock, and on the highway's verge but
     for the desert's, where it thins to about two thirds.
     (It was a value noise cut at its middle, and from the high camera page 8 read as leopard print; LEARNINGS G47.)
@@ -295,10 +301,14 @@ On tight bends:
   on the land's own grid. Blocks are a quarter by a half of a section (100 by 200 m), so the section roads fall on
   its streets. Each block side is one row, picked by neighbourhood (a value noise 800 m across): two- and three-flats
   in red or buff brick (`city_flats`, `city_flats_buff`) or brick bungalows with their garages on the alley
-  (`city_bungalows`). Six-storey blocks with roof water tanks stand on the corners where the half-mile streets cross,
-  and now and then along them (`city_block_tall`). Within 450 m of a river, works with sawtooth roofs and brick stacks
-  and tank farms (`city_hall`, `city_tanks`). Street trees, and a park of cottonwoods on one block in 25. The
-  highway's right of way, between the verge's weeds and the first rows, is grown over in clumps along about a third
+  (`city_bungalows`, `city_bungalows_b`: two orders of houses and garages, each lot's garage its own, a two-car or
+  one-car frame garage in white, grey or green siding, a brick one under a flat roof, or a concrete pad; LEARNINGS
+  G117), their walls laid course by course in the model shader (part 8, `OLD_Brick`; greystones'
+  limestone weathered, part 7; LEARNINGS G112). Six-storey blocks with roof water tanks stand on the corners where
+  the half-mile streets cross, and now and then along them (`city_block_tall`). Within 450 m of a river, works with
+  sawtooth roofs and brick stacks and tank farms (`city_hall`, `city_tanks`). Street trees, and a park of cottonwoods
+  on one block in 25.
+  The highway's right of way, between the verge's weeds and the first rows, is grown over in clumps along about a third
   of its length: half scrub, half cottonwoods with a dead one now and then, from 24 m out, off the streets, the lots
   and the bridges (`TownPlan.RightOfWay`; until 15 Dec 2026 it was bare mown ground, 100 m wide where the block sides
   don't fit a bend; over half its length, four pieces in five trees, it cost page 1's drive 15% more render time).
@@ -404,7 +414,10 @@ red sandstone outcrops (a boulder or two with smaller rocks round them, most on 
 cedars (`tree_cedar`), half of every hedgerow's trees and a few standing alone in each pasture. Nothing stands in the
 corridor, near a level's own roadside buildings, or in a town; just past it, at the fence line, `Core/Verges.cs` puts
 a fieldstone pile every few hundred metres in Illinois and a lone cedar in Oklahoma, so the photographs reach the
-roadside. Where a level has no farms (`FarmChance` 0: Chicago, Albuquerque, Arizona, Los Angeles) none are laid along
+roadside. On pages 2 to 6 a post-and-rail ranch fence runs 12 to 16 m out (`LevelKit.Fences`): bays end to end in runs
+of a dozen or more, a bay down now and then, a gap where a farm's drive comes out; grass grows along it, and the car and
+the gangs' riders go through it (KRAK). It is drawn instanced with the scenery. Until 16 Dec 2026 it stood as one- and
+two-bay pieces scattered along the road. Where a level has no farms (`FarmChance` 0: Chicago, Albuquerque, Arizona, Los Angeles) none are laid along
 the highway either. Until 1 Dec 2026 the highway's farms ignored it.
 
 In the desert and on the coast (`SceneryPlan.DesertPlants`; chaparral and live oaks on the coast) creosote (`bush`, 1 to 2.5 m tall) grows thick near the road, a bush every
@@ -412,15 +425,15 @@ In the desert and on the coast (`SceneryPlan.DesertPlants`; chaparral and live o
 page 8), thick near the road and thinning to 1.4 km, or New Mexico's junipers (page 7). The saguaros come in five
 kinds (`SceneryPlan.SaguaroKind`): young ones with no arms, one arm, two, old ones with four, and some with an arm
 drooping before it turns up, each arm leaving the trunk at its own height and its own way. There are no hedgerows, pole lines or bales. The roadside is
-bare red dirt with a creosote bush every 7 m or so, dry tufts, and at the fence line a saguaro or a juniper. Nothing
+bare red dirt with a creosote bush every 7 m or so, bunches of dry grass a few metres apart (`grass_bunch_desert`; until 16 Dec 2026 Oklahoma's patches of sod, which lay beside the road as pale straw mats), and at the fence line a saguaro or a juniper. The plants grow on the rock too (`Land.Rock`: the canyon's talus and ledges, the mesas' tops and gentler sides), half as thick, but not where it is steeper than 31 degrees (`Land.Steep`); until 16 Dec 2026 they kept off it, and page 8's canyon stood on bare orange skirts. Nothing
 tall grows on the panel camera's side of the road during the Panel Run. The saguaros are drawn by the game until there is
-a model (`Game/Saguaro.cs`), 4.6 to 8.4 m tall, sage green, twelve pleats round it (each a rounded crest and a sharp dark groove), the crests paler where the spines catch the light, the foot grey and corky. (Until 15 Dec 2026 it was olive, which the midday sun turned beige, with its ribs as faint lines.) `SceneryView` draws it instanced like the rest: whole near, and from 92 m a plain
+a model (`Game/Saguaro.cs`), 4.6 to 8.4 m tall, sage green, twelve pleats round it (each a rounded crest and a sharp dark groove), the crests paler where the spines catch the light, the foot grey and corky, its skin matte (part 6, `ComicMaterials.SetMatte`). (Until 15 Dec 2026 it was olive, which the midday sun turned beige, with its ribs as faint lines; until 16 Dec it mirrored the blue sky like the base part, which turned a column slate grey, and its arms' rings turned a quarter at the elbow, winding the ribs into streaks.) `SceneryView` draws it instanced like the rest: whole near, and from 92 m a plain
 eight-sided version whose ribs would be under a pixel.
 
 Los Angeles's palms (page 9, 14 Dec 2026) are Mexican fan palms drawn by the game (`Game/Palm.cs`), as the saguaros
 are: a slim trunk ringed with old leaf scars, swelling at the foot and leaning a little, a skirt of dead fronds hanging
 under the head, and a head of pleated fans, each frond on its own stalk, the young ones standing up, the old ones
-drooping. They come in three kinds (`SceneryPlan.PalmKind`): 12, 19 and 24 m, the short ones with the fullest heads and
+drooping, all matte as the saguaros are (until 16 Dec 2026 the trunks mirrored the sky and stood at dusk as pale lilac poles, like the street lamps'). They come in three kinds (`SceneryPlan.PalmKind`): 12, 19 and 24 m, the short ones with the fullest heads and
 skirts. They line the boulevard and stand in the yards; the owner's `palm_tree` model drew as shards at the boulevard's
 distance. Each is drawn in three versions: whole to 14 heights (3,280 triangles for the 19 m palm), then with fewer
 sides and fingers (1,200) to 45 heights, then distant (244): a four-sided trunk, a one-band skirt and two-fingered fans
@@ -447,12 +460,17 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
   lower toward each break: about 8% of the roadside. Laid every 2.4 m at one height, the one model's tall weeds came
   round on a beat and its single gaps cut it into square-ended blocks, a planted hedge near by and a row of bales far
   off (page 2, 14 Dec 2026). None in a town, on a detour or cross street, or against the level's own props. Under and
-  round them, patches of short grass from a metre past the shoulder out to 11 m, thinning outward, drawn only within
-  70 m of the camera: from a car the ground beside
-  the road is grass standing up, which no painting on flat ground can show. The short grass grows in drifts about a
-  dozen metres across, close set, with mown verge and a tuft here and there between: strewn evenly, from page 2's
-  crane every patch stood apart as a pale clump, popcorn on the verge, and the Corn Belt's verge under it was painted
-  the brown of dirt; it is mown grass now (LEARNINGS G101). Both draw from their own random sequences.
+  round them, patches of short grass from a metre past the shoulder out to 5 to 15 m (wandering over tens of metres),
+  shorter all the way out and thinning over the last part, drawn only within 70 m of the camera: from a car the ground
+  beside the road is grass standing up, which no painting on flat ground can show. The short grass grows in drifts
+  about a dozen metres across, close set, shorter and thinner to their ragged edges, with mown verge and a small tuft
+  here and there between: strewn evenly, from page 2's crane every patch stood apart as a pale clump, popcorn on the
+  verge, and the Corn Belt's verge under it was painted the brown of dirt; it is mown grass now (LEARNINGS G101). Kept
+  whole to 11 m and cut off there, it lay beside page 5's road as a bed with straight sides (G111). On a side-on page's
+  camera side (pages 2 and 5) the verge is mown 3 m wider and the grass past it kept under the side camera's sight of
+  the asphalt's edge, so none comes up over the near lane or the car's wheels (G116). Both draw from their
+  own random sequences. The painted ground under and past it takes the light through its blades too, looking toward a
+  low sun (`OLD_GrassThrough`, by each crop's `Crops.Stands`; G111).
   ![The verges before and with the short grass](previews/verge_grass.jpg)
   ![Page 2's crane before and with the drifts on a grass verge](previews/verge_drifts.jpg)
   ![The trees, corn and verges before and with the owner's photographs](previews/vegetation_photos.jpg)
@@ -475,7 +493,7 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
   off the road, standing in the haze as L1 and L10 have them (the Meshy models). They were cut into the horizon's
   ring, where they came out as sloped green humps.
 - **The wires** (`Core/PowerLines.cs`): four on every pole line, the scenery's and the level's own
-  (`telephone_pole` props, one line per road and side), from the crossarms' insulators, each span sagging 2.5% of
+  (`telephone_pole` props, one line per road and side, with any `power_pole_down` in it: the spans run down to its fallen crossarm), from the crossarms' insulators, each span sagging 2.5% of
   its length; a gap in the line (over 75 m) leaves that span bare. `WireView` meshes them per 384 m cell and
   `ComicWire` draws each at its true width, never thinner than a pixel, fading where it would be.
 
@@ -486,7 +504,8 @@ Props stand on `Track.PropGround`: the road's surface on the road, the simulatio
 ## The towns (Core/Towns.cs)
 
 Each `TownZone` (`Adobe`: built in adobe, as page 7's Old Town, each house in a walled yard behind it since 15 Dec 2026, LEARNINGS G94; `Coastal`: Los Angeles's stucco under red tile, shops with awnings and palms in the yards, since 14 Dec 2026): a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
-own businesses, detours and cross streets leave room; cross streets every 90 m and back streets parallel to the
+own businesses, detours and cross streets leave room; cross streets every 90 m (or where the level lays them,
+`TownZone.Streets`: page 7's lanes leave their mouths open between the walls, LEARNINGS G123) and back streets parallel to the
 highway; rows of stores and frame houses on lawns behind, a yard tree here and there, one church, street lights.
 Everything is laid only where it is truly as far from the highway as it is meant to be, so at a corner the back
 streets bend round its outside and meet inside it, and a row steps by metres along itself; the streets' paving is taken,

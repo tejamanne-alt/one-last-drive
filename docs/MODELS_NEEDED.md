@@ -33,7 +33,7 @@ fitted by `tools/blender/meshy_import.py` (sources in `art/meshy/`, see its READ
 | 1 | `toll_booth`: the Skyway's toll booth on its island, its boom | Two at the toll plaza, the outer lanes closed by barriers (`Level01Skyway.cs`) |
 | 2 | `diner_brick`: frame 2's streamliner, its winged sign on the roof | In place of the `diner` (`Level02Pontiac.cs`) |
 | 4 | `chaser_garage`: the storm chasers' corrugated garage, masts and vanes | Catoosa, in place of the Route 66 garage (`Level04Storm.cs`) |
-| 4 | `power_pole_down`: a fallen pole and its wires | Five, fallen off the verge toward the shoulder, the lanes clear (`Level04Storm.cs`) |
+| 4 | `power_pole_down`: a fallen pole and its wires | Five of the line's own poles, snapped and thrown over the fence, at three quarters size (`Level04Storm.cs`) |
 | 5 | `dust_kings_grader`: the Dust Kings' road grader | The boss's own model (`Vehicles.cs`, `KingsGrader`); its six wheels, blade and ripper cut out so they move |
 | 7 | `adobe_house`, `adobe_wall`: Old Town's adobe | The lanes, by turns (`Walls`), the panel's houses with yards between, and the desert's towns (`Towns.cs`) |
 | 7 | `old_town_garage`: the locked garage's front, its blue double doors | The garage stop (`Level07OldTown.cs`), with the workshop built from parts behind it (`old_town_garage_back`, `tools/blender/r66_town.py`) |
@@ -67,7 +67,7 @@ restyles them: when the owner's Meshy models come, `tools/blender/meshy_import.p
 | 5, Tail-whip | A canopy light for the station's "last bulb", flickering on | None yet: the station has no light | `Level05Shamrock.cs`, the station |
 | 1, The long way out | Chicago's skyline: the Loop's towers, seen 2 to 3 km off at sunset | Tower silhouettes on the horizon at the city's bearing (`LandDef.SkylineFrom`/`SkylineTo`, `HorizonPlan.Towers`) | `Level01Skyway.cs`: `SkylineFrom = 285f` |
 | 1, The long way out | Smoke rising from the city's stacks, and fires burning behind on the South Side | Smoke columns in the sky and fires along the skyline's foot (`LookPreset.Smoke`, `OLD_SkySmoke`); the mills on the horizon (`LandDef.MillsFrom`) | `Palette.cs` (`chicago`), `Level01Skyway.cs` |
-| 1, The long way out | The South Side's streets between the Skyway and the towers | Built in Blender (14 Dec 2026): `city_flats`, `city_flats_buff`, `city_bungalows`, `city_block_tall`, `city_hall`, `city_tanks` (`route66_kit.py`), laid on the city's grid by `TownPlan.LayCity` | `Level01Skyway.cs`: `CityFrom = 30f, CityTo = 1500f` |
+| 1, The long way out | The South Side's streets between the Skyway and the towers | Built in Blender (14 Dec 2026): `city_flats`, `city_flats_buff`, `city_bungalows`, `city_bungalows_b`, `city_block_tall`, `city_hall`, `city_tanks` (`route66_kit.py`), laid on the city's grid by `TownPlan.LayCity` | `Level01Skyway.cs`: `CityFrom = 30f, CityTo = 1500f` |
 | 9, Hand-off | Los Angeles's streets out to the hills | Built in Blender (15 Dec 2026): `city_la_bungalows`, `city_la_bungalows_b`, `city_la_ranch`, `city_la_apartments`, `city_la_shops` (`route66_kit.py`), laid on the city's grid by `TownPlan.LayCity` with fan palms | `Level09SantaMonica.cs`: `CityFrom = 30f, CityTo = 1500f` |
 | 1, The long way out | A city bus with words spray-painted on its roof | The words are painted on the road (`LevelKit.Words`) | `Level01Skyway.cs`: `k.Words(...)` |
 | 1, The long way out | A jackknifed truck across the ramp | The Halvorsen semi and its trailer | `Level01Skyway.cs`: `halvorsen_titan18` |

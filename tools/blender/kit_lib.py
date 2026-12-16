@@ -49,6 +49,11 @@ PART_EMISSIVE = 2
 PART_GLASS = 3
 PART_SKIN = 4
 PART_CLOTH = 5
+# 6 is the land and the road (their own shaders). 7 and 8 take detail by world position in ComicLight.cginc's
+# OLD_PartDetail, so a wall needs no unwrap or tiling: 7 weathered (OLD_Weathered: a greystone's limestone, as on
+# Core's bridges), 8 brick laid course by course and weathered (OLD_Brick).
+PART_WEATHERED = 7
+PART_BRICK = 8
 
 ATLAS_SIZE = 256
 CELL_PX = 32
