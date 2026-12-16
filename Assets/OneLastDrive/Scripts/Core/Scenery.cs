@@ -121,6 +121,15 @@ namespace OneLastDrive.Core
             return true;
         }
 
+        /// <summary>
+        /// Whether a desert plant can stand somewhere (DesertPlants): as Free, but on the rock too (Land.Rock: the
+        /// canyon's talus and ledges, the buttes' and escarpments' slopes) where it is gentler than 31 degrees. Until 16
+        /// Dec 2026 Free kept every plant off the rock, and page 8's canyon stood on bare smooth orange skirts.
+        /// </summary>
+        private bool Grows(float x, float z, float offRoad) =>
+            _land.OffRoad(x, z) >= offRoad && _land.TownAt(x, z) <= 0.02f && _land.Wet(x, z) <= 0.3f &&
+            (_land.Rock(x, z) <= 0.3f || _land.Steep(x, z) < 0.6f);
+
         private bool NearFarm(float x, float z, float r)
         {
             foreach (var f in Farmsteads) if (Vector2.DistanceSquared(f, new Vector2(x, z)) < r * r) return true;
@@ -589,8 +598,9 @@ namespace OneLastDrive.Core
                 {
                     var p = _land.FromGrid((cu + H(cu, cv, 3000 + k)) * sec, (cv + H(cu, cv, 4000 + k)) * sec);
                     float off = _land.OffRoad(p.X, p.Y);
-                    if (off > 380f || H(cu, cv, 5000 + k) > 1f - MathX.SmoothStep(40f, 380f, off)) continue;   // thick near, thin out
-                    if (!Free(p.X, p.Y, 18f) || _land.Cleared(p.X, p.Y) || _land.FieldAt(p.X, p.Y).Crop == Crop.RedDirt) continue;
+                    // Thick near, thinning out, and half as thick on the rock as on the flat.
+                    if (off > 380f || H(cu, cv, 5000 + k) > (1f - MathX.SmoothStep(40f, 380f, off)) * (1f - 0.5f * _land.Rock(p.X, p.Y))) continue;
+                    if (!Grows(p.X, p.Y, 18f) || _land.Cleared(p.X, p.Y) || _land.FieldAt(p.X, p.Y).Crop == Crop.RedDirt) continue;
                     // Creosote 1 to 2.5 m tall (the bush model is 1.5 m), and now and then a small juniper.
                     bool tree = H(cu, cv, 6000 + k) < 0.06f;
                     var young = OpenTree(_def.Style, 0f);
@@ -603,7 +613,7 @@ namespace OneLastDrive.Core
                     float off = _land.OffRoad(p.X, p.Y);
                     float keep = _def.Saguaros ? 1f - 0.85f * MathX.SmoothStep(120f, 900f, off) : 0.25f;
                     if (H(cu, cv, 480 + k) > keep || off > 1400f) continue;
-                    if (!Free(p.X, p.Y, 16f) || _land.Cleared(p.X, p.Y)) continue;
+                    if (!Grows(p.X, p.Y, 16f) || _land.Cleared(p.X, p.Y)) continue;
                     float yaw = _rng.Range(0f, 360f), pick = _rng.Value();
                     var lone = _def.Saguaros ? (SaguaroKind(H(cu, cv, 510 + k)), 0.8f + 0.4f * pick) : OpenTree(_def.Style, pick);
                     Pieces.Add(new ScenePiece(lone.Item1, p.X, p.Y, yaw, lone.Item2));

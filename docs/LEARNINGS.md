@@ -1281,6 +1281,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![Page 9's boulevard at 3,900 m, before and after G114](previews/palm_bark.jpg)
 
+**G115. Nothing grew on page 8's canyon walls (16 Dec 2026).**
+- *What:* page 8 from the high camera at 3,000 m: the scrub and saguaros stopped dead at the foot of the canyon's walls; the talus, the ledges and the mesa tops were bare orange, and from the chase the walls rose as smooth skirts.
+- *Why:* the desert's plants were placed with `Scenery.Free`, which keeps everything off land rougher than 0.3 (`Land.Wild`), so that fields stop at a butte's foot. Wild counted the canyon's talus and walls, so the plants were kept off the rock along with the crops; in a real desert the scrub and saguaros grow on the talus and ledges, thinner.
+- *Fix:* `Land.Wild` is two parts now: `Wet` (the shore, a river's banks, the bluffs' woods: nothing planted) and `Rock` (a canyon's talus and walls, an escarpment's face, the buttes). The desert's plants use `Scenery.Grows`: kept off the wet as before, allowed on the rock where it is gentler than 31 degrees (`Land.Steep`, the rise over 2 m each way), half as thick there. Fields and farmsteads still use `Wild`.
+- *Rule:* "too rough to farm" is not "too rough to grow"; a mask made for one kind of thing should be split before another kind uses it.
+- *Covers:* pages 7 and 8, the only pages whose open land has rock near enough. Page 8: 135 more bushes, 170 more saguaros, 10 more junipers (on the talus, the ledges and the mesa tops; the sheer faces stay bare); page 7: 70 more junipers on the far buttes; pages 6 and 9 unchanged. Seen in the preview: page 8's high view and chase at 3,000 m. A modest change: the talus under the walls is a band only 30 m wide, so the walls themselves still read smooth from the chase. Sims 147/147, compile check clean. Not yet seen in Unity: the bushes on the ledges against the sky, and the draw count.
+
+![Page 8's canyon wall from the high camera at 3,000 m, before and after G115](previews/canyon_talus.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.
