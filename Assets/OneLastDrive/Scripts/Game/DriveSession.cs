@@ -100,7 +100,7 @@ namespace OneLastDrive.Game
                 _bot.Detours.Add("truck_stop");
             }
             Hud = new Hud { Input = input, Cam = cam.Cam, Minimal = def.IsLeisure, SideOn = def.SideOn, Silent = def.Silent, Lights = def.LightsRule };
-            if (def.Wet) _rain = Rain(cam.transform);
+            if (def.Wet) { _rain = Rain(cam.transform); FitRain(cam.Cam.fieldOfView); }
             if (def.LightningEvery > 0f || def.Tornadoes.Count > 0) _storm = new StormView(this, _sky, _root.transform);
             if (def.Searchlights.Count > 0) _hunt = new HuntView(this, _root.transform);
             if (def.LookTo != null) _lookTo = Palette.For(def.LookTo, def.LookToTime);
@@ -254,6 +254,7 @@ namespace OneLastDrive.Game
             var vel = System.Numerics.Vector2.Lerp(_prev.Velocity, body.Velocity, alpha);
             float travel = vel.Length() > 1f ? MathX.YawOf(vel) * Mathf.Rad2Deg : float.NaN;
             _cam.Follow(body.ForwardSpeed, body.Boosting, ground, dt > 0f ? dt : 0.016f, travel);
+            if (_rain != null) FitRain(_cam.Cam.fieldOfView);
             if (_post != null)
             {
                 _post.Speed = Mathf.MoveTowards(_post.Speed, body.Boosting ? 1f : 0f, (dt > 0 ? dt : 0.016f) * 3f);
@@ -513,19 +514,21 @@ namespace OneLastDrive.Game
             _lastMainS = ms;
             if (_shot == null) return;
             float k = Mathf.Clamp01((Time.time - _shotFrom) / Mathf.Max(0.5f, _shot.Seconds));
-            if (k >= 1f || Sim.InPanelRun)
+            var p = t.position;
+            var car = new System.Numerics.Vector3(p.x, p.y, p.z);
+            if (k >= 1f || Sim.InPanelRun || ShotCamera.Over(_shot, _shotSpot, car))
             {
                 _shot = null;
                 _cam.ClearShot();
                 return;
             }
-            var p = t.position;
-            ShotCamera.Pose(_shot, _shotSpot, k, new System.Numerics.Vector3(p.x, p.y, p.z), t.eulerAngles.y * Mathf.Deg2Rad,
+            ShotCamera.Pose(_shot, _shotSpot, k, car, t.eulerAngles.y * Mathf.Deg2Rad,
                 out var eye, out var look, out float fov);
             _cam.SetShot(Conv.V(eye), Conv.V(look), fov, ShotCamera.Cuts(_shot.Kind));
         }
 
         private GameObject _rain;
+        private float _rainLens;   // how much farther out and bigger the rain's fall stands than in the chase (FitRain)
         private StormView _storm;
         private HuntView _hunt;
         private LookPreset _lookTo;
@@ -551,19 +554,16 @@ namespace OneLastDrive.Game
         /// <summary>
         /// Rain (LevelDef.Wet; pages 3 and 4): long thin streaks falling round the camera and moving with it, grey-white
         /// and faint, slanting a little with the wind. Soft streaks, not dots (ComicMaterials.FXRain stretched), none
-        /// close enough to the lens to stand as a bar across the frame.
+        /// close enough to the lens to stand as a bar across the frame. Where it stands and how big is FitRain's, by the lens.
         /// </summary>
         private static GameObject Rain(Transform camera)
         {
             var go = new GameObject("Rain");
             go.transform.SetParent(camera, false);
-            go.transform.localPosition = new Vector3(0f, 6f, 8f);
             go.transform.localRotation = Quaternion.Euler(80f, 0f, 8f);
             var ps = go.AddComponent<ParticleSystem>();
             var main = ps.main;
             main.startLifetime = 0.9f;
-            main.startSpeed = 22f;
-            main.startSize = 0.035f;
             main.startColor = new Color(0.86f, 0.88f, 0.9f, 0.32f);
             main.maxParticles = 1400;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
@@ -571,13 +571,40 @@ namespace OneLastDrive.Game
             em.rateOverTime = 1300f;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(34f, 22f, 0.5f);
             var r = go.GetComponent<ParticleSystemRenderer>();
             r.renderMode = ParticleSystemRenderMode.Stretch;
             r.velocityScale = 0.05f;
             r.lengthScale = 2f;
             ComicMaterials.UseEffect(r, ComicMaterials.FXRain, 0.5f);
             return go;
+        }
+
+        /// <summary>
+        /// The rain drawn for the lens. Its drops fall 6 to 20 m from the camera, so the long lens (4 degrees) magnified
+        /// each one eightfold into a white needle down the frame (Unity lens131, page 3 at 1,880 m, 16 Dec 2026). The
+        /// whole fall stands as many times farther out and bigger as the lens is narrower than the chase's narrowest,
+        /// 32 degrees, its drops gone nearer than that many times 2 m, so any lens sees the same fine streaks. Drops
+        /// already falling keep their size, so a cut to another lens (and the first frame) refills the fall at once.
+        /// </summary>
+        private void FitRain(float fov)
+        {
+            float k = Mathf.Max(1f, Mathf.Tan(16f * Mathf.Deg2Rad) / Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad));
+            if (Mathf.Abs(k - _rainLens) < 0.02f * k) return;
+            var ps = _rain.GetComponent<ParticleSystem>();
+            _rain.transform.localPosition = new Vector3(0f, 6f, 8f) * k;
+            var main = ps.main;
+            main.startSpeed = 22f * k;
+            main.startSize = 0.035f * k;
+            var shape = ps.shape;
+            shape.scale = new Vector3(34f, 22f, 0.5f) * k;
+            ComicMaterials.FXRain.SetFloat("_NearFade", 2f * k);
+            if (k > _rainLens * 1.5f || k * 1.5f < _rainLens)
+            {
+                ps.Clear();
+                ps.Simulate(main.startLifetime.constant, true, false);
+                ps.Play();
+            }
+            _rainLens = k;
         }
 
         /// <summary>Where the car is on the screen now, in ComicGui's units (for a balloon over it); null off screen.</summary>

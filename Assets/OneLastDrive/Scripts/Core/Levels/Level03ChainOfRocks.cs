@@ -118,7 +118,10 @@ namespace OneLastDrive.Core.Levels
             k.Horde(ZombieType.Shambler, 1960, 0f, 8, 5f);
             k.Wave(2040, false, 70f, GangRole.Bike, GangRole.Bike).Announce = "They're coming onto the bridge!";
             k.Wave(2600, false, 60f, GangRole.Bike, GangRole.Raider);
-            def.Shots.Add(new ShotDef { MainS = 1880f, Kind = ShotKind.LongLens, Seconds = 3.5f });
+            // The long lens from just behind the barricade, 3 m up over its tops, on the car coming through the dead. On
+            // the road past it, it had to rise 15 m to see the car up to the buses and looked down on the road with no
+            // sky in the frame (Unity check, 16 Dec 2026). It cuts away before the car is within 31 m (ShotCamera.Over).
+            def.Shots.Add(new ShotDef { MainS = 1820f, Kind = ShotKind.LongLens, Seconds = 3.5f, AtS = 2004f, AtD = 1.5f, Height = 3f });
             k.Prompt(1900, "The weak one's in the middle. {BOOST} through it.", 4f);
 
             // ---------------- the bridge (2400 - End): a truss, falling in behind
