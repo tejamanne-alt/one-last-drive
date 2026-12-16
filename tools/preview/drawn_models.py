@@ -57,8 +57,8 @@ def _tube(v, c, t, path, r0, r1, sides=48, ribs=12, foot=0.0):
 
 
 # Saguaro's colours.
-GREEN, GROOVE, CROWN, SPINES = (0.27, 0.38, 0.25), (0.15, 0.2, 0.13), (0.5, 0.5, 0.32), (0.5, 0.53, 0.36)
-CORK = (0.4, 0.36, 0.29)
+GREEN, GROOVE, CROWN, SPINES = (0.37, 0.46, 0.38), (0.22, 0.28, 0.23), (0.52, 0.51, 0.4), (0.54, 0.56, 0.48)
+CORK = (0.45, 0.41, 0.36)
 
 
 # Saguaro.Kinds: trunk height, then each arm (azimuth degrees, height, reach, rise, droop).
@@ -209,9 +209,12 @@ def write(out_dir, name, model):
     rows = []
     for lod, (v, n, c, t) in enumerate(versions):
         for tri in t:
-            # Unity's winding is clockwise seen from the front; bake_models.py hands over Blender's (counter-clockwise)
-            # with x mirrored, which is the same thing, so hand Unity's triangles over as they are.
-            for i in tri:
+            # Saguaro.cs and Palm.cs wind them as Unity does, clockwise seen from the front: the opposite of the baked
+            # models render_look.py's GL front face is set for, as Core's bridges are, so each is turned here. Handed
+            # over as they were (until 16 Dec 2026, on the claim that the two windings agree), the preview culled every
+            # trunk's near side and drew the inside of its far one, facing away: a saguaro near black whichever way the
+            # sun stood (page 8 at 3,640 m, 15-35 of 255 with the sun behind the camera).
+            for i in (tri[0], tri[2], tri[1]):
                 rows.append((*v[i], *n[i], *c[i], 0.0, 0.0, 6.0, 0.0, lod * 10.0, 0.0, 0.0))
     with open(os.path.join(out_dir, name + ".bin"), "wb") as fh:
         fh.write(struct.pack("<i", len(rows)))

@@ -16,15 +16,14 @@ namespace OneLastDrive.Game
     /// </summary>
     public static class Saguaro
     {
-        // Sage green. The first green went teal under the desert's blue sky light (1 Dec 2026); the olive after it drew
-        // beige in the midday sun (#AE9D77 lit, preview, 15 Dec 2026: "the plain pale saguaro"). The ribs' crests a little
-        // paler, where the spines catch the light; the foot grey and corky, as an old one's is. The teal, and the slate
-        // grey this green still went on its shaded side, was the sky in its skin: as the base part (0) it mirrored the
-        // sky at grazing angles, and a column is grazing across most of its width. It is matte now (ComicMaterials.SetMatte;
-        // preview, page 8 at 3,000 m, 16 Dec 2026: grey posts among green bushes). Matte, the warm sun alone drew this
-        // green a plastic yellow-olive (#55742C lit), so it has a little more blue: sage.
-        private static readonly Color Green = new Color(0.27f, 0.38f, 0.25f), Groove = new Color(0.15f, 0.2f, 0.13f),
-            Crown = new Color(0.5f, 0.5f, 0.32f), Spines = new Color(0.5f, 0.53f, 0.36f), Cork = new Color(0.4f, 0.36f, 0.29f);
+        // Sage: a pale grey-green under its wax, the ribs' crests a little paler where the spines catch the light, the
+        // grooves a darker green, the foot grey and corky, as an old one's is. The first green went teal under the
+        // desert's blue sky light (1 Dec 2026); an olive drew beige in the midday sun (15 Dec); the base part's sky
+        // mirror turned it slate grey (it is matte now: ComicMaterials.SetMatte, 16 Dec). The green after that,
+        // #456140 with grooves at #263321, was judged on a preview that drew each trunk inside out (LEARNINGS G128):
+        // seen as it is, it lit a toy's kelly green with grooves gone to black (page 8 at 3,640 m, 16 Dec 2026).
+        private static readonly Color Green = new Color(0.37f, 0.46f, 0.38f), Groove = new Color(0.22f, 0.28f, 0.23f),
+            Crown = new Color(0.52f, 0.51f, 0.4f), Spines = new Color(0.54f, 0.56f, 0.48f), Cork = new Color(0.45f, 0.41f, 0.36f);
 
         // Each kind's trunk height and arms: (which way it leaves the trunk, degrees; how high; how far out; how far
         // up its tip stands over where it left; does it droop first). No two alike in a stand (owner, 14 Dec 2026:
