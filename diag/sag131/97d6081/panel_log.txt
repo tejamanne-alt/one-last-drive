@@ -1,0 +1,10 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/sag131/panel/frames
+[LookCapture] L8_4400: /home/user/one-last-drive/Builds/LookTest/sag131/panel/frames/L8_4400.png
+[LookCapture] L8_4400: page finished, 1 run frames; ticks Arrived True Ink False (best drift 0.0 s) Kept False
+[LookCapture] L8_4400: the panel's screens at 2556x1179 (batch mode True)
+[LookCapture] L8_4400_panelstart (flash 0, desaturate 0; the freeze set flash 0.80, desaturate 0.90): /home/user/one-last-drive/Builds/LookTest/sag131/panel/frames/L8_4400_panelstart.png
+[LookCapture] L8_4400_panel0: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L8_4400_panel1: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L8_4400_panel2: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L8_4400_panel3: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] done: 1 frames, 0 failed

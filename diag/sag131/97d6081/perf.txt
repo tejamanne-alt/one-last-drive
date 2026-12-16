@@ -1,0 +1,3 @@
+Builds/LookTest/sag113/base_run n=900 drawn=1043 render=1082/15888(k=34) sceneryTris=0.24M
+Builds/LookTest/sag113/run   n=900 drawn=1072 render=978/16669(k=34) sceneryTris=0.24M
+Builds/LookTest/sag131/run   n=900 drawn=1072 render=1130/17827(k=900) sceneryTris=0.24M

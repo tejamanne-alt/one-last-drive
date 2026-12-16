@@ -1,0 +1,3 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/grass131/p4/frames
+[LookCapture] L4_2000: /home/user/one-last-drive/Builds/LookTest/grass131/p4/frames/L4_2000.png
+[LookCapture] done: 1 frames, 0 failed
