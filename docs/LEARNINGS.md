@@ -1547,6 +1547,10 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
   - *Rule:* don't draw a step on the ground as a steep normal: with one light and little fill, a face turned away goes black, and one turned toward it glows. Draw the shadow it casts instead, as dark as the other shadows there. A line of plants has to be thick where the line is, and seen from the camera that shows it.
   - *Covers:* bushes within 520 m of the camera: page 8's drone from 544 to 907, page 7's from 713 to 824; within 60 m, 27 to 42 and 38 to 43. Sims 151/151, the Unity compile check and both shader checks pass. Not run in Unity: page 8's drone at 2,120 m and high camera at 1,450 m, page 7's drone and high camera at 3,150 m at night, and the frame time.
   ![The drone over page 8's wash at 2,120 m and page 7's at night at 3,150 m, before and after](previews/washes136.jpg)
+- *Then (Unity wash137, 16 Dec 2026, Medium tier, 996fff3 against 673fd99):*
+  - *Seen:* the fix holds. On page 8's drone at 2,120 m the rut is gone: the far bank's shade is a thin dark line, 8 to 10 px at 2,556 px, as dark as the bushes' shadows. Big bushes stand along both banks, in a broken row near the road (the 18 m it keeps clear). The chase at 2,060 m still has no grey strips, and the high camera at 1,450 m has no wash in frame. On page 7 at night (3,150 m) the black strip and the blue-grey kerb are gone, and the banks carry bushes. The straight edge seen from page 7's high camera is the wash's own straight run, now soft-edged, not the frame or a mask.
+  - *Cost* (600-frame drives, two each): page 8 drew 1,478 to 1,737 pieces (+17.5%) at the same 0.41 M scenery triangles, page 7 1,780 to 1,862 (+4.6%), 0.34 to 0.35 M. Render time moved 2 to 4%, within the runs' own spread.
+  ![The drone over page 8's wash at 2,120 m (top) and page 7's at night at 3,150 m, 673fd99 (left) against 996fff3 (Unity)](previews/washes137.jpg)
 
 ## H. Audio
 
