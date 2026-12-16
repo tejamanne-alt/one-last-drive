@@ -181,6 +181,9 @@ Shader "OneLastDrive/ComicToon"
         float part = i.uvPart.z;
         float fog = i.uvPart.w;
         float3 albedo = i.color.rgb * OLD_Detail(i.uvPart.xy, i.color.a);
+        // A bridge's weathering (part 7), its fineness by the pixel's size taken outside the branch.
+        float foot = max(length(ddx(i.worldPos)), length(ddy(i.worldPos)));
+        if (part > 6.5 && part < 7.5) albedo = OLD_Weathered(albedo, i.worldPos, normalize(i.worldNormal), foot);
 
         // Neon, lamps, tail lights: they shine past white, marked in alpha too; the post pass blooms them.
         if (part > 1.5 && part < 2.5)
@@ -210,6 +213,8 @@ Shader "OneLastDrive/ComicToon"
         float part = i.uvPart.z;
         if (part > 1.5 && part < 2.5) return float4(0, 0, 0, 0);
         float3 albedo = i.color.rgb * OLD_Detail(i.uvPart.xy, i.color.a);
+        float foot = max(length(ddx(i.worldPos)), length(ddy(i.worldPos)));
+        if (part > 6.5 && part < 7.5) albedo = OLD_Weathered(albedo, i.worldPos, normalize(i.worldNormal), foot);
         float3 N = normalize(i.worldNormal);
         float4 mat;
         float lens;

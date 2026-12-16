@@ -256,6 +256,10 @@ On tight bends:
       simulation, and the road under it isn't narrowed. Seen in the preview (chase at 1,900 and 1,960 m, high at
       1,900 m, drone at 1,985 m); not yet seen in Unity. There's no chain-link fence along the rim: its posts and
       mesh would be under a pixel from a few tens of metres, the specks the comic print must not have.
+  - Every bridge is drawn weathered, not in clean flat paint (part 7, `ComicLight`'s `OLD_Weathered`, since 16 Dec
+    2026): its faces blotched a metre or two across and finer, and down every upright face streaks a hand or two wide
+    where the rain runs off, rust-brown on the steel and dark water stains on the concrete and the pier's timber. Far
+    off, where a streak would be under three pixels, a face takes their average, so nothing shimmers. LEARNINGS G107.
   - Tested by `CoreTests.ABridgeStandsOverTheRiverAndHoldsTheCarToItsDeck` and
     `CoreTests.Page9CarriesAStreetOverTheChannelClearOfTheCar`.
 - **The sea** (page 9's Pacific): a river 6 km wide past the shore (`LandDef.Rivers`), marked `RiverDef.Sea`, so the

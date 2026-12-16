@@ -11,7 +11,8 @@
 // Colours are linear and can go past 1: the camera renders HDR and ComicPostFX tone-maps it like film.
 //
 // Plain HLSL with no Unity includes, so tools/shaders/check_ground.sh and tools/preview compile it on its own.
-// Parts (UV2.x): 0 base, 1 paint, 2 emissive, 3 glass, 4 skin, 5 cloth; 6 the land and the road (their shaders pass it).
+// Parts (UV2.x): 0 base, 1 paint, 2 emissive, 3 glass, 4 skin, 5 cloth; 6 the land and the road (their shaders pass it);
+// 7 a bridge's steel and concrete, weathered (OLD_Weathered).
 
 #ifndef OLD_COMIC_LIGHT_INCLUDED
 #define OLD_COMIC_LIGHT_INCLUDED
@@ -56,8 +57,49 @@ float3 OLD_Material(float part)
     if (part > 4.5 && part < 5.5) return float3(0.92, 0.02, 0.0);     // cloth
     // Asphalt, dirt and grass: rough, all but matte. With the base's sky mirror the road took the lilac sky's colour
     // at grazing angles and read magenta-grey (L1's road is warm brown-grey, #5A4234).
-    if (part > 5.5) return float3(0.9, 0.03, 0.04);
-    return float3(0.72, 0.04, 0.35);                                  // the rest: painted wood, brick, dirt, rubber
+    if (part > 5.5 && part < 6.5) return float3(0.9, 0.03, 0.04);
+    return float3(0.72, 0.04, 0.35);   // the rest: painted wood, brick, dirt, rubber; a bridge's steel and concrete (7)
+}
+
+// Smooth value noise in 3D, 0 to 1 (a bridge's weathering, below).
+float OLD_StainHash(float3 p)
+{
+    p = frac(p * 0.1031);
+    p += dot(p, p.zyx + 31.32);
+    return frac((p.x + p.y) * p.z);
+}
+float OLD_StainNoise(float3 p)
+{
+    float3 i = floor(p), f = p - i, u = f * f * (3.0 - 2.0 * f);
+    float a = lerp(OLD_StainHash(i), OLD_StainHash(i + float3(1.0, 0.0, 0.0)), u.x);
+    float b = lerp(OLD_StainHash(i + float3(0.0, 1.0, 0.0)), OLD_StainHash(i + float3(1.0, 1.0, 0.0)), u.x);
+    float c = lerp(OLD_StainHash(i + float3(0.0, 0.0, 1.0)), OLD_StainHash(i + float3(1.0, 0.0, 1.0)), u.x);
+    float e = lerp(OLD_StainHash(i + float3(0.0, 1.0, 1.0)), OLD_StainHash(i + float3(1.0, 1.0, 1.0)), u.x);
+    return lerp(lerp(a, b, u.y), lerp(c, e, u.y), u.z);
+}
+
+// A bridge's steel and concrete as the weather has left them (part 7; WorldView marks Core's BridgeFrame so): the
+// paint chalked and patched and the concrete blotched, in places a metre or two across and finer; and down every
+// upright face where the rain runs off, streaks a hand or two wide and a metre to a few long. Steel (its grey cool,
+// blue over red) bleeds rust-brown; concrete and timber (warm grey) darken where the water runs, as real concrete
+// does, for rust stripes on a parapet read as paint. The Chain of Rocks' truss stood in clean flat paint where
+// frame 3's riveted steel is weathered (chase on the bridge, 16 Dec 2026; owner, 14 Dec 2026: "Don't miss the
+// details of each asset."). A streak's place is measured across the face in its own level direction, so it hangs
+// straight down however the face turns; level faces take the blotches only. foot: metres a pixel. Where a streak
+// would be under three pixels the face takes their average instead, and the finer blotches go too, so nothing far
+// off shimmers into specks.
+float3 OLD_Weathered(float3 albedo, float3 wp, float3 N, float foot)
+{
+    float fine = 1.0 - smoothstep(0.1, 0.25, foot);
+    float m = OLD_StainNoise(wp * 0.6) * 0.6 + lerp(0.2, OLD_StainNoise(wp * 2.2 + 17.0) * 0.4, fine);
+    float3 col = albedo * (0.76 + 0.48 * m);
+    float2 h = N.xz / max(length(N.xz), 1e-4);
+    float s = OLD_StainNoise(float3(dot(wp.xz, float2(-h.y, h.x)) * 7.0, wp.y * 0.4, dot(wp.xz, h) * 2.0));
+    float streak = lerp(0.16, smoothstep(0.58, 0.82, s), 1.0 - smoothstep(0.015, 0.04, foot));
+    streak *= 1.0 - smoothstep(0.55, 0.85, abs(N.y));
+    float rusty = saturate((albedo.b - albedo.r) / max(albedo.r + albedo.g + albedo.b, 1e-3) * 30.0 + 0.5);
+    float3 stain = lerp(col * 0.5 + float3(0.035, 0.03, 0.025), col * 0.35 + float3(0.16, 0.07, 0.03), rusty);
+    return lerp(col, stain, streak * lerp(0.7, 0.9, rusty));
 }
 
 // A model's own surface map over its part's material (the Meshy models carry one; glTF's packing: green the

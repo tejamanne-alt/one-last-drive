@@ -58,6 +58,8 @@ UV2.y is 0, except on a textured model's faces, where it is 1 (see "Meshy models
 | 3 | Glass | Dark tinted, glossy rim, slightly see-through look (still opaque) |
 | 4 | Skin | Multiplied by `_SkinColor` (zombies get sick green) |
 | 5 | Cloth | Multiplied by `_ClothColor` (outfit variety) |
+| 6 | Land, road | Set by the land and road shaders, not by models: rough and matte |
+| 7 | Bridge | Set by the game on Core's bridges (`WorldView.PartBridge`), not by models: weathered, blotched and streaked where the rain runs, rust on steel and water stains on concrete (`OLD_Weathered`) |
 
 ### Shared atlas
 

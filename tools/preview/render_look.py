@@ -633,7 +633,8 @@ def main():
             sub = placed[pick == k]
             if len(sub):
                 models.append(dict(m["lods"][k], normal=m["normal"], surface=m["surface"], inst=ctx.buffer(sub.tobytes()), n=len(sub), spin=spin))
-    # The bridges (Core's BridgeFrame, as WorldView meshes it): flat faces in their vertex colours, casting shadows.
+    # The bridges (Core's BridgeFrame, as WorldView meshes it): flat faces in their vertex colours, weathered, casting
+    # shadows.
     bpath = os.path.join(a.src, "bridges.bin")
     bridges = read_bin(bpath, 6) if os.path.exists(bpath) else np.zeros((0, 6), "f4")
     if len(bridges):
@@ -642,6 +643,7 @@ def main():
         bv[:, 3:6] = normals(bridges[:, :3].astype("f8"), np.arange(len(bridges)))
         bv[:, 6:9] = bridges[:, 3:6]
         bv[:, 9:11] = (0.0625, 0.9375)      # the atlas's plain cell (WorldView's CellFlat)
+        bv[:, 11] = 7.0                     # their part, weathered (WorldView's PartBridge, ComicLight's OLD_Weathered)
         # Core winds them as Unity does, clockwise seen from the front: the opposite of the baked models this GL front
         # face is set for (mirroring z leaves the picture, and so each triangle's turn on screen, as it was). Each is
         # turned here. Until 14 Dec 2026 the preview kept the back twin of every two-sided quad, its normal facing
