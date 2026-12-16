@@ -1337,6 +1337,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![Before (left) and after G120 (right): page 8's chase at 1,500 m, and its right verge](previews/desert_bunchgrass.jpg)
 
+**G121. Under page 8's crane a painted bush lay as a blurred lime blob (16 Dec 2026).**
+- *What:* page 8's crane at 1,500 m, 8 m up: at the bottom right of the frame, a metre or so from the verge, lay a smooth yellow-green blob 300 pixels across with dark blotches and a dark smear at one edge, blurred beside the sharp rocks and grass round it. Rendered without motion blur it stayed blurred. Hiding every scenery model (`PREVIEW_HIDE`) left it: it was the ground shader's painted scrub (`OLD_Scrub`).
+- *Why:* a painted bush is a ball traced in the ground's shader, with leaf clusters 20 cm across: drawn a few dozen pixels across, as from the drone, it reads as a bush. The single bushes were limited only by how low they are seen (G80) and how small they are (G47), never by how big. Seen from above and close by, as under the crane, one was hundreds of pixels across, and there it is a smooth ball. Seen from the chase camera they were never drawn near, since it looks too low.
+- *Fix:* the single bushes thin out where a bush would be a hundred pixels across or more (a pixel under a centimetre across the view, `ComicGroundPaint.cginc`), as they thin at the other limits; the scenery's own bushes stand there, as they already did beside the chase camera.
+- *Rule:* a painted stand-in for a model needs a near limit as well as a far one. Judge it from the closest camera that can see it from above, not only from the chase and the drone.
+- *Covers:* the painted scrub on pages 7, 8 and 9. Seen in the preview: page 8's crane at 1,500 m (the blob gone, 1.1% of the frame changed); unchanged to the pixel: page 8's drone at 1,950 and 2,560 m, its trackside at 2,500 m and high camera at 1,500 m, page 9's drone at 400 and 1,200 m, its crane at 1,200 m and trackside at 3,560 m, page 7's drone at 3,000 m. `check_ground.sh` and `check_unity_shaders.py`: compile. Not yet seen in Unity: page 8's crane at 1,500 m.
+
+![Before (left) and after G121 (right): page 8's crane at 1,500 m, the bottom right of the frame](previews/crane_near_scrub.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

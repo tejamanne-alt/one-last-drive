@@ -883,10 +883,15 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     // trackside camera, 8 m up; preview, 15 Dec 2026.) How small a bush looks is measured by a pixel's width across
     // the view, which a standing bush is seen at whatever the ground does: measured by its length along the ground,
     // which grows as the ground turns away, bushes 100 pixels across lay flat as olive pads on a slope falling away
-    // from page 8's outcrop 10 m off (preview, from 7 m at eye height, 15 Dec 2026).
+    // from page 8's outcrop 10 m off (preview, from 7 m at eye height, 15 Dec 2026). Nor are they drawn where a bush
+    // would be a hundred pixels across or more (a pixel under a centimetre), from any height: that close a painted bush
+    // is a smooth ball with blotches on it, and the scenery's own bushes stand there. They thin out going in, as at the
+    // other limits. (Under page 8's crane, 8 m up at 1,500 m, one lay 300 pixels across as a blurred lime blob beside
+    // the sharp rocks and grass; preview, 16 Dec 2026. The drone, 24 m up, sees them at 70 pixels at most.)
     float slantK = length(viewG.xy) / max(viewG.z, 0.05) / OLD_ScrubCell(grassy).w;
     float wide = min(length(wdx), length(wdy));         // a pixel's width across the view, metres
-    float upright = 1.0 - smoothstep(1.0, 1.25, slantK / lerp(1.0, 1.8, smoothstep(0.015, 0.03, wide)));
+    float upright = (1.0 - smoothstep(1.0, 1.25, slantK / lerp(1.0, 1.8, smoothstep(0.015, 0.03, wide))))
+                  * smoothstep(0.007, 0.011, wide);
     float avgW = max(bushFine, (1.0 - upright) * (1.0 - pnear));
     // None on the highway's verge, a town's ground, its lawns or bare rock: they thin out at their edges, laid over the
     // finished ground (fading under the verge's paint they drew as ghosts of discs). The desert's verge keeps some: it

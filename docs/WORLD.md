@@ -95,7 +95,9 @@ On tight bends:
     lower than the cells can draw a bush standing (40 degrees up in the desert, 53 on the coast), the bushes are their
     share, and close by, where the ground's photo shows, the scenery's own bushes stand instead; a small one, a few
     dozen pixels across (a pixel 1.5 to 3 cm wide across the view), holds down to about 25 degrees, where its squash
-    doesn't show (LEARNINGS G80, G104). Otherwise the footprint is taken along the ground's longer axis: along one axis only, a road running with the grid seen side-on measured near at every
+    doesn't show (LEARNINGS G80, G104). Nor are they drawn where a bush would be a hundred pixels across or more (a
+    pixel under a centimetre), from any height: that close a painted bush is a smooth ball, and the scenery's own
+    bushes stand there (LEARNINGS G121). Otherwise the footprint is taken along the ground's longer axis: along one axis only, a road running with the grid seen side-on measured near at every
     distance, and the scrub drew as streaks. Cleared in towns, on lawns and on bare rock, and on the highway's verge but
     for the desert's, where it thins to about two thirds.
     (It was a value noise cut at its middle, and from the high camera page 8 read as leopard print; LEARNINGS G47.)
