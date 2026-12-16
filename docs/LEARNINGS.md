@@ -1299,6 +1299,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![Page 2 at 900 m, before (left) and after G116 (right): the crane above, the side camera below](previews/side_verge.jpg)
 
+**G117. Page 1's road ran past a row of identical garages (16 Dec 2026).**
+- *What:* page 1's chase at 800 m: where the road runs down a block's alley, the bungalows' garages faced it in a row, the same frame shed in the same grey with the same pale door behind every house, evenly spaced.
+- *Why:* `city_bungalows` is one block side of four houses, and `_bungalow` drew the one garage behind each. The houses differed in brick and roof; the garages did not, and every bungalow block side in the city was the same model.
+- *Fix:* `_garage` in `route66_kit.py` draws each lot's own from `GARAGES`: a two-car or one-car frame garage, its gable or its ridge to the alley, in white, grey or green siding, a brick one in the house's brick under a flat tar roof and a stone coping, or no garage and a concrete pad; each to one side of its lot, its door a colour its walls are not (a white door on a white garage read as a blank shed). A second row, `city_bungalows_b`, has its houses and garages in another order, and `TownPlan.LayCity` picks between the two by block side, as Los Angeles' bungalows do. 560 triangles a row, 48 fewer than before.
+- *Rule:* a model laid hundreds of times needs variety inside it, and a second version, or its repeats line up wherever a road shows a row end on.
+- *Covers:* page 1, the only Chicago page: about 1,550 of each row now in place of 3,057 of one. Seen in the preview: the chase at 800 m and both rows from 45 m. Sims and compile check clean. Not yet seen in Unity: page 1's chase through the bungalow blocks; a full `route66` kit build stops in the corn patch builder (`r66_trees.py`, `mid` undefined, not touched here), so the two rows were built with `--only` and the kit manifest entry written by hand.
+
+![Page 1 at 800 m, before (left) and after G117 (right), and below the new garages from 45 m](previews/chicago_garages.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

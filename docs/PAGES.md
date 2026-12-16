@@ -144,7 +144,7 @@ level select, the save file and the trophy case"). It's built into `GameFlow.Dra
   showed green fields. Chicago's grid now runs from 50 m off the road to 1.5 km (`LandDef.CityFrom`/`CityTo`,
   `TownPlan.LayCity`): blocks of 100 by 200 m, each side a row of red or buff brick two- and three-flats with
   greystone bays, back porches and chimneys (`city_flats`, `city_flats_buff`), or a row of brick bungalows with
-  their garages on the alley (`city_bungalows`), by neighbourhood. Six-storey blocks with water tanks on their roofs
+  their garages on the alley, each lot's its own (`city_bungalows`, `city_bungalows_b`), by neighbourhood. Six-storey blocks with water tanks on their roofs
   stand on the corners of the half-mile streets (`city_block_tall`), works with sawtooth roofs and brick stacks and
   tank farms line the Calumet (`city_hall`, `city_tanks`), street trees, and a park now and then. Beyond 1.5 km the
   horizon is low roofs, not trees. No corn grows on a city page. About 6,850 blocks, 0.2 million triangles in view

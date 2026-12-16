@@ -207,8 +207,12 @@ namespace OneLastDrive.Core
                                 frontage = 15f;
                                 along += k == 0 ? -(RowStep * 0.5f - 15f) : RowStep * 0.5f - 15f;
                             }
+                            else if (hood + (r - 0.5f) * 0.6f < -0.15f)
+                                // two orders of the row, its houses and its garages (one row everywhere stood as a line of
+                                // identical garages where page 1's road runs down an alley: preview, 16 Dec 2026)
+                                model = Landscape.Hash12(cu * 0.83f + k + seed, cv * 3.7f - side) < 0.5f ? "city_bungalows" : "city_bungalows_b";
                             else
-                                model = hood + (r - 0.5f) * 0.6f < -0.15f ? "city_bungalows" : r < 0.5f ? "city_flats" : "city_flats_buff";
+                                model = r < 0.5f ? "city_flats" : "city_flats_buff";
                             var g = new Vector2(street - side * depth, along + (r - 0.5f) * 2f);
                             var p = _land.FromGrid(g.X, g.Y);
                             if (!CityLot(p, face, frontage, depth, def)) continue;

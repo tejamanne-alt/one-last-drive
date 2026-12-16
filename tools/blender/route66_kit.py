@@ -1183,9 +1183,9 @@ def build_city_flats_buff():
     return _build_flats("city_flats_buff", "Chicago Flats (Buff)")
 
 
-def _bungalow(b, x0, w, wall, roof, far):
+def _bungalow(b, x0, w, wall, roof, garage, far):
     """A Chicago bungalow: a storey and a half of brick on a raised basement, a low hipped roof, the octagonal bay to
-    the street, the entry up a stoop at its front corner; a frame garage on the alley behind. Far: its walls, roof and
+    the street, the entry up a stoop at its front corner; its garage on the alley behind (`_garage`). Far: its walls, roof and
     windows."""
     y0, d, eave, o = -LOT + 6.0, 15.5, 4.3, 0.45
     x1, cx = x0 + w, x0 + w / 2
@@ -1222,42 +1222,99 @@ def _bungalow(b, x0, w, wall, roof, far):
     _pane(b, (sx - 0.5, y0, 1.1), (1.0, 0, 0), (0, 0, 2.2), (0, -1, 0), color=CHI["door"], cell="wood", part=P)
     b.box_minmax((x0 + 0.6, y0 + d * 0.6, eave), (x0 + 1.3, y0 + d * 0.6 + 0.7, ridge + 0.6), color=wall, cell="grime",
                  part=_laid(wall), faces_attrs={"bottom": False})
-    # the garage on the alley: clapboard, a gable roof, its door to the alley. Each wall is the siding cell three times
-    # up, boards 17 cm: once up a wall it drew five boards half a metre high, and from page 1's road the garages stood
-    # as dark log boxes (preview, chase at 1,200 m, 15 Dec 2026). The boards run level, so one cell spans the width.
-    gx0, gx1, gy0, gy1, gh = x0 + 0.5, x0 + 6.5, LOT - 7.0, LOT - 0.6, 2.7
-    for o, u, n in (((gx0, gy0, 0), (gx1 - gx0, 0, 0), (0, -1, 0)), ((gx1, gy1, 0), (gx0 - gx1, 0, 0), (0, 1, 0)),
-                    ((gx1, gy0, 0), (0, gy1 - gy0, 0), (1, 0, 0)), ((gx0, gy1, 0), (0, gy0 - gy1, 0), (-1, 0, 0))):
-        b.grid(o, u, (0, 0, gh), 1, 3, expect=n, color=CHI["porch"], cell="siding")
-    # a window in each side wall and the service door to the yard, as Chicago's frame garages have: against the low sun
-    # their walls stood blank and dark (same review)
+    _garage(b, x0, x1, garage, wall, roof)
+
+
+# Chicago's alley garages, each lot its own: the one frame garage behind every bungalow stood as a row of identical
+# sheds where page 1's road runs down an alley (preview, chase at 800 m, 16 Dec 2026; owner, 14 Dec 2026: "Don't miss
+# the details of each asset"). (kind, width, side of the lot, siding, door): "gable" a frame garage, its gable to the
+# alley; "side" its ridge along the alley; "brick" the house's brick under a flat tar roof and a stone coping; "pad" no
+# garage, a concrete parking pad. 6 m wide for two cars, 3.8 m for one. A door the colour of its walls hid it: a white
+# garage under a white door stood as a blank shed (same preview).
+GARAGES = {
+    "city_bungalows": [("gable", 6.0, -1, "white", "porch2"), ("side", 3.8, 1, "porch2", "door"),
+                       ("brick", 6.0, -1, None, "pale"), ("pad", 5.5, 1, None, None)],
+    "city_bungalows_b": [("brick", 3.8, 1, None, "door"), ("gable", 6.0, -1, "porch", "sash"),
+                         ("pad", 5.5, -1, None, None), ("side", 6.0, 1, "pale", "porch2")],
+}
+
+
+def _garage(b, x0, x1, spec, wall, roof):
+    """A bungalow's garage on the alley (GARAGES), its door to the alley, a window in each side wall and the service
+    door to the yard. A frame garage's walls are the siding cell three times up, boards 17 cm: once up a wall it drew
+    five boards half a metre high, and from page 1's road the garages stood as dark log boxes (preview, chase at
+    1,200 m, 15 Dec 2026). Against the low sun a blank wall stood dark (same review)."""
+    kind, gw, side, siding, door = spec
+    gy0, gy1, gh = LOT - 7.0, LOT - 0.6, 2.7
+    gx0 = x0 + 0.5 if side < 0 else x1 - 0.5 - gw
+    gx1 = gx0 + gw
+    if kind == "pad":
+        b.quad((gx0, gy0, 0.05), (gx1, gy0, 0.05), (gx1, LOT, 0.05), (gx0, LOT, 0.05), expect=(0, 0, 1),
+               color=CHI["concrete"], cell="grime")
+        return
+    if kind == "brick":
+        b.box_minmax((gx0, gy0, 0), (gx1, gy1, gh), color=wall, cell="grime", part=_laid(wall),
+                     faces_attrs={"bottom": False, "top": False})
+        b.box_minmax((gx0 - 0.06, gy0 - 0.06, gh), (gx1 + 0.06, gy1 + 0.06, gh + 0.14), color=CHI["grey"], cell="grime",
+                     part=STONE, faces_attrs={"bottom": False, "top": {"color": CHI["tar"], "part": P}})
+    else:
+        for o, u, n in (((gx0, gy0, 0), (gw, 0, 0), (0, -1, 0)), ((gx1, gy1, 0), (-gw, 0, 0), (0, 1, 0)),
+                        ((gx1, gy0, 0), (0, gy1 - gy0, 0), (1, 0, 0)), ((gx0, gy1, 0), (0, gy0 - gy1, 0), (-1, 0, 0))):
+            b.grid(o, u, (0, 0, gh), 1, 3, expect=n, color=CHI[siding], cell="siding")
+        if kind == "gable":
+            gc, gr = (gx0 + gx1) / 2, gh + 0.2 * gw
+            b.quad((gx0 - 0.2, gy0, gh), (gc, gy0, gr), (gc, gy1, gr), (gx0 - 0.2, gy1, gh), expect=(-1, 0, 1), color=roof,
+                   cell="grime")
+            b.quad((gc, gy0, gr), (gx1 + 0.2, gy0, gh), (gx1 + 0.2, gy1, gh), (gc, gy1, gr), expect=(1, 0, 1), color=roof,
+                   cell="grime")
+            for y, n in ((gy0, -1), (gy1, 1)):
+                b.tri((gx0, y, gh), (gx1, y, gh), (gc, y, gr), expect=(0, n, 0), color=CHI[siding], cell="siding")
+        else:
+            gm, gr = (gy0 + gy1) / 2, gh + 1.0
+            b.quad((gx0 - 0.2, gy0 - 0.2, gh), (gx1 + 0.2, gy0 - 0.2, gh), (gx1 + 0.2, gm, gr), (gx0 - 0.2, gm, gr),
+                   expect=(0, -1, 1), color=roof, cell="grime")
+            b.quad((gx1 + 0.2, gy1 + 0.2, gh), (gx0 - 0.2, gy1 + 0.2, gh), (gx0 - 0.2, gm, gr), (gx1 + 0.2, gm, gr),
+                   expect=(0, 1, 1), color=roof, cell="grime")
+            for x, n in ((gx0, -1), (gx1, 1)):
+                b.tri((x, gy0, gh), (x, gy1, gh), (x, gm, gr), expect=(n, 0, 0), color=CHI[siding], cell="siding")
     _windows_x(b, gy0, gy1, 1, [1.2], 0.8, gx0, -1)
     _windows_x(b, gy0, gy1, 1, [1.2], 0.8, gx1, 1)
     _pane(b, (gx1 - 1.6, gy0, 0.02), (0.9, 0, 0), (0, 0, 2.0), (0, -1, 0), color=CHI["door"], cell="wood", part=P)
-    gc, gr = (gx0 + gx1) / 2, gh + 1.2
-    b.quad((gx0 - 0.2, gy0, gh), (gc, gy0, gr), (gc, gy1, gr), (gx0 - 0.2, gy1, gh), expect=(-1, 0, 1), color=roof, cell="grime")
-    b.quad((gc, gy0, gr), (gx1 + 0.2, gy0, gh), (gx1 + 0.2, gy1, gh), (gc, gy1, gr), expect=(1, 0, 1), color=roof, cell="grime")
-    for y, n in ((gy0, -1), (gy1, 1)):
-        b.tri((gx0, y, gh), (gx1, y, gh), (gc, y, gr), expect=(0, n, 0), color=CHI["porch"], cell="siding")
-    _pane(b, (gx0 + 0.6, gy1, 0.02), (4.8, 0, 0), (0, 0, 2.2), (0, 1, 0), color=CHI["sash"], cell="siding", part=P)
+    _pane(b, (gx0 + 0.6, gy1, 0.02), (gw - 1.2, 0, 0), (0, 0, 2.2), (0, 1, 0), color=CHI[door], cell="siding", part=P)
 
 
-def _bungalow_row(far):
+# A row's houses, each its brick and roof; the second row in another order, so two rows side by side differ.
+ROWS = {
+    "city_bungalows": ([CHI["common"], CHI["red"], CHI["brown"], CHI["red2"]],
+                       [CHI["shingle"], CHI["shingle2"], CHI["shingle"], CHI["tar"]]),
+    "city_bungalows_b": ([CHI["red2"], CHI["brown"], CHI["common"], CHI["red"]],
+                         [CHI["shingle2"], CHI["tar"], CHI["shingle"], CHI["shingle"]]),
+}
+
+
+def _bungalow_row(name, far):
     b = MeshBuilder()
-    walls = [CHI["common"], CHI["red"], CHI["brown"], CHI["red2"]]
-    roofs = [CHI["shingle"], CHI["shingle2"], CHI["shingle"], CHI["tar"]]
+    walls, roofs = ROWS[name]
     w, gap = 9.4, 1.8
     for i in range(4):
-        _bungalow(b, -22.0 + i * (w + gap), w, walls[i], roofs[i], far)
+        _bungalow(b, -22.0 + i * (w + gap), w, walls[i], roofs[i], GARAGES[name][i], far)
     return b
 
 
 @model(KIT)
 def build_city_bungalows():
     """A block side of Chicago bungalows, the city's commonest house, each with its garage on the alley."""
-    _bungalow_row(False).to_object("Body")
-    _bungalow_row(True).to_object("Body.LOD2")
+    _bungalow_row("city_bungalows", False).to_object("Body")
+    _bungalow_row("city_bungalows", True).to_object("Body.LOD2")
     return finish("city_bungalows", "Chicago Bungalows", "building", footprint=(44.0, 2 * LOT), extra={"city": True})
+
+
+@model(KIT)
+def build_city_bungalows_b():
+    """The same street of bungalows, its houses and garages in another order (Chicago)."""
+    _bungalow_row("city_bungalows_b", False).to_object("Body")
+    _bungalow_row("city_bungalows_b", True).to_object("Body.LOD2")
+    return finish("city_bungalows_b", "Chicago Bungalows B", "building", footprint=(44.0, 2 * LOT), extra={"city": True})
 
 
 def _tall_block(far):

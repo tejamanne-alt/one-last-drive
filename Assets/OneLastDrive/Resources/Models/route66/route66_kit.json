@@ -319,7 +319,14 @@
     {
       "name": "city_bungalows",
       "display_name": "Chicago Bungalows",
-      "size": [43.9, 6.9, 32.63],
+      "size": [43.9, 6.9, 33.2],
+      "footprint": [44.0, 37.0],
+      "category": "building"
+    },
+    {
+      "name": "city_bungalows_b",
+      "display_name": "Chicago Bungalows B",
+      "size": [43.9, 6.9, 33.2],
       "footprint": [44.0, 37.0],
       "category": "building"
     },
