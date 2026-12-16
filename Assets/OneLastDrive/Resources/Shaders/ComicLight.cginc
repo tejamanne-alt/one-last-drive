@@ -56,7 +56,8 @@ float3 OLD_Material(float part)
     if (part > 3.5 && part < 4.5) return float3(0.55, 0.028, 0.2);    // skin
     if (part > 4.5 && part < 5.5) return float3(0.92, 0.02, 0.0);     // cloth
     // Asphalt, dirt and grass: rough, all but matte. With the base's sky mirror the road took the lilac sky's colour
-    // at grazing angles and read magenta-grey (L1's road is warm brown-grey, #5A4234).
+    // at grazing angles and read magenta-grey (L1's road is warm brown-grey, #5A4234). The saguaro's skin too
+    // (Saguaro.cs): with the base's, its shaded side went slate grey under page 8's blue sky.
     if (part > 5.5 && part < 6.5) return float3(0.9, 0.03, 0.04);
     return float3(0.72, 0.04, 0.35);   // the rest: painted wood, brick, dirt, rubber; a bridge's steel and concrete (7)
 }

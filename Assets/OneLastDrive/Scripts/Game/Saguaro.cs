@@ -17,8 +17,13 @@ namespace OneLastDrive.Game
     {
         // Sage green. The first green went teal under the desert's blue sky light (1 Dec 2026); the olive after it drew
         // beige in the midday sun (#AE9D77 lit, preview, 15 Dec 2026: "the plain pale saguaro"). The ribs' crests a little
-        // paler, where the spines catch the light; the foot grey and corky, as an old one's is.
-        private static readonly Color Green = new Color(0.27f, 0.39f, 0.19f), Groove = new Color(0.15f, 0.21f, 0.1f),
+        // paler, where the spines catch the light; the foot grey and corky, as an old one's is. The teal, and the slate
+        // grey this green still went on its shaded side, was the sky in its skin: as the base part (0) it mirrored the
+        // sky at grazing angles, and a column is grazing across most of its width. It is part 6, matte as the land
+        // (ComicLight's OLD_Material; preview, page 8 at 3,000 m, 16 Dec 2026: grey posts among green bushes). Matte,
+        // the warm sun alone drew this green a plastic yellow-olive (#55742C lit), so it has a little more blue: sage.
+        private const float PartMatte = 6f;
+        private static readonly Color Green = new Color(0.27f, 0.38f, 0.25f), Groove = new Color(0.15f, 0.2f, 0.13f),
             Crown = new Color(0.5f, 0.5f, 0.32f), Spines = new Color(0.5f, 0.53f, 0.36f), Cork = new Color(0.4f, 0.36f, 0.29f);
 
         // Each kind's trunk height and arms: (which way it leaves the trunk, degrees; how high; how far out; how far
@@ -69,6 +74,9 @@ namespace OneLastDrive.Game
             var mesh = new Mesh { name = name };
             mesh.SetVertices(v);
             mesh.SetColors(c);
+            var parts = new List<Vector2>(v.Count);
+            for (int i = 0; i < v.Count; i++) parts.Add(new Vector2(PartMatte, 0f));
+            mesh.SetUVs(1, parts);
             mesh.SetTriangles(t, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
@@ -81,20 +89,26 @@ namespace OneLastDrive.Game
         private static void Tube(List<Vector3> v, List<Color> c, List<int> t, Vector3[] path, float r0, float r1, int sides, int ribs,
             float foot = 0f)
         {
-            // Rings at each path point, then three more rounding the cap.
+            // Rings at each path point, then three more rounding the cap. Each ring square to the path there: between
+            // two lengths, halfway (until 16 Dec 2026 square to the next one, which sheared the tube at an elbow).
+            Vector3 Length(int k) => (path[k + 1] - path[k]).normalized;
             var rings = new List<(Vector3 at, Vector3 dir, float r, float crown)>();
             for (int i = 0; i < path.Length; i++)
             {
-                var dir = (i + 1 < path.Length ? path[i + 1] - path[i] : path[i] - path[i - 1]).normalized;
+                var dir = i == 0 ? Length(0) : i + 1 < path.Length ? (Length(i - 1) + Length(i)).normalized : Length(i - 1);
                 rings.Add((path[i], dir, Mathf.Lerp(r0, r1, i / (float)(path.Length - 1)), 0f));
             }
             var end = rings[rings.Count - 1];
             foreach (float a in new[] { 0.45f, 0.8f, 0.97f })
                 rings.Add((end.at + end.dir * end.r * Mathf.Sin(a * Mathf.PI * 0.5f), end.dir, end.r * Mathf.Cos(a * Mathf.PI * 0.5f) + 0.01f, a));
+            // The rings' frame carried along the path, each ring's side the last one's squared to it. Until 16 Dec 2026
+            // each ring took its own from the world's up or forward, so an arm's rings turned a quarter where it stood
+            // upright and its ribs wound round the elbow as bright streaks (preview, page 8, 16 Dec 2026).
             int start = v.Count;
+            var side = Vector3.Cross(rings[0].dir, Mathf.Abs(rings[0].dir.y) > 0.9f ? Vector3.forward : Vector3.up).normalized;
             foreach (var ring in rings)
             {
-                var side = Vector3.Cross(ring.dir, Mathf.Abs(ring.dir.y) > 0.9f ? Vector3.forward : Vector3.up).normalized;
+                side = Vector3.ProjectOnPlane(side, ring.dir).normalized;
                 var up = Vector3.Cross(side, ring.dir);
                 for (int s = 0; s <= sides; s++)
                 {

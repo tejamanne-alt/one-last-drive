@@ -1263,6 +1263,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![Page 1's flats from 30 m and from the chase at 2,500 m, before (top) and after G112](previews/chicago_brick.jpg)
 
+**G113. Page 8's saguaros were slate-grey posts (16 Dec 2026).**
+- *What:* page 8's chase at 3,000 m: the saguaros stood as grey posts among green creosote, and up close as a grey column with a faint blue sheen; where an arm turned upright, bright green streaks wound round the elbow.
+- *Why:* two causes. The colour: the saguaro is drawn by the game (`Game/Saguaro.cs`) and gave its mesh no part, so it took the base part (0), which mirrors the sky at grazing angles (0.35). A column is at a grazing angle across most of its width, so page 8's blue sky covered the green; setting the part to 6 in the preview turned it green at once. The streaks: each ring of a tube took its frame from the world's up, or from forward when it stood near upright, so an arm's rings turned a quarter where it bent up and its twelve ribs wound round the bend; and each ring stood square to the next length, not between the two, so the bend was sheared.
+- *Fix:* the saguaro's skin is part 6, matte as the land (`Saguaro.PartMatte`, set in `UV2.x`). Matte, the warm sun alone drew its green a plastic yellow-olive, so the green has a little more blue: sage (lit `#56713E`, was `#55742C`). A tube's frame is carried from ring to ring (each ring's side is the last one's squared to it) and a ring between two lengths stands halfway. `drawn_models.py` ports both for the preview. No triangles added; the trunks are unchanged.
+- *Rule:* a model made in code gets every vertex channel a model from Blender has, its part above all; the base part's mirror suits paint and glass, not a plant. And a swept tube carries its frame along the path: a frame rebuilt from the world's axes at each ring flips where the path passes near one.
+- *Covers:* all five saguaros on page 8, near and far. Seen in the preview: page 8's chase at 3,000 m (green on both sides now), an old four-armed one lit at 1,500 m and a two-armed one backlit (ribs run round the elbows unbroken, the shaded side a dark green, not grey). Compile check and `check_unity_shaders.py` clean. Not yet seen in Unity: the saguaros on the phone in page 8's chase and Panel Run, and that the shaded side keeps its green there.
+
+![Page 8 at 3,000 m (top two) and two saguaros near, lit and backlit, before and after G113](previews/saguaro_skin.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.
