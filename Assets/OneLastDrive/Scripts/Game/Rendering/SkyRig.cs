@@ -143,10 +143,12 @@ namespace OneLastDrive.Game.Rendering
             ComicMaterials.SetGlobalLook(p);
         }
 
-        public void Follow(Vector3 cameraPosition)
-        {
-            transform.position = cameraPosition;
-        }
+        // Drawn round the eye: each camera, just before it culls, takes the dome, stars and lines round itself. (Moved
+        // by the drive round its own camera alone, another camera saw them off-centre: a comic panel's (LEARNINGS G69)
+        // and the checker's views round the car on side-on page 5 (G130, 16 Dec 2026).)
+        private void OnEnable() => Camera.onPreCull += Centre;
+        private void OnDisable() => Camera.onPreCull -= Centre;
+        private void Centre(Camera c) => transform.position = c.transform.position;
 
         public void ShowConstellation(string name)
         {

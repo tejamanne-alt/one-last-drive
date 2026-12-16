@@ -28,9 +28,9 @@ A run with a Bond under a page's `MinBond` doesn't see that page (`Cutscenes.For
   - `sky_stars`: the night sky over the land ahead, the horizon a fifth up the frame and what stands on it (page 6's
     barn) black against the stars.
 
-  The sky and the horizon's rings are centred on the panel's camera while it draws (`DriveSession.HoldWorld`), as
-  they are on the chase camera while driving. Until 15 Dec 2026 they stayed round the chase camera, so from
-  `skyline`'s 12 m the rings sank 11 degrees and Chicago's towers stood below the houses (LEARNINGS G69).
+  The sky and the horizon's rings centre themselves on the panel's camera as it draws, as on every camera (`SkyRig`,
+  `Horizon`). Until 15 Dec 2026 they stayed round the chase camera, so from `skyline`'s 12 m the rings sank 11
+  degrees and Chicago's towers stood below the houses (LEARNINGS G69, G130).
 
   The page after the road is shot where the page ends, so every road runs on 500 m past its end
   (`LevelDef.RunOut`) and the shots see it carry on to the horizon (LEARNINGS E16). The preview poses these three

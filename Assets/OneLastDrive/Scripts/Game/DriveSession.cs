@@ -173,10 +173,10 @@ namespace OneLastDrive.Game
         /// <summary>
         /// Queues the instanced scenery for this frame as seen from <paramref name="eye"/>: a cutscene's panel camera,
         /// which renders while the drive is stopped. Without it the panels had bare land, no city (checker's comic run,
-        /// 15 Dec 2026: "the city is burning" over an empty prairie road). The sky and the horizon's rings are centred
-        /// on it too (WorldView.Hold).
+        /// 15 Dec 2026: "the city is burning" over an empty prairie road). The sky and the horizon's rings centre
+        /// themselves on whichever camera draws (SkyRig, Horizon).
         /// </summary>
-        public void HoldWorld(Vector3 eye) { _world.Hold(eye); if (_sky != null) _sky.Follow(eye); }
+        public void HoldWorld(Vector3 eye) => _world.Hold(eye);
 
         /// <summary>A frame of the drive; paused, nothing moves, but the scenery is still drawn (WorldView.Hold).</summary>
         public void Update(float dt, bool paused)
@@ -254,7 +254,6 @@ namespace OneLastDrive.Game
             var vel = System.Numerics.Vector2.Lerp(_prev.Velocity, body.Velocity, alpha);
             float travel = vel.Length() > 1f ? MathX.YawOf(vel) * Mathf.Rad2Deg : float.NaN;
             _cam.Follow(body.ForwardSpeed, body.Boosting, ground, dt > 0f ? dt : 0.016f, travel);
-            if (_sky != null) _sky.Follow(_cam.transform.position);
             if (_post != null)
             {
                 _post.Speed = Mathf.MoveTowards(_post.Speed, body.Boosting ? 1f : 0f, (dt > 0 ? dt : 0.016f) * 3f);
