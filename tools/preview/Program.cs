@@ -360,6 +360,8 @@ static class LandPreview
         sb.Append("\"channelBank\":[").Append(F(cb.X)).Append(',').Append(F(cb.Y)).Append(',').Append(F(cb.Z)).Append(',').Append(F(cb.W)).Append("],");
         var cap = land.Cap();         // an escarpment's cap rock (_OLD_LandCap)
         sb.Append("\"cap\":[").Append(F(cap.X)).Append(',').Append(F(cap.Y)).Append(',').Append(F(cap.Z)).Append(',').Append(F(cap.W)).Append("],");
+        var wash = land.WashParams(); // the desert's dry washes (_OLD_LandWash)
+        sb.Append("\"wash\":[").Append(F(wash.X)).Append(',').Append(F(wash.Y)).Append(',').Append(F(wash.Z)).Append(',').Append(F(wash.W)).Append("],");
         var mn = NightSky.MilkyNormal(look);
         var mc = NightSky.MilkyCore(look);
         sb.Append("\"look\":{\"milkyNormal\":[").Append(F(mn.x)).Append(',').Append(F(mn.y)).Append(',').Append(F(mn.z))

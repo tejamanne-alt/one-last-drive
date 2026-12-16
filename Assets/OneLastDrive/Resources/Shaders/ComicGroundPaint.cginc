@@ -35,6 +35,8 @@
 //                     the river path's edges, w where the town begins
 //   _OLD_LandCap      an escarpment's cap rock (Landscape.Cap, OLD_PaintRock): x the high plain's level, the bed's top;
 //                     y its depth (0: none); z the low plain's level; w the way its face looks, radians from north
+//   _OLD_LandWash     the desert's dry washes (Landscape.WashParams, OLD_Wash): xy their run on the grid, z the spacing
+//                     between them (0: none), w the land's seed
 
 #ifndef OLD_GROUND_PAINT_INCLUDED
 #define OLD_GROUND_PAINT_INCLUDED
@@ -57,6 +59,7 @@ float4 _OLD_Frontage;
 float4 _OLD_Channel;
 float4 _OLD_ChannelBank;
 float4 _OLD_LandCap;
+float4 _OLD_LandWash;
 
 #include "ComicGroundPhoto.cginc"
 #include "ComicChannelPaint.cginc"
@@ -112,6 +115,32 @@ float OLD_OpenPatch(float2 g, float landSeed)
     float2 w = (float2(OLD_ValueNoise(g / 75.0 + float2(3.1, 0.0)), OLD_ValueNoise(g / 75.0 + float2(0.0, 5.3))) - 0.5) * 0.44
              + (float2(OLD_ValueNoise(g / 19.0 + float2(0.0, 7.7)), OLD_ValueNoise(g / 19.0 + float2(1.9, 0.0))) - 0.5) * 0.12;
     return OLD_ValueNoise(float2(g.x / 230.0 + landSeed * 1.7, g.y / 230.0 - landSeed * 2.3) + w);
+}
+
+// The desert's dry washes at grid point g (Landscape.WashAt, the same sum): x the bed, y the banks, z metres from its
+// middle across (signed), w its bed's half width. Across them they lie a spacing apart, swayed together by a noise 600 m
+// long, then each meanders on its own (150 m and 40 m, salted by which wash it is), its banks ragged every few metres;
+// along each, its width (1 to 14 m) and whether it runs at all change. (From page 8's high camera the floor was one even
+// orange sheet dotted evenly with bushes; then, with one sway for all, the washes ran side by side as even grey dirt
+// roads; preview, 16 Dec 2026.) soft: how far the bed's edge blurs either side, metres (Core's 0.5; more where a pixel
+// is wider, so a far one fades, not flickers).
+float4 OLD_Wash(float2 g, float soft)
+{
+    float sp = _OLD_LandWash.z, ca = _OLD_LandWash.x, sa = _OLD_LandWash.y;
+    float u = (-g.x * sa + g.y * ca) / sp, v = g.x * ca + g.y * sa;
+    float t0 = u + 0.7 * (OLD_ValueNoise(float2(v / 600.0 + _OLD_LandWash.w * 1.3, u * 0.3)) - 0.5);
+    float idx = floor(t0 + 0.5);
+    float wig = 0.44 * (OLD_ValueNoise(float2(v / 150.0 + 5.1, idx * 3.7)) - 0.5) + 0.1 * (OLD_ValueNoise(float2(v / 40.0 + 9.2, idx * 5.3)) - 0.5);
+    float across = (t0 - idx - wig) * sp;
+    float run = smoothstep(0.3, 0.5, OLD_ValueNoise(float2(v / 900.0 + 7.3, idx * 2.1 + 3.9)));
+    float side = across > 0.0 ? 7.0 : 0.0;
+    float rag = 1.6 * (OLD_ValueNoise(float2(v / 14.0 + 4.4, idx * 2.9 + side)) - 0.5) + 0.6 * (OLD_ValueNoise(float2(v / 4.5 + 2.2, idx * 3.1 + side)) - 0.5);
+    float hw = (0.8 + 4.5 * smoothstep(0.3, 0.7, OLD_ValueNoise(float2(v / 380.0 + 2.7, idx * 1.7 + 0.5)))
+              + 2.5 * smoothstep(0.3, 0.7, OLD_ValueNoise(float2(v / 110.0 + 6.1, idx * 4.3))) + rag) * run;
+    float a = abs(across);
+    float bed = (1.0 - smoothstep(hw - soft, hw + soft, a)) * smoothstep(0.2, 0.6, run);
+    float bank = run * (1.0 - smoothstep(hw + 1.0, hw + 14.0, a)) * (1.0 - bed);
+    return float4(bed, bank, across, hw);
 }
 
 // Open country's scrub close by (the desert's creosote and bursage; on the coast, chaparral): one bush to a cell,
@@ -864,6 +893,13 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     // (A pixel's footprint along the ground's longer axis: along g.x alone, a road running with the grid seen side-on
     // measured near at every distance, and the scrub drew as streaks.)
     float foot = max(abs(gdx.x) + abs(gdy.x), abs(gdx.y) + abs(gdy.y));
+    // The desert's dry washes (OLD_Wash; not on the rock): no scrub in their sand, and thick along their banks.
+    float4 wash = float4(0.0, 0.0, 0.0, 0.0);
+    if (_OLD_LandWash.z > 0.5 && bare > 0.5)
+    {
+        wash = OLD_Wash(g, 0.5 + foot);
+        wash.xy *= 1.0 - smoothstep(0.2, 0.6, saturate(mask.w));
+    }
     // Single bushes only while they are a dozen pixels across or more (14 at 7 cm a pixel), gone by five: the print
     // inks anything a few pixels across that is darker than round it, and smaller they printed as black specks on
     // page 8's butte foot (preview, 15 Dec 2026).
@@ -899,6 +935,9 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     // finished ground (fading under the verge's paint they drew as ghosts of discs). The desert's verge keeps some: it
     // is its own ground, the right of way thinned, not mown.
     thr *= 1.0 - smoothstep(0.2, 0.7, saturate(mask.x) * (1.0 - 0.6 * bare) + saturate(mask.y) + saturate(mask.z) + saturate(max(mask.w, (1.0 - smoothstep(0.6, 0.85, up)) * mask.w * 2.0)));
+    // Thicker along a wash's banks only far off, where the scenery's brush has thinned out: seen low close by, the
+    // painted cover drew them as dark grey strips either side of the sand (preview, page 8's chase, 16 Dec 2026).
+    if (_OLD_LandWash.z > 0.5) thr *= (1.0 - wash.x) * (1.0 + 0.75 * wash.y * smoothstep(0.06, 0.3, wide));
     float3 scrub = float3(0.0, 0.0, 1.0);
     float2 slopeB = float2(0.0, 0.0);
     if (open > 0.5 && bushFine < 0.99) scrub = OLD_Scrub(g, grassy, thr * upright, viewG, sunG, foot, slopeB);
@@ -943,6 +982,34 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
         bool turn = rowPhoto > 0.5 && stackV < 0.5;
         col = OLD_GroundPhoto(col, fieldLayer, turn ? g.yx : g, turn ? gdx.yx : gdx, turn ? gdy.yx : gdy, pnear, slopeF);
         hg += turn ? slopeF.yx : slopeF;
+    }
+    // A wash's sand, pale tan beside the red dirt (the photo's grain kept), streaked along the bed where the last flood
+    // ran, with gravel bars, and a dusting of it a few metres over the banks; its banks cut a third of a metre down to
+    // it, so the low sun lights one and shades the other. (Grey and crisp-edged on bare ground, the beds read as dirt
+    // roads; preview, 16 Dec 2026.)
+    if (wash.x + wash.y > 0.001)
+    {
+        float2 alongD = _OLD_LandWash.xy, acrossD = float2(-alongD.y, alongD.x);
+        float alongW = dot(g, alongD);
+        float lumW = dot(col, float3(0.3, 0.55, 0.15));
+        float3 sandW = lerp(col * 1.35, lumW * float3(1.75, 1.42, 1.08), 0.55) * (0.9 + 0.2 * OLD_ValueNoise(float2(alongW / 11.0, wash.z / 0.8)));
+        // (Gravel bars long and faint: round and dark, they read as blots from the drone; preview, 16 Dec 2026.)
+        sandW = lerp(sandW, sandW * 0.78, smoothstep(0.6, 0.8, OLD_ValueNoise(float2(alongW / 9.0 + 3.7, wash.z / 0.9))) * 0.6);
+        // In a wide bed, the low-water channel winding down it, a metre or so of darker, coarser sand.
+        float thread = wash.z - wash.w * 1.2 * (OLD_ValueNoise(float2(alongW / 35.0 + 1.7, wash.w * 0.3)) - 0.5);
+        sandW *= 1.0 - 0.2 * (1.0 - smoothstep(0.3, 0.9 + foot, abs(thread))) * smoothstep(2.5, 4.5, wash.w);
+        float dust = wash.y * (1.0 - smoothstep(0.0, 4.0, abs(wash.z) - wash.w));
+        // Far off, where the scenery's brush along them has thinned out, the banks' brush as its share of the ground,
+        // and the bed's narrow sand under it fading: a wash seen far off is a dark line of trees (alone, the pale beds
+        // ran across the far flats as dirt roads; preview, 16 Dec 2026). Far by a pixel's width across the view: by
+        // its length along the ground, the chase camera's banks 30 m off were far, dark grey strips either side of
+        // the sand.
+        float farW = smoothstep(0.06, 0.3, wide);
+        col = lerp(col, lerp(col * (1.0 - 0.14 * wash.y), bushC * 0.4, 0.45 * wash.y), farW);
+        col = lerp(col, sandW, max(wash.x * (1.0 - 0.7 * farW), 0.35 * dust * (1.0 - farW)));
+        blades *= 1.0 - wash.x;
+        float x = saturate((abs(wash.z) - wash.w) / 0.7);
+        hg += acrossD * sign(wash.z) * (0.35 * 6.0 * x * (1.0 - x) / 0.7) * saturate(2.0 - foot / 0.3);
     }
 
     // A grass margin round every field and an ink line at its edge, gone in the distance.

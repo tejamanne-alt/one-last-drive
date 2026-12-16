@@ -28,6 +28,7 @@ namespace OneLastDrive.Game
         private static readonly int ChannelId = Shader.PropertyToID("_OLD_Channel");
         private static readonly int ChannelBankId = Shader.PropertyToID("_OLD_ChannelBank");
         private static readonly int CapId = Shader.PropertyToID("_OLD_LandCap");
+        private static readonly int WashId = Shader.PropertyToID("_OLD_LandWash");
 
         public static void Bind(Landscape land, LandColors c, int tier, bool night)
         {
@@ -76,6 +77,8 @@ namespace OneLastDrive.Game
             Shader.SetGlobalVector(ChannelBankId, new Vector4(cb.X, cb.Y, cb.Z, cb.W));
             var cap = land.Cap();        // an escarpment's cap rock (page 6's caprock)
             Shader.SetGlobalVector(CapId, new Vector4(cap.X, cap.Y, cap.Z, cap.W));
+            var wash = land.WashParams();  // the desert's dry washes (pages 7 and 8)
+            Shader.SetGlobalVector(WashId, new Vector4(wash.X, wash.Y, wash.Z, wash.W));
         }
 
         private static Color WithA(Color c, float a) => new Color(c.r, c.g, c.b, a);

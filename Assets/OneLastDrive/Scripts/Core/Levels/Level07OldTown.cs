@@ -81,6 +81,8 @@ namespace OneLastDrive.Core.Levels
                 // as frame 7 paints them, a quarter of its height (at 650 m they stood a twentieth in the Unity check of
                 // 1 Dec 2026).
                 RangeFrom = 35f, RangeTo = 125f, RangeHeight = 1150f,
+                // Arroyos running west off the Sandias across the road north (Albuquerque's, as the Tijeras).
+                WashSpacing = 300f, WashAngleDeg = 10f,
             };
             // 160 m deep, as the other towns, for a back street 96 m out (TownPlan.FirstBack): at 110 m there was none, and
             // past the lanes' rows lay empty lots to the desert (preview, 15 Dec 2026).
