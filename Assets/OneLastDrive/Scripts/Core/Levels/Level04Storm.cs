@@ -95,9 +95,25 @@ namespace OneLastDrive.Core.Levels
 
             // ---------------- the dark (600 - 3000): what the storm threw down, the stampede
             k.Wrecks(800, 2900, 9, 0.6f, 0.4f);
-            // The downed power poles: fallen off the verge, their tops and wires reaching to the shoulder, the lanes clear.
-            foreach (var (ps, side) in new[] { (930f, -1f), (1480f, 1f), (2150f, -1f), (2620f, 1f), (3720f, -1f) })
-                k.Prop("power_pole_down", ps, side * (main.HalfWidth + main.Shoulder + 6.5f), side * 75f, false);
+            // The downed power poles: five of the line's own, snapped at the foot and thrown out over the fence into the
+            // field, the top back toward the oncoming car so the chase camera sees the length of it, the line's wires
+            // dragged down to its crossarm (PowerLines) and the fence bay it fell across down. Laid along the fence at
+            // 75 degrees they were seen end-on, the crossarm and its insulators a dark bench with four heads (preview,
+            // 16 Dec 2026; owner, 14 Dec 2026: "Don't miss the details of each asset"). Three quarters of the model's
+            // size: 9 m long, as tall as the poles still standing.
+            foreach (float near in new[] { 930f, 1480f, 2150f, 2620f, 3720f })
+            {
+                PropPlacement pole = null;
+                foreach (var p in def.Props)
+                    if (p.Model == "telephone_pole" && (pole == null || MathX.Abs(p.S - near) < MathX.Abs(pole.S - near))) pole = p;
+                def.Props.Remove(pole);
+                // The model lies along its x, the stump's foot 4.85 m out at +x, the crossarm at -x.
+                const float Lean = -30f, Scale = 0.75f, Foot = 4.85f * Scale, FenceD = -14f;
+                float a = Lean * MathX.Deg2Rad, tan = MathX.Sin(a) / MathX.Cos(a);
+                k.Prop("power_pole_down", pole.S + Foot * MathX.Sin(a), pole.D - Foot * MathX.Cos(a), Lean, false, Scale);
+                float cross = pole.S + (pole.D - FenceD) * tan;
+                def.Props.RemoveAll(p => p.Model == "fence_segment" && p.D == FenceD && MathX.Abs(p.S - cross) < 2.5f);
+            }
             k.Horde(ZombieType.Runner, 1150, -24f, 6, 8f, false);
             k.Horde(ZombieType.Shambler, 1650, 2f, 10, 5f);
             k.Horde(ZombieType.Runner, 1900, 26f, 7, 8f, false);

@@ -301,7 +301,7 @@ tests, not played). The chase camera; the Stallion.
 - **The open plain behind the panel, 14 Dec 2026:** the turnpike's pole line turns off 120 m before the Panel Run.
   In Unity's freeze a telephone pole stood at the car's back with its wires across the storm, where frame 4 has open
   plain and a low fence.
-- **The owner's models** (2 Dec 2026): the storm chasers' corrugated garage at Catoosa (`chaser_garage`), and five downed power poles (`power_pole_down`) fallen off the verge, their wires toward the shoulder, the lanes clear.
+- **The owner's models** (2 Dec 2026): the storm chasers' corrugated garage at Catoosa (`chaser_garage`), and five downed power poles (`power_pole_down`): five of the line's own poles, snapped at the foot and thrown out over the fence into the field, the line's wires dragged down to each one's crossarm, the fence bay it fell across down (G125).
 - **Test:** `PlaythroughTests.Page4LightningSightIsCompletable`: about 2.6 minutes, 22 flashes, each with its thunder.
 
 ## Page 5: Tail-whip

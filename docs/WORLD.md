@@ -489,7 +489,7 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
   off the road, standing in the haze as L1 and L10 have them (the Meshy models). They were cut into the horizon's
   ring, where they came out as sloped green humps.
 - **The wires** (`Core/PowerLines.cs`): four on every pole line, the scenery's and the level's own
-  (`telephone_pole` props, one line per road and side), from the crossarms' insulators, each span sagging 2.5% of
+  (`telephone_pole` props, one line per road and side, with any `power_pole_down` in it: the spans run down to its fallen crossarm), from the crossarms' insulators, each span sagging 2.5% of
   its length; a gap in the line (over 75 m) leaves that span bare. `WireView` meshes them per 384 m cell and
   `ComicWire` draws each at its true width, never thinner than a pixel, fading where it would be.
 

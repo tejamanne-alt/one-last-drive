@@ -1373,6 +1373,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![Before (left) and after G124 (right): page 6's long lens at 3,700 m, brightened 1.8 times](previews/p6_long_lens.jpg)
 
+**G125. Page 4's downed power poles read as a bench with four heads (16 Dec 2026).**
+- *What:* on page 4's turnpike, the downed power pole at 2,620 m showed from the chase camera as a dark wooden bench with four round heads on it, standing just past the fence, and its splintered stump nearer the car as a dead plant.
+- *Why:* the five `power_pole_down` models were laid outside the fences at 75 degrees, nearly along the road, so the chase camera saw each one end-on: only the crossarm, standing 2 m up with its four insulators on top. Two of the five lay on the side with no pole line, and the others lay beside a pole still standing. The fence ran through each of them.
+- *Fix:* each is now one of the line's own poles (the one nearest where it was), snapped at the foot and thrown out over the fence into the field. Its stump stands where the pole stood, and the pole lies 30 degrees back toward the oncoming car, so the chase camera sees its whole length. It is three quarters of the model's size, 9 m long, as tall as the poles still standing. The fence bay it fell across is down, and `PowerLines` keeps it in its line: the spans on both sides now run down to the insulators on its fallen crossarm.
+- *Rule:* lay a long prop across the camera's line of sight, never along it, or it shows only its end. A wreck from the scene, like a fallen pole, comes from what stood there, in this case the pole line, the fence and the wires.
+- *Covers:* page 4's five downed poles, at 923, 1,501, 2,149, 2,622 and 3,729 m. Seen in the preview: the chase at 2,565 m. The sims: 147 of 147. Not run in Unity.
+
+![Before (top) and after G125 (bottom): page 4's chase at 2,565 m, brightened 1.6 times](previews/p4_downed_pole.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.
