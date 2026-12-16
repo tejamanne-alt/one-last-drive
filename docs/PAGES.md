@@ -59,7 +59,9 @@ at most `ShotDef.Frame` of height at it: 10 m by default, the car about a fifth 
 shot and page 5's forecourt show 22 m, to keep the scene round the car; page 9's last bend shows 14 m, to keep the
 Prelate rolling beyond the car. A fixed camera's shot is over early once the car is nearer than its widest lens holds
 all of it (`ShotCamera.Over`, 31 m for a long lens). A long lens past a wall across the road would have to stand high
-to see the car up to it, so it stands just behind the wall instead (LEARNINGS C12).
+to see the car up to it, so it stands just behind the wall instead (LEARNINGS C12). Its frame is only a few degrees tall, so a horde on the
+road between it and the car stands far enough from it to be seen whole, not cut off at the chest by the frame's foot
+(`PlaythroughTests.LongLensSeesTheDeadWhole`; page 3's toll horde stands at 1,915 m, 80 to 100 m from its lens).
 
 ## Fuel stops
 
@@ -230,8 +232,9 @@ tests, not played). The chase camera; the Stallion.
   the comic page after the level sees it carry on (LEARNINGS E16).
   ![Page 3's panel in the cloud preview, down the river past the bluffs](previews/page3_river.jpg)
 - **Rain** (`LevelDef.Wet`): the road's grip is down a sixth, so drifts start earlier. The view rains: thin grey
-  streaks round the camera (`DriveSession.Rain`), farther out and bigger under a narrower lens so a long lens sees the
-  same fine streaks (`FitRain`, LEARNINGS C12). The "rain" light is a low grey sky with no sun to speak of, the far
+  streaks round the camera (`DriveSession.Rain`). Under a narrower lens they fall farther out and over a deeper
+  stretch but are no bigger, so a long lens sees as many of the same fine streaks; the fall refills on every cut
+  (`FitRain`, LEARNINGS C12). The "rain" light is a low grey sky with no sun to speak of, the far
   bank lost in the rain's haze and the colour drained. The road is wet (14 Dec 2026): dark glossy blacktop shining
   with the grey sky ahead, water standing in the tyre tracks and along the edges, the gravel and land darkened, and
   pools in the floodplain's furrows and hollows (RENDERING.md, "The land and the road").

@@ -115,7 +115,10 @@ namespace OneLastDrive.Core.Levels
             weak.Breakable = true;
             weak.BreakMomentum = 52000f;
             weak.Tag = "roadblock";
-            k.Horde(ZombieType.Shambler, 1960, 0f, 8, 5f);
+            // The dead stand 80 to 100 m short of the long lens below, where its 4 degrees take them whole, round the car's
+            // way in. At 1,960 m, 36 to 52 m from it, they stood in the frame as big heads and shoulders cut by its foot
+            // (Unity lens133, 16 Dec 2026).
+            k.Horde(ZombieType.Shambler, 1915, 0f, 8, 5f);
             k.Wave(2040, false, 70f, GangRole.Bike, GangRole.Bike).Announce = "They're coming onto the bridge!";
             k.Wave(2600, false, 60f, GangRole.Bike, GangRole.Raider);
             // The long lens from just behind the barricade, 3 m up over its tops, on the car coming through the dead. On

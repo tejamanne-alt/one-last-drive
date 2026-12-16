@@ -276,6 +276,16 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* a fixed camera beside a wall sees over it from low; one far past it must stand high to see the car up to it. Put the camera where the obstacle is near the lens, and end a fixed shot before the car comes too near for its lens. Anything drawn at a set distance from the camera (rain, dust round the lens) must scale with the lens, or a long lens magnifies it.
 - *Covers:* page 3's long lens; page 6's still stands on the road ahead (nothing walls its road). `Over` applies to every long lens and trackside camera; no trackside shot's car comes near enough to end it early. The rain on pages 3 and 4. Not yet seen in Unity: the lens's frame and the rain under it.
 
+- *Then (Unity lens133, 16 Dec 2026):*
+  - What held: the lens stood low with the fogged horizon a third down the frame, and the car stayed centred. With the robot (33 m/s) the shot ran its 3.5 s. Boosting (49 to 61 m/s), it cut back at 31.7 m after 2.7 s, as `Over` means it to. No barricade showed in any frame. Page 6's lens was unchanged.
+  - What didn't: the rain still stood in the frame as three to five soft pale bars, 10 to 20 px wide and most of the frame tall. Scaling the whole fall by k had made each drop k times bigger and k times farther off. That is the same angle, under a lens k times longer, so the lens drew each drop k times bigger, and saw a k-th as many in its narrow frame.
+  - Fix: `FitRain` moves the sheet the rain falls from k times farther ahead and makes it k times deeper. Its width, its height and the drops stay as they are, so each drop covers the same pixels as in the chase and the frame holds as many. The sheet leans a k-th of the chase's 10 degrees, so it rises no more over its depth than the chase's does.
+  - The rain also refills whenever the camera jumps more than 15 m in a frame (a cut, a restart, a page's first frame). Its drops fall in the world, so on a page's first frame they were still round where the camera stood before, and the checker saw no rain at all. The chase's rain is unchanged.
+  - The toll's horde stood 36 to 52 m from the lens, where the frame's foot cut them at the chest: big heads and shoulders across the bottom. It now stands at 1,915 m, 80 to 100 m from the lens, so the lens sees the dead whole round the car's way in, and the car goes through them before the cut. `PlaythroughTests.LongLensSeesTheDeadWhole` checks every horde on the road against every long lens at 33 and 70 m/s. It fails on the old spot.
+  - Seen, not changed: after the cut the robot drives round the barricade on the grass past the right-hand bus. The buses reach 9 m off the middle and the road's bounds 14 m, so the barricade can be driven round. That is a gameplay choice for the owner.
+  - Rule: a lens k times longer needs anything drawn round the camera k times farther off, but no bigger. To fill a narrow frame with as much, make the volume deeper, not wider. A long lens on the road also sees everything between it and the car, so keep the hordes where its frame takes them whole.
+  - Covers: the rain on pages 3 and 4, at every lens; every long lens's hordes. Sims 151/151 and the Unity compile check pass. Not yet seen in Unity: the rain under page 3's lens and on a page's first frame, and the horde at 1,915 m in the lens.
+
 ![Page 3's long lens before (Unity) and after (preview)](previews/lens_toll.jpg)
 
 **C11. The first frame of a page drew the land round the last page's end (15 Dec 2026).**
@@ -1443,6 +1453,12 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Fix:* a scene piece has a height of its own over its size (`ScenePiece.Rise`, drawn by `SceneryView` and the preview). A short grass patch keeps at least 85% of its width and only its height goes down (`Verges`); the desert's lone bunches still shrink all over. The drift mask is cut at a narrow band (0.42 to 0.58), with cover between drifts down from 0.2 to 0.04, so a drift is grass all through and the ground between is mown.
 - *Rule:* when a patch is meant to cover ground, make it shorter by its height, not by its size. Scaling a ground cover whole opens gaps that its spacing was set to close.
 - *Covers:* the short grass on pages 2 to 6 (Illinois's and Oklahoma's). Same heights as before, so the side camera's view of the road is kept. Sims 147/147 and the Unity compile check (0 warnings, 0 errors) pass. Not run in Unity: page 2's chase at 1,200 m and its crane at 1,992 m, and page 4's chase at 2,000 m.
+- *Seen in Unity (checker, grass132, 16 Dec 2026):*
+  - Page 4 at 2,000 m, low views: the patches are a little broader and lower. They are lit like the tufts beside them, with no dark faces or shine, and the near lane is clear.
+  - Page 2's side camera at 900 and 1,740 m: helped.
+  - Page 2 at 1,200 m and in the crane cut at 1,992 m: identical before and after. The player drew no short grass there at all, on the lawn in the hairpin or along the verges, so the preview's sheep and strewn patches didn't show. The orbit at 1,200 m stayed tight on the car, so that verge was only partly seen.
+  - The preview keeps short grass to the same 70 m as the game's High tier (`Verges.NearReach`). What the player drew there, and on which tier, is asked of the checker.
+
 ![Page 2's right verge at 1,200 m before (top) and after](previews/verge_sheep.jpg)
 
 **G132. Page 8's desert floor was one even sheet, and its first dry washes read as dirt roads (16 Dec 2026).**
