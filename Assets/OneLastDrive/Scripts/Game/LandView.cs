@@ -312,6 +312,7 @@ namespace OneLastDrive.Game
                 mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             }
             Recolour(colors);
+            Camera.onPreCull += Centre;
         }
 
         /// <summary>
@@ -324,10 +325,19 @@ namespace OneLastDrive.Game
                 _mats[li].SetVector(ColorId, ComicMaterials.Linear(colors.Silhouettes[Mathf.Min(_layers[li].Shade, colors.Silhouettes.Length - 1)]));
         }
 
-        public void Follow(Vector3 cam)
+        /// <summary>
+        /// The rings round each camera as it draws, just before it culls: the chase camera, a comic panel's, a
+        /// cutscene's, the checker's. (Placed by the drive round its own camera alone, another camera drew them
+        /// off-centre: a panel's 10 m over it saw them sunk 11 degrees (LEARNINGS G69); the checker's views 6 m round the
+        /// car on side-on page 5, whose camera rides a rail some 20 to 40 m off, saw them hung over the land as a lilac
+        /// curtain with sky under it (G130, 16 Dec 2026).)
+        /// </summary>
+        private void Centre(Camera c)
         {
+            if (_go == null) { Camera.onPreCull -= Centre; return; }     // the page's world is gone
+            var p = c.transform.position;
             // The land's base sits a little below the eye; the rings are scaled by Radius / distance, so it barely moves.
-            _go.transform.position = new Vector3(cam.x, cam.y + (_baseY - cam.y) * (Radius / 3500f), cam.z);
+            _go.transform.position = new Vector3(p.x, p.y + (_baseY - p.y) * (Radius / 3500f), p.z);
         }
 
         private static Mesh Ring(HorizonPlan.Layer L)
