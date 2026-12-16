@@ -629,7 +629,9 @@ def main():
         # A plant's version by its distance, as SceneryView picks it (High): the whole tree nearer than 14 heights,
         # ".LOD1" to 45, ".LOD2" beyond; one under a thousand triangles whole (grass, corn, the bush) whole to 50
         # heights, then ".LOD2". (10 and 35 for all, as here until 14 Dec 2026, was the game's before 30 Nov.)
-        d = np.linalg.norm(placed[:, :3] - np.array(eye, "f4"), axis=1)
+        # By how big it stands on the screen: through a lens narrower than the chase's, its distance over the lens's zoom
+        # (view.json's "lens", SceneryView.Render).
+        d = np.linalg.norm(placed[:, :3] - np.array(eye, "f4"), axis=1) / view.get("lens", 1.0)
         h = max(1.0, m["top"])
         near, mid = (h * 50, h * 50) if m["whole_tris"] <= 1000 or not m["has_mid"] else (h * 14, h * 45)
         pick = np.where(d < near, 0, np.where(d < mid, 1, 2))

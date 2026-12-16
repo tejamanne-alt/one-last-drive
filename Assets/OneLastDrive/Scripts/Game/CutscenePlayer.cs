@@ -261,7 +261,7 @@ namespace OneLastDrive.Game
                 _panelCam.cullingMask = (1 << PeopleLayer) | (1 << SkyLayer);
                 Dash(look, pos, fwd);
             }
-            else _stage.HoldWorld(pos);
+            else _stage.HoldWorld(pos, fov);
             _panelCam.fieldOfView = fov;
             _panelCam.aspect = w / h;
             _mouths[p] = new[] { Mouth(cal), Mouth(june) };

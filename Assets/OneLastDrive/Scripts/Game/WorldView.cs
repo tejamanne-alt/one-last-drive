@@ -170,7 +170,8 @@ namespace OneLastDrive.Game
 
         // ------------------------------------------------------------------ streaming
 
-        public void Tick(float playerMainS, Vector3 cameraPos, float dt)
+        /// <param name="fov">The camera's vertical field, degrees: the scenery's reach goes by it (ShotCamera.SceneryLens).</param>
+        public void Tick(float playerMainS, Vector3 cameraPos, float dt, float fov = 32f)
         {
             int first = Mathf.FloorToInt((playerMainS - KeepBehind) / ChunkLength);
             int last = Mathf.FloorToInt((playerMainS + BuildAhead) / ChunkLength);
@@ -201,7 +202,7 @@ namespace OneLastDrive.Game
 
             if (GraphicsTier.Current != _landTier) BindLand();
             _terrain.Tick(cameraPos);
-            _scenery.Render(cameraPos, Time.time);
+            _scenery.Render(cameraPos, Time.time, ShotCamera.SceneryLens(fov));
             FallSpans();
 
             float t = Time.time;
@@ -217,9 +218,9 @@ namespace OneLastDrive.Game
         /// without Tick draws no corn, grass or trees (in the Unity check of 30 Nov 2026 the frozen panel stood the
         /// diner on a bare field). The horizon's rings centre themselves on whichever camera draws (Horizon).
         /// </summary>
-        public void Hold(Vector3 cameraPos)
+        public void Hold(Vector3 cameraPos, float fov = 32f)
         {
-            _scenery.Render(cameraPos, Time.time);
+            _scenery.Render(cameraPos, Time.time, ShotCamera.SceneryLens(fov));
         }
 
         /// <summary>How far the camera is from a chunk's road and roadside, metres (0 inside).</summary>

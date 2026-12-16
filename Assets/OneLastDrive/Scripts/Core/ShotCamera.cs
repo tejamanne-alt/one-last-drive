@@ -34,6 +34,22 @@ namespace OneLastDrive.Core
         public static bool Stands(ShotKind k) => k == ShotKind.LongLens || k == ShotKind.Trackside;
 
         /// <summary>
+        /// How many times narrower a lens of this vertical field (degrees) is than one of <paramref name="of"/> (the chase
+        /// camera's 32 by default), 1 for any wider: what it draws at k times the distance stands as big on the screen.
+        /// Anything sized or placed round the camera by its distance goes by this, not by metres alone (the rain, FitRain).
+        /// </summary>
+        public static float Lens(float vfov, float of = 32f) => MathF.Max(1f, MathF.Tan(of * 0.5f * MathF.PI / 180f) / MathF.Tan(vfov * 0.5f * MathF.PI / 180f));
+
+        /// <summary>
+        /// The scenery's reach and versions through this lens (SceneryView.Render, the preview): by how big a plant stands
+        /// on the screen, past the side-on camera's 16 degrees, at most 3 times. Page 2's trackside camera through the bend,
+        /// 90 m off with a 14-degree lens across, saw the car on a bare verge: the short grass round it was past its 56 m
+        /// (Unity grass136, 16 Dec 2026). The reaches were judged in play for the chase and the side-on camera, so neither
+        /// changes; past 3 times, a long lens would draw near versions out to kilometres.
+        /// </summary>
+        public static float SceneryLens(float vfov) => MathF.Min(3f, Lens(vfov, 16f));
+
+        /// <summary>
         /// A fixed camera's spot (long lens, trackside), worked out once as its shot starts, for a car at
         /// <paramref name="mainS"/> doing <paramref name="speed"/> m/s.
         /// <list type="bullet">

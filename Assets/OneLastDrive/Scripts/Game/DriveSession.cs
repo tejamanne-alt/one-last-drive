@@ -175,14 +175,14 @@ namespace OneLastDrive.Game
         /// 15 Dec 2026: "the city is burning" over an empty prairie road). The sky and the horizon's rings centre
         /// themselves on whichever camera draws (SkyRig, Horizon).
         /// </summary>
-        public void HoldWorld(Vector3 eye) => _world.Hold(eye);
+        public void HoldWorld(Vector3 eye, float fov) => _world.Hold(eye, fov);
 
         /// <summary>A frame of the drive; paused, nothing moves, but the scenery is still drawn (WorldView.Hold).</summary>
         public void Update(float dt, bool paused)
         {
             // The clock: a comic moment's brief slow motion, else the drift cue's while it waits for a tap (DriftCue).
             if (!paused) Time.timeScale = Time.unscaledTime < _slowMoUntil ? 0.18f : Attract ? 1f : Sim.DriftCue.TimeScale;
-            if (paused) { HoldWorld(_cam.transform.position); return; }
+            if (paused) { HoldWorld(_cam.transform.position, _cam.Cam.fieldOfView); return; }
 
             _acc += dt;
             int steps = 0;
@@ -256,7 +256,7 @@ namespace OneLastDrive.Game
             // were placed, they were culled round where it stood the frame before: on a cut to a fixed camera, the
             // short grass (drawn to 56 m on Medium) round the old chase camera's place, 100 m and more off (checker's
             // question, page 2's grass, 16 Dec 2026).
-            _world.Tick(body.Loc.MainS, _cam.transform.position, dt);
+            _world.Tick(body.Loc.MainS, _cam.transform.position, dt, _cam.Cam.fieldOfView);
             if (_rain != null) FitRain(_cam.transform.position, _cam.Cam.fieldOfView);
             if (_post != null)
             {
@@ -602,7 +602,7 @@ namespace OneLastDrive.Game
         /// </summary>
         private void FitRain(Vector3 camera, float fov)
         {
-            float k = Mathf.Max(1f, Mathf.Tan(16f * Mathf.Deg2Rad) / Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad));
+            float k = ShotCamera.Lens(fov);
             bool cut = (camera - _rainAt).sqrMagnitude > 15f * 15f;
             _rainAt = camera;
             if (!cut && Mathf.Abs(k - _rainLens) < 0.02f * k) return;

@@ -36,14 +36,15 @@ Shader "OneLastDrive/ComicFoliage"
 
     float4 _OLD_LodFade;       // this version's range of distances (SceneryView): lo, its band, hi, its band (metres);
                                // the last band negative where it thins out at the kind's reach, no version after it
-    float4 _OLD_ViewPos;       // the camera, for the range
+    float4 _OLD_ViewPos;       // the camera, for the range; w: one over how many times narrower its lens is
+                               // (ShotCamera.SceneryLens), so a range goes by how big a plant stands on the screen
 
     // How far this version is in (x) and not yet out (y) at the plant's distance, from its foot, so a whole plant
     // dissolves together: across a band where one version hands over to the next, both drawn (owner, 30 Nov 2026:
     // "the assets are glitching and re-rendering... I meant the trees, bushes etc"). No band: no fade.
     float2 OLD_LodFadeAt(float3 origin)
     {
-        float d = distance(origin, _OLD_ViewPos.xyz);
+        float d = distance(origin, _OLD_ViewPos.xyz) * _OLD_ViewPos.w;
         float vin = _OLD_LodFade.y > 0.0 ? saturate((d - _OLD_LodFade.x) / _OLD_LodFade.y + 0.5) : 1.0;
         float w = abs(_OLD_LodFade.w);
         float vout = w > 0.0 ? saturate((_OLD_LodFade.z - d) / w + 0.5) : 1.0;
@@ -79,7 +80,7 @@ Shader "OneLastDrive/ComicFoliage"
         if (_OLD_LodFade.w >= 0.0) return 0.0;
         float left = fade.y;
         fade.y = 1.0;
-        float cell = 12.0 * _OLD_LodFade.z / (abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
+        float cell = 12.0 * _OLD_LodFade.z / (_OLD_ViewPos.w * abs(UNITY_MATRIX_P._m11) * _ScreenParams.y);
         clip(left - saturate((OLD_LeafNoise(worldPos / cell) - 0.2) / 0.6));
         return 1.0 - left;
     }

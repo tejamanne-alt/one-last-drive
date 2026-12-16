@@ -459,7 +459,10 @@ without stalks.
 `SceneryView` draws it all instanced in 384 m cells, with a reach per kind by tier, each plant fading in and out and
 handing over between its versions smoothly (with the level's own trees, bushes and corn). Between versions the leaves
 dissolve pixel by pixel, the next version filling the pixels left; at its reach a plant thins by clumps into the haze
-instead, as nothing follows it there (LEARNINGS G76). Rotors turn, pumpjacks nod and
+instead, as nothing follows it there (LEARNINGS G76). Reach and versions go by how big a plant stands on the screen,
+not by metres alone: through a lens k times narrower than the side-on camera's 16 degrees (`ShotCamera.SceneryLens`, at
+most 3 times), each stands as if k times nearer, so a trackside camera 90 m off sees the short grass round the car. The
+chase and side-on cameras, by which the reaches were judged, are unchanged (LEARNINGS G131). Rotors turn, pumpjacks nod and
 the wind farm's lights blink at night. A level's own windmills, turbines and pumpjacks (`WorldView`'s props) move by the
 same rule (`SceneryView.MotionOf`, `Turn`): blades spin about their hub, a pumpjack's beam nods 16 degrees about its
 bearing. Until 15 Dec 2026 the props spun every moving part like a windmill's, so page 5's pumpjacks rolled their

@@ -231,6 +231,22 @@ static class LandPreview
             hfov = 2f * MathF.Atan(MathF.Tan(vfov * 0.5f * MathF.PI / 180f) * 2868f / 1320f) * 180f / MathF.PI;
         }
 
+        // PREVIEW_EYE="ex,ey,ez,ax,ay,az[,hfov]" stands the camera exactly where a Unity capture's log puts it (its
+        // [SceneryFrame] cam), looking at the point given: to see the same frame as the checker.
+        var pin = Environment.GetEnvironmentVariable("PREVIEW_EYE");
+        if (!string.IsNullOrEmpty(pin))
+        {
+            var e = Array.ConvertAll(pin.Split(','), x => float.Parse(x, CultureInfo.InvariantCulture));
+            eye = new Vector3(e[0], e[1], e[2]);
+            at = new Vector3(e[3], e[4], e[5]);
+            if (e.Length > 6) hfov = e[6];
+        }
+
+        // The scenery's reach and versions through this lens, as SceneryView takes them (ShotCamera.SceneryLens). The
+        // chase's own (drawn by render_look.py) is 1.
+        bool chaseView = string.IsNullOrEmpty(pin) && (a.Length <= 3 || a[3] == "chase");
+        float lens = chaseView ? 1f : ShotCamera.SceneryLens(2f * MathF.Atan(MathF.Tan(hfov * 0.5f * MathF.PI / 180f) * 1320f / 2868f) * 180f / MathF.PI);
+
         // Ground: the land's tiles round the camera and the strip beside the road, as WorldView streams them.
         var tiles = new LandTiles(land, main.BoundsHalfWidth + 44f);
         var keys = new List<long>();
@@ -265,10 +281,11 @@ static class LandPreview
         var models = new List<string>();
         using (var w = new BinaryWriter(File.Create(Path.Combine(outDir, "scenery.bin"))))
         {
-            // (The verge's short grass and the desert's cobbles only within their reach, as SceneryView draws them.)
+            // (The verge's short grass and the desert's cobbles only within their reach, as SceneryView draws them: farther
+            // through a narrower lens, ShotCamera.SceneryLens.)
             var near = scenery.Pieces.FindAll(p =>
             {
-                float r = Verges.NearReach(p.Model) > 0f ? Verges.NearReach(p.Model) : 2600f;
+                float r = Verges.NearReach(p.Model) > 0f ? Verges.NearReach(p.Model) * lens : 2600f;
                 return (p.X - eye.X) * (p.X - eye.X) + (p.Z - eye.Z) * (p.Z - eye.Z) < r * r;
             });
             var fixedY = new Dictionary<int, float>();   // the level's props that stand at a height of their own (PropPlacement.Y)
@@ -314,7 +331,7 @@ static class LandPreview
         var sb = new StringBuilder();
         sb.Append("{\"car\":{\"model\":\"").Append(def.ForcedVehicle ?? VehicleCatalog.Stallion).Append("\",\"pos\":[").Append(F(car.X)).Append(',').Append(F(car.Y)).Append(',').Append(F(car.Z))
           .Append("],\"yaw\":").Append(F(f.Yaw * 180f / MathF.PI)).Append(",\"fwd\":[").Append(F(fwd.X)).Append(",0,").Append(F(fwd.Z)).Append("]},");
-        sb.Append("\"view\":\"").Append(a.Length > 3 ? a[3] : "chase").Append("\",\"hfov\":").Append(F(hfov)).Append(',');
+        sb.Append("\"view\":\"").Append(!string.IsNullOrEmpty(pin) ? "pinned" : a.Length > 3 ? a[3] : "chase").Append("\",\"hfov\":").Append(F(hfov)).Append(",\"lens\":").Append(F(lens)).Append(',');
         sb.Append("\"eye\":[").Append(F(eye.X)).Append(',').Append(F(eye.Y)).Append(',').Append(F(eye.Z)).Append("],");
         sb.Append("\"at\":[").Append(F(at.X)).Append(',').Append(F(at.Y)).Append(',').Append(F(at.Z)).Append("],");
         sb.Append("\"tiles\":").Append(keys.Count).Append(',');

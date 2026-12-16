@@ -366,17 +366,23 @@ namespace OneLastDrive.Game
         private static bool CastsShadow(string model) => model != "bush" && model != "hay_bale" && model != "telephone_pole" && model != "verge_grass" &&
                                                          model != "prairie_grass" && !Verges.IsShort(model) && model != "fence_segment";
 
-        /// <summary>Draws what's in reach of the camera this frame.</summary>
-        public void Render(Vector3 cam, float time)
+        /// <summary>
+        /// Draws what's in reach of the camera this frame: through a lens k times narrower (<paramref name="lens"/>,
+        /// ShotCamera.SceneryLens), every plant's reach and versions by its distance over k, as big as it stands on the
+        /// screen (here and in ComicFoliage, by _OLD_ViewPos.w). The shadows keep to metres (the sun's map covers metres).
+        /// </summary>
+        public void Render(Vector3 cam, float time, float lens = 1f)
         {
             if (_mat == null) return;
-            Shader.SetGlobalVector(ViewPosId, cam);
+            float zoom = 1f / Mathf.Max(lens, 1f);
+            Shader.SetGlobalVector(ViewPosId, new Vector4(cam.x, cam.y, cam.z, zoom));
             bool blinkOn = Mathf.Repeat(time, 1.6f) < 0.55f;
             foreach (var cell in _cells)
             {
-                float dist = Mathf.Sqrt(cell.Bounds.SqrDistance(cam));
-                float far = dist + cell.Bounds.extents.magnitude * 2f;
-                bool near = dist < 170f;
+                float metres = Mathf.Sqrt(cell.Bounds.SqrDistance(cam));
+                float dist = metres * zoom;
+                float far = (metres + cell.Bounds.extents.magnitude * 2f) * zoom;
+                bool near = metres < 170f;
                 foreach (var b in cell.Buckets)
                 {
                     var k = b.Kind;
@@ -414,7 +420,7 @@ namespace OneLastDrive.Game
                             for (int i = 0; i < arr.Length; i++)
                             {
                                 var m = arr[i];
-                                float d = Vector3.Distance(cam, new Vector3(m.m03, m.m13, m.m23));
+                                float d = Vector3.Distance(cam, new Vector3(m.m03, m.m13, m.m23)) * zoom;
                                 if (d < w.x || d >= w.y) continue;
                                 if (hide && b.Placements[i] >= 0 && _hidden.Contains(b.Placements[i])) continue;
                                 dst[count++] = m;

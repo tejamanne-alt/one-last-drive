@@ -25,6 +25,7 @@ shader code, compiled HLSL to SPIR-V with glslang and to GLSL with SPIRV-Cross, 
   `look <bearing> [pitch]`: the horizon at that bearing (degrees clockwise from north) from 30 m over the car, for a
   far ring the road never faces, tipped up by the pitch in degrees to judge the clouds.
   `PREVIEW_TIME=Dawn` draws it at another hour (a page that shifts its look, as page 7 to dawn).
+  `PREVIEW_EYE=ex,ey,ez,ax,ay,az[,hfov]` stands the camera at a point and looks at another (a Unity capture's logged camera).
 - `render_look.py` draws the view as the game does, at the phone's resolution (2868 x 1320): the sky
   (`ComicSkyPaint.cginc`), the land (`ComicGroundPaint.cginc`), the road (`ComicRoadPaint.cginc`) and the models (as
   `ComicToon` draws them, with its ink hull), lit by `ComicLight.cginc` with the sun's shadow (to 80 m, as the game's High tier), in HDR; then the film and
