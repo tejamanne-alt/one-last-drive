@@ -1398,7 +1398,7 @@ namespace OneLastDrive.Game
             var holdF = typeof(AutoDriver).GetField("_boostHold", bf);
             for (int f = 0; f < frames; f++)
             {
-                if (boostDiag && session.Bot != null) { session.Bot.Cruise = 80f; holdF?.SetValue(session.Bot, 1f); }
+                if (boostDiag && session.Bot != null) { session.Bot.Cruise = 80f; holdF?.SetValue(session.Bot, 1f); session.Sim.Rush = 1f; }
                 session.Update(1f / 30f, false);
                 yield return null;
                 var b = session.Sim.Player;
