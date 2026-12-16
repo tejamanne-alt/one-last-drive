@@ -8,7 +8,7 @@
     "Body.LOD2": [0.0, 0.0, 0.0],
     "Front": [0.0, 0.0, 7.8425]
   },
-  "triangles": 2096,
+  "triangles": 2316,
   "footprint": [9.0, 13.3],
   "category": "building",
   "solid": true,

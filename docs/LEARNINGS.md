@@ -1319,6 +1319,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![Before (left) and after G118 (right): page 6 at 2,000 m, page 4 at 1,200 m, page 2's side camera at 1,300 m](previews/ranch_fence.jpg)
 
+**G119. The stucco houses' garden walls stood loose on the lawn (16 Dec 2026).**
+- *What:* page 9's crane at 2,600 m: two short pink walls with red tile caps stood on the grass 3 m in front of each stucco house, and from above they read as blocks dropped beside the street, not as part of the house.
+- *Why:* `house(stucco=True)` in `r66_town.py` built its garden wall as two stubs either side of the door, each ending in the open, with nothing joining them to the house.
+- *Fix:* the wall closes a front court: along the front either side of an opening in line with the door, between two taller piers under tile, and back to the house's front corners, with a paved walk from the opening to the stoop. The walls are chamfered along the top only and the caps are plain boxes, so the court costs 190 triangles near (the two stubs cost 176) and 142 in the far version (48 before). The footprint and size are as they were, so the towns lay the houses where they did.
+- *Rule:* a wall, fence or hedge that belongs to a building meets the building or another wall. A run that ends in the open reads as a loose prop from any camera above eye height.
+- *Covers:* `stucco_house` and `stucco_house_peach`, page 9's coastal towns. Seen in the preview: the crane at 2,600 m, the house from 18 m and the high camera at 2,600 m. `verify_exports` 80/0. Not yet seen in Unity: the court from the chase and crane on page 9, and the drawn triangle count.
+
+![Before (left) and after G119 (right): page 9's crane at 2,600 m, and the house from 18 m](previews/stucco_court.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.
