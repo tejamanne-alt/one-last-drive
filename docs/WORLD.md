@@ -150,6 +150,19 @@ On tight bends:
     between the switchbacks are face too, not the high plain's farmland (15 Dec 2026). The ground shader paints its
     cap bed, red beds, gullies and grass from `Landscape.Cap` (`_OLD_LandCap`), and junipers stand on it in stands
     (`SceneryPlan.ScarpJunipers`).
+  - **Dry washes** (`LandDef.WashSpacing`, `WashAngleDeg`; 16 Dec 2026). Dry stream beds cross the desert floor
+    (`Landscape.Wash`, `WashAt`): on page 8 about every 240 m, running 45 degrees across the grid, on page 7 every
+    300 m at 10 degrees. Each wanders on its own course with ragged edges, its sand bed 1 to 14 m wide, narrowing and
+    widening, and now and then dying out for a few hundred metres. They keep off rock. The ground shader paints them
+    (`OLD_Wash`, set by `_OLD_LandWash`): tan sand with long faint gravel bars, a darker low-flow thread down the wider
+    beds, a dusting of sand over the first few metres of each bank, and a cut bank a third of a metre deep along each
+    edge, which close by draws as a crisp shadow line. The painted scrub is cleared from the beds and, far off, grows
+    thicker on the banks. The scenery lines the banks (`SceneryPlan.WashBrush`, finding a bed with
+    `Landscape.WashMiddle`): creosote half as big again as on the flats, and now and then a small tree (on page 8 mesquite, drawn by the
+    cottonwood kept low; on page 7 junipers), about one
+    plant every 7 m of bank near the road and thinning out to 500 m. Nothing stands in a bed. Until then the floor
+    between the mesas was one even sheet of scattered bushes (LEARNINGS G132).
+    ![Page 8 from the high camera at 1,450 m before (top) and after, and the drone at 2,120 m](previews/washes.jpg)
   - **River channel** (`LandDef.ChannelFrom`, `ChannelTo`, `ChannelTop`; page 9's Los Angeles River, 1,700 to 2,280 m,
     since 14 Dec 2026). The road runs down the river's concrete bed. Wherever the road is below the banks' height
     (`Landscape.ChannelDepth`) the land is a level bed 10 m out past the shoulder, past the drivable corridor, then a
@@ -424,7 +437,7 @@ In the desert and on the coast (`SceneryPlan.DesertPlants`; chaparral and live o
 25 m or so, and thins out by 380 m, with now and then a small juniper. Through it stand saguaros (`LandDef.Saguaros`,
 page 8), thick near the road and thinning to 1.4 km, or New Mexico's junipers (page 7). The saguaros come in five
 kinds (`SceneryPlan.SaguaroKind`): young ones with no arms, one arm, two, old ones with four, and some with an arm
-drooping before it turns up, each arm leaving the trunk at its own height and its own way. There are no hedgerows, pole lines or bales. The roadside is
+drooping before it turns up, each arm leaving the trunk at its own height and its own way. There are no hedgerows, pole lines or bales. Where the land has dry washes (pages 7 and 8, above), the bushes away from them are 0.6 as thick, and most of the brush lines the washes' banks. The roadside is
 bare red dirt with a creosote bush every 7 m or so, bunches of dry grass a few metres apart (`grass_bunch_desert`; until 16 Dec 2026 Oklahoma's patches of sod, which lay beside the road as pale straw mats), and at the fence line a saguaro or a juniper. The plants grow on the rock too (`Land.Rock`: the canyon's talus and ledges, the mesas' tops and gentler sides), half as thick, but not where it is steeper than 31 degrees (`Land.Steep`); until 16 Dec 2026 they kept off it, and page 8's canyon stood on bare orange skirts. Nothing
 tall grows on the panel camera's side of the road during the Panel Run. The saguaros are drawn by the game until there is
 a model (`Game/Saguaro.cs`), 4.6 to 8.4 m tall, a pale sage green (lit about `#758551`), twelve pleats round it (each a rounded crest and a sharp dark groove), the crests paler where the spines catch the light, the foot grey and corky, its skin matte (part 6, `ComicMaterials.SetMatte`). (Until 15 Dec 2026 it was olive, which the midday sun turned beige, with its ribs as faint lines; until 16 Dec it mirrored the blue sky like the base part, which turned a column slate grey, and its arms' rings turned a quarter at the elbow, winding the ribs into streaks; and until 16 Dec its green, judged on a preview that drew it inside out, was a toy's kelly green with black grooves.) `SceneryView` draws it instanced like the rest: whole near, and from 92 m a plain

@@ -1445,6 +1445,22 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Covers:* the short grass on pages 2 to 6 (Illinois's and Oklahoma's). Same heights as before, so the side camera's view of the road is kept. Sims 147/147 and the Unity compile check (0 warnings, 0 errors) pass. Not run in Unity: page 2's chase at 1,200 m and its crane at 1,992 m, and page 4's chase at 2,000 m.
 ![Page 2's right verge at 1,200 m before (top) and after](previews/verge_sheep.jpg)
 
+**G132. Page 8's desert floor was one even sheet, and its first dry washes read as dirt roads (16 Dec 2026).**
+- *What:* from the high camera, page 8's floor between the mesas was the same red-brown everywhere with bushes scattered evenly over it: nothing led the eye or showed where water runs. The first dry washes added to it ran across the floor side by side, even in width and grey, like graded dirt roads. From the chase camera at 2,060 m, the banks of the wash beside the road were dark grey strips either side of the sand.
+- *Why:* four causes.
+  - All the washes took their sway from one noise, so they ran parallel.
+  - Their width noises sat near their middles, so every bed was 6 or 7 m wide all along, and the grey read as gravel.
+  - The bushes were weighted twice as likely on a bank, but only about one try in twenty fell on one, so the banks looked like the flats.
+  - The shader judged "far off" by `foot`, a pixel's length along the ground, which is large at a low view even close by. So the chase camera got the far version: darkened banks, with the painted scrub that is thickened on far banks filling them with dark cover.
+- *Fix:*
+  - Each wash wanders on its own, its noises keyed by which wash it is. Its edges are ragged, and its width noises are sharpened, so beds run from 1 to 14 m wide and now and then die out.
+  - The sand is tan, with long faint bars, a thread down the wider beds, a dusting on the banks and a cut bank 0.35 m deep.
+  - The brush is snapped onto the banks: pick a point, step to the middle of the nearest wash (`Landscape.WashMiddle`), then out across onto a bank (`SceneryPlan.WashBrush`).
+  - "Far off" is judged by `wide`, a pixel's width across the view, both for the banks' far colour and for their thicker scrub.
+- *Rule:* in a ground shader, judge distance by a pixel's width across the view, not its length along the ground, which grows at low views close by. To line a thin feature with scenery, snap tries onto it. Weighting random tries does little when the feature covers a twentieth of the ground.
+- *Covers:* pages 8 and 7 (`WashSpacing`; page 9 has none). Scenery pieces: page 8 from 5,043 to 5,613 (+11%), page 7 from 2,892 to 3,350 (+16%). Sims 149/149, the Unity compile check (0 warnings, 0 errors) and both shader checks pass. Not run in Unity: page 8's high camera at 1,450 m, drone at 2,120 m and chase at 2,060 m; page 7's high camera and drone at 3,150 m; and the frame time with the added pieces.
+![Page 8 from the high camera at 1,450 m before (top) and after, and the drone at 2,120 m after](previews/washes.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

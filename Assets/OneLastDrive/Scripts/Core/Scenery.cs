@@ -591,6 +591,9 @@ namespace OneLastDrive.Core
         private void DesertPlants(List<(int cu, int cv)> cells)
         {
             float sec = Landscape.Section;
+            // Where the desert has dry washes (Landscape.Wash), none in their sand, and the flats between thinner (three
+            // fifths): the brush grows along their banks (WashBrush), and page 8 draws a tenth more bushes in all.
+            bool washes = _def.WashSpacing > 0f;
             foreach (var (cu, cv) in cells)
             {
                 // 260 tries a cell, a bush every 25 m or so by the road (160 left it every 32 m, sparse beside frame 8's
@@ -599,26 +602,63 @@ namespace OneLastDrive.Core
                 {
                     var p = _land.FromGrid((cu + H(cu, cv, 3000 + k)) * sec, (cv + H(cu, cv, 4000 + k)) * sec);
                     float off = _land.OffRoad(p.X, p.Y);
+                    if (off > 380f || (washes && _land.Wash(p.X, p.Y, out _) > 0.3f)) continue;
                     // Thick near, thinning out, and half as thick on the rock as on the flat.
-                    if (off > 380f || H(cu, cv, 5000 + k) > (1f - MathX.SmoothStep(40f, 380f, off)) * (1f - 0.5f * _land.Rock(p.X, p.Y))) continue;
+                    float keep = (1f - MathX.SmoothStep(40f, 380f, off)) * (1f - 0.5f * _land.Rock(p.X, p.Y)) * (washes ? 0.6f : 1f);
+                    if (H(cu, cv, 5000 + k) > keep) continue;
                     if (!Grows(p.X, p.Y, 18f) || _land.Cleared(p.X, p.Y) || _land.FieldAt(p.X, p.Y).Crop == Crop.RedDirt) continue;
                     // Creosote 1 to 2.5 m tall (the bush model is 1.5 m), and now and then a small juniper.
                     bool tree = H(cu, cv, 6000 + k) < 0.06f;
-                    var young = OpenTree(_def.Style, 0f);
-                    Pieces.Add(tree ? new ScenePiece(young.model, p.X, p.Y, _rng.Range(0f, 360f), young.scale * _rng.Range(0.75f, 1.1f))
+                    var lone = OpenTree(_def.Style, 0f);
+                    Pieces.Add(tree ? new ScenePiece(lone.model, p.X, p.Y, _rng.Range(0f, 360f), lone.scale * _rng.Range(0.75f, 1.1f))
                                     : new ScenePiece("bush", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(0.75f, 1.5f)));
                 }
+                if (washes) WashBrush(cu, cv);
                 for (int k = 0; k < 24; k++)
                 {
                     var p = _land.FromGrid((cu + H(cu, cv, 420 + k)) * sec, (cv + H(cu, cv, 450 + k)) * sec);
                     float off = _land.OffRoad(p.X, p.Y);
                     float keep = _def.Saguaros ? 1f - 0.85f * MathX.SmoothStep(120f, 900f, off) : 0.25f;
                     if (H(cu, cv, 480 + k) > keep || off > 1400f) continue;
-                    if (!Grows(p.X, p.Y, 16f) || _land.Cleared(p.X, p.Y)) continue;
+                    if (!Grows(p.X, p.Y, 16f) || _land.Cleared(p.X, p.Y) || (washes && _land.Wash(p.X, p.Y, out _) > 0.3f)) continue;
                     float yaw = _rng.Range(0f, 360f), pick = _rng.Value();
                     var lone = _def.Saguaros ? (SaguaroKind(H(cu, cv, 510 + k)), 0.8f + 0.4f * pick) : OpenTree(_def.Style, pick);
                     Pieces.Add(new ScenePiece(lone.Item1, p.X, p.Y, yaw, lone.Item2));
                 }
+            }
+        }
+
+        /// <summary>
+        /// The brush along the dry washes' banks (Landscape.Wash): desert broom and creosote half as big again as on the
+        /// flats, thick at the sand's edge and thinning out over a dozen metres, with small trees among them, a third at
+        /// the edge (on page 8 mesquite, the cottonwood's crown kept low; elsewhere the open land's tree). From above
+        /// they line each wash dark on both sides, as washes are seen across the Sonoran desert. Each try is a point
+        /// anywhere in the cell taken straight across to the middle of the nearest wash, so they fall evenly along the
+        /// washes, about one to every 7 m of each bank by the road, fewer out to 500 m. (Kept by chance
+        /// from tries anywhere, one in twenty fell on a bank, and twice as thick there read as no more than the flats
+        /// round them from page 8's high camera; preview, 16 Dec 2026.)
+        /// </summary>
+        private void WashBrush(int cu, int cv)
+        {
+            float sec = Landscape.Section;
+            for (int k = 0; k < 180; k++)
+            {
+                var g = new Vector2((cu + H(cu, cv, 9000 + k)) * sec, (cv + H(cu, cv, 9400 + k)) * sec);
+                var w = _land.WashMiddle(ref g);
+                if (w.W < 1f) continue;                                    // not running here
+                float a = _def.WashAngleDeg * MathX.Deg2Rad, side = H(cu, cv, 9800 + k) < 0.5f ? -1f : 1f;
+                float r = H(cu, cv, 10200 + k);
+                g += new Vector2(-MathF.Sin(a), MathF.Cos(a)) * side * (w.W + 0.6f + 11f * r * r);
+                var p = _land.FromGrid(g.X, g.Y);
+                float bed = _land.Wash(p.X, p.Y, out float bank);
+                if (bed > 0.3f || bank < 0.15f) continue;
+                float off = _land.OffRoad(p.X, p.Y);
+                if (H(cu, cv, 10600 + k) > 1f - MathX.SmoothStep(60f, 500f, off)) continue;
+                if (!Grows(p.X, p.Y, 18f) || _land.Cleared(p.X, p.Y) || _land.FieldAt(p.X, p.Y).Crop == Crop.RedDirt) continue;
+                bool tree = H(cu, cv, 11000 + k) < 0.35f * (1f - r);
+                var t = _def.Saguaros ? ("tree_cottonwood", 0.3f) : OpenTree(_def.Style, 0.5f);
+                Pieces.Add(tree ? new ScenePiece(t.Item1, p.X, p.Y, _rng.Range(0f, 360f), t.Item2 * _rng.Range(0.75f, 1.15f))
+                                : new ScenePiece("bush", p.X, p.Y, _rng.Range(0f, 360f), _rng.Range(1.1f, 2.1f)));
             }
         }
 

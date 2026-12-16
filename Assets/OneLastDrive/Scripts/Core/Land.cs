@@ -110,6 +110,10 @@ namespace OneLastDrive.Core
         // River): its banks at ChannelTop, metres, the city's own level, and wherever the road is below them a level
         // concrete bed beside it and concrete walls up to the banks (Landscape.ChannelDepth). Both 0: none.
         public float ChannelFrom, ChannelTo, ChannelTop;
+        // The desert's dry washes (pages 7 and 8): sand beds a few metres wide meandering across the flats about
+        // WashSpacing metres apart, running WashAngleDeg from the grid's u axis (across the road), the brush thick along
+        // their banks (Landscape.Wash). 0: none.
+        public float WashSpacing, WashAngleDeg;
     }
 
     /// <summary>
@@ -849,6 +853,76 @@ namespace OneLastDrive.Core
         /// </summary>
         public Vector4 Cap() => _scarp
             ? new Vector4(_scarpHi, CapBand * (_scarpHi - _scarpLo), _scarpLo, Def.ScarpFacing * MathX.Pi / 180f) : Vector4.Zero;
+
+        /// <summary>
+        /// The desert's dry washes (LandDef.WashSpacing): sand beds 1 to 14 m wide, meandering across the flats a few
+        /// hundred metres apart, each running a kilometre or so before it sinks into the flat; none on the rock. How much
+        /// of a bed is at a point, 0..1, and in <paramref name="bank"/> how near its banks are, 0..1, where the brush grows
+        /// thick (Scenery.DesertPlants) and the ground's painted scrub too. ComicGroundPaint.cginc's OLD_Wash is the same
+        /// sum. (From page 8's high camera the floor was one even orange sheet dotted evenly with bushes, preview, 16 Dec
+        /// 2026: the owner, 14 Dec 2026, "Don't miss the details of each asset".)
+        /// </summary>
+        public float Wash(float x, float z, out float bank)
+        {
+            bank = 0f;
+            if (Def.WashSpacing <= 0f) return 0f;
+            var w = WashAt(ToGrid(x, z), Def.WashSpacing, Def.WashAngleDeg * MathX.Deg2Rad, Def.Seed);
+            float rock = 1f - MathX.SmoothStep(0.2f, 0.6f, Rock(x, z));
+            bank = w.Y * rock;
+            return w.X * rock;
+        }
+
+        /// <summary>The ground shader's washes (_OLD_LandWash): x, y their run's direction on the grid, z the spacing
+        /// (0: none), w the seed.</summary>
+        public Vector4 WashParams()
+        {
+            float a = Def.WashAngleDeg * MathX.Deg2Rad;
+            return Def.WashSpacing > 0f ? new Vector4(MathF.Cos(a), MathF.Sin(a), Def.WashSpacing, Def.Seed) : Vector4.Zero;
+        }
+
+        /// <summary>
+        /// A wash at grid point <paramref name="g"/> (OLD_Wash): x the bed, y the banks, z metres from its middle across
+        /// (signed), w its bed's half width. Across the washes they lie a spacing apart, swayed together by a noise 600 m
+        /// long, then each meanders on its own (noises 150 m and 40 m long, salted by which wash it is), its banks ragged
+        /// every few metres, each side its own. Along each, its width (1 to 14 m) and whether it runs at all change by
+        /// noises of its own. (With one sway for all, 260 m long, they ran side by side, smooth and even in width: from page 8's high
+        /// camera they read as dirt roads; preview, 16 Dec 2026.)
+        /// </summary>
+        public static Vector4 WashAt(Vector2 g, float spacing, float angle, float seed)
+        {
+            float ca = MathF.Cos(angle), sa = MathF.Sin(angle);
+            float u = (-g.X * sa + g.Y * ca) / spacing, v = g.X * ca + g.Y * sa;      // across them in spacings, along them in metres
+            float t0 = u + 0.7f * (ValueNoise(v / 600f + seed * 1.3f, u * 0.3f) - 0.5f);
+            float idx = MathF.Floor(t0 + 0.5f);
+            // Its own meanders: at most 0.27 of a spacing, so the bank never reaches where the next wash takes over.
+            float wig = 0.44f * (ValueNoise(v / 150f + 5.1f, idx * 3.7f) - 0.5f) + 0.1f * (ValueNoise(v / 40f + 9.2f, idx * 5.3f) - 0.5f);
+            float across = (t0 - idx - wig) * spacing;
+            float run = MathX.SmoothStep(0.3f, 0.5f, ValueNoise(v / 900f + 7.3f, idx * 2.1f + 3.9f));
+            float side = across > 0f ? 7f : 0f;
+            float rag = 1.6f * (ValueNoise(v / 14f + 4.4f, idx * 2.9f + side) - 0.5f) + 0.6f * (ValueNoise(v / 4.5f + 2.2f, idx * 3.1f + side) - 0.5f);
+            // (Its noises sharpened: plain, they sat near their middles, and every bed was 6 or 7 m wide all along.)
+            float hw = (0.8f + 4.5f * MathX.SmoothStep(0.3f, 0.7f, ValueNoise(v / 380f + 2.7f, idx * 1.7f + 0.5f))
+                      + 2.5f * MathX.SmoothStep(0.3f, 0.7f, ValueNoise(v / 110f + 6.1f, idx * 4.3f)) + rag) * run;
+            float a = MathF.Abs(across);
+            float bed = (1f - MathX.SmoothStep(hw - 0.5f, hw + 0.5f, a)) * MathX.SmoothStep(0.2f, 0.6f, run);
+            float bank = run * (1f - MathX.SmoothStep(hw + 1f, hw + 14f, a)) * (1f - bed);
+            return new Vector4(bed, bank, across, hw);
+        }
+
+        /// <summary>The wash nearest grid point <paramref name="g"/>: the point on its middle line straight across from
+        /// it, and that wash (WashAt) there. Two steps across, as the meanders turn it off the run.</summary>
+        public Vector4 WashMiddle(ref Vector2 g)
+        {
+            float a = Def.WashAngleDeg * MathX.Deg2Rad;
+            var acrossD = new Vector2(-MathF.Sin(a), MathF.Cos(a));
+            var w = WashAt(g, Def.WashSpacing, a, Def.Seed);
+            for (int i = 0; i < 2; i++)
+            {
+                g -= acrossD * w.Z;
+                w = WashAt(g, Def.WashSpacing, a, Def.Seed);
+            }
+            return w;
+        }
 
         /// <summary>
         /// An escarpment's face, 0..1: from its rim to the foot of its lower slopes, rough ground and rock. It is wherever
