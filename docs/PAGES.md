@@ -52,7 +52,9 @@ while the player keeps driving. There are no shots during the Panel Run.
 
 A long lens or a trackside camera is placed as its shot starts (`ShotCamera.Spot`). It rises until it sees the car over
 the land and the props on it from anywhere across the road, out to the verges, that the car will drive in the shot at
-its speed. Props are met exactly, and a post or sign under a metre across is let be. It closes in on a far car, showing
+its speed. Props are met exactly, and a post or sign under a metre across is let be. A long lens also sees over the
+verges' tall grass, 1.4 m of it from 0.5 to 5 m past the shoulders, while the car is on the road: across page 6's
+switchbacks the grass hid all of the car but its roof (LEARNINGS G124). It closes in on a far car, showing
 at most `ShotDef.Frame` of height at it: 10 m by default, the car about a fifth of the frame's height. Page 2's river
 shot and page 5's forecourt show 22 m, to keep the scene round the car; page 9's last bend shows 14 m, to keep the
 Prelate rolling beyond the car.

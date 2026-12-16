@@ -1364,6 +1364,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![Before (left) and after G123 (right): page 7's chase at 1,220 m (top) and 300 m (bottom), brightened two times](previews/p7_side_streets.jpg)
 
+**G124. Page 6's long lens saw the car's roof over the verge grass (16 Dec 2026).**
+- *What:* page 6's long lens on the switchbacks (3,700 m), rendered in the preview as the game poses it: a cedar in the foreground, and the car on the leg above showed only its roof and headlamps over a bank of tall prairie grass.
+- *Why:* `ShotCamera.Spot` raises a fixed camera until its line to the car clears the land and the props, but not the scenery. The long lens stands on the road ahead, 1.6 m up, and on the switchbacks that is the leg below, so the line ran up the slope through both legs' verges, whose tall grass stands 0.8 to 3 m past the shoulders and over a metre high. `EveryShotSeesTheCar` passed, because it checks the same land and props.
+- *Fix:* for a long lens, `Spot` counts 1.4 m of grass from 0.5 to 5 m past the shoulders, for the car anywhere on the road (not out on the verges, where the grass hides its wheels from any camera). Page 6's lens now stands 27 m over the leg below and looks down on the car on the road above, the shield and the grass beside it. Page 3's lens, on a straight road, is where it was.
+- *Rule:* a camera's sight check has to count what grows by the road as well as what the sim knows about. Look at each authored shot as the game poses it, not only the chase.
+- *Covers:* the long lenses on pages 3 and 6. Seen in the preview: both, at half way through. The sims: 147 of 147. Not run in Unity.
+
+![Before (left) and after G124 (right): page 6's long lens at 3,700 m, brightened 1.8 times](previews/p6_long_lens.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

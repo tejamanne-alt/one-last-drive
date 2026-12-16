@@ -16,6 +16,7 @@ namespace OneLastDrive.Core
         /// <summary>The line to the car is checked from this far off it: a wall the car's nose is up against hides it from
         /// any camera beyond (page 3's toll, the last frames before the car breaks through).</summary>
         public const float Near = 6f;
+        private const float Grass = 1.4f;   // the verges' tall grass, as a long lens sees it (Spot)
 
         /// <summary>
         /// Shots whose camera stands ahead of the car or at a fixed spot cut in and out. Eased along a line from behind the
@@ -47,11 +48,23 @@ namespace OneLastDrive.Core
             var near = sim.NearbyObstacles(0.5f * (lo + hi), 0.5f * (hi - lo) + 30f);
             // The car's road through the shot every 6 m, in five lanes out to the verges (page 3's robot went round the
             // barricade 9 m off the middle).
-            float need = eye.Y, wide = main.HalfWidth + main.Shoulder + 4f;
+            float need = eye.Y, edge = main.HalfWidth + main.Shoulder, wide = edge + 4f;
+            // A long lens stands low, on the road: it sees the car on the road over the verges' tall grass too, which
+            // stands 0.8 to 3 m past the shoulders and over a metre high. Across page 6's switchbacks, from the lower leg
+            // to the car on the one above, it hid all of the car but its roof (preview, 16 Dec 2026). (Not for the car on
+            // the verge, in the outer lanes: the grass would hide its wheels from any camera.)
+            Func<float, float, float> seen = land;
+            if (sh.Kind == ShotKind.LongLens)
+            {
+                int hint = -1;
+                seen = (x, z) => land(x, z) + (main.Project(new Vector2(x, z), ref hint, out _, out float d)
+                                               && MathX.Abs(d) > edge + 0.5f && MathX.Abs(d) < edge + 5f ? Grass : 0f);
+            }
             int steps = 2 + (int)(run / 6f);
             for (int i = 0; i <= steps; i++)
                 for (int lane = -2; lane <= 2; lane++)
-                    need = MathX.Max(need, Needed(main.WorldAt(mainS + run * i / steps, wide * lane / 2f, 0.7f), eye, land, near, Clear));
+                    need = MathX.Max(need, Needed(main.WorldAt(mainS + run * i / steps, wide * lane / 2f, 0.7f), eye,
+                                                  lane * lane <= 1 ? seen : land, near, Clear));
             eye.Y = MathX.Min(need, eye.Y + 60f);
             return eye;
         }
