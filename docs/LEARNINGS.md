@@ -1346,6 +1346,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![Before (left) and after G121 (right): page 8's crane at 1,500 m, the bottom right of the frame](previews/crane_near_scrub.jpg)
 
+**G122. Page 7's lanes opened onto a bare lot at every corner (16 Dec 2026).**
+- *What:* page 7's chase at night, brightened: at the first corner (205 m) the walls of adobe stopped well short of the bend on both sides, and the car turned past a bare pale lot 70 m across with one house standing in it. At 300 m the right side was an empty lot out to the town's back rows. From the high camera the lanes were two rows with gaps at every turn.
+- *Why:* `Level07OldTown.Walls` laid its buildings door to door at a fixed offset, by the lane's metres, and skipped any whose stretch of lane turned 0.15 rad within 26 m, so as not to stand one at an angle across a bend. Every one of the lanes' right-angle corners lost 30 to 50 m of each wall. Some straights also came out half empty, where the buildings' widths and the bends fell badly.
+- *Fix:* each straight's row runs along its own line round the lanes' corners, as a town's does. On a corner's outside it runs on to where its face meets the next leg's, and that leg's row begins there; on the inside it ends while its fronts are still clear of the other leg's lane. A row's buildings are spread evenly from end to end, square to their own leg, and none is laid over another (`Footprint`). The break's wider bends (40 to 50 m) are drift bends: there the rows still stop 20 m short. With the rows run on round them, the robot slid into the fronts on their outside and spent 7.8 s sideways, under the 8 s `EveryRoadCanBeDriftedThrough` asks (9.3 s before; 8.6 s now). Old Town's lanes and break have 316 buildings, 262 before.
+- *Rule:* a town's corner is built, not left as a gap; turn the rows round it on their own lines. Leave room only where a car is meant to slide.
+- *Covers:* page 7's lanes, the break and the panel's houses. Seen in the preview: page 7's chase at 205, 212, 300, 393 and 1,220 m and its high shot at 300 m. The sims: 147 of 147. Not run in Unity.
+
+![Before (left) and after G122 (right): page 7's chase at 205 m (top) and 300 m (bottom), brightened two times](previews/p7_lane_corners.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

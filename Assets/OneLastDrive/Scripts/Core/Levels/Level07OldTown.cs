@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 
 namespace OneLastDrive.Core.Levels
@@ -91,6 +92,7 @@ namespace OneLastDrive.Core.Levels
             // A truck stands in a side street off the middle of each lane (the script: "from trucks on the main roads"), its
             // lamp sweeping across the lane and along it; a wall's shadow lies either side of it on the far side, inside
             // the beam's reach: the place to stop. The lane is walled on both sides but for the side streets.
+            var placed = new List<Footprint>();
             var lamps = new[] { (302f, 1f), (514f, -1f), (736f, 1f), (968f, -1f), (1213f, 1f), (1450f, -1f), (1640f, 1f) };
             for (int i = 0; i < lamps.Length; i++)
             {
@@ -101,7 +103,7 @@ namespace OneLastDrive.Core.Levels
                 def.Shadows.Add(new Vector3(s - 22f, -side * 2.2f, 5f));
                 def.Shadows.Add(new Vector3(s + 22f, -side * 2.2f, 5f));
             }
-            Walls(k, def, 0f, 1800f, lamps);
+            Walls(k, def, placed, 0f, 1800f, lamps);
             k.Horde(ZombieType.Shambler, 420, -6f, 4, 4f, false);
             k.Horde(ZombieType.Shambler, 1100, 6f, 4, 4f, false);
             k.Pickup(PickupKind.Scrap, 800, 0f, 10f);
@@ -124,9 +126,9 @@ namespace OneLastDrive.Core.Levels
             k.Horde(ZombieType.Runner, 2900, 0f, 4, 5f);
 
             // ---------------- the end: frame 7, the adobe walls on the far side
-            Walls(k, def, 1800f, 2600f, new[] { (GarageS, -1f) });
+            Walls(k, def, placed, 1800f, 2600f, new[] { (GarageS, -1f) });
             // (Adobe houses with yards between, as frame 7: the two-storey fronts stood over the Sandias; 1 Dec 2026.)
-            Walls(k, def, PanelStart - 120f, End + 40f, null, 1f, true);
+            Walls(k, def, placed, PanelStart - 120f, End + 40f, null, 1f, true);
             def.Panel = new PanelRunDef
             {
                 StartS = PanelStart,
@@ -151,30 +153,120 @@ namespace OneLastDrive.Core.Levels
         }
 
         /// <summary>
-        /// Lines a stretch of road with Old Town's adobe, fronts 6.5 m off the road's middle, door to door, leaving the
-        /// bends clear and a side street at each lamp: the owner's adobe house and blue-doored wall between the kit's
-        /// shops under their portals, two-storey blocks over terraces and casitas, each side in its own order.
+        /// Lines a stretch of road with Old Town's adobe, fronts 6.5 m off the road's middle, door to door, and a side
+        /// street at each lamp: the owner's adobe house and blue-doored wall between the kit's shops under their portals,
+        /// two-storey blocks over terraces and casitas, each side in its own order. Each straight's rows run along its own
+        /// line round the lanes' corners, as a town's do: on a corner's outside on to the corner, where the next leg's
+        /// row begins; on its inside until a front would stand in the next leg's lane. Short of a wider bend, a drift's,
+        /// they stop 20 m off, leaving the slide room. A row's buildings are spread evenly from end to end. (They stopped
+        /// 26 m short of every bend, and each of the lanes' corners opened onto a bare lot 70 m across; preview, page 7 at
+        /// 205 m, 16 Dec 2026.)
         /// </summary>
+        /// <param name="placed">The fronts already laid, by an earlier stretch: none is laid over another.</param>
         /// <param name="low">Only adobe houses, a yard's width between them, so the mountains show over and between.</param>
-        private static void Walls(LevelKit k, LevelDef def, float from, float to, (float s, float side)[] gaps, float only = 0f, bool low = false)
+        private static void Walls(LevelKit k, LevelDef def, List<Footprint> placed, float from, float to,
+                                  (float s, float side)[] gaps, float only = 0f, bool low = false)
         {
+            const float Face = 6.5f, Room = 20f;
             var main = def.Track.Main;
+            float clear = main.BoundsHalfWidth + 0.25f;
+            int hint = -1;
+            float Off(Vector2 p) => main.Project(p, ref hint, out _, out float d) ? MathX.Abs(d) : float.MaxValue;
+            Vector2 At(float s) { var w = main.WorldAt(s, 0f); return new Vector2(w.X, w.Z); }
+
+            // Whether the lane turns a corner between s0 and s1 (a radius under 25 m): the bot slid into the fronts on the
+            // outside of the break's 40 to 50 m bends, losing a sixth of its time sideways (sim, 16 Dec 2026).
+            bool Sharp(float s0, float s1)
+            {
+                for (float s = s0; s < s1; s += 0.5f) if (MathX.Abs(main.Sample(s).Curvature) > 0.04f) return true;
+                return false;
+            }
+            // The straights (where the lane doesn't bend) within the stretch.
+            var runs = new List<(float a, float b)>();
+            for (float s = from; s < to;)
+            {
+                while (s < to && MathX.Abs(main.Sample(s).Curvature) > 0.002f) s += 0.5f;
+                float a = s;
+                while (s < to && MathX.Abs(main.Sample(s).Curvature) <= 0.002f) s += 0.5f;
+                if (s - a > 4f) runs.Add((a, s));
+            }
             foreach (float side in new[] { -1f, 1f })
             {
                 if (only != 0f && side != only) continue;
                 int i = side < 0f ? 0 : 5;
-                for (float s = from + 8f; s < to;)
+                for (int r = 0; r < runs.Count; r++)
                 {
-                    // (The owner's two models alone, by turns, stood the length of the lanes until the Unity tour of
-                    // 14 Dec 2026 found one house repeated for two and a half kilometres.)
-                    string model = low ? "adobe_house" : Row[i++ % Row.Length];
-                    var size = RowSize[model];
-                    float turn = MathX.Abs(MathX.WrapAngle(main.Sample(MathX.Min(s + 26f, main.Length)).Yaw - main.Sample(MathX.Max(s - 26f, 0f)).Yaw));
-                    bool street = false;
-                    if (gaps != null) foreach (var g in gaps) street |= g.side == side && MathX.Abs(s - g.s) < 16f;
-                    if (turn < 0.15f && !street) k.Building(model, s, side * (6.5f + size.Y * 0.5f));
-                    s += size.X + (low ? 22f : 1.5f);
+                    var (a, b) = runs[r];
+                    var f = main.Sample((a + b) * 0.5f);
+                    Vector2 o = At(a), u = f.Tangent, right = f.Right, face = o + right * (side * Face);
+                    // Where this row's face line meets the next (or last) leg's: the corner a bend between them turns.
+                    float Corner(int other, bool ahead)
+                    {
+                        var g = main.Sample((runs[other].a + runs[other].b) * 0.5f);
+                        Vector2 q = At(ahead ? runs[other].a : runs[other].b) + g.Right * (side * Face);
+                        float c = MathX.Cross(u, g.Tangent);
+                        return MathX.Abs(c) < 1e-3f ? (ahead ? b - a : 0f) : MathX.Cross(q - face, g.Tangent) / c;
+                    }
+                    Footprint At2(float t, string m) =>
+                        new Footprint(face + u * (t + RowSize[m].X * 0.5f) + right * (side * RowSize[m].Y * 0.5f), u, RowSize[m].X * 0.5f, RowSize[m].Y * 0.5f);
+                    // A lane's corner the rows turn; a wider bend is a drift's, and they stop short of it.
+                    bool lastBend = r > 0 && a - runs[r - 1].b < 80f, nextBend = r + 1 < runs.Count && runs[r + 1].a - b < 80f;
+                    float t0 = lastBend ? (Sharp(runs[r - 1].b, a) ? Corner(r - 1, false) : Room) : a < 1f ? 8f : 0f;
+                    float t1 = nextBend ? (Sharp(b, runs[r + 1].a) ? Corner(r + 1, true) : b - a - Room) : b - a;
+                    // Inside a corner the faces meet in the lane: the row ends while its front is clear of it, and
+                    // begins past the last leg's corner building.
+                    while (t1 > b - a && Off(face + u * t1) < clear) t1 -= 0.25f;
+                    while (t0 < 0f && Off(face + u * t0) < clear) t0 += 0.25f;
+                    string first = low ? "adobe_house" : Row[i % Row.Length];
+                    while (t0 < t1 && placed.Exists(p => p.Overlaps(At2(t0, first)))) t0 += 0.5f;
+
+                    // The row's models in its order, as many as fit, and the spare length shared between the gaps.
+                    var models = new List<string>();
+                    float used = 0f, gap = low ? 22f : 1.5f;
+                    for (int j = i; ; j++)
+                    {
+                        string m = low ? "adobe_house" : Row[j % Row.Length];
+                        float w = RowSize[m].X;
+                        if (used + w + (models.Count > 0 ? gap : 0f) > t1 - t0) break;
+                        used += w + (models.Count > 0 ? gap : 0f);
+                        models.Add(m);
+                    }
+                    i += models.Count;
+                    if (!low && models.Count > 1) gap += (t1 - t0 - used) / (models.Count - 1);
+                    float t = t0;
+                    foreach (string m in models)
+                    {
+                        var size = RowSize[m];
+                        var fp = At2(t, m);
+                        Vector2 c = fp.C;
+                        t += size.X + gap;
+                        main.Project(c, ref hint, out float sc, out float dc);
+                        bool street = false;
+                        if (gaps != null) foreach (var g in gaps) street |= g.side == side && MathX.Abs(sc - g.s) < 16f;
+                        if (street || placed.Exists(p => p.Overlaps(fp)) || Off(face + u * (t - gap - size.X)) < clear || Off(face + u * (t - gap)) < clear) continue;
+                        placed.Add(fp);
+                        // Facing the road, as LevelKit.Building turns one, but square to its own leg.
+                        float yaw = (MathX.YawOf(u) - main.Sample(sc).Yaw) * MathX.Rad2Deg + (side > 0f ? -90f : 90f);
+                        k.Prop(m, sc, dc, MathX.WrapAngle(yaw * MathX.Deg2Rad) * MathX.Rad2Deg, true);
+                    }
                 }
+            }
+        }
+
+        /// <summary>A building's footprint on the ground: its middle, its frontage's direction and half sizes.</summary>
+        private readonly struct Footprint
+        {
+            private readonly Vector2 _c, _u;
+            private readonly float _hw, _hd;
+            public Footprint(Vector2 c, Vector2 u, float hw, float hd) { _c = c; _u = u; _hw = hw; _hd = hd; }
+            public Vector2 C => _c;
+            private float Reach(Vector2 axis) => _hw * MathX.Abs(Vector2.Dot(_u, axis)) + _hd * MathX.Abs(MathX.Cross(_u, axis));
+            /// <summary>Whether two footprints overlap (more than a few centimetres): none of their sides parts them.</summary>
+            public bool Overlaps(in Footprint o)
+            {
+                foreach (var axis in new[] { _u, new Vector2(-_u.Y, _u.X), o._u, new Vector2(-o._u.Y, o._u.X) })
+                    if (MathX.Abs(Vector2.Dot(o._c - _c, axis)) >= Reach(axis) + o.Reach(axis) - 0.05f) return false;
+                return true;
             }
         }
 
@@ -184,7 +276,7 @@ namespace OneLastDrive.Core.Levels
             "adobe_house", "adobe_portal", "adobe_wall", "adobe_block", "adobe_casita_rose", "adobe_wall", "adobe_portal",
             "adobe_house", "adobe_wall", "adobe_casita", "adobe_block", "adobe_wall",
         };
-        private static readonly System.Collections.Generic.Dictionary<string, Vector2> RowSize = new System.Collections.Generic.Dictionary<string, Vector2>
+        private static readonly Dictionary<string, Vector2> RowSize = new Dictionary<string, Vector2>
         {
             { "adobe_house", new Vector2(10.5f, 6.3f) }, { "adobe_wall", new Vector2(10f, 1.2f) },
             { "adobe_portal", new Vector2(17.7f, 14.6f) }, { "adobe_block", new Vector2(14.25f, 13.36f) },

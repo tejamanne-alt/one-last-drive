@@ -472,6 +472,10 @@ tests, not played). The chase camera; the Stallion.
     is at 0.6 across, its wheels 0.18 up.
 - **Old Town is adobe** (the owner's models, 2 Dec 2026): the lanes lined with adobe houses and walls with blue doors by turns, the panel's houses with yards between, the town behind in adobe (`Towns.cs`, for any desert town), and the locked garage's front with its blue double doors (`old_town_garage`), a workshop running 9 m back behind it
   (`old_town_garage_back`, 15 Dec 2026: alone, the front was a wall on an empty lot).
+- **The lanes' corners are built** (`Walls`, 16 Dec 2026): each straight's row runs on along its own line round the
+  lanes' right-angle corners, to where it meets the next leg's on the outside, and on the inside until its fronts would
+  stand in the other leg's lane. The rows stopped short of every bend, and each corner opened onto a bare lot. The
+  break's wider bends are left 20 m clear either side, for the drift (LEARNINGS G122). Not run in Unity.
 - **The town behind the lanes** is 160 m deep, as the other towns are, so a back street runs 96 m out each side with a
   row of adobe houses facing it from both sides, a juniper in one yard in three and now and then a cottonwood. At 110 m
   it had no back street, and the lanes' gaps and the high shots looked out over empty lots (preview, 15 Dec 2026).
