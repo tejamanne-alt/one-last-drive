@@ -391,6 +391,57 @@ public class PlaythroughTests
         Assert.True(shots > 0);
     }
 
+    [Theory]
+    [InlineData(3)]
+    [InlineData(6)]
+    public void LongLensSeesTheDeadWhole(int n)
+    {
+        // A long lens on the road ahead sees the dead between it and the car, and its frame is only a few degrees tall: a
+        // walker near the lens stands across the frame's foot as a big head and shoulders, cut off at the chest (Unity
+        // lens133, page 3's horde 36 to 52 m from the lens, 16 Dec 2026). Every horde on the road, anywhere it can spawn
+        // (half its radius across, 1.6 times along), is either whole in the frame or wholly under it, for the robot's
+        // speed and a car boosting flat out, until the shot is over. (Phone frames are 2.17 times as wide as tall.)
+        var def = LevelRegistry.Build(n);
+        var land = new Landscape(def);
+        var sim = new LevelSim(def, LevelRegistry.StartRun(n));
+        var main = sim.Track.Main;
+        var up = System.Numerics.Vector3.UnitY;
+        foreach (var sh in def.Shots)
+        {
+            if (sh.Kind != ShotKind.LongLens) continue;
+            foreach (float speed in new[] { 33f, 70f })
+            {
+                var spot = ShotCamera.Spot(sim, sh, sh.MainS, speed, land.Height);
+                for (float t = 0f; t < sh.Seconds; t += 1f / 30f)
+                {
+                    var car = main.WorldAt(sh.MainS + speed * t, 0f, 0f);
+                    if (ShotCamera.Over(sh, spot, car)) break;
+                    ShotCamera.Pose(sh, spot, t / sh.Seconds, car, 0f, out var eye, out var look, out float fov);
+                    var fwd = System.Numerics.Vector3.Normalize(look - eye);
+                    var right = System.Numerics.Vector3.Normalize(System.Numerics.Vector3.Cross(up, fwd));
+                    var camUp = System.Numerics.Vector3.Cross(fwd, right);
+                    float half = MathF.Tan(0.5f * fov * MathX.Deg2Rad);
+                    foreach (var g in def.Zombies)
+                    {
+                        if (g.Path != 0 || !g.OnRoad) continue;
+                        for (int i = -1; i <= 1; i++)
+                        for (int j = -1; j <= 1; j++)
+                        {
+                            float d = MathX.Clamp(g.D + j * g.Radius, -main.HalfWidth - 1.5f, main.HalfWidth + 1.5f);
+                            var feet = main.WorldAt(g.S + i * 1.6f * g.Radius, d, 0f) - eye;
+                            var head = feet + up * 1.7f;
+                            float z = System.Numerics.Vector3.Dot(feet, fwd);
+                            if (z < 1f || MathF.Abs(System.Numerics.Vector3.Dot(feet, right) / z) > 2.17f * half) continue;
+                            float yf = System.Numerics.Vector3.Dot(feet, camUp) / z, yh = System.Numerics.Vector3.Dot(head, camUp) / System.Numerics.Vector3.Dot(head, fwd);
+                            Assert.False(yf < -half && yh > -half,
+                                $"page {n} long lens at {sh.MainS:0}, {speed} m/s, {t:0.0} s: the horde at {g.S:0} m stands cut by the frame's foot ({z:0} m from the lens)");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private static bool Blocks(VehicleBody b, System.Numerics.Vector2 xz, float y) =>
         y < b.Position.Y + b.Spec.Height && y > b.Position.Y - 0.5f && new Obb(b.Pos2, b.Yaw, b.Spec.Width * 0.5f, b.Spec.Length * 0.5f).Contains(xz);
 
