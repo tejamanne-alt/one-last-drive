@@ -60,6 +60,7 @@ REQUIRED = {
     "grass_tuft": ["Leaves"],                                          # whole to its 70 m reach (r66_trees.grass_run)
     "prairie_grass": ["Leaves", "Leaves.LOD2"],
     "grass_tuft_prairie": ["Leaves"],
+    "grass_bunch_desert": ["Leaves"],
     "tree_cottonwood": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],
     "tree_dead": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],
     "tree_cedar": ["Body", "Leaves", "Body.LOD1", "Leaves.LOD1", "Leaves.LOD2"],

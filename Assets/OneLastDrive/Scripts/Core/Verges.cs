@@ -24,8 +24,9 @@ namespace OneLastDrive.Core
     {
         /// <summary>The verge's tall grass and short grass for the land's style.</summary>
         public static string Tall(LandStyle style) => style == LandStyle.RedPlains ? "prairie_grass" : style == LandStyle.Desert || style == LandStyle.Coast ? "bush" : "verge_grass";
-        public static string Short(LandStyle style) => style == LandStyle.Cornbelt ? "grass_tuft" : "grass_tuft_prairie";
-        public static bool IsShort(string model) => model == "grass_tuft" || model == "grass_tuft_prairie";
+        public static string Short(LandStyle style) =>
+            style == LandStyle.Cornbelt ? "grass_tuft" : style == LandStyle.Desert ? "grass_bunch_desert" : "grass_tuft_prairie";
+        public static bool IsShort(string model) => model == "grass_tuft" || model == "grass_tuft_prairie" || model == "grass_bunch_desert";
         /// <summary>The desert's cobble (a third of a metre to three-quarters across), drawn only near the camera.</summary>
         public const string Stone = "rock_cobble";
         /// <summary>How far off the verge's near-only pieces are drawn (SceneryView, High tier): the short grass, the cobbles.</summary>
@@ -52,7 +53,7 @@ namespace OneLastDrive.Core
             var across = new RoadIndex(def.Track, true);   // a tight bend's other leg (RoadIndex.Across)
             int open = def.Land != null ? def.Land.OpenSide : 0;   // a side-on camera's side: only the short grass there
             bool desert = style == LandStyle.Desert, scrub = desert || style == LandStyle.Coast;   // scrub, not a wall of grass
-            float tallStep = scrub ? 7f : 2.4f, tallGap = scrub ? 0.45f : 0.15f, shortCover = desert ? 0.5f : 1f;
+            float tallStep = scrub ? 7f : 2.4f, tallGap = scrub ? 0.45f : 0.15f;
             bool Clear(Vector3 w)
             {
                 if (land.TownAt(w.X, w.Z) > 0.05f || land.Cleared(w.X, w.Z)) return false;   // (a farm's lawn, drive or yard)
@@ -123,7 +124,12 @@ namespace OneLastDrive.Core
                         float drift = MathX.SmoothStep(0.28f, 0.72f, (Noise.Value2D(w.X * 0.085f, w.Z * 0.085f, 53)
                                                                       + 0.35f * Noise.Value2D(w.X * 0.33f, w.Z * 0.33f, 59)) * 0.37f + 0.5f);
                         float height = 1f - MathX.SmoothStep(0.2f * reach, reach, out_);
-                        if (keep > (1f - MathX.SmoothStep(0.6f * reach, reach, out_)) * MathX.Lerp(0.2f, 0.95f, drift) * shortCover) continue;
+                        // The desert's grass stands in bunches (grass_bunch_desert) a few metres apart between the scrub, each
+                        // near full height: Oklahoma's 2 m patches of sod, in drifts as a grassland's are, overlapped into
+                        // pale straw strips beside page 8's road, flat from the chase camera, mats on the dirt (preview,
+                        // 16 Dec 2026).
+                        float cover = desert ? MathX.Lerp(0.1f, 0.3f, drift) : MathX.Lerp(0.2f, 0.95f, drift);
+                        if (keep > (1f - MathX.SmoothStep(0.6f * reach, reach, out_)) * cover) continue;
                         if (!Clear(w) || across.Across(w.X, w.Z, d)) continue;
                         // On a side-on camera's side, mown for 3 m past the shoulder and, beyond, under the camera's sight
                         // of the asphalt's edge (SideRig: 1.4 m up, 21 m out from the car, so 20 m from a wheel at the
@@ -136,7 +142,7 @@ namespace OneLastDrive.Core
                         // shorter than a third: shorter outward as well, as seen from the road, it was a third high at
                         // most, and from page 2's crane the patches stood as small dark clods (preview, 16 Dec 2026).
                         float under = side == open ? MathF.Min(1f, 1.4f * (MathF.Abs(d) - main.HalfWidth) / 20f / 0.9f) : 1f;
-                        scale *= (side == open ? 1f : MathX.Lerp(0.45f, 1f, height)) * MathX.Lerp(0.6f, 1.1f, drift) * under;
+                        scale *= (side == open ? 1f : MathX.Lerp(desert ? 0.8f : 0.45f, 1f, height)) * MathX.Lerp(desert ? 0.85f : 0.6f, 1.1f, drift) * under;
                         if (side == open && scale < 0.35f) continue;
                         if (!Bridged(s)) pieces.Add(new ScenePiece(low, w.X, w.Z, yaw, scale));
                     }

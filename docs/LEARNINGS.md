@@ -1328,6 +1328,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![Before (left) and after G119 (right): page 9's crane at 2,600 m, and the house from 18 m](previews/stucco_court.jpg)
 
+**G120. The desert's grass lay beside the road as pale straw mats (16 Dec 2026).**
+- *What:* page 8's chase at 1,500 m: pale cream strips lay on the red dirt either side of the road, each a few metres long and ankle high, like doormats or straw spilled from a truck.
+- *Why:* the desert's short grass was Oklahoma's (`grass_tuft_prairie`): a 2 m by 1.6 m patch of fourteen tufts, laid in drifts as a grassland's verge is, so the patches overlapped. Seen from the chase camera, a patch that wide and that low is a line; thinning the drifts alone left them as shorter lines.
+- *Fix:* the desert has its own (`grass_bunch_desert`, `r66_trees.py`): one bunch of straw-dry bunchgrass with a little blue grama at its foot, three tufts about 0.8 m high, 12 triangles (the patch has 56). `Verges.Plan` scatters them a few metres apart, not in drifts, each near full height. The drawing reach is `Verges.NearReach` for every near-only piece, so `SceneryView` needs no list of them.
+- *Rule:* a plant model sized for one landscape's ground cover is not another landscape's. Judge ground cover from the chase camera's height: a model much wider than it is tall reads as a flat strip there, however it looks up close.
+- *Covers:* pages 7 and 8 (`LandStyle.Desert`). Seen in the preview: page 8's chase and crane at 1,500 m, the bunch from 6 m. Within page 8's 70 m reach at 1,500 m: 147 bunches (1,800 triangles) in place of 212 patches (11,900). `verify_exports` 81/0, sims 147/147, compile check clean. Not yet seen in Unity: the bunches from the chase on pages 7 and 8, by day and under page 7's night sky.
+
+![Before (left) and after G120 (right): page 8's chase at 1,500 m, and its right verge](previews/desert_bunchgrass.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

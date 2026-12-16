@@ -195,7 +195,8 @@ loads for any kit. The oil slick lies flat at height 0 and the game lifts it 3 c
 `tree_cottonwood`, `tree_dead`, `tree_cedar` (an eastern red cedar, Oklahoma's: a narrow cone on one leader),
 `bush` (a roadside shrub), `corn_patch`, `verge_grass` (a 3 m run of an Illinois
 verge's grass and weeds, eight plants) and `grass_tuft` (a 2 m patch of the short grass between them, fourteen tufts
-about half a metre high), and Oklahoma's `prairie_grass` and `grass_tuft_prairie` (the same, of its range grasses),
+about half a metre high), Oklahoma's `prairie_grass` and `grass_tuft_prairie` (the same, of its range grasses), and
+the desert's `grass_bunch_desert` (one bunch of straw-dry bunchgrass, three tufts about 0.8 m high, 12 triangles),
 are grown, not built from parts: the trees' wood by space colonisation, sized by the pipe model, their foliage as
 alpha-cut cards. Their leaves, twigs, bark, corn plants and grasses are the owner's photographs (29 Nov 2026,
 `art/references/nature/` and the ground group's tufts): keyed off their magenta, the part-magenta edges pulled to the
@@ -217,7 +218,7 @@ creosote's dark olive (page 8's sun lit them as mustard pompoms; [LEARNINGS G86]
   see-through cards as a ray meets (at Cycles' default of 8 they came out as black blobs; [LEARNINGS G18](LEARNINGS.md)). `SceneryView` picks by distance (the
   whole model nearer than 14 of its heights, LOD1 to 45, LOD2 beyond; models under a thousand triangles whole,
   the grass, corn and bush, skip LOD1 and stay whole to 50 heights, so the grass runs are built without one). The
-  short tufts (`grass_tuft`, `grass_tuft_prairie`) have no LOD2 either: drawn only to 70 m, they stay whole to it
+  short tufts (`grass_tuft`, `grass_tuft_prairie`, `grass_bunch_desert`) have no LOD2 either: drawn only to 70 m, they stay whole to it
   ([LEARNINGS G97](LEARNINGS.md)). Nothing swaps outright: across a band 20%
   of the distance wide both versions draw and `ComicFoliage` dissolves the leaves of one into the other, pixel for
   pixel, shadows too; at its reach each plant fades out over the last fifth. The wood (`ComicToon`) changes at a

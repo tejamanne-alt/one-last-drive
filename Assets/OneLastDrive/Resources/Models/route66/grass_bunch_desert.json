@@ -1,0 +1,15 @@
+{
+  "name": "grass_bunch_desert",
+  "kit": "route66",
+  "display_name": "Desert Bunchgrass",
+  "size": [0.882, 0.817, 1.295],
+  "nodes": {
+    "Leaves": [0.0, 0.0, 0.0]
+  },
+  "triangles": 12,
+  "footprint": [0.9, 0.9],
+  "category": "vegetation",
+  "solid": false,
+  "texture": "grass_bunch_desert_color",
+  "method": "grown"
+}
