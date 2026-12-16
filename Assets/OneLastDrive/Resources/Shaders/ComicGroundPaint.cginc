@@ -805,9 +805,11 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     // ripples, a fingerprint over the field (preview, page 2 at 2,600 m, 15 Dec 2026).
     float alongRow = lerp(g.y, g.x, stackV);
     float acrossRow = lerp(g.x, g.y, stackV);
-    float pass = floor(acrossRow / (spacing * 12.0));
+    // (Not `pass`: a word Unity's compiler keeps for itself, so ComicGround failed to build from 15 Dec 2026 and every
+    // page's land fell back to ComicToon in the game; the checker's Unity build, 16 Dec 2026.)
+    float planterPass = floor(acrossRow / (spacing * 12.0));
     float wander = (OLD_ValueNoise(float2(alongRow / 60.0, acrossRow / 400.0)) - 0.5) * 1.2
-                 + (OLD_ValueNoise(float2(alongRow / 25.0, pass * 7.3)) - 0.5) * 0.25
+                 + (OLD_ValueNoise(float2(alongRow / 25.0, planterPass * 7.3)) - 0.5) * 0.25
                  + (OLD_ValueNoise(float2(alongRow / 3.0, acrossRow / spacing + 4.1)) - 0.5) * 0.08;
     float phase = acrossRow / spacing + wander;
     float fw = fwidth(phase);

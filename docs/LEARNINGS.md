@@ -1391,6 +1391,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![Before and after G126: page 5's side view at 1,500 m (top two), page 2's at 1,200 m (bottom two)](previews/road_edge_curtain.jpg)
 
+**G127. From G96 on, the land didn't build in Unity (16 Dec 2026).**
+- *What:* the checker's Unity build reported six errors in `ComicGround`: "syntax error: unexpected token 'pass'" in `ComicGroundPaint.cginc`. Every player log said ComicGround was missing or unsupported, and every page's land was drawn with the `ComicToon` fallback. So no ground shot taken in Unity on a build from G96 (1a82761) to G126 showed the real land.
+- *Why:* G96 named a local `pass` (a planter's pass of twelve rows). Unity's HLSL compiler keeps `pass` for its effect syntax. glslang takes it as a plain name, so `check_unity_shaders.py` and `check_ground.sh` passed.
+- *Fix:* the local is `planterPass`. `check_unity_shaders.py` now also fails any shader or include that declares a variable with a word Unity's compiler keeps (`pass`, `technique`, `compile`, `texture`, `sampler`, `point`, `line` and others). Run against G96's file, it fails it.
+- *Rule:* glslang passing is not Unity compiling. Name nothing in a shader after an effect-file keyword, and keep `check_unity_shaders.py` in every shader commit. When the checker reports a compile error, fix it before anything else: every Unity check after it is void.
+- *Covers:* the land on every page in Unity. `check_unity_shaders.py` and `check_ground.sh`: all pass. Not yet built in Unity: the checker's next build should log no ComicGround error and no fallback.
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

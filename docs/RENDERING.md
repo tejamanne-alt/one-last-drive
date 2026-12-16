@@ -427,5 +427,7 @@ They replace the painted clods, pebbles, straw and asphalt chips, which read as 
 stand-ins for Unity's include files (`tools/shaders/unity_stubs/`), with the game's own includes; `check_ground.sh`
 compiles the ground, road, light and print includes on their own. CI runs both (`.github/workflows/sim.yml`). They catch
 syntax and type errors but not Unity-specific compile behaviour, so open the project once and check the Console for
-shader errors on your target platforms. (The older `tools/shadercheck` dropped the game's own includes and failed every
+shader errors on your target platforms. The Unity check also fails any variable named after a word Unity's compiler
+keeps for its effect syntax (`pass`, `technique`, `texture` and others), which glslang accepts: a local `pass` broke
+the land in Unity from G96 to G126 (LEARNINGS G127). (The older `tools/shadercheck` dropped the game's own includes and failed every
 shader that uses them; it was retired on 29 Nov 2026.)
