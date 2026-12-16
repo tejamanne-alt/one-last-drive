@@ -1,0 +1,7 @@
+Builds/LookTest/heapperf/a1  n=600 drawn=1382 render=1013/18670(k=600) sceneryTris=0.31M
+Builds/LookTest/heapperf/a2  n=600 drawn=1382 render=992/17349(k=600) sceneryTris=0.31M
+Builds/LookTest/heapperf/a3  n=600 drawn=1382 render=1078/20358(k=600) sceneryTris=0.31M
+Builds/LookTest/heapperf/b1  n=600 drawn=1382 render=998/17286(k=600) sceneryTris=0.31M
+Builds/LookTest/heapperf/b2  n=600 drawn=1382 render=1063/18560(k=600) sceneryTris=0.31M
+Builds/LookTest/heapperf/b3  n=600 drawn=1382 render=1039/21503(k=600) sceneryTris=0.31M
+a=035f2a4 (before heaps), b=9f90bb2 (after). page 8 at 1450, 600-frame drive, 1434x660, Medium tier, alternating runs.
