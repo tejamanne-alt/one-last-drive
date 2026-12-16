@@ -1355,6 +1355,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![Before (left) and after G122 (right): page 7's chase at 205 m (top) and 300 m (bottom), brightened two times](previews/p7_lane_corners.jpg)
 
+**G123. Page 7's trucks stood in a gap onto a bare lot, and the town's streets ran in under the lanes' walls (16 Dec 2026).**
+- *What:* at 1,220 m on page 7, a 32 m gap in the right-hand wall, where the searchlight truck stands, opened onto a bare pale lot out to the town's back rows. The script has the trucks in side streets, and none was there. From above, the town's cross streets ran in from the lane's curb under the lanes' adobe, one under a two-storey block at 318 m.
+- *Why:* the level and the town each laid out the streets on their own. `Walls` left a 32 m gap on the truck's side at each lamp. The town (`TownPlan.Lay`) laid its cross streets every 85 to 100 m from its own random numbers, both sides, and kept its own buildings off them, but not the level's, which it knows only as lots.
+- *Fix:* the level lays out Old Town's side streets (`Level07OldTown.Streets`): one at each truck, and between the trucks and the bends as many as make blocks of about 90 m. `TownZone.Streets` hands them to the town, which lays them in place of its own, and `Walls` cuts each row at their mouths, 12 m across, and spreads each piece of row evenly between them. The truck stands parked across its side street's mouth, as before 4.5 m back from the walls' fronts. The other towns still lay their own streets. The lanes and break have 293 buildings (316 after G122, 262 before it).
+- *Rule:* when a level and the town both lay out a place, one of them owns the streets and the other leaves room for them. A gap in a wall should be a street, a yard or a square, never a lot left over.
+- *Covers:* page 7's lanes and break, 0 to 2,600 m. Seen in the preview: page 7's chase at 300 and 1,220 m and its high shot at 300 m. The sims: 147 of 147. Not run in Unity.
+
+![Before (left) and after G123 (right): page 7's chase at 1,220 m (top) and 300 m (bottom), brightened two times](previews/p7_side_streets.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.

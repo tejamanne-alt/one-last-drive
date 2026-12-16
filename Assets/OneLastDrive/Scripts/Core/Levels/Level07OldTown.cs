@@ -84,16 +84,18 @@ namespace OneLastDrive.Core.Levels
             };
             // 160 m deep, as the other towns, for a back street 96 m out (TownPlan.FirstBack): at 110 m there was none, and
             // past the lanes' rows lay empty lots to the desert (preview, 15 Dec 2026).
-            def.Land.Towns.Add(new TownZone { Name = "Old Town", S0 = 0f, S1 = 2600f, Depth = 160f, Adobe = true });
+            // The town's side streets are the level's: one at each searchlight truck (where it stands, and its side).
+            var lamps = new[] { (302f, 1f), (514f, -1f), (736f, 1f), (968f, -1f), (1213f, 1f), (1450f, -1f), (1640f, 1f) };
+            var streets = Streets(main, 0f, 2600f, lamps);
+            def.Land.Towns.Add(new TownZone { Name = "Old Town", S0 = 0f, S1 = 2600f, Depth = 160f, Adobe = true, Streets = streets });
 
             var k = new LevelKit(def, 7707);
 
             // ---------------- the lanes (0 - 1800): the searchlights and the shadows to hide in
-            // A truck stands in a side street off the middle of each lane (the script: "from trucks on the main roads"), its
-            // lamp sweeping across the lane and along it; a wall's shadow lies either side of it on the far side, inside
-            // the beam's reach: the place to stop. The lane is walled on both sides but for the side streets.
+            // A truck stands across a side street's mouth off the middle of each lane (the script: "from trucks on the main
+            // roads"), its lamp sweeping across the lane and along it; a wall's shadow lies either side of it on the far
+            // side, inside the beam's reach: the place to stop. The lane is walled on both sides but for the side streets.
             var placed = new List<Footprint>();
-            var lamps = new[] { (302f, 1f), (514f, -1f), (736f, 1f), (968f, -1f), (1213f, 1f), (1450f, -1f), (1640f, 1f) };
             for (int i = 0; i < lamps.Length; i++)
             {
                 var (s, side) = lamps[i];
@@ -103,7 +105,7 @@ namespace OneLastDrive.Core.Levels
                 def.Shadows.Add(new Vector3(s - 22f, -side * 2.2f, 5f));
                 def.Shadows.Add(new Vector3(s + 22f, -side * 2.2f, 5f));
             }
-            Walls(k, def, placed, 0f, 1800f, lamps);
+            Walls(k, def, placed, 0f, 1800f, streets, null);
             k.Horde(ZombieType.Shambler, 420, -6f, 4, 4f, false);
             k.Horde(ZombieType.Shambler, 1100, 6f, 4, 4f, false);
             k.Pickup(PickupKind.Scrap, 800, 0f, 10f);
@@ -126,9 +128,9 @@ namespace OneLastDrive.Core.Levels
             k.Horde(ZombieType.Runner, 2900, 0f, 4, 5f);
 
             // ---------------- the end: frame 7, the adobe walls on the far side
-            Walls(k, def, placed, 1800f, 2600f, new[] { (GarageS, -1f) });
+            Walls(k, def, placed, 1800f, 2600f, streets, new[] { (GarageS, -1f) });
             // (Adobe houses with yards between, as frame 7: the two-storey fronts stood over the Sandias; 1 Dec 2026.)
-            Walls(k, def, placed, PanelStart - 120f, End + 40f, null, 1f, true);
+            Walls(k, def, placed, PanelStart - 120f, End + 40f, null, null, 1f, true);
             def.Panel = new PanelRunDef
             {
                 StartS = PanelStart,
@@ -164,10 +166,10 @@ namespace OneLastDrive.Core.Levels
         /// </summary>
         /// <param name="placed">The fronts already laid, by an earlier stretch: none is laid over another.</param>
         /// <param name="low">Only adobe houses, a yard's width between them, so the mountains show over and between.</param>
-        private static void Walls(LevelKit k, LevelDef def, List<Footprint> placed, float from, float to,
+        private static void Walls(LevelKit k, LevelDef def, List<Footprint> placed, float from, float to, List<float> streets,
                                   (float s, float side)[] gaps, float only = 0f, bool low = false)
         {
-            const float Face = 6.5f, Room = 20f;
+            const float Face = 6.5f, Room = 20f, Mouth = 6f;   // a side street 8 m wide, and a metre either side
             var main = def.Track.Main;
             float clear = main.BoundsHalfWidth + 0.25f;
             int hint = -1;
@@ -181,15 +183,7 @@ namespace OneLastDrive.Core.Levels
                 for (float s = s0; s < s1; s += 0.5f) if (MathX.Abs(main.Sample(s).Curvature) > 0.04f) return true;
                 return false;
             }
-            // The straights (where the lane doesn't bend) within the stretch.
-            var runs = new List<(float a, float b)>();
-            for (float s = from; s < to;)
-            {
-                while (s < to && MathX.Abs(main.Sample(s).Curvature) > 0.002f) s += 0.5f;
-                float a = s;
-                while (s < to && MathX.Abs(main.Sample(s).Curvature) <= 0.002f) s += 0.5f;
-                if (s - a > 4f) runs.Add((a, s));
-            }
+            var runs = Runs(main, from, to);
             foreach (float side in new[] { -1f, 1f })
             {
                 if (only != 0f && side != only) continue;
@@ -217,40 +211,89 @@ namespace OneLastDrive.Core.Levels
                     // begins past the last leg's corner building.
                     while (t1 > b - a && Off(face + u * t1) < clear) t1 -= 0.25f;
                     while (t0 < 0f && Off(face + u * t0) < clear) t0 += 0.25f;
-                    string first = low ? "adobe_house" : Row[i % Row.Length];
-                    while (t0 < t1 && placed.Exists(p => p.Overlaps(At2(t0, first)))) t0 += 0.5f;
-
-                    // The row's models in its order, as many as fit, and the spare length shared between the gaps.
-                    var models = new List<string>();
-                    float used = 0f, gap = low ? 22f : 1.5f;
-                    for (int j = i; ; j++)
+                    // The side streets' mouths across the row (TownZone.Streets), and a gap on its own side (the garage's).
+                    var cuts = new List<(float a, float b)>();
+                    if (streets != null) foreach (float c in streets) if (c > a && c < b) cuts.Add((c - a - Mouth, c - a + Mouth));
+                    if (gaps != null) foreach (var g in gaps) if (g.side == side && g.s > a && g.s < b) cuts.Add((g.s - a - 16f, g.s - a + 16f));
+                    cuts.Sort();
+                    cuts.Add((t1, t1));
+                    foreach (var (ca, cb) in cuts)
                     {
-                        string m = low ? "adobe_house" : Row[j % Row.Length];
-                        float w = RowSize[m].X;
-                        if (used + w + (models.Count > 0 ? gap : 0f) > t1 - t0) break;
-                        used += w + (models.Count > 0 ? gap : 0f);
-                        models.Add(m);
+                        Lay(t0, MathX.Min(ca, t1));
+                        t0 = MathX.Max(t0, cb);
                     }
-                    i += models.Count;
-                    if (!low && models.Count > 1) gap += (t1 - t0 - used) / (models.Count - 1);
-                    float t = t0;
-                    foreach (string m in models)
+
+                    // A row from t0 to t1: its models in its order, as many as fit, the spare length shared between them.
+                    void Lay(float x0, float x1)
                     {
-                        var size = RowSize[m];
-                        var fp = At2(t, m);
-                        Vector2 c = fp.C;
-                        t += size.X + gap;
-                        main.Project(c, ref hint, out float sc, out float dc);
-                        bool street = false;
-                        if (gaps != null) foreach (var g in gaps) street |= g.side == side && MathX.Abs(sc - g.s) < 16f;
-                        if (street || placed.Exists(p => p.Overlaps(fp)) || Off(face + u * (t - gap - size.X)) < clear || Off(face + u * (t - gap)) < clear) continue;
-                        placed.Add(fp);
-                        // Facing the road, as LevelKit.Building turns one, but square to its own leg.
-                        float yaw = (MathX.YawOf(u) - main.Sample(sc).Yaw) * MathX.Rad2Deg + (side > 0f ? -90f : 90f);
-                        k.Prop(m, sc, dc, MathX.WrapAngle(yaw * MathX.Deg2Rad) * MathX.Rad2Deg, true);
+                        string first = low ? "adobe_house" : Row[i % Row.Length];
+                        while (x0 < x1 && placed.Exists(p => p.Overlaps(At2(x0, first)))) x0 += 0.5f;
+                        var models = new List<string>();
+                        float used = 0f, gap = low ? 22f : 1.5f;
+                        for (int j = i; ; j++)
+                        {
+                            string m = low ? "adobe_house" : Row[j % Row.Length];
+                            float w = RowSize[m].X;
+                            if (used + w + (models.Count > 0 ? gap : 0f) > x1 - x0) break;
+                            used += w + (models.Count > 0 ? gap : 0f);
+                            models.Add(m);
+                        }
+                        i += models.Count;
+                        if (!low && models.Count > 1) gap += (x1 - x0 - used) / (models.Count - 1);
+                        float t = x0;
+                        foreach (string m in models)
+                        {
+                            var size = RowSize[m];
+                            var fp = At2(t, m);
+                            t += size.X + gap;
+                            if (placed.Exists(p => p.Overlaps(fp)) || Off(face + u * (t - gap - size.X)) < clear || Off(face + u * (t - gap)) < clear) continue;
+                            placed.Add(fp);
+                            // Facing the road, as LevelKit.Building turns one, but square to its own leg.
+                            main.Project(fp.C, ref hint, out float sc, out float dc);
+                            float yaw = (MathX.YawOf(u) - main.Sample(sc).Yaw) * MathX.Rad2Deg + (side > 0f ? -90f : 90f);
+                            k.Prop(m, sc, dc, MathX.WrapAngle(yaw * MathX.Deg2Rad) * MathX.Rad2Deg, true);
+                        }
                     }
                 }
             }
+        }
+
+        /// <summary>The lane's straights between from and to: where it doesn't bend, and longer than 4 m.</summary>
+        private static List<(float a, float b)> Runs(RoadPath main, float from, float to)
+        {
+            var runs = new List<(float a, float b)>();
+            for (float s = from; s < to;)
+            {
+                while (s < to && MathX.Abs(main.Sample(s).Curvature) > 0.002f) s += 0.5f;
+                float a = s;
+                while (s < to && MathX.Abs(main.Sample(s).Curvature) <= 0.002f) s += 0.5f;
+                if (s - a > 4f) runs.Add((a, s));
+            }
+            return runs;
+        }
+
+        /// <summary>
+        /// Old Town's side streets, both sides of the lane: one at each truck, and between the trucks and the bends as
+        /// many as make blocks of about 90 m. The lanes' walls leave their mouths open and the town lays them
+        /// (TownZone.Streets). The trucks stood in a 32 m gap onto a bare lot, and the town's own streets, laid every 90 m
+        /// or so without regard to the walls, ran in under them (preview, page 7 at 1,220 m and from above, 16 Dec 2026).
+        /// </summary>
+        private static List<float> Streets(RoadPath main, float from, float to, (float s, float side)[] lamps)
+        {
+            var streets = new List<float>();
+            foreach (var (a, b) in Runs(main, from, to))
+            {
+                var ends = new List<float> { a };
+                foreach (var (s, _) in lamps) if (s > a && s < b) { ends.Add(s); streets.Add(s); }
+                ends.Add(b);
+                for (int j = 0; j + 1 < ends.Count; j++)
+                {
+                    int n = (int)((ends[j + 1] - ends[j]) / 90f + 0.5f);
+                    for (int q = 1; q < n; q++) streets.Add(ends[j] + (ends[j + 1] - ends[j]) * q / n);
+                }
+            }
+            streets.Sort();
+            return streets;
         }
 
         /// <summary>A building's footprint on the ground: its middle, its frontage's direction and half sizes.</summary>

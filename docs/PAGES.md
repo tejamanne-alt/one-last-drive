@@ -476,6 +476,10 @@ tests, not played). The chase camera; the Stallion.
   lanes' right-angle corners, to where it meets the next leg's on the outside, and on the inside until its fronts would
   stand in the other leg's lane. The rows stopped short of every bend, and each corner opened onto a bare lot. The
   break's wider bends are left 20 m clear either side, for the drift (LEARNINGS G122). Not run in Unity.
+- **Old Town's side streets** (`Streets`, 16 Dec 2026): one at each searchlight truck, the truck parked across its
+  mouth, and between the trucks and the bends as many as make blocks of about 90 m. The walls leave their mouths open
+  and the town lays them (`TownZone.Streets`). The trucks stood in a 32 m gap onto a bare lot, and the town's own
+  streets ran in under the walls (LEARNINGS G123). Not run in Unity.
 - **The town behind the lanes** is 160 m deep, as the other towns are, so a back street runs 96 m out each side with a
   row of adobe houses facing it from both sides, a juniper in one yard in three and now and then a cottonwood. At 110 m
   it had no back street, and the lanes' gaps and the high shots looked out over empty lots (preview, 15 Dec 2026).

@@ -33,6 +33,11 @@ namespace OneLastDrive.Core
         public bool Downtown;         // brick blocks two and three floors high near the road (else a strip)
         public bool Adobe;            // built in adobe, flat roofs and blue doors (page 7's Old Town, Albuquerque)
         public bool Coastal;          // stucco under red tile, palms in the yards (page 9's Los Angeles and Santa Monica)
+        /// <summary>
+        /// Where the cross streets meet the main road (its metres), when the level lays them out: page 7's lanes leave
+        /// their mouths open between the walls. Else the town lays one every 90 m or so.
+        /// </summary>
+        public List<float> Streets;
     }
 
     /// <summary>

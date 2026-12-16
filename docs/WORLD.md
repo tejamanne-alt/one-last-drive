@@ -500,7 +500,8 @@ Props stand on `Track.PropGround`: the road's surface on the road, the simulatio
 ## The towns (Core/Towns.cs)
 
 Each `TownZone` (`Adobe`: built in adobe, as page 7's Old Town, each house in a walled yard behind it since 15 Dec 2026, LEARNINGS G94; `Coastal`: Los Angeles's stucco under red tile, shops with awnings and palms in the yards, since 14 Dec 2026): a front row facing Route 66 (stores downtown, shops and houses in a small town) wherever the level's
-own businesses, detours and cross streets leave room; cross streets every 90 m and back streets parallel to the
+own businesses, detours and cross streets leave room; cross streets every 90 m (or where the level lays them,
+`TownZone.Streets`: page 7's lanes leave their mouths open between the walls, LEARNINGS G123) and back streets parallel to the
 highway; rows of stores and frame houses on lawns behind, a yard tree here and there, one church, street lights.
 Everything is laid only where it is truly as far from the highway as it is meant to be, so at a corner the back
 streets bend round its outside and meet inside it, and a row steps by metres along itself; the streets' paving is taken,
