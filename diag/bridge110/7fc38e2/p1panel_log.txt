@@ -1,0 +1,10 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 2 s settle, into /home/user/one-last-drive/Builds/LookTest/bridge110/p1panel/frames
+[LookCapture] L1_3600: /home/user/one-last-drive/Builds/LookTest/bridge110/p1panel/frames/L1_3600.png
+[LookCapture] L1_3600: page finished, 0 run frames; ticks Arrived True Ink False (best drift 0.0 s) Kept False
+[LookCapture] L1_3600: the panel's screens at 2556x1179 (batch mode True)
+[LookCapture] L1_3600_panelstart (flash 0, desaturate 0; the freeze set flash 0.80, desaturate 0.90): /home/user/one-last-drive/Builds/LookTest/bridge110/p1panel/frames/L1_3600_panelstart.png
+[LookCapture] L1_3600_panel0: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L1_3600_panel1: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L1_3600_panel2: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] L1_3600_panel3: OnGUI drew nothing in 30 frames; kept the frame without the panel
+[LookCapture] done: 1 frames, 0 failed

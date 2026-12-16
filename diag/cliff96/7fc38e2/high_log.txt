@@ -1,0 +1,3 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/cliff96f/high/frames
+[LookCapture] L8_470_a0: /home/user/one-last-drive/Builds/LookTest/cliff96f/high/frames/L8_470_a0.png
+[LookCapture] done: 1 frames, 0 failed

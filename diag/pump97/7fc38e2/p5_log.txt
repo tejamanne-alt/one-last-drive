@@ -1,0 +1,11 @@
+[LookCapture] 1 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/pump97f/p5/frames
+[LookCapture] L5_1200_0_a0: /home/user/one-last-drive/Builds/LookTest/pump97f/p5/frames/L5_1200_0_a0.png
+[LookCapture] L5_1200_0_a20: /home/user/one-last-drive/Builds/LookTest/pump97f/p5/frames/L5_1200_0_a20.png
+[LookCapture] L5_1200_0_a340: /home/user/one-last-drive/Builds/LookTest/pump97f/p5/frames/L5_1200_0_a340.png
+[LookCapture] L5_1200_1_a0: /home/user/one-last-drive/Builds/LookTest/pump97f/p5/frames/L5_1200_1_a0.png
+[LookCapture] L5_1200_1_a20: /home/user/one-last-drive/Builds/LookTest/pump97f/p5/frames/L5_1200_1_a20.png
+[LookCapture] L5_1200_1_a340: /home/user/one-last-drive/Builds/LookTest/pump97f/p5/frames/L5_1200_1_a340.png
+[LookCapture] L5_1200_2_a0: /home/user/one-last-drive/Builds/LookTest/pump97f/p5/frames/L5_1200_2_a0.png
+[LookCapture] L5_1200_2_a20: /home/user/one-last-drive/Builds/LookTest/pump97f/p5/frames/L5_1200_2_a20.png
+[LookCapture] L5_1200_2_a340: /home/user/one-last-drive/Builds/LookTest/pump97f/p5/frames/L5_1200_2_a340.png
+[LookCapture] done: 9 frames, 0 failed

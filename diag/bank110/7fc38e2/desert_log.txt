@@ -1,0 +1,4 @@
+[LookCapture] 2 shots at 2556x1179, tier 1, 0 s settle, into /home/user/one-last-drive/Builds/LookTest/bank110/desert/frames
+[LookCapture] L5_1300_a0: /home/user/one-last-drive/Builds/LookTest/bank110/desert/frames/L5_1300_a0.png
+[LookCapture] L8_1500_a0: /home/user/one-last-drive/Builds/LookTest/bank110/desert/frames/L8_1500_a0.png
+[LookCapture] done: 2 frames, 0 failed
