@@ -1394,11 +1394,15 @@ namespace OneLastDrive.Game
             bool shots = Arg("-shotsCapture") != null, fx = Arg("-fxLog") != null;
             var taken = new HashSet<string>(); var kinds = new HashSet<string>();
             int blastFrames = -1; bool blastSaved = false; float nextSec = 0f;
+            bool boostDiag = Arg("-diagBoost") != null;   // DIAG: the bot holds boost flat out (a player boosting through a shot)
+            var holdF = typeof(AutoDriver).GetField("_boostHold", bf);
             for (int f = 0; f < frames; f++)
             {
+                if (boostDiag && session.Bot != null) { session.Bot.Cruise = 80f; holdF?.SetValue(session.Bot, 1f); }
                 session.Update(1f / 30f, false);
                 yield return null;
                 var b = session.Sim.Player;
+                if (boostDiag && f % 15 == 0) Debug.Log($"[BoostDiag] f={f} s={b.Loc.MainS:F1} v={b.ForwardSpeed:F1} boosting={b.Boosting}");
                 if (shots)
                 {
                     var sh = (ShotDef)shotF.GetValue(session);
