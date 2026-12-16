@@ -6,7 +6,7 @@
 Checks, per model:
 * required node names exist (per kit, see REQUIRED below);
 * every mesh has exactly two UV layers, the second ("UVPart") holding whole
-  part indices 0..5, a ``Col`` vertex colour layer and the single material
+  part indices 0..5, 7 or 8, a ``Col`` vertex colour layer and the single material
   ``OLD_Shared``;
 * the model faces -Y (its Front node, if any, has y < 0) and sits on the
   ground (lowest point ~0, except upgrades which hang off attach points);
@@ -145,7 +145,7 @@ def check_model(kit, name):
                 if min(abs(d.uv[1] - y) for y in ys) > 1e-4:
                     errors.append("%s: UVPart.y %s" % (o.name, "not 0 or 1" if textured else "not 0"))
                     break
-            bad = [v for v in vals if v not in (0.0, 1.0, 2.0, 3.0, 4.0, 5.0)]
+            bad = [v for v in vals if v not in (0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 7.0, 8.0)]
             if bad:
                 errors.append("%s: part indices %s" % (o.name, sorted(vals)))
         if not me.color_attributes:

@@ -1056,6 +1056,14 @@ CHI = {
     "iron": "#2E2F30", "tank": "#6E5A48", "white": "#D8D4C8", "pale": "#B9BBB5",
 }
 LOT = 18.5          # half a lot's depth, street line to alley
+BRICK, STONE = K.PART_BRICK, K.PART_WEATHERED
+
+
+def _laid(wall):
+    """A wall's part: a greystone's limestone weathered (STONE), any other wall brick laid course by course (BRICK; the
+    model shader draws both by world position, ComicLight's OLD_PartDetail). One cell of grime stretched over a whole
+    block side read as red card from page 1's road (preview, 16 Dec 2026)."""
+    return STONE if wall == CHI["grey"] else BRICK
 
 
 def _pane(b, corner, u, v, n, color=CHI["sash"], cell="window", part=GLASS):
@@ -1090,12 +1098,13 @@ def _flat(b, f, x0, w, floors, wall, bay, ends, far):
     x1 = x0 + w
     h = base + floors * fh + 0.3
     par = h + (0.9 if not far else 0.6)
-    b.box_minmax((x0, y0, 0), (x1, y0 + d, h), color=wall, cell="grime",
-                 faces_attrs={"bottom": False, "top": {"color": CHI["tar"]}})
+    b.box_minmax((x0, y0, 0), (x1, y0 + d, h), color=wall, cell="grime", part=_laid(wall),
+                 faces_attrs={"bottom": False, "top": {"color": CHI["tar"], "part": P}})
     zs = [base + k * fh + 0.75 for k in range(floors)]
     if bay:
         bx0, bx1 = x0 + 0.5, x0 + 0.5 + 3.4
-        b.box_minmax((bx0, y0 - 0.9, 0), (bx1, y0, par - 0.1), color=wall, cell="grime", faces_attrs={"bottom": False, "back": False})
+        b.box_minmax((bx0, y0 - 0.9, 0), (bx1, y0, par - 0.1), color=wall, cell="grime", part=_laid(wall),
+                     faces_attrs={"bottom": False, "back": False})
         _windows_y(b, bx0, bx1, 2, zs, 1.7, y0 - 0.9, -1)
         _windows_y(b, bx1 + 0.4, x1, 1, zs, 1.7, y0, -1)
         door_x = bx1 + 0.4 + (x1 - bx1 - 0.4) / 2
@@ -1104,7 +1113,7 @@ def _flat(b, f, x0, w, floors, wall, bay, ends, far):
         _windows_y(b, x0, x0 + w * 2 / 3, 2, zs[:1], 1.7, y0, -1)
         door_x = x0 + w * 5 / 6
     # the front parapet over the roof and its cornice on brackets' depth
-    b.box_minmax((x0, y0, h), (x1, y0 + 0.35, par), color=wall, cell="grime", faces_attrs={"bottom": False})
+    b.box_minmax((x0, y0, h), (x1, y0 + 0.35, par), color=wall, cell="grime", part=_laid(wall), faces_attrs={"bottom": False})
     _windows_y(b, x0 + 0.5, x1 - 0.5, 2, [0.25], 0.6, y0, -1, w=1.2)                  # the garden flat's windows
     _windows_y(b, x0, x1, 2, zs, 1.6, y0 + d, 1)                                      # the back
     for side in ends:
@@ -1114,10 +1123,10 @@ def _flat(b, f, x0, w, floors, wall, bay, ends, far):
         return
     b.box_minmax((x0 - 0.15, y0 - (1.35 if bay else 0.45), par - 0.45), (x1 + 0.15, y0 + 0.1, par),
                  color=f["cornice"], cell="grime", faces_attrs={"back": False})
-    b.box_minmax((x0, y0 - 0.06, base + fh - 0.12), (x1, y0, base + fh + 0.1), color=CHI["trim"],
+    b.box_minmax((x0, y0 - 0.06, base + fh - 0.12), (x1, y0, base + fh + 0.1), color=CHI["trim"], part=STONE,
                  faces_attrs={"back": False, "bottom": False})                         # a limestone belt course
     # the stoop to the first floor and the door at its head
-    b.box_minmax((door_x - 0.85, y0 - 2.4, 0), (door_x + 0.85, y0, base), color=CHI["grey"], cell="grime",
+    b.box_minmax((door_x - 0.85, y0 - 2.4, 0), (door_x + 0.85, y0, base), color=CHI["grey"], cell="grime", part=STONE,
                  faces_attrs={"back": False, "bottom": False})
     _pane(b, (door_x - 0.55, y0, base), (1.1, 0, 0), (0, 0, 2.4), (0, -1, 0), color=CHI["door"], cell="wood", part=P)
     # the back porches: a deck to each floor on two posts, a rail round it, the stair zig-zagging up beside them
@@ -1132,7 +1141,7 @@ def _flat(b, f, x0, w, floors, wall, bay, ends, far):
         b.beam((px1 + 0.5, py0 + 0.6, z - fh + 0.1 if k else 0.05), (px1 + 0.5, py1 - 0.3, z), 0.9, depth=0.18,
                color=f["porch"], cell="wood")
     b.box_minmax((x1 - 1.6, y0 + d * 0.55, h), (x1 - 0.9, y0 + d * 0.55 + 0.7, h + 1.3), color=wall, cell="grime",
-                 faces_attrs={"bottom": False})                                         # the chimney
+                 part=_laid(wall), faces_attrs={"bottom": False})                       # the chimney
 
 
 FLATS = {
@@ -1181,7 +1190,8 @@ def _bungalow(b, x0, w, wall, roof, far):
     y0, d, eave, o = -LOT + 6.0, 15.5, 4.3, 0.45
     x1, cx = x0 + w, x0 + w / 2
     ridge = eave + 2.0
-    b.box_minmax((x0, y0, 0), (x1, y0 + d, eave), color=wall, cell="grime", faces_attrs={"bottom": False, "top": False})
+    b.box_minmax((x0, y0, 0), (x1, y0 + d, eave), color=wall, cell="grime", part=_laid(wall),
+                 faces_attrs={"bottom": False, "top": False})
     e0, e1, f0, f1 = x0 - o, x1 + o, y0 - o, y0 + d + o
     r0, r1 = (cx, f0 + (w / 2 + o) * 0.9, ridge), (cx, f1 - (w / 2 + o) * 0.9, ridge)
     b.tri((e0, f0, eave), (e1, f0, eave), r0, expect=(0, -1, 1), color=roof, cell="grime")         # the hips
@@ -1193,7 +1203,8 @@ def _bungalow(b, x0, w, wall, roof, far):
     pts = [(cx - bw / 2, y0), (cx - bf / 2, y0 - bd), (cx + bf / 2, y0 - bd), (cx + bw / 2, y0)]
     for (ax, ay), (bx, by) in zip(pts, pts[1:]):
         n = Vector((by - ay, -(bx - ax), 0)).normalized()
-        b.quad((ax, ay, 0), (bx, by, 0), (bx, by, eave - 0.4), (ax, ay, eave - 0.4), expect=n, color=wall, cell="grime")
+        b.quad((ax, ay, 0), (bx, by, 0), (bx, by, eave - 0.4), (ax, ay, eave - 0.4), expect=n, color=wall, cell="grime",
+               part=_laid(wall))
         L = (Vector((bx, by, 0)) - Vector((ax, ay, 0)))
         _pane(b, Vector((ax, ay, 1.6)) + L * 0.12, L * 0.76, (0, 0, 1.7), n)
     apex = (cx, y0 - 0.1, eave + 0.25)
@@ -1206,11 +1217,11 @@ def _bungalow(b, x0, w, wall, roof, far):
         return
     _windows_y(b, x0 + 0.6, x1 - 0.6, 2, [0.25], 0.55, y0, -1, w=1.1)                 # the basement's
     sx = x1 - 1.0
-    b.box_minmax((sx - 0.8, y0 - 2.2, 0), (sx + 0.8, y0, 1.1), color=CHI["grey"], cell="grime",
+    b.box_minmax((sx - 0.8, y0 - 2.2, 0), (sx + 0.8, y0, 1.1), color=CHI["grey"], cell="grime", part=STONE,
                  faces_attrs={"back": False, "bottom": False})
     _pane(b, (sx - 0.5, y0, 1.1), (1.0, 0, 0), (0, 0, 2.2), (0, -1, 0), color=CHI["door"], cell="wood", part=P)
     b.box_minmax((x0 + 0.6, y0 + d * 0.6, eave), (x0 + 1.3, y0 + d * 0.6 + 0.7, ridge + 0.6), color=wall, cell="grime",
-                 faces_attrs={"bottom": False})
+                 part=_laid(wall), faces_attrs={"bottom": False})
     # the garage on the alley: clapboard, a gable roof, its door to the alley. Each wall is the siding cell three times
     # up, boards 17 cm: once up a wall it drew five boards half a metre high, and from page 1's road the garages stood
     # as dark log boxes (preview, chase at 1,200 m, 15 Dec 2026). The boards run level, so one cell spans the width.
@@ -1257,8 +1268,8 @@ def _tall_block(far):
     W, D, g, fh = 30.0, 24.0, 4.5, 3.3
     x0, x1, y0, y1 = -W / 2, W / 2, -D / 2, D / 2
     h = g + 5 * fh
-    b.box_minmax((x0, y0, 0), (x1, y1, h + 1.0), color=CHI["red"], cell="grime",
-                 faces_attrs={"bottom": False, "top": {"color": CHI["tar"]}})
+    b.box_minmax((x0, y0, 0), (x1, y1, h + 1.0), color=CHI["red"], cell="grime", part=BRICK,
+                 faces_attrs={"bottom": False, "top": {"color": CHI["tar"], "part": P}})
     zs = [g + k * fh + 0.7 for k in range(5)]
     _windows_y(b, x0, x1, 9, zs, 1.9, y0, -1, w=1.3)
     _windows_y(b, x0, x1, 5, zs, 1.9, y1, 1, w=1.3)
@@ -1278,7 +1289,7 @@ def _tall_block(far):
     b.frustum((tx, ty, tz + 3.2), (tx, ty, tz + 7.0), 2.3, 2.3, 10 if far else 14, caps=False, smooth=True, color=CHI["tank"], cell="wood")
     b.frustum((tx, ty, tz + 7.0), (tx, ty, tz + 8.3), 2.45, 0.15, 10 if far else 14, caps=True, smooth=True, color=CHI["tar"])
     b.box_minmax((x1 - 8.0, y0 + 6.0, h + 1.0), (x1 - 3.5, y0 + 10.5, h + 4.2), color=CHI["red"], cell="grime",
-                 faces_attrs={"bottom": False, "top": {"color": CHI["tar"]}})
+                 part=BRICK, faces_attrs={"bottom": False, "top": {"color": CHI["tar"], "part": P}})
     if far:
         return b
     b.box_minmax((x0 - 0.3, y0 - 0.3, h), (x1 + 0.3, y0 + 0.4, h + 1.0), color=CHI["zinc"], cell="grime",

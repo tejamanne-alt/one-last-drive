@@ -295,10 +295,12 @@ On tight bends:
   on the land's own grid. Blocks are a quarter by a half of a section (100 by 200 m), so the section roads fall on
   its streets. Each block side is one row, picked by neighbourhood (a value noise 800 m across): two- and three-flats
   in red or buff brick (`city_flats`, `city_flats_buff`) or brick bungalows with their garages on the alley
-  (`city_bungalows`). Six-storey blocks with roof water tanks stand on the corners where the half-mile streets cross,
-  and now and then along them (`city_block_tall`). Within 450 m of a river, works with sawtooth roofs and brick stacks
-  and tank farms (`city_hall`, `city_tanks`). Street trees, and a park of cottonwoods on one block in 25. The
-  highway's right of way, between the verge's weeds and the first rows, is grown over in clumps along about a third
+  (`city_bungalows`), their walls laid course by course in the model shader (part 8, `OLD_Brick`; greystones'
+  limestone weathered, part 7; LEARNINGS G112). Six-storey blocks with roof water tanks stand on the corners where
+  the half-mile streets cross, and now and then along them (`city_block_tall`). Within 450 m of a river, works with
+  sawtooth roofs and brick stacks and tank farms (`city_hall`, `city_tanks`). Street trees, and a park of cottonwoods
+  on one block in 25.
+  The highway's right of way, between the verge's weeds and the first rows, is grown over in clumps along about a third
   of its length: half scrub, half cottonwoods with a dead one now and then, from 24 m out, off the streets, the lots
   and the bridges (`TownPlan.RightOfWay`; until 15 Dec 2026 it was bare mown ground, 100 m wide where the block sides
   don't fit a bend; over half its length, four pieces in five trees, it cost page 1's drive 15% more render time).

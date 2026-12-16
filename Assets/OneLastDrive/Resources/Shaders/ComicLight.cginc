@@ -12,7 +12,7 @@
 //
 // Plain HLSL with no Unity includes, so tools/shaders/check_ground.sh and tools/preview compile it on its own.
 // Parts (UV2.x): 0 base, 1 paint, 2 emissive, 3 glass, 4 skin, 5 cloth; 6 the land and the road (their shaders pass it);
-// 7 a bridge's steel and concrete, weathered (OLD_Weathered).
+// 7 weathered: a bridge's steel and concrete, a greystone's limestone (OLD_Weathered); 8 brick (OLD_Brick).
 
 #ifndef OLD_COMIC_LIGHT_INCLUDED
 #define OLD_COMIC_LIGHT_INCLUDED
@@ -100,6 +100,50 @@ float3 OLD_Weathered(float3 albedo, float3 wp, float3 N, float foot)
     float rusty = saturate((albedo.b - albedo.r) / max(albedo.r + albedo.g + albedo.b, 1e-3) * 30.0 + 0.5);
     float3 stain = lerp(col * 0.5 + float3(0.035, 0.03, 0.025), col * 0.35 + float3(0.16, 0.07, 0.03), rusty);
     return lerp(col, stain, streak * lerp(0.7, 0.9, rusty));
+}
+
+// How much of the span x - fw/2 to x + fw/2 lies in joints, a band w wide at the end of each unit: the box filter's
+// exact mean, so as the joints shrink under a pixel they fade to their share of the wall, not to the brick.
+float OLD_JointShare(float x, float fw, float w)
+{
+    float2 e = float2(x - 0.5 * fw, x + 0.5 * fw);
+    float2 run = floor(e) * w + clamp(frac(e) - (1.0 - w), 0.0, w);
+    return (run.y - run.x) / max(fw, 1e-5);
+}
+
+// Brick laid course by course (part 8, kit_lib's PART_BRICK; Chicago's flats, bungalows and corner blocks): modular
+// brick, 6.8 cm a course and 20.5 cm long with 9 mm joints of sooty lime mortar, each course half a brick on from the
+// last, every sixth a course of headers (Chicago's common bond), each brick a shade of its own. Measured on the face
+// in its own level direction, as OLD_Weathered's streaks are, so no unwrap is needed. The walls were one cell of grime
+// stretched over a whole block side and read as red card from page 1's road (preview at 2,500 m, 16 Dec 2026; owner,
+// 14 Dec 2026: "Don't miss the details of each asset."). foot: metres a pixel. The joints are box-filtered and the
+// bricks' shades fade where a course is under three pixels, so a far wall takes the mean of brick and mortar (a real
+// one greys with distance the same way) and nothing shimmers. Level faces (a sill, a coping) are left as they are.
+float3 OLD_Brick(float3 albedo, float3 wp, float3 N, float foot)
+{
+    float2 h = N.xz / max(length(N.xz), 1e-4);
+    float y = wp.y / 0.068;
+    float row = floor(y);
+    float header = row - 6.0 * floor(row / 6.0) < 0.5 ? 2.0 : 1.0;
+    float x = dot(wp.xz, float2(-h.y, h.x)) / 0.205 * header + 0.5 * (row - 2.0 * floor(row * 0.5));
+    float joint = 1.0 - (1.0 - OLD_JointShare(y, foot / 0.068, 0.13))
+                      * (1.0 - OLD_JointShare(x, foot / 0.205 * header, 0.045 * header));
+    float tone = lerp(1.0, 0.8 + 0.4 * OLD_StainHash(float3(floor(x), row, 7.0)), 1.0 - smoothstep(0.012, 0.025, foot));
+    float3 mortar = lerp(float3(0.3, 0.28, 0.24), albedo, 0.3);
+    return lerp(albedo, lerp(albedo * tone, mortar, joint), 1.0 - smoothstep(0.55, 0.85, abs(N.y)));
+}
+
+// What a part's surface carries over its colour, by world position: weathering (7: a bridge, a greystone), brick
+// weathered at 0.6 (8: at full strength the rain streaks hung down every brick wall like a curtain of drips, preview,
+// 16 Dec 2026). Each model shader calls it on every face, with foot taken outside any branch.
+float3 OLD_PartDetail(float3 albedo, float part, float3 wp, float3 N, float foot)
+{
+    if (part > 7.5 && part < 8.5)
+    {
+        float3 laid = OLD_Brick(albedo, wp, N, foot);
+        return lerp(laid, OLD_Weathered(laid, wp, N, foot), 0.6);
+    }
+    return part > 6.5 && part < 7.5 ? OLD_Weathered(albedo, wp, N, foot) : albedo;
 }
 
 // A model's own surface map over its part's material (the Meshy models carry one; glTF's packing: green the

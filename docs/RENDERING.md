@@ -56,7 +56,10 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    and the road light as part 6, rough and matte (with the base's sky reflection the road read magenta-grey). A
    bridge's steel and concrete are part 7 (`OLD_Weathered`): blotched, and streaked down every upright face where
    the rain runs, rust-brown on steel and dark water stains on concrete and timber
-   ([WORLD.md](WORLD.md#the-land-corelandcs-corelandmeshcs)'s Bridges; LEARNINGS G107).
+   ([WORLD.md](WORLD.md#the-land-corelandcs-corelandmeshcs)'s Bridges; LEARNINGS G107); a greystone's limestone
+   is part 7 too. Brick walls are part 8 (`OLD_Brick`): courses, joints and each brick's shade by world position,
+   box-filtered to their mean where a course is under three pixels, then weathered at 0.6 (LEARNINGS G112). Both go
+   through `OLD_PartDetail`, which ComicToon's two passes and the preview's model shader call.
 2. **Light** (`ComicLight.cginc`). The sun falls off across a form as on a real one; the shade is lit by the sky and the
    ground, leaning toward the state's shadow tint; paint and glass reflect the sky (Schlick Fresnel) and carry a GGX
    highlight, cloth and dirt don't. Metal reflects in its own colour, with no diffuse light of its own; a rough

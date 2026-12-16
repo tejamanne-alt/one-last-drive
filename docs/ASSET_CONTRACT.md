@@ -59,7 +59,8 @@ UV2.y is 0, except on a textured model's faces, where it is 1 (see "Meshy models
 | 4 | Skin | Multiplied by `_SkinColor` (zombies get sick green) |
 | 5 | Cloth | Multiplied by `_ClothColor` (outfit variety) |
 | 6 | Land, road | Set by the land and road shaders, not by models: rough and matte |
-| 7 | Bridge | Set by the game on Core's bridges (`WorldView.PartBridge`), not by models: weathered, blotched and streaked where the rain runs, rust on steel and water stains on concrete (`OLD_Weathered`) |
+| 7 | Weathered | Set by the game on Core's bridges (`WorldView.PartBridge`), and by models on stone (`PART_WEATHERED`: a Chicago greystone's limestone): blotched and streaked where the rain runs, rust on steel and water stains on concrete and stone (`OLD_Weathered`) |
+| 8 | Brick | `PART_BRICK`: brick laid course by course by world position, so a wall needs no unwrap or tiling: modular courses of 6.8 cm, bricks 20.5 cm with 9 mm joints, half a brick on each course, a course of headers every sixth, each brick its own shade; weathered at 0.6 of part 7 (`OLD_Brick`). The joints fade to their mean where a course is under three pixels. Chicago's walls (`route66_kit._laid`) |
 
 ### Shared atlas
 
