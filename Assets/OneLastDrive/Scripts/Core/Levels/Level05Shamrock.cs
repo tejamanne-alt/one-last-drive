@@ -134,6 +134,19 @@ namespace OneLastDrive.Core.Levels
             // ---------------- the convoy (1510 - 3000): the Dust Kings ride out of the dusk
             k.Prop("barn", 2050, -70f, 0f);
             k.Prop("windmill", 2090, -38f, 50f);
+            // McLean on the skyline as the convoy rides out: its grain elevator, bins and water tower half a kilometre
+            // across the wheat, standing a fifth of the side camera's frame against the afterglow; and past the farm, a
+            // windmill and a cedar shelterbelt, the panhandle's windbreak. The far side was an empty dark band from the
+            // fence to the hills for most of the convoy (preview, 16 Dec 2026; owner, 14 Dec 2026: "Game should be an
+            // artful escape"). Placed by hand, not from the kit's draws, which set the layout the robot is tuned to.
+            k.Prop("grain_elevator", 1640, -430f, 0f, false);
+            foreach (float bs in new[] { 1602f, 1614f, 1626f }) k.Prop("grain_bin", bs, -404f, 0f, false);
+            k.Prop("water_tower", 1566, -478f, 0f, false);
+            foreach (var (ts, td) in new[] { (1540f, -440f), (1552f, -452f), (1676f, -412f), (1690f, -446f) })
+                k.Prop("tree_cottonwood", ts, td, ts * 7f, false, 1.1f);
+            k.Prop("windmill", 2770, -52f, 35f, false);
+            for (int i = 0; i < 40; i++)
+                k.Prop("tree_cedar", 2660 + i * 8f + (i * 37 % 7 - 3) * 0.7f, -310f + (i * 53 % 5 - 2) * 2f, i * 61f, false, 0.8f + (i * 29 % 9) * 0.05f);
             k.Wave(1560, false, 60f, GangRole.Bike, GangRole.Bike).Announce = "Bikes. Behind us.";
             k.Wave(1950, false, 50f, GangRole.Bike, GangRole.Raider);
             k.Wave(2300, true, 90f, GangRole.Raider).Announce = "Buggy ahead!";

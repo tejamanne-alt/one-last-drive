@@ -345,6 +345,10 @@ tests, not played). The chase camera; the Stallion.
 - **The flat** (0 to 1,510 m): dusk on the plain, the oil field's pumpjacks nodding, the dead in crowds.
 - **The convoy** (1,510 to 3,000 m): the Dust Kings ride out of the dusk on bikes and buggies, four waves, one
   of them a buggy waiting ahead. Their own models aren't made yet ([MODELS_NEEDED.md](MODELS_NEEDED.md)).
+  Across the wheat, where the side camera looks, McLean stands on the skyline as the convoy rides out: its grain
+  elevator, three bins and water tower 400 to 480 m off among cottonwoods. Past the farm a red-cedar shelterbelt,
+  the panhandle's windbreak, runs 300 m off from 2,660 to 2,980 m. The far side was an empty dark band until
+  16 Dec 2026 (preview); all of it is placed by hand, off the kit's draws, and none of it collides.
 - **The station** (3,000 to 3,800 m), a fuel stop under siege (`LevelDef.Donut`, `DonutDef`).
   - Hold DRIFT within 24 m of the pump island in the forecourt and the car circles it, 8 to 9 m out, at a donut's
     pace (10 m/s with GAS), its nose turned in. Meanwhile June fills the tank: a tenth of it a second, about six
