@@ -863,6 +863,14 @@ namespace OneLastDrive.Core
                     if (!hit) continue;
                     float closing = Vector2.Dot(a.Body.PointVelocity(c.Point) - (o.Body != null ? o.Body.PointVelocity(c.Point) : Vector2.Zero), c.Normal);
                     if (o.Kind == ObstacleKind.Barrel && o.Damage > 0f && closing > 3f) { o.Broken = true; Gangs.DamageUnit(a, 25f, "barrel"); continue; }
+                    // A fence goes for them as for the car: their line through it ignores it (AvoidLine), so as a wall
+                    // it wrecked riders swung wide, once page 5's fence ran end to end (16 Dec 2026).
+                    if (o.Breakable && o.BreakMomentum < 10000f && closing > 2f)
+                    {
+                        BreakObstacle(o);
+                        Emit(new SimEvent(SimEventType.ObstacleBroken, MathX.X0Z(o.Center, o.GroundY), closing, o.Id, "KRAK"));
+                        continue;
+                    }
                     Collision2D.ResolveBodies(a.Body, o.Body, c, 0.2f, 0.4f);
                     if (closing > 9f && a.Active)
                     {

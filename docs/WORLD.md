@@ -408,7 +408,10 @@ red sandstone outcrops (a boulder or two with smaller rocks round them, most on 
 cedars (`tree_cedar`), half of every hedgerow's trees and a few standing alone in each pasture. Nothing stands in the
 corridor, near a level's own roadside buildings, or in a town; just past it, at the fence line, `Core/Verges.cs` puts
 a fieldstone pile every few hundred metres in Illinois and a lone cedar in Oklahoma, so the photographs reach the
-roadside. Where a level has no farms (`FarmChance` 0: Chicago, Albuquerque, Arizona, Los Angeles) none are laid along
+roadside. On pages 2 to 6 a post-and-rail ranch fence runs 12 to 16 m out (`LevelKit.Fences`): bays end to end in runs
+of a dozen or more, a bay down now and then, a gap where a farm's drive comes out; grass grows along it, and the car and
+the gangs' riders go through it (KRAK). It is drawn instanced with the scenery. Until 16 Dec 2026 it stood as one- and
+two-bay pieces scattered along the road. Where a level has no farms (`FarmChance` 0: Chicago, Albuquerque, Arizona, Los Angeles) none are laid along
 the highway either. Until 1 Dec 2026 the highway's farms ignored it.
 
 In the desert and on the coast (`SceneryPlan.DesertPlants`; chaparral and live oaks on the coast) creosote (`bush`, 1 to 2.5 m tall) grows thick near the road, a bush every

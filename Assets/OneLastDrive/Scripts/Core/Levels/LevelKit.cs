@@ -35,12 +35,27 @@ namespace OneLastDrive.Core.Levels
                 Prop("telephone_pole", s, d + _rng.Range(-0.4f, 0.4f), _rng.Range(-4f, 4f));
         }
 
+        /// <summary>
+        /// A ranch fence d out beside the main road from from to to: post-and-rail bays end to end, in runs of a dozen
+        /// or more with a bay down between them (now and then two), more of them down the higher gapChance (0.25 about
+        /// one bay in twenty, 0.45 one in eleven).
+        /// </summary>
         public void Fences(float from, float to, float d, float gapChance = 0.25f)
         {
+            // The level's own random sequence is drawn as the first fences drew it (a 12 m gap on gapChance, else a
+            // bay's yaw): the bot playthroughs and checkpoint tests are tuned to the wrecks and pickups drawn after.
             for (float s = from; s < to; s += 4.2f)
+                if (_rng.Chance(gapChance)) s += 8f; else _rng.Range(-3f, 3f);
+            // Those fences stood as one- and two-bay pieces scattered along the road, as many as two bays in five
+            // skipped with 8 m more (page 6 at 2,000 m, preview, 16 Dec 2026). Laid now from a sequence of their own,
+            // seeded by where they lie (as Crop), 4 m along the fence line apart, the rails' length, so the bays
+            // meet; on a bend that is more or less than 4 m of road (κd: the inside of a bend is the shorter).
+            var rng = new Rng(_seed * 7919 + (int)from * 37 + (int)(d * 10f));
+            var road = _def.Track.Paths[0];
+            for (float s = from + 2f; s < to; s += 4f / MathX.Clamp(1f - road.Sample(s).Curvature * d, 0.7f, 1.3f))
             {
-                if (_rng.Chance(gapChance)) { s += 8f; continue; }
-                var f = Prop("fence_segment", s, d, 90f + _rng.Range(-3f, 3f), true);
+                if (rng.Chance(gapChance * 0.2f)) { if (rng.Chance(0.3f)) s += 4f; continue; }   // a bay down, now and then two
+                var f = Prop("fence_segment", s, d, 90f + rng.Range(-1f, 1f), true);
                 f.Kind = ObstacleKind.Barrier;
                 f.Breakable = true;
                 f.BreakMomentum = 2500f;

@@ -38,10 +38,13 @@ namespace OneLastDrive.Core
             var pieces = new List<ScenePiece>();
             var main = def.Track.Main;
             var rng = new Rng((def.Land != null ? def.Land.Seed : 1) * 7919 + 61);
-            // The level's props, bucketed by 8 m, to keep the grass off them.
+            // The level's props, bucketed by 8 m, to keep the grass off them. Not the ranch fence's bays: grass grows along
+            // a fence line, and with the fence laid end to end (LevelKit.Fences) every bucket along it was bare, page 2's
+            // tall grass gone from in front of the corn (preview, 16 Dec 2026).
             var props = new HashSet<(int, int)>();
             foreach (var pp in def.Props)
             {
+                if (pp.Model == "fence_segment") continue;
                 var w = def.Track.Paths[pp.Path].WorldAt(pp.S, pp.D);
                 props.Add(((int)MathF.Floor(w.X / 8f), (int)MathF.Floor(w.Z / 8f)));
             }
