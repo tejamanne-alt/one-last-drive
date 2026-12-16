@@ -47,7 +47,7 @@ namespace OneLastDrive.Game
         private float _size = -1f, _chaseFov = -1f;
         private float _y, _yVel;
         private float _shake, _fovKick;
-        private bool _hasShot, _shotCut;
+        private bool _hasShot, _shotCut, _shotStands;
         private Vector3 _shotPos, _shotLook;
         private float _shotFov;
         private float _shotBlend;
@@ -112,11 +112,12 @@ namespace OneLastDrive.Game
         /// moving with the car: left where it was last set, the car drove away from it at full speed in the first frame
         /// of the ease (Unity check of 12 Dec 2026, page 1's crane).
         /// </summary>
-        public void SetShot(Vector3 position, Vector3 lookAt, float fov, bool cut = false)
+        public void SetShot(Vector3 position, Vector3 lookAt, float fov, bool cut = false, bool stands = false)
         {
             if (!_hasShot && cut) _shotBlend = 1f;
             _hasShot = true;
             _shotCut = cut;
+            _shotStands = stands;
             var back = Quaternion.Inverse(CarYaw());
             _shotPos = cut ? position : back * (position - Target.position);
             _shotLook = cut ? lookAt : back * (lookAt - Target.position);
@@ -210,11 +211,14 @@ namespace OneLastDrive.Game
                 fov = Mathf.Lerp(fov, _shotFov, k);
             }
 
+            // None for a camera standing by the road (ShotCamera.Stands): a knock to the car doesn't move it, and the
+            // shake's 0.3 m at what it looks at swings a long lens up to a sixth of its frame (Unity lens136, 16 Dec 2026).
             Vector3 shake = Vector3.zero;
             if (_shake > 0.001f)
             {
                 float t = Time.unscaledTime * 38f;
-                shake = new Vector3(Mathf.PerlinNoise(t, 0f) - 0.5f, Mathf.PerlinNoise(0f, t) - 0.5f, 0f) * _shake * 0.6f;
+                shake = new Vector3(Mathf.PerlinNoise(t, 0f) - 0.5f, Mathf.PerlinNoise(0f, t) - 0.5f, 0f) * _shake * 0.6f
+                      * (_shotStands ? 1f - k : 1f);
                 _shake = Mathf.MoveTowards(_shake, 0f, dt * 2.5f);
             }
             transform.position = pos;

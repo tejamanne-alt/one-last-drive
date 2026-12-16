@@ -62,6 +62,9 @@ all of it (`ShotCamera.Over`, 31 m for a long lens). A long lens past a wall acr
 to see the car up to it, so it stands just behind the wall instead (LEARNINGS C12). Its frame is only a few degrees tall, so a horde on the
 road between it and the car stands far enough from it to be seen whole, not cut off at the chest by the frame's foot
 (`PlaythroughTests.LongLensSeesTheDeadWhole`; page 3's toll horde stands at 1,915 m, 80 to 100 m from its lens).
+A camera standing by the road (`ShotCamera.Stands`: long lens and trackside) has none of the speed blur, the boost's
+blur or the car's shake, which belong to a camera going by with the car (boosting, page 3's lens was ghosted;
+LEARNINGS C12).
 
 ## Fuel stops
 

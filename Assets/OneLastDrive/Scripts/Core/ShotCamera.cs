@@ -26,6 +26,14 @@ namespace OneLastDrive.Core
         public static bool Cuts(ShotKind k) => k == ShotKind.LookBack || k == ShotKind.LongLens || k == ShotKind.Trackside;
 
         /// <summary>
+        /// Shots whose camera stands still at a spot by the road (Pose's fixed camera): nothing of the car's speed or its
+        /// knocks moves it, so the frame gets none of the shutter's smear of a camera going by, nor its shake. (Boosting
+        /// through page 3's long lens, the whole frame was ghosted, the poles doubled and the rain faint: the boost's
+        /// blur from the middle of the frame; Unity lens136, 16 Dec 2026.)
+        /// </summary>
+        public static bool Stands(ShotKind k) => k == ShotKind.LongLens || k == ShotKind.Trackside;
+
+        /// <summary>
         /// A fixed camera's spot (long lens, trackside), worked out once as its shot starts, for a car at
         /// <paramref name="mainS"/> doing <paramref name="speed"/> m/s.
         /// <list type="bullet">

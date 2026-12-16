@@ -286,6 +286,13 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
   - Rule: a lens k times longer needs anything drawn round the camera k times farther off, but no bigger. To fill a narrow frame with as much, make the volume deeper, not wider. A long lens on the road also sees everything between it and the car, so keep the hordes where its frame takes them whole.
   - Covers: the rain on pages 3 and 4, at every lens; every long lens's hordes. Sims 151/151 and the Unity compile check pass. Not yet seen in Unity: the rain under page 3's lens and on a page's first frame, and the horde at 1,915 m in the lens.
 
+- *Then (Unity lens136, 16 Dec 2026, on ae91aab):*
+  - What held: the rain refills on a page's first frame (page 4's frame 0 has rain), and under the lens it holds the chase's density (0.93, 0.99 and 0.92 per mille of the frame in streaks, against 0.37, 0.74 and 1.23 before). The horde at 1,915 m stands whole in the lens. A walker thrown mid-air late in the shot is one the car hit.
+  - What didn't: boosting through the lens, the whole frame was ghosted, the poles doubled, the walkers smeared and the rain faint. The boost's blur from the middle of the frame (`ComicPostFX._Speed`) and the shutter's smear of the road going by (`_Motion`) were set from the car's speed whatever the camera, so a camera standing on a tripod by the road smeared as if it were going by at 200 km/h.
+  - Fix: `ShotCamera.Stands` names the shots whose camera stands still (long lens and trackside). Under one, `DriveSession` sets both blurs to nothing from the shot's first frame (these shots cut in), and `ChaseCamera` drops the car's knocks from the view: the shake swings what the camera looks at by up to 0.3 m, which under a 3-degree lens is a sixth of the frame.
+  - Rule: an effect that stands for the camera's own motion (speed blur, shake, a lens kick) belongs to the camera, not the car. Turn it off for any camera that doesn't move with the car.
+  - Covers: every long lens and trackside shot on every page; the moving shots (crane, drone, look-back, low side) keep their blur and shake. Sims 151/151 and the Unity compile check pass. Not yet seen in Unity: a boosted long lens.
+
 ![Page 3's long lens before (Unity) and after (preview)](previews/lens_toll.jpg)
 
 **C11. The first frame of a page drew the land round the last page's end (15 Dec 2026).**

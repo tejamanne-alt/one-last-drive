@@ -260,9 +260,11 @@ namespace OneLastDrive.Game
             if (_rain != null) FitRain(_cam.transform.position, _cam.Cam.fieldOfView);
             if (_post != null)
             {
-                _post.Speed = Mathf.MoveTowards(_post.Speed, body.Boosting ? 1f : 0f, (dt > 0 ? dt : 0.016f) * 3f);
-                // The shutter's smear of the road going by: from about 45 km/h, full by 190.
-                _post.Motion = Mathf.Clamp01((body.Speed - 12.5f) / 40f);
+                // The shutter's smear of the road going by: from about 45 km/h, full by 190, and more while boosting; none
+                // from a camera standing by the road (ShotCamera.Stands), which cuts in, so none from its first frame.
+                bool stands = _shot != null && ShotCamera.Stands(_shot.Kind);
+                _post.Speed = stands ? 0f : Mathf.MoveTowards(_post.Speed, body.Boosting ? 1f : 0f, (dt > 0 ? dt : 0.016f) * 3f);
+                _post.Motion = stands ? 0f : Mathf.Clamp01((body.Speed - 12.5f) / 40f);
                 _post.Hurt = Def.IsLeisure ? 0f : Mathf.Clamp01((0.5f - Sim.Damage.Integrity) * 2f);
             }
 
@@ -527,7 +529,7 @@ namespace OneLastDrive.Game
             }
             ShotCamera.Pose(_shot, _shotSpot, k, car, t.eulerAngles.y * Mathf.Deg2Rad,
                 out var eye, out var look, out float fov);
-            _cam.SetShot(Conv.V(eye), Conv.V(look), fov, ShotCamera.Cuts(_shot.Kind));
+            _cam.SetShot(Conv.V(eye), Conv.V(look), fov, ShotCamera.Cuts(_shot.Kind), ShotCamera.Stands(_shot.Kind));
         }
 
         private GameObject _rain;
