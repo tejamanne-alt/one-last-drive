@@ -374,6 +374,9 @@ tests, not played). The chase camera; the Stallion.
   - Sit behind it and its ripper swings down on its hinge into the road and throws the tarmac back at the car (TOK).
   - Its bar shows a mark for each whip it has to take.
   - If it's still up when the Panel Run starts, it drops back and is left behind: a page always ends in its panel.
+- **Back east** (4,250 to 4,950 m): the side camera looks north over the way out, 84 m off, to a prairie church
+  among cedars 300 m away, a draw of cottonwoods and dead trees, and round bales in a cut field before a homestead.
+  It was an empty plain until 16 Dec 2026 (preview). None of it stands past 5,000 m, so frame 6's panel is as it was.
 - **The Panel Run** runs from 4,586 m to the end of the road at 5,186 m (18 m past the station), heading east.
   - The camera ends 24 m from the car's lane, 1.4 m up (frame 6 is low: its horizon is under the car's roof), with a
     44-degree lens, so the station, 56 m back of the road, stands 1.2 times the car's height as frame 6's does. From

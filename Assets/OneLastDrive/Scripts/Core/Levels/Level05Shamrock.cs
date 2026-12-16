@@ -207,6 +207,23 @@ namespace OneLastDrive.Core.Levels
 
             // ---------------- back east, into frame 6 (4300 - End)
             k.Horde(ZombieType.Shambler, 4420, 2f, 8, 3.5f);
+            // Coming back east, the side camera looks north over the way out (84 m off) to an empty plain. A prairie church
+            // stands there now with its cedars, a draw of cottonwoods and dead trees runs across the pasture, and round
+            // bales lie in a cut field before a homestead. All of it stays short of 5,000 m, so frame 6's panel keeps its
+            // station and farm alone (preview, 16 Dec 2026; owner, 14 Dec 2026: "Game should be an artful escape").
+            k.Prop("church", 4470, -300f, 180f, false);
+            foreach (var (cs, cd) in new[] { (4452f, -292f), (4490f, -306f), (4494f, -284f), (4448f, -318f) })
+                k.Prop("tree_cedar", cs, cd, cs * 3f, false, 0.9f);
+            for (int i = 0; i < 14; i++)
+            {
+                float ds = 4270 + i * 17f + (i * 41 % 9) * 1.5f, dd = -180f - 26f * System.MathF.Sin(i * 0.7f);
+                k.Prop(i % 4 == 2 ? "tree_dead" : "tree_cottonwood", ds, dd, i * 77f, false, 0.85f + (i * 31 % 7) * 0.06f);
+            }
+            for (int i = 0; i < 9; i++)
+                k.Prop("hay_bale", 4620 + i * 23f + (i * 13 % 5) * 3f, -128f - (i * 7 % 4) * 9f, i * 53f, false);
+            k.Prop("farmhouse", 4748, -262f, 180f, false);
+            foreach (var (hs, hd, hm) in new[] { (4726f, -270f, "tree_dead"), (4770f, -250f, "tree_dead"), (4792f, -276f, "tree_cottonwood") })
+                k.Prop(hm, hs, hd, hs * 5f, false);
 
             // ---------------- the end: frame 6
             def.Panel = new PanelRunDef
