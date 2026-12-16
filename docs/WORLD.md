@@ -447,12 +447,15 @@ Two things match the owner's key art (L1, L2, L10), where the game had bare grou
   lower toward each break: about 8% of the roadside. Laid every 2.4 m at one height, the one model's tall weeds came
   round on a beat and its single gaps cut it into square-ended blocks, a planted hedge near by and a row of bales far
   off (page 2, 14 Dec 2026). None in a town, on a detour or cross street, or against the level's own props. Under and
-  round them, patches of short grass from a metre past the shoulder out to 11 m, thinning outward, drawn only within
-  70 m of the camera: from a car the ground beside
-  the road is grass standing up, which no painting on flat ground can show. The short grass grows in drifts about a
-  dozen metres across, close set, with mown verge and a tuft here and there between: strewn evenly, from page 2's
-  crane every patch stood apart as a pale clump, popcorn on the verge, and the Corn Belt's verge under it was painted
-  the brown of dirt; it is mown grass now (LEARNINGS G101). Both draw from their own random sequences.
+  round them, patches of short grass from a metre past the shoulder out to 5 to 15 m (wandering over tens of metres),
+  shorter all the way out and thinning over the last part, drawn only within 70 m of the camera: from a car the ground
+  beside the road is grass standing up, which no painting on flat ground can show. The short grass grows in drifts
+  about a dozen metres across, close set, shorter and thinner to their ragged edges, with mown verge and a small tuft
+  here and there between: strewn evenly, from page 2's crane every patch stood apart as a pale clump, popcorn on the
+  verge, and the Corn Belt's verge under it was painted the brown of dirt; it is mown grass now (LEARNINGS G101). Kept
+  whole to 11 m and cut off there, it lay beside page 5's road as a bed with straight sides (G111). Both draw from their
+  own random sequences. The painted ground under and past it takes the light through its blades too, looking toward a
+  low sun (`OLD_GrassThrough`, by each crop's `Crops.Stands`; G111).
   ![The verges before and with the short grass](previews/verge_grass.jpg)
   ![Page 2's crane before and with the drifts on a grass verge](previews/verge_drifts.jpg)
   ![The trees, corn and verges before and with the owner's photographs](previews/vegetation_photos.jpg)

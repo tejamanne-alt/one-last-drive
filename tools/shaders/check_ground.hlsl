@@ -13,9 +13,10 @@ struct PSIn
 
 float4 main(PSIn i) : SV_Target
 {
-    float ink, water;
+    float ink, water, blades;
     float3 N = normalize(i.n);
-    float3 c = OLD_PaintGround(i.wp, i.mask, i.road, normalize(float3(0.3, 0.5, 0.2)), normalize(float3(-0.2, 0.6, 0.4)), N, ink, water);
+    float3 V = normalize(float3(-0.2, 0.6, 0.4)), L = normalize(float3(0.3, 0.5, 0.2));
+    float3 c = OLD_PaintGround(i.wp, i.mask, i.road, L, V, N, ink, water, blades);
     float4 mat = OLD_GroundWater(float3(0.9, 0.03, 0.04), water);
-    return float4(c * (1.0 - ink) * N.y * mat.x, 1.0);
+    return float4(c * (1.0 - ink) * N.y * mat.x * (1.0 + OLD_GrassThrough(V, L, blades)), 1.0);
 }

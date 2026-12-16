@@ -23,7 +23,8 @@
 //   _OLD_LandDetail   x rows, furrows and the close detail on (1 on every tier), y field edge ink, z rock strata,
 //                     w open land (Landscape.Open: no fields or farm roads; scrub dotted over the ground): 1 the
 //                       desert's bare ground, 2 the coast's dry grass (Landscape.OpenKind)
-//   _OLD_CropLayer[8] x the ground photo under each crop (ComicGroundPhoto.cginc; -1 none)
+//   _OLD_CropLayer[8] x the ground photo under each crop (ComicGroundPhoto.cginc; -1 none), y how much of it stands up
+//                       (Crops.Stands: the light through it, OLD_GrassThrough)
 //   _OLD_LandLayers   the photos of x the verges and margins, y lawns, z town lots, w gravel roads
 //   _OLD_Frontage     a town's frontage on the highway (Landscape.Frontage, OLD_PaintFrontage): x the curb and y the
 //                     front row, metres from the centre line; z the style, 0 the Midwest's, 1 adobe, 2 the coast's;
@@ -716,9 +717,11 @@ float3 OLD_PaintChannel(float across, float along, float y, float2 rw, float2 g,
 // mask: x the highway verge, y a lawn (farmyard), z town ground, w rough country. road: metres across from the main
 // road's centre line and along it (beside the road only: RoadStrip; elsewhere across is 10000). N: the surface's normal
 // in, bent out (its y also says how steep: steep ground shows rock). ink: how much field-edge ink to lay over it.
-// water: where water stands after rain (_OLD_Wet), 0..1, for the caller's material (OLD_GroundWater). L: toward the
-// light, V toward the camera (the scrub's bushes stand up between them).
-float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, inout float3 N, out float ink, out float water)
+// water: where water stands after rain (_OLD_Wet), 0..1, for the caller's material (OLD_GroundWater). blades: how much
+// of it is grass standing up, 0..1, for the light through it (OLD_GrassThrough). L: toward the light, V toward the
+// camera (the scrub's bushes stand up between them).
+float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, inout float3 N, out float ink, out float water,
+                       out float blades)
 {
     float up = N.y;
     float2 roadW = fwidth(road);            // (out here, not in a branch)
@@ -750,6 +753,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float4 baseC = _OLD_CropBase[0];
     float4 rowC = _OLD_CropRow[0];
     float fieldLayer = _OLD_CropLayer[0].x;
+    float stands = _OLD_CropLayer[0].y;
     float found = 0.0;
     [unroll]
     for (int i = 0; i < 8; i++)
@@ -758,6 +762,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
         baseC = lerp(baseC, _OLD_CropBase[i], take);
         rowC = lerp(rowC, _OLD_CropRow[i], take);
         fieldLayer = lerp(fieldLayer, _OLD_CropLayer[i].x, take);
+        stands = lerp(stands, _OLD_CropLayer[i].y, take);
         found = max(found, take);
     }
     // Open country's ground changes over metres, not at a line, as a field's does: each cover weighs in over a band
@@ -766,7 +771,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     if (open > 0.5)
     {
         float4 sumB = float4(0.0, 0.0, 0.0, 0.0), sumR = float4(0.0, 0.0, 0.0, 0.0);
-        float lo = -1.0;
+        float sumS = 0.0, lo = -1.0;
         [unroll]
         for (int j = 0; j < 8; j++)
         {
@@ -774,10 +779,12 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
             float wj = smoothstep(lo - 0.04, lo + 0.04, id) - smoothstep(up - 0.04, up + 0.04, id);
             sumB += _OLD_CropBase[j] * wj;
             sumR += _OLD_CropRow[j] * wj;
+            sumS += _OLD_CropLayer[j].y * wj;
             lo = up;
         }
         baseC = sumB;
         rowC = sumR;
+        stands = sumS;
     }
 
     // The owner's photographs of the ground close by (ComicGroundPhoto.cginc; 29 Nov 2026: "use them effectively in
@@ -917,6 +924,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     float pebDark = smoothstep(0.88, 0.95, OLD_ValueNoise(g / 0.06 + 8.9));
     float lumP = dot(col, float3(0.3, 0.55, 0.15));
     float stony = max(rows, bare);     // ploughed soil, and the desert's bare ground
+    blades = stands * (1.0 - bare);
     col = lerp(col, float3(lumP, lumP, lumP) * 1.45, pebLight * 0.6 * near * stony);
     col = lerp(col, col * 0.55, pebDark * 0.5 * near * stony);
     if (baseC.w <= 0.01 && (open < 0.5 || grassy > 0.5)) col = OLD_GrassDetail(col, g, near, hg);
@@ -938,6 +946,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     if (inMargin > 0.01) margin = OLD_GroundPhoto(margin, _OLD_LandLayers.x, g, gdx, gdy, pnear, hgM);
     col = lerp(col, margin, inMargin);
     hg = lerp(hg, hgM, inMargin);
+    blades = lerp(blades, 1.0, inMargin);
     water *= 1.0 - inMargin;
     ink = (1.0 - smoothstep(0.0, ew * 1.5 + 0.04, edge)) * saturate(2.0 - ew * 0.6) * _OLD_LandDetail.y;
 
@@ -953,6 +962,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     if (vergeBand > 0.01) roadVerge = OLD_GroundPhoto(roadVerge, _OLD_LandLayers.x, g, gdx, gdy, pnear, hgV);
     col = lerp(col, roadVerge, vergeBand);
     hg = lerp(hg, hgV, vergeBand);
+    blades = lerp(blades, 1.0, vergeBand);
     water *= 1.0 - vergeBand;
     float gravel = 1.0 - smoothstep(gh - rw, gh + rw, roadDist);
     float tracks = (1.0 - smoothstep(0.25, 0.45, abs(roadDist - 1.0))) * saturate(1.5 - rw * 2.0);
@@ -961,6 +971,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     if (gravel > 0.01) grav = OLD_GroundPhoto(grav, _OLD_LandLayers.w, g, gdx, gdy, pnear, hgG);
     col = lerp(col, grav, gravel);
     hg = lerp(hg, hg * 0.3 + hgG, gravel);
+    blades *= 1.0 - gravel;
     // Puddles strung along a farm road's wheel tracks.
     float rut = smoothstep(0.6, 0.68, OLD_ValueNoise(g / 2.5 + 5.0) + tracks * 0.12);
     water = lerp(water, rut, gravel);
@@ -972,6 +983,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     if (wildAmt > 0.001)
     {
         float3 wild = OLD_PaintRock(wp, g, N, mot, foot, fwRock, _OLD_LandWild.w);
+        float weedy = 0.0;      // (rock and scrub country: none)
         // In farm country the rough ground is a river's banks and the bluffs' woods (Landscape.Wild): weeds and rank
         // grass in drifts a few metres to twenty across, run together and frayed, worn to bare mud between them and on
         // the steep. The rock country's scrub, flat dark discs on a 2.4 m grid, stood on the Mississippi's bank as a row
@@ -979,7 +991,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
         if (_OLD_LandWild.w < 0.5)
         {
             float2 wg = g + (OLD_ValueNoise(g / 6.0 + 1.3) - 0.5) * 7.0;
-            float weedy = smoothstep(0.38, 0.62, OLD_ValueNoise(wg / 13.0 + 2.2) * 0.7 + OLD_ValueNoise(wg / 3.4 + 6.6) * 0.3)
+            weedy = smoothstep(0.38, 0.62, OLD_ValueNoise(wg / 13.0 + 2.2) * 0.7 + OLD_ValueNoise(wg / 3.4 + 6.6) * 0.3)
                         * smoothstep(0.6, 0.85, up);
             float2 hgW = hg;
             float3 weeds = OLD_GrassDetail(lerp(_OLD_LandMargin.rgb, _OLD_LandWild.rgb, 0.3) * (0.88 + 0.24 * mot), g, near, hgW);
@@ -987,6 +999,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
             hg = lerp(hg, hgW, weedy * wildAmt);
         }
         col = lerp(col, wild, wildAmt);
+        blades = lerp(blades, weedy, wildAmt);
     }
     // The sea's beach, its rough ground under the sand up to its back (OLD_PaintSand).
     float sandH = wp.y - _OLD_LandSand.w;
@@ -996,6 +1009,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
         float2 hgS = hg;
         col = lerp(col, OLD_PaintSand(g, sandH, mot, near, hgS, sandWet), sand);
         hg = lerp(hg, hgS, sand);
+        blades *= 1.0 - sand;
     }
     ink *= 1.0 - wildAmt;
     water *= (1.0 - wildAmt) * (1.0 - open) * (1.0 - saturate(mask.x + mask.y + mask.z));
@@ -1022,6 +1036,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     // towns lay lawns (TownPlan), so no town-ground gate: its ragged edge cut the lots into blotches.
     if (mask.y > 0.01 && _OLD_Frontage.w > 0.5 && abs(_OLD_Frontage.z - 1.0) > 0.5 && abs(road.x) < 1000.0)
         lawn = OLD_PaintYard(abs(road.x), road.y, sign(road.x), roadW, foot, mot, step(1.5, _OLD_Frontage.z), lawn, lot, hgL);
+    blades = lerp(blades * (1.0 - town), 0.6, saturate(mask.y));     // a lawn mown short
     col = lerp(col, lawn, saturate(mask.y));
     hg = lerp(hg, hgL, saturate(mask.y));
     float3 verge;
@@ -1061,6 +1076,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
         band = max(band, paved * (1.0 - smoothstep(_OLD_Frontage.y + 0.5, _OLD_Frontage.y + 8.0, abs(road.x))));
     }
     col = lerp(col, lerp(verge, pave, paved), band);
+    blades = lerp(blades, (1.0 - bare) * (1.0 - paved), band);
     hg = lerp(hg, lerp(hgH, hgP, paved), band);
     hg = lerp(hg, hgT, town * (1.0 - saturate(mask.y)) * (1.0 - band));     // the lot's own relief, not the pavement's
     // The scrub over all of it, and its shadows.
@@ -1072,6 +1088,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
     water *= saturate(_OLD_Wet.x);
     col *= 1.0 - 0.55 * water;
     hg *= 1.0 - water;
+    blades *= 1.0 - water;
     // The beach's wet sand mirrors the sky too (already dark and smooth: OLD_PaintSand).
     water = max(water, sand * sandWet * 0.85);
 
@@ -1086,6 +1103,7 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
         col = lerp(col, OLD_PaintChannel(road.x, road.y, wp.y, roadW, g, foot, mot, near, verge, lot, waterC, hgC), chan);
         hg = lerp(hg, hgC, chan);
         water = lerp(water, waterC, chan);
+        blades *= 1.0 - chan;
         ink *= 1.0 - chan;
     }
 
@@ -1101,6 +1119,16 @@ float3 OLD_PaintGround(float3 wp, float4 mask, float2 road, float3 L, float3 V, 
 float4 OLD_GroundWater(float3 dry, float water)
 {
     return lerp(float4(dry, 0.0), float4(0.1, 0.02, 0.7, 0.0), water);
+}
+
+// The light through grass standing up (OLD_PaintGround's blades), looking toward a low sun across it, as the leaves
+// take it (ComicFoliage): strongest seen along the ground, where the blades stand side on, and gone looking down on
+// them or with the sun high. Times the albedo, the light and its shadow. Lit as bare paint, page 5's pasture lay as
+// dark slate at last light beside its verge's tufts, which glowed pink: a bed of flowers on bare ground (preview, 16 Dec
+// 2026; owner, 14 Dec 2026: "Game should be an artful escape").
+float OLD_GrassThrough(float3 V, float3 L, float blades)
+{
+    return pow(saturate(dot(V, -L)), 3.0) * pow(1.0 - saturate(V.y), 4.0) * 0.35 * blades;
 }
 
 #endif
