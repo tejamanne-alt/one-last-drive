@@ -465,6 +465,7 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Rule:* on a side-on page, render the `side` view along both legs, and look at what was placed for one leg from the other. Something tall at 300 to 500 m is a fifth of the side camera's frame (16 degrees high); at 120 m it eats the sky.
 - *Covers:* pages 2 and 5, the only side-on pages. Not run in Unity: check page 5's side camera at 1,600, 2,800 and 4,480 m and page 2's at 2,860 m.
   ![Side camera, before (left) and after: page 5 near 1,600 m and back east at 4,300/4,480 m, page 2 coming back at 2,860 m](previews/side_far.jpg)
+- *Then (16 Dec 2026, page 4, the chase camera):* page 4's plain in the dark (600 to 3,000 m) was one flat sheet too. Set 90 to 230 m off, a farm, pumpjacks, a creek's trees and a grove hardly showed: the chase camera's frame is some 30 degrees either side of the road, so a thing 170 m off only comes into it 300 m ahead, small and in the haze. At 50 to 130 m off they stand in the frame from 150 to 400 m ahead. And `LevelKit.ClearBends` silently takes up any prop that would stand across another leg of the road, so count what was kept (all 50 here; none within 45 m of a road). Not run in Unity: check page 4's chase camera at 750, 1,650 and 2,150 m, between flashes and in one.
 
 
 ## F. Characters and the dead

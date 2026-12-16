@@ -280,6 +280,10 @@ tests, not played). The chase camera; the Stallion.
 - **The road** is 4,800 m of the Turner Turnpike. The storm chasers' garage at Catoosa comes first (0 to 600 m), the
   Stallion left steaming beside it. Then the dark (600 to 3,000 m), six bends, four of them tight enough to drift. Then
   the funnel's straight (3,000 to 4,200 m), and the run into frame 4.
+- **Out on the plain** in the dark, 50 to 130 m off where the chase camera sees them coming: a farm under its
+  windbreak with its windmill (950 m), two pumpjacks (1,420 and 1,535 m), a creek's cottonwoods and dead trees across
+  a pasture (1,750 to 2,000 m), a farm left to rot (2,350 m) and a grove of post oaks (2,700 m). The haze hides them
+  between flashes. Until 16 Dec 2026 the plain was one flat sheet from the fence to the hills (preview).
 - **Lightning sight** (`LevelDef.LightningEvery`, `LevelSim.Storm`):
   - The "storm" look turns the afternoon to night: a dark green-black sky, the plain dim and close, the haze 260 m
     off, the headlights on, the road wet: dark and glossy, pools in the tyre tracks (the same wet road as page 3's).

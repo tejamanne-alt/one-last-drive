@@ -114,6 +114,30 @@ namespace OneLastDrive.Core.Levels
                 float cross = pole.S + (pole.D - FenceD) * tan;
                 def.Props.RemoveAll(p => p.Model == "fence_segment" && p.D == FenceD && MathX.Abs(p.S - cross) < 2.5f);
             }
+            // What the flashes show out on the plain, 50 to 130 m off: a farm under its windbreak with its windmill, two
+            // pumpjacks nodding, a creek's cottonwoods and dead trees across a pasture, a farm left to rot, a grove of post
+            // oaks. Between flashes the haze hides them; lit, they stand black against the storm. It was one flat khaki
+            // sheet from the fence to the hills (preview, 16 Dec 2026; owner, 14 Dec 2026: "Game should be an artful
+            // escape"). Placed by hand, off the kit's draws, none of it colliding; the funnel's straight and frame 4's
+            // open plain are left as they were.
+            k.Prop("farmhouse", 950, -76f, 90f, false);
+            k.Prop("barn", 980, -100f, 0f, false);
+            k.Prop("windmill", 928, -96f, 30f, false);
+            foreach (var (ts, td) in new[] { (938f, -58f), (962f, -56f) }) k.Prop("tree_cottonwood", ts, td, ts, false, 1.2f);
+            for (int i = 0; i < 11; i++)
+                k.Prop(i % 5 == 3 ? "tree_dead" : "tree_cottonwood", 915 + i * 9f + (i * 37 % 5 - 2) * 0.8f, -124f - (i % 2) * 6f, i * 71f, false, 0.9f + (i * 29 % 7) * 0.06f);
+            k.Prop("pumpjack", 1420, 72f, 30f, false);
+            k.Prop("pumpjack", 1535, 108f, 75f, false);
+            for (int i = 0; i < 16; i++)
+            {
+                float f = i / 15f;
+                k.Prop(i % 4 == 1 ? "tree_dead" : "tree_cottonwood", 1750 + 250f * f + (i * 41 % 7 - 3) * 1.5f, 50f + 90f * f + 7f * System.MathF.Sin(i * 1.3f), i * 53f, false, 0.85f + (i * 31 % 7) * 0.06f);
+            }
+            k.Prop("barn", 2350, -82f, 20f, false);
+            foreach (float bs in new[] { 2322f, 2333f }) k.Prop("grain_bin", bs, -70f, bs, false);
+            foreach (var (ts, td) in new[] { (2338f, -100f), (2366f, -62f), (2378f, -104f) }) k.Prop("tree_dead", ts, td, ts, false, 1.1f);
+            for (int i = 0; i < 10; i++)
+                k.Prop("tree_cottonwood", 2700 + i * 11f + (i * 43 % 7 - 3) * 1.2f, 60f + (i * 17 % 5) * 9f, i * 67f, false, 0.7f + (i * 23 % 5) * 0.06f);
             k.Horde(ZombieType.Runner, 1150, -24f, 6, 8f, false);
             k.Horde(ZombieType.Shambler, 1650, 2f, 10, 5f);
             k.Horde(ZombieType.Runner, 1900, 26f, 7, 8f, false);
