@@ -188,6 +188,9 @@ level select, the save file and the trophy case"). It's built into `GameFlow.Dra
   - Three clean drifts in a row and she draws something in the top-left corner: the car, a cow, Cal's frown, the water
     tower, the diner's sign. A drawing counts as her being heard, for the Kept tick.
 - **Ink** takes a three-second drift: the third hairpin over the river, held.
+- **The elevator** on the corn road (1,560 m) stands over the corn with its steel bins, scale house and yard light,
+  and the stave silo beside it is a dairy barn's. Coming back west the side camera sees them from 160 m as one working
+  farm; until 16 Dec 2026 it saw a lone elevator and a lone silo on bare pasture (preview).
 - **The switchbacks** have the script's trackside shots: a crane into the first hairpin (from 1,992 m, past the corn),
   and a camera standing inside the third, 12 m in from its apex and 4 m up, turning with the car as it goes round with
   the river behind it.

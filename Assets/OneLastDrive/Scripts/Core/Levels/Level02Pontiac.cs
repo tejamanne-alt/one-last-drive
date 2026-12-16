@@ -141,6 +141,15 @@ namespace OneLastDrive.Core.Levels
             k.Prop("hay_bale", farm.S + 12f, farm.D - 4f, 30f, false);
             k.Prop("grain_elevator", 1560, -70f, 0f);
             k.Prop("stave_silo", 1600, -52f, 0f, false);
+            // What the elevator and silo work for. Coming back west the side camera sees their backs from 160 m: a lone
+            // elevator and a lone silo on bare pasture (preview, 16 Dec 2026; owner, 14 Dec 2026: "Don't miss the details
+            // of each asset"). The elevator gets its steel bins, scale house, yard light and gravel yard; the silo its
+            // dairy barn, end to end with it. Behind the corn from the way out, so its view keeps what it had.
+            foreach (float bs in new[] { 1540f, 1551f, 1562f }) k.Prop("grain_bin", bs, -88f, bs, false, 1.1f);
+            k.Prop("machine_shed", 1590, -80f, 90f, false);
+            k.Prop("yard_light", 1576, -78f, 0f, false);
+            Lot(1565f, -80f, 24f);
+            k.Prop("barn", 1614, -62f, 0f, false);
             k.Prop("billboard", 900, -16f, 15f);
             // (No trees on the bluff: in the Unity check of 30 Nov 2026 they stood between the hairpins and the river. The
             // river's own cottonwoods line its far bank, SceneryPlan.RiverTrees.)
