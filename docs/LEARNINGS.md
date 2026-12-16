@@ -1236,6 +1236,15 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 
 ![Page 1's side streets beside the Skyway from the drone, before and after G109](previews/city_street_patches.jpg)
 
+**G110. From the drone, page 4's short grass was a flock of sheep (16 Dec 2026).**
+- *What:* page 4's drone at 1,500 m: the short grass beside the road (`grass_tuft_prairie`) stood as rounded dark bodies with pale backs, gathered in herds, a flock of sheep or birds on the verge.
+- *Why:* every card-built plant is shaded toward its foot and its crown's heart by its vertex colour (`r66_trees`: a grass clump's foot at 0.7 in sRGB, under half its light in linear). From the side that is right: the foot of a clump is in its own shade. Looked down on, a real clump's foot is hidden under the blades over it, but a card hides nothing, so each tuft showed its whole dark foot. Cast shadows were not it (taking the shadows away changed the picture by 0.13 of a level).
+- *Fix:* `OLD_LeafShadeFromAbove` in `ComicLeaf.cginc`, used by ComicFoliage's two passes and the preview: from 37 degrees up to 72 the vertex shade eases halfway to the plant's full light, its tint kept. All the way was tried first, and the tufts went paler than the grass round them, pale plumes. From the chase and the side-on cameras nothing changes: they look at the plants from under 37 degrees.
+- *Rule:* shading baked into a card stands for what hides it; ask what the eye would see of it from every camera, above as well as beside.
+- *Covers:* every leaf card seen from above: the short and tall grass, corn, bushes and tree crowns, on every page, from the drone, crane and high cameras. Seen in the preview: page 4's drone at 1,500 m (the tufts now grass), page 3's drone at 2,600 m (the corn wall a little lighter, still rows) and 3,100 m (a cottonwood's crown unchanged to the eye), page 2's drone at 2,330 m (the tufts a little lighter; those in shade at dawn still dark, as G101 left them). `check_unity_shaders.py`: ComicFoliage compiles. Not yet seen in Unity: page 4's verge and page 3's corn from the drone.
+
+![Page 4's verge from the drone, before and after G110](previews/tufts_from_above.jpg)
+
 **E13. The old plan's comic pages played on the new pages (15 Dec 2026).**
 - *What:* page 3, the Chain of Rocks, opened on the old plan's Springfield page ("Two days out of Chicago"), and page 6 closed on the old Level 8's page. Pages 1 to 5, 7 and 8 had no page after them at all.
 - *Why:* a page's comic page before it was found by its number (`"l" + n + "_intro"`), the one after it by a field (`LevelDef.OutroCutscene`). When the pages were renumbered for the nine-page plan, the old ids stayed in `Cutscenes`, so a new page 3 found the old Level 3's page, and the field still pointed at the old Level 8's.
