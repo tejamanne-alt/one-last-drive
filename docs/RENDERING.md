@@ -90,10 +90,11 @@ The `.cginc` files are plain HLSL with no Unity includes, so the cloud tools com
    Texas dusk and the Pacific. The cloud layer lies over a round earth, so it thins into the distance instead of
    smearing into streaks; its finest noise fades out where a pixel is too big to hold it. The fair-weather heaps
    are not cut from a noise but drawn as things (`OLD_SkyHeaps`), one at most to a 2.2 km cell, gathered in some
-   places and gone in others: each a flat-based dome with a tower rising off-centre, lumped round its top, lit on
-   the sun's side, and the sun's rim lit when it stands behind (15 Dec 2026). Its flat base is grey, darkest
-   under the thick middle in soft blotches, paler toward its scalloped edge when seen from well under it, and an
-   even grey band when seen low ([LEARNINGS G84](LEARNINGS.md)). The rain deck is lit by the sky alone. The storm is lit by the light
+   places and gone in others: each a flat-based dome with a tower rising off-centre and a shoulder at its far edge, lumped round its top, lit on
+   the sun's side, and the sun's rim lit when it stands behind (15 Dec 2026). Its sides go grey toward the base,
+   shaded by the heap over them. Its flat base is grey and takes no sun, darkest under the thick middle in soft
+   blotches, paler toward its scalloped edge when seen from well under it, and an even grey band when seen low
+   ([LEARNINGS G84](LEARNINGS.md), [G129](LEARNINGS.md)). The rain deck is lit by the sky alone. The storm is lit by the light
    coming in under it from the horizon: each lobe catches it along its far edge, low in the view, and the big
    masses are dark in their cores (frame 4). The sky is drawn
    after the land and the cars (`SkyRig.SkyQueue`, with the horizon's hills pinned to the far plane), so the

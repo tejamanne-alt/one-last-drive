@@ -213,7 +213,8 @@ float OLD_HeapLump(float3 rn, float3 c, float R, float H, float h, float seed, f
     float tin = t0 - depth, tout = t0 + depth, tb = h / rn.y;
     // Cut flat at the base: a view passing under the lump misses it, one crossing the base inside it enters there.
     cover *= smoothstep(-w, w, rn.y * tout - h);
-    if (tin < tb)
+    // (Its side within a metre over the base is drawn as the base, so OLD_HeapShade can tell the two apart.)
+    if (tin < tb + 1.0 / rn.y)
     {
         // Through the flat base, lump how light it is there: dark under the heap's thick middle, in soft blotches
         // where the cloud over it is thicker, and seen from well under it paler toward its thin edge, where it rounds
@@ -221,13 +222,14 @@ float OLD_HeapLump(float3 rn, float3 c, float R, float H, float h, float seed, f
         // cake on a dish: page 8 looking up at 1,500 m, 15 Dec 2026. Its measure out from the middle is over R, the
         // same every way: over the outline's lumped Rs, its shade fanned out in spokes. Blotched by the billows, their
         // creases drew dark rings. Seen low, the view through the edge runs on into the whole heap: paler there, each
-        // grey base had a pale lip under it, a saucer's, from the chase camera.)
+        // grey base had a pale lip under it, a saucer's, from the chase camera; with its normal still turned up there,
+        // from 30 m over the car too: page 8 at 3,640 m, 16 Dec 2026.)
         t = tb;
         float3 e = rn * tb - c;
         float3 b = float3(e.x, seed * 9.0, e.z) / R;
         float blot = OLD_SkyNoise3(b * 1.7) * 0.65 + OLD_SkyNoise3(b * 4.1 + 3.7) * 0.35;
-        float edge = smoothstep(0.4, 0.85, length(e.xz) / R + 0.3 * (blot - 0.5));   // (its blotches run out into it)
-        lump = lerp(0.1 + 0.6 * blot, 1.0, edge * smoothstep(0.3, 0.6, rn.y));
+        float edge = smoothstep(0.4, 0.85, length(e.xz) / R + 0.3 * (blot - 0.5)) * smoothstep(0.3, 0.6, rn.y);
+        lump = lerp(0.1 + 0.6 * blot, 1.0, edge);
         nrm = normalize(float3(e.x, 0.0, e.z) / max(length(e.xz), 1e-3) * edge * 0.8 - float3(0.0, 1.0 - edge * 0.6, 0.0));
     }
     else
@@ -250,9 +252,14 @@ float3 OLD_HeapShade(float3 rn, float t, float3 n, float lump, float rim, float 
 {
     // (The creases fade out low down: the bulge over the base, seen from under it, drew them as spokes.)
     float rise = saturate((rn.y * t - h) / top);
-    float k = saturate(dot(n, sd) * 0.55 + 0.5) * lerp(0.45, 1.0, rise) * lerp(1.0, lerp(0.72, 1.0, lump), saturate(rise * 2.5));
-    // Met on its base (at h), lump is how light the base is there.
-    if (abs(rn.y * t - h) < 1.0) under *= lerp(0.72, 1.04, lump);
+    // The lower sides go grey into the base, shaded by the heap over them, and the flat base takes no sun but where
+    // it rounds up into the sides (its normal turned out, seen from well under it). (Lit nearly as the top, each heap
+    // was a white cauliflower set on a grey plate: page 8 at 3,640 m from 30 m over the car, 16 Dec 2026.)
+    float low = smoothstep(0.0, 0.65, rise);
+    // Met on its base (at h), lump is how light the base is there. (A side met just over the base had passed for it,
+    // its normal turned out, and drew pale dashes along the base's near edge.)
+    if (abs(rn.y * t - h) < 0.5) { under *= lerp(0.72, 1.04, lump); low = 0.8 * (1.0 + n.y); }
+    float k = saturate(dot(n, sd) * 0.55 + 0.5) * low * lerp(1.0, lerp(0.72, 1.0, lump), saturate(rise * 2.5));
     return lerp(under, lit, k) + _DiscColor.rgb * pow(saturate(dot(rn, sd)), 8.0) * rim * 1.2 * sunSide;
 }
 
@@ -306,22 +313,28 @@ float3 OLD_SkyHeaps(float3 d, float3 col, float3 sd, float sunSide, float time)
                 float3 c1 = float3(m.x, h + 0.2 * H, m.y);
                 float turn = j.z * 6.2832, Rt = R * (0.45 + 0.25 * g.w), Ht = Rt * (0.6 + 0.65 * g.z) * (0.85 + 0.3 * j.w);
                 float3 c2 = c1 + float3(cos(turn) * 0.45 * R, 0.35 * H + 0.3 * Ht, sin(turn) * 0.45 * R);
-                float t1, t2, l1, l2, r1, r2;
-                float3 n1, n2;
+                // A shoulder on the far side from the tower, out at the dome's edge, still inside the cell. (Dome and
+                // tower alone, every heap was the same cauliflower: page 8 at 3,640 m, 16 Dec 2026.)
+                float turn3 = turn + 3.1416 + (g.w - 0.5) * 1.6, Rs3 = R * (0.28 + 0.15 * j.w), Hs3 = Rs3 * (0.6 + 0.5 * g.z);
+                float3 c3 = c1 + float3(cos(turn3) * 0.75 * R, 0.2 * H + 0.3 * Hs3, sin(turn3) * 0.75 * R);
+                float t1, t2, t3, l1, l2, l3, r1, r2, r3;
+                float3 n1, n2, n3;
                 float a1 = OLD_HeapLump(rn, c1, R, H, h, g.y, pa, t1, n1, l1, r1);
                 float a2 = OLD_HeapLump(rn, c2, Rt, Ht, h, j.z, pa, t2, n2, l2, r2);
-                if (a1 + a2 > 0.0)
+                float a3 = OLD_HeapLump(rn, c3, Rs3, Hs3, h, j.w, pa, t3, n3, l3, r3);
+                if (a1 + a2 + a3 > 0.0)
                 {
                     float top = c2.y + Ht - h;
-                    float3 k1 = OLD_HeapShade(rn, t1, n1, l1, r1, h, top, sd, lit, under, sunSide);
-                    float3 k2 = OLD_HeapShade(rn, t2, n2, l2, r2, h, top, sd, lit, under, sunSide);
-                    // The nearer lump over the other.
-                    bool first = t1 <= t2;
-                    float af = first ? a1 : a2, ab = first ? a2 : a1, a = af + (1.0 - af) * ab;
-                    float3 k = ((first ? k1 : k2) * af + (first ? k2 : k1) * ab * (1.0 - af)) / max(a, 1e-4);
+                    // Each lump premultiplied by its cover, the nearer over the others.
+                    float4 k1 = float4(OLD_HeapShade(rn, t1, n1, l1, r1, h, top, sd, lit, under, sunSide), 1.0) * a1;
+                    float4 k2 = float4(OLD_HeapShade(rn, t2, n2, l2, r2, h, top, sd, lit, under, sunSide), 1.0) * a2;
+                    float4 k3 = float4(OLD_HeapShade(rn, t3, n3, l3, r3, h, top, sd, lit, under, sunSide), 1.0) * a3;
+                    float4 k12 = t1 <= t2 ? k1 + k2 * (1.0 - k1.a) : k2 + k1 * (1.0 - k2.a);
+                    float tn = min(t1, t2);
+                    float4 k = tn <= t3 ? k12 + k3 * (1.0 - k12.a) : k3 + k12 * (1.0 - k3.a);
                     // Far off they fade into the sky behind them.
-                    k = lerp(k, col, (1.0 - exp(-min(t1, t2) / 28000.0)) * 0.75);
-                    acc += float4(k, 1.0) * a * (1.0 - acc.a);
+                    k.rgb = lerp(k.rgb, col * k.a, (1.0 - exp(-min(tn, t3) / 28000.0)) * 0.75);
+                    acc += k * (1.0 - acc.a);
                 }
             }
             // On to the next cell along the view.
