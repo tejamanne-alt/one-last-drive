@@ -1298,6 +1298,8 @@ How the game is put together: [ARCHITECTURE.md](ARCHITECTURE.md), [SIDE_ON.md](S
 - *Covers:* pages 2 and 5, the two side-on pages. Seen in the preview: page 2's side view at 900 m and 1,740 m and page 5's at 1,500 m and 3,000 m (road and wheels clear, grass in the foreground), and page 2's crane at 900 m, where the camera's side now reads thinner from above (smaller tufts, as a piece has one scale). Sims 147/147, compile check clean. Not yet seen in Unity: the side camera with the car moving, and page 5 at last light.
 
 ![Page 2 at 900 m, before (left) and after G116 (right): the crane above, the side camera below](previews/side_verge.jpg)
+- *Then (16 Dec 2026):* from page 2's crane at 2,200 m the camera's side was strewn with small dark clods. The patches there were made shorter outward, as on the far side, and also shorter toward the road under the camera's line, so none stood over about a third of full height. On the camera's side the grass now grows taller outward, toward the camera, as far as the line allows, and a patch that would be under 0.35 of full size is left out (it read as a speck). From the crane the tufts are a little fuller and the near ones are gone; at dawn the low sun still shades each tuft dark on one side. The side views at 1,300 m (page 2) and 1,500 m (page 5) are unchanged: road and wheels clear. Sims 147/147. Not yet seen in Unity.
+
 
 **G117. Page 1's road ran past a row of identical garages (16 Dec 2026).**
 - *What:* page 1's chase at 800 m: where the road runs down a block's alley, the bungalows' garages faced it in a row, the same frame shed in the same grey with the same pale door behind every house, evenly spaced.

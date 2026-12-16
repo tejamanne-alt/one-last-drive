@@ -132,8 +132,12 @@ namespace OneLastDrive.Core
                         // the car's wheels (page 2 at 1740 m, preview tour, 16 Dec 2026; "Nothing may block the view of
                         // the road or the car", LEARNINGS). Only capped, the first metres were bare where the grass
                         // reaches 5 m, and the frame lost its foreground; moved out past the mown strip it keeps it.
+                        // There the grass grows taller outward, toward the camera, as the line lets it, and none is
+                        // shorter than a third: shorter outward as well, as seen from the road, it was a third high at
+                        // most, and from page 2's crane the patches stood as small dark clods (preview, 16 Dec 2026).
                         float under = side == open ? MathF.Min(1f, 1.4f * (MathF.Abs(d) - main.HalfWidth) / 20f / 0.9f) : 1f;
-                        scale *= MathX.Lerp(0.45f, 1f, height) * MathX.Lerp(0.6f, 1.1f, drift) * under;
+                        scale *= (side == open ? 1f : MathX.Lerp(0.45f, 1f, height)) * MathX.Lerp(0.6f, 1.1f, drift) * under;
+                        if (side == open && scale < 0.35f) continue;
                         if (!Bridged(s)) pieces.Add(new ScenePiece(low, w.X, w.Z, yaw, scale));
                     }
                 }
