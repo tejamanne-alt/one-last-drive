@@ -567,7 +567,7 @@ def build_corn_patch():
         atlas[0:1024, x0:x0 + 384] = P.to_u8(P.row(plants, 384, 1024, scale, [47, 120, 192, 264, 337], rng))
     K.reset_scene()
     cells = [(0.002, 0.002, 0.373, 0.998), (0.377, 0.002, 0.748, 0.998)]
-    near = Mesh()
+    near, mid = Mesh(), Mesh()
     centre = np.array([0.0, 0.0, 1.3])
     for i in range(8):
         y = -2.66 + i * 0.76 + rng.uniform(-0.05, 0.05)
